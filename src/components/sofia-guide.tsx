@@ -162,15 +162,18 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
     const belowSpace = rect ? vp.h - rect.bottom - pad : 0;
     // Give the explanation the larger side of the target; the orb travels to the opposite edge.
     // This keeps Next/Finish visible instead of trapping them in a tiny scrolling bubble.
-    const lower = rect ? belowSpace < 190 && aboveSpace > belowSpace : true;
+    const lower = rect ? aboveSpace > belowSpace : true;
     const desiredOrbY = rect ? (lower ? rect.bottom + 10 : rect.top - ORB - 10) : vp.h - ORB - 96;
     const orbY = clamp(desiredOrbY, 18, Math.max(18, vp.h - ORB - 18));
     const cardW = Math.min(320, vp.w - pad * 2);
     const cardX = clamp(orbX + ORB / 2 - cardW / 2, pad, Math.max(pad, vp.w - cardW - pad));
     const nameFlip = orbX + ORB + 62 > vp.w - pad;
+    // A tall target can leave less room than the header and controls alone need.
+    // In that case overlap part of the target, never the explanation with its footer.
+    const minCardHeight = Math.min(260, vp.h - pad * 2);
     const cardStyle: CSSProperties = lower
-      ? { left: cardX, width: cardW, bottom: Math.max(pad, vp.h - (rect?.top ?? orbY + ORB) + 10), maxHeight: Math.max(120, (rect?.top ?? orbY) - pad - 10) }
-      : { left: cardX, width: cardW, top: (rect?.bottom ?? orbY + ORB) + 10, maxHeight: Math.max(120, vp.h - (rect?.bottom ?? orbY + ORB) - pad - 10) };
+      ? { left: cardX, width: cardW, bottom: clamp(vp.h - (rect?.top ?? orbY + ORB) + 10, pad, vp.h - pad - minCardHeight), maxHeight: Math.min(vp.h - pad * 2, Math.max(minCardHeight, aboveSpace - 10)) }
+      : { left: cardX, width: cardW, top: clamp((rect?.bottom ?? orbY + ORB) + 10, pad, vp.h - pad - minCardHeight), maxHeight: Math.min(vp.h - pad * 2, Math.max(minCardHeight, belowSpace - 10)) };
     const dimPath = `M0 0H${vp.w}V${vp.h}H0Z` + (rect ? `M${rect.left} ${rect.top}H${rect.right}V${rect.bottom}H${rect.left}Z` : "");
     const text = en ? step.en : step.es;
     const words = text.split(" ");
@@ -194,16 +197,16 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
           <span className={`sofia-name rounded-full px-2 py-0.5 text-[10px] font-bold text-sofia-foreground ${nameFlip ? "sofia-name-flip" : ""}`}>{en ? "Sophia" : "Sofía"}</span>
         </div>
         {!flying && <div key={safeIndex}
-          className="sofia-bubble pointer-events-auto absolute overflow-y-auto rounded-3xl border border-sofia-text/30 bg-card p-3 shadow-xl"
+          className="sofia-bubble pointer-events-auto absolute flex flex-col overflow-hidden rounded-3xl border border-sofia-text/30 bg-card p-3 text-card-foreground shadow-xl"
           style={cardStyle}
           onTouchStart={(event) => { swipeX.current = event.touches[0]?.clientX ?? null; }}
           onTouchEnd={(event) => { const x = event.changedTouches[0]?.clientX; if (swipeX.current != null && x != null && Math.abs(x - swipeX.current) > 50) go(x < swipeX.current ? 1 : -1); swipeX.current = null; }}>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <p className="min-w-0 flex-1 text-xs"><span className="font-semibold text-sofia-text">{en ? "Sophia" : "Sofía"}</span> <span className="text-muted-foreground">· {safeIndex + 1}/{available.length}</span></p>
             <Button ref={closeRef} type="button" variant="ghost" size="icon" onClick={close} aria-label={en ? "Close tour" : "Cerrar tour"} className="size-11 shrink-0 text-muted-foreground"><X size={18} /></Button>
           </div>
-          <p className="mt-1 text-[15px] font-medium leading-6" aria-live="polite">{words.map((word, n) => <span key={n} className="sofia-word" style={{ animationDelay: `${n * 45}ms` }}>{word} </span>)}</p>
-          <div className="sticky bottom-0 z-10 -mx-3 -mb-3 mt-3 flex items-center gap-2 rounded-b-3xl bg-card px-3 pb-3 pt-2">
+          <p className="mt-1 min-h-0 overflow-y-auto text-[15px] font-medium leading-6" aria-live="polite">{words.map((word, n) => <span key={n} className="sofia-word" style={{ animationDelay: `${n * 45}ms` }}>{word} </span>)}</p>
+          <div className="-mx-3 -mb-3 mt-3 flex shrink-0 items-center gap-2 rounded-b-3xl bg-card px-3 pb-3 pt-2">
             <div className="flex flex-1 gap-1" aria-label={`${safeIndex + 1}/${available.length}`}>{available.map((item, n) => <span key={item.target} className={`h-1.5 rounded-full transition-all duration-300 ${n === safeIndex ? "w-5 bg-sofia-text" : "w-1.5 bg-muted-foreground/30"}`} />)}</div>
             {safeIndex > 0 && <Button type="button" size="sm" variant="ghost" className="min-h-11 min-w-11" onClick={() => go(-1)} aria-label={en ? "Back" : "Atrás"}><ArrowLeft size={16} /></Button>}
             <Button type="button" size="sm" className="min-h-11 whitespace-nowrap font-bold" onClick={last ? close : () => go(1)}>
