@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccesoRouteImport } from './routes/acceso'
 import { Route as ActividadRouteImport } from './routes/actividad'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AhorroBitcoinRouteImport } from './routes/ahorro-bitcoin'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as BitcoinRouteImport } from './routes/bitcoin'
 import { Route as BovedasInteligentesRouteImport } from './routes/bovedas-inteligentes'
@@ -55,6 +56,7 @@ import { Route as BlogSitiosSecretosDineroDolaresDigitalesRouteImport } from './
 import { Route as EnIndexRouteImport } from './routes/en/index'
 import { Route as EnAboutRouteImport } from './routes/en/about'
 import { Route as EnBitcoinRouteImport } from './routes/en/bitcoin'
+import { Route as EnBitcoinSavingsRouteImport } from './routes/en/bitcoin-savings'
 import { Route as EnBringYourCoinsRouteImport } from './routes/en/bring-your-coins'
 import { Route as EnClasicaRouteImport } from './routes/en/clasica'
 import { Route as EnCompoundInterestRouteImport } from './routes/en/compound-interest'
@@ -172,6 +174,11 @@ const ActividadRoute = ActividadRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AhorroBitcoinRoute = AhorroBitcoinRouteImport.update({
+  id: '/ahorro-bitcoin',
+  path: '/ahorro-bitcoin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRoute = AppRouteImport.update({
@@ -387,6 +394,11 @@ const EnAboutRoute = EnAboutRouteImport.update({
 const EnBitcoinRoute = EnBitcoinRouteImport.update({
   id: '/en/bitcoin',
   path: '/en/bitcoin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnBitcoinSavingsRoute = EnBitcoinSavingsRouteImport.update({
+  id: '/en/bitcoin-savings',
+  path: '/en/bitcoin-savings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnBringYourCoinsRoute = EnBringYourCoinsRouteImport.update({
@@ -915,6 +927,7 @@ export interface FileRoutesByFullPath {
   '/acceso': typeof AccesoRoute
   '/actividad': typeof ActividadRoute
   '/admin': typeof AdminRoute
+  '/ahorro-bitcoin': typeof AhorroBitcoinRoute
   '/app': typeof AppRoute
   '/bitcoin': typeof BitcoinRoute
   '/bovedas-inteligentes': typeof BovedasInteligentesRoute
@@ -954,6 +967,7 @@ export interface FileRoutesByFullPath {
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/en/about': typeof EnAboutRoute
   '/en/bitcoin': typeof EnBitcoinRoute
+  '/en/bitcoin-savings': typeof EnBitcoinSavingsRoute
   '/en/bring-your-coins': typeof EnBringYourCoinsRoute
   '/en/clasica': typeof EnClasicaRoute
   '/en/compound-interest': typeof EnCompoundInterestRoute
@@ -1056,6 +1070,7 @@ export interface FileRoutesByTo {
   '/acceso': typeof AccesoRoute
   '/actividad': typeof ActividadRoute
   '/admin': typeof AdminRoute
+  '/ahorro-bitcoin': typeof AhorroBitcoinRoute
   '/app': typeof AppRoute
   '/bitcoin': typeof BitcoinRoute
   '/bovedas-inteligentes': typeof BovedasInteligentesRoute
@@ -1095,6 +1110,7 @@ export interface FileRoutesByTo {
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/en/about': typeof EnAboutRoute
   '/en/bitcoin': typeof EnBitcoinRoute
+  '/en/bitcoin-savings': typeof EnBitcoinSavingsRoute
   '/en/bring-your-coins': typeof EnBringYourCoinsRoute
   '/en/clasica': typeof EnClasicaRoute
   '/en/compound-interest': typeof EnCompoundInterestRoute
@@ -1198,6 +1214,7 @@ export interface FileRoutesById {
   '/acceso': typeof AccesoRoute
   '/actividad': typeof ActividadRoute
   '/admin': typeof AdminRoute
+  '/ahorro-bitcoin': typeof AhorroBitcoinRoute
   '/app': typeof AppRoute
   '/bitcoin': typeof BitcoinRoute
   '/bovedas-inteligentes': typeof BovedasInteligentesRoute
@@ -1237,6 +1254,7 @@ export interface FileRoutesById {
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/en/about': typeof EnAboutRoute
   '/en/bitcoin': typeof EnBitcoinRoute
+  '/en/bitcoin-savings': typeof EnBitcoinSavingsRoute
   '/en/bring-your-coins': typeof EnBringYourCoinsRoute
   '/en/clasica': typeof EnClasicaRoute
   '/en/compound-interest': typeof EnCompoundInterestRoute
@@ -1341,6 +1359,7 @@ export interface FileRouteTypes {
     | '/acceso'
     | '/actividad'
     | '/admin'
+    | '/ahorro-bitcoin'
     | '/app'
     | '/bitcoin'
     | '/bovedas-inteligentes'
@@ -1380,6 +1399,7 @@ export interface FileRouteTypes {
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/en/about'
     | '/en/bitcoin'
+    | '/en/bitcoin-savings'
     | '/en/bring-your-coins'
     | '/en/clasica'
     | '/en/compound-interest'
@@ -1482,6 +1502,7 @@ export interface FileRouteTypes {
     | '/acceso'
     | '/actividad'
     | '/admin'
+    | '/ahorro-bitcoin'
     | '/app'
     | '/bitcoin'
     | '/bovedas-inteligentes'
@@ -1521,6 +1542,7 @@ export interface FileRouteTypes {
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/en/about'
     | '/en/bitcoin'
+    | '/en/bitcoin-savings'
     | '/en/bring-your-coins'
     | '/en/clasica'
     | '/en/compound-interest'
@@ -1623,6 +1645,7 @@ export interface FileRouteTypes {
     | '/acceso'
     | '/actividad'
     | '/admin'
+    | '/ahorro-bitcoin'
     | '/app'
     | '/bitcoin'
     | '/bovedas-inteligentes'
@@ -1662,6 +1685,7 @@ export interface FileRouteTypes {
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/en/about'
     | '/en/bitcoin'
+    | '/en/bitcoin-savings'
     | '/en/bring-your-coins'
     | '/en/clasica'
     | '/en/compound-interest'
@@ -1765,6 +1789,7 @@ export interface RootRouteChildren {
   AccesoRoute: typeof AccesoRoute
   ActividadRoute: typeof ActividadRoute
   AdminRoute: typeof AdminRoute
+  AhorroBitcoinRoute: typeof AhorroBitcoinRoute
   AppRoute: typeof AppRoute
   BitcoinRoute: typeof BitcoinRoute
   BovedasInteligentesRoute: typeof BovedasInteligentesRoute
@@ -1804,6 +1829,7 @@ export interface RootRouteChildren {
   BlogSitiosSecretosDineroDolaresDigitalesRoute: typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   EnAboutRoute: typeof EnAboutRoute
   EnBitcoinRoute: typeof EnBitcoinRoute
+  EnBitcoinSavingsRoute: typeof EnBitcoinSavingsRoute
   EnBringYourCoinsRoute: typeof EnBringYourCoinsRoute
   EnClasicaRoute: typeof EnClasicaRoute
   EnCompoundInterestRoute: typeof EnCompoundInterestRoute
@@ -1936,6 +1962,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ahorro-bitcoin': {
+      id: '/ahorro-bitcoin'
+      path: '/ahorro-bitcoin'
+      fullPath: '/ahorro-bitcoin'
+      preLoaderRoute: typeof AhorroBitcoinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app': {
@@ -2223,6 +2256,13 @@ declare module '@tanstack/react-router' {
       path: '/en/bitcoin'
       fullPath: '/en/bitcoin'
       preLoaderRoute: typeof EnBitcoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/bitcoin-savings': {
+      id: '/en/bitcoin-savings'
+      path: '/en/bitcoin-savings'
+      fullPath: '/en/bitcoin-savings'
+      preLoaderRoute: typeof EnBitcoinSavingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/bring-your-coins': {
@@ -2885,6 +2925,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccesoRoute: AccesoRoute,
   ActividadRoute: ActividadRoute,
   AdminRoute: AdminRoute,
+  AhorroBitcoinRoute: AhorroBitcoinRoute,
   AppRoute: AppRoute,
   BitcoinRoute: BitcoinRoute,
   BovedasInteligentesRoute: BovedasInteligentesRoute,
@@ -2927,6 +2968,7 @@ const rootRouteChildren: RootRouteChildren = {
     BlogSitiosSecretosDineroDolaresDigitalesRoute,
   EnAboutRoute: EnAboutRoute,
   EnBitcoinRoute: EnBitcoinRoute,
+  EnBitcoinSavingsRoute: EnBitcoinSavingsRoute,
   EnBringYourCoinsRoute: EnBringYourCoinsRoute,
   EnClasicaRoute: EnClasicaRoute,
   EnCompoundInterestRoute: EnCompoundInterestRoute,
