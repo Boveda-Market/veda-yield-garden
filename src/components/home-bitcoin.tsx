@@ -15,7 +15,7 @@ export function BitcoinHero({ title, sub }: { title: string; sub: string }) {
   const t = useT();
   return <div className="vault-btc overflow-hidden rounded-3xl bg-[image:var(--gradient-hot-surface)] text-hot-foreground shadow-[var(--shadow-hot)]">
     <div className="px-5 pb-5 pt-5 text-center sm:px-8 sm:pt-7 md:text-left">
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-hot/50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-hot">₿ {t("Bóveda Bitcoin")}</span>
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-hot/50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-hot"><img src="/tokens/btc.svg" alt="" aria-hidden width={16} height={16} className="h-4 w-4 rounded-full" /> {t("Bóveda Bitcoin")}</span>
       <h1 className="mt-3 font-display text-[1.75rem] font-bold leading-tight sm:text-4xl">{t(title)}</h1>
       <p className="mt-2 text-sm leading-6 text-hot-muted sm:text-base">{t(sub)}</p>
       <ul className="mt-4 grid grid-cols-2 gap-2 text-left text-xs font-semibold sm:grid-cols-4">{PILLARS.map(({ icon: Icon, label }) => <li key={label} className="flex items-center gap-2 rounded-xl border border-hot/25 px-2.5 py-2"><Icon size={15} aria-hidden className="shrink-0 text-hot" /><span className="min-w-0 leading-tight">{t(label)}</span></li>)}</ul>

@@ -28,7 +28,7 @@ export function SavingsHome() {
     <main className="mx-auto max-w-5xl px-4">
     <section className="flex min-h-[calc(100svh-4rem)] flex-col justify-center gap-5 py-6 md:grid md:grid-cols-2 md:items-center">
       <div className="text-center md:text-left">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">₿ {t("Bóveda Bitcoin")}</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary"><img src="/tokens/btc.svg" alt="" aria-hidden width={16} height={16} className="h-4 w-4 rounded-full" /> {t("Bóveda Bitcoin")}</span>
         <h1 className="mt-3 font-display text-[2.1rem] font-bold leading-[1.1] sm:text-5xl">{t("Ahorra en Bitcoin")} <span className="text-primary">{t("desde $20")}</span></h1>
         <p className="mt-3 text-base leading-6 text-muted-foreground">{t("Como una cuenta de ahorros, pero en Bitcoin. Empieza con $20 y luego aporta desde $0.50 cuando quieras. Sofía se encarga de tu cuenta.")}</p>
         <Link to={start} onClick={() => window.__lovableEvents?.track?.("project.bitcoin_savings_cta_clicked", { placement: "hero" })} className="mt-5 inline-flex h-14 w-full items-center justify-center rounded-2xl bg-primary text-base font-bold text-primary-foreground md:w-auto md:px-10">{t("Abre tu bóveda")}</Link>
