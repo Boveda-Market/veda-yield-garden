@@ -11,16 +11,26 @@ function tag(o: WithdrawOption, t: (s: string) => string) {
   return WITHDRAW_BRANDS[o].coin === "USDC" ? t("Dólares") : WITHDRAW_BRANDS[o].coin;
 }
 
-/** Brand-tinted tile grid: each service keeps its own logo and color so people recognise where money goes. */
+/** Brand-tinted tiles: the Coinbase offramp leads as the recommended full-width card, the rest keep logo and color. */
 export function WithdrawPicker({ onPick, disabled }: { onPick: (o: WithdrawOption) => void; disabled?: boolean }) {
   const { t } = useI18n();
-  return <div data-sofia="destination" role="list" aria-label={t("Destino")} className="grid grid-cols-3 gap-2">
-    {WITHDRAW_ORDER.map((o) => { const b = WITHDRAW_BRANDS[o]; return <button role="listitem" key={o} type="button" disabled={disabled} onClick={() => onPick(o)} style={tint(b.color)}
-      className="grid min-w-0 justify-items-center gap-1 rounded-xl border border-border bg-card px-1 py-2.5 text-center transition hover:border-(--svc) focus-visible:outline-2 focus-visible:outline-(--svc) disabled:opacity-50">
-      <img src={b.logo} alt="" width={32} height={32} className="size-8 rounded-lg ring-1 ring-border" />
-      <span className="line-clamp-2 w-full text-xs font-semibold leading-tight">{o === "billetera" ? t("Billetera externa") : b.name}</span>
-      <span className="rounded-full bg-[color-mix(in_oklab,var(--svc)_14%,transparent)] px-1.5 text-[10px] font-medium leading-4 text-muted-foreground">{tag(o, t)}</span>
+  const featured = WITHDRAW_ORDER.filter((o) => o === "bank");
+  const rest = WITHDRAW_ORDER.filter((o) => o !== "bank");
+  return <div data-sofia="destination" role="list" aria-label={t("Destino")} className="grid gap-2">
+    {featured.map((o) => { const b = WITHDRAW_BRANDS[o]; return <button role="listitem" key={o} type="button" disabled={disabled} onClick={() => onPick(o)} style={tint(b.color)}
+      className="flex w-full items-center gap-3 rounded-xl border-2 border-(--svc) bg-[color-mix(in_oklab,var(--svc)_8%,var(--card))] px-3 py-3 text-left transition focus-visible:outline-2 focus-visible:outline-(--svc) disabled:opacity-50">
+      <img src={b.logo} alt="" width={40} height={40} className="size-10 shrink-0 rounded-xl ring-1 ring-border" />
+      <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{b.name}</span><span className="block text-xs text-muted-foreground">{t(b.network)} · {t(b.eta)}</span></span>
+      <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">{t("Recomendado")}</span>
     </button>; })}
+    <div className="grid grid-cols-3 gap-2">
+      {rest.map((o) => { const b = WITHDRAW_BRANDS[o]; return <button role="listitem" key={o} type="button" disabled={disabled} onClick={() => onPick(o)} style={tint(b.color)}
+        className="grid min-w-0 justify-items-center gap-1 rounded-xl border border-border bg-card px-1 py-2.5 text-center transition hover:border-(--svc) focus-visible:outline-2 focus-visible:outline-(--svc) disabled:opacity-50">
+        <img src={b.logo} alt="" width={32} height={32} className="size-8 rounded-lg ring-1 ring-border" />
+        <span className="line-clamp-2 w-full text-xs font-semibold leading-tight">{o === "billetera" ? t("Billetera externa") : b.name}</span>
+        <span className="rounded-full bg-[color-mix(in_oklab,var(--svc)_14%,transparent)] px-1.5 text-[10px] font-medium leading-4 text-muted-foreground">{tag(o, t)}</span>
+      </button>; })}
+    </div>
   </div>;
 }
 

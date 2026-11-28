@@ -14,5 +14,5 @@ export const WITHDRAW_BRANDS: Record<WithdrawOption, { name: string; logo: strin
   binance: { name: "Binance", logo: "/brands/binance.svg", color: "#F0B90B", coin: "USDC", network: "Solana", eta: "Segundos" },
   billetera: { name: "Billetera externa", logo: "/brands/wallet.svg", color: "#6B7280", coin: "USDC", network: "Solana", eta: "Segundos" },
 };
-/** Picker order: most-used US apps first, then exchanges. */
-export const WITHDRAW_ORDER: WithdrawOption[] = ["cashapp", "venmo", "paypal", "robinhood", "bank", "coinbase", "bitso", "kraken", "binance", "billetera"];
+/** Picker order: the Coinbase bank offramp leads (featured as recommended), then the most-used US apps, then exchanges. */
+export const WITHDRAW_ORDER: WithdrawOption[] = ["bank", "cashapp", "venmo", "paypal", "robinhood", "bitso", "kraken", "binance", "billetera"];
