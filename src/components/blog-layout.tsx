@@ -2,6 +2,8 @@ import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, Headset } from "lucide-react";
 import { BackButton } from "@/components/back-button";
+import { BrandLogo } from "@/components/brand-logo";
+import { Button } from "@/components/ui/button";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { SITE_URL, langLinks } from "@/lib/seo-lang";
 import { BlogHero, heroCover } from "@/components/blog-hero";
@@ -186,6 +188,23 @@ export function postHead(lang: Lang, path: PostPath) {
 
 const fmt = (d: string, lang: Lang) => new Date(`${d}T12:00:00Z`).toLocaleDateString(lang === "en" ? "en-US" : "es-ES", { day: "numeric", month: "long", year: "numeric" });
 
+/** Shared brand and exit links on the index and every article. */
+function BlogNavigation({ lang, post = false }: { lang: Lang; post?: boolean }) {
+  const en = lang === "en";
+  const home = en ? "/en" : "/";
+  return <header className="border-b border-border pb-4 pt-8">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <Link to={home} aria-label={en ? "Bóveda Market — Home" : "Bóveda Market — Inicio"} className="inline-flex min-h-11 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><BrandLogo size="sm" live={false} /></Link>
+      <Button asChild variant="outline" className="h-11 shrink-0"><Link to="/app">{en ? "Explore vaults" : "Ver bóvedas"}<ChevronRight aria-hidden /></Link></Button>
+    </div>
+    <nav aria-label={en ? "Blog navigation" : "Navegación del blog"} className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+      <BackButton fallback={post ? blogIndexHref(lang) : home} className="min-h-11" />
+      <Link to={post ? blogIndexHref(lang) : home} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline">{post ? (en ? "All articles" : "Todos los artículos") : (en ? "Home" : "Inicio")}</Link>
+      <Link to={en ? "/en/bitcoin-savings" : "/ahorro-bitcoin"} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline">{en ? "Bitcoin savings" : "Ahorro en Bitcoin"}</Link>
+    </nav>
+  </header>;
+}
+
 export function BlogIndex() {
   const { lang } = useI18n(); const en = lang === "en";
   const [cat, setCat] = useState<string | null>(null);
@@ -195,7 +214,7 @@ export function BlogIndex() {
   const pill = (on: boolean) => `shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${on ? "bg-primary text-primary-foreground" : "border border-border bg-card text-foreground hover:border-primary"}`;
   return <main className="min-h-screen text-foreground">
     <section className="mx-auto max-w-5xl px-5 pb-8 pt-6">
-      <BackButton fallback="/" />
+      <BlogNavigation lang={lang} />
       <div className="mt-5 grid items-center gap-6 md:grid-cols-2">
         <div className="min-w-0">
           <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-sofia-text"><Headset aria-hidden className="size-4" />{en ? "Sofía's column" : "La columna de Sofía"}</p>
@@ -229,7 +248,7 @@ export function BlogIndex() {
 export function PostLayout({ path, es, enBody }: { path: PostPath; es: ReactNode; enBody: ReactNode }) {
   const { lang } = useI18n(); const en = lang === "en"; const p = byPath(path);
   return <main className="mx-auto min-h-screen max-w-3xl px-5 py-8 text-foreground">
-    <BackButton fallback={blogIndexHref(lang)} />
+    <BlogNavigation lang={lang} post />
     <nav aria-label={en ? "Breadcrumb" : "Migas de pan"} className="mt-8 text-xs text-muted-foreground"><Link to={en ? "/en" : "/"} className="hover:text-primary">{en ? "Home" : "Inicio"}</Link> / <Link to={blogIndexHref(lang)} className="hover:text-primary">Blog</Link></nav>
     <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-primary">{en ? p.categoryEn : p.category}</p>
     <h1 className="mt-1 font-display text-3xl font-bold leading-tight">{en ? p.titleEn : p.title}</h1>
@@ -240,7 +259,7 @@ export function PostLayout({ path, es, enBody }: { path: PostPath; es: ReactNode
     <section className="mt-10 rounded-2xl border border-primary/30 bg-primary/10 p-6">
       <h2 className="font-display text-lg font-semibold">{en ? "Try it at your own pace" : "Pruébalo a tu ritmo"}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{en ? "Open your dollar wallet in a minute with Google and start small. Withdraw whenever you want." : "Abre tu billetera en dólares en un minuto con Google y empieza con poco. Retiras cuando quieras."}</p>
-      <Link to={en ? "/en" : "/"} className="mt-4 inline-block rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{en ? "Open my wallet" : "Abrir mi billetera"}</Link>
+      <Button asChild className="mt-4 min-h-11"><Link to="/app">{en ? "Explore Bóveda Market" : "Explorar Bóveda Market"}<ChevronRight aria-hidden /></Link></Button>
     </section>
     <p className="mt-8 text-xs text-muted-foreground">{en ? "Educational content, not financial advice. Vaults can lose capital and there are no guaranteed earnings." : "Contenido educativo, no es asesoría financiera. Las bóvedas pueden perder capital y no hay ganancias garantizadas."}</p>
   </main>;

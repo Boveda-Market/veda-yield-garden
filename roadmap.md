@@ -164,3 +164,7 @@
 - [x] Mostrar el pie de página compartido con todos los avisos legales.
 - [x] Blog préstamo rápido: sección intereses altos y cómo las comisiones ayudan a compensarlos (sin prometer que se paga solo)
 - [x] Blog préstamo rápido: abrir con el gancho de los intereses altos
+
+# Navegación del blog
+- [x] Añadir logo enlazado y accesos a Bóveda Market en índice y artículos ES/EN.
+- [x] Comprobar Atrás con historial y entrada directa, y revisar pantalla de teléfono.
