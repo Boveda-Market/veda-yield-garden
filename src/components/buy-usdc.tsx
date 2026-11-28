@@ -93,13 +93,13 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
     </div>}
     <Dialog open={choosing} onOpenChange={(v) => { if (!incomingBusy) setChoosing(v); }}><ActionSheetContent closeLabel={t("Cerrar")}>
       <DialogHeader><DialogTitle>{t("Depositar dólares")}</DialogTitle><DialogDescription>{t("Compra dólares o transfiérelos desde otra app.")}</DialogDescription></DialogHeader>
-      {transferring ? <IncomingFunds onClose={finishTransfer} onStart={rememberTransfer} onBusy={setIncomingBusy} {...(resume || resumePlay ? { onContinue: finishTransfer } : {})} {...(needMicro ? { initialAmount: (Number(needMicro) / 1e6).toFixed(2) } : {})} /> : <div className="grid gap-3">
-        <Button variant="outline" className="h-auto justify-start gap-3 rounded-lg p-4 text-left" onClick={() => setTransferring(true)}><img src="/brands/venmo.svg" alt="" className="size-8 rounded-md" /><span className="min-w-0 whitespace-normal"><span className="block font-semibold">{t("Transferir desde otra app")}</span><span className="text-xs text-muted-foreground">Venmo, PayPal, Coinbase…</span></span></Button>
-        <button type="button" onClick={() => void pay("coinbase")} className="flex items-start gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 text-left transition-colors hover:bg-primary/20">
+      {transferring ? <IncomingFunds onClose={finishTransfer} onStart={rememberTransfer} onBusy={setIncomingBusy} onBackToOptions={() => setTransferring(false)} {...(resume || resumePlay ? { onContinue: finishTransfer } : {})} {...(needMicro ? { initialAmount: (Number(needMicro) / 1e6).toFixed(2) } : {})} /> : <div className="grid gap-3">
+        <button type="button" onClick={() => void pay("coinbase")} className="flex items-start gap-3 rounded-xl border-2 border-primary bg-primary/10 p-4 text-left transition-colors hover:bg-primary/20">
           <img src="/brands/coinbase.svg" alt="" width={32} height={32} className="h-8 w-8 rounded-md" />
-          <span><span className="block font-semibold">Coinbase </span>
+          <span className="min-w-0"><span className="flex flex-wrap items-center gap-2"><span className="block font-semibold">Coinbase</span><span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">{t("Recomendado")}</span></span>
           <span className="text-xs text-muted-foreground">{t("Compra directa de USDC (1 USDC ≈ $1). El monto se escribe en dólares.")}</span></span>
         </button>
+        <Button variant="outline" className="h-auto justify-start gap-3 rounded-lg p-4 text-left" onClick={() => setTransferring(true)}><img src="/brands/venmo.svg" alt="" className="size-8 rounded-md" /><span className="min-w-0 whitespace-normal"><span className="block font-semibold">{t("Transferir desde otra app")}</span><span className="text-xs text-muted-foreground">Venmo, PayPal, Coinbase…</span></span></Button>
         {session.buyUsdc && <>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("O paga con")}</p>
           <div className="grid grid-cols-3 gap-2">

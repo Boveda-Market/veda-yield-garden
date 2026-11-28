@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { BackButton } from "@/components/back-button";
+import { SiteNavigation } from "@/components/site-navigation";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { SITE_URL, langLinks } from "@/lib/seo-lang";
 import { INCOMING_GUIDES } from "@/lib/incoming-deposit";
@@ -77,7 +77,7 @@ export function GuideLayout({ title, intro, minutes, current, children, en }: { 
   const isEn = lang === "en" && !!en;
   if (isEn) { title = en.title; intro = en.intro; }
   return <main className="mx-auto min-h-screen max-w-3xl px-5 py-8 text-foreground">
-    <BackButton fallback="/" />
+    <SiteNavigation lang={lang} section="guides" onArticle />
     <nav aria-label={t("Migas de pan")} className="mt-8 text-xs text-muted-foreground"><Link to={lang === "en" ? "/en" : "/"} className="hover:text-primary">{t("Página de inicio")}</Link> / <Link to={guidesIndexHref(lang)} className="hover:text-primary">{t("Guías")}</Link></nav>
     <h1 className="mt-3 font-display text-3xl font-bold leading-tight">{title}</h1>
     <p className="mt-2 text-xs text-muted-foreground">{t("Lectura de {n} min · Guía de Bóveda Market", { n: minutes })}</p>

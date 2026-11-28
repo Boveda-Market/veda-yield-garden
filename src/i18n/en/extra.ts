@@ -883,6 +883,7 @@ export const extra: Record<string, string> = {
   "Esperando tus dólares…": "Waiting for your dollars…",
   "Elige cómo quieres añadir dólares a tu cuenta": "Choose how you want to add dollars to your account",
   "Recomendado": "Recommended",
+  "Otras opciones": "Other options",
   "¿Cómo quieres pagar?": "How do you want to pay?",
   "Compra directa de USDC (1 USDC ≈ $1). El monto se escribe en dólares.": "Direct USDC purchase (1 USDC ≈ $1). Enter the amount in dollars.",
   "Saldo de Coinbase, banco o tarjeta. Intereses más bajas.": "Coinbase balance, bank or card. Lowest interest.",

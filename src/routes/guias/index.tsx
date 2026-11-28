@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BackButton } from "@/components/back-button";
+import { SiteNavigation } from "@/components/site-navigation";
 import { GUIDES } from "@/components/guide-layout";
 import { useI18n } from "@/lib/i18n";
 import { langLinks } from "@/lib/seo-lang";
@@ -18,8 +18,8 @@ export const Route = createFileRoute("/guias/")({ staticData: { sitemap: true },
 export function GuidesIndex() {
   const { lang, t } = useI18n();
   return <main className="mx-auto min-h-screen max-w-3xl px-5 py-8 text-foreground">
-    <BackButton fallback="/" />
-    <h1 className="mt-10 font-display text-3xl font-bold">{t("Guías")}</h1>
+    <SiteNavigation lang={lang} section="guides" />
+    <h1 className="mt-8 font-display text-3xl font-bold">{t("Guías")}</h1>
     <p className="mt-3 text-muted-foreground">{t("Lo esencial para usar tus dólares digitales con seguridad.")}</p>
     <ul className="mt-8 space-y-3">{GUIDES.map((g) => <li key={g.to}><Link to={lang === "en" ? g.toEn : g.to} className="block rounded-2xl border border-border bg-card p-5 font-semibold hover:border-primary">{lang === "en" ? g.titleEn : g.title} →</Link></li>)}</ul>
   </main>;

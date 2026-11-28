@@ -1,8 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, Headset } from "lucide-react";
-import { BackButton } from "@/components/back-button";
-import { BrandLogo } from "@/components/brand-logo";
+import { SiteNavigation } from "@/components/site-navigation";
 import { Button } from "@/components/ui/button";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { SITE_URL, langLinks } from "@/lib/seo-lang";
@@ -189,22 +188,6 @@ export function postHead(lang: Lang, path: PostPath) {
 
 const fmt = (d: string, lang: Lang) => new Date(`${d}T12:00:00Z`).toLocaleDateString(lang === "en" ? "en-US" : "es-ES", { day: "numeric", month: "long", year: "numeric" });
 
-/** Shared brand and exit links on the index and every article. */
-function BlogNavigation({ lang, post = false }: { lang: Lang; post?: boolean }) {
-  const en = lang === "en";
-  const home = en ? "/en" : "/";
-  return <header className="border-b border-border pb-4 pt-8">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <Link to={home} aria-label={en ? "Bóveda Market — Home" : "Bóveda Market — Inicio"} className="inline-flex min-h-11 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><BrandLogo size="sm" live={false} /></Link>
-    </div>
-    <nav aria-label={en ? "Blog navigation" : "Navegación del blog"} className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-      <BackButton fallback={post ? blogIndexHref(lang) : home} className="min-h-11" />
-      <Link to={post ? blogIndexHref(lang) : home} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline">{post ? (en ? "All articles" : "Todos los artículos") : (en ? "Home" : "Inicio")}</Link>
-      <Link to={en ? "/en/bitcoin-savings" : "/ahorro-bitcoin"} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline">{en ? "Bitcoin savings" : "Ahorro en Bitcoin"}</Link>
-    </nav>
-  </header>;
-}
-
 export function BlogIndex() {
   const { lang } = useI18n(); const en = lang === "en";
   const [cat, setCat] = useState<string | null>(null);
@@ -214,7 +197,7 @@ export function BlogIndex() {
   const pill = (on: boolean) => `shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${on ? "bg-primary text-primary-foreground" : "border border-border bg-card text-foreground hover:border-primary"}`;
   return <main className="min-h-screen text-foreground">
     <section className="mx-auto max-w-5xl px-5 pb-8 pt-6">
-      <BlogNavigation lang={lang} />
+      <SiteNavigation lang={lang} section="blog" />
       <div className="mt-5 grid items-center gap-6 md:grid-cols-2">
         <div className="min-w-0">
           <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-sofia-text"><Headset aria-hidden className="size-4" />{en ? "Sofía's column" : "La columna de Sofía"}</p>
@@ -249,7 +232,7 @@ export function PostLayout({ path, es, enBody }: { path: PostPath; es: ReactNode
   const { lang } = useI18n(); const en = lang === "en"; const p = byPath(path);
   const article = useRef<HTMLElement>(null);
   return <main className="mx-auto min-h-screen max-w-3xl px-5 py-8 text-foreground">
-    <BlogNavigation lang={lang} post />
+    <SiteNavigation lang={lang} section="blog" onArticle />
     <nav aria-label={en ? "Breadcrumb" : "Migas de pan"} className="mt-8 text-xs text-muted-foreground"><Link to={en ? "/en" : "/"} className="hover:text-primary">{en ? "Home" : "Inicio"}</Link> / <Link to={blogIndexHref(lang)} className="hover:text-primary">Blog</Link></nav>
     <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-primary">{en ? p.categoryEn : p.category}</p>
     <h1 className="mt-1 font-display text-3xl font-bold leading-tight">{en ? p.titleEn : p.title}</h1>
