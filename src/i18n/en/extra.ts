@@ -2140,4 +2140,5 @@ export const extra: Record<string, string> = {
   "Avisarme por Telegram": "Notify me on Telegram",
   "Entendido, cerrar": "Got it, close",
   "No se pudo cancelar la cotización.": "Couldn't cancel the quote.",
+  "¿Ya no vas a enviar? Cancela esta cotización para elegir otro método.": "Not sending anymore? Cancel this quote to choose another method.",
 };
