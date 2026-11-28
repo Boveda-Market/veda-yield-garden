@@ -46,8 +46,9 @@ export async function userAlert(privyUserId: string, html: string, kind?: AlertK
     // "*" keeps alerts working even before the muted_kinds column exists.
     const { data } = await supabaseAdmin.from("telegram_links").select("*").eq("privy_user_id", privyUserId).maybeSingle();
     const row = data as { chat_id: number | null; alerts_enabled: boolean; muted_kinds?: unknown } | null;
-    if (row?.chat_id && alertAllowed(row.alerts_enabled, parseMuted(row.muted_kinds), kind)) await sendTelegram(String(row.chat_id), `${html}\n\n${TG_SAFETY}`, button);
+    if (row?.chat_id && alertAllowed(row.alerts_enabled, parseMuted(row.muted_kinds), kind)) return await sendTelegram(String(row.chat_id), `${html}\n\n${TG_SAFETY}`, button);
   } catch { /* alerts are best-effort */ }
+  return false;
 }
 
 const PULSE_PUB = "pulse:pub";

@@ -137,3 +137,10 @@
 
 - [x] Sumar GTA6 a la rotación de portada con reparto igual y copy técnico al estilo Bitcoin/Trump, ES/EN.
 - [x] Explicar en la portada GTA6 que la moneda es comunitaria, no verificada en grandes exchanges, 100% DeFi, con muchos holders y corridas fuertes, ES/EN.
+
+# Retiros con stablecoins
+- [x] Verificar destinos, monedas y redes con fuentes oficiales.
+- [x] Añadir Venmo y PayPal con conversión a PYUSD, sin alterar Cash App.
+- [x] Añadir destinos compatibles para dólares directos y guías ES/EN.
+- [x] Verificar límites, seguimiento, guías y presentación móvil (29 pruebas; cotización y orden real sin fondos; vista aislada sin firma).
+- [ ] Confirmar entrega real en Venmo/PayPal (requiere sesión Privy autorizada y cuenta receptora del titular).

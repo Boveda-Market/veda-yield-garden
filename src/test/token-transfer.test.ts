@@ -2,7 +2,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { PublicKey } from "@solana/web3.js";
 import { AccountLayout, ExtensionType, TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID } from "@solana/spl-token";
-import { transferToken } from "@/lib/wallet-actions";
+import { transferToken, FEE_USDC_ACCOUNT } from "@/lib/wallet-actions";
 
 const mocks = vi.hoisted(() => ({ mint: vi.fn(), account: vi.fn(), extensions: vi.fn(), simulation: vi.fn() }));
 vi.mock("@solana/spl-token", async (original) => ({ ...await original<typeof import("@solana/spl-token")>(), getMint: mocks.mint, getAccount: mocks.account, getExtensionTypes: mocks.extensions }));
@@ -49,4 +49,17 @@ it("rejects incorrect mint decimals before building", async () => {
   mocks.mint.mockResolvedValue({ decimals: 9, isInitialized: true });
   await expect(prepareCheckedTokenTransfer("test", { from, to, amount: "250000" }, { ...asset, token2022: false })).rejects.toThrow("mint mismatch");
   expect(mocks.mint.mock.calls[0]?.[3]).toEqual(TOKEN_PROGRAM_ID);
+});
+it("verifies one USDC withdrawal pays $24.50 to the destination and $0.50 to the fee account", async () => {
+  const usdc = transferToken("USDC");
+  const encode = (owner: string, amount: bigint) => {
+    const buffer = Buffer.alloc(AccountLayout.span);
+    AccountLayout.encode({ mint: new PublicKey(usdc.mint), owner: new PublicKey(owner), amount, delegateOption: 0, delegate: PublicKey.default, state: 1, isNativeOption: 0, isNative: 0n, delegatedAmount: 0n, closeAuthorityOption: 0, closeAuthority: PublicKey.default }, buffer);
+    return { owner: TOKEN_PROGRAM_ID.toBase58(), data: [buffer.toString("base64"), "base64"], lamports: 2_039_280 };
+  };
+  mocks.account.mockReset().mockResolvedValueOnce({ owner: new PublicKey(from), mint: new PublicKey(usdc.mint), amount: 30_000_000n, isFrozen: false }).mockResolvedValueOnce({ owner: PublicKey.default, mint: new PublicKey(usdc.mint), amount: 1_000_000n, isFrozen: false });
+  mocks.simulation.mockReset().mockResolvedValueOnce({ value: { err: null, unitsConsumed: 20_000 } }).mockResolvedValueOnce({ value: { err: null, accounts: [encode(from, 5_000_000n), encode(to, 24_500_000n), { lamports: 97_000_000 }, encode(PublicKey.default.toBase58(), 1_500_000n)] } });
+  const bytes = await prepareCheckedTokenTransfer("test", { from, to, amount: "24500000" }, usdc, 500_000n);
+  expect(bytes.length).toBeLessThanOrEqual(1232);
+  expect(mocks.simulation.mock.calls[1]?.[1]?.accounts.addresses[3]).toBe(FEE_USDC_ACCOUNT);
 });

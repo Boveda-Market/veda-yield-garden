@@ -74,7 +74,17 @@ import { Route as GuiasInvertirSinEstafasRouteImport } from './routes/guias/inve
 import { Route as GuiasMercadosDePrediccionRouteImport } from './routes/guias/mercados-de-prediccion'
 import { Route as GuiasQueEsUsdcRouteImport } from './routes/guias/que-es-usdc'
 import { Route as GuiasRecargarConCoinbaseRouteImport } from './routes/guias/recargar-con-coinbase'
+import { Route as GuiasRetirarBilleteraRouteImport } from './routes/guias/retirar-billetera'
+import { Route as GuiasRetirarBinanceRouteImport } from './routes/guias/retirar-binance'
+import { Route as GuiasRetirarBitsoRouteImport } from './routes/guias/retirar-bitso'
 import { Route as GuiasRetirarCashAppBitcoinRouteImport } from './routes/guias/retirar-cash-app-bitcoin'
+import { Route as GuiasRetirarCoinbaseRouteImport } from './routes/guias/retirar-coinbase'
+import { Route as GuiasRetirarKrakenRouteImport } from './routes/guias/retirar-kraken'
+import { Route as GuiasRetirarPaypalRouteImport } from './routes/guias/retirar-paypal'
+import { Route as GuiasRetirarRevolutRouteImport } from './routes/guias/retirar-revolut'
+import { Route as GuiasRetirarRobinhoodRouteImport } from './routes/guias/retirar-robinhood'
+import { Route as GuiasRetirarStrikeRouteImport } from './routes/guias/retirar-strike'
+import { Route as GuiasRetirarVenmoRouteImport } from './routes/guias/retirar-venmo'
 import { Route as GuiasTraeTusMonedasRouteImport } from './routes/guias/trae-tus-monedas'
 import { Route as GuiasVerificarPosicionMeteoraRouteImport } from './routes/guias/verificar-posicion-meteora'
 import { Route as EnBlogIndexRouteImport } from './routes/en/blog/index'
@@ -98,7 +108,17 @@ import { Route as EnGuidesHighYieldVaultsRouteImport } from './routes/en/guides/
 import { Route as EnGuidesPredictionMarketsRouteImport } from './routes/en/guides/prediction-markets'
 import { Route as EnGuidesVerifyMeteoraPositionRouteImport } from './routes/en/guides/verify-meteora-position'
 import { Route as EnGuidesWhatIsUsdcRouteImport } from './routes/en/guides/what-is-usdc'
+import { Route as EnGuidesWithdrawToBilleteraRouteImport } from './routes/en/guides/withdraw-to-billetera'
+import { Route as EnGuidesWithdrawToBinanceRouteImport } from './routes/en/guides/withdraw-to-binance'
+import { Route as EnGuidesWithdrawToBitsoRouteImport } from './routes/en/guides/withdraw-to-bitso'
 import { Route as EnGuidesWithdrawToCashAppBitcoinRouteImport } from './routes/en/guides/withdraw-to-cash-app-bitcoin'
+import { Route as EnGuidesWithdrawToCoinbaseRouteImport } from './routes/en/guides/withdraw-to-coinbase'
+import { Route as EnGuidesWithdrawToKrakenRouteImport } from './routes/en/guides/withdraw-to-kraken'
+import { Route as EnGuidesWithdrawToPaypalRouteImport } from './routes/en/guides/withdraw-to-paypal'
+import { Route as EnGuidesWithdrawToRevolutRouteImport } from './routes/en/guides/withdraw-to-revolut'
+import { Route as EnGuidesWithdrawToRobinhoodRouteImport } from './routes/en/guides/withdraw-to-robinhood'
+import { Route as EnGuidesWithdrawToStrikeRouteImport } from './routes/en/guides/withdraw-to-strike'
+import { Route as EnGuidesWithdrawToVenmoRouteImport } from './routes/en/guides/withdraw-to-venmo'
 import { Route as ApiPublicJobsCheckSystemStatusRouteImport } from './routes/api/public/jobs/check-system-status'
 import { Route as ApiPublicJobsMarketPulseRouteImport } from './routes/api/public/jobs/market-pulse'
 import { Route as ApiPublicJobsPromoPostRouteImport } from './routes/api/public/jobs/promo-post'
@@ -444,12 +464,62 @@ const GuiasRecargarConCoinbaseRoute =
     path: '/guias/recargar-con-coinbase',
     getParentRoute: () => rootRouteImport,
   } as any)
+const GuiasRetirarBilleteraRoute = GuiasRetirarBilleteraRouteImport.update({
+  id: '/guias/retirar-billetera',
+  path: '/guias/retirar-billetera',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuiasRetirarBinanceRoute = GuiasRetirarBinanceRouteImport.update({
+  id: '/guias/retirar-binance',
+  path: '/guias/retirar-binance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuiasRetirarBitsoRoute = GuiasRetirarBitsoRouteImport.update({
+  id: '/guias/retirar-bitso',
+  path: '/guias/retirar-bitso',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuiasRetirarCashAppBitcoinRoute =
   GuiasRetirarCashAppBitcoinRouteImport.update({
     id: '/guias/retirar-cash-app-bitcoin',
     path: '/guias/retirar-cash-app-bitcoin',
     getParentRoute: () => rootRouteImport,
   } as any)
+const GuiasRetirarCoinbaseRoute = GuiasRetirarCoinbaseRouteImport.update({
+  id: '/guias/retirar-coinbase',
+  path: '/guias/retirar-coinbase',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuiasRetirarKrakenRoute = GuiasRetirarKrakenRouteImport.update({
+  id: '/guias/retirar-kraken',
+  path: '/guias/retirar-kraken',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuiasRetirarPaypalRoute = GuiasRetirarPaypalRouteImport.update({
+  id: '/guias/retirar-paypal',
+  path: '/guias/retirar-paypal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuiasRetirarRevolutRoute = GuiasRetirarRevolutRouteImport.update({
+  id: '/guias/retirar-revolut',
+  path: '/guias/retirar-revolut',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuiasRetirarRobinhoodRoute = GuiasRetirarRobinhoodRouteImport.update({
+  id: '/guias/retirar-robinhood',
+  path: '/guias/retirar-robinhood',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuiasRetirarStrikeRoute = GuiasRetirarStrikeRouteImport.update({
+  id: '/guias/retirar-strike',
+  path: '/guias/retirar-strike',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuiasRetirarVenmoRoute = GuiasRetirarVenmoRouteImport.update({
+  id: '/guias/retirar-venmo',
+  path: '/guias/retirar-venmo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuiasTraeTusMonedasRoute = GuiasTraeTusMonedasRouteImport.update({
   id: '/guias/trae-tus-monedas',
   path: '/guias/trae-tus-monedas',
@@ -581,12 +651,70 @@ const EnGuidesWhatIsUsdcRoute = EnGuidesWhatIsUsdcRouteImport.update({
   path: '/en/guides/what-is-usdc',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnGuidesWithdrawToBilleteraRoute =
+  EnGuidesWithdrawToBilleteraRouteImport.update({
+    id: '/en/guides/withdraw-to-billetera',
+    path: '/en/guides/withdraw-to-billetera',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnGuidesWithdrawToBinanceRoute =
+  EnGuidesWithdrawToBinanceRouteImport.update({
+    id: '/en/guides/withdraw-to-binance',
+    path: '/en/guides/withdraw-to-binance',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnGuidesWithdrawToBitsoRoute = EnGuidesWithdrawToBitsoRouteImport.update({
+  id: '/en/guides/withdraw-to-bitso',
+  path: '/en/guides/withdraw-to-bitso',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EnGuidesWithdrawToCashAppBitcoinRoute =
   EnGuidesWithdrawToCashAppBitcoinRouteImport.update({
     id: '/en/guides/withdraw-to-cash-app-bitcoin',
     path: '/en/guides/withdraw-to-cash-app-bitcoin',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnGuidesWithdrawToCoinbaseRoute =
+  EnGuidesWithdrawToCoinbaseRouteImport.update({
+    id: '/en/guides/withdraw-to-coinbase',
+    path: '/en/guides/withdraw-to-coinbase',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnGuidesWithdrawToKrakenRoute =
+  EnGuidesWithdrawToKrakenRouteImport.update({
+    id: '/en/guides/withdraw-to-kraken',
+    path: '/en/guides/withdraw-to-kraken',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnGuidesWithdrawToPaypalRoute =
+  EnGuidesWithdrawToPaypalRouteImport.update({
+    id: '/en/guides/withdraw-to-paypal',
+    path: '/en/guides/withdraw-to-paypal',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnGuidesWithdrawToRevolutRoute =
+  EnGuidesWithdrawToRevolutRouteImport.update({
+    id: '/en/guides/withdraw-to-revolut',
+    path: '/en/guides/withdraw-to-revolut',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnGuidesWithdrawToRobinhoodRoute =
+  EnGuidesWithdrawToRobinhoodRouteImport.update({
+    id: '/en/guides/withdraw-to-robinhood',
+    path: '/en/guides/withdraw-to-robinhood',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnGuidesWithdrawToStrikeRoute =
+  EnGuidesWithdrawToStrikeRouteImport.update({
+    id: '/en/guides/withdraw-to-strike',
+    path: '/en/guides/withdraw-to-strike',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnGuidesWithdrawToVenmoRoute = EnGuidesWithdrawToVenmoRouteImport.update({
+  id: '/en/guides/withdraw-to-venmo',
+  path: '/en/guides/withdraw-to-venmo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJobsCheckSystemStatusRoute =
   ApiPublicJobsCheckSystemStatusRouteImport.update({
     id: '/api/public/jobs/check-system-status',
@@ -690,7 +818,17 @@ export interface FileRoutesByFullPath {
   '/guias/mercados-de-prediccion': typeof GuiasMercadosDePrediccionRoute
   '/guias/que-es-usdc': typeof GuiasQueEsUsdcRoute
   '/guias/recargar-con-coinbase': typeof GuiasRecargarConCoinbaseRoute
+  '/guias/retirar-billetera': typeof GuiasRetirarBilleteraRoute
+  '/guias/retirar-binance': typeof GuiasRetirarBinanceRoute
+  '/guias/retirar-bitso': typeof GuiasRetirarBitsoRoute
   '/guias/retirar-cash-app-bitcoin': typeof GuiasRetirarCashAppBitcoinRoute
+  '/guias/retirar-coinbase': typeof GuiasRetirarCoinbaseRoute
+  '/guias/retirar-kraken': typeof GuiasRetirarKrakenRoute
+  '/guias/retirar-paypal': typeof GuiasRetirarPaypalRoute
+  '/guias/retirar-revolut': typeof GuiasRetirarRevolutRoute
+  '/guias/retirar-robinhood': typeof GuiasRetirarRobinhoodRoute
+  '/guias/retirar-strike': typeof GuiasRetirarStrikeRoute
+  '/guias/retirar-venmo': typeof GuiasRetirarVenmoRoute
   '/guias/trae-tus-monedas': typeof GuiasTraeTusMonedasRoute
   '/guias/verificar-posicion-meteora': typeof GuiasVerificarPosicionMeteoraRoute
   '/blog/': typeof BlogIndexRoute
@@ -715,7 +853,17 @@ export interface FileRoutesByFullPath {
   '/en/guides/prediction-markets': typeof EnGuidesPredictionMarketsRoute
   '/en/guides/verify-meteora-position': typeof EnGuidesVerifyMeteoraPositionRoute
   '/en/guides/what-is-usdc': typeof EnGuidesWhatIsUsdcRoute
+  '/en/guides/withdraw-to-billetera': typeof EnGuidesWithdrawToBilleteraRoute
+  '/en/guides/withdraw-to-binance': typeof EnGuidesWithdrawToBinanceRoute
+  '/en/guides/withdraw-to-bitso': typeof EnGuidesWithdrawToBitsoRoute
   '/en/guides/withdraw-to-cash-app-bitcoin': typeof EnGuidesWithdrawToCashAppBitcoinRoute
+  '/en/guides/withdraw-to-coinbase': typeof EnGuidesWithdrawToCoinbaseRoute
+  '/en/guides/withdraw-to-kraken': typeof EnGuidesWithdrawToKrakenRoute
+  '/en/guides/withdraw-to-paypal': typeof EnGuidesWithdrawToPaypalRoute
+  '/en/guides/withdraw-to-revolut': typeof EnGuidesWithdrawToRevolutRoute
+  '/en/guides/withdraw-to-robinhood': typeof EnGuidesWithdrawToRobinhoodRoute
+  '/en/guides/withdraw-to-strike': typeof EnGuidesWithdrawToStrikeRoute
+  '/en/guides/withdraw-to-venmo': typeof EnGuidesWithdrawToVenmoRoute
   '/en/blog/': typeof EnBlogIndexRoute
   '/en/guides/': typeof EnGuidesIndexRoute
   '/api/public/jobs/check-system-status': typeof ApiPublicJobsCheckSystemStatusRoute
@@ -789,7 +937,17 @@ export interface FileRoutesByTo {
   '/guias/mercados-de-prediccion': typeof GuiasMercadosDePrediccionRoute
   '/guias/que-es-usdc': typeof GuiasQueEsUsdcRoute
   '/guias/recargar-con-coinbase': typeof GuiasRecargarConCoinbaseRoute
+  '/guias/retirar-billetera': typeof GuiasRetirarBilleteraRoute
+  '/guias/retirar-binance': typeof GuiasRetirarBinanceRoute
+  '/guias/retirar-bitso': typeof GuiasRetirarBitsoRoute
   '/guias/retirar-cash-app-bitcoin': typeof GuiasRetirarCashAppBitcoinRoute
+  '/guias/retirar-coinbase': typeof GuiasRetirarCoinbaseRoute
+  '/guias/retirar-kraken': typeof GuiasRetirarKrakenRoute
+  '/guias/retirar-paypal': typeof GuiasRetirarPaypalRoute
+  '/guias/retirar-revolut': typeof GuiasRetirarRevolutRoute
+  '/guias/retirar-robinhood': typeof GuiasRetirarRobinhoodRoute
+  '/guias/retirar-strike': typeof GuiasRetirarStrikeRoute
+  '/guias/retirar-venmo': typeof GuiasRetirarVenmoRoute
   '/guias/trae-tus-monedas': typeof GuiasTraeTusMonedasRoute
   '/guias/verificar-posicion-meteora': typeof GuiasVerificarPosicionMeteoraRoute
   '/blog': typeof BlogIndexRoute
@@ -814,7 +972,17 @@ export interface FileRoutesByTo {
   '/en/guides/prediction-markets': typeof EnGuidesPredictionMarketsRoute
   '/en/guides/verify-meteora-position': typeof EnGuidesVerifyMeteoraPositionRoute
   '/en/guides/what-is-usdc': typeof EnGuidesWhatIsUsdcRoute
+  '/en/guides/withdraw-to-billetera': typeof EnGuidesWithdrawToBilleteraRoute
+  '/en/guides/withdraw-to-binance': typeof EnGuidesWithdrawToBinanceRoute
+  '/en/guides/withdraw-to-bitso': typeof EnGuidesWithdrawToBitsoRoute
   '/en/guides/withdraw-to-cash-app-bitcoin': typeof EnGuidesWithdrawToCashAppBitcoinRoute
+  '/en/guides/withdraw-to-coinbase': typeof EnGuidesWithdrawToCoinbaseRoute
+  '/en/guides/withdraw-to-kraken': typeof EnGuidesWithdrawToKrakenRoute
+  '/en/guides/withdraw-to-paypal': typeof EnGuidesWithdrawToPaypalRoute
+  '/en/guides/withdraw-to-revolut': typeof EnGuidesWithdrawToRevolutRoute
+  '/en/guides/withdraw-to-robinhood': typeof EnGuidesWithdrawToRobinhoodRoute
+  '/en/guides/withdraw-to-strike': typeof EnGuidesWithdrawToStrikeRoute
+  '/en/guides/withdraw-to-venmo': typeof EnGuidesWithdrawToVenmoRoute
   '/en/blog': typeof EnBlogIndexRoute
   '/en/guides': typeof EnGuidesIndexRoute
   '/api/public/jobs/check-system-status': typeof ApiPublicJobsCheckSystemStatusRoute
@@ -889,7 +1057,17 @@ export interface FileRoutesById {
   '/guias/mercados-de-prediccion': typeof GuiasMercadosDePrediccionRoute
   '/guias/que-es-usdc': typeof GuiasQueEsUsdcRoute
   '/guias/recargar-con-coinbase': typeof GuiasRecargarConCoinbaseRoute
+  '/guias/retirar-billetera': typeof GuiasRetirarBilleteraRoute
+  '/guias/retirar-binance': typeof GuiasRetirarBinanceRoute
+  '/guias/retirar-bitso': typeof GuiasRetirarBitsoRoute
   '/guias/retirar-cash-app-bitcoin': typeof GuiasRetirarCashAppBitcoinRoute
+  '/guias/retirar-coinbase': typeof GuiasRetirarCoinbaseRoute
+  '/guias/retirar-kraken': typeof GuiasRetirarKrakenRoute
+  '/guias/retirar-paypal': typeof GuiasRetirarPaypalRoute
+  '/guias/retirar-revolut': typeof GuiasRetirarRevolutRoute
+  '/guias/retirar-robinhood': typeof GuiasRetirarRobinhoodRoute
+  '/guias/retirar-strike': typeof GuiasRetirarStrikeRoute
+  '/guias/retirar-venmo': typeof GuiasRetirarVenmoRoute
   '/guias/trae-tus-monedas': typeof GuiasTraeTusMonedasRoute
   '/guias/verificar-posicion-meteora': typeof GuiasVerificarPosicionMeteoraRoute
   '/blog/': typeof BlogIndexRoute
@@ -914,7 +1092,17 @@ export interface FileRoutesById {
   '/en/guides/prediction-markets': typeof EnGuidesPredictionMarketsRoute
   '/en/guides/verify-meteora-position': typeof EnGuidesVerifyMeteoraPositionRoute
   '/en/guides/what-is-usdc': typeof EnGuidesWhatIsUsdcRoute
+  '/en/guides/withdraw-to-billetera': typeof EnGuidesWithdrawToBilleteraRoute
+  '/en/guides/withdraw-to-binance': typeof EnGuidesWithdrawToBinanceRoute
+  '/en/guides/withdraw-to-bitso': typeof EnGuidesWithdrawToBitsoRoute
   '/en/guides/withdraw-to-cash-app-bitcoin': typeof EnGuidesWithdrawToCashAppBitcoinRoute
+  '/en/guides/withdraw-to-coinbase': typeof EnGuidesWithdrawToCoinbaseRoute
+  '/en/guides/withdraw-to-kraken': typeof EnGuidesWithdrawToKrakenRoute
+  '/en/guides/withdraw-to-paypal': typeof EnGuidesWithdrawToPaypalRoute
+  '/en/guides/withdraw-to-revolut': typeof EnGuidesWithdrawToRevolutRoute
+  '/en/guides/withdraw-to-robinhood': typeof EnGuidesWithdrawToRobinhoodRoute
+  '/en/guides/withdraw-to-strike': typeof EnGuidesWithdrawToStrikeRoute
+  '/en/guides/withdraw-to-venmo': typeof EnGuidesWithdrawToVenmoRoute
   '/en/blog/': typeof EnBlogIndexRoute
   '/en/guides/': typeof EnGuidesIndexRoute
   '/api/public/jobs/check-system-status': typeof ApiPublicJobsCheckSystemStatusRoute
@@ -990,7 +1178,17 @@ export interface FileRouteTypes {
     | '/guias/mercados-de-prediccion'
     | '/guias/que-es-usdc'
     | '/guias/recargar-con-coinbase'
+    | '/guias/retirar-billetera'
+    | '/guias/retirar-binance'
+    | '/guias/retirar-bitso'
     | '/guias/retirar-cash-app-bitcoin'
+    | '/guias/retirar-coinbase'
+    | '/guias/retirar-kraken'
+    | '/guias/retirar-paypal'
+    | '/guias/retirar-revolut'
+    | '/guias/retirar-robinhood'
+    | '/guias/retirar-strike'
+    | '/guias/retirar-venmo'
     | '/guias/trae-tus-monedas'
     | '/guias/verificar-posicion-meteora'
     | '/blog/'
@@ -1015,7 +1213,17 @@ export interface FileRouteTypes {
     | '/en/guides/prediction-markets'
     | '/en/guides/verify-meteora-position'
     | '/en/guides/what-is-usdc'
+    | '/en/guides/withdraw-to-billetera'
+    | '/en/guides/withdraw-to-binance'
+    | '/en/guides/withdraw-to-bitso'
     | '/en/guides/withdraw-to-cash-app-bitcoin'
+    | '/en/guides/withdraw-to-coinbase'
+    | '/en/guides/withdraw-to-kraken'
+    | '/en/guides/withdraw-to-paypal'
+    | '/en/guides/withdraw-to-revolut'
+    | '/en/guides/withdraw-to-robinhood'
+    | '/en/guides/withdraw-to-strike'
+    | '/en/guides/withdraw-to-venmo'
     | '/en/blog/'
     | '/en/guides/'
     | '/api/public/jobs/check-system-status'
@@ -1089,7 +1297,17 @@ export interface FileRouteTypes {
     | '/guias/mercados-de-prediccion'
     | '/guias/que-es-usdc'
     | '/guias/recargar-con-coinbase'
+    | '/guias/retirar-billetera'
+    | '/guias/retirar-binance'
+    | '/guias/retirar-bitso'
     | '/guias/retirar-cash-app-bitcoin'
+    | '/guias/retirar-coinbase'
+    | '/guias/retirar-kraken'
+    | '/guias/retirar-paypal'
+    | '/guias/retirar-revolut'
+    | '/guias/retirar-robinhood'
+    | '/guias/retirar-strike'
+    | '/guias/retirar-venmo'
     | '/guias/trae-tus-monedas'
     | '/guias/verificar-posicion-meteora'
     | '/blog'
@@ -1114,7 +1332,17 @@ export interface FileRouteTypes {
     | '/en/guides/prediction-markets'
     | '/en/guides/verify-meteora-position'
     | '/en/guides/what-is-usdc'
+    | '/en/guides/withdraw-to-billetera'
+    | '/en/guides/withdraw-to-binance'
+    | '/en/guides/withdraw-to-bitso'
     | '/en/guides/withdraw-to-cash-app-bitcoin'
+    | '/en/guides/withdraw-to-coinbase'
+    | '/en/guides/withdraw-to-kraken'
+    | '/en/guides/withdraw-to-paypal'
+    | '/en/guides/withdraw-to-revolut'
+    | '/en/guides/withdraw-to-robinhood'
+    | '/en/guides/withdraw-to-strike'
+    | '/en/guides/withdraw-to-venmo'
     | '/en/blog'
     | '/en/guides'
     | '/api/public/jobs/check-system-status'
@@ -1188,7 +1416,17 @@ export interface FileRouteTypes {
     | '/guias/mercados-de-prediccion'
     | '/guias/que-es-usdc'
     | '/guias/recargar-con-coinbase'
+    | '/guias/retirar-billetera'
+    | '/guias/retirar-binance'
+    | '/guias/retirar-bitso'
     | '/guias/retirar-cash-app-bitcoin'
+    | '/guias/retirar-coinbase'
+    | '/guias/retirar-kraken'
+    | '/guias/retirar-paypal'
+    | '/guias/retirar-revolut'
+    | '/guias/retirar-robinhood'
+    | '/guias/retirar-strike'
+    | '/guias/retirar-venmo'
     | '/guias/trae-tus-monedas'
     | '/guias/verificar-posicion-meteora'
     | '/blog/'
@@ -1213,7 +1451,17 @@ export interface FileRouteTypes {
     | '/en/guides/prediction-markets'
     | '/en/guides/verify-meteora-position'
     | '/en/guides/what-is-usdc'
+    | '/en/guides/withdraw-to-billetera'
+    | '/en/guides/withdraw-to-binance'
+    | '/en/guides/withdraw-to-bitso'
     | '/en/guides/withdraw-to-cash-app-bitcoin'
+    | '/en/guides/withdraw-to-coinbase'
+    | '/en/guides/withdraw-to-kraken'
+    | '/en/guides/withdraw-to-paypal'
+    | '/en/guides/withdraw-to-revolut'
+    | '/en/guides/withdraw-to-robinhood'
+    | '/en/guides/withdraw-to-strike'
+    | '/en/guides/withdraw-to-venmo'
     | '/en/blog/'
     | '/en/guides/'
     | '/api/public/jobs/check-system-status'
@@ -1288,7 +1536,17 @@ export interface RootRouteChildren {
   GuiasMercadosDePrediccionRoute: typeof GuiasMercadosDePrediccionRoute
   GuiasQueEsUsdcRoute: typeof GuiasQueEsUsdcRoute
   GuiasRecargarConCoinbaseRoute: typeof GuiasRecargarConCoinbaseRoute
+  GuiasRetirarBilleteraRoute: typeof GuiasRetirarBilleteraRoute
+  GuiasRetirarBinanceRoute: typeof GuiasRetirarBinanceRoute
+  GuiasRetirarBitsoRoute: typeof GuiasRetirarBitsoRoute
   GuiasRetirarCashAppBitcoinRoute: typeof GuiasRetirarCashAppBitcoinRoute
+  GuiasRetirarCoinbaseRoute: typeof GuiasRetirarCoinbaseRoute
+  GuiasRetirarKrakenRoute: typeof GuiasRetirarKrakenRoute
+  GuiasRetirarPaypalRoute: typeof GuiasRetirarPaypalRoute
+  GuiasRetirarRevolutRoute: typeof GuiasRetirarRevolutRoute
+  GuiasRetirarRobinhoodRoute: typeof GuiasRetirarRobinhoodRoute
+  GuiasRetirarStrikeRoute: typeof GuiasRetirarStrikeRoute
+  GuiasRetirarVenmoRoute: typeof GuiasRetirarVenmoRoute
   GuiasTraeTusMonedasRoute: typeof GuiasTraeTusMonedasRoute
   GuiasVerificarPosicionMeteoraRoute: typeof GuiasVerificarPosicionMeteoraRoute
   BlogIndexRoute: typeof BlogIndexRoute
@@ -1313,7 +1571,17 @@ export interface RootRouteChildren {
   EnGuidesPredictionMarketsRoute: typeof EnGuidesPredictionMarketsRoute
   EnGuidesVerifyMeteoraPositionRoute: typeof EnGuidesVerifyMeteoraPositionRoute
   EnGuidesWhatIsUsdcRoute: typeof EnGuidesWhatIsUsdcRoute
+  EnGuidesWithdrawToBilleteraRoute: typeof EnGuidesWithdrawToBilleteraRoute
+  EnGuidesWithdrawToBinanceRoute: typeof EnGuidesWithdrawToBinanceRoute
+  EnGuidesWithdrawToBitsoRoute: typeof EnGuidesWithdrawToBitsoRoute
   EnGuidesWithdrawToCashAppBitcoinRoute: typeof EnGuidesWithdrawToCashAppBitcoinRoute
+  EnGuidesWithdrawToCoinbaseRoute: typeof EnGuidesWithdrawToCoinbaseRoute
+  EnGuidesWithdrawToKrakenRoute: typeof EnGuidesWithdrawToKrakenRoute
+  EnGuidesWithdrawToPaypalRoute: typeof EnGuidesWithdrawToPaypalRoute
+  EnGuidesWithdrawToRevolutRoute: typeof EnGuidesWithdrawToRevolutRoute
+  EnGuidesWithdrawToRobinhoodRoute: typeof EnGuidesWithdrawToRobinhoodRoute
+  EnGuidesWithdrawToStrikeRoute: typeof EnGuidesWithdrawToStrikeRoute
+  EnGuidesWithdrawToVenmoRoute: typeof EnGuidesWithdrawToVenmoRoute
   EnBlogIndexRoute: typeof EnBlogIndexRoute
   EnGuidesIndexRoute: typeof EnGuidesIndexRoute
   ApiPublicJobsCheckSystemStatusRoute: typeof ApiPublicJobsCheckSystemStatusRoute
@@ -1782,11 +2050,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuiasRecargarConCoinbaseRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guias/retirar-billetera': {
+      id: '/guias/retirar-billetera'
+      path: '/guias/retirar-billetera'
+      fullPath: '/guias/retirar-billetera'
+      preLoaderRoute: typeof GuiasRetirarBilleteraRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guias/retirar-binance': {
+      id: '/guias/retirar-binance'
+      path: '/guias/retirar-binance'
+      fullPath: '/guias/retirar-binance'
+      preLoaderRoute: typeof GuiasRetirarBinanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guias/retirar-bitso': {
+      id: '/guias/retirar-bitso'
+      path: '/guias/retirar-bitso'
+      fullPath: '/guias/retirar-bitso'
+      preLoaderRoute: typeof GuiasRetirarBitsoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guias/retirar-cash-app-bitcoin': {
       id: '/guias/retirar-cash-app-bitcoin'
       path: '/guias/retirar-cash-app-bitcoin'
       fullPath: '/guias/retirar-cash-app-bitcoin'
       preLoaderRoute: typeof GuiasRetirarCashAppBitcoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guias/retirar-coinbase': {
+      id: '/guias/retirar-coinbase'
+      path: '/guias/retirar-coinbase'
+      fullPath: '/guias/retirar-coinbase'
+      preLoaderRoute: typeof GuiasRetirarCoinbaseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guias/retirar-kraken': {
+      id: '/guias/retirar-kraken'
+      path: '/guias/retirar-kraken'
+      fullPath: '/guias/retirar-kraken'
+      preLoaderRoute: typeof GuiasRetirarKrakenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guias/retirar-paypal': {
+      id: '/guias/retirar-paypal'
+      path: '/guias/retirar-paypal'
+      fullPath: '/guias/retirar-paypal'
+      preLoaderRoute: typeof GuiasRetirarPaypalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guias/retirar-revolut': {
+      id: '/guias/retirar-revolut'
+      path: '/guias/retirar-revolut'
+      fullPath: '/guias/retirar-revolut'
+      preLoaderRoute: typeof GuiasRetirarRevolutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guias/retirar-robinhood': {
+      id: '/guias/retirar-robinhood'
+      path: '/guias/retirar-robinhood'
+      fullPath: '/guias/retirar-robinhood'
+      preLoaderRoute: typeof GuiasRetirarRobinhoodRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guias/retirar-strike': {
+      id: '/guias/retirar-strike'
+      path: '/guias/retirar-strike'
+      fullPath: '/guias/retirar-strike'
+      preLoaderRoute: typeof GuiasRetirarStrikeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guias/retirar-venmo': {
+      id: '/guias/retirar-venmo'
+      path: '/guias/retirar-venmo'
+      fullPath: '/guias/retirar-venmo'
+      preLoaderRoute: typeof GuiasRetirarVenmoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/guias/trae-tus-monedas': {
@@ -1950,11 +2288,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnGuidesWhatIsUsdcRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/guides/withdraw-to-billetera': {
+      id: '/en/guides/withdraw-to-billetera'
+      path: '/en/guides/withdraw-to-billetera'
+      fullPath: '/en/guides/withdraw-to-billetera'
+      preLoaderRoute: typeof EnGuidesWithdrawToBilleteraRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/guides/withdraw-to-binance': {
+      id: '/en/guides/withdraw-to-binance'
+      path: '/en/guides/withdraw-to-binance'
+      fullPath: '/en/guides/withdraw-to-binance'
+      preLoaderRoute: typeof EnGuidesWithdrawToBinanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/guides/withdraw-to-bitso': {
+      id: '/en/guides/withdraw-to-bitso'
+      path: '/en/guides/withdraw-to-bitso'
+      fullPath: '/en/guides/withdraw-to-bitso'
+      preLoaderRoute: typeof EnGuidesWithdrawToBitsoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/guides/withdraw-to-cash-app-bitcoin': {
       id: '/en/guides/withdraw-to-cash-app-bitcoin'
       path: '/en/guides/withdraw-to-cash-app-bitcoin'
       fullPath: '/en/guides/withdraw-to-cash-app-bitcoin'
       preLoaderRoute: typeof EnGuidesWithdrawToCashAppBitcoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/guides/withdraw-to-coinbase': {
+      id: '/en/guides/withdraw-to-coinbase'
+      path: '/en/guides/withdraw-to-coinbase'
+      fullPath: '/en/guides/withdraw-to-coinbase'
+      preLoaderRoute: typeof EnGuidesWithdrawToCoinbaseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/guides/withdraw-to-kraken': {
+      id: '/en/guides/withdraw-to-kraken'
+      path: '/en/guides/withdraw-to-kraken'
+      fullPath: '/en/guides/withdraw-to-kraken'
+      preLoaderRoute: typeof EnGuidesWithdrawToKrakenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/guides/withdraw-to-paypal': {
+      id: '/en/guides/withdraw-to-paypal'
+      path: '/en/guides/withdraw-to-paypal'
+      fullPath: '/en/guides/withdraw-to-paypal'
+      preLoaderRoute: typeof EnGuidesWithdrawToPaypalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/guides/withdraw-to-revolut': {
+      id: '/en/guides/withdraw-to-revolut'
+      path: '/en/guides/withdraw-to-revolut'
+      fullPath: '/en/guides/withdraw-to-revolut'
+      preLoaderRoute: typeof EnGuidesWithdrawToRevolutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/guides/withdraw-to-robinhood': {
+      id: '/en/guides/withdraw-to-robinhood'
+      path: '/en/guides/withdraw-to-robinhood'
+      fullPath: '/en/guides/withdraw-to-robinhood'
+      preLoaderRoute: typeof EnGuidesWithdrawToRobinhoodRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/guides/withdraw-to-strike': {
+      id: '/en/guides/withdraw-to-strike'
+      path: '/en/guides/withdraw-to-strike'
+      fullPath: '/en/guides/withdraw-to-strike'
+      preLoaderRoute: typeof EnGuidesWithdrawToStrikeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/guides/withdraw-to-venmo': {
+      id: '/en/guides/withdraw-to-venmo'
+      path: '/en/guides/withdraw-to-venmo'
+      fullPath: '/en/guides/withdraw-to-venmo'
+      preLoaderRoute: typeof EnGuidesWithdrawToVenmoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/jobs/check-system-status': {
@@ -2073,7 +2481,17 @@ const rootRouteChildren: RootRouteChildren = {
   GuiasMercadosDePrediccionRoute: GuiasMercadosDePrediccionRoute,
   GuiasQueEsUsdcRoute: GuiasQueEsUsdcRoute,
   GuiasRecargarConCoinbaseRoute: GuiasRecargarConCoinbaseRoute,
+  GuiasRetirarBilleteraRoute: GuiasRetirarBilleteraRoute,
+  GuiasRetirarBinanceRoute: GuiasRetirarBinanceRoute,
+  GuiasRetirarBitsoRoute: GuiasRetirarBitsoRoute,
   GuiasRetirarCashAppBitcoinRoute: GuiasRetirarCashAppBitcoinRoute,
+  GuiasRetirarCoinbaseRoute: GuiasRetirarCoinbaseRoute,
+  GuiasRetirarKrakenRoute: GuiasRetirarKrakenRoute,
+  GuiasRetirarPaypalRoute: GuiasRetirarPaypalRoute,
+  GuiasRetirarRevolutRoute: GuiasRetirarRevolutRoute,
+  GuiasRetirarRobinhoodRoute: GuiasRetirarRobinhoodRoute,
+  GuiasRetirarStrikeRoute: GuiasRetirarStrikeRoute,
+  GuiasRetirarVenmoRoute: GuiasRetirarVenmoRoute,
   GuiasTraeTusMonedasRoute: GuiasTraeTusMonedasRoute,
   GuiasVerificarPosicionMeteoraRoute: GuiasVerificarPosicionMeteoraRoute,
   BlogIndexRoute: BlogIndexRoute,
@@ -2101,7 +2519,17 @@ const rootRouteChildren: RootRouteChildren = {
   EnGuidesPredictionMarketsRoute: EnGuidesPredictionMarketsRoute,
   EnGuidesVerifyMeteoraPositionRoute: EnGuidesVerifyMeteoraPositionRoute,
   EnGuidesWhatIsUsdcRoute: EnGuidesWhatIsUsdcRoute,
+  EnGuidesWithdrawToBilleteraRoute: EnGuidesWithdrawToBilleteraRoute,
+  EnGuidesWithdrawToBinanceRoute: EnGuidesWithdrawToBinanceRoute,
+  EnGuidesWithdrawToBitsoRoute: EnGuidesWithdrawToBitsoRoute,
   EnGuidesWithdrawToCashAppBitcoinRoute: EnGuidesWithdrawToCashAppBitcoinRoute,
+  EnGuidesWithdrawToCoinbaseRoute: EnGuidesWithdrawToCoinbaseRoute,
+  EnGuidesWithdrawToKrakenRoute: EnGuidesWithdrawToKrakenRoute,
+  EnGuidesWithdrawToPaypalRoute: EnGuidesWithdrawToPaypalRoute,
+  EnGuidesWithdrawToRevolutRoute: EnGuidesWithdrawToRevolutRoute,
+  EnGuidesWithdrawToRobinhoodRoute: EnGuidesWithdrawToRobinhoodRoute,
+  EnGuidesWithdrawToStrikeRoute: EnGuidesWithdrawToStrikeRoute,
+  EnGuidesWithdrawToVenmoRoute: EnGuidesWithdrawToVenmoRoute,
   EnBlogIndexRoute: EnBlogIndexRoute,
   EnGuidesIndexRoute: EnGuidesIndexRoute,
   ApiPublicJobsCheckSystemStatusRoute: ApiPublicJobsCheckSystemStatusRoute,

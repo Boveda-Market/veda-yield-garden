@@ -169,6 +169,13 @@
       "when": 1795866448932,
       "tag": "0023_cashapp_withdraw_alerts",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1795868649195,
+      "tag": "0024_stablecoin_withdrawal_tracking",
+      "breakpoints": true
     }
   ]
 }

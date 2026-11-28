@@ -3,11 +3,13 @@ import { Link } from "@tanstack/react-router";
 import { BackButton } from "@/components/back-button";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { SITE_URL, langLinks } from "@/lib/seo-lang";
+import { WITHDRAWAL_GUIDES } from "@/lib/withdrawal-destinations";
 
 /** English body of a guide; the Spanish body stays the route's children. */
 export type GuideEn = { title: string; intro: string; body: ReactNode };
 
 export const GUIDES = [
+  ...WITHDRAWAL_GUIDES,
   { to: "/guias/verificar-posicion-meteora", toEn: "/en/guides/verify-meteora-position", title: "Cómo verificar y gestionar tu posición en Meteora fuera de Bóveda", titleEn: "How to verify and manage your Meteora position outside Bóveda", descEn: "An advanced DeFi guide: verify your pool position on-chain without exposing keys, and understand private-key import, manual management and Autopilot limitations." },
   { to: "/guias/bitcoin-coinbase-cash-app", toEn: "/en/guides/bitcoin-coinbase-cash-app", titleEn: "How to hold Bitcoin, earn interest and withdraw with Coinbase and Cash App", title: "Cómo tener Bitcoin, ganar intereses y retirar con Coinbase y Cash App", descEn: "The full journey with Bóveda Market: add digital dollars with Coinbase, earn interest in the Bitcoin Vault and withdraw to Cash App or your bank." },
   { to: "/guias/ganar-intereses-bitcoin", toEn: "/en/guides/earn-interest-on-bitcoin", titleEn: "How to earn interest on Bitcoin without being an expert", title: "Cómo ganar intereses con Bitcoin sin ser experto", descEn: "What the Bitcoin Vault is, where its interest comes from, how much you can earn and how to start with just digital dollars. Explained simply." },

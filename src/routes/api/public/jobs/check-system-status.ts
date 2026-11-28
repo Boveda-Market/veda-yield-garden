@@ -82,6 +82,12 @@ export const Route = createFileRoute("/api/public/jobs/check-system-status")({
           }
         } catch { /* best-effort */ }
         try {
+          // PYUSD deliveries: owner-bound provider orders, retryable Telegram notifications, no browser required.
+          const { followPyusd } = await import("@/lib/stablecoin-withdraw.server");
+          const { data: pending } = await supabaseAdmin.from("stablecoin_withdrawals").select("shift_id").not("shift_id", "is", null).eq("completed_notified", false).gte("created_at", new Date(now - 7 * 24 * 60 * 60_000).toISOString()).order("created_at").limit(50);
+          for (const w of pending ?? []) if (w.shift_id) await followPyusd(w.shift_id).catch(() => {});
+        } catch { /* provider/Telegram outages never block the other monitors */ }
+        try {
           // Treasury SOL reserve: sponsored activations fail without it; alert operator once, then on recovery.
           const key = process.env["HELIUS_API_KEY"];
           if (key) {

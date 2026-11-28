@@ -365,6 +365,63 @@ export type Database = {
         }
         Relationships: []
       }
+      stablecoin_withdrawals: {
+        Row: {
+          completed_notified: boolean
+          created_at: string
+          deposit_address: string | null
+          deposit_amount: string
+          destination: string
+          expires_at: string
+          notification_lock_until: string | null
+          privy_user_id: string
+          quote_id: string
+          settle_amount: string
+          shift_id: string | null
+          signature: string | null
+          started_notified: boolean
+          status: string
+          updated_at: string
+          wallet: string
+        }
+        Insert: {
+          completed_notified?: boolean
+          created_at?: string
+          deposit_address?: string | null
+          deposit_amount: string
+          destination: string
+          expires_at: string
+          notification_lock_until?: string | null
+          privy_user_id: string
+          quote_id: string
+          settle_amount: string
+          shift_id?: string | null
+          signature?: string | null
+          started_notified?: boolean
+          status?: string
+          updated_at?: string
+          wallet: string
+        }
+        Update: {
+          completed_notified?: boolean
+          created_at?: string
+          deposit_address?: string | null
+          deposit_amount?: string
+          destination?: string
+          expires_at?: string
+          notification_lock_until?: string | null
+          privy_user_id?: string
+          quote_id?: string
+          settle_amount?: string
+          shift_id?: string | null
+          signature?: string | null
+          started_notified?: boolean
+          status?: string
+          updated_at?: string
+          wallet?: string
+        }
+        Relationships: []
+      }
       system_service_status: {
         Row: {
           first_down_at: string | null
