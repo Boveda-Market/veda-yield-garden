@@ -9,10 +9,12 @@ import poolCover from "@/assets/blog/blog-cover-pool.jpg.asset.json";
 import privacyCover from "@/assets/blog/blog-cover-privacy.jpg.asset.json";
 import swingsCover from "@/assets/blog/blog-cover-swings.jpg.asset.json";
 import gta6Cover from "@/assets/blog/blog-cover-gta6.jpg.asset.json";
+import scamCover from "@/assets/blog/blog-cover-scam.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/que-significa-scam-likely-estafas-defi": "scam",
   "/blog/que-es-gta6-coin": "gta6",
   "/blog/sitios-secretos-dinero-dolares-digitales": "home",
   "/blog/bitcoin-atms-forma-cara-riesgosa": "atm",
@@ -28,6 +30,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string };
 
 const COVERS: Record<Scene, Cover> = {
+  scam: {
+    url: scamCover.url,
+    altEs: "Mano sosteniendo de noche un celular con una llamada entrante marcada en rojo como posible estafa, junto a una laptop con la bandeja de correo abierta.",
+    altEn: "A hand holding a phone at night with an incoming call flagged in red as a possible scam, next to a laptop with an email inbox open.",
+    capEs: "Una llamada marcada como posible estafa y un correo urgente: el engaño casi siempre empieza por un mensaje que tú no pediste.",
+    capEn: "A call flagged as a possible scam and an urgent email: the con almost always starts with a message you didn't ask for.",
+  },
   gta6: {
     url: gta6Cover.url,
     altEs: "Joven sentado sobre el cofre de un auto al atardecer, en una avenida de playa con palmeras y letreros de neón, mirando su celular.",

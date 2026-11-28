@@ -17,6 +17,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/que-significa-scam-likely-estafas-defi", toEn: "/en/blog/what-is-scam-likely-calls-defi-security", date: "2026-11-28", minutes: 6, author: "sofia",
+    category: "Seguridad", categoryEn: "Security",
+    title: "¿Qué significa «Scam Likely»? De las llamadas al escudo DeFi",
+    titleEn: "What Is “Scam Likely”? From Phone Scams to DeFi Security",
+    desc: "Qué significa scam likely, cómo operan el vishing y el phishing bancario, y por qué la seguridad criptográfica de DeFi no se deja convencer por la ingeniería social.",
+    descEn: "What scam likely means, how vishing and phishing work, and why cryptographic DeFi security can't be talked into anything by social engineering.",
+  },
+  {
     to: "/blog/que-es-gta6-coin", toEn: "/en/blog/what-is-gta6-coin", date: "2026-11-28", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Qué es GTA6 Coin? Lo que nadie te explica antes de comprar",

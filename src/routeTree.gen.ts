@@ -48,6 +48,7 @@ import { Route as BlogMeteoraHistoriaYComoFuncionaRouteImport } from './routes/b
 import { Route as BlogMiedoCaidaBitcoinHoldearRouteImport } from './routes/blog/miedo-caida-bitcoin-holdear'
 import { Route as BlogPrivacidadBitcoin35CentavosRouteImport } from './routes/blog/privacidad-bitcoin-35-centavos'
 import { Route as BlogQueEsGta6CoinRouteImport } from './routes/blog/que-es-gta6-coin'
+import { Route as BlogQueSignificaScamLikelyEstafasDefiRouteImport } from './routes/blog/que-significa-scam-likely-estafas-defi'
 import { Route as BlogSitiosSecretosDineroDolaresDigitalesRouteImport } from './routes/blog/sitios-secretos-dinero-dolares-digitales'
 import { Route as EnIndexRouteImport } from './routes/en/index'
 import { Route as EnAboutRouteImport } from './routes/en/about'
@@ -106,6 +107,7 @@ import { Route as EnBlogDigitalDollarsOnYourPhoneRouteImport } from './routes/en
 import { Route as EnBlogMeteoraHistoryAndHowItWorksRouteImport } from './routes/en/blog/meteora-history-and-how-it-works'
 import { Route as EnBlogSecretSitesMakeMoneyDigitalDollarsRouteImport } from './routes/en/blog/secret-sites-make-money-digital-dollars'
 import { Route as EnBlogWhatIsGta6CoinRouteImport } from './routes/en/blog/what-is-gta6-coin'
+import { Route as EnBlogWhatIsScamLikelyCallsDefiSecurityRouteImport } from './routes/en/blog/what-is-scam-likely-calls-defi-security'
 import { Route as EnGuidesIndexRouteImport } from './routes/en/guides/index'
 import { Route as EnGuidesAddDollarsWithCoinbaseRouteImport } from './routes/en/guides/add-dollars-with-coinbase'
 import { Route as EnGuidesAvoidInvestmentScamsRouteImport } from './routes/en/guides/avoid-investment-scams'
@@ -344,6 +346,12 @@ const BlogQueEsGta6CoinRoute = BlogQueEsGta6CoinRouteImport.update({
   path: '/blog/que-es-gta6-coin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogQueSignificaScamLikelyEstafasDefiRoute =
+  BlogQueSignificaScamLikelyEstafasDefiRouteImport.update({
+    id: '/blog/que-significa-scam-likely-estafas-defi',
+    path: '/blog/que-significa-scam-likely-estafas-defi',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogSitiosSecretosDineroDolaresDigitalesRoute =
   BlogSitiosSecretosDineroDolaresDigitalesRouteImport.update({
     id: '/blog/sitios-secretos-dinero-dolares-digitales',
@@ -658,6 +666,12 @@ const EnBlogWhatIsGta6CoinRoute = EnBlogWhatIsGta6CoinRouteImport.update({
   path: '/en/blog/what-is-gta6-coin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnBlogWhatIsScamLikelyCallsDefiSecurityRoute =
+  EnBlogWhatIsScamLikelyCallsDefiSecurityRouteImport.update({
+    id: '/en/blog/what-is-scam-likely-calls-defi-security',
+    path: '/en/blog/what-is-scam-likely-calls-defi-security',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnGuidesIndexRoute = EnGuidesIndexRouteImport.update({
   id: '/en/guides/',
   path: '/en/guides/',
@@ -906,6 +920,7 @@ export interface FileRoutesByFullPath {
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
+  '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/en/about': typeof EnAboutRoute
   '/en/bitcoin': typeof EnBitcoinRoute
@@ -964,6 +979,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
+  '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -1041,6 +1057,7 @@ export interface FileRoutesByTo {
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
+  '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/en/about': typeof EnAboutRoute
   '/en/bitcoin': typeof EnBitcoinRoute
@@ -1099,6 +1116,7 @@ export interface FileRoutesByTo {
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
+  '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -1177,6 +1195,7 @@ export interface FileRoutesById {
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
+  '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/en/about': typeof EnAboutRoute
   '/en/bitcoin': typeof EnBitcoinRoute
@@ -1235,6 +1254,7 @@ export interface FileRoutesById {
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
+  '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -1314,6 +1334,7 @@ export interface FileRouteTypes {
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/que-es-gta6-coin'
+    | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/en/about'
     | '/en/bitcoin'
@@ -1372,6 +1393,7 @@ export interface FileRouteTypes {
     | '/en/blog/meteora-history-and-how-it-works'
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/what-is-gta6-coin'
+    | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
     | '/en/guides/bitcoin-coinbase-cash-app'
@@ -1449,6 +1471,7 @@ export interface FileRouteTypes {
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/que-es-gta6-coin'
+    | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/en/about'
     | '/en/bitcoin'
@@ -1507,6 +1530,7 @@ export interface FileRouteTypes {
     | '/en/blog/meteora-history-and-how-it-works'
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/what-is-gta6-coin'
+    | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
     | '/en/guides/bitcoin-coinbase-cash-app'
@@ -1584,6 +1608,7 @@ export interface FileRouteTypes {
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/que-es-gta6-coin'
+    | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/en/about'
     | '/en/bitcoin'
@@ -1642,6 +1667,7 @@ export interface FileRouteTypes {
     | '/en/blog/meteora-history-and-how-it-works'
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/what-is-gta6-coin'
+    | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
     | '/en/guides/bitcoin-coinbase-cash-app'
@@ -1720,6 +1746,7 @@ export interface RootRouteChildren {
   BlogMiedoCaidaBitcoinHoldearRoute: typeof BlogMiedoCaidaBitcoinHoldearRoute
   BlogPrivacidadBitcoin35CentavosRoute: typeof BlogPrivacidadBitcoin35CentavosRoute
   BlogQueEsGta6CoinRoute: typeof BlogQueEsGta6CoinRoute
+  BlogQueSignificaScamLikelyEstafasDefiRoute: typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   BlogSitiosSecretosDineroDolaresDigitalesRoute: typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   EnAboutRoute: typeof EnAboutRoute
   EnBitcoinRoute: typeof EnBitcoinRoute
@@ -1778,6 +1805,7 @@ export interface RootRouteChildren {
   EnBlogMeteoraHistoryAndHowItWorksRoute: typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   EnBlogSecretSitesMakeMoneyDigitalDollarsRoute: typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   EnBlogWhatIsGta6CoinRoute: typeof EnBlogWhatIsGta6CoinRoute
+  EnBlogWhatIsScamLikelyCallsDefiSecurityRoute: typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   EnGuidesAddDollarsWithCoinbaseRoute: typeof EnGuidesAddDollarsWithCoinbaseRoute
   EnGuidesAvoidInvestmentScamsRoute: typeof EnGuidesAvoidInvestmentScamsRoute
   EnGuidesBitcoinCoinbaseCashAppRoute: typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -2090,6 +2118,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/que-es-gta6-coin'
       fullPath: '/blog/que-es-gta6-coin'
       preLoaderRoute: typeof BlogQueEsGta6CoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/que-significa-scam-likely-estafas-defi': {
+      id: '/blog/que-significa-scam-likely-estafas-defi'
+      path: '/blog/que-significa-scam-likely-estafas-defi'
+      fullPath: '/blog/que-significa-scam-likely-estafas-defi'
+      preLoaderRoute: typeof BlogQueSignificaScamLikelyEstafasDefiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/sitios-secretos-dinero-dolares-digitales': {
@@ -2498,6 +2533,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogWhatIsGta6CoinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/what-is-scam-likely-calls-defi-security': {
+      id: '/en/blog/what-is-scam-likely-calls-defi-security'
+      path: '/en/blog/what-is-scam-likely-calls-defi-security'
+      fullPath: '/en/blog/what-is-scam-likely-calls-defi-security'
+      preLoaderRoute: typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/guides/': {
       id: '/en/guides/'
       path: '/en/guides'
@@ -2792,6 +2834,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogMiedoCaidaBitcoinHoldearRoute: BlogMiedoCaidaBitcoinHoldearRoute,
   BlogPrivacidadBitcoin35CentavosRoute: BlogPrivacidadBitcoin35CentavosRoute,
   BlogQueEsGta6CoinRoute: BlogQueEsGta6CoinRoute,
+  BlogQueSignificaScamLikelyEstafasDefiRoute:
+    BlogQueSignificaScamLikelyEstafasDefiRoute,
   BlogSitiosSecretosDineroDolaresDigitalesRoute:
     BlogSitiosSecretosDineroDolaresDigitalesRoute,
   EnAboutRoute: EnAboutRoute,
@@ -2854,6 +2898,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogSecretSitesMakeMoneyDigitalDollarsRoute:
     EnBlogSecretSitesMakeMoneyDigitalDollarsRoute,
   EnBlogWhatIsGta6CoinRoute: EnBlogWhatIsGta6CoinRoute,
+  EnBlogWhatIsScamLikelyCallsDefiSecurityRoute:
+    EnBlogWhatIsScamLikelyCallsDefiSecurityRoute,
   EnGuidesAddDollarsWithCoinbaseRoute: EnGuidesAddDollarsWithCoinbaseRoute,
   EnGuidesAvoidInvestmentScamsRoute: EnGuidesAvoidInvestmentScamsRoute,
   EnGuidesBitcoinCoinbaseCashAppRoute: EnGuidesBitcoinCoinbaseCashAppRoute,
