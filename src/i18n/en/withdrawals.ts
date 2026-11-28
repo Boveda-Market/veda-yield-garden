@@ -47,4 +47,16 @@ export const withdrawals: Record<string, string> = {
   "Retiro enviado": "Withdrawal sent",
   "El proveedor confirmó la devolución de tus dólares a Billetera.": "The provider confirmed that your dollars were returned to Wallet.",
   "Consulta la app de destino para comprobar cuándo acredita tu saldo.": "Check the receiving app to see when your balance is credited.",
+  "Cambiar destino": "Change",
+  "Moneda": "Currency",
+  "Red": "Network",
+  "Banco": "Bank",
+  "Segundos": "Seconds",
+  "Unos minutos": "A few minutes",
+  "A tu saldo de Coinbase": "To your Coinbase balance",
+  "15 a 30 min": "15 to 30 min",
+  "Bitcoin": "Bitcoin",
+  "Solana": "Solana",
+
+
 };

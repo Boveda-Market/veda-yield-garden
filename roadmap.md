@@ -144,3 +144,4 @@
 - [x] Añadir destinos compatibles para dólares directos y guías ES/EN.
 - [x] Verificar límites, seguimiento, guías y presentación móvil (29 pruebas; cotización y orden real sin fondos; vista aislada sin firma).
 - [ ] Confirmar entrega real en Venmo/PayPal (requiere sesión Privy autorizada y cuenta receptora del titular).
+
