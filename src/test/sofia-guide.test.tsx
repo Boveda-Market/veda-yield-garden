@@ -24,8 +24,8 @@ describe("contextual Sofía assistance", () => {
     const confirm = vi.fn();
     render(<SofiaGuide steps={steps} stage="deposit"><input aria-label="Amount" data-sofia="amount" defaultValue="25" /><button data-sofia="confirm" onClick={confirm}>Authorize</button></SofiaGuide>);
     fireEvent.click(screen.getByRole("button", { name: "Tomar tour con Sofía" }));
-    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
-    fireEvent.click(screen.getByRole("button", { name: "Seguir explorando" }));
+    advance(620); fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
+    advance(620); fireEvent.click(screen.getByRole("button", { name: "Seguir explorando" }));
     expect(screen.getByRole("textbox", { name: "Amount" })).toHaveValue("25"); expect(confirm).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Authorize" })); expect(confirm).toHaveBeenCalledOnce();
   });
@@ -45,7 +45,7 @@ describe("contextual Sofía assistance", () => {
   it("does not offer help after the user already took a tour", () => {
     render(<SofiaGuide steps={steps} stage="receive"><input data-sofia="amount" /></SofiaGuide>);
     fireEvent.click(screen.getByRole("button", { name: "Tomar tour con Sofía" }));
-    fireEvent.click(screen.getByRole("button", { name: "Seguir explorando" })); advance(50_000);
+    advance(620); fireEvent.click(screen.getByRole("button", { name: "Seguir explorando" })); advance(50_000);
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
   it("resets idle time on input so normal interaction does not trigger the invitation", () => {
@@ -53,10 +53,25 @@ describe("contextual Sofía assistance", () => {
     advance(30_000); fireEvent.input(screen.getByRole("textbox"), { target: { value: "50" } }); advance(30_000);
     expect(sessionStorage.getItem(SOFIA_GUIDE_OFFER_KEY)).toBeNull(); advance(10_000); expect(sessionStorage.getItem(SOFIA_GUIDE_OFFER_KEY)).toBe("1");
   });
-  it("starts only the top sheet from the chat request", () => {
-    render(<><div role="dialog"><SofiaGuide steps={steps} stage="back"><input data-sofia="amount" /></SofiaGuide></div><div role="dialog"><SofiaGuide steps={steps} stage="front"><input data-sofia="amount" /></SofiaGuide></div></>);
+  it("starts only the top sheet from the chat request and places the floating tour inside it", () => {
+    render(<><div role="dialog"><SofiaGuide steps={steps} stage="back"><input data-sofia="amount" /></SofiaGuide></div><div role="dialog" data-testid="front-sheet"><SofiaGuide steps={steps} stage="front"><input data-sofia="amount" /></SofiaGuide></div></>);
     act(() => window.dispatchEvent(new Event(SOFIA_GUIDE_START)));
-    expect(screen.getAllByRole("button", { name: "Cerrar tour" })).toHaveLength(1);
+    advance(620); expect(screen.getAllByRole("button", { name: "Cerrar tour" })).toHaveLength(1);
+    expect(screen.getByTestId("front-sheet")).toContainElement(screen.getByRole("dialog", { name: "Tour con Sofía" }));
+  });
+  it("uses the welcome tour's floating overlay and moves Sofía to each selected control", () => {
+    const box = (top: number) => ({ x: 24, y: top, left: 24, top, width: 280, height: 48, right: 304, bottom: top + 48, toJSON: () => ({}) }) as DOMRect;
+    render(<SofiaGuide steps={steps} stage="deposit"><input data-sofia="amount" /><button data-sofia="confirm">Authorize</button></SofiaGuide>);
+    vi.spyOn(document.querySelector("[data-sofia='amount']")!, "getBoundingClientRect").mockReturnValue(box(100));
+    vi.spyOn(document.querySelector("[data-sofia='confirm']")!, "getBoundingClientRect").mockReturnValue(box(500));
+    fireEvent.click(screen.getByRole("button", { name: "Tomar tour con Sofía" }));
+    expect(screen.getByRole("dialog", { name: "Tour con Sofía" })).toHaveAttribute("data-sofia-guide-overlay");
+    advance(620);
+    const firstTop = (document.querySelector("[data-sofia-orb]") as HTMLElement).style.top;
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" })); advance(620);
+    const secondTop = (document.querySelector("[data-sofia-orb]") as HTMLElement).style.top;
+    expect(secondTop).not.toBe(firstTop);
+    expect(screen.getByRole("dialog", { name: "Tour con Sofía" }).textContent).toContain("Solo tú autorizas.");
   });
 });
 describe("invitation safety policy", () => {

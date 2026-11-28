@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Headset, X } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { ArrowLeft, ArrowRight, Compass, Headset, X } from "lucide-react";
 import { Button } from "./ui/button";
 import { useI18n } from "@/lib/i18n";
 import { useHideSofia } from "@/lib/preferences";
@@ -7,21 +8,31 @@ import { markOnce, SOFIA_TOUR_ACTIVE, OPEN_SOFIA } from "@/lib/sofia-controls";
 import { BackToClose } from "@/lib/back-close";
 import { GUIDE_OFFER_MS, SOFIA_GUIDE_AVAILABLE, SOFIA_GUIDE_OFFER_KEY, SOFIA_GUIDE_START, shouldOfferGuide, type GuideStep } from "@/lib/sofia-guide";
 
+const ORB = 60;
+const FLIGHT_MS = 620;
+type VisibleRect = { left: number; top: number; right: number; bottom: number; width: number; height: number };
+const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+
 /** Guidance stays inside the existing sheet. It never clicks an action or edits an input. */
 export function SofiaGuide({ children, steps, stage, blocked = false, className = "space-y-3", reserveClose = false }: { reserveClose?: boolean; className?: string; children: ReactNode; steps: GuideStep[]; stage: string; blocked?: boolean }) {
   const { lang } = useI18n();
   const en = lang === "en";
   const [hidden] = useHideSofia();
   const root = useRef<HTMLDivElement>(null), closeRef = useRef<HTMLButtonElement>(null);
+  const swipeX = useRef<number | null>(null);
   const [active, setActive] = useState(false), [offer, setOffer] = useState(false), [index, setIndex] = useState(0);
   const [available, setAvailable] = useState<GuideStep[]>([]);
   const [paused, setPaused] = useState(false);
+  const [flying, setFlying] = useState(true);
+  const [rect, setRect] = useState<VisibleRect | null>(null);
+  const [vp, setVp] = useState({ w: 0, h: 0 });
+  const [sheetScroll, setSheetScroll] = useState(0);
   const measuredSteps = useRef<GuideStep[]>([]), measuredPause = useRef(false);
   const disabled = blocked || paused;
   const isTop = () => {
     const dialog = root.current?.closest("[role='dialog']");
     const top = Array.from(document.querySelectorAll("[role='dialog']:not([data-state='closed'])")).at(-1);
-    return !top || top === dialog;
+    return !top || top === dialog || Boolean(dialog?.contains(top ?? null));
   };
   const activity = useRef(Date.now()), changes = useRef(0), previousStage = useRef(stage);
   const close = () => { setActive(false); setOffer(false); };
@@ -30,6 +41,8 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
     markOnce(SOFIA_GUIDE_OFFER_KEY, sessionStorage);
     setOffer(false); setIndex(0); setActive(true);
   };
+  const go = (direction: number) => setIndex((n) => clamp(n + direction, 0, Math.max(0, available.length - 1)));
+
   useEffect(() => {
     const getSteps = () => {
       const nextPause = Boolean(root.current?.querySelector("[data-sofia-stop]"));
@@ -73,7 +86,7 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
       const el = root.current;
       const dialog = el?.closest("[role='dialog']");
       const topDialog = Array.from(document.querySelectorAll("[role='dialog']:not([data-state='closed'])")).at(-1);
-      const visible = document.visibilityState === "visible" && (!topDialog || topDialog === dialog);
+      const visible = document.visibilityState === "visible" && (!topDialog || topDialog === dialog || Boolean(dialog?.contains(topDialog)));
       if (!shouldOfferGuide({ idleMs: Date.now() - activity.current, explorations: changes.current, hidden, blocked: disabled, offered, visible }) || !available.length) return;
       if (markOnce(SOFIA_GUIDE_OFFER_KEY, sessionStorage)) { setOffer(true); offered = true; }
     }, 1000);
@@ -82,10 +95,21 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
   useEffect(() => { if (!offer) return; const timer = setTimeout(() => setOffer(false), GUIDE_OFFER_MS); return () => clearTimeout(timer); }, [offer]);
   useEffect(() => {
     if (!active) return;
-    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); close(); } };
-    document.addEventListener("keydown", escape, true);
-    return () => document.removeEventListener("keydown", escape, true);
-  }, [active]);
+    const keys = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); close(); }
+      if (event.key === "ArrowRight") { event.preventDefault(); go(1); }
+      if (event.key === "ArrowLeft") { event.preventDefault(); go(-1); }
+    };
+    document.addEventListener("keydown", keys, true);
+    return () => document.removeEventListener("keydown", keys, true);
+  }, [active, available.length]);
+  useEffect(() => {
+    if (!active || disabled) return;
+    setFlying(true);
+    const timer = window.setTimeout(() => setFlying(false), FLIGHT_MS);
+    return () => window.clearTimeout(timer);
+  }, [active, index, disabled]);
+
   const safeIndex = Math.min(index, Math.max(0, available.length - 1));
   const step = available[safeIndex];
   useEffect(() => {
@@ -93,22 +117,112 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
     const el = root.current?.querySelector<HTMLElement>(step.target);
     if (!el) return;
     el.classList.add("sofia-guided-target");
-    el.scrollIntoView?.({ block: "start", behavior: "auto" });
     return () => el.classList.remove("sofia-guided-target");
   }, [active, step, disabled]);
-  return <div ref={root} data-sofia-guide-ready={!disabled && available.length > 0 ? "" : undefined} className={`min-w-0 ${className}`} onPointerDownCapture={() => { activity.current = Date.now(); setOffer(false); }} onInputCapture={() => { activity.current = Date.now(); setOffer(false); }}>
-    {!disabled && available.length > 0 && <div className="sticky top-0 z-20 bg-background">
-      {active && step ? <section aria-label={en ? "Tour with Sophia" : "Tour con Sofía"} className="sofia-bubble rounded-lg border border-sofia-text/30 bg-sofia-surface px-3 py-2 text-foreground">
+  useLayoutEffect(() => {
+    if (!active || !step || disabled) return;
+    const el = root.current?.querySelector<HTMLElement>(step.target);
+    if (!el) return;
+    const sheet = root.current?.closest<HTMLElement>("[role='dialog']") ?? null;
+    const measure = () => {
+      const hostRect = sheet?.getBoundingClientRect();
+      const w = sheet?.clientWidth || window.innerWidth;
+      const h = sheet?.clientHeight || window.innerHeight;
+      const baseX = hostRect?.left ?? 0, baseY = hostRect?.top ?? 0;
+      const raw = el.getBoundingClientRect();
+      const left = clamp(raw.left - baseX, 0, w), right = clamp(raw.right - baseX, 0, w);
+      const top = clamp(raw.top - baseY, 0, h), bottom = clamp(raw.bottom - baseY, 0, h);
+      setVp({ w, h });
+      setSheetScroll(sheet?.scrollTop ?? 0);
+      setRect(right > left && bottom > top ? { left, top, right, bottom, width: right - left, height: bottom - top } : null);
+    };
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+    const viewportHeight = sheet?.clientHeight || window.innerHeight;
+    const block = el.getBoundingClientRect().height > viewportHeight * 0.45 ? "start" : "center";
+    el.scrollIntoView?.({ block, behavior: reduced ? "auto" : "smooth" });
+    measure();
+    const timers = [60, 260, FLIGHT_MS].map((ms) => window.setTimeout(measure, ms));
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, true);
+    sheet?.addEventListener("scroll", measure, { passive: true });
+    return () => {
+      timers.forEach(window.clearTimeout);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure, true);
+      sheet?.removeEventListener("scroll", measure);
+    };
+  }, [active, step, disabled]);
+
+  const sheet = active ? root.current?.closest<HTMLElement>("[role='dialog']") ?? null : null;
+  let overlay: ReactNode = null;
+  if (active && step && !disabled && vp.w > 0 && typeof document !== "undefined") {
+    const pad = 12;
+    const orbX = rect ? clamp(rect.left + rect.width / 2 - ORB / 2, 26, Math.max(26, vp.w - ORB - 26)) : Math.max(26, vp.w - ORB - 26);
+    const aboveSpace = rect ? rect.top - pad : 0;
+    const belowSpace = rect ? vp.h - rect.bottom - pad : 0;
+    // Give the explanation the larger side of the target; the orb travels to the opposite edge.
+    // This keeps Next/Finish visible instead of trapping them in a tiny scrolling bubble.
+    const lower = rect ? belowSpace < 190 && aboveSpace > belowSpace : true;
+    const desiredOrbY = rect ? (lower ? rect.bottom + 10 : rect.top - ORB - 10) : vp.h - ORB - 96;
+    const orbY = clamp(desiredOrbY, 18, Math.max(18, vp.h - ORB - 18));
+    const cardW = Math.min(320, vp.w - pad * 2);
+    const cardX = clamp(orbX + ORB / 2 - cardW / 2, pad, Math.max(pad, vp.w - cardW - pad));
+    const nameFlip = orbX + ORB + 62 > vp.w - pad;
+    const cardStyle: CSSProperties = lower
+      ? { left: cardX, width: cardW, bottom: Math.max(pad, vp.h - (rect?.top ?? orbY + ORB) + 10), maxHeight: Math.max(120, (rect?.top ?? orbY) - pad - 10) }
+      : { left: cardX, width: cardW, top: (rect?.bottom ?? orbY + ORB) + 10, maxHeight: Math.max(120, vp.h - (rect?.bottom ?? orbY + ORB) - pad - 10) };
+    const dimPath = `M0 0H${vp.w}V${vp.h}H0Z` + (rect ? `M${rect.left} ${rect.top}H${rect.right}V${rect.bottom}H${rect.left}Z` : "");
+    const text = en ? step.en : step.es;
+    const words = text.split(" ");
+    const last = safeIndex >= available.length - 1;
+    const overlayStyle: CSSProperties = sheet
+      ? { position: "absolute", left: 0, top: sheetScroll, width: vp.w, height: vp.h }
+      : { position: "fixed", inset: 0 };
+    overlay = createPortal(
+      <div data-sofia-guide-overlay className="pointer-events-none z-[60] overflow-hidden" role="dialog" aria-modal="true" aria-label={en ? "Tour with Sophia" : "Tour con Sofía"} style={overlayStyle}>
         <BackToClose closeRef={closeRef} />
-        <div className="flex items-center justify-between gap-2"><span className="flex items-center gap-2 text-xs font-semibold text-sofia-text"><Headset size={16} />{en ? "Sophia" : "Sofía"} · {safeIndex + 1}/{available.length}</span><Button ref={closeRef} size="icon" variant="ghost" className={`size-11 shrink-0 ${reserveClose ? "mr-10" : ""}`} onClick={close} aria-label={en ? "Close tour" : "Cerrar tour"}><X size={16} /></Button></div>
-        <p className="text-xs leading-5" aria-live="polite">{en ? step.en : step.es}</p>
-        <div className="mt-1 flex items-center justify-between gap-2"><Button size="icon" variant="ghost" className="size-11" disabled={index === 0} onClick={() => setIndex((n) => Math.max(0, n - 1))} aria-label={en ? "Previous step" : "Paso anterior"}><ArrowLeft size={16} /></Button><Button variant="ghost" className="min-h-11 text-xs text-sofia-text" onClick={() => safeIndex >= available.length - 1 ? close() : setIndex((n) => n + 1)}>{safeIndex >= available.length - 1 ? (en ? "Keep exploring" : "Seguir explorando") : (en ? "Next" : "Siguiente")}<ArrowRight size={16} /></Button></div>
-      </section> : <div className={`flex items-center justify-end gap-2 ${reserveClose ? "pr-10" : ""}`}>
+        <svg className="sofia-dimmer pointer-events-none absolute inset-0 size-full" viewBox={`0 0 ${vp.w} ${vp.h}`} preserveAspectRatio="none" aria-hidden>
+          <path className="pointer-events-auto" d={dimPath} fillRule="evenodd" onClick={close} />
+        </svg>
+        {rect && <div className="sofia-spot pointer-events-none absolute rounded-2xl transition-all duration-500" style={{ left: rect.left - 6, top: rect.top - 6, width: rect.width + 12, height: rect.height + 12 }} />}
+        <div data-sofia-orb className="sofia-orb pointer-events-none absolute" style={{ left: orbX, top: orbY, width: ORB, height: ORB }} aria-hidden>
+          <span className="sofia-halo absolute inset-[-16px] rounded-full" />
+          <span className="sofia-beacon" /><span className="sofia-beacon" />
+          <span className="sofia-orbit absolute inset-[-12px]"><i /><i /><i /></span>
+          <span key={`b${safeIndex}`} className="sofia-burst absolute inset-0">{[0, 1, 2, 3, 4, 5, 6, 7].map((n) => <i key={n} style={{ "--a": `${n * 45}deg` } as CSSProperties} />)}</span>
+          <span key={`s${safeIndex}`} className={`sofia-fab sofia-core sofia-body grid size-full place-items-center rounded-full text-sofia-foreground ${flying ? "sofia-spin" : ""}`}><Headset size={28} /></span>
+          <span className={`sofia-name rounded-full px-2 py-0.5 text-[10px] font-bold text-sofia-foreground ${nameFlip ? "sofia-name-flip" : ""}`}>{en ? "Sophia" : "Sofía"}</span>
+        </div>
+        {!flying && <div key={safeIndex}
+          className="sofia-bubble pointer-events-auto absolute overflow-y-auto rounded-3xl border border-sofia-text/30 bg-card p-3 shadow-xl"
+          style={cardStyle}
+          onTouchStart={(event) => { swipeX.current = event.touches[0]?.clientX ?? null; }}
+          onTouchEnd={(event) => { const x = event.changedTouches[0]?.clientX; if (swipeX.current != null && x != null && Math.abs(x - swipeX.current) > 50) go(x < swipeX.current ? 1 : -1); swipeX.current = null; }}>
+          <div className="flex items-center gap-2">
+            <p className="min-w-0 flex-1 text-xs"><span className="font-semibold text-sofia-text">{en ? "Sophia" : "Sofía"}</span> <span className="text-muted-foreground">· {safeIndex + 1}/{available.length}</span></p>
+            <Button ref={closeRef} type="button" variant="ghost" size="icon" onClick={close} aria-label={en ? "Close tour" : "Cerrar tour"} className="size-11 shrink-0 text-muted-foreground"><X size={18} /></Button>
+          </div>
+          <p className="mt-1 text-[15px] font-medium leading-6" aria-live="polite">{words.map((word, n) => <span key={n} className="sofia-word" style={{ animationDelay: `${n * 45}ms` }}>{word} </span>)}</p>
+          <div className="sticky bottom-0 z-10 -mx-3 -mb-3 mt-3 flex items-center gap-2 rounded-b-3xl bg-card px-3 pb-3 pt-2">
+            <div className="flex flex-1 gap-1" aria-label={`${safeIndex + 1}/${available.length}`}>{available.map((item, n) => <span key={item.target} className={`h-1.5 rounded-full transition-all duration-300 ${n === safeIndex ? "w-5 bg-sofia-text" : "w-1.5 bg-muted-foreground/30"}`} />)}</div>
+            {safeIndex > 0 && <Button type="button" size="sm" variant="ghost" className="min-h-11 min-w-11" onClick={() => go(-1)} aria-label={en ? "Back" : "Atrás"}><ArrowLeft size={16} /></Button>}
+            <Button type="button" size="sm" className="min-h-11 whitespace-nowrap font-bold" onClick={last ? close : () => go(1)}>
+              {last ? <><Compass size={16} />{en ? "Keep exploring" : "Seguir explorando"}</> : <>{en ? "Next" : "Siguiente"}<ArrowRight size={16} /></>}
+            </Button>
+          </div>
+        </div>}
+      </div>, sheet ?? document.body);
+  }
+
+  return <div ref={root} data-sofia-guide-ready={!disabled && available.length > 0 ? "" : undefined} className={`min-w-0 ${className}`} onPointerDownCapture={() => { activity.current = Date.now(); setOffer(false); }} onInputCapture={() => { activity.current = Date.now(); setOffer(false); }}>
+    {!disabled && available.length > 0 && !active && <div className="sticky top-0 z-20 bg-background">
+      <div className={`flex items-center justify-end gap-2 ${reserveClose ? "pr-10" : ""}`}>
         {offer && <p className="text-xs leading-4 text-sofia-text" role="status">{en ? "Would you like me to guide you?" : "¿Te acompaño paso a paso?"}</p>}
         <Button variant="ghost" className={`min-h-11 shrink-0 gap-1.5 rounded-full border border-sofia-text/30 bg-sofia-surface px-3 text-xs font-medium text-sofia-text hover:bg-sofia-surface ${offer ? "sofia-guide-invite" : ""}`} title={en ? "Take tour with Sophia" : "Tomar tour con Sofía"} aria-label={en ? "Take tour with Sophia" : "Tomar tour con Sofía"} onClick={start}><Headset size={16} />{en ? "Sophia helps you" : "Sofía te ayuda"}</Button>
         {offer && <Button variant="ghost" size="icon" className="size-11 shrink-0" aria-label={en ? "Dismiss suggestion" : "Cerrar sugerencia"} onClick={() => setOffer(false)}><X size={14} /></Button>}
-      </div>}
+      </div>
     </div>}
     {children}
+    {overlay}
   </div>;
 }
