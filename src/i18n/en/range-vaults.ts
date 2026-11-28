@@ -363,7 +363,7 @@ export const rangeVaults: Record<string, string> = {
   "Tu Bóveda TRUMP": "Your TRUMP Vault",
   "Bóveda Bitcoin": "Bitcoin Vault",
   "Tu Bóveda Bitcoin": "Your Bitcoin Vault",
-  "₿ Bitcoin · Rango Activo": "₿ Bitcoin · Active Range",
+  "Bitcoin · Rango Activo": "Bitcoin · Active Range",
   "Rango activo": "Active range",
   "Bitcoin, la moneda digital original": "Bitcoin, the original digital currency",
   "Intereses impulsados por el volumen de Bitcoin, la moneda digital original y la más negociada del mundo. Tu dinero trabaja concentrado en la zona más activa de intercambio: mientras el precio esté en rango, cosechas a máxima velocidad. Si el mercado se mueve fuerte, el piloto automático rebalancea y reinvierte tus ganancias para mantenerte en la jugada.": "Interest powered by the volume of Bitcoin, the original and most traded digital currency in the world. Your money works concentrated in the most active trading zone: while the price is in range, you harvest at full speed. If the market moves hard, the autopilot rebalances and reinvests your earnings to keep you in the game.",

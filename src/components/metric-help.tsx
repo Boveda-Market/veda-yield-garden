@@ -1,11 +1,12 @@
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { HelpCircle } from "lucide-react";
 import { Dialog, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ActionSheetContent } from "@/components/ui/action-sheet";
 import { useT } from "@/lib/i18n";
 
 /** One tappable metric: label, big value, optional sub-line and the Spanish key of its plain-language explanation. */
-export type MetricTile = { label: string; value: string; sub?: string | undefined; help?: string | undefined; accent?: boolean; wide?: boolean; change?: number | null | undefined };
+export type MetricTile = { label: string; value: string; sub?: ReactNode | undefined; help?: string | undefined; accent?: boolean; wide?: boolean; change?: number | null | undefined };
 
 /** Percent change vs. the previous 24 h, as Meteora shows it: ▲ 192% / ▼ 13%. */
 export function ChangeLine({ change, className = "" }: { change: number | null | undefined; className?: string }) {

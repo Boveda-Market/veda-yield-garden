@@ -27,7 +27,7 @@ export function BtcBannerSlide({ index, cta }: { index: number; cta: React.React
   const body = "relative isolate flex h-full flex-col overflow-hidden rounded-[14px] bg-[image:var(--gradient-hot-surface)] px-3 py-2.5 text-hot-foreground";
   if (index === 0) return <span className={body}>
     <BitcoinBlocks />
-    <span className="relative flex items-center justify-between gap-2"><span className="rounded-full bg-hot-surface/85 px-2 py-0.5 text-[10px] font-black uppercase">₿ {t("Nueva")} · ● {t("En vivo")}</span>{aprChip}</span>
+    <span className="relative flex items-center justify-between gap-2"><span className="rounded-full bg-hot-surface/85 px-2 py-0.5 text-[10px] font-black uppercase"><img src="/tokens/btc.svg" alt="" aria-hidden width={12} height={12} className="inline h-3 w-3 rounded-full align-[-1px]" /> {t("Nueva")} · ● {t("En vivo")}</span>{aprChip}</span>
     <VaultTitle vault={vault} className="relative mt-1 h-6" />
     <span className="relative mt-1.5 font-display text-base font-black leading-tight drop-shadow-[0_1px_6px_var(--hot-surface)]">{t("El oro digital, cobrando para ti.")}</span>
     <span className={bar}>{cta}</span>

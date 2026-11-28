@@ -43,7 +43,7 @@ export function BitcoinSections() {
     <section aria-label={t("¿Compraste Dogecoin o Shiba y solo esperaste?")} className="mb-4 py-8">
       <h2 className="font-display text-2xl font-bold">{t("¿Compraste Dogecoin o Shiba y solo esperaste?")}</h2>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{t("Hay otra forma de tener Bitcoin: que trabaje para ti mientras lo tienes.")}</p>
-      <ul className="mt-5 grid gap-3 sm:grid-cols-3">{COMPARE.map((c, i) => <li key={c.title} className={`rounded-2xl border p-4 ${i === 2 ? "border-primary bg-primary/5" : "border-border bg-card"}`}><p className="text-2xl" aria-hidden>{c.icon}</p><h3 className="mt-2 font-display font-bold">{t(c.title)}</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">{t(c.body)}</p></li>)}</ul>
+      <ul className="mt-5 grid gap-3 sm:grid-cols-3">{COMPARE.map((c, i) => <li key={c.title} className={`rounded-2xl border p-4 ${i === 2 ? "border-primary bg-primary/5" : "border-border bg-card"}`}><p className="text-2xl" aria-hidden>{c.icon === "₿" ? <img src="/tokens/btc.svg" alt="" width={28} height={28} className="h-7 w-7" /> : c.icon}</p><h3 className="mt-2 font-display font-bold">{t(c.title)}</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">{t(c.body)}</p></li>)}</ul>
     </section>
     <section aria-label={t("¿De dónde salen los intereses?")} className="mb-4 py-8">
       <h2 className="font-display text-2xl font-bold">{t("¿De dónde salen los intereses?")}</h2>

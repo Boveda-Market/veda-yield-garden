@@ -63,7 +63,7 @@ export function HomeCtas() {
     <div className="grid grid-cols-3 gap-2">{tiles.map((v) => <Link key={v.id} to="/app" hash={`open-${v.id}`} className={`${v.skin} hot-ring group block min-w-0 rounded-2xl p-[2px] shadow-[var(--shadow-hot)] transition-transform active:scale-[0.98]`}>
       <span className="relative isolate flex h-16 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[14px] bg-[image:var(--gradient-hot-surface)] px-1 text-hot-foreground">
         <span aria-hidden className="cta-shimmer pointer-events-none absolute inset-y-0 left-0 z-10 w-1/3 bg-gradient-to-r from-transparent via-hot-foreground/30 to-transparent" />
-        <span aria-hidden className="text-xl leading-none">{v.icon}</span>
+        <span aria-hidden className="text-xl leading-none">{v.icon === "₿" ? <img src="/tokens/btc.svg" alt="" width={20} height={20} className="h-5 w-5 rounded-full" /> : v.icon}</span>
         <span className="flex items-center gap-0.5 font-display text-xs font-black uppercase">{v.name}<ArrowRight size={12} aria-hidden /></span>
         <span className="sr-only">{t("Ver bóveda inteligente")}</span>
       </span>
