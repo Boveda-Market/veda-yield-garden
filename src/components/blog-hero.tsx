@@ -13,7 +13,7 @@ import porchCover from "@/assets/blog/blog-cover-porch.jpg.asset.json";
 import scamCover from "@/assets/blog/blog-cover-scam.jpg.asset.json";
 import jobsCover from "@/assets/blog/blog-cover-jobs.jpg.asset.json";
 import loanCover from "@/assets/blog/blog-cover-loan.jpg.asset.json";
-import microCover from "@/assets/blog/microsavings-warm-painting.jpg.asset.json";
+import microCover from "@/assets/blog/microsavings-conceptual-ink.jpg.asset.json";
 
 type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro";
 
@@ -40,8 +40,8 @@ type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: 
 const COVERS: Record<Scene, Cover> = {
   micro: {
     url: microCover.url,
-    altEs: "Ilustración de una mujer sonriente en la mesa de su cocina por la noche, echando una moneda en un frasco de vidrio mientras sostiene su celular, junto a una hoja con fechas de pago.",
-    altEn: "Illustration of a smiling woman at her kitchen table at night, dropping a coin into a glass jar while holding her phone, next to a sheet with payment dates.",
+    altEs: "Ilustración en tinta y acuarela de una mujer echando una moneda en un frasco con monedas y un pequeño brote verde mientras sostiene su celular, junto a una hoja sobre la mesa de su cocina.",
+    altEn: "Ink and watercolor illustration of a woman dropping a coin into a jar of coins with a small green seedling while holding her phone, next to a sheet of paper on her kitchen table.",
     capEs: "Los mismos pocos dólares pueden pagar cargos… o empezar tu colchón.",
     capEn: "The same few dollars can pay fees… or start your cushion.",
   },
