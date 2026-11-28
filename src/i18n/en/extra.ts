@@ -1138,6 +1138,8 @@ export const extra: Record<string, string> = {
   "Para cerrar firmarás dos transacciones: 1) vender la posición y 2) pasarlo a dólares. Cerrar antes de tiempo no tiene comisión.": "To close you'll sign two transactions: 1) sell the position and 2) convert it to dollars. Closing early has no fee.",
   "Inv.": "Inv.",
   "Precio en vivo": "Live price",
+  "Actualizando precio…": "Updating price…",
+  "Precio en vivo · actualizado hace {s} s": "Live price · updated {s} s ago",
   "Ganancia actual": "Current profit",
   "Ver posición": "View position",
   "Premio": "Prize",

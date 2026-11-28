@@ -70,16 +70,39 @@ export function WithdrawalSimulation({ wallet, position, vaultId, onClose, migra
     if (!input.success || step) return;
     const id = ++runId.current;
     setPending(true); setResult(null); setAccepted(false); setMessage(null);
-    try { const r = await simulate({ data: input.data }); if (id === runId.current) setResult(r); }
+    try { const r = await simulate({ data: input.data }); if (id === runId.current) { setResult(r); setQuotedAt(Date.now()); } }
     catch { if (id === runId.current) setResult({ success: false, sent: false, message: t("No se pudo consultar el retiro. No se firmó ni envió nada.") }); }
     finally { if (id === runId.current) setPending(false); }
   }
+  // Live quote, as in DeFi: refresh silently every 15 s while the review is open and nothing is being signed.
+  const [quotedAt, setQuotedAt] = useState(0);
+  const [now, setNow] = useState(Date.now());
+  const [refreshing, setRefreshing] = useState(false);
+  async function refresh() {
+    if (!input.success || step || pending || signature || finished) return;
+    const id = ++runId.current;
+    setRefreshing(true);
+    try { const r = await simulate({ data: input.data }); if (id === runId.current && r.success) { setResult(r); setQuotedAt(Date.now()); } }
+    catch { /* keep the last quote; the next tick retries */ }
+    finally { if (id === runId.current) setRefreshing(false); }
+  }
+  const live = Boolean(result?.success) && !signature && !finished && !kept;
+  useEffect(() => {
+    if (!live) return;
+    const tick = setInterval(() => { setNow(Date.now()); if (document.visibilityState === "visible" && Date.now() - quotedAt >= 15_000) void refresh(); }, 1_000);
+    return () => clearInterval(tick);
+  }, [live, quotedAt, step, pending, percent]); // eslint-disable-line react-hooks/exhaustive-deps
+  const age = quotedAt ? Math.max(0, Math.floor((now - quotedAt) / 1000)) : 0;
+  // Position total in dollars, derived from the current quote, so each percent button shows its amount.
+  const totalUsd = result?.gross && percent > 0 ? Number(result.gross.replace(/,/g, "")) * 100 / percent : NaN;
+  const usdFor = (p: number) => Number.isFinite(totalUsd) ? `$${(totalUsd * p / 100).toFixed(2)}` : "";
   // Review starts automatically once the owner wallet and position are known.
   const autoKey = input.success ? `${address}:${positionAddress}:${percent}` : "";
   useEffect(() => { if (autoKey && !signature) void run(); }, [autoKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const canSign = input.success && session.authenticated && session.walletAddress === address && wallet === address;
   async function signWithdrawal() {
     if (!input.success || !canSign || pending || !result?.success || !result.feeRaw || !result.minimumNetRaw || finished || signature) return;
+    ++runId.current; setRefreshing(false);
     setPending(true); setMessage(null); setStep(t("Preparando tu retiro…"));
     try {
       const next = await prepare({ data: { ...input.data, maximumFeeRaw: result.feeRaw, minimumNetRaw: result.minimumNetRaw } });
@@ -123,7 +146,7 @@ export function WithdrawalSimulation({ wallet, position, vaultId, onClose, migra
     {kept ? <FundsKeptCard where="vault" onDone={onClose} /> : <>
     <DialogTitle>{migrateTo ? t("Cambiar a {v}", { v: t((dest ?? migrateTo).name) }) : <>{t("Retirar ·")}{" "}{coinLabel(vaultSymbol(vaultId))}</>}</DialogTitle>
     <DialogDescription>{migrateTo ? (rotate || percent === 100 ? t("Movemos todo tu dinero y ganancias.") : t("Mueves el {p}% y el resto sigue en tu bóveda actual.", { p: String(percent) })) : t("Elige cuánto retirar a tus dólares disponibles.")}</DialogDescription>
-    {!migrateTo && !finished && !signature && <div role="radiogroup" aria-label={t("Cuánto retirar")} className="grid grid-cols-4 gap-2">{EXIT_PERCENTS.map((p) => <Button key={p} type="button" role="radio" aria-checked={percent === p} variant={percent === p ? "default" : "outline"} disabled={Boolean(step)} onClick={() => { setPercent(p); setPctText(String(p)); setResult(null); setAccepted(false); setMessage(null); }}>{p === 100 ? t("Todo") : `${p}%`}</Button>)}</div>}
+    {!migrateTo && !finished && !signature && <div role="radiogroup" aria-label={t("Cuánto retirar")} className="grid grid-cols-4 gap-2">{EXIT_PERCENTS.map((p) => <Button key={p} type="button" role="radio" aria-checked={percent === p} variant={percent === p ? "default" : "outline"} className="h-auto min-h-11 flex-col gap-0 px-1 py-1.5" disabled={Boolean(step)} onClick={() => { setPercent(p); setPctText(String(p)); setResult(null); setAccepted(false); setMessage(null); }}><span>{p === 100 ? t("Todo") : `${p}%`}</span>{usdFor(p) && <span className="text-[11px] font-normal tabular-nums opacity-80">{usdFor(p)}</span>}</Button>)}</div>}
     {!migrateTo && !finished && !signature && <TapAmount label={t("Porcentaje a retirar")} inputMode="numeric" maxLength={3} suffix="%" value={pctText} disabled={pending} onChange={(v) => { const d = v.replace(/\D/g, "").slice(0, 3); setPctText(d); const n = Number(d); if (n >= 1 && n <= 100 && n !== percent) { setPercent(n); setResult(null); setAccepted(false); setMessage(null); } }} onCommit={() => setPctText(String(percent))} />}
     {!migrateTo && !finished && !signature && percent !== 100 && <p className="text-xs text-muted-foreground">{t("Retiras el {p}% y el resto sigue invirtiendo en la bóveda.", { p: String(percent) })}</p>}
     {migrateTo && !rotate && !finished && !signature && <div role="radiogroup" aria-label={t("Cuánto mover")} className="grid grid-cols-3 gap-2">{MOVE_PERCENTS.map((p) => <Button key={p} type="button" role="radio" aria-checked={percent === p} variant={percent === p ? "default" : "outline"} className="min-h-11" disabled={Boolean(step)} onClick={() => { setPercent(p); setPctText(String(p)); setResult(null); setAccepted(false); setMessage(null); }}>{p === 100 ? t("Todo") : `${p}%`}</Button>)}</div>}
@@ -137,6 +160,7 @@ export function WithdrawalSimulation({ wallet, position, vaultId, onClose, migra
       {!result.success && <><p className="font-semibold">{t("Retiro no disponible")}</p><p className="leading-6 text-muted-foreground">{result.message}</p></>}
       {result.gross && <>
         <ReceiveCard label={migrateTo ? t("Moverás aproximadamente") : t("Recibes aproximadamente")} amount={result.net ?? "—"} unit="$" sub={result.minimumNet ? `${t("Mínimo garantizado:")} $${result.minimumNet}` : undefined} />
+        {live && <p className="flex items-center justify-between gap-2 text-xs text-muted-foreground" aria-live="off"><span className="flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full bg-primary ${refreshing ? "animate-pulse" : ""}`} />{refreshing ? t("Actualizando precio…") : t("Precio en vivo · actualizado hace {s} s", { s: String(age) })}</span><button type="button" className="underline disabled:opacity-50" disabled={refreshing || pending} onClick={() => void refresh()}>{t("Actualizar")}</button></p>}
         <DetailsToggle><dl className="grid gap-2 rounded-xl border border-border p-4">
           <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Valor de tu posición")}</dt><dd>${result.gross}</dd></div>
           {<div className="flex justify-between gap-3"><dt><ServiceFeeLabel t={t} /></dt><dd>−${result.fee}</dd></div>}
