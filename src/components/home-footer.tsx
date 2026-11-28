@@ -7,12 +7,11 @@ import { useI18n, useT } from "@/lib/i18n";
 
 const DISCLAIMERS: [string, string][] = [
   ["Propósito de la plataforma", "Bóveda Market es una interfaz tecnológica creada para que cualquier persona pueda convertirse en proveedor de liquidez en la red Solana de manera simple y automatizada. En lugar de mantener monedas inactivas («holdear» sin generar nada), una bóveda inteligente le da un propósito productivo a tu capital: ponerlo a trabajar facilitando transacciones en el mercado y cobrando microcomisiones las 24 horas del día."],
-  ["Lo que aporta tu liquidez", "A la red: fortaleces la descentralización con piscinas de intercambio públicas, abiertas 24/7 y sin intermediarios bancarios. A los traders: permites compras y ventas inmediatas, con menor deslizamiento de precio y tarifas más justas. A la moneda: le das profundidad de mercado y estabilidad, ayudando a absorber compras y ventas sin caídas abruptas. Tú haces posible ese comercio, y por eso recibes las comisiones de cada intercambio."],
   ["Descargo de no afiliación", "Bóveda Market es una herramienta independiente y no está afiliada, asociada, patrocinada ni respaldada por ninguna de las marcas, empresas, desarrolladores ni figuras públicas relacionadas con las monedas o temáticas de las bóvedas (incluyendo, entre otros, Rockstar Games, Take-Two Interactive, Donald J. Trump, The Trump Organization, Coinbase ni los creadores de tokens como GTA6 Coin o DCTY). Todos los nombres y marcas pertenecen a sus respectivos dueños y se mencionan solo para identificar mercados públicos."],
   ["Aviso de riesgo", "Bóveda Market no es un banco, exchange ni asesor financiero, y no custodia tus fondos: permanecen bajo el control exclusivo de tu billetera y operan en protocolos descentralizados públicos como Meteora. Las tasas estimadas (APR) son proyecciones variables basadas en el volumen reciente, no rendimientos garantizados. Aportar liquidez conlleva riesgo de mercado, fluctuación de precios y pérdida de capital."],
 ];
 
-/** Legal notes under the home footer links: purpose, liquidity benefits, non-affiliation and risk. */
+/** Legal notes under the home footer links: purpose, non-affiliation and risk. */
 function HomeDisclaimers() {
   const t = useT();
   return <div className="mx-auto mt-6 max-w-3xl space-y-3 text-[11px] leading-relaxed text-muted-foreground">
