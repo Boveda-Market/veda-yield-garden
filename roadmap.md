@@ -178,3 +178,6 @@
 - [x] Medir selección de métodos, regreso a las listas y reanudación de cotizaciones vigentes de Venmo, sin datos personales; catálogo validado y pruebas del recorrido.
 - [x] Medir cada cosecha confirmada, individual o agrupada, para el conteo semanal sin datos personales; catálogo validado y 12 pruebas aprobadas.
 - [ ] Verificar llegada del evento de cosecha en una sesión real (requiere cosecha autorizada del titular; no se movieron fondos en las pruebas).
+
+- [x] Convertir las portadas del blog a tinta y acuarela (GTA6 original), comprobar 30 artículos ES/EN en móvil y el índice en escritorio.
+- [x] Conservar la portada original de GTA6, excluida de la conversión.

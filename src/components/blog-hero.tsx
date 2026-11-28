@@ -1,18 +1,18 @@
-/** Editorial photo covers (AI-generated, illustrative only: no live data) that open each post by picturing its problem. */
-import atmCover from "@/assets/blog/blog-cover-atm.jpg.asset.json";
-import exchangeCover from "@/assets/blog/blog-cover-exchange.jpg.asset.json";
-import homeCover from "@/assets/blog/blog-cover-home.jpg.asset.json";
-import fearCover from "@/assets/blog/blog-cover-fear.jpg.asset.json";
-import keysCover from "@/assets/blog/blog-cover-keys.jpg.asset.json";
-import phoneCover from "@/assets/blog/blog-cover-phone.jpg.asset.json";
-import poolCover from "@/assets/blog/blog-cover-pool.jpg.asset.json";
-import privacyCover from "@/assets/blog/blog-cover-privacy.jpg.asset.json";
-import swingsCover from "@/assets/blog/blog-cover-swings.jpg.asset.json";
+/** Editorial covers (AI-generated ink illustrations, original GTA6 photo; no live data) that open each post by picturing its problem. */
+import atmCover from "@/assets/blog/ink-atm.jpg.asset.json";
+import exchangeCover from "@/assets/blog/ink-exchange.jpg.asset.json";
+import homeCover from "@/assets/blog/ink-home.jpg.asset.json";
+import fearCover from "@/assets/blog/ink-fear.jpg.asset.json";
+import keysCover from "@/assets/blog/ink-keys.jpg.asset.json";
+import phoneCover from "@/assets/blog/ink-phone.jpg.asset.json";
+import poolCover from "@/assets/blog/ink-pool.jpg.asset.json";
+import privacyCover from "@/assets/blog/ink-privacy.jpg.asset.json";
+import swingsCover from "@/assets/blog/ink-swings.jpg.asset.json";
 import gta6Cover from "@/assets/blog/blog-cover-gta6.jpg.asset.json";
-import porchCover from "@/assets/blog/blog-cover-porch.jpg.asset.json";
-import scamCover from "@/assets/blog/blog-cover-scam.jpg.asset.json";
-import jobsCover from "@/assets/blog/blog-cover-jobs.jpg.asset.json";
-import loanCover from "@/assets/blog/blog-cover-loan.jpg.asset.json";
+import porchCover from "@/assets/blog/ink-porch.jpg.asset.json";
+import scamCover from "@/assets/blog/ink-scam.jpg.asset.json";
+import jobsCover from "@/assets/blog/ink-jobs.jpg.asset.json";
+import loanCover from "@/assets/blog/ink-loan.jpg.asset.json";
 import microCover from "@/assets/blog/microsavings-conceptual-ink.jpg.asset.json";
 
 type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro";
@@ -47,8 +47,8 @@ const COVERS: Record<Scene, Cover> = {
   },
   loan: {
     url: loanCover.url,
-    altEs: "Hombre sentado de noche en el sofá de su casa mirando en el celular un préstamo aprobado, con un calendario de pagos impreso, una calculadora y un frasco con monedas sobre la mesa.",
-    altEn: "A man sitting on his couch at night looking at an approved loan on his phone, with a printed payment schedule, a calculator and a jar of coins on the table.",
+    altEs: "Ilustración de un hombre sentado en el sofá de su casa mirando su celular, con un calendario de pagos impreso, una calculadora y un frasco con monedas sobre la mesa.",
+    altEn: "Illustration of a man sitting on his couch looking at his phone, with a printed payment schedule, a calculator and a jar of coins on the table.",
     capEs: "El dinero llegó en minutos. Las cuotas también tienen fecha.",
     capEn: "The money arrived in minutes. The payments have due dates too.",
   },
@@ -61,8 +61,8 @@ const COVERS: Record<Scene, Cover> = {
   },
   porch: {
     url: porchCover.url,
-    altEs: "Porche de noche con un timbre con cámara encendido junto a la puerta y, en primer plano, un celular sobre una banca mostrando una pantalla de acceso con un candado abierto.",
-    altEn: "A porch at night with a lit camera doorbell beside the door and, in the foreground, a phone on a bench showing a sign-in screen with an open padlock.",
+    altEs: "Porche de noche con un timbre con cámara encendido junto a la puerta y, en primer plano, un celular sobre una banca mostrando una pantalla de acceso con un candado.",
+    altEn: "A porch at night with a lit camera doorbell beside the door and, in the foreground, a phone on a bench showing a sign-in screen with a padlock.",
     capEs: "La cámara vigila la puerta… pero el candado que quedó abierto está en el celular.",
     capEn: "The camera watches the door… but the lock left open is on the phone.",
   },
@@ -117,8 +117,8 @@ const COVERS: Record<Scene, Cover> = {
   },
   fear: {
     url: fearCover.url,
-    altEs: "Persona preocupada mirando un teléfono con una gráfica en caída y avisos flotantes, junto a una moneda física de Bitcoin.",
-    altEn: "A worried person looking at a phone showing a falling chart and floating alerts, next to a physical Bitcoin coin.",
+    altEs: "Ilustración de una persona preocupada junto a un teléfono con una gráfica en caída y avisos flotantes, junto a una moneda física de Bitcoin.",
+    altEn: "Illustration of a worried person next to a phone showing a falling chart and floating alerts, next to a physical Bitcoin coin.",
     capEs: "El precio cae, llegan las alertas y el Bitcoin sigue quieto.",
     capEn: "Price falls, alerts pile up and the Bitcoin just sits there.",
   },

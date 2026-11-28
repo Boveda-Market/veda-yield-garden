@@ -6,13 +6,14 @@ import { POSTS, postHead } from "@/components/blog-layout";
 
 afterEach(cleanup);
 
-describe("blog photo covers", () => {
-  it("gives every post a realistic photo cover with alt and caption in both languages", () => {
+describe("blog editorial covers", () => {
+  it("gives every post a cover with alt and caption in both languages", () => {
     for (const p of POSTS) {
       const cover = heroCover(p.to);
       expect(cover, `missing cover for ${p.to}`).not.toBeNull();
-      expect(cover!.url.startsWith("/__l5e/assets-v1/"), `${p.to} cover url`).toBe(true);
-      for (const text of [cover!.altEs, cover!.altEn, cover!.capEs, cover!.capEn]) {
+      if (!cover) throw new Error(`Missing cover for ${p.to}`);
+      expect(cover.url.startsWith("/__l5e/assets-v1/"), `${p.to} cover url`).toBe(true);
+      for (const text of [cover.altEs, cover.altEn, cover.capEs, cover.capEn]) {
         expect(text.trim().length).toBeGreaterThan(10);
       }
     }
