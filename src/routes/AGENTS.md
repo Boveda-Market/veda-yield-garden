@@ -11,3 +11,4 @@
 - Blog authors: AUTHORS in blog-layout.tsx includes «sofia» (Sofía Holdd), the persona voice for adoption/savings posts; adoption posts contrast Yahoo Finance headlines with Google Trends searches, citing each source.
 - Every blog post opens with an AI-generated realistic photo cover (blog-hero.tsx, HERO_BY_PATH keyed by the Spanish path, pointers under src/assets/blog) picturing its problem; new posts must add a cover. Stick-figure SVG scenes were rejected by the user.
 - Blog index (BlogIndex in blog-layout.tsx) is «La columna de Sofía»: Sofía avatar header, lavender lead card for the newest post, then compact title rows, so 4+ titles fit the phone first fold.
+- Blog posts end with an automatic «Sigue leyendo» (relatedPosts in blog-layout.tsx, same category first) and include inline Links to related posts/guides in the same language, for internal SEO linking.
