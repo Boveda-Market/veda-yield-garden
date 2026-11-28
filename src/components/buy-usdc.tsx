@@ -54,8 +54,9 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
     if (resumePlay) saveResumePlay({ ...resumePlay, baseline: before.usdc.toString() });
   }
   function finishTransfer() { setChoosing(false); setTransferring(false); void queryClient.invalidateQueries(); if (resume || resumePlay) void navigate({ to: "/wallet" }); }
-  async function pay(provider: "coinbase" | "card") {
+  async function pay(provider: "coinbase" | "card", method: "coinbase" | "card" | "apple_pay" | "paypal" = provider) {
     setChoosing(false); setError(null);
+    window.__lovableEvents?.track?.("project.deposit_method_selected", { method, list: "methods" });
     // Open the Coinbase tab synchronously so pop-up blockers allow it.
     const tab = provider === "coinbase" ? window.open("", "_blank") : null;
     const release = provider === "coinbase" ? holdSessionForExternalFlow() : () => {};
@@ -99,11 +100,11 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
           <span className="min-w-0"><span className="flex flex-wrap items-center gap-2"><span className="block font-semibold">Coinbase</span><span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">{t("Recomendado")}</span></span>
           <span className="text-xs text-muted-foreground">{t("Compra directa de USDC (1 USDC ≈ $1). El monto se escribe en dólares.")}</span></span>
         </button>
-        <Button variant="outline" className="h-auto justify-start gap-3 rounded-lg p-4 text-left" onClick={() => setTransferring(true)}><img src="/brands/venmo.svg" alt="" className="size-8 rounded-md" /><span className="min-w-0 whitespace-normal"><span className="block font-semibold">{t("Transferir desde otra app")}</span><span className="text-xs text-muted-foreground">Venmo, PayPal, Coinbase…</span></span></Button>
+        <Button variant="outline" className="h-auto justify-start gap-3 rounded-lg p-4 text-left" onClick={() => { setTransferring(true); window.__lovableEvents?.track?.("project.deposit_method_selected", { method: "transfer", list: "methods" }); }}><img src="/brands/venmo.svg" alt="" className="size-8 rounded-md" /><span className="min-w-0 whitespace-normal"><span className="block font-semibold">{t("Transferir desde otra app")}</span><span className="text-xs text-muted-foreground">Venmo, PayPal, Coinbase…</span></span></Button>
         {session.buyUsdc && <>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("O paga con")}</p>
           <div className="grid grid-cols-3 gap-2">
-            {[["", "Apple Pay"], ["", "PayPal"], ["", t("Tarjeta")]].map(([, name]) => <button key={name} type="button" onClick={() => void pay("card")} className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border border-border p-2 text-sm font-semibold transition-colors hover:bg-muted"><CreditCard size={18} className="text-muted-foreground" />{name}</button>)}
+            {([{ method: "apple_pay", name: "Apple Pay" }, { method: "paypal", name: "PayPal" }, { method: "card", name: t("Tarjeta") }] as const).map(({ method, name }) => <button key={method} type="button" onClick={() => void pay("card", method)} className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border border-border p-2 text-sm font-semibold transition-colors hover:bg-muted"><CreditCard size={18} className="text-muted-foreground" />{name}</button>)}
           </div>
           <p className="text-xs text-muted-foreground">{t("Apple Pay, Google Pay, PayPal o tarjeta de débito vía MoonPay · Mínimo")} ${CARD_MIN_USD}. {t("Los métodos disponibles dependen de tu país.")}</p>
         </>}

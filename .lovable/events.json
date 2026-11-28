@@ -24,6 +24,106 @@
         ],
         "type": "object"
       }
+    },
+    "project.deposit_list_returned": {
+      "event_schema_version": 2,
+      "description": "A person returned to deposit methods or transfer sources without cancelling their quote.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "control": {
+            "enum": [
+              "back",
+              "understood"
+            ],
+            "type": "string"
+          },
+          "list": {
+            "enum": [
+              "methods",
+              "sources"
+            ],
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "venmo",
+              "paypal",
+              "robinhood",
+              "bitso",
+              "coinbase",
+              "kraken",
+              "binance",
+              "billetera"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "list",
+          "control"
+        ],
+        "type": "object"
+      }
+    },
+    "project.deposit_method_selected": {
+      "event_schema_version": 2,
+      "description": "A person selected a deposit purchase method, the transfer option, or a transfer source; this does not imply funds were sent.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "list": {
+            "enum": [
+              "methods",
+              "sources"
+            ],
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "coinbase",
+              "transfer",
+              "apple_pay",
+              "paypal",
+              "card",
+              "venmo",
+              "robinhood",
+              "bitso",
+              "kraken",
+              "binance",
+              "billetera"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "list"
+        ],
+        "type": "object"
+      }
+    },
+    "project.venmo_quote_resumed": {
+      "event_schema_version": 1,
+      "description": "An existing unexpired pending Venmo quote with a deposit address was restored successfully when entering transfers.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
     }
   }
 }

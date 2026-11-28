@@ -175,3 +175,4 @@
 - [x] Venmo: descartar cotizaciones sin envío de forma persistente, permitir otros métodos y conservar seguimiento de envíos tardíos.
 - [ ] Verificar «Entendido» y reanudación de Venmo en la sesión real del usuario (bloqueado: acceso Privy no disponible para la comprobación automática).
 - [x] Venmo: «Entendido» vuelve a los métodos sin cancelar; eliminar cancelación y advertencia, conservar dirección pendiente hasta vencimiento.
+- [x] Medir selección de métodos, regreso a las listas y reanudación de cotizaciones vigentes de Venmo, sin datos personales; catálogo validado y pruebas del recorrido.

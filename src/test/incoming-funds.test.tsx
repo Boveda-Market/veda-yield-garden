@@ -13,8 +13,9 @@ vi.mock("@/components/idle-logout", () => ({ holdSessionForExternalFlow: () => (
 vi.mock("@/components/action-success", () => ({ ActionSuccess: ({ onClose }: { onClose: () => void }) => <button onClick={onClose}>Open vault</button> }));
 const entry = { id: "one", source: "venmo", mode: "pyusd", deposit_address: "7eAb9SwyxdZj6jr88pMAnGAG41iPgMNa67xGT377zFT7", deposit_amount: "25", settle_amount: "24.5", status: "waiting", expires_at: new Date(Date.now() + 900_000).toISOString(), closed: false, credited: false, settle_hash: null, received_micro: null };
 function mount(onContinue?: () => void, onClose = () => {}) { return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><IncomingFunds onClose={onClose} {...(onContinue ? { onContinue } : {})} /></QueryClientProvider>); }
-beforeEach(() => { vi.clearAllMocks(); mocks.resume.mockResolvedValue(null); mocks.quote.mockResolvedValue({ id: "quote", depositAmount: "25", settleAmount: "24.5", expiresAt: entry.expires_at }); mocks.start.mockResolvedValue(entry); });
-afterEach(cleanup);
+const track = vi.fn<(event: string, properties?: Record<string, unknown>) => string | null>(() => null);
+beforeEach(() => { vi.clearAllMocks(); window.__lovableEvents = { track }; mocks.resume.mockResolvedValue(null); mocks.quote.mockResolvedValue({ id: "quote", depositAmount: "25", settleAmount: "24.5", expiresAt: entry.expires_at }); mocks.start.mockResolvedValue(entry); });
+afterEach(() => { cleanup(); delete window.__lovableEvents; });
 describe("incoming funds flow", () => {
   it("closing the pending screen never cancels the quote and reopening restores tracking", async () => {
     const close = vi.fn();
@@ -29,6 +30,7 @@ describe("incoming funds flow", () => {
   });
   it("does not create an order before reviewing compatibility", async () => {
     mount(); fireEvent.click(await screen.findByRole("button", { name: /Venmo/ }));
+    expect(track).toHaveBeenCalledWith("project.deposit_method_selected", { method: "venmo", list: "sources" });
     const show = screen.getByRole("button", { name: "Mostrar dirección de depósito" });
     await waitFor(() => expect(mocks.quote).toHaveBeenCalled());
     expect(show).toBeDisabled(); expect(mocks.start).not.toHaveBeenCalled();
@@ -36,6 +38,7 @@ describe("incoming funds flow", () => {
     await waitFor(() => expect(show).toBeEnabled()); fireEvent.click(show);
     await waitFor(() => expect(mocks.start).toHaveBeenCalledWith({ data: { wallet: entry.deposit_address, source: "venmo", amount: "25" } }));
     expect(await screen.findByRole("button", { name: "Copiar dirección" })).toBeEnabled();
+    expect(track).not.toHaveBeenCalledWith("project.venmo_quote_resumed", {});
   });
   it("reopens the same pending order instead of creating another", async () => {
     mocks.resume.mockResolvedValue(entry); mount();
@@ -45,6 +48,25 @@ describe("incoming funds flow", () => {
   it("does not permit copying an expired provider address", async () => {
     mocks.resume.mockResolvedValue({ ...entry, expires_at: new Date(Date.now() - 1000).toISOString() }); mount();
     expect(await screen.findByRole("button", { name: "Copiar dirección" })).toBeDisabled();
+    expect(track).not.toHaveBeenCalledWith("project.venmo_quote_resumed", {});
+  });
+  it.each([{ ...entry, source: "paypal" }, { ...entry, closed: true }, { ...entry, credited: true, closed: true }, { ...entry, deposit_address: null }])("does not count a non-active Venmo quote as resumed (%j)", async (result) => {
+    mocks.resume.mockResolvedValue(result); mount();
+    await waitFor(() => expect(screen.queryByText("Comprobando recepción…")).not.toBeInTheDocument());
+    expect(track).not.toHaveBeenCalledWith("project.venmo_quote_resumed", {});
+  });
+  it("measures going back to sources, not closing the sheet", async () => {
+    mount(); fireEvent.click(await screen.findByRole("button", { name: /Venmo/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Cambiar origen" }));
+    expect(track).toHaveBeenCalledWith("project.deposit_list_returned", { source: "venmo", list: "sources", control: "back" });
+  });
+  it("measures the pending quote back arrow once without cancelling", async () => {
+    const back = vi.fn(); mocks.resume.mockResolvedValue(entry);
+    render(<QueryClientProvider client={new QueryClient()}><IncomingFunds onClose={vi.fn()} onBackToOptions={back} /></QueryClientProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: "Cambiar método de depósito" }));
+    expect(back).toHaveBeenCalledOnce();
+    expect(track).toHaveBeenCalledWith("project.deposit_list_returned", { source: "venmo", list: "methods", control: "back" });
+    expect(mocks.cancel).not.toHaveBeenCalled();
   });
   it("offers opening a vault only after dollars are verified as credited", async () => {
     mocks.resume.mockResolvedValue({ ...entry, credited: true, closed: true, received_micro: "24500000" }); mount();

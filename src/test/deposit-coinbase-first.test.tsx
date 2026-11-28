@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@tanstack/react-start", async (orig) => ({ ...(await orig<object>()), useServerFn: (fn: unknown) => fn }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn(), Link: ({ children }: { children?: import("react").ReactNode }) => <span>{children}</span> }));
@@ -22,7 +22,9 @@ vi.mock("@/components/telegram-alerts", () => ({ TelegramAlerts: () => null }));
 
 import { BuyUsdc } from "@/components/buy-usdc";
 
-afterEach(cleanup);
+const track = vi.fn<(event: string, properties?: Record<string, unknown>) => string | null>(() => null);
+beforeEach(() => { track.mockClear(); window.__lovableEvents = { track }; vi.spyOn(window, "open").mockReturnValue(null); });
+afterEach(() => { cleanup(); delete window.__lovableEvents; vi.restoreAllMocks(); });
 
 /** The «Depositar dólares» sheet must lead with the direct Coinbase purchase, clearly recommended. */
 describe("deposit dollars sheet", () => {
@@ -33,19 +35,34 @@ describe("deposit dollars sheet", () => {
     fireEvent.click(screen.getByRole("button", { name: /Depositar dólares/ }));
     fireEvent.click(screen.getByRole("button", { name: /Transferir desde otra app/ }));
     await screen.findByText("11111111111111111111111111111111");
+    expect(track).toHaveBeenCalledWith("project.deposit_method_selected", { method: "transfer", list: "methods" });
+    expect(track.mock.calls.filter(([name]) => name === "project.venmo_quote_resumed")).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "Entendido" }));
     expect(await screen.findByRole("button", { name: /Coinbase.*Recomendado/ })).toBeEnabled();
+    expect(track).toHaveBeenCalledWith("project.deposit_list_returned", { source: "venmo", list: "methods", control: "understood" });
     expect(incoming.cancel).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: /Transferir desde otra app/ }));
     await screen.findByText("11111111111111111111111111111111");
     expect(incoming.start).not.toHaveBeenCalled();
+    expect(track.mock.calls.filter(([name]) => name === "project.venmo_quote_resumed")).toHaveLength(2);
+    const returns = track.mock.calls.filter(([name]) => name === "project.deposit_list_returned").length;
     fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(track.mock.calls.filter(([name]) => name === "project.deposit_list_returned")).toHaveLength(returns);
     fireEvent.click(await screen.findByRole("button", { name: /Depositar dólares/ }));
     expect(screen.getByRole("button", { name: /Coinbase.*Recomendado/ })).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: /Transferir desde otra app/ }));
     await screen.findByText("11111111111111111111111111111111");
     expect(incoming.cancel).not.toHaveBeenCalled();
     expect(incoming.start).not.toHaveBeenCalled();
+  });
+  it.each([
+    ["Coinbase", "coinbase"], ["Apple Pay", "apple_pay"], ["PayPal", "paypal"], ["Tarjeta", "card"],
+  ])("measures selection of %s independently of checkout success", async (label, method) => {
+    render(<BuyUsdc />);
+    fireEvent.click(screen.getByRole("button", { name: /Depositar dólares/ }));
+    fireEvent.click(screen.getByRole("button", { name: method === "coinbase" ? /^Coinbase.*Recomendado/ : label }));
+    expect(track).toHaveBeenCalledExactlyOnceWith("project.deposit_method_selected", { method, list: "methods" });
+    await screen.findByRole("alert");
   });
   it("puts Coinbase first and marked recommended, with the transfer option below", () => {
     render(<BuyUsdc />);
