@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Headset, PiggyBank, Coins, Wallet, Bell, ShieldCheck } from "lucide-react";
+import { HomeFooter } from "@/components/home-footer";
 import { useT, useI18n } from "@/lib/i18n";
 import heroImg from "@/assets/savings-hero-woman.jpg";
 import jarImg from "@/assets/savings-coins-jar.jpg";
@@ -23,13 +24,14 @@ export function SavingsHome() {
   const t = useT();
   const en = useI18n().lang === "en";
   const start = en ? "/en/get-started" : "/empezar";
-  return <main className="mx-auto max-w-5xl px-4">
+  return <>
+    <main className="mx-auto max-w-5xl px-4">
     <section className="flex min-h-[calc(100svh-4rem)] flex-col justify-center gap-5 py-6 md:grid md:grid-cols-2 md:items-center">
       <div className="text-center md:text-left">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">₿ {t("Bóveda Bitcoin")}</span>
         <h1 className="mt-3 font-display text-[2.1rem] font-bold leading-[1.1] sm:text-5xl">{t("Ahorra en Bitcoin")} <span className="text-primary">{t("desde $20")}</span></h1>
         <p className="mt-3 text-base leading-6 text-muted-foreground">{t("Como una cuenta de ahorros, pero en Bitcoin. Empieza con $20 y luego aporta desde $0.50 cuando quieras. Sofía se encarga de tu cuenta.")}</p>
-        <Link to={start} className="mt-5 inline-flex h-14 w-full items-center justify-center rounded-2xl bg-primary text-base font-bold text-primary-foreground md:w-auto md:px-10">{t("Abre tu bóveda")}</Link>
+        <Link to={start} onClick={() => window.__lovableEvents?.track?.("project.bitcoin_savings_cta_clicked", { placement: "hero" })} className="mt-5 inline-flex h-14 w-full items-center justify-center rounded-2xl bg-primary text-base font-bold text-primary-foreground md:w-auto md:px-10">{t("Abre tu bóveda")}</Link>
         <p className="mt-3 text-xs text-muted-foreground">{t("Sin papeleo bancario · Retiras cuando quieras")}</p>
       </div>
       <img src={heroImg} alt={t("Mujer sonriendo con su celular junto a un frasco de monedas")} fetchPriority="high" width={1024} height={768} className="aspect-[16/10] w-full rounded-3xl object-cover md:aspect-[4/3]" />
@@ -69,7 +71,9 @@ export function SavingsHome() {
     <section className="mb-10 rounded-3xl bg-primary/10 p-6 text-center">
       <h2 className="font-display text-2xl font-bold">{t("Empieza hoy con $20")}</h2>
       <p className="mt-2 text-sm text-muted-foreground">{t("Intereses estimados que cambian cada día. El valor de tu bóveda sube y baja con el precio del Bitcoin.")}</p>
-      <Link to={start} className="mt-4 inline-flex h-14 w-full items-center justify-center rounded-2xl bg-primary text-base font-bold text-primary-foreground md:w-auto md:px-10">{t("Abre tu bóveda")}</Link>
+      <Link to={start} onClick={() => window.__lovableEvents?.track?.("project.bitcoin_savings_cta_clicked", { placement: "closing" })} className="mt-4 inline-flex h-14 w-full items-center justify-center rounded-2xl bg-primary text-base font-bold text-primary-foreground md:w-auto md:px-10">{t("Abre tu bóveda")}</Link>
     </section>
-  </main>;
+    </main>
+    <HomeFooter />
+  </>;
 }

@@ -158,3 +158,7 @@
 - [x] Sugerencia discreta tras vacilación, una vez por sesión y nunca al confirmar.
 - [x] Acceso con auriculares y desde el chat, sin ejecutar acciones del usuario.
 - [x] Verificar pruebas y pantallas de teléfono/escritorio.
+
+# Portada de ahorro en Bitcoin
+- [x] Medir clics de «Abre tu bóveda» y conservar las visitas en la analítica integrada.
+- [x] Mostrar el pie de página compartido con todos los avisos legales.

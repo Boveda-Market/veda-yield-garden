@@ -3,7 +3,7 @@
 - /admin "Vista previa" tab (card-preview-admin.tsx, notice-gallery-admin.tsx) renders real cards for any wallet and every notice with sample data inside `inert` wrappers, so the operator can inspect UI without signing or moving money.
 - English twins of public pages live in en/ reusing the Spanish component; langLinks (seo-lang.ts) sets self-canonical + hreflang, and /en paths force English so Google indexes each language.
 - Home versions live at their own addresses (HERO_SLUGS in hero-variants.ts, one thin route per slug rendering Landing with a pinned variant); "/" keeps the weighted rotation and 301-redirects legacy ?v=N links so old campaign links keep working.
-- Home footer legal notes (HomeDisclaimers in index.tsx) render on every home version so purpose, non-affiliation and risk text stay in one place.
+- Home footer legal notes (HomeFooter/HomeDisclaimers in components/home-footer.tsx) render on every home version, including /ahorro-bitcoin, so purpose, non-affiliation and risk text stay in one place.
 - Home «Continuar» leads to the public explanation (/empezar, /en/get-started), then account access (/acceso, /en/sign-in); returning users can skip the explanation, while EntryAccess preserves the single secure session engine.
 - The pre-access screen explains the registration itself in 3 numbered steps (account with Google or email → a new digital wallet linked to it → open your vault or explore), so the person knows what signing up does before reaching /acceso.
 - Blog posts live in blog-layout.tsx (POSTS list with an AUTHORS id per post + PostLayout/postHead); each post is a /blog route with an /en/blog twin reusing its Page, separate from evergreen guides.
