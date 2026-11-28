@@ -49,6 +49,7 @@ import { Route as BlogHackeoBinanceLlavesRouteImport } from './routes/blog/hacke
 import { Route as BlogLiquidezConcentradaRouteImport } from './routes/blog/liquidez-concentrada'
 import { Route as BlogMeteoraHistoriaYComoFuncionaRouteImport } from './routes/blog/meteora-historia-y-como-funciona'
 import { Route as BlogMiedoCaidaBitcoinHoldearRouteImport } from './routes/blog/miedo-caida-bitcoin-holdear'
+import { Route as BlogPrestamoRapidoNoLoQuemesBitcoinRouteImport } from './routes/blog/prestamo-rapido-no-lo-quemes-bitcoin'
 import { Route as BlogPrivacidadBitcoin35CentavosRouteImport } from './routes/blog/privacidad-bitcoin-35-centavos'
 import { Route as BlogQueEsGta6CoinRouteImport } from './routes/blog/que-es-gta6-coin'
 import { Route as BlogQueSignificaScamLikelyEstafasDefiRouteImport } from './routes/blog/que-significa-scam-likely-estafas-defi'
@@ -111,6 +112,7 @@ import { Route as EnBlogDeepfakesNvidiaMassiveSwingsRouteImport } from './routes
 import { Route as EnBlogDigitalDollarsOnYourPhoneRouteImport } from './routes/en/blog/digital-dollars-on-your-phone'
 import { Route as EnBlogJobUncertaintySavingBitcoinAutopilotRouteImport } from './routes/en/blog/job-uncertainty-saving-bitcoin-autopilot'
 import { Route as EnBlogMeteoraHistoryAndHowItWorksRouteImport } from './routes/en/blog/meteora-history-and-how-it-works'
+import { Route as EnBlogQuickLoanDontBurnItBitcoinRouteImport } from './routes/en/blog/quick-loan-dont-burn-it-bitcoin'
 import { Route as EnBlogSecretSitesMakeMoneyDigitalDollarsRouteImport } from './routes/en/blog/secret-sites-make-money-digital-dollars'
 import { Route as EnBlogWhatIsGta6CoinRouteImport } from './routes/en/blog/what-is-gta6-coin'
 import { Route as EnBlogWhatIsScamLikelyCallsDefiSecurityRouteImport } from './routes/en/blog/what-is-scam-likely-calls-defi-security'
@@ -356,6 +358,12 @@ const BlogMiedoCaidaBitcoinHoldearRoute =
   BlogMiedoCaidaBitcoinHoldearRouteImport.update({
     id: '/blog/miedo-caida-bitcoin-holdear',
     path: '/blog/miedo-caida-bitcoin-holdear',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogPrestamoRapidoNoLoQuemesBitcoinRoute =
+  BlogPrestamoRapidoNoLoQuemesBitcoinRouteImport.update({
+    id: '/blog/prestamo-rapido-no-lo-quemes-bitcoin',
+    path: '/blog/prestamo-rapido-no-lo-quemes-bitcoin',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogPrivacidadBitcoin35CentavosRoute =
@@ -695,6 +703,12 @@ const EnBlogMeteoraHistoryAndHowItWorksRoute =
     path: '/en/blog/meteora-history-and-how-it-works',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogQuickLoanDontBurnItBitcoinRoute =
+  EnBlogQuickLoanDontBurnItBitcoinRouteImport.update({
+    id: '/en/blog/quick-loan-dont-burn-it-bitcoin',
+    path: '/en/blog/quick-loan-dont-burn-it-bitcoin',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogSecretSitesMakeMoneyDigitalDollarsRoute =
   EnBlogSecretSitesMakeMoneyDigitalDollarsRouteImport.update({
     id: '/en/blog/secret-sites-make-money-digital-dollars',
@@ -961,6 +975,7 @@ export interface FileRoutesByFullPath {
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
+  '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
@@ -1023,6 +1038,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
+  '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
@@ -1104,6 +1120,7 @@ export interface FileRoutesByTo {
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
+  '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
@@ -1166,6 +1183,7 @@ export interface FileRoutesByTo {
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
+  '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
@@ -1248,6 +1266,7 @@ export interface FileRoutesById {
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
+  '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
@@ -1310,6 +1329,7 @@ export interface FileRoutesById {
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
+  '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
@@ -1393,6 +1413,7 @@ export interface FileRouteTypes {
     | '/blog/liquidez-concentrada'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
+    | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/que-es-gta6-coin'
     | '/blog/que-significa-scam-likely-estafas-defi'
@@ -1455,6 +1476,7 @@ export interface FileRouteTypes {
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/meteora-history-and-how-it-works'
+    | '/en/blog/quick-loan-dont-burn-it-bitcoin'
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
@@ -1536,6 +1558,7 @@ export interface FileRouteTypes {
     | '/blog/liquidez-concentrada'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
+    | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/que-es-gta6-coin'
     | '/blog/que-significa-scam-likely-estafas-defi'
@@ -1598,6 +1621,7 @@ export interface FileRouteTypes {
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/meteora-history-and-how-it-works'
+    | '/en/blog/quick-loan-dont-burn-it-bitcoin'
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
@@ -1679,6 +1703,7 @@ export interface FileRouteTypes {
     | '/blog/liquidez-concentrada'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
+    | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/que-es-gta6-coin'
     | '/blog/que-significa-scam-likely-estafas-defi'
@@ -1741,6 +1766,7 @@ export interface FileRouteTypes {
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/meteora-history-and-how-it-works'
+    | '/en/blog/quick-loan-dont-burn-it-bitcoin'
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
@@ -1823,6 +1849,7 @@ export interface RootRouteChildren {
   BlogLiquidezConcentradaRoute: typeof BlogLiquidezConcentradaRoute
   BlogMeteoraHistoriaYComoFuncionaRoute: typeof BlogMeteoraHistoriaYComoFuncionaRoute
   BlogMiedoCaidaBitcoinHoldearRoute: typeof BlogMiedoCaidaBitcoinHoldearRoute
+  BlogPrestamoRapidoNoLoQuemesBitcoinRoute: typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   BlogPrivacidadBitcoin35CentavosRoute: typeof BlogPrivacidadBitcoin35CentavosRoute
   BlogQueEsGta6CoinRoute: typeof BlogQueEsGta6CoinRoute
   BlogQueSignificaScamLikelyEstafasDefiRoute: typeof BlogQueSignificaScamLikelyEstafasDefiRoute
@@ -1885,6 +1912,7 @@ export interface RootRouteChildren {
   EnBlogDigitalDollarsOnYourPhoneRoute: typeof EnBlogDigitalDollarsOnYourPhoneRoute
   EnBlogJobUncertaintySavingBitcoinAutopilotRoute: typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   EnBlogMeteoraHistoryAndHowItWorksRoute: typeof EnBlogMeteoraHistoryAndHowItWorksRoute
+  EnBlogQuickLoanDontBurnItBitcoinRoute: typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   EnBlogSecretSitesMakeMoneyDigitalDollarsRoute: typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   EnBlogWhatIsGta6CoinRoute: typeof EnBlogWhatIsGta6CoinRoute
   EnBlogWhatIsScamLikelyCallsDefiSecurityRoute: typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
@@ -2207,6 +2235,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/miedo-caida-bitcoin-holdear'
       fullPath: '/blog/miedo-caida-bitcoin-holdear'
       preLoaderRoute: typeof BlogMiedoCaidaBitcoinHoldearRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/prestamo-rapido-no-lo-quemes-bitcoin': {
+      id: '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
+      path: '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
+      fullPath: '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
+      preLoaderRoute: typeof BlogPrestamoRapidoNoLoQuemesBitcoinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/privacidad-bitcoin-35-centavos': {
@@ -2643,6 +2678,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogMeteoraHistoryAndHowItWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/quick-loan-dont-burn-it-bitcoin': {
+      id: '/en/blog/quick-loan-dont-burn-it-bitcoin'
+      path: '/en/blog/quick-loan-dont-burn-it-bitcoin'
+      fullPath: '/en/blog/quick-loan-dont-burn-it-bitcoin'
+      preLoaderRoute: typeof EnBlogQuickLoanDontBurnItBitcoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/secret-sites-make-money-digital-dollars': {
       id: '/en/blog/secret-sites-make-money-digital-dollars'
       path: '/en/blog/secret-sites-make-money-digital-dollars'
@@ -2960,6 +3002,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogLiquidezConcentradaRoute: BlogLiquidezConcentradaRoute,
   BlogMeteoraHistoriaYComoFuncionaRoute: BlogMeteoraHistoriaYComoFuncionaRoute,
   BlogMiedoCaidaBitcoinHoldearRoute: BlogMiedoCaidaBitcoinHoldearRoute,
+  BlogPrestamoRapidoNoLoQuemesBitcoinRoute:
+    BlogPrestamoRapidoNoLoQuemesBitcoinRoute,
   BlogPrivacidadBitcoin35CentavosRoute: BlogPrivacidadBitcoin35CentavosRoute,
   BlogQueEsGta6CoinRoute: BlogQueEsGta6CoinRoute,
   BlogQueSignificaScamLikelyEstafasDefiRoute:
@@ -3027,6 +3071,7 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogJobUncertaintySavingBitcoinAutopilotRoute,
   EnBlogMeteoraHistoryAndHowItWorksRoute:
     EnBlogMeteoraHistoryAndHowItWorksRoute,
+  EnBlogQuickLoanDontBurnItBitcoinRoute: EnBlogQuickLoanDontBurnItBitcoinRoute,
   EnBlogSecretSitesMakeMoneyDigitalDollarsRoute:
     EnBlogSecretSitesMakeMoneyDigitalDollarsRoute,
   EnBlogWhatIsGta6CoinRoute: EnBlogWhatIsGta6CoinRoute,

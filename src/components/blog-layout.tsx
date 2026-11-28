@@ -17,6 +17,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/prestamo-rapido-no-lo-quemes-bitcoin", toEn: "/en/blog/quick-loan-dont-burn-it-bitcoin", date: "2026-11-28", minutes: 6, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "¿Préstamo rápido (Kiwi)? No lo quemes: separa en Bitcoin",
+    titleEn: "Quick loan (Kiwi)? Don't burn it: set some aside in Bitcoin",
+    desc: "Te aprobaron en minutos y ves historias de gente viviendo de intereses. Por qué apostarlo todo a monedas nuevas es peligroso, y la regla de apartar siempre tu reserva en Bitcoin con la Bóveda.",
+    descEn: "You got approved in minutes and see stories of people living off interest. Why betting it all on new coins is dangerous, and the rule of always setting aside your Bitcoin reserve with the Vault.",
+  },
+  {
     to: "/blog/desempleo-ahorro-bitcoin-piloto-automatico", toEn: "/en/blog/job-uncertainty-saving-bitcoin-autopilot", date: "2026-11-28", minutes: 7, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Incertidumbre laboral y dinero quieto: cómo ahorrar en Bitcoin con piloto automático",

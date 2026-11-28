@@ -12,10 +12,12 @@ import gta6Cover from "@/assets/blog/blog-cover-gta6.jpg.asset.json";
 import porchCover from "@/assets/blog/blog-cover-porch.jpg.asset.json";
 import scamCover from "@/assets/blog/blog-cover-scam.jpg.asset.json";
 import jobsCover from "@/assets/blog/blog-cover-jobs.jpg.asset.json";
+import loanCover from "@/assets/blog/blog-cover-loan.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/prestamo-rapido-no-lo-quemes-bitcoin": "loan",
   "/blog/desempleo-ahorro-bitcoin-piloto-automatico": "jobs",
   "/blog/camaras-privacidad-google-privy": "porch",
   "/blog/que-significa-scam-likely-estafas-defi": "scam",
@@ -34,6 +36,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string };
 
 const COVERS: Record<Scene, Cover> = {
+  loan: {
+    url: loanCover.url,
+    altEs: "Hombre sentado de noche en el sofá de su casa mirando en el celular un préstamo aprobado, con un calendario de pagos impreso, una calculadora y un frasco con monedas sobre la mesa.",
+    altEn: "A man sitting on his couch at night looking at an approved loan on his phone, with a printed payment schedule, a calculator and a jar of coins on the table.",
+    capEs: "El dinero llegó en minutos. Las cuotas también tienen fecha.",
+    capEn: "The money arrived in minutes. The payments have due dates too.",
+  },
   jobs: {
     url: jobsCover.url,
     altEs: "Mujer sentada en la mesa de su cocina mirando su celular con calma, junto a una caja con sus cosas de oficina, un cuaderno con un presupuesto y una taza de café.",

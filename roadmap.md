@@ -162,3 +162,5 @@
 # Portada de ahorro en Bitcoin
 - [x] Medir clics de «Abre tu bóveda» y conservar las visitas en la analítica integrada.
 - [x] Mostrar el pie de página compartido con todos los avisos legales.
+- [x] Blog préstamo rápido: sección intereses altos y cómo las comisiones ayudan a compensarlos (sin prometer que se paga solo)
+- [x] Blog préstamo rápido: abrir con el gancho de los intereses altos
