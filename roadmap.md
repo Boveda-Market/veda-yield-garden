@@ -168,3 +168,4 @@
 # Navegación del blog
 - [x] Añadir logo enlazado y accesos a Bóveda Market en índice y artículos ES/EN.
 - [x] Comprobar Atrás con historial y entrada directa, y revisar pantalla de teléfono.
+- [x] Añadir accesos internos al inicio, al tour de Sofía y a explorar al final de cada artículo.

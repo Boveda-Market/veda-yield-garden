@@ -256,10 +256,14 @@ export function PostLayout({ path, es, enBody }: { path: PostPath; es: ReactNode
     <BlogHero path={p.to} en={en} />
     <article className="mt-8 space-y-6 text-base leading-8 text-foreground/90 [&_h2]:mb-2 [&_h2]:mt-2 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-foreground [&_strong]:text-foreground [&_a]:text-primary [&_a]:underline">{en ? enBody : es}</article>
     <RelatedPosts path={p.to} en={en} />
-    <section className="mt-10 rounded-2xl border border-primary/30 bg-primary/10 p-6">
+    <section className="mt-10 border-t border-border pt-6">
       <h2 className="font-display text-lg font-semibold">{en ? "Try it at your own pace" : "Pruébalo a tu ritmo"}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{en ? "Open your dollar wallet in a minute with Google and start small. Withdraw whenever you want." : "Abre tu billetera en dólares en un minuto con Google y empieza con poco. Retiras cuando quieras."}</p>
-      <Button asChild className="mt-4 min-h-11"><Link to="/app">{en ? "Explore Bóveda Market" : "Explorar Bóveda Market"}<ChevronRight aria-hidden /></Link></Button>
+      <nav aria-label={en ? "Discover Bóveda Market" : "Conoce Bóveda Market"} className="mt-4 flex flex-wrap items-center gap-3">
+        <Button asChild className="min-h-11"><Link to="/app"><Headset aria-hidden />{en ? "Take a tour with Sofía" : "Tomar tour con Sofía"}</Link></Button>
+        <Button asChild variant="outline" className="min-h-11"><Link to="/app">{en ? "Explore the app" : "Explorar la app"}<ChevronRight aria-hidden /></Link></Button>
+        <Button asChild variant="link" className="min-h-11"><Link to={en ? "/en" : "/"}>{en ? "Back to home" : "Volver al inicio"}</Link></Button>
+      </nav>
     </section>
     <p className="mt-8 text-xs text-muted-foreground">{en ? "Educational content, not financial advice. Vaults can lose capital and there are no guaranteed earnings." : "Contenido educativo, no es asesoría financiera. Las bóvedas pueden perder capital y no hay ganancias garantizadas."}</p>
   </main>;
