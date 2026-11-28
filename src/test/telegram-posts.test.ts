@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { ANNOUNCEMENTS, announcementSections } from "@/lib/announcements";
+import { ANNOUNCEMENTS, PUBLISHED_IDS, announcementSections, latestAnnouncementId } from "@/lib/announcements";
 import { announcementButton, announcementPost } from "@/lib/telegram.server";
 
 describe("Telegram channel posts", () => {
+  it("keeps the November 28 funding announcement latest and already published", () => {
+    expect(latestAnnouncementId()).toBe("2026-11-28-entradas-salidas");
+    expect(PUBLISHED_IDS).toContain("2026-11-28-entradas-salidas");
+  });
   it("every announcement fits Telegram's 4096-character message limit", () => {
     for (const a of ANNOUNCEMENTS) expect(announcementPost(a).length).toBeLessThanOrEqual(4096);
   });
