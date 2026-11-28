@@ -9,11 +9,13 @@ import poolCover from "@/assets/blog/blog-cover-pool.jpg.asset.json";
 import privacyCover from "@/assets/blog/blog-cover-privacy.jpg.asset.json";
 import swingsCover from "@/assets/blog/blog-cover-swings.jpg.asset.json";
 import gta6Cover from "@/assets/blog/blog-cover-gta6.jpg.asset.json";
+import porchCover from "@/assets/blog/blog-cover-porch.jpg.asset.json";
 import scamCover from "@/assets/blog/blog-cover-scam.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/camaras-privacidad-google-privy": "porch",
   "/blog/que-significa-scam-likely-estafas-defi": "scam",
   "/blog/que-es-gta6-coin": "gta6",
   "/blog/sitios-secretos-dinero-dolares-digitales": "home",
@@ -30,6 +32,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string };
 
 const COVERS: Record<Scene, Cover> = {
+  porch: {
+    url: porchCover.url,
+    altEs: "Porche de noche con un timbre con cámara encendido junto a la puerta y, en primer plano, un celular sobre una banca mostrando una pantalla de acceso con un candado abierto.",
+    altEn: "A porch at night with a lit camera doorbell beside the door and, in the foreground, a phone on a bench showing a sign-in screen with an open padlock.",
+    capEs: "La cámara vigila la puerta… pero el candado que quedó abierto está en el celular.",
+    capEn: "The camera watches the door… but the lock left open is on the phone.",
+  },
   scam: {
     url: scamCover.url,
     altEs: "Mano sosteniendo de noche un celular con una llamada entrante marcada en rojo como posible estafa, junto a una laptop con la bandeja de correo abierta.",

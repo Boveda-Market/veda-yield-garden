@@ -40,6 +40,7 @@ import { Route as TrumpRouteImport } from './routes/trump'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogBitcoinAtmsFormaCaraRiesgosaRouteImport } from './routes/blog/bitcoin-atms-forma-cara-riesgosa'
+import { Route as BlogCamarasPrivacidadGooglePrivyRouteImport } from './routes/blog/camaras-privacidad-google-privy'
 import { Route as BlogDeepfakesNvidiaSwingsMasivosRouteImport } from './routes/blog/deepfakes-nvidia-swings-masivos'
 import { Route as BlogDolaresDigitalesEnElCelularRouteImport } from './routes/blog/dolares-digitales-en-el-celular'
 import { Route as BlogHackeoBinanceLlavesRouteImport } from './routes/blog/hackeo-binance-llaves'
@@ -101,6 +102,7 @@ import { Route as EnBlogBinanceHackKeysRouteImport } from './routes/en/blog/bina
 import { Route as EnBlogBitcoinAtmsExpensiveRiskyRouteImport } from './routes/en/blog/bitcoin-atms-expensive-risky'
 import { Route as EnBlogBitcoinFearAndHoldingRouteImport } from './routes/en/blog/bitcoin-fear-and-holding'
 import { Route as EnBlogBitcoinPrivacy35CentsRouteImport } from './routes/en/blog/bitcoin-privacy-35-cents'
+import { Route as EnBlogCamerasPrivacyGooglePrivyRouteImport } from './routes/en/blog/cameras-privacy-google-privy'
 import { Route as EnBlogConcentratedLiquidityRouteImport } from './routes/en/blog/concentrated-liquidity'
 import { Route as EnBlogDeepfakesNvidiaMassiveSwingsRouteImport } from './routes/en/blog/deepfakes-nvidia-massive-swings'
 import { Route as EnBlogDigitalDollarsOnYourPhoneRouteImport } from './routes/en/blog/digital-dollars-on-your-phone'
@@ -299,6 +301,12 @@ const BlogBitcoinAtmsFormaCaraRiesgosaRoute =
   BlogBitcoinAtmsFormaCaraRiesgosaRouteImport.update({
     id: '/blog/bitcoin-atms-forma-cara-riesgosa',
     path: '/blog/bitcoin-atms-forma-cara-riesgosa',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogCamarasPrivacidadGooglePrivyRoute =
+  BlogCamarasPrivacidadGooglePrivyRouteImport.update({
+    id: '/blog/camaras-privacidad-google-privy',
+    path: '/blog/camaras-privacidad-google-privy',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogDeepfakesNvidiaSwingsMasivosRoute =
@@ -631,6 +639,12 @@ const EnBlogBitcoinPrivacy35CentsRoute =
     path: '/en/blog/bitcoin-privacy-35-cents',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogCamerasPrivacyGooglePrivyRoute =
+  EnBlogCamerasPrivacyGooglePrivyRouteImport.update({
+    id: '/en/blog/cameras-privacy-google-privy',
+    path: '/en/blog/cameras-privacy-google-privy',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogConcentratedLiquidityRoute =
   EnBlogConcentratedLiquidityRouteImport.update({
     id: '/en/blog/concentrated-liquidity',
@@ -912,6 +926,7 @@ export interface FileRoutesByFullPath {
   '/trump': typeof TrumpRoute
   '/wallet': typeof WalletRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
+  '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
@@ -973,6 +988,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/bitcoin-atms-expensive-risky': typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
   '/en/blog/bitcoin-fear-and-holding': typeof EnBlogBitcoinFearAndHoldingRoute
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
+  '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
@@ -1049,6 +1065,7 @@ export interface FileRoutesByTo {
   '/trump': typeof TrumpRoute
   '/wallet': typeof WalletRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
+  '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
@@ -1110,6 +1127,7 @@ export interface FileRoutesByTo {
   '/en/blog/bitcoin-atms-expensive-risky': typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
   '/en/blog/bitcoin-fear-and-holding': typeof EnBlogBitcoinFearAndHoldingRoute
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
+  '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
@@ -1187,6 +1205,7 @@ export interface FileRoutesById {
   '/trump': typeof TrumpRoute
   '/wallet': typeof WalletRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
+  '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
@@ -1248,6 +1267,7 @@ export interface FileRoutesById {
   '/en/blog/bitcoin-atms-expensive-risky': typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
   '/en/blog/bitcoin-fear-and-holding': typeof EnBlogBitcoinFearAndHoldingRoute
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
+  '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
@@ -1326,6 +1346,7 @@ export interface FileRouteTypes {
     | '/trump'
     | '/wallet'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
+    | '/blog/camaras-privacidad-google-privy'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/dolares-digitales-en-el-celular'
     | '/blog/hackeo-binance-llaves'
@@ -1387,6 +1408,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-atms-expensive-risky'
     | '/en/blog/bitcoin-fear-and-holding'
     | '/en/blog/bitcoin-privacy-35-cents'
+    | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/digital-dollars-on-your-phone'
@@ -1463,6 +1485,7 @@ export interface FileRouteTypes {
     | '/trump'
     | '/wallet'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
+    | '/blog/camaras-privacidad-google-privy'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/dolares-digitales-en-el-celular'
     | '/blog/hackeo-binance-llaves'
@@ -1524,6 +1547,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-atms-expensive-risky'
     | '/en/blog/bitcoin-fear-and-holding'
     | '/en/blog/bitcoin-privacy-35-cents'
+    | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/digital-dollars-on-your-phone'
@@ -1600,6 +1624,7 @@ export interface FileRouteTypes {
     | '/trump'
     | '/wallet'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
+    | '/blog/camaras-privacidad-google-privy'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/dolares-digitales-en-el-celular'
     | '/blog/hackeo-binance-llaves'
@@ -1661,6 +1686,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-atms-expensive-risky'
     | '/en/blog/bitcoin-fear-and-holding'
     | '/en/blog/bitcoin-privacy-35-cents'
+    | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/digital-dollars-on-your-phone'
@@ -1738,6 +1764,7 @@ export interface RootRouteChildren {
   TrumpRoute: typeof TrumpRoute
   WalletRoute: typeof WalletRoute
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
+  BlogCamarasPrivacidadGooglePrivyRoute: typeof BlogCamarasPrivacidadGooglePrivyRoute
   BlogDeepfakesNvidiaSwingsMasivosRoute: typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   BlogDolaresDigitalesEnElCelularRoute: typeof BlogDolaresDigitalesEnElCelularRoute
   BlogHackeoBinanceLlavesRoute: typeof BlogHackeoBinanceLlavesRoute
@@ -1799,6 +1826,7 @@ export interface RootRouteChildren {
   EnBlogBitcoinAtmsExpensiveRiskyRoute: typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
   EnBlogBitcoinFearAndHoldingRoute: typeof EnBlogBitcoinFearAndHoldingRoute
   EnBlogBitcoinPrivacy35CentsRoute: typeof EnBlogBitcoinPrivacy35CentsRoute
+  EnBlogCamerasPrivacyGooglePrivyRoute: typeof EnBlogCamerasPrivacyGooglePrivyRoute
   EnBlogConcentratedLiquidityRoute: typeof EnBlogConcentratedLiquidityRoute
   EnBlogDeepfakesNvidiaMassiveSwingsRoute: typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   EnBlogDigitalDollarsOnYourPhoneRoute: typeof EnBlogDigitalDollarsOnYourPhoneRoute
@@ -2062,6 +2090,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/bitcoin-atms-forma-cara-riesgosa'
       fullPath: '/blog/bitcoin-atms-forma-cara-riesgosa'
       preLoaderRoute: typeof BlogBitcoinAtmsFormaCaraRiesgosaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/camaras-privacidad-google-privy': {
+      id: '/blog/camaras-privacidad-google-privy'
+      path: '/blog/camaras-privacidad-google-privy'
+      fullPath: '/blog/camaras-privacidad-google-privy'
+      preLoaderRoute: typeof BlogCamarasPrivacidadGooglePrivyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/deepfakes-nvidia-swings-masivos': {
@@ -2491,6 +2526,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogBitcoinPrivacy35CentsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/cameras-privacy-google-privy': {
+      id: '/en/blog/cameras-privacy-google-privy'
+      path: '/en/blog/cameras-privacy-google-privy'
+      fullPath: '/en/blog/cameras-privacy-google-privy'
+      preLoaderRoute: typeof EnBlogCamerasPrivacyGooglePrivyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/concentrated-liquidity': {
       id: '/en/blog/concentrated-liquidity'
       path: '/en/blog/concentrated-liquidity'
@@ -2826,6 +2868,7 @@ const rootRouteChildren: RootRouteChildren = {
   TrumpRoute: TrumpRoute,
   WalletRoute: WalletRoute,
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: BlogBitcoinAtmsFormaCaraRiesgosaRoute,
+  BlogCamarasPrivacidadGooglePrivyRoute: BlogCamarasPrivacidadGooglePrivyRoute,
   BlogDeepfakesNvidiaSwingsMasivosRoute: BlogDeepfakesNvidiaSwingsMasivosRoute,
   BlogDolaresDigitalesEnElCelularRoute: BlogDolaresDigitalesEnElCelularRoute,
   BlogHackeoBinanceLlavesRoute: BlogHackeoBinanceLlavesRoute,
@@ -2889,6 +2932,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogBitcoinAtmsExpensiveRiskyRoute: EnBlogBitcoinAtmsExpensiveRiskyRoute,
   EnBlogBitcoinFearAndHoldingRoute: EnBlogBitcoinFearAndHoldingRoute,
   EnBlogBitcoinPrivacy35CentsRoute: EnBlogBitcoinPrivacy35CentsRoute,
+  EnBlogCamerasPrivacyGooglePrivyRoute: EnBlogCamerasPrivacyGooglePrivyRoute,
   EnBlogConcentratedLiquidityRoute: EnBlogConcentratedLiquidityRoute,
   EnBlogDeepfakesNvidiaMassiveSwingsRoute:
     EnBlogDeepfakesNvidiaMassiveSwingsRoute,

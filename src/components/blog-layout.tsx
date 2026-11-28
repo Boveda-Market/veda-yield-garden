@@ -17,6 +17,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/camaras-privacidad-google-privy", toEn: "/en/blog/cameras-privacy-google-privy", date: "2026-11-28", minutes: 6, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Cámaras en la puerta y dinero en vitrina: cómo Google y Privy cuidan tu privacidad",
+    titleEn: "Cameras on your porch, cash in a storefront: how Google and Privy protect your privacy",
+    desc: "Vigilamos la entrada de casa con video, pero el robo de identidad llega por internet. Cómo entrar sin contraseñas nuevas con Google y guardar tu billetera con Privy, sin que nadie más la abra.",
+    descEn: "We watch our front door on video, but identity theft arrives online. How to sign in without new passwords using Google and keep your wallet with Privy, so nobody else can open it.",
+  },
+  {
     to: "/blog/que-significa-scam-likely-estafas-defi", toEn: "/en/blog/what-is-scam-likely-calls-defi-security", date: "2026-11-28", minutes: 6, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "¿Qué significa «Scam Likely»? De las llamadas al escudo DeFi",
