@@ -176,3 +176,5 @@
 - [ ] Verificar «Entendido» y reanudación de Venmo en la sesión real del usuario (bloqueado: acceso Privy no disponible para la comprobación automática).
 - [x] Venmo: «Entendido» vuelve a los métodos sin cancelar; eliminar cancelación y advertencia, conservar dirección pendiente hasta vencimiento.
 - [x] Medir selección de métodos, regreso a las listas y reanudación de cotizaciones vigentes de Venmo, sin datos personales; catálogo validado y pruebas del recorrido.
+- [x] Medir cada cosecha confirmada, individual o agrupada, para el conteo semanal sin datos personales; catálogo validado y 12 pruebas aprobadas.
+- [ ] Verificar llegada del evento de cosecha en una sesión real (requiere cosecha autorizada del titular; no se movieron fondos en las pruebas).

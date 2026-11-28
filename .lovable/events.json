@@ -112,6 +112,19 @@
         "type": "object"
       }
     },
+    "project.harvest_confirmed": {
+      "event_schema_version": 1,
+      "description": "One real vault fee harvest transaction reached confirmed or finalized status and delivered harvested assets to the owner's wallet, including each confirmed harvest in Cosechar todo. Count event occurrences by week; no quote, signature attempt, reserve refill, swap or reinvestment transaction is counted.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    },
     "project.venmo_quote_resumed": {
       "event_schema_version": 1,
       "description": "An existing unexpired pending Venmo quote with a deposit address was restored successfully when entering transfers.",

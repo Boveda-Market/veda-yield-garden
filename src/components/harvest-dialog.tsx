@@ -75,6 +75,7 @@ export function HarvestDialog({ wallet, position, vaultId, onClose, compound }: 
         const status = await readStatus({ data: { signature: sig } }).catch(() => ({ status: "pending" as const }));
         if (status.status === "failed") { setMessage(t("La red rechazó la cosecha. No se cobró comisión y tus ganancias siguen en la bóveda.")); return; }
         if (status.status !== "pending") {
+          window.__lovableEvents?.track?.("project.harvest_confirmed", {});
           if (!compound && next.tokenRaw && BigInt(next.tokenRaw) > 0n && next.tokenSymbol) {
             setStep(t("Cosecha lista. Pasando todo a dólares…"));
             try { const extra = await harvestedToUsdc(wallet, next.tokenSymbol, BigInt(next.tokenRaw), session.signAndSend); if (extra > 0n) setExtraUsd(Number(extra) / 1e6); }

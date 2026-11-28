@@ -70,6 +70,7 @@ export function HarvestAllDialog({ wallet, targets, onClose }: { wallet: string;
         if (!next.success || !next.prepared || next.prepared.position !== q.position) { failed.push(coin); continue; }
         const sig = await session.signAndSend(Uint8Array.from(atob(next.prepared.transaction), (c) => c.charCodeAt(0)));
         if (!(await confirmOne(sig))) { failed.push(coin); continue; }
+        window.__lovableEvents?.track?.("project.harvest_confirmed", {});
         sigs.push(sig); total += Number(next.net ?? 0);
         void report(sig, "harvest", { ...(next.net ? { amountUsd: String(Number(String(next.net).replace(/,/g, ""))) } : {}), vault: coin });
         if (next.tokenRaw && BigInt(next.tokenRaw) > 0n && next.tokenSymbol) {
