@@ -511,6 +511,8 @@ export const extra: Record<string, string> = {
   "Multiplicador": "Multiplier",
   "Tus {stake} créditos se mueven como": "Your {stake} credits move like",
   "Un movimiento de {pct}% en contra pierde toda la apuesta.": "A {pct}% move against you loses the whole stake.",
+  "Cancelar depósito": "Cancel deposit",
+  "¿Ya no vas a enviar? Cancela este depósito para elegir otro método.": "Not sending anymore? Cancel this deposit to choose another method.",
   "Cancelar cotización": "Cancel quote",
   "Cancelar cotización y cambiar de método": "Cancel quote and change method",
   "Cambiar método de depósito": "Change deposit method",
