@@ -1,3 +1,3 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { WithdrawalGuide, withdrawalGuideHead } from "@/components/withdrawal-guide";
-export const Route = createFileRoute("/guias/retirar-strike")({ staticData: { sitemap: true }, head: () => withdrawalGuideHead("strike"), component: () => <WithdrawalGuide id="strike" /> });
+import { createFileRoute, redirect } from "@tanstack/react-router";
+// Destination removed; old links go to the guides index.
+export const Route = createFileRoute("/guias/retirar-strike")({ staticData: { sitemap: false }, beforeLoad: () => { throw redirect({ to: "/guias", statusCode: 301 }); } });

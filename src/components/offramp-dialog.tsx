@@ -48,7 +48,6 @@ export function OfframpButton({ wallet, trial, trigger }: { wallet: string | nul
       {trial ? <p role="status" className="text-sm">{t("En Prueba los créditos son ficticios y no se pueden retirar. Cambia a Real para usar esta opción.")}</p>
         : !wallet ? <p role="status" className="text-sm">{t("Conecta tu wallet para retirar.")}</p>
         : provider === "cashapp" ? <CashAppBtc wallet={wallet} onReadyChange={setReady} onClose={close} />
-        : destination?.mode === "guide" ? <p className="text-sm text-muted-foreground">{t("Este destino tiene una guía, pero no un retiro habilitado. No envíes dólares sin comprobar que tu cuenta acepta la moneda y la red.")}</p>
         : destination ? <StablecoinWithdraw key={destination.id} wallet={wallet} destination={destination} onReadyChange={setReady} onBusyChange={setBusy} onClose={close} />
         : <CoinbaseSell wallet={wallet} onReadyChange={setReady} />}
       </>}

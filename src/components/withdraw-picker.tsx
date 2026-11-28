@@ -8,7 +8,6 @@ import { WITHDRAW_BRANDS, WITHDRAW_ORDER, type WithdrawOption } from "@/lib/with
 const tint = (color: string) => ({ "--svc": color } as CSSProperties);
 function tag(o: WithdrawOption, t: (s: string) => string) {
   if (o === "bank") return t("Banco");
-  if (o === "revolut" || o === "strike") return t("Solo guía");
   return WITHDRAW_BRANDS[o].coin === "USDC" ? t("Dólares") : WITHDRAW_BRANDS[o].coin;
 }
 
@@ -30,7 +29,6 @@ export function WithdrawBrandHeader({ option, onChange, disabled }: { option: Wi
   const { t, lang } = useI18n();
   const b = WITHDRAW_BRANDS[option];
   const guide: Parameters<typeof guideHref>[0] | null = option === "bank" ? null : option === "cashapp" ? "/guias/retirar-cash-app-bitcoin" : (`/guias/retirar-${option}` as Parameters<typeof guideHref>[0]);
-  const guideOnly = option === "revolut" || option === "strike";
   return <div style={tint(b.color)} className="grid gap-2 rounded-xl border-2 border-(--svc) bg-[color-mix(in_oklab,var(--svc)_8%,var(--card))] p-3">
     <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
       <img src={b.logo} alt="" width={40} height={40} className="size-10 rounded-xl ring-1 ring-border" />
@@ -38,11 +36,10 @@ export function WithdrawBrandHeader({ option, onChange, disabled }: { option: Wi
         <p className="flex items-center gap-1 text-xs text-muted-foreground"><Clock size={12} className="shrink-0" />{t(b.eta)}</p></div>
       <button type="button" onClick={onChange} disabled={disabled} className="shrink-0 rounded-full border border-border bg-background px-3 py-1 text-xs font-medium disabled:opacity-50">{t("Cambiar destino")}</button>
     </div>
-    {!guideOnly && <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+    {<div className="flex flex-wrap items-center gap-1.5 text-[11px]">
       <span className="rounded-full bg-background px-2 py-0.5"><span className="text-muted-foreground">{t("Moneda")}:</span> <strong>{option === "bank" ? t("Dólares") : b.coin}</strong></span>
       <span className="rounded-full bg-background px-2 py-0.5"><span className="text-muted-foreground">{t("Red")}:</span> <strong>{t(b.network)}</strong></span>
       {guide && <Link to={guideHref(guide, lang)} target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 font-medium underline"><BookOpen size={13} />{t("Guía paso a paso")}</Link>}
     </div>}
-    {guideOnly && guide && <Link to={guideHref(guide, lang)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-medium underline"><BookOpen size={13} />{t("Guía paso a paso")}</Link>}
   </div>;
 }

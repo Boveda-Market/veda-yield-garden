@@ -8,8 +8,6 @@ export const WITHDRAWAL_DESTINATIONS = [
   { id: "kraken", name: "Kraken", mode: "direct", source: "https://support.kraken.com/articles/360000678446-cryptocurrencies-available-on-kraken" },
   { id: "binance", name: "Binance", mode: "direct", source: "https://www.binance.com/en/support/faq" },
   { id: "billetera", name: "Billetera externa", mode: "direct", source: "https://www.circle.com/usdc" },
-  { id: "revolut", name: "Revolut", mode: "guide", source: "https://help.revolut.com/help/wealth/cryptocurrencies/transferring-cryptocurrencies/receiving-cryptocurrencies/" },
-  { id: "strike", name: "Strike", mode: "guide", source: "https://strike.me/faq/" },
 ] as const;
 export type WithdrawalDestination = (typeof WITHDRAWAL_DESTINATIONS)[number];
 export type WithdrawalDestinationId = WithdrawalDestination["id"];

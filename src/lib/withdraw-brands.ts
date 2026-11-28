@@ -13,8 +13,6 @@ export const WITHDRAW_BRANDS: Record<WithdrawOption, { name: string; logo: strin
   kraken: { name: "Kraken", logo: "/brands/kraken.svg", color: "#5741D9", coin: "USDC", network: "Solana", eta: "Segundos" },
   binance: { name: "Binance", logo: "/brands/binance.svg", color: "#F0B90B", coin: "USDC", network: "Solana", eta: "Segundos" },
   billetera: { name: "Billetera externa", logo: "/brands/wallet.svg", color: "#6B7280", coin: "USDC", network: "Solana", eta: "Segundos" },
-  revolut: { name: "Revolut", logo: "/brands/revolut.svg", color: "#191C1F", coin: "—", network: "—", eta: "Solo guía" },
-  strike: { name: "Strike", logo: "/brands/strike.svg", color: "#000000", coin: "—", network: "—", eta: "Solo guía" },
 };
-/** Picker order: most-used US apps first, then exchanges, then guide-only. */
-export const WITHDRAW_ORDER: WithdrawOption[] = ["cashapp", "venmo", "paypal", "robinhood", "bank", "coinbase", "bitso", "kraken", "binance", "billetera", "revolut", "strike"];
+/** Picker order: most-used US apps first, then exchanges. */
+export const WITHDRAW_ORDER: WithdrawOption[] = ["cashapp", "venmo", "paypal", "robinhood", "bank", "coinbase", "bitso", "kraken", "binance", "billetera"];
