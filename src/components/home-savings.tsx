@@ -23,7 +23,7 @@ const FAQ = [
 export function SavingsHome() {
   const t = useT();
   const en = useI18n().lang === "en";
-  const start = en ? "/en/get-started" : "/empezar";
+  const start = "/app";
   return <>
     <main className="mx-auto max-w-5xl px-4">
     <section className="flex min-h-[calc(100svh-4rem)] flex-col justify-center gap-5 py-6 md:grid md:grid-cols-2 md:items-center">
