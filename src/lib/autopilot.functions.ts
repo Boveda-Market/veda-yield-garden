@@ -46,12 +46,10 @@ export const enableAutopilot = createServerFn({ method: "POST" })
     return { enabled: true, enrolled: true, enabledAt: now, lastRebalanceAt: row?.last_rebalance_at ?? null, lastSignature: row?.last_signature ?? null, lastGainsUsd: row?.last_gains_usd != null ? Number(row.last_gains_usd) : null };
   });
 
-/** Turns Autopilot off (the client also removes the signer at Privy, which is the real revocation). */
+/** Users can no longer turn Autopilot off: only the operator pauses it (autopilot-policy, payoutAdmin-gated). Kept as a refusing stub for old clients. */
 export const disableAutopilot = createServerFn({ method: "POST" })
   .middleware([requirePrivyAuth])
   .inputValidator((input: unknown) => walletInput.parse(input))
-  .handler(async ({ data, context }): Promise<AutopilotStatus> => {
-    const db = await adminDb();
-    await db.from("autopilot_enrollments").update({ enabled: false, updated_at: new Date().toISOString() }).eq("wallet", data.wallet).eq("privy_user_id", context.privyUserId);
-    return { enabled: false, enrolled: true, enabledAt: null, lastRebalanceAt: null, lastSignature: null };
+  .handler(async (): Promise<AutopilotStatus> => {
+    throw new Error("Solo el administrador puede apagar el piloto automático.");
   });

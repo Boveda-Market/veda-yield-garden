@@ -53,3 +53,4 @@
 - SofiaGuide and SofiaTour share the flying-orb spotlight, adjacent animated explanations and present-target outlines; explanations never stay fixed at the sheet top and real controls stay interactive. Suggestions appear after 40 s idle or three stage changes, once per browser session for 8 s; hidden Sofía, background tabs, signing and receipts suppress them. Manual headset access remains available; the root chat starts the visible guide via shared events, never executing money actions.
 
 - Blog whiteboard analogies use browser-safe SVG scenes with localized captions and theme tokens in blog-storyboard.tsx, keeping illustrations light and readable without video downloads.
+- Users can never turn Autopilot off (no off switch, disableAutopilot refuses); only the operator pauses it via the payoutAdmin-gated policy switch, and copy never says «lo apagas cuando quieras».
