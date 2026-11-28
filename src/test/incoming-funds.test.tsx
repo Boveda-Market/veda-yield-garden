@@ -12,15 +12,26 @@ vi.mock("@/components/telegram-alerts", () => ({ TelegramAlerts: () => null }));
 vi.mock("@/components/idle-logout", () => ({ holdSessionForExternalFlow: () => () => {} }));
 vi.mock("@/components/action-success", () => ({ ActionSuccess: ({ onClose }: { onClose: () => void }) => <button onClick={onClose}>Open vault</button> }));
 const entry = { id: "one", source: "venmo", mode: "pyusd", deposit_address: "7eAb9SwyxdZj6jr88pMAnGAG41iPgMNa67xGT377zFT7", deposit_amount: "25", settle_amount: "24.5", status: "waiting", expires_at: new Date(Date.now() + 900_000).toISOString(), closed: false, credited: false, settle_hash: null, received_micro: null };
-function mount(onContinue?: () => void) { return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><IncomingFunds onClose={() => {}} {...(onContinue ? { onContinue } : {})} /></QueryClientProvider>); }
+function mount(onContinue?: () => void, onClose = () => {}) { return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><IncomingFunds onClose={onClose} {...(onContinue ? { onContinue } : {})} /></QueryClientProvider>); }
 beforeEach(() => { vi.clearAllMocks(); mocks.resume.mockResolvedValue(null); mocks.quote.mockResolvedValue({ id: "quote", depositAmount: "25", settleAmount: "24.5", expiresAt: entry.expires_at }); mocks.start.mockResolvedValue(entry); });
 afterEach(cleanup);
 describe("incoming funds flow", () => {
+  it("closing the pending screen never cancels the quote and reopening restores tracking", async () => {
+    const close = vi.fn();
+    mocks.resume.mockResolvedValue(entry);
+    const first = mount(undefined, close);
+    fireEvent.click(await screen.findByRole("button", { name: "Entendido, cerrar" }));
+    expect(close).toHaveBeenCalledOnce();
+    expect(mocks.cancel).not.toHaveBeenCalled();
+    first.unmount(); mount();
+    await screen.findByText("Esperando la transferencia…");
+    expect(mocks.cancel).not.toHaveBeenCalled();
+  });
   it("persists cancellation before leaving and does not restore Venmo on reopening", async () => {
     mocks.resume.mockResolvedValue(entry);
     mocks.cancel.mockImplementation(async () => { mocks.resume.mockResolvedValue(null); return { cancelled: true }; });
     const first = mount();
-    fireEvent.click(await screen.findByRole("button", { name: "Cancelar cotización" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Cancelar cotización y cambiar de método" }));
     expect(mocks.cancel).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "No he enviado dinero: cancelar" }));
     await screen.findByRole("button", { name: /Coinbase/ });
@@ -31,7 +42,7 @@ describe("incoming funds flow", () => {
   });
   it("keeps tracking visible when cancellation fails", async () => {
     mocks.resume.mockResolvedValue(entry); mocks.cancel.mockRejectedValue(new Error("En proceso")); mount();
-    fireEvent.click(await screen.findByRole("button", { name: "Cancelar cotización" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Cancelar cotización y cambiar de método" }));
     fireEvent.click(screen.getByRole("button", { name: "No he enviado dinero: cancelar" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("En proceso");
     fireEvent.click(screen.getByRole("button", { name: "Volver al seguimiento" }));

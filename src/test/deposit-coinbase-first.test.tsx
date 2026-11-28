@@ -31,7 +31,7 @@ describe("deposit dollars sheet", () => {
     render(<BuyUsdc />);
     fireEvent.click(screen.getByRole("button", { name: /Depositar dólares/ }));
     fireEvent.click(screen.getByRole("button", { name: /Transferir desde otra app/ }));
-    fireEvent.click(await screen.findByRole("button", { name: "Cancelar cotización" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Cancelar cotización y cambiar de método" }));
     fireEvent.click(screen.getByRole("button", { name: "No he enviado dinero: cancelar" }));
     expect(await screen.findByRole("button", { name: /Coinbase.*Recomendado/ })).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));

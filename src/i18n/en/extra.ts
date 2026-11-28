@@ -512,6 +512,8 @@ export const extra: Record<string, string> = {
   "Tus {stake} créditos se mueven como": "Your {stake} credits move like",
   "Un movimiento de {pct}% en contra pierde toda la apuesta.": "A {pct}% move against you loses the whole stake.",
   "Cancelar cotización": "Cancel quote",
+  "Cancelar cotización y cambiar de método": "Cancel quote and change method",
+  "Cambiar método de depósito": "Change deposit method",
   "Quién va ganando": "Who is winning",
   "Sube": "Up",
   "Baja": "Down",

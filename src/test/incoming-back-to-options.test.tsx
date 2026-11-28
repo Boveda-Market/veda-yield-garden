@@ -25,17 +25,19 @@ afterEach(cleanup);
 
 /** A pending reception must never be a dead end: the person can go back to the other deposit options. */
 describe("pending transfer screen", () => {
-  it("offers a way back to the other deposit options", async () => {
+  it("requires cancellation confirmation before changing the deposit method", async () => {
     const onBackToOptions = vi.fn();
     render(<IncomingFunds onClose={vi.fn()} onBackToOptions={onBackToOptions} />);
-    const back = await screen.findByRole("button", { name: "Otras opciones" });
+    const back = await screen.findByRole("button", { name: "Cambiar método de depósito" });
     fireEvent.click(back);
-    expect(onBackToOptions).toHaveBeenCalledTimes(1);
+    expect(onBackToOptions).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "No he enviado dinero: cancelar" }));
+    await waitFor(() => expect(onBackToOptions).toHaveBeenCalledTimes(1));
   });
 
   it("keeps the screen usable when the caller offers no way back", async () => {
     render(<IncomingFunds onClose={vi.fn()} />);
     await waitFor(() => expect(screen.getByText(/Esperando la transferencia/)).toBeInTheDocument());
-    expect(screen.queryByRole("button", { name: "Otras opciones" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cambiar método de depósito" })).not.toBeInTheDocument();
   });
 });
