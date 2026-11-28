@@ -13,10 +13,12 @@ import porchCover from "@/assets/blog/blog-cover-porch.jpg.asset.json";
 import scamCover from "@/assets/blog/blog-cover-scam.jpg.asset.json";
 import jobsCover from "@/assets/blog/blog-cover-jobs.jpg.asset.json";
 import loanCover from "@/assets/blog/blog-cover-loan.jpg.asset.json";
+import microCover from "@/assets/blog/blog-cover-microsavings.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/de-microprestamos-a-microahorro": "micro",
   "/blog/prestamo-rapido-no-lo-quemes-bitcoin": "loan",
   "/blog/desempleo-ahorro-bitcoin-piloto-automatico": "jobs",
   "/blog/camaras-privacidad-google-privy": "porch",
@@ -36,6 +38,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string };
 
 const COVERS: Record<Scene, Cover> = {
+  micro: {
+    url: microCover.url,
+    altEs: "Mujer sonriente en la mesa de su cocina por la noche, echando una moneda en un frasco de vidrio mientras sostiene su celular, junto a una hoja con fechas de pago.",
+    altEn: "A smiling woman at her kitchen table at night, dropping a coin into a glass jar while holding her phone, next to a sheet with payment dates.",
+    capEs: "Los mismos pocos dólares pueden pagar cargos… o empezar tu colchón.",
+    capEn: "The same few dollars can pay fees… or start your cushion.",
+  },
   loan: {
     url: loanCover.url,
     altEs: "Hombre sentado de noche en el sofá de su casa mirando en el celular un préstamo aprobado, con un calendario de pagos impreso, una calculadora y un frasco con monedas sobre la mesa.",

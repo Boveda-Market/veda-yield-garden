@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/de-microprestamos-a-microahorro", toEn: "/en/blog/from-microloans-to-micro-savings", date: "2026-11-28", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "De micropréstamos a microahorro: deja de pagar intereses y empieza a cobrarlos",
+    titleEn: "From microloans to micro-savings: stop paying interest and start earning it",
+    desc: "Un cargo de $15 por $100 parece poco, pero equivale a casi 400% al año. Cómo usar la misma lógica del dinero chico a tu favor con la Bóveda Bitcoin, desde $20 y aportes de $0.50.",
+    descEn: "A $15 fee per $100 looks small, but it's almost 400% a year. How to turn the same small-money logic in your favor with the Bitcoin Vault, from $20 and $0.50 deposits.",
+  },
+  {
     to: "/blog/prestamo-rapido-no-lo-quemes-bitcoin", toEn: "/en/blog/quick-loan-dont-burn-it-bitcoin", date: "2026-11-28", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Préstamo rápido (Kiwi)? No lo quemes: separa en Bitcoin",
