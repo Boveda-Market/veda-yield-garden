@@ -179,5 +179,5 @@
 - [x] Medir cada cosecha confirmada, individual o agrupada, para el conteo semanal sin datos personales; catálogo validado y 12 pruebas aprobadas.
 - [ ] Verificar llegada del evento de cosecha en una sesión real (requiere cosecha autorizada del titular; no se movieron fondos en las pruebas).
 
-- [x] Convertir las portadas del blog a tinta y acuarela (GTA6 original), comprobar 30 artículos ES/EN en móvil y el índice en escritorio.
-- [x] Conservar la portada original de GTA6, excluida de la conversión.
+- [x] Convertir las portadas del blog a tinta y acuarela, comprobar 30 artículos ES/EN en móvil y el índice en escritorio.
+- [x] Convertir también la portada de GTA6 a tinta y acuarela (petición posterior del usuario), verificada ES/EN en móvil y escritorio.

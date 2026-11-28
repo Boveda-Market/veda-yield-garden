@@ -1,4 +1,4 @@
-/** Editorial covers (AI-generated ink illustrations, original GTA6 photo; no live data) that open each post by picturing its problem. */
+/** Editorial covers (AI-generated ink-and-watercolor illustrations; no live data) that open each post by picturing its problem. */
 import atmCover from "@/assets/blog/ink-atm.jpg.asset.json";
 import exchangeCover from "@/assets/blog/ink-exchange.jpg.asset.json";
 import homeCover from "@/assets/blog/ink-home.jpg.asset.json";
@@ -8,7 +8,7 @@ import phoneCover from "@/assets/blog/ink-phone.jpg.asset.json";
 import poolCover from "@/assets/blog/ink-pool.jpg.asset.json";
 import privacyCover from "@/assets/blog/ink-privacy.jpg.asset.json";
 import swingsCover from "@/assets/blog/ink-swings.jpg.asset.json";
-import gta6Cover from "@/assets/blog/blog-cover-gta6.jpg.asset.json";
+import gta6Cover from "@/assets/blog/ink-gta6.jpg.asset.json";
 import porchCover from "@/assets/blog/ink-porch.jpg.asset.json";
 import scamCover from "@/assets/blog/ink-scam.jpg.asset.json";
 import jobsCover from "@/assets/blog/ink-jobs.jpg.asset.json";
@@ -75,8 +75,8 @@ const COVERS: Record<Scene, Cover> = {
   },
   gta6: {
     url: gta6Cover.url,
-    altEs: "Joven sentado sobre el cofre de un auto al atardecer, en una avenida de playa con palmeras y letreros de neón, mirando su celular.",
-    altEn: "A young man sitting on the hood of a car at sunset, on a beach avenue with palm trees and neon signs, looking at his phone.",
+    altEs: "Ilustración en tinta y acuarela de un joven sentado sobre el cofre de un auto clásico al atardecer, en una avenida de playa con palmeras y un letrero de neón, mirando su celular.",
+    altEn: "Ink and watercolor illustration of a young man sitting on the hood of a classic car at sunset, on a beach avenue with palm trees and a neon sign, looking at his phone.",
     capEs: "Mucha emoción alrededor de una moneda comunitaria: antes de comprar, conviene saber qué es y qué no es.",
     capEn: "Lots of excitement around a community coin: before buying, it pays to know what it is and what it is not.",
   },
