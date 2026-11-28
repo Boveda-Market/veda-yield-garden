@@ -323,6 +323,78 @@ export type Database = {
         }
         Relationships: []
       }
+      incoming_deposits: {
+        Row: {
+          baseline_micro: string | null
+          closed: boolean
+          created_at: string
+          credited: boolean
+          deposit_address: string | null
+          deposit_amount: string | null
+          expires_at: string
+          id: string
+          mode: string
+          notification_lock_until: string | null
+          notified: boolean
+          privy_user_id: string
+          quote_id: string | null
+          received_micro: string | null
+          settle_amount: string | null
+          settle_hash: string | null
+          shift_id: string | null
+          source: string
+          status: string
+          updated_at: string
+          wallet: string
+        }
+        Insert: {
+          baseline_micro?: string | null
+          closed?: boolean
+          created_at?: string
+          credited?: boolean
+          deposit_address?: string | null
+          deposit_amount?: string | null
+          expires_at: string
+          id?: string
+          mode: string
+          notification_lock_until?: string | null
+          notified?: boolean
+          privy_user_id: string
+          quote_id?: string | null
+          received_micro?: string | null
+          settle_amount?: string | null
+          settle_hash?: string | null
+          shift_id?: string | null
+          source: string
+          status?: string
+          updated_at?: string
+          wallet: string
+        }
+        Update: {
+          baseline_micro?: string | null
+          closed?: boolean
+          created_at?: string
+          credited?: boolean
+          deposit_address?: string | null
+          deposit_amount?: string | null
+          expires_at?: string
+          id?: string
+          mode?: string
+          notification_lock_until?: string | null
+          notified?: boolean
+          privy_user_id?: string
+          quote_id?: string | null
+          received_micro?: string | null
+          settle_amount?: string | null
+          settle_hash?: string | null
+          shift_id?: string | null
+          source?: string
+          status?: string
+          updated_at?: string
+          wallet?: string
+        }
+        Relationships: []
+      }
       predict_result_alerts: {
         Row: {
           outcome: string

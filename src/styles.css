@@ -11,6 +11,28 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Receiving services share stable brand accents across both themes. */
+:root {
+  --service-venmo: oklch(0.63 0.2 250);
+  --service-paypal: oklch(0.55 0.14 240);
+  --service-coinbase: oklch(0.52 0.27 264);
+  --service-robinhood: oklch(0.72 0.24 143);
+  --service-bitso: oklch(0.74 0.17 165);
+  --service-kraken: oklch(0.5 0.22 288);
+  --service-binance: oklch(0.81 0.16 88);
+  --service-wallet: oklch(0.55 0.025 260);
+}
+.incoming-venmo { --incoming-accent: var(--service-venmo); }
+.incoming-paypal { --incoming-accent: var(--service-paypal); }
+.incoming-coinbase { --incoming-accent: var(--service-coinbase); }
+.incoming-robinhood { --incoming-accent: var(--service-robinhood); }
+.incoming-bitso { --incoming-accent: var(--service-bitso); }
+.incoming-kraken { --incoming-accent: var(--service-kraken); }
+.incoming-binance { --incoming-accent: var(--service-binance); }
+.incoming-billetera { --incoming-accent: var(--service-wallet); }
+.incoming-brand { border-color: color-mix(in oklab, var(--incoming-accent) 45%, var(--border)); background: color-mix(in oklab, var(--incoming-accent) 7%, var(--card)); }
+.incoming-brand:hover { border-color: var(--incoming-accent); }
+
 /*
  * Design system definition.
  *

@@ -77,3 +77,4 @@ use the editor.
 - Protocol-history blog articles reuse PostLayout/postHead with bilingual leaf routes and cite primary sources; educational diagrams must not imply live pool data.
 - Blog whiteboard analogies use browser-safe SVG scenes with localized captions and theme tokens in blog-storyboard.tsx, keeping illustrations light and readable without video downloads.
 - Share Sofía controls to avoid extra hosts.
+- Incoming funds and Sofía funding guidance follow src/lib/AGENTS.md safety boundaries to avoid false credits.

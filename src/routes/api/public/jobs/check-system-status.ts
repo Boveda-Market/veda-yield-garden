@@ -88,6 +88,11 @@ export const Route = createFileRoute("/api/public/jobs/check-system-status")({
           for (const w of pending ?? []) if (w.shift_id) await followPyusd(w.shift_id).catch(() => {});
         } catch { /* provider/Telegram outages never block the other monitors */ }
         try {
+          const { followIncoming } = await import("@/lib/incoming-deposit.server");
+          const { data: incoming } = await supabaseAdmin.from("incoming_deposits").select("id").eq("notified", false).gte("created_at", new Date(now - 7 * 24 * 60 * 60_000).toISOString()).or("closed.eq.false,credited.eq.true,status.eq.refunded").order("updated_at").limit(25);
+          for (const row of incoming ?? []) await followIncoming(row.id).catch(() => {});
+        } catch { /* receiving outages never block other monitors */ }
+        try {
           // Treasury SOL reserve: sponsored activations fail without it; alert operator once, then on recovery.
           const key = process.env["HELIUS_API_KEY"];
           if (key) {

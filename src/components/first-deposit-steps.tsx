@@ -41,15 +41,15 @@ export function FirstDepositSteps({ vault, amount, setAmount, fee, onClose }: { 
         <div className="flex justify-between border-t border-border pt-2 font-semibold"><dt>{t("Total a fondear")}</dt><dd className="tabular-nums">{usd(total)}</dd></div>
       </dl>}
     </> : <>
-      <p className="font-display text-lg font-bold">{t("Añade {x} con Coinbase", { x: total != null ? usd(total) : "" })}</p>
-      <p className="text-sm text-muted-foreground">{t("Coinbase se abre con el monto ya puesto. Al volver, te mostramos el precio actualizado y confirmas en un toque.")}</p>
+      <p className="font-display text-lg font-bold">{t("Añade {x} a tu billetera", { x: total != null ? usd(total) : "" })}</p>
+      <p className="text-sm text-muted-foreground">{t("Compra dólares o tráelos desde otra app. Cuando lleguen, revisarás una cotización nueva para abrir tu bóveda.")}</p>
     </>}
     <div data-sheet-actions="" className="sticky -bottom-5 z-10 -mx-5 -mb-5 grid gap-2 border-t border-border bg-background/95 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6">
       {step === 1 ? <div className="grid grid-cols-[auto_1fr] gap-2">
         <Button type="button" variant="outline" size="lg" onClick={cancel}>{t("Cancelar")}</Button>
         <Button type="button" size="lg" disabled={total == null} onClick={() => setStep(2)}>{t("Continuar")}</Button>
       </div> : <>
-        {total != null && <BuyUsdc className="w-full" resume={{ vaultId: vault.id, amount }} needMicro={total} label={t("Continuar a Coinbase ({x})", { x: usd(total) })} />}
+        {total != null && <BuyUsdc className="w-full" resume={{ vaultId: vault.id, amount }} needMicro={total} label={t("Añadir fondos ({x})", { x: usd(total) })} />}
         <div className="grid grid-cols-2 gap-2">
           <Button type="button" variant="ghost" onClick={() => setStep(1)}>{t("Atrás")}</Button>
           <Button type="button" variant="outline" onClick={cancel}>{t("Cancelar")}</Button>

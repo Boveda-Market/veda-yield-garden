@@ -176,6 +176,13 @@
       "when": 1795868649195,
       "tag": "0024_stablecoin_withdrawal_tracking",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795873439098,
+      "tag": "0025_incoming_stablecoin_deposits",
+      "breakpoints": true
     }
   ]
 }

@@ -145,3 +145,10 @@
 - [x] Verificar límites, seguimiento, guías y presentación móvil (29 pruebas; cotización y orden real sin fondos; vista aislada sin firma).
 - [ ] Confirmar entrega real en Venmo/PayPal (requiere sesión Privy autorizada y cuenta receptora del titular).
 
+
+# Depósitos desde otras apps
+- [x] Recepción directa de dólares y conversión PYUSD mediante proveedor, con cotización y seguimiento seguro.
+- [x] Selector con logos, guías ES/EN y regreso al depósito inicial.
+- [x] Sofía: diagnóstico y guías antes de consultar fuentes oficiales.
+- [x] Verificar lógica, cotización/orden reales sin fondos, 16 guías y presentación móvil/escritorio; respuesta real de Sofía comprobada.
+- [ ] Confirmar transferencia y llegada reales desde Venmo/PayPal (requiere sesión Privy del titular y envío autorizado desde su app de origen).

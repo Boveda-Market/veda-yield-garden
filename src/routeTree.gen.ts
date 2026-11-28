@@ -86,6 +86,14 @@ import { Route as GuiasRetirarRobinhoodRouteImport } from './routes/guias/retira
 import { Route as GuiasRetirarStrikeRouteImport } from './routes/guias/retirar-strike'
 import { Route as GuiasRetirarVenmoRouteImport } from './routes/guias/retirar-venmo'
 import { Route as GuiasTraeTusMonedasRouteImport } from './routes/guias/trae-tus-monedas'
+import { Route as GuiasTransferirDesdeBilleteraRouteImport } from './routes/guias/transferir-desde-billetera'
+import { Route as GuiasTransferirDesdeBinanceRouteImport } from './routes/guias/transferir-desde-binance'
+import { Route as GuiasTransferirDesdeBitsoRouteImport } from './routes/guias/transferir-desde-bitso'
+import { Route as GuiasTransferirDesdeCoinbaseRouteImport } from './routes/guias/transferir-desde-coinbase'
+import { Route as GuiasTransferirDesdeKrakenRouteImport } from './routes/guias/transferir-desde-kraken'
+import { Route as GuiasTransferirDesdePaypalRouteImport } from './routes/guias/transferir-desde-paypal'
+import { Route as GuiasTransferirDesdeRobinhoodRouteImport } from './routes/guias/transferir-desde-robinhood'
+import { Route as GuiasTransferirDesdeVenmoRouteImport } from './routes/guias/transferir-desde-venmo'
 import { Route as GuiasVerificarPosicionMeteoraRouteImport } from './routes/guias/verificar-posicion-meteora'
 import { Route as EnBlogIndexRouteImport } from './routes/en/blog/index'
 import { Route as EnBlogBinanceHackKeysRouteImport } from './routes/en/blog/binance-hack-keys'
@@ -106,6 +114,14 @@ import { Route as EnGuidesBringYourOwnCoinsRouteImport } from './routes/en/guide
 import { Route as EnGuidesEarnInterestOnBitcoinRouteImport } from './routes/en/guides/earn-interest-on-bitcoin'
 import { Route as EnGuidesHighYieldVaultsRouteImport } from './routes/en/guides/high-yield-vaults'
 import { Route as EnGuidesPredictionMarketsRouteImport } from './routes/en/guides/prediction-markets'
+import { Route as EnGuidesTransferFromBilleteraRouteImport } from './routes/en/guides/transfer-from-billetera'
+import { Route as EnGuidesTransferFromBinanceRouteImport } from './routes/en/guides/transfer-from-binance'
+import { Route as EnGuidesTransferFromBitsoRouteImport } from './routes/en/guides/transfer-from-bitso'
+import { Route as EnGuidesTransferFromCoinbaseRouteImport } from './routes/en/guides/transfer-from-coinbase'
+import { Route as EnGuidesTransferFromKrakenRouteImport } from './routes/en/guides/transfer-from-kraken'
+import { Route as EnGuidesTransferFromPaypalRouteImport } from './routes/en/guides/transfer-from-paypal'
+import { Route as EnGuidesTransferFromRobinhoodRouteImport } from './routes/en/guides/transfer-from-robinhood'
+import { Route as EnGuidesTransferFromVenmoRouteImport } from './routes/en/guides/transfer-from-venmo'
 import { Route as EnGuidesVerifyMeteoraPositionRouteImport } from './routes/en/guides/verify-meteora-position'
 import { Route as EnGuidesWhatIsUsdcRouteImport } from './routes/en/guides/what-is-usdc'
 import { Route as EnGuidesWithdrawToBilleteraRouteImport } from './routes/en/guides/withdraw-to-billetera'
@@ -525,6 +541,54 @@ const GuiasTraeTusMonedasRoute = GuiasTraeTusMonedasRouteImport.update({
   path: '/guias/trae-tus-monedas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuiasTransferirDesdeBilleteraRoute =
+  GuiasTransferirDesdeBilleteraRouteImport.update({
+    id: '/guias/transferir-desde-billetera',
+    path: '/guias/transferir-desde-billetera',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuiasTransferirDesdeBinanceRoute =
+  GuiasTransferirDesdeBinanceRouteImport.update({
+    id: '/guias/transferir-desde-binance',
+    path: '/guias/transferir-desde-binance',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuiasTransferirDesdeBitsoRoute =
+  GuiasTransferirDesdeBitsoRouteImport.update({
+    id: '/guias/transferir-desde-bitso',
+    path: '/guias/transferir-desde-bitso',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuiasTransferirDesdeCoinbaseRoute =
+  GuiasTransferirDesdeCoinbaseRouteImport.update({
+    id: '/guias/transferir-desde-coinbase',
+    path: '/guias/transferir-desde-coinbase',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuiasTransferirDesdeKrakenRoute =
+  GuiasTransferirDesdeKrakenRouteImport.update({
+    id: '/guias/transferir-desde-kraken',
+    path: '/guias/transferir-desde-kraken',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuiasTransferirDesdePaypalRoute =
+  GuiasTransferirDesdePaypalRouteImport.update({
+    id: '/guias/transferir-desde-paypal',
+    path: '/guias/transferir-desde-paypal',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuiasTransferirDesdeRobinhoodRoute =
+  GuiasTransferirDesdeRobinhoodRouteImport.update({
+    id: '/guias/transferir-desde-robinhood',
+    path: '/guias/transferir-desde-robinhood',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuiasTransferirDesdeVenmoRoute =
+  GuiasTransferirDesdeVenmoRouteImport.update({
+    id: '/guias/transferir-desde-venmo',
+    path: '/guias/transferir-desde-venmo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const GuiasVerificarPosicionMeteoraRoute =
   GuiasVerificarPosicionMeteoraRouteImport.update({
     id: '/guias/verificar-posicion-meteora',
@@ -638,6 +702,54 @@ const EnGuidesPredictionMarketsRoute =
   EnGuidesPredictionMarketsRouteImport.update({
     id: '/en/guides/prediction-markets',
     path: '/en/guides/prediction-markets',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnGuidesTransferFromBilleteraRoute =
+  EnGuidesTransferFromBilleteraRouteImport.update({
+    id: '/en/guides/transfer-from-billetera',
+    path: '/en/guides/transfer-from-billetera',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnGuidesTransferFromBinanceRoute =
+  EnGuidesTransferFromBinanceRouteImport.update({
+    id: '/en/guides/transfer-from-binance',
+    path: '/en/guides/transfer-from-binance',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnGuidesTransferFromBitsoRoute =
+  EnGuidesTransferFromBitsoRouteImport.update({
+    id: '/en/guides/transfer-from-bitso',
+    path: '/en/guides/transfer-from-bitso',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnGuidesTransferFromCoinbaseRoute =
+  EnGuidesTransferFromCoinbaseRouteImport.update({
+    id: '/en/guides/transfer-from-coinbase',
+    path: '/en/guides/transfer-from-coinbase',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnGuidesTransferFromKrakenRoute =
+  EnGuidesTransferFromKrakenRouteImport.update({
+    id: '/en/guides/transfer-from-kraken',
+    path: '/en/guides/transfer-from-kraken',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnGuidesTransferFromPaypalRoute =
+  EnGuidesTransferFromPaypalRouteImport.update({
+    id: '/en/guides/transfer-from-paypal',
+    path: '/en/guides/transfer-from-paypal',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnGuidesTransferFromRobinhoodRoute =
+  EnGuidesTransferFromRobinhoodRouteImport.update({
+    id: '/en/guides/transfer-from-robinhood',
+    path: '/en/guides/transfer-from-robinhood',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnGuidesTransferFromVenmoRoute =
+  EnGuidesTransferFromVenmoRouteImport.update({
+    id: '/en/guides/transfer-from-venmo',
+    path: '/en/guides/transfer-from-venmo',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnGuidesVerifyMeteoraPositionRoute =
@@ -830,6 +942,14 @@ export interface FileRoutesByFullPath {
   '/guias/retirar-strike': typeof GuiasRetirarStrikeRoute
   '/guias/retirar-venmo': typeof GuiasRetirarVenmoRoute
   '/guias/trae-tus-monedas': typeof GuiasTraeTusMonedasRoute
+  '/guias/transferir-desde-billetera': typeof GuiasTransferirDesdeBilleteraRoute
+  '/guias/transferir-desde-binance': typeof GuiasTransferirDesdeBinanceRoute
+  '/guias/transferir-desde-bitso': typeof GuiasTransferirDesdeBitsoRoute
+  '/guias/transferir-desde-coinbase': typeof GuiasTransferirDesdeCoinbaseRoute
+  '/guias/transferir-desde-kraken': typeof GuiasTransferirDesdeKrakenRoute
+  '/guias/transferir-desde-paypal': typeof GuiasTransferirDesdePaypalRoute
+  '/guias/transferir-desde-robinhood': typeof GuiasTransferirDesdeRobinhoodRoute
+  '/guias/transferir-desde-venmo': typeof GuiasTransferirDesdeVenmoRoute
   '/guias/verificar-posicion-meteora': typeof GuiasVerificarPosicionMeteoraRoute
   '/blog/': typeof BlogIndexRoute
   '/en/': typeof EnIndexRoute
@@ -851,6 +971,14 @@ export interface FileRoutesByFullPath {
   '/en/guides/earn-interest-on-bitcoin': typeof EnGuidesEarnInterestOnBitcoinRoute
   '/en/guides/high-yield-vaults': typeof EnGuidesHighYieldVaultsRoute
   '/en/guides/prediction-markets': typeof EnGuidesPredictionMarketsRoute
+  '/en/guides/transfer-from-billetera': typeof EnGuidesTransferFromBilleteraRoute
+  '/en/guides/transfer-from-binance': typeof EnGuidesTransferFromBinanceRoute
+  '/en/guides/transfer-from-bitso': typeof EnGuidesTransferFromBitsoRoute
+  '/en/guides/transfer-from-coinbase': typeof EnGuidesTransferFromCoinbaseRoute
+  '/en/guides/transfer-from-kraken': typeof EnGuidesTransferFromKrakenRoute
+  '/en/guides/transfer-from-paypal': typeof EnGuidesTransferFromPaypalRoute
+  '/en/guides/transfer-from-robinhood': typeof EnGuidesTransferFromRobinhoodRoute
+  '/en/guides/transfer-from-venmo': typeof EnGuidesTransferFromVenmoRoute
   '/en/guides/verify-meteora-position': typeof EnGuidesVerifyMeteoraPositionRoute
   '/en/guides/what-is-usdc': typeof EnGuidesWhatIsUsdcRoute
   '/en/guides/withdraw-to-billetera': typeof EnGuidesWithdrawToBilleteraRoute
@@ -949,6 +1077,14 @@ export interface FileRoutesByTo {
   '/guias/retirar-strike': typeof GuiasRetirarStrikeRoute
   '/guias/retirar-venmo': typeof GuiasRetirarVenmoRoute
   '/guias/trae-tus-monedas': typeof GuiasTraeTusMonedasRoute
+  '/guias/transferir-desde-billetera': typeof GuiasTransferirDesdeBilleteraRoute
+  '/guias/transferir-desde-binance': typeof GuiasTransferirDesdeBinanceRoute
+  '/guias/transferir-desde-bitso': typeof GuiasTransferirDesdeBitsoRoute
+  '/guias/transferir-desde-coinbase': typeof GuiasTransferirDesdeCoinbaseRoute
+  '/guias/transferir-desde-kraken': typeof GuiasTransferirDesdeKrakenRoute
+  '/guias/transferir-desde-paypal': typeof GuiasTransferirDesdePaypalRoute
+  '/guias/transferir-desde-robinhood': typeof GuiasTransferirDesdeRobinhoodRoute
+  '/guias/transferir-desde-venmo': typeof GuiasTransferirDesdeVenmoRoute
   '/guias/verificar-posicion-meteora': typeof GuiasVerificarPosicionMeteoraRoute
   '/blog': typeof BlogIndexRoute
   '/en': typeof EnIndexRoute
@@ -970,6 +1106,14 @@ export interface FileRoutesByTo {
   '/en/guides/earn-interest-on-bitcoin': typeof EnGuidesEarnInterestOnBitcoinRoute
   '/en/guides/high-yield-vaults': typeof EnGuidesHighYieldVaultsRoute
   '/en/guides/prediction-markets': typeof EnGuidesPredictionMarketsRoute
+  '/en/guides/transfer-from-billetera': typeof EnGuidesTransferFromBilleteraRoute
+  '/en/guides/transfer-from-binance': typeof EnGuidesTransferFromBinanceRoute
+  '/en/guides/transfer-from-bitso': typeof EnGuidesTransferFromBitsoRoute
+  '/en/guides/transfer-from-coinbase': typeof EnGuidesTransferFromCoinbaseRoute
+  '/en/guides/transfer-from-kraken': typeof EnGuidesTransferFromKrakenRoute
+  '/en/guides/transfer-from-paypal': typeof EnGuidesTransferFromPaypalRoute
+  '/en/guides/transfer-from-robinhood': typeof EnGuidesTransferFromRobinhoodRoute
+  '/en/guides/transfer-from-venmo': typeof EnGuidesTransferFromVenmoRoute
   '/en/guides/verify-meteora-position': typeof EnGuidesVerifyMeteoraPositionRoute
   '/en/guides/what-is-usdc': typeof EnGuidesWhatIsUsdcRoute
   '/en/guides/withdraw-to-billetera': typeof EnGuidesWithdrawToBilleteraRoute
@@ -1069,6 +1213,14 @@ export interface FileRoutesById {
   '/guias/retirar-strike': typeof GuiasRetirarStrikeRoute
   '/guias/retirar-venmo': typeof GuiasRetirarVenmoRoute
   '/guias/trae-tus-monedas': typeof GuiasTraeTusMonedasRoute
+  '/guias/transferir-desde-billetera': typeof GuiasTransferirDesdeBilleteraRoute
+  '/guias/transferir-desde-binance': typeof GuiasTransferirDesdeBinanceRoute
+  '/guias/transferir-desde-bitso': typeof GuiasTransferirDesdeBitsoRoute
+  '/guias/transferir-desde-coinbase': typeof GuiasTransferirDesdeCoinbaseRoute
+  '/guias/transferir-desde-kraken': typeof GuiasTransferirDesdeKrakenRoute
+  '/guias/transferir-desde-paypal': typeof GuiasTransferirDesdePaypalRoute
+  '/guias/transferir-desde-robinhood': typeof GuiasTransferirDesdeRobinhoodRoute
+  '/guias/transferir-desde-venmo': typeof GuiasTransferirDesdeVenmoRoute
   '/guias/verificar-posicion-meteora': typeof GuiasVerificarPosicionMeteoraRoute
   '/blog/': typeof BlogIndexRoute
   '/en/': typeof EnIndexRoute
@@ -1090,6 +1242,14 @@ export interface FileRoutesById {
   '/en/guides/earn-interest-on-bitcoin': typeof EnGuidesEarnInterestOnBitcoinRoute
   '/en/guides/high-yield-vaults': typeof EnGuidesHighYieldVaultsRoute
   '/en/guides/prediction-markets': typeof EnGuidesPredictionMarketsRoute
+  '/en/guides/transfer-from-billetera': typeof EnGuidesTransferFromBilleteraRoute
+  '/en/guides/transfer-from-binance': typeof EnGuidesTransferFromBinanceRoute
+  '/en/guides/transfer-from-bitso': typeof EnGuidesTransferFromBitsoRoute
+  '/en/guides/transfer-from-coinbase': typeof EnGuidesTransferFromCoinbaseRoute
+  '/en/guides/transfer-from-kraken': typeof EnGuidesTransferFromKrakenRoute
+  '/en/guides/transfer-from-paypal': typeof EnGuidesTransferFromPaypalRoute
+  '/en/guides/transfer-from-robinhood': typeof EnGuidesTransferFromRobinhoodRoute
+  '/en/guides/transfer-from-venmo': typeof EnGuidesTransferFromVenmoRoute
   '/en/guides/verify-meteora-position': typeof EnGuidesVerifyMeteoraPositionRoute
   '/en/guides/what-is-usdc': typeof EnGuidesWhatIsUsdcRoute
   '/en/guides/withdraw-to-billetera': typeof EnGuidesWithdrawToBilleteraRoute
@@ -1190,6 +1350,14 @@ export interface FileRouteTypes {
     | '/guias/retirar-strike'
     | '/guias/retirar-venmo'
     | '/guias/trae-tus-monedas'
+    | '/guias/transferir-desde-billetera'
+    | '/guias/transferir-desde-binance'
+    | '/guias/transferir-desde-bitso'
+    | '/guias/transferir-desde-coinbase'
+    | '/guias/transferir-desde-kraken'
+    | '/guias/transferir-desde-paypal'
+    | '/guias/transferir-desde-robinhood'
+    | '/guias/transferir-desde-venmo'
     | '/guias/verificar-posicion-meteora'
     | '/blog/'
     | '/en/'
@@ -1211,6 +1379,14 @@ export interface FileRouteTypes {
     | '/en/guides/earn-interest-on-bitcoin'
     | '/en/guides/high-yield-vaults'
     | '/en/guides/prediction-markets'
+    | '/en/guides/transfer-from-billetera'
+    | '/en/guides/transfer-from-binance'
+    | '/en/guides/transfer-from-bitso'
+    | '/en/guides/transfer-from-coinbase'
+    | '/en/guides/transfer-from-kraken'
+    | '/en/guides/transfer-from-paypal'
+    | '/en/guides/transfer-from-robinhood'
+    | '/en/guides/transfer-from-venmo'
     | '/en/guides/verify-meteora-position'
     | '/en/guides/what-is-usdc'
     | '/en/guides/withdraw-to-billetera'
@@ -1309,6 +1485,14 @@ export interface FileRouteTypes {
     | '/guias/retirar-strike'
     | '/guias/retirar-venmo'
     | '/guias/trae-tus-monedas'
+    | '/guias/transferir-desde-billetera'
+    | '/guias/transferir-desde-binance'
+    | '/guias/transferir-desde-bitso'
+    | '/guias/transferir-desde-coinbase'
+    | '/guias/transferir-desde-kraken'
+    | '/guias/transferir-desde-paypal'
+    | '/guias/transferir-desde-robinhood'
+    | '/guias/transferir-desde-venmo'
     | '/guias/verificar-posicion-meteora'
     | '/blog'
     | '/en'
@@ -1330,6 +1514,14 @@ export interface FileRouteTypes {
     | '/en/guides/earn-interest-on-bitcoin'
     | '/en/guides/high-yield-vaults'
     | '/en/guides/prediction-markets'
+    | '/en/guides/transfer-from-billetera'
+    | '/en/guides/transfer-from-binance'
+    | '/en/guides/transfer-from-bitso'
+    | '/en/guides/transfer-from-coinbase'
+    | '/en/guides/transfer-from-kraken'
+    | '/en/guides/transfer-from-paypal'
+    | '/en/guides/transfer-from-robinhood'
+    | '/en/guides/transfer-from-venmo'
     | '/en/guides/verify-meteora-position'
     | '/en/guides/what-is-usdc'
     | '/en/guides/withdraw-to-billetera'
@@ -1428,6 +1620,14 @@ export interface FileRouteTypes {
     | '/guias/retirar-strike'
     | '/guias/retirar-venmo'
     | '/guias/trae-tus-monedas'
+    | '/guias/transferir-desde-billetera'
+    | '/guias/transferir-desde-binance'
+    | '/guias/transferir-desde-bitso'
+    | '/guias/transferir-desde-coinbase'
+    | '/guias/transferir-desde-kraken'
+    | '/guias/transferir-desde-paypal'
+    | '/guias/transferir-desde-robinhood'
+    | '/guias/transferir-desde-venmo'
     | '/guias/verificar-posicion-meteora'
     | '/blog/'
     | '/en/'
@@ -1449,6 +1649,14 @@ export interface FileRouteTypes {
     | '/en/guides/earn-interest-on-bitcoin'
     | '/en/guides/high-yield-vaults'
     | '/en/guides/prediction-markets'
+    | '/en/guides/transfer-from-billetera'
+    | '/en/guides/transfer-from-binance'
+    | '/en/guides/transfer-from-bitso'
+    | '/en/guides/transfer-from-coinbase'
+    | '/en/guides/transfer-from-kraken'
+    | '/en/guides/transfer-from-paypal'
+    | '/en/guides/transfer-from-robinhood'
+    | '/en/guides/transfer-from-venmo'
     | '/en/guides/verify-meteora-position'
     | '/en/guides/what-is-usdc'
     | '/en/guides/withdraw-to-billetera'
@@ -1548,6 +1756,14 @@ export interface RootRouteChildren {
   GuiasRetirarStrikeRoute: typeof GuiasRetirarStrikeRoute
   GuiasRetirarVenmoRoute: typeof GuiasRetirarVenmoRoute
   GuiasTraeTusMonedasRoute: typeof GuiasTraeTusMonedasRoute
+  GuiasTransferirDesdeBilleteraRoute: typeof GuiasTransferirDesdeBilleteraRoute
+  GuiasTransferirDesdeBinanceRoute: typeof GuiasTransferirDesdeBinanceRoute
+  GuiasTransferirDesdeBitsoRoute: typeof GuiasTransferirDesdeBitsoRoute
+  GuiasTransferirDesdeCoinbaseRoute: typeof GuiasTransferirDesdeCoinbaseRoute
+  GuiasTransferirDesdeKrakenRoute: typeof GuiasTransferirDesdeKrakenRoute
+  GuiasTransferirDesdePaypalRoute: typeof GuiasTransferirDesdePaypalRoute
+  GuiasTransferirDesdeRobinhoodRoute: typeof GuiasTransferirDesdeRobinhoodRoute
+  GuiasTransferirDesdeVenmoRoute: typeof GuiasTransferirDesdeVenmoRoute
   GuiasVerificarPosicionMeteoraRoute: typeof GuiasVerificarPosicionMeteoraRoute
   BlogIndexRoute: typeof BlogIndexRoute
   EnIndexRoute: typeof EnIndexRoute
@@ -1569,6 +1785,14 @@ export interface RootRouteChildren {
   EnGuidesEarnInterestOnBitcoinRoute: typeof EnGuidesEarnInterestOnBitcoinRoute
   EnGuidesHighYieldVaultsRoute: typeof EnGuidesHighYieldVaultsRoute
   EnGuidesPredictionMarketsRoute: typeof EnGuidesPredictionMarketsRoute
+  EnGuidesTransferFromBilleteraRoute: typeof EnGuidesTransferFromBilleteraRoute
+  EnGuidesTransferFromBinanceRoute: typeof EnGuidesTransferFromBinanceRoute
+  EnGuidesTransferFromBitsoRoute: typeof EnGuidesTransferFromBitsoRoute
+  EnGuidesTransferFromCoinbaseRoute: typeof EnGuidesTransferFromCoinbaseRoute
+  EnGuidesTransferFromKrakenRoute: typeof EnGuidesTransferFromKrakenRoute
+  EnGuidesTransferFromPaypalRoute: typeof EnGuidesTransferFromPaypalRoute
+  EnGuidesTransferFromRobinhoodRoute: typeof EnGuidesTransferFromRobinhoodRoute
+  EnGuidesTransferFromVenmoRoute: typeof EnGuidesTransferFromVenmoRoute
   EnGuidesVerifyMeteoraPositionRoute: typeof EnGuidesVerifyMeteoraPositionRoute
   EnGuidesWhatIsUsdcRoute: typeof EnGuidesWhatIsUsdcRoute
   EnGuidesWithdrawToBilleteraRoute: typeof EnGuidesWithdrawToBilleteraRoute
@@ -2134,6 +2358,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuiasTraeTusMonedasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guias/transferir-desde-billetera': {
+      id: '/guias/transferir-desde-billetera'
+      path: '/guias/transferir-desde-billetera'
+      fullPath: '/guias/transferir-desde-billetera'
+      preLoaderRoute: typeof GuiasTransferirDesdeBilleteraRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guias/transferir-desde-binance': {
+      id: '/guias/transferir-desde-binance'
+      path: '/guias/transferir-desde-binance'
+      fullPath: '/guias/transferir-desde-binance'
+      preLoaderRoute: typeof GuiasTransferirDesdeBinanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guias/transferir-desde-bitso': {
+      id: '/guias/transferir-desde-bitso'
+      path: '/guias/transferir-desde-bitso'
+      fullPath: '/guias/transferir-desde-bitso'
+      preLoaderRoute: typeof GuiasTransferirDesdeBitsoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guias/transferir-desde-coinbase': {
+      id: '/guias/transferir-desde-coinbase'
+      path: '/guias/transferir-desde-coinbase'
+      fullPath: '/guias/transferir-desde-coinbase'
+      preLoaderRoute: typeof GuiasTransferirDesdeCoinbaseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guias/transferir-desde-kraken': {
+      id: '/guias/transferir-desde-kraken'
+      path: '/guias/transferir-desde-kraken'
+      fullPath: '/guias/transferir-desde-kraken'
+      preLoaderRoute: typeof GuiasTransferirDesdeKrakenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guias/transferir-desde-paypal': {
+      id: '/guias/transferir-desde-paypal'
+      path: '/guias/transferir-desde-paypal'
+      fullPath: '/guias/transferir-desde-paypal'
+      preLoaderRoute: typeof GuiasTransferirDesdePaypalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guias/transferir-desde-robinhood': {
+      id: '/guias/transferir-desde-robinhood'
+      path: '/guias/transferir-desde-robinhood'
+      fullPath: '/guias/transferir-desde-robinhood'
+      preLoaderRoute: typeof GuiasTransferirDesdeRobinhoodRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guias/transferir-desde-venmo': {
+      id: '/guias/transferir-desde-venmo'
+      path: '/guias/transferir-desde-venmo'
+      fullPath: '/guias/transferir-desde-venmo'
+      preLoaderRoute: typeof GuiasTransferirDesdeVenmoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guias/verificar-posicion-meteora': {
       id: '/guias/verificar-posicion-meteora'
       path: '/guias/verificar-posicion-meteora'
@@ -2272,6 +2552,62 @@ declare module '@tanstack/react-router' {
       path: '/en/guides/prediction-markets'
       fullPath: '/en/guides/prediction-markets'
       preLoaderRoute: typeof EnGuidesPredictionMarketsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/guides/transfer-from-billetera': {
+      id: '/en/guides/transfer-from-billetera'
+      path: '/en/guides/transfer-from-billetera'
+      fullPath: '/en/guides/transfer-from-billetera'
+      preLoaderRoute: typeof EnGuidesTransferFromBilleteraRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/guides/transfer-from-binance': {
+      id: '/en/guides/transfer-from-binance'
+      path: '/en/guides/transfer-from-binance'
+      fullPath: '/en/guides/transfer-from-binance'
+      preLoaderRoute: typeof EnGuidesTransferFromBinanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/guides/transfer-from-bitso': {
+      id: '/en/guides/transfer-from-bitso'
+      path: '/en/guides/transfer-from-bitso'
+      fullPath: '/en/guides/transfer-from-bitso'
+      preLoaderRoute: typeof EnGuidesTransferFromBitsoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/guides/transfer-from-coinbase': {
+      id: '/en/guides/transfer-from-coinbase'
+      path: '/en/guides/transfer-from-coinbase'
+      fullPath: '/en/guides/transfer-from-coinbase'
+      preLoaderRoute: typeof EnGuidesTransferFromCoinbaseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/guides/transfer-from-kraken': {
+      id: '/en/guides/transfer-from-kraken'
+      path: '/en/guides/transfer-from-kraken'
+      fullPath: '/en/guides/transfer-from-kraken'
+      preLoaderRoute: typeof EnGuidesTransferFromKrakenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/guides/transfer-from-paypal': {
+      id: '/en/guides/transfer-from-paypal'
+      path: '/en/guides/transfer-from-paypal'
+      fullPath: '/en/guides/transfer-from-paypal'
+      preLoaderRoute: typeof EnGuidesTransferFromPaypalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/guides/transfer-from-robinhood': {
+      id: '/en/guides/transfer-from-robinhood'
+      path: '/en/guides/transfer-from-robinhood'
+      fullPath: '/en/guides/transfer-from-robinhood'
+      preLoaderRoute: typeof EnGuidesTransferFromRobinhoodRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/guides/transfer-from-venmo': {
+      id: '/en/guides/transfer-from-venmo'
+      path: '/en/guides/transfer-from-venmo'
+      fullPath: '/en/guides/transfer-from-venmo'
+      preLoaderRoute: typeof EnGuidesTransferFromVenmoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/guides/verify-meteora-position': {
@@ -2493,6 +2829,14 @@ const rootRouteChildren: RootRouteChildren = {
   GuiasRetirarStrikeRoute: GuiasRetirarStrikeRoute,
   GuiasRetirarVenmoRoute: GuiasRetirarVenmoRoute,
   GuiasTraeTusMonedasRoute: GuiasTraeTusMonedasRoute,
+  GuiasTransferirDesdeBilleteraRoute: GuiasTransferirDesdeBilleteraRoute,
+  GuiasTransferirDesdeBinanceRoute: GuiasTransferirDesdeBinanceRoute,
+  GuiasTransferirDesdeBitsoRoute: GuiasTransferirDesdeBitsoRoute,
+  GuiasTransferirDesdeCoinbaseRoute: GuiasTransferirDesdeCoinbaseRoute,
+  GuiasTransferirDesdeKrakenRoute: GuiasTransferirDesdeKrakenRoute,
+  GuiasTransferirDesdePaypalRoute: GuiasTransferirDesdePaypalRoute,
+  GuiasTransferirDesdeRobinhoodRoute: GuiasTransferirDesdeRobinhoodRoute,
+  GuiasTransferirDesdeVenmoRoute: GuiasTransferirDesdeVenmoRoute,
   GuiasVerificarPosicionMeteoraRoute: GuiasVerificarPosicionMeteoraRoute,
   BlogIndexRoute: BlogIndexRoute,
   EnIndexRoute: EnIndexRoute,
@@ -2517,6 +2861,14 @@ const rootRouteChildren: RootRouteChildren = {
   EnGuidesEarnInterestOnBitcoinRoute: EnGuidesEarnInterestOnBitcoinRoute,
   EnGuidesHighYieldVaultsRoute: EnGuidesHighYieldVaultsRoute,
   EnGuidesPredictionMarketsRoute: EnGuidesPredictionMarketsRoute,
+  EnGuidesTransferFromBilleteraRoute: EnGuidesTransferFromBilleteraRoute,
+  EnGuidesTransferFromBinanceRoute: EnGuidesTransferFromBinanceRoute,
+  EnGuidesTransferFromBitsoRoute: EnGuidesTransferFromBitsoRoute,
+  EnGuidesTransferFromCoinbaseRoute: EnGuidesTransferFromCoinbaseRoute,
+  EnGuidesTransferFromKrakenRoute: EnGuidesTransferFromKrakenRoute,
+  EnGuidesTransferFromPaypalRoute: EnGuidesTransferFromPaypalRoute,
+  EnGuidesTransferFromRobinhoodRoute: EnGuidesTransferFromRobinhoodRoute,
+  EnGuidesTransferFromVenmoRoute: EnGuidesTransferFromVenmoRoute,
   EnGuidesVerifyMeteoraPositionRoute: EnGuidesVerifyMeteoraPositionRoute,
   EnGuidesWhatIsUsdcRoute: EnGuidesWhatIsUsdcRoute,
   EnGuidesWithdrawToBilleteraRoute: EnGuidesWithdrawToBilleteraRoute,

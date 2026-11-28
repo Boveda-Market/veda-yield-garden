@@ -46,6 +46,7 @@ import { ResumeDepositHost } from "@/components/resume-deposit-host";
 import { DobleShortcut, WalletHeroShortcuts } from "@/components/wallet-hero-shortcuts";
 import { WeeklyAd } from "@/components/weekly-ad";
 
+import { IncomingFunds } from "./incoming-funds";
 import { BuyUsdc } from "@/components/buy-usdc";
 import { InstallAppBanner } from "@/components/install-app";
 import { GasRefillCard } from "@/components/gas-refill-card";
@@ -122,7 +123,7 @@ export function WalletPanel() {
   const [copied, setCopied] = useState(false);
   const [buyOpen, setBuyOpen] = useState(0);
   const [receiveOpen, setReceiveOpen] = useState(false);
-  const [qr, setQr] = useState<string | null>(null);
+
   const [sheet, setSheet] = useState(false);
   const [converting, setConverting] = useState(false);
   const [sent, setSent] = useState<{ amount: string; asset: WalletAsset; to: string; sig: string } | null>(null);
@@ -133,7 +134,7 @@ export function WalletPanel() {
   const prices = useWalletPrices();
   useEffect(() => { const f = new URLSearchParams(window.location.search).get("swap"); if (f === "SOL" || f === "USDC") { setTab("swap"); setSwapFrom((v) => ({ key: v.key + 1, from: f, amount: "" })); window.history.replaceState(null, "", "/wallet"); setSheet(true); } }, []);
   useEffect(() => { const c = new URLSearchParams(window.location.search).get("convert"); if (c && /^\d+(\.\d+)?$/.test(c)) { setTab("swap"); setSwapFrom((v) => ({ key: v.key + 1, from: "SOL", amount: c })); window.history.replaceState(null, "", "/wallet"); setSheet(true); } }, []);
-  useEffect(() => { if (!receiveOpen || !address || qr) return; void import("qrcode").then((m) => m.toDataURL(address, { width: 448, margin: 1 })).then(setQr).catch(() => setQr(null)); }, [receiveOpen, address, qr]);
+
 
   // Hooks stay above the early returns. Sube/Baja prizes and refunds land as JupUSD: convert them silently to available dollars so the next round can use them.
   const autoJup = useRef(false);
@@ -345,12 +346,7 @@ export function WalletPanel() {
     <Dialog open={receiveOpen} onOpenChange={setReceiveOpen}>
       <ActionSheetContent closeLabel={t("Cerrar")} className="sm:max-w-sm">
         <DialogHeader className="pr-10 text-left"><DialogTitle className="font-display text-xl">{t("Recibir fondos")}</DialogTitle></DialogHeader>
-        <div className="flex flex-col items-center gap-4">
-          <div className="rounded-2xl bg-card p-3 ring-1 ring-border">{qr ? <img src={qr} alt={t("Código QR de tu dirección")} className="h-56 w-56" /> : <div className="h-56 w-56 animate-pulse rounded-xl bg-muted" />}</div>
-          <code className="w-full break-all rounded-lg bg-muted p-3 text-center text-xs">{address}</code>
-          <Button className="w-full" onClick={() => { void navigator.clipboard.writeText(address); setCopied(true); setTimeout(() => setCopied(false), 1500); }}><Copy size={14} />{copied ? t("Copiado") : t("Copiar dirección")}</Button>
-          <p className="text-center text-xs text-muted-foreground">{t("Envía solo USDC, SOL o monedas compatibles a esta dirección.")}</p>
-        </div>
+        <IncomingFunds onClose={() => setReceiveOpen(false)} />
       </ActionSheetContent>
     </Dialog>
   </div>;

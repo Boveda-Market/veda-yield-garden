@@ -1,0 +1,48 @@
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor, cleanup } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+import { IncomingFunds } from "@/components/incoming-funds";
+const mocks = vi.hoisted(() => ({ quote: vi.fn(), start: vi.fn(), resume: vi.fn(), status: vi.fn(), navigate: vi.fn() }));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@tanstack/react-router", () => ({ useNavigate: () => mocks.navigate, Link: ({ children }: { children: ReactNode }) => <a>{children}</a> }));
+vi.mock("@/lib/incoming-deposit.functions", () => ({ incomingDepositQuote: mocks.quote, startIncomingDeposit: mocks.start, resumeIncomingDeposit: mocks.resume, incomingDepositStatus: mocks.status }));
+vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ authenticated: true, walletAddress: "7eAb9SwyxdZj6jr88pMAnGAG41iPgMNa67xGT377zFT7" }) }));
+vi.mock("@/components/telegram-alerts", () => ({ TelegramAlerts: () => null }));
+vi.mock("@/components/idle-logout", () => ({ holdSessionForExternalFlow: () => () => {} }));
+vi.mock("@/components/action-success", () => ({ ActionSuccess: ({ onClose }: { onClose: () => void }) => <button onClick={onClose}>Open vault</button> }));
+const entry = { id: "one", source: "venmo", mode: "pyusd", deposit_address: "7eAb9SwyxdZj6jr88pMAnGAG41iPgMNa67xGT377zFT7", deposit_amount: "25", settle_amount: "24.5", status: "waiting", expires_at: new Date(Date.now() + 900_000).toISOString(), closed: false, credited: false, settle_hash: null, received_micro: null };
+function mount(onContinue?: () => void) { return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><IncomingFunds onClose={() => {}} {...(onContinue ? { onContinue } : {})} /></QueryClientProvider>); }
+beforeEach(() => { vi.clearAllMocks(); mocks.resume.mockResolvedValue(null); mocks.quote.mockResolvedValue({ id: "quote", depositAmount: "25", settleAmount: "24.5", expiresAt: entry.expires_at }); mocks.start.mockResolvedValue(entry); });
+afterEach(cleanup);
+describe("incoming funds flow", () => {
+  it("does not create an order before reviewing compatibility", async () => {
+    mount(); fireEvent.click(await screen.findByRole("button", { name: /Venmo/ }));
+    const show = screen.getByRole("button", { name: "Mostrar dirección de depósito" });
+    await waitFor(() => expect(mocks.quote).toHaveBeenCalled());
+    expect(show).toBeDisabled(); expect(mocks.start).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("checkbox"));
+    await waitFor(() => expect(show).toBeEnabled()); fireEvent.click(show);
+    await waitFor(() => expect(mocks.start).toHaveBeenCalledWith({ data: { wallet: entry.deposit_address, source: "venmo", amount: "25" } }));
+    expect(await screen.findByRole("button", { name: "Copiar dirección" })).toBeEnabled();
+  });
+  it("reopens the same pending order instead of creating another", async () => {
+    mocks.resume.mockResolvedValue(entry); mount();
+    await screen.findByRole("button", { name: "Copiar dirección" });
+    expect(mocks.start).not.toHaveBeenCalled(); expect(mocks.quote).not.toHaveBeenCalled();
+  });
+  it("does not permit copying an expired provider address", async () => {
+    mocks.resume.mockResolvedValue({ ...entry, expires_at: new Date(Date.now() - 1000).toISOString() }); mount();
+    expect(await screen.findByRole("button", { name: "Copiar dirección" })).toBeDisabled();
+  });
+  it("offers opening a vault only after dollars are verified as credited", async () => {
+    mocks.resume.mockResolvedValue({ ...entry, credited: true, closed: true, received_micro: "24500000" }); mount();
+    fireEvent.click(await screen.findByRole("button", { name: "Open vault" }));
+    expect(mocks.navigate).toHaveBeenCalledWith({ to: "/app" });
+  });
+  it("returns to the existing deposit or play flow instead of overriding its destination", async () => {
+    const continueFlow = vi.fn(); mocks.resume.mockResolvedValue({ ...entry, credited: true, closed: true, received_micro: "24500000" }); mount(continueFlow);
+    fireEvent.click(await screen.findByRole("button", { name: "Open vault" }));
+    expect(continueFlow).toHaveBeenCalledOnce(); expect(mocks.navigate).not.toHaveBeenCalled();
+  });
+});

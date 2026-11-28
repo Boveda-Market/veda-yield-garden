@@ -1,3 +1,5 @@
+import { IncomingFunds } from "./incoming-funds";
+import { useNavigate } from "@tanstack/react-router";
 import { useT } from "@/lib/i18n";
 import { CARD_MIN_USD } from "@/lib/onboarding";
 import { useEffect, useState } from "react";
@@ -20,6 +22,9 @@ const usdc = (v: bigint) => (Number(v) / 1e6).toFixed(2);
 /** One "Add funds" button: users with network reserve buy USDC directly; others get the starter card purchase (auto-activated by StartGuide). */
 export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, label }: { label?: string; resume?: Omit<ResumeDeposit, "at" | "baseline">; resumePlay?: Omit<ResumePlay, "at" | "baseline">; className?: string; only?: "SOL" | "USDC"; auto?: number; hot?: boolean; needMicro?: bigint | undefined }) {
   const t = useT();
+  const navigate = useNavigate();
+  const [transferring, setTransferring] = useState(false);
+  const [incomingBusy, setIncomingBusy] = useState(false);
   const session = useBovedaSession();
   const read = useServerFn(getRealWallet);
   const queryClient = useQueryClient();
@@ -38,11 +43,17 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
   if (!session.authenticated || !address) return null;
 
   async function balances() {
-    const r = await read({ data: { wallet: address! } });
+    const r = await read({ data: { wallet: address ?? "" } });
     if (!r.success) throw new Error(r.error);
     return { sol: decimalToUnits(r.data.sol, 9) ?? 0n, usdc: decimalToUnits(r.data.usdc, 6) ?? 0n };
   }
-  function add() { setError(null); setReceipt(null); setChoosing(true); }
+  function add() { setError(null); setReceipt(null); setTransferring(false); setChoosing(true); }
+  async function rememberTransfer() {
+    const before = await balances();
+    if (resume) saveResumeDeposit({ ...resume, baseline: before.usdc.toString() });
+    if (resumePlay) saveResumePlay({ ...resumePlay, baseline: before.usdc.toString() });
+  }
+  function finishTransfer() { setChoosing(false); setTransferring(false); void queryClient.invalidateQueries(); if (resume || resumePlay) void navigate({ to: "/wallet" }); }
   async function pay(provider: "coinbase" | "card") {
     setChoosing(false); setError(null);
     // Open the Coinbase tab synchronously so pop-up blockers allow it.
@@ -55,7 +66,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
         if (resume) saveResumeDeposit({ ...resume, baseline: before.usdc.toString() });
         if (resumePlay) saveResumePlay({ ...resumePlay, baseline: before.usdc.toString() });
         // Always USDC in US dollars (never SOL); the network reserve refills from USDC.
-        const r = await cbBuy({ data: { wallet: address!, asset: "USDC", origin: window.location.origin, ...(needMicro && needMicro > 0n ? { amountUsd: Number(needMicro) / 1e6 } : {}) } });
+        const r = await cbBuy({ data: { wallet: address ?? "", asset: "USDC", origin: window.location.origin, ...(needMicro && needMicro > 0n ? { amountUsd: Number(needMicro) / 1e6 } : {}) } });
         if (!r.success) { tab?.close(); throw new Error(r.error); }
         if (tab) tab.location.href = r.url; else window.location.href = r.url;
       } else {
@@ -80,9 +91,10 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
     {auto ? waiting && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 size={16} className="animate-spin" />{t("Esperando tus dólares…")}</p> : <div className="flex flex-wrap gap-2">
       <Button onClick={() => void add()} disabled={waiting} className={hot ? "hot-cta w-full font-bold text-hot-surface" : undefined}>{waiting ? <Loader2 size={16} className="animate-spin" /> : <CreditCard size={16} />}{waiting ? t("Esperando tus dólares…") : (label ?? t("Depositar dólares"))}</Button>
     </div>}
-    <Dialog open={choosing} onOpenChange={setChoosing}><ActionSheetContent closeLabel={t("Cerrar")}>
-      <DialogHeader><DialogTitle>{t("Depositar dólares")}</DialogTitle><DialogDescription>{t("Compra con tu saldo de Coinbase, banco o tarjeta.")}</DialogDescription></DialogHeader>
-      <div className="grid gap-3">
+    <Dialog open={choosing} onOpenChange={(v) => { if (!incomingBusy) setChoosing(v); }}><ActionSheetContent closeLabel={t("Cerrar")}>
+      <DialogHeader><DialogTitle>{t("Depositar dólares")}</DialogTitle><DialogDescription>{t("Compra dólares o transfiérelos desde otra app.")}</DialogDescription></DialogHeader>
+      {transferring ? <IncomingFunds onClose={finishTransfer} onStart={rememberTransfer} onBusy={setIncomingBusy} {...(resume || resumePlay ? { onContinue: finishTransfer } : {})} {...(needMicro ? { initialAmount: (Number(needMicro) / 1e6).toFixed(2) } : {})} /> : <div className="grid gap-3">
+        <Button variant="outline" className="h-auto justify-start gap-3 rounded-lg p-4 text-left" onClick={() => setTransferring(true)}><img src="/brands/venmo.svg" alt="" className="size-8 rounded-md" /><span className="min-w-0 whitespace-normal"><span className="block font-semibold">{t("Transferir desde otra app")}</span><span className="text-xs text-muted-foreground">Venmo, PayPal, Coinbase…</span></span></Button>
         <button type="button" onClick={() => void pay("coinbase")} className="flex items-start gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 text-left transition-colors hover:bg-primary/20">
           <img src="/brands/coinbase.svg" alt="" width={32} height={32} className="h-8 w-8 rounded-md" />
           <span><span className="block font-semibold">Coinbase </span>
@@ -95,7 +107,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
           </div>
           <p className="text-xs text-muted-foreground">{t("Apple Pay, Google Pay, PayPal o tarjeta de débito vía MoonPay · Mínimo")} ${CARD_MIN_USD}. {t("Los métodos disponibles dependen de tu país.")}</p>
         </>}
-      </div>
+      </div>}
     </ActionSheetContent></Dialog>
     {receipt && <div role="status" className="mt-3 rounded-xl border border-primary/40 bg-primary/10 p-4 text-sm">
       <p className="flex items-center gap-2 font-semibold"><CheckCircle2 size={16} className="text-primary" />{t("¡Fondos añadidos!")}</p>
