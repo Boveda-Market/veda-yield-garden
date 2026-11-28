@@ -75,6 +75,8 @@ use the editor.
 - Compound-interest home variants reuse Landing; their browser-safe educational model stays separate from live yield/account queries and includes uninvested earnings in the simple total, so hypothetical growth cannot be mistaken for a vault quote.
 - Public onboarding shares WelcomeFold and ES/EN explanation/access pages; keep campaign URLs and the existing EntryAccess authentication engine so the three-step funnel changes presentation, not authorization.
 - Protocol-history blog articles reuse PostLayout/postHead with bilingual leaf routes and cite primary sources; educational diagrams must not imply live pool data.
-- Blog whiteboard analogies use browser-safe SVG scenes with localized captions and theme tokens in blog-storyboard.tsx, keeping illustrations light and readable without video downloads.
-- Share Sofía controls to avoid extra hosts.
-- Incoming funds and Sofía funding guidance follow src/lib/AGENTS.md safety boundaries to avoid false credits.
+- Blog illustration rules follow src/components/AGENTS.md.
+- Share Sofía controls.
+- Funding safety follows src/lib/AGENTS.md.
+
+- Contextual tours follow src/components/AGENTS.md.

@@ -22,7 +22,7 @@ import { USDC_MINT, buildTransfer, readTokenBalance, toBaseUnits } from "@/lib/w
 type Quote = Awaited<ReturnType<typeof quoteBtcWithdraw>>;
 
 /** Cash App: swap USDC to native Bitcoin via provider and deliver to the user's Cash App BTC address. One wallet signature. */
-export function CashAppBtc({ wallet, onReadyChange, onClose }: { wallet: string; onReadyChange?: (ready: boolean) => void; onClose?: () => void }) {
+export function CashAppBtc({ wallet, onReadyChange, onClose, onBusyChange }: { onBusyChange?: (busy: boolean) => void; wallet: string; onReadyChange?: (ready: boolean) => void; onClose?: () => void }) {
   const t = useT();
   const { signAndSend, getAccessToken } = useBovedaSession();
   const trackFn = useServerFn(trackBtcWithdraw);
@@ -38,6 +38,7 @@ export function CashAppBtc({ wallet, onReadyChange, onClose }: { wallet: string;
   const [quoting, setQuoting] = useState(false);
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ sig: string; shiftId: string; btc: string } | null>(null);
   const [status, setStatus] = useState<string>("waiting");
@@ -107,7 +108,7 @@ export function CashAppBtc({ wallet, onReadyChange, onClose }: { wallet: string;
 
   if (done) {
     const label = status === "settled" ? t("¡Listo! El Bitcoin ya fue enviado a tu Cash App.") : status === "refunded" ? t("El proveedor devolvió tus USDC a tu wallet.") : t("USDC enviados. Tu Bitcoin llegará a Cash App en unos 15 a 30 minutos.");
-    return <div role="status" className="grid gap-2 rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm">
+    return <div data-sofia-stop role="status" className="grid gap-2 rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm">
       <p className="flex items-center gap-2 font-semibold">{status === "settled" ? <CheckCircle2 size={16} /> : <LoaderCircle size={16} className="animate-spin" />}{label}</p>
       <p className="text-xs">{t("Recibirás")} ≈ {done.btc} BTC</p>
       <a className="text-xs underline" href={`https://solscan.io/tx/${done.sig}`} target="_blank" rel="noopener noreferrer">{t("Ver comprobante")}</a>
@@ -120,7 +121,7 @@ export function CashAppBtc({ wallet, onReadyChange, onClose }: { wallet: string;
 
   return <div className="grid gap-3">
     <p className="text-xs text-muted-foreground">{t("Convertimos tus USDC a Bitcoin y lo enviamos directo a tu Cash App. Solo firmas una vez.")}</p>
-    <div className="grid gap-1 text-sm"><span className="font-medium">{t("Cantidad ($)")}</span><TapAmount label={t("Cantidad ($)")} prefix="$" value={amount} disabled={busy} onChange={(v) => setAmount(v.replace(",", ".").replace(/[^\d.]/g, ""))} /></div>
+    <div data-sofia="amount" className="grid gap-1 text-sm"><span className="font-medium">{t("Cantidad ($)")}</span><TapAmount label={t("Cantidad ($)")} prefix="$" value={amount} disabled={busy} onChange={(v) => setAmount(v.replace(",", ".").replace(/[^\d.]/g, ""))} /></div>
     <div className="flex items-center justify-between text-xs text-muted-foreground"><span>{t("Disponible")}: {balance == null ? "…" : `${balance.toFixed(2)} USDC`}</span></div>
     <div className="grid grid-cols-4 gap-2">{[[0.25,"25%"],[0.5,"50%"],[0.75,"75%"],[1,t("Máx")]].map(([f,l]) => <Button key={String(l)} type="button" size="sm" variant="outline" disabled={busy || !balance} onClick={() => pick(f as number)}>{l}</Button>)}</div>
     {amount && !amountOk && <p className="text-xs text-muted-foreground">{t("Mínimo")} {BTC_OFFRAMP_MIN_USDC} USDC · {t("Máximo")} {BTC_OFFRAMP_MAX_USDC} USDC</p>}
@@ -134,13 +135,13 @@ export function CashAppBtc({ wallet, onReadyChange, onClose }: { wallet: string;
       <div className="flex justify-between text-xs"><span>{t("Comisión de Bóveda Market ({p}%)", { p: String(tierPercent(grossUnits || 0n, "withdraw")) })}</span><span>${(Number(feeUnits) / 1e6).toFixed(2)}</span></div>
       <p className="pt-1 text-xs text-muted-foreground">{t("El precio queda fijo unos minutos. Tarda de 15 a 30 minutos por las confirmaciones de Bitcoin. Si algo falla, el proveedor devuelve tus USDC a tu wallet.")}</p>
     </div>}
-    <label className="grid gap-1 text-sm"><span className="font-medium">{t("Dirección de Bitcoin de tu Cash App")}</span><Input value={addr} onChange={(e) => setAddr(e.target.value.trim())} placeholder="bc1q…" disabled={busy} autoComplete="off" spellCheck={false} /></label>
+    <label data-sofia="address" className="grid gap-1 text-sm"><span className="font-medium">{t("Dirección de Bitcoin de tu Cash App")}</span><Input value={addr} onChange={(e) => setAddr(e.target.value.trim())} placeholder="bc1q…" disabled={busy} autoComplete="off" spellCheck={false} /></label>
     <p className="text-xs text-muted-foreground">{t("En Cash App: Dinero → Bitcoin → Depositar bitcoin. Copia la dirección (no uses Lightning).")}</p>
     {addr && !addrOk && <p className="text-xs text-muted-foreground">{t("Esa no es una dirección de Bitcoin válida.")}</p>}
-    <label className="flex items-start gap-2 text-xs leading-5"><Checkbox checked={checked} onCheckedChange={(v) => setChecked(v === true)} disabled={busy} /><span>{t("Revisé que es mi dirección de Bitcoin de Cash App. Si es incorrecta, el dinero no se puede recuperar.")}</span></label>
+    <label data-sofia="check" className="flex items-start gap-2 text-xs leading-5"><Checkbox checked={checked} onCheckedChange={(v) => setChecked(v === true)} disabled={busy} /><span>{t("Revisé que es mi dirección de Bitcoin de Cash App. Si es incorrecta, el dinero no se puede recuperar.")}</span></label>
     {reserveLow && chain.data && <GasRefillCard sol={chain.data.sol} usdc={chain.data.usdc} force onDone={() => void chain.refetch()} />}
     {error && <p role="alert" className="text-sm text-muted-foreground">{error}</p>}
-    <Button disabled={!canSend} onClick={() => void send()}>{busy ? <LoaderCircle className="animate-spin" size={16} /> : <Bitcoin size={16} />}{busy ? t("Firma en tu wallet…") : t("Enviar a Cash App")}</Button>
+    <Button data-sofia="confirm" disabled={!canSend} onClick={() => void send()}>{busy ? <LoaderCircle className="animate-spin" size={16} /> : <Bitcoin size={16} />}{busy ? t("Firma en tu wallet…") : t("Enviar a Cash App")}</Button>
     <p className="text-xs text-muted-foreground">{t("El cambio a Bitcoin lo hace SideShift, un servicio externo. El mínimo de")} {BTC_OFFRAMP_MIN_USDC} {t("USDC evita que el costo fijo de la red Bitcoin se coma tu retiro.")}</p>
   </div>;
 }

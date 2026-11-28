@@ -14,7 +14,7 @@ function tag(o: WithdrawOption, t: (s: string) => string) {
 /** Brand-tinted tile grid: each service keeps its own logo and color so people recognise where money goes. */
 export function WithdrawPicker({ onPick, disabled }: { onPick: (o: WithdrawOption) => void; disabled?: boolean }) {
   const { t } = useI18n();
-  return <div role="list" aria-label={t("Destino")} className="grid grid-cols-3 gap-2">
+  return <div data-sofia="destination" role="list" aria-label={t("Destino")} className="grid grid-cols-3 gap-2">
     {WITHDRAW_ORDER.map((o) => { const b = WITHDRAW_BRANDS[o]; return <button role="listitem" key={o} type="button" disabled={disabled} onClick={() => onPick(o)} style={tint(b.color)}
       className="grid min-w-0 justify-items-center gap-1 rounded-xl border border-border bg-card px-1 py-2.5 text-center transition hover:border-(--svc) focus-visible:outline-2 focus-visible:outline-(--svc) disabled:opacity-50">
       <img src={b.logo} alt="" width={32} height={32} className="size-8 rounded-lg ring-1 ring-border" />
@@ -39,7 +39,7 @@ export function WithdrawBrandHeader({ option, onChange, disabled }: { option: Wi
     {<div className="flex flex-wrap items-center gap-1.5 text-[11px]">
       <span className="rounded-full bg-background px-2 py-0.5"><span className="text-muted-foreground">{t("Moneda")}:</span> <strong>{option === "bank" ? t("Dólares") : b.coin}</strong></span>
       <span className="rounded-full bg-background px-2 py-0.5"><span className="text-muted-foreground">{t("Red")}:</span> <strong>{t(b.network)}</strong></span>
-      {guide && <Link to={guideHref(guide, lang)} target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 font-medium underline"><BookOpen size={13} />{t("Guía paso a paso")}</Link>}
+      {guide && <Link data-sofia="guide" to={guideHref(guide, lang)} target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 font-medium underline"><BookOpen size={13} />{t("Guía paso a paso")}</Link>}
     </div>}
   </div>;
 }

@@ -11,6 +11,7 @@ import { OPEN_SOFIA, SOFIA_TOUR_ACTIVE } from "@/lib/sofia-controls";
 import { askSofia } from "@/lib/support-chat.functions";
 import { CHAT_MAX_CHARS, chatWait } from "@/lib/support-chat";
 import { HERO_SLUGS } from "@/lib/hero-variants";
+import { SOFIA_GUIDE_AVAILABLE, SOFIA_GUIDE_START } from "@/lib/sofia-guide";
 import { useHostedSession } from "@/lib/session-host";
 
 /** Chip index answered live by the AI for signed-in people; visitors get the fixed text (no AI cost). */
@@ -52,9 +53,15 @@ export function SupportChat() {
   const end = useRef<HTMLDivElement>(null);
   const [hidden] = useHideSofia();
   const signedIn = Boolean(useHostedSession()?.authenticated);
+  const [guideAvailable, setGuideAvailable] = useState(false);
+  useEffect(() => {
+    const available = (event: Event) => setGuideAvailable(Boolean((event as CustomEvent<boolean>).detail));
+    window.addEventListener(SOFIA_GUIDE_AVAILABLE, available);
+    return () => window.removeEventListener(SOFIA_GUIDE_AVAILABLE, available);
+  }, []);
   const [tourActive, setTourActive] = useState(false);
   useEffect(() => {
-    const ask = () => setOpen(true);
+    const ask = () => { setGuideAvailable(Boolean(document.querySelector("[data-sofia-guide-ready]"))); setOpen(true); };
     const touring = (event: Event) => { setTourActive(Boolean((event as CustomEvent<boolean>).detail)); setOpen(false); };
     window.addEventListener(OPEN_SOFIA, ask);
     window.addEventListener(SOFIA_TOUR_ACTIVE, touring);
@@ -163,6 +170,7 @@ export function SupportChat() {
           <p className="font-display text-3xl font-semibold leading-tight text-sofia-foreground/60">{c.greet} <span aria-hidden>👋</span></p>
           <p className="font-display text-3xl font-bold leading-tight text-sofia-foreground">{c.help}</p>
         </div>}
+        {guideAvailable && <Button variant="outline" className="min-h-11 text-sofia-text" onClick={() => { setOpen(false); window.setTimeout(() => window.dispatchEvent(new Event(SOFIA_GUIDE_START)), 250); }}><Headset size={16} />{lang === "en" ? "Show me where to tap" : "Señálame dónde tocar"}</Button>}
         <div className="flex min-h-[200px] flex-1 flex-col gap-2 overflow-y-auto text-sm" aria-live="polite">
           {!msgs.length && <div className="rounded-2xl border border-border bg-card p-2 shadow-lg">
             <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-sofia-text">{c.top}</p>

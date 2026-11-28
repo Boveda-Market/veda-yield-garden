@@ -152,3 +152,9 @@
 - [x] Sofía: diagnóstico y guías antes de consultar fuentes oficiales.
 - [x] Verificar lógica, cotización/orden reales sin fondos, 16 guías y presentación móvil/escritorio; respuesta real de Sofía comprobada.
 - [ ] Confirmar transferencia y llegada reales desde Venmo/PayPal (requiere sesión Privy del titular y envío autorizado desde su app de origen).
+
+# Sofía: recorridos contextuales
+- [x] Añadir ayuda visual en recepción, retiros, depósito de bóveda y guías ES/EN.
+- [x] Sugerencia discreta tras vacilación, una vez por sesión y nunca al confirmar.
+- [x] Acceso con auriculares y desde el chat, sin ejecutar acciones del usuario.
+- [x] Verificar pruebas y pantallas de teléfono/escritorio.

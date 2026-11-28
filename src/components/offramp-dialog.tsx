@@ -12,6 +12,9 @@ import { WithdrawPicker, WithdrawBrandHeader } from "@/components/withdraw-picke
 import { CashAppBtc } from "@/components/cashapp-btc";
 import { CoinbaseSell, sellFlagActive } from "@/components/coinbase-sell";
 
+import { SofiaGuide } from "./sofia-guide";
+import { BANK_STEPS, WITHDRAW_STEPS } from "@/lib/sofia-guide";
+
 type Provider = WithdrawOption;
 
 /** Shared withdrawals: Coinbase-hosted bank sell, native dollars, PYUSD conversion and the existing Cash App flow. */
@@ -41,17 +44,17 @@ export function OfframpButton({ wallet, trial, trigger }: { wallet: string | nul
     {trigger ? trigger(() => setOpen(true)) : <Button size="sm" onClick={() => setOpen(true)}><Banknote size={16} />{t("Retirar")}</Button>}
     <Dialog open={open} onOpenChange={onOpenChange}><ActionSheetContent closeLabel={t("Cerrar")}>
       {kept ? <FundsKeptCard where="wallet" onDone={() => onOpenChange(false)} /> : <>
-      <DialogHeader><DialogTitle>{t("Retirar")}</DialogTitle><DialogDescription>{t("Elige dónde recibir tus dólares.")}</DialogDescription></DialogHeader>
+      <SofiaGuide reserveClose steps={!picking && provider === "bank" ? BANK_STEPS : WITHDRAW_STEPS} stage={picking ? "withdraw-pick" : `withdraw-${provider}`} blocked={busy || trial || !wallet}><DialogHeader><DialogTitle>{t("Retirar")}</DialogTitle><DialogDescription>{t("Elige dónde recibir tus dólares.")}</DialogDescription></DialogHeader>
       {picking ? <WithdrawPicker disabled={busy} onPick={(o) => { setProvider(o); setReady(false); setPicking(false); }} /> : <WithdrawBrandHeader option={provider} disabled={busy} onChange={() => { setReady(false); setPicking(true); }} />}
       {!picking && <>
       {provider === "cashapp" && <p className="flex gap-2 rounded-lg border border-border/80 bg-secondary/60 p-3 text-xs"><TriangleAlert size={14} className="mt-0.5 shrink-0 text-primary" />{t("Cash App solo recibe Bitcoin. Convertimos tus USDC por ti; nunca envíes USDC directo a Cash App.")}</p>}
       {trial ? <p role="status" className="text-sm">{t("En Prueba los créditos son ficticios y no se pueden retirar. Cambia a Real para usar esta opción.")}</p>
         : !wallet ? <p role="status" className="text-sm">{t("Conecta tu wallet para retirar.")}</p>
-        : provider === "cashapp" ? <CashAppBtc wallet={wallet} onReadyChange={setReady} onClose={close} />
+        : provider === "cashapp" ? <CashAppBtc wallet={wallet} onBusyChange={setBusy} onReadyChange={setReady} onClose={close} />
         : destination ? <StablecoinWithdraw key={destination.id} wallet={wallet} destination={destination} onReadyChange={setReady} onBusyChange={setBusy} onClose={close} />
         : <CoinbaseSell wallet={wallet} onReadyChange={setReady} />}
       </>}
-      </>}
+      </SofiaGuide></>}
     </ActionSheetContent></Dialog>
   </>;
 }

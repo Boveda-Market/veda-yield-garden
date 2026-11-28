@@ -613,3 +613,8 @@ html.boveda-returning .boveda-returning-cover { display: contents; }
 @media (prefers-reduced-motion: reduce) { .sofia-orb { animation: none; transition: none; } .sofia-halo, .sofia-orbit, .sofia-burst, .sofia-spin, .sofia-bubble, .sofia-beacon { animation: none; } .sofia-beacon { opacity: .5; } .sofia-word { animation: none; opacity: 1; } }
 .sofia-spot { box-shadow: 0 0 0 3px var(--sofia-glow), 0 0 24px 4px color-mix(in oklab, var(--sofia-glow) 55%, transparent); }
 .sofia-dimmer { fill: color-mix(in oklab, var(--background) 70%, transparent); }
+
+/* Guidance uses an outline, leaving real inputs and authorization buttons interactive. */
+.sofia-guided-target { outline: 2px solid var(--sofia-text); outline-offset: 3px; scroll-margin-block: 11rem 6rem; }
+.sofia-guide-invite { animation: sofia-pulse 1.8s ease-in-out 4; background: var(--sofia-surface); }
+@media (prefers-reduced-motion: reduce) { .sofia-guide-invite { animation: none; } }

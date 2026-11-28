@@ -1,0 +1,48 @@
+/** Browser-only, display-only assistance. No account data or financial authority. */
+export const SOFIA_GUIDE_START = "boveda:sofia-guide-start";
+export const SOFIA_GUIDE_AVAILABLE = "boveda:sofia-guide-available";
+export const SOFIA_GUIDE_OFFER_KEY = "boveda:sofia-guide-offered";
+export const GUIDE_IDLE_MS = 40_000;
+export const GUIDE_OFFER_MS = 8_000;
+export type GuideStep = { target: string; es: string; en: string };
+export function shouldOfferGuide(input: { idleMs: number; explorations: number; blocked: boolean; hidden: boolean; offered: boolean; visible: boolean }) {
+  return !input.blocked && !input.hidden && !input.offered && input.visible && (input.idleMs >= GUIDE_IDLE_MS || input.explorations >= 3);
+}
+export const INCOMING_PICK_STEPS: GuideStep[] = [
+  { target: "[data-sofia='source']", es: "Elige la app desde donde traerás tus dólares. Te acompaño en los siguientes pasos.", en: "Choose the app you will send from. I'll guide you through the next steps." },
+];
+export const INCOMING_PREPARE_STEPS: GuideStep[] = [
+  { target: "[data-sofia='guide']", es: "Abre la guía de tu app y comprueba que permite enviar la moneda y red indicadas. Si no aparecen, detente.", en: "Open your app's guide and check that it supports the listed currency and network. Stop if they aren't available." },
+  { target: "[data-sofia='amount']", es: "Toca la cantidad para cambiarla. Revisa la estimación de dólares que recibirás.", en: "Tap the amount to change it. Review the estimated dollars you will receive." },
+  { target: "[data-sofia='check']", es: "Marca esta casilla solo después de comprobar la compatibilidad en tu app de origen.", en: "Check this box only after confirming compatibility in your sending app." },
+  { target: "[data-sofia='prepare']", es: "Aquí obtienes la dirección. Todavía no se envía dinero; revisa el importe y el plazo que aparecerán.", en: "Get your address here. No money is sent yet; review the amount and deadline that appear next." },
+];
+export const INCOMING_RECEIVE_STEPS: GuideStep[] = [
+  { target: "[data-sofia='currency']", es: "Comprueba estas etiquetas en tu app de origen. Respeta también la cantidad y el plazo si aparecen.", en: "Match these labels in your sending app. Also follow the exact amount and deadline if shown." },
+  { target: "[data-sofia='copy']", es: "Copia la dirección aquí y pégala en tu app. Compara los primeros y últimos caracteres antes de enviar.", en: "Copy the address here and paste it into your app. Compare the first and last characters before sending." },
+  { target: "[data-sofia='status']", es: "Aquí comprobamos la llegada. Si ya enviaste, no repitas la transferencia. Recibir no abre una bóveda.", en: "We check for arrival here. If you've already sent, don't repeat the transfer. Receiving doesn't open a vault." },
+];
+export const WITHDRAW_STEPS: GuideStep[] = [
+  { target: "[data-sofia='destination']", es: "Elige dónde recibir tus dólares. Cada opción tiene su propia moneda y requisitos.", en: "Choose where to receive your dollars. Each option has its own currency and requirements." },
+  { target: "[data-sofia='guide']", es: "La guía te indica dónde encontrar tu dirección en la otra app. Sofía no puede señalar botones fuera de Bóveda.", en: "The guide shows where to find your address in the other app. Sophia can't highlight buttons outside Bóveda." },
+  { target: "[data-sofia='amount']", es: "Elige cuánto retirar y revisa cuánto recibirá el destino. Los importes se actualizan en esta pantalla.", en: "Choose how much to withdraw and review what the destination will receive. Amounts update on this screen." },
+  { target: "[data-sofia='address']", es: "Pega la dirección actual para recibir. No uses un correo ni un Cashtag; comprueba sus primeros y últimos caracteres.", en: "Paste the current receiving address. Don't use an email or Cashtag; check its first and last characters." },
+  { target: "[data-sofia='check']", es: "Confirma que revisaste la dirección y la compatibilidad. Si falta alguna opción en la otra app, no continúes.", en: "Confirm that you checked the address and compatibility. Stop if a required option is missing in the other app." },
+  { target: "[data-sofia='confirm']", es: "Este botón solicita tu autorización. Solo tú decides confirmar; Sofía no firma ni envía dinero por ti.", en: "This button asks for your authorization. Only you decide to confirm; Sophia never signs or sends money for you." },
+];
+export const DEPOSIT_STEPS: GuideStep[] = [
+  { target: "[data-sofia='amount']", es: "Elige la cantidad que quieres depositar. No necesitas escribir si prefieres una de las cantidades sugeridas.", en: "Choose how much to deposit. Use a suggested amount if you prefer not to type." },
+  { target: "[data-sofia='quote']", es: "Revisa cuánto sale de tu billetera y cuánto se estima que llega a la bóveda. Su valor puede cambiar.", en: "Review what leaves your wallet and the estimated amount reaching the vault. Its value can change." },
+  { target: "[data-sofia='confirm']", es: "Aquí autorizas el depósito cuando estés listo. Tomar el tour no abre la bóveda ni confirma por ti.", en: "Authorize the deposit here when you're ready. Taking the tour doesn't open the vault or confirm for you." },
+];
+export const ARTICLE_STEPS: GuideStep[] = [
+  { target: "[data-sofia='compatibility']", es: "Empieza por comprobar la moneda y la red. Si tu app no las ofrece, no hagas el envío.", en: "Start by checking the currency and network. Don't send if your app doesn't offer them." },
+  { target: "[data-sofia='external']", es: "Sigue estas indicaciones en tu otra app. Los nombres pueden cambiar; nunca compartas contraseñas ni códigos.", en: "Follow these instructions in your other app. Names can change; never share passwords or codes." },
+  { target: "[data-sofia='boveda']", es: "Estos son los pasos dentro de Bóveda. Allí también puedes tocar mis auriculares para que señale los botones.", en: "These are the steps inside Bóveda. You can tap my headset there to highlight the buttons too." },
+  { target: "[data-sofia='after']", es: "Revisa cómo se comprueba el resultado. Un comprobante de envío no garantiza que el destino haya acreditado el saldo.", en: "Review how the outcome is checked. A sending receipt doesn't guarantee that the destination has credited the balance." },
+];
+
+export const BANK_STEPS: GuideStep[] = [
+  { target: "[data-sofia='guide']", es: "Este botón abre Coinbase. Revisa allí las opciones disponibles para tu cuenta y vuelve a Bóveda al terminar.", en: "This button opens Coinbase. Review the options available for your account there and return to Bóveda when done." },
+  { target: "[data-sofia='confirm']", es: "Revisa los datos del retiro. La autorización de tu billetera sigue siendo necesaria; Sofía no firma por ti.", en: "Review the withdrawal details. Your wallet authorization is still required; Sophia never signs for you." },
+];

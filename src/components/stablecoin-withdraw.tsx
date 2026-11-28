@@ -79,8 +79,8 @@ export function StablecoinWithdraw({ wallet, destination, onReadyChange, onBusyC
     try { const token = await getAccessToken?.(); const r = token ? await linkFn({ data: { token } }) : null; if (r?.success && r.url) { if (tab) tab.location.href = r.url; else window.location.href = r.url; } else tab?.close(); } catch { tab?.close(); }
     // Opening Telegram is not proof that the user linked it; linkStatus verifies it.
   }
-  if (done && (!done.shiftId || withdrawalOutcome(status))) return <ActionSuccess destination={null} title={t(status === "refunded" ? "Retiro devuelto" : done.shiftId ? "Envío del proveedor completado" : "Retiro enviado")} body={t(status === "refunded" ? "El proveedor confirmó la devolución de tus dólares a Billetera." : "Consulta la app de destino para comprobar cuándo acredita tu saldo.")} amount={status === "refunded" ? undefined : { value: Number(done.amount).toFixed(2), unit: pyusd ? "PYUSD" : "$" }} signature={done.signature} details={[{ label: t("Destino"), value: destination.name }]} onClose={onClose} />;
-  if (done) return <div className="grid gap-3 py-3" role="status">
+  if (done && (!done.shiftId || withdrawalOutcome(status))) return <div data-sofia-stop><ActionSuccess destination={null} title={t(status === "refunded" ? "Retiro devuelto" : done.shiftId ? "Envío del proveedor completado" : "Retiro enviado")} body={t(status === "refunded" ? "El proveedor confirmó la devolución de tus dólares a Billetera." : "Consulta la app de destino para comprobar cuándo acredita tu saldo.")} amount={status === "refunded" ? undefined : { value: Number(done.amount).toFixed(2), unit: pyusd ? "PYUSD" : "$" }} signature={done.signature} details={[{ label: t("Destino"), value: destination.name }]} onClose={onClose} /></div>;
+  if (done) return <div data-sofia-stop className="grid gap-3 py-3" role="status">
     <p className="flex items-center gap-2 font-semibold"><LoaderCircle className="animate-spin motion-reduce:animate-none" size={18} />{t("Retiro en camino")}</p>
     <p className="text-2xl font-semibold tabular-nums">{Number(done.amount).toFixed(2)} PYUSD</p>
     <p className="text-sm text-muted-foreground">{t("Puedes cerrar esta ventana. El retiro continúa; el destino puede tardar en acreditar tu saldo.")}</p>
@@ -90,7 +90,7 @@ export function StablecoinWithdraw({ wallet, destination, onReadyChange, onBusyC
   </div>;
   return <div className="grid gap-3">
     <p className="text-xs text-muted-foreground">{t(pyusd ? "Recibirás PYUSD, los dólares digitales de PayPal. No se envían al usuario ni al correo de tu cuenta." : "Recibirás dólares digitales. El destino los acredita según sus propias verificaciones y plazos.")}</p>
-    <TapAmount label={t("Cantidad ($)")} prefix="$" value={amount} disabled={busy} onChange={(v) => setAmount(v.replace(",", ".").replace(/[^\d.]/g, ""))} />
+    <div data-sofia="amount"><TapAmount label={t("Cantidad ($)")} prefix="$" value={amount} disabled={busy} onChange={(v) => setAmount(v.replace(",", ".").replace(/[^\d.]/g, ""))} /></div>
     <div className="flex justify-between text-xs text-muted-foreground"><span>{t("Disponible")}</span><span>${chain.data ? Number(unitDollars(chain.data.usdc)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"}</span></div>
     <div className="grid grid-cols-3 gap-2">{[0.25, 0.5, 1].map((f) => <Button variant="outline" size="sm" key={f} disabled={!chain.data || busy} onClick={() => { if (chain.data) setAmount((Number(chain.data.usdc / 10_000n) * f / 100).toFixed(2)); }}>{f === 1 ? t("Máx") : `${f * 100}%`}</Button>)}</div>
     {amount && !units && <p className="text-xs text-muted-foreground">{t("Usa una cantidad mayor que cero y hasta $5,000.")}</p>}
@@ -98,12 +98,12 @@ export function StablecoinWithdraw({ wallet, destination, onReadyChange, onBusyC
     {quoting && !quote && <p className="flex gap-2 text-xs"><LoaderCircle size={14} className="animate-spin" />{t("Cotizando…")}</p>}
     {amounts && (!pyusd || quote) && <div className="flex items-center justify-between gap-3 border-y border-border py-3 text-sm"><span>{t("Recibirás")}</span><strong>{Number(pyusd ? quote?.settleAmount ?? 0 : unitDollars(amounts.net)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {pyusd ? "PYUSD" : t("dólares")}</strong></div>}
     {quote && !fresh && <p className="text-xs">{t("La cotización venció. Espera a que se actualice antes de confirmar.")}</p>}
-    <label className="grid gap-1 text-sm"><span>{t("Dirección para recibir")}</span><Input value={address} onChange={(e) => { setAddress(e.target.value.trim()); setChecked(false); }} placeholder={t("Pega la dirección de tu cuenta")} disabled={busy} autoComplete="off" spellCheck={false} /></label>
+    <label data-sofia="address" className="grid gap-1 text-sm"><span>{t("Dirección para recibir")}</span><Input value={address} onChange={(e) => { setAddress(e.target.value.trim()); setChecked(false); }} placeholder={t("Pega la dirección de tu cuenta")} disabled={busy} autoComplete="off" spellCheck={false} /></label>
     {address && !compatibleAddress(address) && <p className="text-xs text-muted-foreground">{t("Esa dirección no es compatible. Copia la indicada en la guía.")}</p>}
-    <label className="flex items-start gap-2 text-xs leading-5"><Checkbox checked={checked} onCheckedChange={(v) => setChecked(v === true)} disabled={busy} /><span>{t("Verifiqué en la guía la moneda y la red, y copié mi dirección actual. Un destino incorrecto puede causar la pérdida del dinero.")}</span></label>
+    <label data-sofia="check" className="flex items-start gap-2 text-xs leading-5"><Checkbox checked={checked} onCheckedChange={(v) => setChecked(v === true)} disabled={busy} /><span>{t("Verifiqué en la guía la moneda y la red, y copié mi dirección actual. Un destino incorrecto puede causar la pérdida del dinero.")}</span></label>
     {reserveLow && chain.data && <GasRefillCard sol={chain.data.sol} usdc={chain.data.usdc} force target="deposit" onDone={() => void chain.refetch()} />}
     {chain.isError && <Button variant="outline" size="sm" onClick={() => void chain.refetch()}>{t("Volver a consultar saldo")}</Button>}
     {error && <p role="alert" className="text-xs text-muted-foreground">{t(error)}</p>}
-    <div className="sheet-action bg-background py-2"><Button className="w-full" disabled={!canSend} onClick={() => void send()}>{busy ? <LoaderCircle className="animate-spin" size={16} /> : <Send size={16} />}{busy ? t("Preparando y confirmando…") : t("Confirmar retiro")}</Button></div>
+    <div data-sofia="confirm" className="sheet-action bg-background py-2"><Button className="w-full" disabled={!canSend} onClick={() => void send()}>{busy ? <LoaderCircle className="animate-spin" size={16} /> : <Send size={16} />}{busy ? t("Preparando y confirmando…") : t("Confirmar retiro")}</Button></div>
   </div>;
 }
