@@ -17,6 +17,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/desempleo-ahorro-bitcoin-piloto-automatico", toEn: "/en/blog/job-uncertainty-saving-bitcoin-autopilot", date: "2026-11-28", minutes: 7, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Incertidumbre laboral y dinero quieto: cómo ahorrar en Bitcoin con piloto automático",
+    titleEn: "Job uncertainty and idle cash: how to save in Bitcoin on autopilot",
+    desc: "El desempleo amplio sube, el banco paga 0.39% y las nuevas reglas de EE. UU. acercan Bitcoin a los grandes. Cómo empezar con poco, sin trámites bancarios, y dejar que el Piloto Automático cuide tu bóveda.",
+    descEn: "Broad unemployment is rising, banks pay 0.39% and new US rules bring Bitcoin closer to big institutions. How to start small, with no bank paperwork, and let Autopilot look after your vault.",
+  },
+  {
     to: "/blog/camaras-privacidad-google-privy", toEn: "/en/blog/cameras-privacy-google-privy", date: "2026-11-28", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Cámaras en la puerta y dinero en vitrina: cómo Google y Privy cuidan tu privacidad",

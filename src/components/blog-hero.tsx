@@ -11,10 +11,12 @@ import swingsCover from "@/assets/blog/blog-cover-swings.jpg.asset.json";
 import gta6Cover from "@/assets/blog/blog-cover-gta6.jpg.asset.json";
 import porchCover from "@/assets/blog/blog-cover-porch.jpg.asset.json";
 import scamCover from "@/assets/blog/blog-cover-scam.jpg.asset.json";
+import jobsCover from "@/assets/blog/blog-cover-jobs.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/desempleo-ahorro-bitcoin-piloto-automatico": "jobs",
   "/blog/camaras-privacidad-google-privy": "porch",
   "/blog/que-significa-scam-likely-estafas-defi": "scam",
   "/blog/que-es-gta6-coin": "gta6",
@@ -32,6 +34,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string };
 
 const COVERS: Record<Scene, Cover> = {
+  jobs: {
+    url: jobsCover.url,
+    altEs: "Mujer sentada en la mesa de su cocina mirando su celular con calma, junto a una caja con sus cosas de oficina, un cuaderno con un presupuesto y una taza de café.",
+    altEn: "A woman sitting calmly at her kitchen table looking at her phone, next to a box with her office belongings, a notebook with a budget and a cup of coffee.",
+    capEs: "Cuando el trabajo se vuelve incierto, lo primero es ordenar tus ahorros con calma.",
+    capEn: "When work feels uncertain, the first step is putting your savings in order, calmly.",
+  },
   porch: {
     url: porchCover.url,
     altEs: "Porche de noche con un timbre con cámara encendido junto a la puerta y, en primer plano, un celular sobre una banca mostrando una pantalla de acceso con un candado abierto.",
