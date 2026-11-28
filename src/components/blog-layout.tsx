@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, Headset } from "lucide-react";
 import { BackButton } from "@/components/back-button";
@@ -180,31 +180,41 @@ const fmt = (d: string, lang: Lang) => new Date(`${d}T12:00:00Z`).toLocaleDateSt
 
 export function BlogIndex() {
   const { lang } = useI18n(); const en = lang === "en";
-  const [lead, ...rest] = POSTS;
-  const meta = (p: (typeof POSTS)[number]) => `${en ? p.categoryEn : p.category} · ${en ? `${p.minutes} min` : `${p.minutes} min`}`;
-  return <main className="mx-auto min-h-screen max-w-3xl px-5 py-6 text-foreground">
-    <BackButton fallback="/" />
-    <header className="mt-5 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
-      <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-[image:var(--gradient-sofia)] p-[2px]"><span className="grid size-full place-items-center rounded-full bg-sofia-disc"><Headset className="size-5 text-sofia" strokeWidth={2.2} /></span></span>
-      <div className="min-w-0">
-        <h1 className="font-display text-xl font-bold leading-tight text-sofia-text">{en ? "Sofía's column" : "La columna de Sofía"}</h1>
+  const [cat, setCat] = useState<string | null>(null);
+  const cats = [...new Set(POSTS.map((p) => (en ? p.categoryEn : p.category)))];
+  const list = POSTS.filter((p) => !cat || (en ? p.categoryEn : p.category) === cat);
+  const leadCover = heroCover(POSTS[0]?.to ?? "");
+  const pill = (on: boolean) => `shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${on ? "bg-primary text-primary-foreground" : "border border-border bg-card text-foreground hover:border-primary"}`;
+  return <main className="min-h-screen text-foreground">
+    <section className="mx-auto max-w-5xl px-5 pb-8 pt-6">
+      <BackButton fallback="/" />
+      <div className="mt-5 grid items-center gap-6 md:grid-cols-2">
+        <div className="min-w-0">
+          <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-sofia-text"><Headset aria-hidden className="size-4" />{en ? "Sofía's column" : "La columna de Sofía"}</p>
+          <h1 className="mt-2 font-display text-3xl font-bold leading-tight md:text-5xl">{en ? <>Make money decisions with <span className="text-sofia-text">more clarity</span></> : <>Toma decisiones con tu dinero con <span className="text-sofia-text">más claridad</span></>}</h1>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground md:text-base">{en ? "Practical articles on savings, digital dollars, security and smart vaults, explained like a conversation between friends." : "Artículos prácticos sobre ahorro, dólares digitales, seguridad y bóvedas inteligentes, explicados como una conversación entre amigos."}</p>
+        </div>
+        {leadCover && <img src={leadCover.url} alt={en ? leadCover.altEn : leadCover.altEs} width={1672} height={941} decoding="async" className="aspect-[4/3] w-full rounded-3xl object-cover" />}
       </div>
-    </header>
-    <p className="mt-3 border-l-2 border-sofia-text/50 pl-3 text-sm italic leading-6 text-muted-foreground">{en ? "“News, opinion and trends, explained like a conversation between friends.” — Sofía Holdd" : "«Noticias, opinión y tendencias, explicadas como una conversación entre amigos.» — Sofía Holdd"}</p>
-    {lead && <Link to={en ? lead.toEn : lead.to} className="mt-5 block rounded-2xl border border-sofia-text/30 bg-sofia-surface p-4 transition hover:border-sofia-text">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-sofia-text">{en ? "Latest" : "Lo último"} · {meta(lead)}</p>
-      <h2 className="mt-1.5 font-display text-xl font-bold leading-snug">{en ? lead.titleEn : lead.title}</h2>
-      <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{en ? lead.descEn : lead.desc}</p>
-      <p className="mt-2 text-xs text-muted-foreground">{fmt(lead.date, lang)} · {en ? AUTHORS[lead.author].nameEn : AUTHORS[lead.author].name}</p>
-    </Link>}
-    <ul className="mt-2 divide-y divide-border">{rest.map((p) => <li key={p.to}><Link to={en ? p.toEn : p.to} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3.5">
-      <div className="min-w-0">
-        <p className={`text-[11px] font-semibold uppercase tracking-wide ${p.author === "sofia" ? "text-sofia-text" : "text-muted-foreground"}`}>{meta(p)}</p>
-        <h2 className="mt-0.5 font-display text-[15px] font-semibold leading-snug">{en ? p.titleEn : p.title}</h2>
-        <p className="mt-1 text-xs text-muted-foreground">{fmt(p.date, lang)} · {en ? AUTHORS[p.author].nameEn : AUTHORS[p.author].name}</p>
+    </section>
+    <section className="bg-muted/50 py-6">
+      <div className="mx-auto max-w-5xl px-5">
+        <div role="group" aria-label={en ? "Categories" : "Categorías"} className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
+          <button type="button" aria-pressed={!cat} onClick={() => setCat(null)} className={pill(!cat)}>{en ? "All" : "Todos"}</button>
+          {cats.map((c) => <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={pill(cat === c)}>{c}</button>)}
+        </div>
+        <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{list.map((p) => { const c = heroCover(p.to); return <li key={p.to}>
+          <Link to={en ? p.toEn : p.to} className="flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card p-2 transition hover:border-primary">
+            {c ? <img src={c.url} alt={en ? c.altEn : c.altEs} width={1672} height={941} loading="lazy" decoding="async" className="aspect-[16/10] w-full rounded-2xl object-cover" /> : <div aria-hidden className="grid aspect-[16/10] w-full place-items-center rounded-2xl bg-sofia-surface"><Headset className="size-8 text-sofia-text" /></div>}
+            <div className="flex flex-1 flex-col px-2 pb-2 pt-3">
+              <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>{p.minutes} {en ? "min read" : "min de lectura"}</span><span className="rounded-full bg-sofia-surface px-2 py-0.5 font-semibold text-sofia-text">{en ? p.categoryEn : p.category}</span></p>
+              <h2 className="mt-2 font-display text-base font-bold leading-snug">{en ? p.titleEn : p.title}</h2>
+              <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">{en ? p.descEn : p.desc}</p>
+              <p className="mt-auto pt-3 text-sm font-semibold text-sofia-text">{en ? "Read article →" : "Leer artículo →"}</p>
+            </div>
+          </Link></li>; })}</ul>
       </div>
-      <ChevronRight aria-hidden className="size-5 shrink-0 text-sofia-text" />
-    </Link></li>)}</ul>
+    </section>
   </main>;
 }
 
