@@ -2139,4 +2139,5 @@ export const extra: Record<string, string> = {
   "Tu retiro sigue en curso aunque cierres la app. Vincula Telegram y te avisamos cuando llegue.": "Your withdrawal keeps going even if you close the app. Link Telegram and we'll tell you when it arrives.",
   "Avisarme por Telegram": "Notify me on Telegram",
   "Entendido, cerrar": "Got it, close",
+  "No se pudo cancelar la cotización.": "Couldn't cancel the quote.",
 };
