@@ -10,7 +10,7 @@ import { useI18n } from "@/lib/i18n";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { INCOMING_SOURCES, incomingGuide, incomingAmount, isPyusdSource, type IncomingSource } from "@/lib/incoming-deposit";
 import { WITHDRAW_BRANDS } from "@/lib/withdraw-brands";
-import { incomingDepositQuote, incomingDepositStatus, resumeIncomingDeposit, startIncomingDeposit } from "@/lib/incoming-deposit.functions";
+import { cancelIncomingDeposit, incomingDepositQuote, incomingDepositStatus, resumeIncomingDeposit, startIncomingDeposit } from "@/lib/incoming-deposit.functions";
 import { guideHref } from "./guide-layout";
 import { holdSessionForExternalFlow } from "./idle-logout";
 import { ActionSuccess } from "./action-success";
@@ -23,6 +23,8 @@ type Quote = Awaited<ReturnType<typeof incomingDepositQuote>>;
 export function IncomingFunds({ onClose, onStart, initialAmount, onBusy, onContinue, onBackToOptions }: { onBackToOptions?: () => void; onContinue?: () => void; onClose: () => void; onStart?: () => Promise<void>; initialAmount?: string; onBusy?: (v: boolean) => void }) {
   const { t, lang } = useI18n(), session = useBovedaSession(), cache = useQueryClient();
   const quoteFn = useServerFn(incomingDepositQuote), start = useServerFn(startIncomingDeposit), resume = useServerFn(resumeIncomingDeposit), statusFn = useServerFn(incomingDepositStatus);
+  const cancel = useServerFn(cancelIncomingDeposit);
+  const [cancelReview, setCancelReview] = useState(false);
   const [source, setSource] = useState<IncomingSource | null>(null), [amount, setAmount] = useState(initialAmount ?? "25");
   const [entry, setEntry] = useState<Entry | null>(null), [quote, setQuote] = useState<Quote | null>(null);
   const [busy, setBusy] = useState(false), [loading, setLoading] = useState(true), [error, setError] = useState<string | null>(null);
@@ -57,12 +59,24 @@ export function IncomingFunds({ onClose, onStart, initialAmount, onBusy, onConti
     setBusy(true); setError(null); ++quoteRun.current;
     try { await onStart?.(); const r = await start({ data: { wallet, source, amount } }); setEntry(r); setSource(r.source as IncomingSource); } catch (e) { setError(e instanceof Error ? e.message : "La recepción no está disponible ahora."); } finally { setBusy(false); }
   }
+  async function discard() {
+    if (!entry || busy) return;
+    setBusy(true); setError(null);
+    try {
+      await cancel({ data: { id: entry.id, notSent: true } });
+      setEntry(null); setSource(null); setChecked(false); setCancelReview(false);
+      onBackToOptions?.();
+    } catch (e) { setError(e instanceof Error ? e.message : "No se pudo descartar la cotización. Comprueba el estado antes de intentarlo de nuevo."); }
+    finally { setBusy(false); }
+  }
   if (loading) return <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="animate-spin" size={16} />{t("Comprobando recepción…")}</p>;
+  if (cancelReview && entry) return <div className="grid gap-3"><p className="font-semibold">{t("¿Todavía no has enviado el dinero?")}</p><p className="text-sm text-muted-foreground">{t("Descarta esta cotización solo si no has enviado dinero. No uses la dirección anterior. Esto no cancela ni devuelve una transferencia ya enviada.")}</p><Button disabled={busy} onClick={() => void discard()}>{busy && <Loader2 size={16} className="animate-spin" />}{t("No he enviado dinero: cancelar")}</Button><Button variant="outline" disabled={busy} onClick={() => { setCancelReview(false); setError(null); }}>{t("Volver al seguimiento")}</Button>{error && <p role="alert" className="text-xs text-destructive">{t(error)}</p>}</div>;
   if (!source) return <SofiaGuide steps={INCOMING_PICK_STEPS} stage="pick-source"><div className="grid gap-3"><p className="text-sm text-muted-foreground">{t("¿Desde dónde traes tus dólares?")}</p><div data-sofia="source" className="grid grid-cols-3 gap-2">{INCOMING_SOURCES.map((id) => { const b = WITHDRAW_BRANDS[id]; return <Button key={id} variant="outline" onClick={() => { setSource(id); setChecked(false); }} className={`incoming-${id} incoming-brand h-auto min-h-20 min-w-0 flex-col gap-1 px-1 py-2`}><img src={b.logo} alt="" width={28} height={28} className="size-7 rounded-md ring-1 ring-border" /><span className="w-full whitespace-normal text-xs leading-tight">{t(b.name)}</span><span className="text-[10px] text-muted-foreground">{isPyusdSource(id) ? "PYUSD → $" : t("Dólares")}</span></Button>; })}</div>{error && <p role="alert" className="text-xs text-destructive">{t(error)}</p>}</div></SofiaGuide>;
   const b = WITHDRAW_BRANDS[source], g = incomingGuide(source), pyusd = isPyusdSource(source);
   const expired = !!entry && now >= Date.parse(entry.expires_at), minutes = entry ? Math.max(0, Math.floor((Date.parse(entry.expires_at) - now) / 60_000)) : 0;
   return <SofiaGuide steps={entry ? INCOMING_RECEIVE_STEPS : INCOMING_PREPARE_STEPS} stage={`${source}-${entry ? "receive" : "prepare"}`} blocked={busy || !!entry?.closed || !!entry?.credited || (pyusd && expired)}><div className="grid gap-3">
     <div className={`incoming-${source} incoming-brand flex items-center gap-3 rounded-lg border p-3`}><img src={b.logo} alt="" className="size-8 rounded-md ring-1 ring-border" /><div className="min-w-0 flex-1"><p className="font-semibold">{t(b.name)}</p><p className="text-xs text-muted-foreground">{pyusd ? "PYUSD → " : ""}{t("Dólares disponibles")}</p></div>{!entry ? <Button size="icon" variant="ghost" aria-label={t("Cambiar origen")} onClick={() => { setSource(null); setChecked(false); }}><ArrowLeft size={18} /></Button> : onBackToOptions ? <Button size="sm" variant="ghost" className="shrink-0" onClick={onBackToOptions}>{t("Otras opciones")}</Button> : null}</div>
+    {entry && !entry.closed && !entry.credited && <Button variant="outline" onClick={() => setCancelReview(true)}>{t("Cancelar cotización")}</Button>}
     {g && <Link data-sofia="guide" to={guideHref(g.to, lang)} target="_blank" rel="noopener noreferrer" className="flex min-h-8 items-center gap-1 text-xs text-primary underline"><BookOpen size={14} />{t("Guía paso a paso")}</Link>}
     {entry?.credited ? <ActionSuccess title={t("Tus dólares ya están disponibles")} body={t("Recibir fondos no abre tu bóveda automáticamente. Revisa una cotización nueva para comenzar.")} signature={entry.settle_hash} amount={{ value: (Number(entry.received_micro) / 1e6).toFixed(2), unit: "$" }} destination={null} doneLabel={t("Abrir mi bóveda")} onClose={() => { if (onContinue) onContinue(); else { onClose(); void navigate({ to: "/app" }); } }} /> : entry?.closed ? <><p role="status" className="text-sm">{t(entry.status === "refunded" ? "El proveedor devolvió PYUSD a tu billetera. No son dólares disponibles todavía; consulta a Sofía." : pyusd ? "La dirección temporal venció. Si ya enviaste, no repitas el envío; conserva el comprobante y consulta a Sofía." : "El seguimiento terminó. Tu dirección personal sigue siendo válida; revisa el saldo en Billetera.")}</p><Button onClick={onClose}>{t("Cerrar")}</Button></> : entry ? <>
       {entry.deposit_address ? <><div data-sofia="currency" className="flex items-center gap-3"><div className="shrink-0 rounded-md bg-card p-1 ring-1 ring-border">{qr ? <img src={qr} alt={t("Código QR de tu dirección")} className="size-28" /> : <div className="size-28 animate-pulse bg-muted" />}</div><div className="grid min-w-0 gap-2"><p className="text-xs text-muted-foreground">{t("Moneda")}: <strong className="text-foreground">{pyusd ? "PYUSD" : "USDC"}</strong><br />{t("Red")}: <strong className="text-foreground">Solana</strong></p>{pyusd && <p className="text-sm">{t("Enviar exactamente")}: <strong>{entry.deposit_amount} PYUSD</strong></p>}</div></div><code className="break-all rounded-md bg-muted p-2 text-xs">{entry.deposit_address}</code>

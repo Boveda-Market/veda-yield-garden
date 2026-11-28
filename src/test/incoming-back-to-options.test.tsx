@@ -12,6 +12,7 @@ const ENTRY = {
   expires_at: new Date(Date.now() + 9 * 60_000).toISOString(),
 };
 vi.mock("@/lib/incoming-deposit.functions", () => ({
+  cancelIncomingDeposit: vi.fn(async () => ({ cancelled: true })),
   incomingDepositQuote: vi.fn(async () => ({ settleAmount: "24.53", expiresAt: new Date(Date.now() + 60_000).toISOString() })),
   incomingDepositStatus: vi.fn(async () => ENTRY),
   resumeIncomingDeposit: vi.fn(async () => ENTRY),

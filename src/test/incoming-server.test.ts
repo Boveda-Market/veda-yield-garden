@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { USDC_MINT } from "@/lib/solana-data";
-import { followIncoming } from "@/lib/incoming-deposit.server";
+import { cancelIncoming, followIncoming } from "@/lib/incoming-deposit.server";
 const m = vi.hoisted(() => ({ tx: vi.fn(), balance: vi.fn(), alert: vi.fn(), rows: [] as Record<string, unknown>[] }));
 vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: () => null }));
 vi.mock("@/lib/helius.server", () => ({ heliusConnection: () => ({ getParsedTransaction: m.tx, getParsedTokenAccountsByOwner: m.balance }) }));
@@ -26,6 +26,27 @@ const receipt = { meta: { err: null, preTokenBalances: [], postTokenBalances: [{
 beforeEach(() => { vi.clearAllMocks(); vi.stubEnv("SIDESHIFT_ACCOUNT_ID", "test-affiliate"); vi.stubEnv("SIDESHIFT_SECRET", "x".repeat(32)); vi.stubEnv("HELIUS_API_KEY", "test-only"); m.rows = [{ ...row }]; vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(shift), { status: 200 }))); m.tx.mockResolvedValue(null); m.alert.mockResolvedValue(true); });
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 describe("provider tracking never invents available dollars", () => {
+  it("discards only the owner's unsent quote persistently without claiming a provider cancellation", async () => {
+    vi.mocked(fetch).mockImplementation(async () => new Response(JSON.stringify({ ...shift, status: "waiting", settleHash: null }), { status: 200 }));
+    expect(await cancelIncoming("row", "owner")).toEqual({ cancelled: true });
+    expect(m.rows[0]?.['closed']).toBe(true); expect(m.rows[0]?.['credited']).toBe(false);
+    expect(m.rows[0]?.['shift_id']).toBe("shift");
+    expect(vi.mocked(fetch).mock.calls.every(([, init]) => init?.method === "GET")).toBe(true);
+  });
+  it("cannot discard another account's quote", async () => {
+    await expect(cancelIncoming("row", "stranger")).rejects.toThrow("No se encontró");
+    expect(m.rows[0]?.['closed']).toBe(false);
+  });
+  it("does not discard an order already processing", async () => {
+    await expect(cancelIncoming("row", "owner")).rejects.toThrow("en proceso");
+    expect(m.rows[0]?.['closed']).toBe(false);
+  });
+  it("still verifies and credits a late payment after discarding a quote", async () => {
+    m.rows = [{ ...row, closed: true }]; m.tx.mockResolvedValue(receipt);
+    const result = await followIncoming("row", "owner");
+    expect(result.credited).toBe(true); expect(result.received_micro).toBe("24500000");
+    expect(m.alert).toHaveBeenCalledOnce();
+  });
   it("scopes each lookup to the authenticated owner", async () => {
     await expect(followIncoming("row", "stranger")).rejects.toThrow("No se encontró"); expect(fetch).not.toHaveBeenCalled();
   });

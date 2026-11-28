@@ -93,7 +93,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
     </div>}
     <Dialog open={choosing} onOpenChange={(v) => { if (!incomingBusy) setChoosing(v); }}><ActionSheetContent closeLabel={t("Cerrar")}>
       <DialogHeader><DialogTitle>{t("Depositar dólares")}</DialogTitle><DialogDescription>{t("Compra dólares o transfiérelos desde otra app.")}</DialogDescription></DialogHeader>
-      {transferring ? <IncomingFunds onClose={finishTransfer} onStart={rememberTransfer} onBusy={setIncomingBusy} onBackToOptions={() => setTransferring(false)} {...(resume || resumePlay ? { onContinue: finishTransfer } : {})} {...(needMicro ? { initialAmount: (Number(needMicro) / 1e6).toFixed(2) } : {})} /> : <div className="grid gap-3">
+      {transferring ? <IncomingFunds onClose={finishTransfer} onStart={rememberTransfer} onBusy={setIncomingBusy} onBackToOptions={() => { setIncomingBusy(false); setTransferring(false); }} {...(resume || resumePlay ? { onContinue: finishTransfer } : {})} {...(needMicro ? { initialAmount: (Number(needMicro) / 1e6).toFixed(2) } : {})} /> : <div className="grid gap-3">
         <button type="button" onClick={() => void pay("coinbase")} className="flex items-start gap-3 rounded-xl border-2 border-primary bg-primary/10 p-4 text-left transition-colors hover:bg-primary/20">
           <img src="/brands/coinbase.svg" alt="" width={32} height={32} className="h-8 w-8 rounded-md" />
           <span className="min-w-0"><span className="flex flex-wrap items-center gap-2"><span className="block font-semibold">Coinbase</span><span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">{t("Recomendado")}</span></span>

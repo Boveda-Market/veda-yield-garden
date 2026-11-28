@@ -3,10 +3,10 @@ import { fireEvent, render, screen, waitFor, cleanup } from "@testing-library/re
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { IncomingFunds } from "@/components/incoming-funds";
-const mocks = vi.hoisted(() => ({ quote: vi.fn(), start: vi.fn(), resume: vi.fn(), status: vi.fn(), navigate: vi.fn() }));
+const mocks = vi.hoisted(() => ({ quote: vi.fn(), start: vi.fn(), resume: vi.fn(), status: vi.fn(), cancel: vi.fn(), navigate: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => mocks.navigate, Link: ({ children }: { children: ReactNode }) => <a>{children}</a> }));
-vi.mock("@/lib/incoming-deposit.functions", () => ({ incomingDepositQuote: mocks.quote, startIncomingDeposit: mocks.start, resumeIncomingDeposit: mocks.resume, incomingDepositStatus: mocks.status }));
+vi.mock("@/lib/incoming-deposit.functions", () => ({ cancelIncomingDeposit: mocks.cancel, incomingDepositQuote: mocks.quote, startIncomingDeposit: mocks.start, resumeIncomingDeposit: mocks.resume, incomingDepositStatus: mocks.status }));
 vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ authenticated: true, walletAddress: "7eAb9SwyxdZj6jr88pMAnGAG41iPgMNa67xGT377zFT7" }) }));
 vi.mock("@/components/telegram-alerts", () => ({ TelegramAlerts: () => null }));
 vi.mock("@/components/idle-logout", () => ({ holdSessionForExternalFlow: () => () => {} }));
@@ -16,6 +16,27 @@ function mount(onContinue?: () => void) { return render(<QueryClientProvider cli
 beforeEach(() => { vi.clearAllMocks(); mocks.resume.mockResolvedValue(null); mocks.quote.mockResolvedValue({ id: "quote", depositAmount: "25", settleAmount: "24.5", expiresAt: entry.expires_at }); mocks.start.mockResolvedValue(entry); });
 afterEach(cleanup);
 describe("incoming funds flow", () => {
+  it("persists cancellation before leaving and does not restore Venmo on reopening", async () => {
+    mocks.resume.mockResolvedValue(entry);
+    mocks.cancel.mockImplementation(async () => { mocks.resume.mockResolvedValue(null); return { cancelled: true }; });
+    const first = mount();
+    fireEvent.click(await screen.findByRole("button", { name: "Cancelar cotización" }));
+    expect(mocks.cancel).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "No he enviado dinero: cancelar" }));
+    await screen.findByRole("button", { name: /Coinbase/ });
+    expect(mocks.cancel).toHaveBeenCalledWith({ data: { id: "one", notSent: true } });
+    first.unmount(); mount();
+    await screen.findByRole("button", { name: /Coinbase/ });
+    expect(screen.queryByText("Esperando la transferencia…")).not.toBeInTheDocument();
+  });
+  it("keeps tracking visible when cancellation fails", async () => {
+    mocks.resume.mockResolvedValue(entry); mocks.cancel.mockRejectedValue(new Error("En proceso")); mount();
+    fireEvent.click(await screen.findByRole("button", { name: "Cancelar cotización" }));
+    fireEvent.click(screen.getByRole("button", { name: "No he enviado dinero: cancelar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("En proceso");
+    fireEvent.click(screen.getByRole("button", { name: "Volver al seguimiento" }));
+    expect(await screen.findByRole("button", { name: "Copiar dirección" })).toBeEnabled();
+  });
   it("does not create an order before reviewing compatibility", async () => {
     mount(); fireEvent.click(await screen.findByRole("button", { name: /Venmo/ }));
     const show = screen.getByRole("button", { name: "Mostrar dirección de depósito" });

@@ -33,3 +33,8 @@ export const incomingDepositStatus = createServerFn({ method: "POST" }).middlewa
     const { followIncoming } = await import("./incoming-deposit.server");
     return followIncoming(data.id, context.privyUserId);
   });
+export const cancelIncomingDeposit = createServerFn({ method: "POST" }).middleware([requirePrivyAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid(), notSent: z.literal(true) }).strict().parse(d)).handler(async ({ data, context }) => {
+    const { cancelIncoming } = await import("./incoming-deposit.server");
+    return cancelIncoming(data.id, context.privyUserId);
+  });

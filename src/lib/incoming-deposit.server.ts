@@ -46,6 +46,15 @@ export async function activeIncoming(user: string, wallet: string) {
   if (error) throw new Error("No se pudo comprobar la recepción.");
   return data;
 }
+// Discard only the app's unsent intent, never claim to revoke a provider address or transfer.
+export async function cancelIncoming(id: string, user: string) {
+  const row = await followIncoming(id, user);
+  if (row.credited || (row.mode === "pyusd" && !row.closed && row.status !== "waiting")) throw new Error("La transferencia ya está en proceso o no se pudo confirmar que siga sin envío. Sigue su estado; no repitas el envío.");
+  if (row.closed) return { cancelled: true };
+  const { data, error } = await db.from("incoming_deposits").update({ closed: true, updated_at: new Date().toISOString() }).eq("id", id).eq("privy_user_id", user).eq("closed", false).eq("credited", false).eq("status", row.status).select("id").maybeSingle();
+  if (error || !data) throw new Error("No se pudo descartar la cotización. Comprueba el estado antes de intentarlo de nuevo.");
+  return { cancelled: true };
+}
 export async function beginIncoming(user: string, wallet: string, source: IncomingSource, amount: string) {
   const existing = await activeIncoming(user, wallet);
   if (existing) return followIncoming(existing.id, user);

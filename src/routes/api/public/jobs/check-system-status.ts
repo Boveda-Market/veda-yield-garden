@@ -89,7 +89,8 @@ export const Route = createFileRoute("/api/public/jobs/check-system-status")({
         } catch { /* provider/Telegram outages never block the other monitors */ }
         try {
           const { followIncoming } = await import("@/lib/incoming-deposit.server");
-          const { data: incoming } = await supabaseAdmin.from("incoming_deposits").select("id").eq("notified", false).gte("created_at", new Date(now - 7 * 24 * 60 * 60_000).toISOString()).or("closed.eq.false,credited.eq.true,status.eq.refunded").order("updated_at").limit(25);
+          // Discarded unsent quotes still need tracking in case money was already sent or arrives late.
+          const { data: incoming } = await supabaseAdmin.from("incoming_deposits").select("id").eq("notified", false).gte("created_at", new Date(now - 7 * 24 * 60 * 60_000).toISOString()).or("closed.eq.false,credited.eq.true,status.eq.refunded,and(mode.eq.pyusd,status.neq.expired,status.neq.refunded,credited.eq.false)").order("updated_at").limit(25);
           for (const row of incoming ?? []) await followIncoming(row.id).catch(() => {});
         } catch { /* receiving outages never block other monitors */ }
         try {
