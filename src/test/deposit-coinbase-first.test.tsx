@@ -12,11 +12,11 @@ vi.mock("@/lib/coinbase-offramp.functions", () => ({
   recordCoinbaseOnramp: vi.fn(async () => ({})),
 }));
 vi.mock("@/components/idle-logout", () => ({ holdSessionForExternalFlow: () => () => {} }));
-const incoming = vi.hoisted(() => ({ pending: true }));
+const incoming = vi.hoisted(() => ({ pending: true, cancel: vi.fn(), start: vi.fn() }));
 vi.mock("@/lib/incoming-deposit.functions", () => ({
-  incomingDepositQuote: vi.fn(), startIncomingDeposit: vi.fn(), incomingDepositStatus: vi.fn(),
+  incomingDepositQuote: vi.fn(), startIncomingDeposit: incoming.start, incomingDepositStatus: vi.fn(),
   resumeIncomingDeposit: vi.fn(async () => incoming.pending ? { id: "one", source: "venmo", closed: false, credited: false, status: "waiting", deposit_address: "11111111111111111111111111111111", deposit_amount: "25", settle_amount: "24.5", expires_at: new Date(Date.now() + 900_000).toISOString() } : null),
-  cancelIncomingDeposit: vi.fn(async () => { incoming.pending = false; return { cancelled: true }; }),
+  cancelIncomingDeposit: incoming.cancel,
 }));
 vi.mock("@/components/telegram-alerts", () => ({ TelegramAlerts: () => null }));
 
@@ -26,19 +26,26 @@ afterEach(cleanup);
 
 /** The «Depositar dólares» sheet must lead with the direct Coinbase purchase, clearly recommended. */
 describe("deposit dollars sheet", () => {
-  it("returns to all methods after cancellation and never forces Venmo after closing and reopening", async () => {
+  it("Entendido returns to all methods, preserves Venmo and reopens the same address without creating or cancelling an order", async () => {
     incoming.pending = true;
+    incoming.cancel.mockClear(); incoming.start.mockClear();
     render(<BuyUsdc />);
     fireEvent.click(screen.getByRole("button", { name: /Depositar dólares/ }));
     fireEvent.click(screen.getByRole("button", { name: /Transferir desde otra app/ }));
-    fireEvent.click(await screen.findByRole("button", { name: "Cancelar cotización y cambiar de método" }));
-    fireEvent.click(screen.getByRole("button", { name: "No he enviado dinero: cancelar" }));
+    await screen.findByText("11111111111111111111111111111111");
+    fireEvent.click(screen.getByRole("button", { name: "Entendido" }));
     expect(await screen.findByRole("button", { name: /Coinbase.*Recomendado/ })).toBeEnabled();
+    expect(incoming.cancel).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /Transferir desde otra app/ }));
+    await screen.findByText("11111111111111111111111111111111");
+    expect(incoming.start).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
     fireEvent.click(await screen.findByRole("button", { name: /Depositar dólares/ }));
+    expect(screen.getByRole("button", { name: /Coinbase.*Recomendado/ })).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: /Transferir desde otra app/ }));
-    expect(await screen.findByRole("button", { name: /^Coinbase Dólares$/ })).toBeEnabled();
-    expect(screen.queryByText("Esperando la transferencia…")).not.toBeInTheDocument();
+    await screen.findByText("11111111111111111111111111111111");
+    expect(incoming.cancel).not.toHaveBeenCalled();
+    expect(incoming.start).not.toHaveBeenCalled();
   });
   it("puts Coinbase first and marked recommended, with the transfer option below", () => {
     render(<BuyUsdc />);

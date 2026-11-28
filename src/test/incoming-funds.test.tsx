@@ -20,33 +20,12 @@ describe("incoming funds flow", () => {
     const close = vi.fn();
     mocks.resume.mockResolvedValue(entry);
     const first = mount(undefined, close);
-    fireEvent.click(await screen.findByRole("button", { name: "Entendido, cerrar" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Entendido" }));
     expect(close).toHaveBeenCalledOnce();
     expect(mocks.cancel).not.toHaveBeenCalled();
     first.unmount(); mount();
     await screen.findByText("Esperando la transferencia…");
     expect(mocks.cancel).not.toHaveBeenCalled();
-  });
-  it("persists cancellation before leaving and does not restore Venmo on reopening", async () => {
-    mocks.resume.mockResolvedValue(entry);
-    mocks.cancel.mockImplementation(async () => { mocks.resume.mockResolvedValue(null); return { cancelled: true }; });
-    const first = mount();
-    fireEvent.click(await screen.findByRole("button", { name: "Cancelar cotización y cambiar de método" }));
-    expect(mocks.cancel).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "No he enviado dinero: cancelar" }));
-    await screen.findByRole("button", { name: /Coinbase/ });
-    expect(mocks.cancel).toHaveBeenCalledWith({ data: { id: "one", notSent: true } });
-    first.unmount(); mount();
-    await screen.findByRole("button", { name: /Coinbase/ });
-    expect(screen.queryByText("Esperando la transferencia…")).not.toBeInTheDocument();
-  });
-  it("keeps tracking visible when cancellation fails", async () => {
-    mocks.resume.mockResolvedValue(entry); mocks.cancel.mockRejectedValue(new Error("En proceso")); mount();
-    fireEvent.click(await screen.findByRole("button", { name: "Cancelar cotización y cambiar de método" }));
-    fireEvent.click(screen.getByRole("button", { name: "No he enviado dinero: cancelar" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("En proceso");
-    fireEvent.click(screen.getByRole("button", { name: "Volver al seguimiento" }));
-    expect(await screen.findByRole("button", { name: "Copiar dirección" })).toBeEnabled();
   });
   it("does not create an order before reviewing compatibility", async () => {
     mount(); fireEvent.click(await screen.findByRole("button", { name: /Venmo/ }));

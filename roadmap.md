@@ -173,4 +173,5 @@
 - [x] «Depositar dólares»: subir Coinbase a la primera posición y marcarlo «Recomendado»
 - [x] «Depositar dólares»: al cancelar la transferencia debe volver a las opciones, sin reabrir la misma ventana
 - [x] Venmo: descartar cotizaciones sin envío de forma persistente, permitir otros métodos y conservar seguimiento de envíos tardíos.
-- [ ] Verificar cancelación de Venmo en la sesión real del usuario (bloqueado: acceso Privy no disponible para la comprobación automática).
+- [ ] Verificar «Entendido» y reanudación de Venmo en la sesión real del usuario (bloqueado: acceso Privy no disponible para la comprobación automática).
+- [x] Venmo: «Entendido» vuelve a los métodos sin cancelar; eliminar cancelación y advertencia, conservar dirección pendiente hasta vencimiento.

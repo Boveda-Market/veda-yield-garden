@@ -25,13 +25,11 @@ afterEach(cleanup);
 
 /** A pending reception must never be a dead end: the person can go back to the other deposit options. */
 describe("pending transfer screen", () => {
-  it("requires cancellation confirmation before changing the deposit method", async () => {
+  it("returns directly to deposit methods without cancelling the pending reception", async () => {
     const onBackToOptions = vi.fn();
     render(<IncomingFunds onClose={vi.fn()} onBackToOptions={onBackToOptions} />);
     const back = await screen.findByRole("button", { name: "Cambiar método de depósito" });
     fireEvent.click(back);
-    expect(onBackToOptions).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "No he enviado dinero: cancelar" }));
     await waitFor(() => expect(onBackToOptions).toHaveBeenCalledTimes(1));
   });
 
