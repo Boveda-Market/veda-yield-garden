@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, Headset } from "lucide-react";
 import { BackButton } from "@/components/back-button";
@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { SITE_URL, langLinks } from "@/lib/seo-lang";
 import { BlogHero, heroCover } from "@/components/blog-hero";
+import { BlogAudio } from "@/components/blog-audio";
 
 /** Two editorial voices: technical research and everyday/news. */
 export const AUTHORS = {
@@ -246,14 +247,16 @@ export function BlogIndex() {
 
 export function PostLayout({ path, es, enBody }: { path: PostPath; es: ReactNode; enBody: ReactNode }) {
   const { lang } = useI18n(); const en = lang === "en"; const p = byPath(path);
+  const article = useRef<HTMLElement>(null);
   return <main className="mx-auto min-h-screen max-w-3xl px-5 py-8 text-foreground">
     <BlogNavigation lang={lang} post />
     <nav aria-label={en ? "Breadcrumb" : "Migas de pan"} className="mt-8 text-xs text-muted-foreground"><Link to={en ? "/en" : "/"} className="hover:text-primary">{en ? "Home" : "Inicio"}</Link> / <Link to={blogIndexHref(lang)} className="hover:text-primary">Blog</Link></nav>
     <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-primary">{en ? p.categoryEn : p.category}</p>
     <h1 className="mt-1 font-display text-3xl font-bold leading-tight">{en ? p.titleEn : p.title}</h1>
     <AuthorLine id={p.author} date={fmt(p.date, lang)} minutes={p.minutes} en={en} />
+    <BlogAudio key={`${path}-${lang}`} en={en} getText={() => `${en ? p.titleEn : p.title}. ${article.current?.innerText ?? ""} ${en ? "Educational content, not financial advice. Vaults can lose capital and there are no guaranteed earnings." : "Contenido educativo, no es asesoría financiera. Las bóvedas pueden perder capital y no hay ganancias garantizadas."}`} />
     <BlogHero path={p.to} en={en} />
-    <article className="mt-8 space-y-6 text-base leading-8 text-foreground/90 [&_h2]:mb-2 [&_h2]:mt-2 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-foreground [&_strong]:text-foreground [&_a]:text-primary [&_a]:underline">{en ? enBody : es}</article>
+    <article ref={article} className="mt-8 space-y-6 text-base leading-8 text-foreground/90 [&_h2]:mb-2 [&_h2]:mt-2 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-foreground [&_strong]:text-foreground [&_a]:text-primary [&_a]:underline">{en ? enBody : es}</article>
     <RelatedPosts path={p.to} en={en} />
     <section className="mt-10 border-t border-border pt-6">
       <h2 className="font-display text-lg font-semibold">{en ? "Try it at your own pace" : "Pruébalo a tu ritmo"}</h2>

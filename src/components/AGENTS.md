@@ -54,5 +54,6 @@
 
 - Blog whiteboard analogies use browser-safe SVG scenes with localized captions and theme tokens in blog-storyboard.tsx, keeping illustrations light and readable without video downloads.
 - BlogIndex and PostLayout share BlogNavigation with the existing linked BrandLogo and localized home/savings links; /app tour/explore links stay at the article end. Retain BackButton history behavior and localized direct-entry fallbacks so shared articles never strand readers.
+- PostLayout mounts BlogAudio for device-voice narration of the current title, rendered article and risk notice; speech starts only on a tap, uses short utterances, and cancels on navigation or language change to avoid stale or overlapping narration.
 - Users can never turn Autopilot off (no off switch, disableAutopilot refuses); only the operator pauses it via the payoutAdmin-gated policy switch, and copy never says «lo apagas cuando quieras».
 - Autopilot runs invisibly in the app: no switch, status card, «Piloto activo» chip or rebalance hint; users see it only identified in transaction history (Piloto automático filter/tag) and bell/Telegram notifications.
