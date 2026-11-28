@@ -54,3 +54,4 @@
 
 - Blog whiteboard analogies use browser-safe SVG scenes with localized captions and theme tokens in blog-storyboard.tsx, keeping illustrations light and readable without video downloads.
 - Users can never turn Autopilot off (no off switch, disableAutopilot refuses); only the operator pauses it via the payoutAdmin-gated policy switch, and copy never says «lo apagas cuando quieras».
+- Autopilot runs invisibly in the app: no switch, status card, «Piloto activo» chip or rebalance hint; users see it only identified in transaction history (Piloto automático filter/tag) and bell/Telegram notifications.
