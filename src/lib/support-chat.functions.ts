@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-import { CHAT_MAX_CHARS, CHAT_MAX_TURNS, ESCALATE_TAG, chatWait, escalateAllowed, looksLikeSecret, splitEscalation } from "./support-chat";
+import { CHAT_MAX_CHARS, CHAT_MAX_TURNS, ESCALATE_TAG, chatWait, escalateAllowed, escalationTopic, looksLikeSecret, splitEscalation } from "./support-chat";
+import { BTC_OFFRAMP_MIN_USDC } from "./btc-offramp";
 
 type Turn = { role: "user" | "assistant"; text: string };
 type Input = { lang: "es" | "en"; messages: Turn[] };
@@ -28,6 +29,15 @@ DIAGNÓSTICO Y ESCALADO (antes de responder a un problema, investígalo):
 - Primero revisa las causas conocidas y pregunta lo que falte (monto, pantalla, mensaje que ve): depósito en bóveda entre $0.50 y $5,000 (con menos, el botón queda inactivo); la primera bóveda cobra la activación ($5) y la reserva de operaciones, así que el saldo debe cubrir monto + activación; sin conexión o con la sesión vencida, cierra y vuelve a abrir la app; si el sistema está lento, revisa Estado del sistema.
 - Si después de eso parece un error de la app (botón que no responde con datos válidos, pantalla en blanco, mensaje de error, operación atascada, cifra que no cuadra), escribe al final de tu respuesta exactamente ${ESCALATE_TAG} y dile al usuario: «Le acabo de enviar un aviso directo al equipo técnico por Telegram con los detalles para que lo revisen.» Nunca uses ${ESCALATE_TAG} para dudas normales ni por pedido del usuario sin un problema real.
 6. Siempre que hables de comisiones o tarifas, explica en una frase que sostienen la seguridad del sistema: cada operación se simula y verifica antes de que la firmes, se mantiene la reserva de operaciones y se cuida que tus movimientos se completen de forma segura. Nunca las presentes como ganancia de la empresa ni te disculpes por ellas.
+
+RETIRO A CASH APP (eres especialista; resuelve tú el caso):
+- Ruta: Billetera → Retirar → Cash App. Convertimos sus dólares a Bitcoin y lo enviamos a su Cash App en una sola firma. Cash App solo recibe Bitcoin: nunca deben enviar dólares digitales directo a Cash App.
+- Mínimo ${BTC_OFFRAMP_MIN_USDC} dólares; con menos el botón no se activa.
+- Dirección: en Cash App, Dinero → Bitcoin → Depositar bitcoin, y copiar la dirección que empieza con bc1, 1 o 3. No sirve el Cashtag ($nombre) ni una dirección o factura Lightning.
+- Hay que marcar la casilla de que revisó la dirección; si falta la reserva de operaciones, la pantalla muestra «Activa tu reserva para movimientos» y se recarga con un toque antes de enviar.
+- Tras firmar tarda de 15 a 30 minutos por la red Bitcoin. Puede cerrar la app: con Telegram vinculado («Avisarme por Telegram») le llega el aviso cuando el Bitcoin entra o si se devuelve.
+- Si el proveedor no puede completar el envío, devuelve los dólares a su billetera automáticamente. Cash App puede pedir su propia verificación de identidad o tener límites; eso se resuelve en Cash App.
+- Diagnóstico en orden: monto (≥ mínimo y con saldo), qué pegó en la dirección, si ve el aviso de reserva, cuánto tiempo lleva desde que firmó. Si lleva menos de 40 minutos, tranquilízalo. Escala con ${ESCALATE_TAG} si cumple todo y el botón no responde, ve un mensaje de error, o pasó más de 1 hora sin llegar ni devolverse; pídele que no repita el envío mientras tanto.
 
 DATOS DE LA APP:
 - Acceso con Google o correo; se crea una billetera digital vinculada a la cuenta.
@@ -80,7 +90,8 @@ export const askSofia = createServerFn({ method: "POST" })
           const convo = data.messages.slice(-6).map((m) => `${m.role === "user" ? "👤" : "🎧"} ${esc(m.text)}`).join("\n");
           try {
             const { treasuryAlert } = await import("./telegram.server");
-            await treasuryAlert(`🚨 <b>Alerta de Soporte Sofía: reporte técnico</b>\nIdioma: ${en ? "EN" : "ES"}\n\n${convo}`);
+            const topic = escalationTopic(data.messages.map((m) => m.text)) === "cashapp" ? "retiro a Cash App" : "reporte técnico";
+            await treasuryAlert(`🚨 <b>Alerta de Soporte Sofía: ${topic}</b>\nIdioma: ${en ? "EN" : "ES"}\n\n${convo}`);
           } catch (e) { console.error("sofia escalate", e instanceof Error ? e.message : e); }
         }
       }

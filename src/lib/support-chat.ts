@@ -34,3 +34,8 @@ export function splitEscalation(text: string): { text: string; escalate: boolean
 export function escalateAllowed(stamps: number[], now: number): boolean {
   return stamps.filter((s) => now - s < 3_600_000).length < ESCALATE_PER_HOUR;
 }
+
+/** Labels an escalated report so Cash App withdrawal bugs stand out in the operator's Telegram. */
+export function escalationTopic(texts: string[]): "cashapp" | "general" {
+  return texts.some((t) => /cash\s?app/i.test(t)) ? "cashapp" : "general";
+}
