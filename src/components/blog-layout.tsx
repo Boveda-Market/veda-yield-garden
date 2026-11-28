@@ -195,7 +195,6 @@ function BlogNavigation({ lang, post = false }: { lang: Lang; post?: boolean }) 
   return <header className="border-b border-border pb-4 pt-8">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Link to={home} aria-label={en ? "Bóveda Market — Home" : "Bóveda Market — Inicio"} className="inline-flex min-h-11 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><BrandLogo size="sm" live={false} /></Link>
-      <Button asChild variant="outline" className="h-11 shrink-0"><Link to="/app">{en ? "Explore vaults" : "Ver bóvedas"}<ChevronRight aria-hidden /></Link></Button>
     </div>
     <nav aria-label={en ? "Blog navigation" : "Navegación del blog"} className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
       <BackButton fallback={post ? blogIndexHref(lang) : home} className="min-h-11" />
