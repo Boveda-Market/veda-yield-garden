@@ -13,7 +13,7 @@ import porchCover from "@/assets/blog/blog-cover-porch.jpg.asset.json";
 import scamCover from "@/assets/blog/blog-cover-scam.jpg.asset.json";
 import jobsCover from "@/assets/blog/blog-cover-jobs.jpg.asset.json";
 import loanCover from "@/assets/blog/blog-cover-loan.jpg.asset.json";
-import microCover from "@/assets/blog/microsavings-editorial.jpg.asset.json";
+import microCover from "@/assets/blog/microsavings-warm-painting.jpg.asset.json";
 
 type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro";
 
