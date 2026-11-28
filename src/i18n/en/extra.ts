@@ -2141,4 +2141,8 @@ export const extra: Record<string, string> = {
   "Entendido, cerrar": "Got it, close",
   "No se pudo cancelar la cotización.": "Couldn't cancel the quote.",
   "¿Ya no vas a enviar? Cancela esta cotización para elegir otro método.": "Not sending anymore? Cancel this quote to choose another method.",
+  "Cómo hacerlo en {app}": "How to do it in {app}",
+  "Abrir {app}": "Open {app}",
+  "Abrir mi billetera": "Open my wallet",
+  "Abre {app} en tu celular para seguir estos pasos.": "Open {app} on your phone to follow these steps.",
 };

@@ -17,6 +17,9 @@ import { startTelegramLink, telegramLinkStatus } from "@/lib/telegram-alerts.fun
 import { quoteStablecoinWithdraw, createStablecoinWithdraw, prepareDollarWithdraw, stablecoinWithdrawStatus } from "@/lib/stablecoin-withdraw.functions";
 import { compatibleAddress, dollarUnits, quoteFresh, unitDollars, withdrawalAmounts, withdrawalOutcome } from "@/lib/stablecoin-withdraw";
 import type { WithdrawalDestination } from "@/lib/withdrawal-destinations";
+import { receiveAppLink } from "@/lib/app-links";
+import { WITHDRAW_BRANDS } from "@/lib/withdraw-brands";
+import { OpenAppCard } from "@/components/open-app-card";
 
 type Quote = Awaited<ReturnType<typeof quoteStablecoinWithdraw>>;
 export function StablecoinWithdraw({ wallet, destination, onReadyChange, onBusyChange, onClose }: { wallet: string; destination: WithdrawalDestination; onReadyChange: (ready: boolean) => void; onBusyChange: (busy: boolean) => void; onClose: () => void }) {
@@ -98,6 +101,7 @@ export function StablecoinWithdraw({ wallet, destination, onReadyChange, onBusyC
     {quoting && !quote && <p className="flex gap-2 text-xs"><LoaderCircle size={14} className="animate-spin" />{t("Cotizando…")}</p>}
     {amounts && (!pyusd || quote) && <div className="flex items-center justify-between gap-3 border-y border-border py-3 text-sm"><span>{t("Recibirás")}</span><strong>{Number(pyusd ? quote?.settleAmount ?? 0 : unitDollars(amounts.net)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {pyusd ? "PYUSD" : t("dólares")}</strong></div>}
     {quote && !fresh && <p className="text-xs">{t("La cotización venció. Espera a que se actualice antes de confirmar.")}</p>}
+    {(() => { const l = receiveAppLink(destination.id); const b = WITHDRAW_BRANDS[destination.id as keyof typeof WITHDRAW_BRANDS]; return l && b ? <OpenAppCard link={l} name={destination.name} logo={b.logo} /> : null; })()}
     <label data-sofia="address" className="grid gap-1 text-sm"><span>{t("Dirección para recibir")}</span><Input value={address} onChange={(e) => { setAddress(e.target.value.trim()); setChecked(false); }} placeholder={t("Pega la dirección de tu cuenta")} disabled={busy} autoComplete="off" spellCheck={false} /></label>
     {address && !compatibleAddress(address) && <p className="text-xs text-muted-foreground">{t("Esa dirección no es compatible. Copia la indicada en la guía.")}</p>}
     <label data-sofia="check" className="flex items-start gap-2 text-xs leading-5"><Checkbox checked={checked} onCheckedChange={(v) => setChecked(v === true)} disabled={busy} /><span>{t("Verifiqué en la guía la moneda y la red, y copié mi dirección actual. Un destino incorrecto puede causar la pérdida del dinero.")}</span></label>
