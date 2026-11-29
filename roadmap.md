@@ -200,3 +200,5 @@
 - [x] Revisar que cosechas y retiros (incluida la estrategia) funcionen con pruebas
 - [x] Telegram: avisos de estrategia unificados (retiros/cosechas en un solo mensaje)
 - [x] Historial: identificar transacciones de la estrategia
+
+- [x] Vista de estrategia con oscilación de 1 minuto, indicador de frescura y verificación móvil; sin movimientos o ganancias inventados.
