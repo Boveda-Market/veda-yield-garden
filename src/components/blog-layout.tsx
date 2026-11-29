@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/ahorrar-y-recibir-ayudas", toEn: "/en/blog/saving-while-receiving-benefits", date: "2026-11-29", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Estás ahorrando y recibes ayudas: qué revisar para no poner en riesgo tus beneficios",
+    titleEn: "Saving While Receiving Benefits: What to Check Before Putting Them at Risk",
+    desc: "Ahorrar no siempre quita una ayuda, pero cada programa tiene sus reglas. Qué preguntar, qué guardar y cómo encajan los dólares digitales.",
+    descEn: "Saving doesn't always cost you benefits, but every program has its own rules. What to ask, what to keep and where digital dollars fit.",
+  },
+  {
     to: "/blog/ahorrar-o-pagar-deudas", toEn: "/en/blog/save-or-pay-off-debt", date: "2026-11-29", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Te sobran $100 y tienes saldo en la tarjeta: ¿ahorrar o pagar deudas?",

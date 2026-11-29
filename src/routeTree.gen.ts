@@ -43,6 +43,7 @@ import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogAhorrarEnCooperativaRouteImport } from './routes/blog/ahorrar-en-cooperativa'
 import { Route as BlogAhorrarOPagarDeudasRouteImport } from './routes/blog/ahorrar-o-pagar-deudas'
 import { Route as BlogAhorrarVsInvertirRouteImport } from './routes/blog/ahorrar-vs-invertir'
+import { Route as BlogAhorrarYRecibirAyudasRouteImport } from './routes/blog/ahorrar-y-recibir-ayudas'
 import { Route as BlogAutocustodiaLlaveInteligenteRouteImport } from './routes/blog/autocustodia-llave-inteligente'
 import { Route as BlogBitcoinAtmsFormaCaraRiesgosaRouteImport } from './routes/blog/bitcoin-atms-forma-cara-riesgosa'
 import { Route as BlogCamarasPrivacidadGooglePrivyRouteImport } from './routes/blog/camaras-privacidad-google-privy'
@@ -130,6 +131,7 @@ import { Route as EnBlogMythGettingRichOvernightCryptoLawsRouteImport } from './
 import { Route as EnBlogQuickLoanDontBurnItBitcoinRouteImport } from './routes/en/blog/quick-loan-dont-burn-it-bitcoin'
 import { Route as EnBlogSaveOrPayOffDebtRouteImport } from './routes/en/blog/save-or-pay-off-debt'
 import { Route as EnBlogSavingVsInvestingRouteImport } from './routes/en/blog/saving-vs-investing'
+import { Route as EnBlogSavingWhileReceivingBenefitsRouteImport } from './routes/en/blog/saving-while-receiving-benefits'
 import { Route as EnBlogSecretSitesMakeMoneyDigitalDollarsRouteImport } from './routes/en/blog/secret-sites-make-money-digital-dollars'
 import { Route as EnBlogWhatIsGta6CoinRouteImport } from './routes/en/blog/what-is-gta6-coin'
 import { Route as EnBlogWhatIsScamLikelyCallsDefiSecurityRouteImport } from './routes/en/blog/what-is-scam-likely-calls-defi-security'
@@ -344,6 +346,12 @@ const BlogAhorrarVsInvertirRoute = BlogAhorrarVsInvertirRouteImport.update({
   path: '/blog/ahorrar-vs-invertir',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogAhorrarYRecibirAyudasRoute =
+  BlogAhorrarYRecibirAyudasRouteImport.update({
+    id: '/blog/ahorrar-y-recibir-ayudas',
+    path: '/blog/ahorrar-y-recibir-ayudas',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogAutocustodiaLlaveInteligenteRoute =
   BlogAutocustodiaLlaveInteligenteRouteImport.update({
     id: '/blog/autocustodia-llave-inteligente',
@@ -826,6 +834,12 @@ const EnBlogSavingVsInvestingRoute = EnBlogSavingVsInvestingRouteImport.update({
   path: '/en/blog/saving-vs-investing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnBlogSavingWhileReceivingBenefitsRoute =
+  EnBlogSavingWhileReceivingBenefitsRouteImport.update({
+    id: '/en/blog/saving-while-receiving-benefits',
+    path: '/en/blog/saving-while-receiving-benefits',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogSecretSitesMakeMoneyDigitalDollarsRoute =
   EnBlogSecretSitesMakeMoneyDigitalDollarsRouteImport.update({
     id: '/en/blog/secret-sites-make-money-digital-dollars',
@@ -1102,6 +1116,7 @@ export interface FileRoutesByFullPath {
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-o-pagar-deudas': typeof BlogAhorrarOPagarDeudasRoute
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
+  '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
@@ -1189,6 +1204,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   '/en/blog/save-or-pay-off-debt': typeof EnBlogSaveOrPayOffDebtRoute
   '/en/blog/saving-vs-investing': typeof EnBlogSavingVsInvestingRoute
+  '/en/blog/saving-while-receiving-benefits': typeof EnBlogSavingWhileReceivingBenefitsRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
@@ -1267,6 +1283,7 @@ export interface FileRoutesByTo {
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-o-pagar-deudas': typeof BlogAhorrarOPagarDeudasRoute
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
+  '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
@@ -1354,6 +1371,7 @@ export interface FileRoutesByTo {
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   '/en/blog/save-or-pay-off-debt': typeof EnBlogSaveOrPayOffDebtRoute
   '/en/blog/saving-vs-investing': typeof EnBlogSavingVsInvestingRoute
+  '/en/blog/saving-while-receiving-benefits': typeof EnBlogSavingWhileReceivingBenefitsRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
@@ -1433,6 +1451,7 @@ export interface FileRoutesById {
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-o-pagar-deudas': typeof BlogAhorrarOPagarDeudasRoute
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
+  '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
@@ -1520,6 +1539,7 @@ export interface FileRoutesById {
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   '/en/blog/save-or-pay-off-debt': typeof EnBlogSaveOrPayOffDebtRoute
   '/en/blog/saving-vs-investing': typeof EnBlogSavingVsInvestingRoute
+  '/en/blog/saving-while-receiving-benefits': typeof EnBlogSavingWhileReceivingBenefitsRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
@@ -1600,6 +1620,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-o-pagar-deudas'
     | '/blog/ahorrar-vs-invertir'
+    | '/blog/ahorrar-y-recibir-ayudas'
     | '/blog/autocustodia-llave-inteligente'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
@@ -1687,6 +1708,7 @@ export interface FileRouteTypes {
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
     | '/en/blog/save-or-pay-off-debt'
     | '/en/blog/saving-vs-investing'
+    | '/en/blog/saving-while-receiving-benefits'
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
@@ -1765,6 +1787,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-o-pagar-deudas'
     | '/blog/ahorrar-vs-invertir'
+    | '/blog/ahorrar-y-recibir-ayudas'
     | '/blog/autocustodia-llave-inteligente'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
@@ -1852,6 +1875,7 @@ export interface FileRouteTypes {
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
     | '/en/blog/save-or-pay-off-debt'
     | '/en/blog/saving-vs-investing'
+    | '/en/blog/saving-while-receiving-benefits'
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
@@ -1930,6 +1954,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-o-pagar-deudas'
     | '/blog/ahorrar-vs-invertir'
+    | '/blog/ahorrar-y-recibir-ayudas'
     | '/blog/autocustodia-llave-inteligente'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
@@ -2017,6 +2042,7 @@ export interface FileRouteTypes {
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
     | '/en/blog/save-or-pay-off-debt'
     | '/en/blog/saving-vs-investing'
+    | '/en/blog/saving-while-receiving-benefits'
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
@@ -2096,6 +2122,7 @@ export interface RootRouteChildren {
   BlogAhorrarEnCooperativaRoute: typeof BlogAhorrarEnCooperativaRoute
   BlogAhorrarOPagarDeudasRoute: typeof BlogAhorrarOPagarDeudasRoute
   BlogAhorrarVsInvertirRoute: typeof BlogAhorrarVsInvertirRoute
+  BlogAhorrarYRecibirAyudasRoute: typeof BlogAhorrarYRecibirAyudasRoute
   BlogAutocustodiaLlaveInteligenteRoute: typeof BlogAutocustodiaLlaveInteligenteRoute
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   BlogCamarasPrivacidadGooglePrivyRoute: typeof BlogCamarasPrivacidadGooglePrivyRoute
@@ -2183,6 +2210,7 @@ export interface RootRouteChildren {
   EnBlogQuickLoanDontBurnItBitcoinRoute: typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   EnBlogSaveOrPayOffDebtRoute: typeof EnBlogSaveOrPayOffDebtRoute
   EnBlogSavingVsInvestingRoute: typeof EnBlogSavingVsInvestingRoute
+  EnBlogSavingWhileReceivingBenefitsRoute: typeof EnBlogSavingWhileReceivingBenefitsRoute
   EnBlogSecretSitesMakeMoneyDigitalDollarsRoute: typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   EnBlogWhatIsGta6CoinRoute: typeof EnBlogWhatIsGta6CoinRoute
   EnBlogWhatIsScamLikelyCallsDefiSecurityRoute: typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
@@ -2466,6 +2494,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/ahorrar-vs-invertir'
       fullPath: '/blog/ahorrar-vs-invertir'
       preLoaderRoute: typeof BlogAhorrarVsInvertirRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/ahorrar-y-recibir-ayudas': {
+      id: '/blog/ahorrar-y-recibir-ayudas'
+      path: '/blog/ahorrar-y-recibir-ayudas'
+      fullPath: '/blog/ahorrar-y-recibir-ayudas'
+      preLoaderRoute: typeof BlogAhorrarYRecibirAyudasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/autocustodia-llave-inteligente': {
@@ -3077,6 +3112,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogSavingVsInvestingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/saving-while-receiving-benefits': {
+      id: '/en/blog/saving-while-receiving-benefits'
+      path: '/en/blog/saving-while-receiving-benefits'
+      fullPath: '/en/blog/saving-while-receiving-benefits'
+      preLoaderRoute: typeof EnBlogSavingWhileReceivingBenefitsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/secret-sites-make-money-digital-dollars': {
       id: '/en/blog/secret-sites-make-money-digital-dollars'
       path: '/en/blog/secret-sites-make-money-digital-dollars'
@@ -3408,6 +3450,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogAhorrarEnCooperativaRoute: BlogAhorrarEnCooperativaRoute,
   BlogAhorrarOPagarDeudasRoute: BlogAhorrarOPagarDeudasRoute,
   BlogAhorrarVsInvertirRoute: BlogAhorrarVsInvertirRoute,
+  BlogAhorrarYRecibirAyudasRoute: BlogAhorrarYRecibirAyudasRoute,
   BlogAutocustodiaLlaveInteligenteRoute: BlogAutocustodiaLlaveInteligenteRoute,
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: BlogBitcoinAtmsFormaCaraRiesgosaRoute,
   BlogCamarasPrivacidadGooglePrivyRoute: BlogCamarasPrivacidadGooglePrivyRoute,
@@ -3507,6 +3550,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogQuickLoanDontBurnItBitcoinRoute: EnBlogQuickLoanDontBurnItBitcoinRoute,
   EnBlogSaveOrPayOffDebtRoute: EnBlogSaveOrPayOffDebtRoute,
   EnBlogSavingVsInvestingRoute: EnBlogSavingVsInvestingRoute,
+  EnBlogSavingWhileReceivingBenefitsRoute:
+    EnBlogSavingWhileReceivingBenefitsRoute,
   EnBlogSecretSitesMakeMoneyDigitalDollarsRoute:
     EnBlogSecretSitesMakeMoneyDigitalDollarsRoute,
   EnBlogWhatIsGta6CoinRoute: EnBlogWhatIsGta6CoinRoute,

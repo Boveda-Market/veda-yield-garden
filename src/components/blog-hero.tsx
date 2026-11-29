@@ -21,11 +21,13 @@ import fixedTermCoverAsset from "@/assets/blog/dollars-or-fixed-term.jpg.asset.j
 import trumpCheckCoverAsset from "@/assets/blog/trump-5000-check.jpg.asset.json";
 import debtCoverAsset from "@/assets/blog/save-or-pay-debt.jpg.asset.json";
 import coopCoverAsset from "@/assets/blog/credit-union-saving.jpg.asset.json";
+import benefitsCoverAsset from "@/assets/blog/saving-with-benefits.jpg.asset.json";
 import thanksgivingCover from "@/assets/blog/thanksgiving-real-progress.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/ahorrar-y-recibir-ayudas": "benefits",
   "/blog/ahorrar-o-pagar-deudas": "debt",
   "/blog/ahorrar-en-cooperativa": "coop",
   "/blog/trump-ofrece-5000-dolares": "trumpcheck",
@@ -61,6 +63,14 @@ const COVERS: Record<Scene, Cover> = {
     altEn: "Ink-and-watercolor illustration: in a supermarket checkout line, a woman checks her card balance on her phone holding a $100 bill while her brother bags groceries; above, a leak drips into a bucket.",
     capEs: "Escena ilustrativa: cerrar la gotera sin quedarte sin cubo.",
     capEn: "Illustrative scene: fixing the leak without losing the bucket.",
+  },
+  benefits: {
+    url: benefitsCoverAsset.url,
+    width: 1200, height: 640,
+    altEs: "Ilustración en tinta y acuarela: en la fila del supermercado, una mujer sostiene un sobre y un frasco de monedas, pensativa, junto a su hermano que mira el celular; arriba, una cómoda con dos cajones abiertos, uno con monedas y otro con recibos.",
+    altEn: "Ink-and-watercolor illustration: in a supermarket line, a woman holds an envelope and a coin jar, thoughtful, next to her brother looking at his phone; above, a dresser with two open drawers, one with coins and one with receipts.",
+    capEs: "Escena ilustrativa: lo que tienes y lo que entra, cada cosa en su cajón.",
+    capEn: "Illustrative scene: what you have and what comes in, each in its drawer.",
   },
   coop: {
     url: coopCoverAsset.url,
