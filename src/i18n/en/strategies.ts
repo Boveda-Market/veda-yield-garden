@@ -1,4 +1,12 @@
 export const strategies: Record<string, string> = {
+  "Reparto": "Split",
+  "Equilibrada": "Balanced",
+  "Refugio": "Safe haven",
+  "Rendimiento": "Yield",
+  "Personalizada": "Custom",
+  "Toca «Personalizada» otra vez para alternar 60/40 y 40/60.": "Tap «Custom» again to switch between 60/40 and 40/60.",
+  "Intereses estimados combinados": "Combined estimated interest",
+  "Reparto de cada depósito, no del valor futuro. Los intereses son variables y se estiman con las últimas 24 horas.": "The split applies to each deposit, not future value. Interest is variable and estimated from the last 24 hours.",
   "Estado comprobado. Continúa para autorizar únicamente el paso pendiente.": "Status checked. Continue to authorize only the remaining step.",
   "Comprobar depósitos": "Check deposits",
   "Comprobando depósitos…": "Checking deposits…",

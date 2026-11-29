@@ -7,7 +7,7 @@ export type StrategyValidationLeg = { id: StrategyVault; passed: boolean; reason
 /** Diagnostic only: deliberately has no signer, broadcaster or receipt writer. */
 export async function validateStrategyLegs(
   wallet: string,
-  half: bigint,
+  amounts: Record<StrategyVault, bigint>,
   positions: readonly { vaultId: string; address: string; locked?: boolean; outOfRange?: boolean }[],
   simulate: (input: SimulationInput) => Promise<SimulationResult>,
 ): Promise<StrategyValidationLeg[]> {
@@ -19,7 +19,7 @@ export async function validateStrategyLegs(
       continue;
     }
     try {
-      const r = await simulate({ wallet, vaultId: id, amount: unitsToDecimal(half, 6), ...(position ? { position: position.address } : {}) });
+      const r = await simulate({ wallet, vaultId: id, amount: unitsToDecimal(amounts[id], 6), ...(position ? { position: position.address } : {}) });
       const passed = r.success && r.sent === false && r.checks?.fee === true && r.checks.position === true && r.bytes != null && r.bytes > 0 && r.bytes <= 1232;
       results.push({ id, passed, reason: passed ? "verified" : r.stage === "reserve" ? "reserve" : r.outOfRange ? "position" : "simulation" });
     } catch {

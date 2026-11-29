@@ -12,10 +12,12 @@ import { prepareRealRebalance } from "@/lib/rebalance.functions";
 import { getRealWallet } from "@/lib/solana.functions";
 import { checkStrategyOperation } from "@/lib/strategy.functions";
 import { simulateRealDeposit } from "@/lib/deposit-simulation.functions";
-import { validateStrategyLegs, type StrategyValidationLeg } from "@/lib/strategy-validation";
+import { validateStrategyLegs } from "@/lib/strategy-validation";
+import { poolYieldOptions } from "@/lib/pool-yield";
+import { VAULTS } from "@/lib/vaults";
 import { decimalToUnits, unitsToDecimal } from "@/lib/onboarding";
-import { STRATEGY_ID, STRATEGY_LIVE_ENABLED, strategyBudget } from "@/lib/strategies";
-import { readStrategyJournal, runStrategy, strategyJournalKey, type StrategyJournal, type StrategyStep } from "@/lib/strategy-flow";
+import { STRATEGY_CUSTOM_PCTS, STRATEGY_ID, STRATEGY_LIVE_ENABLED, STRATEGY_SPLITS, strategyBudget } from "@/lib/strategies";
+import { readStrategyJournal, runStrategy, strategyLegAmounts, strategyJournalKey, type StrategyJournal, type StrategyStep } from "@/lib/strategy-flow";
 import { clearPendingDeposit, clearResumeDeposit, savePendingDeposit } from "@/lib/resume-deposit";
 import { StrategyPilot } from "@/components/strategy-pilot";
 import { TokenIcon } from "@/components/token-icon";
@@ -46,7 +48,11 @@ export function StrategyDeposit({ wallet, initialAmount = "20", onClose }: { wal
   const read = useServerFn(getRealWallet);
   const check = useServerFn(checkStrategyOperation);
   const simulate = useServerFn(simulateRealDeposit);
-  const [validation, setValidation] = useState<{ half: bigint; charge: bigint; legs: StrategyValidationLeg[] } | null>(null);
+  const [splitId, setSplitId] = useState<(typeof STRATEGY_SPLITS)[number]["id"]>("equilibrada");
+  const [customPct, setCustomPct] = useState<number>(STRATEGY_CUSTOM_PCTS[0]);
+  const btcPct = splitId === "personalizada" ? customPct : STRATEGY_SPLITS.find((o) => o.id === splitId)!.btc;
+  const btcYield = useQuery(poolYieldOptions(VAULTS.find((v) => v.id === "btc")!.pool));
+  const trumpYield = useQuery(poolYieldOptions(VAULTS.find((v) => v.id === "trump")!.pool));
   const [amount, setAmount] = useState(initialAmount || "20");
   const [journal, setJournal] = useState<StrategyJournal | null>(null);
   const [busy, setBusy] = useState(false);
@@ -64,9 +70,12 @@ export function StrategyDeposit({ wallet, initialAmount = "20", onClose }: { wal
   const balance = data ? decimalToUnits(data.usdc, 6) : null;
   const typed = decimalToUnits(amount, 6);
   const validAmount = typed != null && typed >= 1_000_000n && typed <= 5_000_000_000n;
-  const budget = wallet && balance != null && quote.data ? strategyBudget(amount, quote.data.charge, balance) : null;
-  const half = journal ? BigInt(journal.half) : validation?.half ?? budget?.half ?? (decimalToUnits(amount, 6) ?? 0n) / 2n;
-  useEffect(() => { setValidation(null); setMessage(null); }, [wallet, amount]);
+  const budget = wallet && balance != null && quote.data ? strategyBudget(amount, quote.data.charge, balance, btcPct) : null;
+  const legs = journal ? strategyLegAmounts(journal) : budget ? { btc: budget.btc, trump: budget.trump } : { btc: ((typed ?? 0n) * BigInt(btcPct)) / 100n, trump: ((typed ?? 0n) * BigInt(100 - btcPct)) / 100n };
+  const legPct = journal ? (() => { const sum = legs.btc + legs.trump; const b = sum > 0n ? Number((legs.btc * 100n) / sum) : 50; return { btc: b, trump: 100 - b }; })() : { btc: btcPct, trump: 100 - btcPct };
+  const aprB = btcYield.data?.apr, aprT = trumpYield.data?.apr;
+  const combinedApr = aprB != null && aprT != null ? (aprB * legPct.btc + aprT * legPct.trump) / 100 : null;
+  useEffect(() => { setMessage(null); }, [wallet, amount, btcPct]);
   useEffect(() => { if (STRATEGY_LIVE_ENABLED && wallet) setJournal(readStrategyJournal(wallet, localStorage)); }, [wallet]);
   useEffect(() => { if (STRATEGY_LIVE_ENABLED && !wallet) savePendingDeposit({ vaultId: STRATEGY_ID, amount }); }, [amount, wallet]);
   const pending = journal?.steps.some((s) => s.state === "pending") ?? false;
@@ -91,10 +100,10 @@ export function StrategyDeposit({ wallet, initialAmount = "20", onClose }: { wal
           const facts = await read({ data: { wallet } });
           if (!facts.success || !facts.data.positionsComplete) throw new Error(t("No se pudieron verificar tus bóvedas. Inténtalo de nuevo."));
           if (facts.data.positions.some((p) => (p.vaultId === "btc" || p.vaultId === "trump") && (p.locked || p.outOfRange))) throw new Error(t("Esta bóveda necesita completar su mantenimiento antes del depósito."));
-          current = { version: 1, wallet, at: Date.now(), half: budget.half.toString(), charge: budget.charge.toString(), steps: [
+          current = { version: 1, wallet, at: Date.now(), charge: budget.charge.toString(), steps: [
             { id: "reserve", state: "ready", amount: budget.charge.toString() },
-            { id: "btc-center", state: "ready", amount: "0" }, { id: "btc", state: "ready", amount: budget.half.toString() },
-            { id: "trump-center", state: "ready", amount: "0" }, { id: "trump", state: "ready", amount: budget.half.toString() },
+            { id: "btc-center", state: "ready", amount: "0" }, { id: "btc", state: "ready", amount: budget.btc.toString() },
+            { id: "trump-center", state: "ready", amount: "0" }, { id: "trump", state: "ready", amount: budget.trump.toString() },
           ] };
           save(current);
         }
@@ -119,7 +128,7 @@ export function StrategyDeposit({ wallet, initialAmount = "20", onClose }: { wal
             const id = step.id.startsWith("btc") ? "btc" : "trump";
             if (step.id === "btc") {
               // Check BOTH legs against the current account before moving the first half.
-              const legs = await validateStrategyLegs(wallet, BigInt(j.half), freshWallet.data.positions, (input) => simulate({ data: input }));
+              const legs = await validateStrategyLegs(wallet, strategyLegAmounts(j), freshWallet.data.positions, (input) => simulate({ data: input }));
               if (legs.some((leg) => !leg.passed)) throw new Error(t("El depósito no superó las comprobaciones. Inténtalo de nuevo."));
             }
             const position = freshWallet.data.positions.find((p) => p.vaultId === id && !p.locked);
@@ -165,51 +174,30 @@ export function StrategyDeposit({ wallet, initialAmount = "20", onClose }: { wal
     if (done && wallet) localStorage.removeItem(strategyJournalKey(wallet));
     clearPendingDeposit(); clearResumeDeposit(); onClose();
   }
-  async function validate() {
-    if (!wallet || !validAmount || running.current || !session.authenticated) return;
-    running.current = true; setBusy(true); setMessage(null); setValidation(null);
-    try {
-      const fresh = await read({ data: { wallet } });
-      if (!fresh.success || !fresh.data.positionsComplete) throw new Error(t("No se pudieron verificar tus bóvedas. Inténtalo de nuevo."));
-      const q = await reserve({ data: { wallet, activation: true, strategy: STRATEGY_ID, quoteOnly: true } });
-      if (!q.success) throw new Error(t(q.error));
-      const cash = decimalToUnits(fresh.data.usdc, 6);
-      const b = cash == null ? null : strategyBudget(amount, BigInt(q.chargeMicro), cash);
-      if (!b) throw new Error(t("No tienes suficientes dólares para completar ambos depósitos."));
-      const legs = await validateStrategyLegs(wallet, b.half, fresh.data.positions, (input) => simulate({ data: input }));
-      setValidation({ half: b.half, charge: b.charge, legs });
-    } catch (e) {
-      setMessage(e instanceof Error ? t(e.message) : t("No se pudo comprobar la estrategia. Inténtalo de nuevo."));
-    } finally { running.current = false; setBusy(false); }
-  }
   if (!STRATEGY_LIVE_ENABLED) return <Dialog open onOpenChange={(o) => { if (!o && !busy) onClose(); }}><ActionSheetContent>
     <DialogTitle>Bitcoin + TRUMP · 50/50</DialogTitle>
     <DialogDescription>{t("Reparto de cada depósito, no del valor futuro. Para otra proporción, deposita en las bóvedas por separado.")}</DialogDescription>
     <TapAmount label={t("Cantidad ($)")} prefix="$" value={amount} disabled={busy} onChange={(s) => setAmount(s.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1").slice(0, 16))} />
-    <div className="grid grid-cols-2 gap-3 border-y border-border py-3">{(["btc", "trump"] as const).map((id) => <div key={id}><p className="flex items-center gap-2 text-xs"><TokenIcon symbol={id === "btc" ? "BTC" : "TRUMP"} size={20} />{id === "btc" ? "Bitcoin" : "TRUMP"} · 50%</p><p className="mt-1 text-xl font-bold tabular-nums">{validAmount ? usd(half) : "—"}</p></div>)}</div>
+    <div className="grid grid-cols-2 gap-3 border-y border-border py-3">{(["btc", "trump"] as const).map((id) => <div key={id}><p className="flex items-center gap-2 text-xs"><TokenIcon symbol={id === "btc" ? "BTC" : "TRUMP"} size={20} />{id === "btc" ? "Bitcoin" : "TRUMP"} · {legPct[id]}%</p><p className="mt-1 text-xl font-bold tabular-nums">{validAmount ? usd(legs[id]) : "—"}</p></div>)}</div>
     <p role="status" className="text-sm text-muted-foreground">{t("La activación combinada aún no está disponible. Puedes depositar en cada bóveda por separado.")}</p>
-    {validation && <div aria-live="polite" className="grid gap-2 text-sm">
-      <p className="text-muted-foreground">{t("Activación y reserva")}: {usd(validation.charge)}</p>
-      {validation.legs.map((leg) => <p key={leg.id} className="flex items-start gap-2"><ShieldCheck size={16} className={leg.passed ? "mt-0.5 shrink-0 text-primary" : "mt-0.5 shrink-0 text-destructive"} /><span>{leg.id === "btc" ? "Bitcoin" : "TRUMP"}: {t(leg.passed ? "Simulación verificada" : leg.reason === "reserve" ? "Falta reserva de operaciones para comprobar el depósito." : leg.reason === "position" ? "Esta bóveda necesita completar su mantenimiento antes del depósito." : "El depósito no superó las comprobaciones. Inténtalo de nuevo.")}</span></p>)}
-      <p className="text-xs text-muted-foreground">{t("No se movió dinero. Estas comprobaciones no activan la estrategia ni garantizan el siguiente depósito.")}</p>
-    </div>}
     {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
     <div data-sheet-actions="" className="sticky -bottom-5 -mx-5 -mb-5 grid gap-2 border-t border-border bg-background px-5 pb-5 pt-3 sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6">
-      <Button disabled={busy || !validAmount || (wallet != null && !session.authenticated)} onClick={() => { if (!wallet) setLogin(true); else void validate(); }}>{busy ? <LoaderCircle size={16} className="animate-spin motion-reduce:animate-none" /> : <ShieldCheck size={16} />}{t(busy ? "Comprobando depósitos…" : "Comprobar depósitos")}</Button>
       <Button variant="ghost" disabled={busy} onClick={onClose}>{t("Cerrar")}</Button>
     </div>
-    <LoginSheet open={login} onOpenChange={setLogin} title={t("Entra para comprobar los depósitos")} body={t("La comprobación no pide firmas ni mueve dinero.")} />
   </ActionSheetContent></Dialog>;
   return <Dialog open onOpenChange={(o) => { if (o || busy) return; if (!started && budget && !done && !kept) setKept(true); else close(); }}><ActionSheetContent>
     <SofiaGuide reserveClose steps={STRATEGY_STEPS} stage="strategy" blocked={busy || done || kept}>
-      <DialogTitle className={done || kept ? "sr-only" : "pr-8"}>Bitcoin + TRUMP <span className="text-muted-foreground">· 50/50</span></DialogTitle>
+      <DialogTitle className={done || kept ? "sr-only" : "pr-8"}>Bitcoin + TRUMP <span className="text-muted-foreground">· {legPct.btc}/{legPct.trump}</span></DialogTitle>
       <DialogDescription className={done || kept ? "sr-only" : undefined}>{t("Tú tienes el control. Elige cuánto destinar a las dos estrategias.")}</DialogDescription>
-      {kept ? <FundsKeptCard amountMicro={balance ?? undefined} onDone={close} /> : done && journal ? <ActionSuccess signature={journal.steps.find((s) => s.id === "trump")?.signature ?? null} title={t("¡Estrategia lista!")} body={t("Los dos depósitos están confirmados. Consulta tus bóvedas inteligentes y sus intereses en Mi Portafolio.")} amount={{ value: unitsToDecimal(BigInt(journal.half) * 2n, 6), unit: "$" }} details={journal.steps.filter((s) => s.id === "btc" || s.id === "trump").map((s) => ({ label: t(titleOf(s.id)), value: usd(BigInt(s.amount)) }))} onClose={close} /> : <>
+      {kept ? <FundsKeptCard amountMicro={balance ?? undefined} onDone={close} /> : done && journal ? <ActionSuccess signature={journal.steps.find((s) => s.id === "trump")?.signature ?? null} title={t("¡Estrategia lista!")} body={t("Los dos depósitos están confirmados. Consulta tus bóvedas inteligentes y sus intereses en Mi Portafolio.")} amount={{ value: unitsToDecimal(strategyLegAmounts(journal).btc + strategyLegAmounts(journal).trump, 6), unit: "$" }} details={journal.steps.filter((s) => s.id === "btc" || s.id === "trump").map((s) => ({ label: t(titleOf(s.id)), value: usd(BigInt(s.amount)) }))} onClose={close} /> : <>
         {!journal && <div data-sofia="amount" className="py-1"><TapAmount label={t("Cantidad ($)")} prefix="$" value={amount} disabled={busy} onChange={(s) => setAmount(s.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1").slice(0, 16))} /><div className="mt-2 grid grid-cols-4 gap-2">{["20", "50", "100"].map((n) => <Button key={n} size="sm" variant="secondary" disabled={busy} onClick={() => setAmount(n)}>${n}</Button>)}<Button size="sm" variant="secondary" disabled={busy || balance == null} onClick={() => { if (balance != null) setAmount(unitsToDecimal(balance < 5_000_000_000n ? balance : 5_000_000_000n, 6)); }}>{t("Máx")}</Button></div></div>}
-        <div data-sofia="split" className="grid grid-cols-2 gap-3 border-y border-border py-3">{(["btc", "trump"] as const).map((id) => <div key={id} className="min-w-0"><p className="flex items-center gap-1.5 text-xs font-semibold"><TokenIcon symbol={id === "btc" ? "BTC" : "TRUMP"} size={20} />{id === "btc" ? "Bitcoin" : "TRUMP"} <span className="ml-auto text-muted-foreground">50%</span></p><p className="mt-1 font-display text-xl font-bold tabular-nums">{usd(half)}</p></div>)}</div>
-        <p className="text-xs leading-5 text-muted-foreground">{t("Reparto de cada depósito, no del valor futuro. Para otra proporción, deposita en las bóvedas por separado.")}</p>
+        {!journal && <div role="radiogroup" aria-label={t("Reparto")} className="grid grid-cols-2 gap-2">{STRATEGY_SPLITS.map((o) => { const on = splitId === o.id; const pb = o.id === "personalizada" ? customPct : o.btc; return <button key={o.id} type="button" role="radio" aria-checked={on} disabled={busy} onClick={() => { if (o.id === "personalizada" && on) setCustomPct((p) => (p === 60 ? 40 : 60)); setSplitId(o.id); }} className={`min-w-0 rounded-xl border px-3 py-2 text-left transition-colors ${on ? "border-primary bg-primary/10" : "border-border bg-card"}`}><span className="block truncate text-xs font-semibold">{t(o.label)}</span><span className="block text-[11px] tabular-nums text-muted-foreground">{pb}% BTC · {100 - pb}% TRUMP</span></button>; })}</div>}
+        {!journal && splitId === "personalizada" && <p className="text-[11px] text-muted-foreground">{t("Toca «Personalizada» otra vez para alternar 60/40 y 40/60.")}</p>}
+        <div data-sofia="split" className="grid grid-cols-2 gap-3 border-y border-border py-3">{(["btc", "trump"] as const).map((id) => <div key={id} className="min-w-0"><p className="flex items-center gap-1.5 text-xs font-semibold"><TokenIcon symbol={id === "btc" ? "BTC" : "TRUMP"} size={20} />{id === "btc" ? "Bitcoin" : "TRUMP"} <span className="ml-auto text-muted-foreground">{legPct[id]}%</span></p><p className="mt-1 font-display text-xl font-bold tabular-nums">{usd(legs[id])}</p><p className="text-[11px] text-muted-foreground">{(id === "btc" ? aprB : aprT) == null ? "—" : `${(id === "btc" ? aprB! : aprT!).toFixed(2)}% APR`}</p></div>)}</div>
+        <div className="flex items-center justify-between rounded-xl bg-muted p-3 text-sm"><span className="flex items-center gap-1.5 text-muted-foreground"><span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />{t("Intereses estimados combinados")}</span><span className="font-display text-lg font-bold text-primary tabular-nums">{combinedApr == null ? "—" : `${combinedApr.toFixed(2)}% APR`}</span></div>
+        <p className="text-xs leading-5 text-muted-foreground">{t("Reparto de cada depósito, no del valor futuro. Los intereses son variables y se estiman con las últimas 24 horas.")}</p>
         <StrategyPilot />
-        <dl data-sofia="quote" className="grid gap-1.5 text-xs"><div className="flex justify-between gap-3"><dt>{t("Dólares disponibles")}</dt><dd className="tabular-nums">{balance == null ? "—" : usd(balance)}</dd></div><div className="flex justify-between gap-3"><dt>{t("Activación y reserva")}</dt><dd className="tabular-nums">{journal ? usd(BigInt(journal.charge)) : quote.data ? usd(quote.data.charge) : wallet ? t("Calculando…") : "—"}</dd></div><div className="flex justify-between gap-3 font-semibold"><dt>{t("Sale de tu billetera")}</dt><dd>{journal ? usd(BigInt(journal.half) * 2n + BigInt(journal.charge)) : budget ? usd(budget.total) : "—"}</dd></div></dl>
+        <dl data-sofia="quote" className="grid gap-1.5 text-xs"><div className="flex justify-between gap-3"><dt>{t("Dólares disponibles")}</dt><dd className="tabular-nums">{balance == null ? "—" : usd(balance)}</dd></div><div className="flex justify-between gap-3"><dt>{t("Activación y reserva")}</dt><dd className="tabular-nums">{journal ? usd(BigInt(journal.charge)) : quote.data ? usd(quote.data.charge) : wallet ? t("Calculando…") : "—"}</dd></div><div className="flex justify-between gap-3 font-semibold"><dt>{t("Sale de tu billetera")}</dt><dd>{journal ? usd(legs.btc + legs.trump + BigInt(journal.charge)) : budget ? usd(budget.total) : "—"}</dd></div></dl>
         <p className="flex gap-2 text-xs leading-5 text-muted-foreground"><ShieldCheck size={15} className="mt-0.5 shrink-0" />{t("El valor puede subir o bajar. Los intereses son variables y puedes perder capital.")}</p>
         {quote.isError && <p role="alert" className="text-xs text-destructive">{t("No se pudo obtener la cotización. Inténtalo de nuevo.")}</p>}
         {journal && <ol data-sofia="result" className="grid gap-2">{journal.steps.filter((s) => !s.id.endsWith("-center") || s.signature || s.state === "signing").map((s) => <li key={s.id} className="flex items-center gap-2 text-xs"><span aria-hidden>{s.state === "confirmed" ? <CheckCircle2 size={15} className="text-primary" /> : <LoaderCircle size={15} className={busy ? "animate-spin motion-reduce:animate-none" : "text-muted-foreground"} />}</span><span>{t(titleOf(s.id))}</span><span className="ml-auto text-muted-foreground">{t(s.state === "confirmed" ? "Confirmado" : s.state === "pending" ? "Pendiente" : "Por completar")}</span>{s.signature && <a href={`https://solscan.io/tx/${s.signature}`} target="_blank" rel="noreferrer" className="text-primary underline">{t("Ver comprobante")}</a>}</li>)}</ol>}

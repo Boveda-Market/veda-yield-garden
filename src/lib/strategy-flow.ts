@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { STRATEGY_MAX } from "@/lib/strategies";
+import { STRATEGY_MAX, STRATEGY_MIN_LEG } from "@/lib/strategies";
 import { solanaAddressSchema } from "@/lib/solana-data";
 
 const integer = z.string().regex(/^\d+$/);
@@ -8,9 +8,11 @@ export const strategyStepSchema = z.object({
   signature: z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{64,88}$/).optional(), blockhash: solanaAddressSchema.optional(),
   position: solanaAddressSchema.optional(), amount: integer, lastValidBlockHeight: z.number().int().positive().optional(), lamports: integer.optional(),
 });
-export const strategyJournalSchema = z.object({ version: z.literal(1), wallet: solanaAddressSchema, at: z.number().finite(), half: integer, charge: integer, steps: z.array(strategyStepSchema).length(5) }).superRefine((r, ctx) => {
-  if (r.steps.map((s) => s.id).join(",") !== "reserve,btc-center,btc,trump-center,trump" || BigInt(r.half) < 500_000n || BigInt(r.half) * 2n > STRATEGY_MAX || r.steps[2]?.amount !== r.half || r.steps[4]?.amount !== r.half || r.steps[0]?.amount !== r.charge || r.steps.some((s) => (s.state === "pending" || s.state === "confirmed") && s.amount !== "0" && (!s.signature || !s.blockhash))) ctx.addIssue({ code: "custom", message: "Invalid operation record" });
+export const strategyJournalSchema = z.object({ version: z.literal(1), wallet: solanaAddressSchema, at: z.number().finite(), half: integer.optional(), charge: integer, steps: z.array(strategyStepSchema).length(5) }).superRefine((r, ctx) => {
+  if (r.steps.map((s) => s.id).join(",") !== "reserve,btc-center,btc,trump-center,trump" || BigInt(r.steps[2]?.amount ?? "0") < STRATEGY_MIN_LEG || BigInt(r.steps[4]?.amount ?? "0") < STRATEGY_MIN_LEG || BigInt(r.steps[2]?.amount ?? "0") + BigInt(r.steps[4]?.amount ?? "0") > STRATEGY_MAX || r.steps[0]?.amount !== r.charge || r.steps.some((s) => (s.state === "pending" || s.state === "confirmed") && s.amount !== "0" && (!s.signature || !s.blockhash))) ctx.addIssue({ code: "custom", message: "Invalid operation record" });
 });
+/** Dollars going into each vault, read from the record's own steps. */
+export const strategyLegAmounts = (j: StrategyJournal) => ({ btc: BigInt(j.steps[2]?.amount ?? "0"), trump: BigInt(j.steps[4]?.amount ?? "0") });
 export type StrategyStep = z.infer<typeof strategyStepSchema>;
 export type StrategyJournal = z.infer<typeof strategyJournalSchema>;
 export type StrategyPrepared = { bytes: Uint8Array; blockhash: string; lastValidBlockHeight: number; position?: string; lamports?: string };

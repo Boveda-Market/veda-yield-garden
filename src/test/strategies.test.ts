@@ -3,11 +3,16 @@ import { STRATEGY_LIVE_ENABLED, strategyBudget, strategyActivationFees, strategy
 
 describe("fixed 50/50 deposits", () => {
   it("enables the owner-authorized combined live deposit trial", () => { expect(STRATEGY_LIVE_ENABLED).toBe(true); });
-  it("splits 50 dollars into 25 dollars in each vault", () => { const b = strategyBudget("50", 0n, 50_000_000n); expect(b?.half).toBe(25_000_000n); expect(b?.net).toBe(50_000_000n); });
-  it("deducts shared charges before splitting when paid from the same budget", () => { const b = strategyBudget("50", 7_000_000n, 50_000_000n); expect(b?.half).toBe(21_500_000n); expect(b?.total).toBe(50_000_000n); });
-  it("keeps the 25/25 deposits when extra dollars cover the charge", () => { const b = strategyBudget("50", 7_000_000n, 57_000_000n); expect(b?.half).toBe(25_000_000n); expect(b?.total).toBe(57_000_000n); });
-  it("never makes one half larger to absorb an indivisible micro-dollar", () => { const b = strategyBudget("50.000001", 0n, 50_000_001n); expect(b?.half).toBe(25_000_000n); expect(b?.remainder).toBe(1n); });
-  it("requires the existing 0.50 dollar minimum in both vaults", () => { expect(strategyBudget("0.999999", 0n, 1_000_000n)).toBeNull(); expect(strategyBudget("1", 0n, 1_000_000n)?.half).toBe(500_000n); });
+  it("splits 50 dollars into 25 dollars in each vault", () => { const b = strategyBudget("50", 0n, 50_000_000n); expect(b?.btc).toBe(25_000_000n); expect(b?.net).toBe(50_000_000n); });
+  it("deducts shared charges before splitting when paid from the same budget", () => { const b = strategyBudget("50", 7_000_000n, 50_000_000n); expect(b?.btc).toBe(21_500_000n); expect(b?.total).toBe(50_000_000n); });
+  it("keeps the 25/25 deposits when extra dollars cover the charge", () => { const b = strategyBudget("50", 7_000_000n, 57_000_000n); expect(b?.btc).toBe(25_000_000n); expect(b?.total).toBe(57_000_000n); });
+  it("never makes one half larger to absorb an indivisible micro-dollar", () => { const b = strategyBudget("50.000001", 0n, 50_000_001n); expect(b?.btc).toBe(25_000_000n); expect(b?.remainder).toBe(1n); });
+  it("requires the existing 0.50 dollar minimum in both vaults", () => { expect(strategyBudget("0.999999", 0n, 1_000_000n)).toBeNull(); expect(strategyBudget("1", 0n, 1_000_000n)?.btc).toBe(500_000n); });
+  it("splits 50 dollars 70/30 into 35 Bitcoin and 15 TRUMP", () => { const b = strategyBudget("50", 0n, 50_000_000n, 70); expect(b?.btc).toBe(35_000_000n); expect(b?.trump).toBe(15_000_000n); });
+  it("splits 20 dollars 30/70 into 6 Bitcoin and 14 TRUMP", () => { const b = strategyBudget("20", 0n, 20_000_000n, 30); expect(b?.btc).toBe(6_000_000n); expect(b?.trump).toBe(14_000_000n); });
+  it("splits 20 dollars 60/40 into 12 Bitcoin and 8 TRUMP", () => { const b = strategyBudget("20", 0n, 20_000_000n, 60); expect(b?.btc).toBe(12_000_000n); expect(b?.trump).toBe(8_000_000n); });
+  it("rejects a split that leaves one vault under 0.50 dollars", () => { expect(strategyBudget("1.5", 0n, 1_500_000n, 70)).toBeNull(); });
+  it("rejects percentages outside the offered options", () => { expect(strategyBudget("20", 0n, 20_000_000n, 90)).toBeNull(); });
   it("rejects more than 5,000 dollars and amounts above balance", () => { expect(strategyBudget("5000.000001", 0n, 6_000_000_000n)).toBeNull(); expect(strategyBudget("50", 0n, 49_000_000n)).toBeNull(); });
   it("never charges the 5 dollar account activation twice", () => { expect(strategyActivationFees(false, [], ["bitcoin", "trump"])).toBe(7_000_000n); });
   it("reopening both vaults has no activation fee", () => { expect(strategyActivationFees(false, ["bitcoin", "trump"], ["bitcoin", "trump"])).toBe(0n); });
