@@ -127,7 +127,7 @@ export function Landing({ variant }: { variant?: number } = {}) {
     try { localStorage.setItem(HERO_KEY, String(i)); } catch { /* blocked storage */ }
   }, [variant]);
   const hero = HERO_VARIANTS[heroIdx] ?? HERO_VARIANTS[0]!;
-  const btcHero = hero.theme === "bitcoin";
+  const btcHero = hero.theme === "bitcoin" || hero.theme === "btcsave";
   const smartHero = hero.theme === "smart" || hero.theme === "own";
   const compoundHero = hero.theme === "compound";
   if (decided && compact) return <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6 pb-10 pt-20 text-foreground sm:py-10">

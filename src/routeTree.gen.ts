@@ -25,6 +25,7 @@ import { Route as EmpezarRouteImport } from './routes/empezar'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as Gta6RouteImport } from './routes/gta6'
 import { Route as InteresCompuestoRouteImport } from './routes/interes-compuesto'
+import { Route as InteresesTuyosRouteImport } from './routes/intereses-tuyos'
 import { Route as InvitaRouteImport } from './routes/invita'
 import { Route as MercadosRouteImport } from './routes/mercados'
 import { Route as NotificacionesRouteImport } from './routes/notificaciones'
@@ -83,6 +84,7 @@ import { Route as EnSmartVaultsRouteImport } from './routes/en/smart-vaults'
 import { Route as EnStatusRouteImport } from './routes/en/status'
 import { Route as EnTermsRouteImport } from './routes/en/terms'
 import { Route as EnTrumpRouteImport } from './routes/en/trump'
+import { Route as EnYourInterestRouteImport } from './routes/en/your-interest'
 import { Route as GuiasIndexRouteImport } from './routes/guias/index'
 import { Route as GuiasBitcoinCoinbaseCashAppRouteImport } from './routes/guias/bitcoin-coinbase-cash-app'
 import { Route as GuiasBovedasAltoRendimientoRouteImport } from './routes/guias/bovedas-alto-rendimiento'
@@ -255,6 +257,11 @@ const Gta6Route = Gta6RouteImport.update({
 const InteresCompuestoRoute = InteresCompuestoRouteImport.update({
   id: '/interes-compuesto',
   path: '/interes-compuesto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InteresesTuyosRoute = InteresesTuyosRouteImport.update({
+  id: '/intereses-tuyos',
+  path: '/intereses-tuyos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InvitaRoute = InvitaRouteImport.update({
@@ -564,6 +571,11 @@ const EnTermsRoute = EnTermsRouteImport.update({
 const EnTrumpRoute = EnTrumpRouteImport.update({
   id: '/en/trump',
   path: '/en/trump',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnYourInterestRoute = EnYourInterestRouteImport.update({
+  id: '/en/your-interest',
+  path: '/en/your-interest',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GuiasIndexRoute = GuiasIndexRouteImport.update({
@@ -1113,6 +1125,7 @@ export interface FileRoutesByFullPath {
   '/faq': typeof FaqRoute
   '/gta6': typeof Gta6Route
   '/interes-compuesto': typeof InteresCompuestoRoute
+  '/intereses-tuyos': typeof InteresesTuyosRoute
   '/invita': typeof InvitaRoute
   '/mercados': typeof MercadosRoute
   '/notificaciones': typeof NotificacionesRoute
@@ -1169,6 +1182,7 @@ export interface FileRoutesByFullPath {
   '/en/status': typeof EnStatusRoute
   '/en/terms': typeof EnTermsRoute
   '/en/trump': typeof EnTrumpRoute
+  '/en/your-interest': typeof EnYourInterestRoute
   '/guias/bitcoin-coinbase-cash-app': typeof GuiasBitcoinCoinbaseCashAppRoute
   '/guias/bovedas-alto-rendimiento': typeof GuiasBovedasAltoRendimientoRoute
   '/guias/ganar-intereses-bitcoin': typeof GuiasGanarInteresesBitcoinRoute
@@ -1282,6 +1296,7 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/gta6': typeof Gta6Route
   '/interes-compuesto': typeof InteresCompuestoRoute
+  '/intereses-tuyos': typeof InteresesTuyosRoute
   '/invita': typeof InvitaRoute
   '/mercados': typeof MercadosRoute
   '/notificaciones': typeof NotificacionesRoute
@@ -1338,6 +1353,7 @@ export interface FileRoutesByTo {
   '/en/status': typeof EnStatusRoute
   '/en/terms': typeof EnTermsRoute
   '/en/trump': typeof EnTrumpRoute
+  '/en/your-interest': typeof EnYourInterestRoute
   '/guias/bitcoin-coinbase-cash-app': typeof GuiasBitcoinCoinbaseCashAppRoute
   '/guias/bovedas-alto-rendimiento': typeof GuiasBovedasAltoRendimientoRoute
   '/guias/ganar-intereses-bitcoin': typeof GuiasGanarInteresesBitcoinRoute
@@ -1452,6 +1468,7 @@ export interface FileRoutesById {
   '/faq': typeof FaqRoute
   '/gta6': typeof Gta6Route
   '/interes-compuesto': typeof InteresCompuestoRoute
+  '/intereses-tuyos': typeof InteresesTuyosRoute
   '/invita': typeof InvitaRoute
   '/mercados': typeof MercadosRoute
   '/notificaciones': typeof NotificacionesRoute
@@ -1508,6 +1525,7 @@ export interface FileRoutesById {
   '/en/status': typeof EnStatusRoute
   '/en/terms': typeof EnTermsRoute
   '/en/trump': typeof EnTrumpRoute
+  '/en/your-interest': typeof EnYourInterestRoute
   '/guias/bitcoin-coinbase-cash-app': typeof GuiasBitcoinCoinbaseCashAppRoute
   '/guias/bovedas-alto-rendimiento': typeof GuiasBovedasAltoRendimientoRoute
   '/guias/ganar-intereses-bitcoin': typeof GuiasGanarInteresesBitcoinRoute
@@ -1623,6 +1641,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/gta6'
     | '/interes-compuesto'
+    | '/intereses-tuyos'
     | '/invita'
     | '/mercados'
     | '/notificaciones'
@@ -1679,6 +1698,7 @@ export interface FileRouteTypes {
     | '/en/status'
     | '/en/terms'
     | '/en/trump'
+    | '/en/your-interest'
     | '/guias/bitcoin-coinbase-cash-app'
     | '/guias/bovedas-alto-rendimiento'
     | '/guias/ganar-intereses-bitcoin'
@@ -1792,6 +1812,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/gta6'
     | '/interes-compuesto'
+    | '/intereses-tuyos'
     | '/invita'
     | '/mercados'
     | '/notificaciones'
@@ -1848,6 +1869,7 @@ export interface FileRouteTypes {
     | '/en/status'
     | '/en/terms'
     | '/en/trump'
+    | '/en/your-interest'
     | '/guias/bitcoin-coinbase-cash-app'
     | '/guias/bovedas-alto-rendimiento'
     | '/guias/ganar-intereses-bitcoin'
@@ -1961,6 +1983,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/gta6'
     | '/interes-compuesto'
+    | '/intereses-tuyos'
     | '/invita'
     | '/mercados'
     | '/notificaciones'
@@ -2017,6 +2040,7 @@ export interface FileRouteTypes {
     | '/en/status'
     | '/en/terms'
     | '/en/trump'
+    | '/en/your-interest'
     | '/guias/bitcoin-coinbase-cash-app'
     | '/guias/bovedas-alto-rendimiento'
     | '/guias/ganar-intereses-bitcoin'
@@ -2131,6 +2155,7 @@ export interface RootRouteChildren {
   FaqRoute: typeof FaqRoute
   Gta6Route: typeof Gta6Route
   InteresCompuestoRoute: typeof InteresCompuestoRoute
+  InteresesTuyosRoute: typeof InteresesTuyosRoute
   InvitaRoute: typeof InvitaRoute
   MercadosRoute: typeof MercadosRoute
   NotificacionesRoute: typeof NotificacionesRoute
@@ -2187,6 +2212,7 @@ export interface RootRouteChildren {
   EnStatusRoute: typeof EnStatusRoute
   EnTermsRoute: typeof EnTermsRoute
   EnTrumpRoute: typeof EnTrumpRoute
+  EnYourInterestRoute: typeof EnYourInterestRoute
   GuiasBitcoinCoinbaseCashAppRoute: typeof GuiasBitcoinCoinbaseCashAppRoute
   GuiasBovedasAltoRendimientoRoute: typeof GuiasBovedasAltoRendimientoRoute
   GuiasGanarInteresesBitcoinRoute: typeof GuiasGanarInteresesBitcoinRoute
@@ -2396,6 +2422,13 @@ declare module '@tanstack/react-router' {
       path: '/interes-compuesto'
       fullPath: '/interes-compuesto'
       preLoaderRoute: typeof InteresCompuestoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/intereses-tuyos': {
+      id: '/intereses-tuyos'
+      path: '/intereses-tuyos'
+      fullPath: '/intereses-tuyos'
+      preLoaderRoute: typeof InteresesTuyosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/invita': {
@@ -2802,6 +2835,13 @@ declare module '@tanstack/react-router' {
       path: '/en/trump'
       fullPath: '/en/trump'
       preLoaderRoute: typeof EnTrumpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/your-interest': {
+      id: '/en/your-interest'
+      path: '/en/your-interest'
+      fullPath: '/en/your-interest'
+      preLoaderRoute: typeof EnYourInterestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/guias/': {
@@ -3475,6 +3515,7 @@ const rootRouteChildren: RootRouteChildren = {
   FaqRoute: FaqRoute,
   Gta6Route: Gta6Route,
   InteresCompuestoRoute: InteresCompuestoRoute,
+  InteresesTuyosRoute: InteresesTuyosRoute,
   InvitaRoute: InvitaRoute,
   MercadosRoute: MercadosRoute,
   NotificacionesRoute: NotificacionesRoute,
@@ -3536,6 +3577,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnStatusRoute: EnStatusRoute,
   EnTermsRoute: EnTermsRoute,
   EnTrumpRoute: EnTrumpRoute,
+  EnYourInterestRoute: EnYourInterestRoute,
   GuiasBitcoinCoinbaseCashAppRoute: GuiasBitcoinCoinbaseCashAppRoute,
   GuiasBovedasAltoRendimientoRoute: GuiasBovedasAltoRendimientoRoute,
   GuiasGanarInteresesBitcoinRoute: GuiasGanarInteresesBitcoinRoute,
