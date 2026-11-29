@@ -108,7 +108,7 @@ export function BlogIdeasAdmin() {
             <Button size="sm" variant="ghost" className="ml-auto px-2" onClick={() => { void navigator.clipboard?.writeText(open.lang === "es" ? open.es : open.en); setMsg(t("Borrador copiado.")); }}><Copy size={14} aria-hidden />{t("Copiar")}</Button></div>
           <label className="sr-only" htmlFor={`draft-${s.id}`}>{t("Borrador")}</label>
           <textarea id={`draft-${s.id}`} value={open.lang === "es" ? open.es : open.en} onChange={(e) => setOpen({ ...open, [open.lang]: e.target.value, dirty: true })} rows={16} className="w-full rounded-xl border border-input bg-background p-3 font-mono text-xs leading-relaxed" />
-          <p className="text-xs text-muted-foreground">{t("Revisa los datos marcados [DATO POR VERIFICAR] antes de aprobar.")}</p>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><p className="min-w-0 text-xs text-muted-foreground">{t("Revisa los datos marcados [DATO POR VERIFICAR] antes de aprobar.")}</p><Button size="sm" variant="secondary" onClick={() => { if (open.dirty && !window.confirm(t("Tienes cambios sin guardar. ¿Cerrar de todos modos?"))) return; setOpen(null); }}><X size={14} aria-hidden />{t("Cerrar borrador")}</Button></div>
           {open.dirty && <Button size="sm" onClick={() => void keep()}>{t("Guardar cambios")}</Button>}
         </div>}
       </li>)}</ul>
