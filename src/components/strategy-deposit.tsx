@@ -13,6 +13,7 @@ import { getRealWallet } from "@/lib/solana.functions";
 import { checkStrategyOperation, recordStrategyPair } from "@/lib/strategy.functions";
 import { simulateRealDeposit } from "@/lib/deposit-simulation.functions";
 import { validateStrategyLegs } from "@/lib/strategy-validation";
+import * as transport from "@/lib/strategy-broadcast";
 import { poolYieldOptions } from "@/lib/pool-yield";
 import { VAULTS } from "@/lib/vaults";
 import { decimalToUnits, unitsToDecimal } from "@/lib/onboarding";
@@ -108,7 +109,6 @@ export function StrategyDeposit({ wallet, initialAmount = "20", pair, onClose }:
           ] };
           save(current);
         }
-        const transport = await import("@/lib/strategy-broadcast");
         const result = await runStrategy(current, {
           save,
           prepare: async (step, j) => {
