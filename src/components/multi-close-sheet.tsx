@@ -21,7 +21,7 @@ import { useT } from "@/lib/i18n";
 import { sumUsd } from "@/lib/multi-close";
 
 export type ClosablePosition = { position: string; vaultId: OperableVault };
-type Row = ClosablePosition & { quote?: WithdrawalResult; status: "idle" | "working" | "done" | "failed"; net?: string | undefined; error?: string };
+type Row = ClosablePosition & { quote?: WithdrawalResult | undefined; status: "idle" | "working" | "done" | "failed"; net?: string | undefined; error?: string };
 
 /** Close several vaults to dollars: pick with checkboxes, one confirm, then each closes in sequence (one approval each, chained automatically). */
 export function MultiCloseSheet({ wallet, positions, onClose, together = false }: { wallet: string; positions: ClosablePosition[]; onClose: () => void; together?: boolean }) {
