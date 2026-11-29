@@ -206,3 +206,4 @@
 - [x] Revisar el tour de Sofía en móvil y añadir una parada para las bóvedas individuales antes de Doble o Nada; seis pasos comprobados en 360×640, 393×852 y escritorio.
 
 - [x] Bóvedas: quitar los 3 pasos numerados, el botón «¿Cómo funcionan las bóvedas?» y la tarjeta de avisos de Telegram
+- [x] Blog: mito de hacerse millonario con cripto, historia de Acción de Gracias, palabras clave verificadas para EE. UU., portada y versiones ES/EN.

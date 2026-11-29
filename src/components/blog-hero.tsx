@@ -14,10 +14,12 @@ import scamCover from "@/assets/blog/ink-scam.jpg.asset.json";
 import jobsCover from "@/assets/blog/ink-jobs.jpg.asset.json";
 import loanCover from "@/assets/blog/ink-loan.jpg.asset.json";
 import microCover from "@/assets/blog/microsavings-conceptual-ink.jpg.asset.json";
+import thanksgivingCover from "@/assets/blog/thanksgiving-real-progress.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/mito-hacerse-millonario-cripto-leyes": "thanksgiving",
   "/blog/de-microprestamos-a-microahorro": "micro",
   "/blog/prestamo-rapido-no-lo-quemes-bitcoin": "loan",
   "/blog/desempleo-ahorro-bitcoin-piloto-automatico": "jobs",
@@ -35,9 +37,17 @@ export const HERO_BY_PATH: Record<string, Scene> = {
   "/blog/dolares-digitales-en-el-celular": "phone",
 };
 
-type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string };
+type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  thanksgiving: {
+    url: thanksgivingCover.url,
+    width: 1200, height: 640,
+    altEs: "Ilustración en tinta y acuarela de dos primos conversando durante una cena familiar de Acción de Gracias, junto a un cuaderno y una credencial de trabajo.",
+    altEn: "Ink-and-watercolor illustration of two cousins talking at a family Thanksgiving dinner, beside a notebook and a work badge.",
+    capEs: "Escena ilustrativa: un nuevo trabajo y más tranquilidad, no una fortuna repentina con criptomonedas.",
+    capEn: "Illustrative scene: a new job and greater peace of mind, not a sudden crypto fortune.",
+  },
   micro: {
     url: microCover.url,
     altEs: "Ilustración en tinta y acuarela de una mujer echando una moneda en un frasco con monedas y un pequeño brote verde mientras sostiene su celular, junto a una hoja sobre la mesa de su cocina.",
@@ -158,8 +168,8 @@ export function BlogHero({ path, en }: { path: string; en: boolean }) {
     <img
       src={cover.url}
       alt={en ? cover.altEn : cover.altEs}
-      width={1672}
-      height={941}
+      width={cover.width ?? 1672}
+      height={cover.height ?? 941}
       decoding="async"
       className="block aspect-[16/9] h-auto w-full object-cover"
     />

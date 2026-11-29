@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/mito-hacerse-millonario-cripto-leyes", toEn: "/en/blog/myth-getting-rich-overnight-crypto-laws", date: "2026-11-29", minutes: 6, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "El mito de hacerse millonario de un día para otro: por qué ni las leyes pro-cripto cambian las reglas del dinero real",
+    titleEn: "The myth of getting rich overnight: why even pro-crypto laws don't change the rules of real money",
+    desc: "Una cena de Acción de Gracias, un nuevo empleo y una lección sobre criptomonedas: dinero digital, intereses y cómo ahorrar sin perseguir milagros ante el desempleo.",
+    descEn: "A Thanksgiving dinner, a new job and a lesson about crypto: digital money, interest and how to save without chasing miracles when facing unemployment.",
+  },
+  {
     to: "/blog/de-microprestamos-a-microahorro", toEn: "/en/blog/from-microloans-to-micro-savings", date: "2026-11-28", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "De micropréstamos a microahorro: deja de pagar intereses y empieza a cobrarlos",
@@ -168,8 +176,8 @@ export function postHead(lang: Lang, path: PostPath) {
   const cover = heroCover(p.to);
   const coverMeta = cover ? [
     { property: "og:image", content: `${SITE_URL}${cover.url}` },
-    { property: "og:image:width", content: "1672" },
-    { property: "og:image:height", content: "941" },
+    { property: "og:image:width", content: String(cover.width ?? 1672) },
+    { property: "og:image:height", content: String(cover.height ?? 941) },
     { property: "og:image:alt", content: en ? cover.altEn : cover.altEs },
     { name: "twitter:image", content: `${SITE_URL}${cover.url}` },
   ] : [];
