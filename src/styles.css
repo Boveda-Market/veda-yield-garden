@@ -620,3 +620,10 @@ html.boveda-returning .boveda-returning-cover { display: contents; }
 .sofia-guide-invite { animation: sofia-pill-pulse 1.8s ease-in-out 4; }
 @keyframes sofia-pill-pulse { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--sofia-glow) 40%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .sofia-guide-invite, .sofia-guided-target { animation: none; } }
+
+/* Strategy opening: gradient bar with sweeping shine and pulsing coin ring. */
+@keyframes strategy-pulse { 0% { transform: scale(0.9); opacity: 0.7; } 100% { transform: scale(1.5); opacity: 0; } }
+.strategy-bar { position: relative; background-image: linear-gradient(90deg, var(--hot-2), var(--hot), var(--hot-2)); background-size: 200% 100%; box-shadow: 0 0 10px color-mix(in oklab, var(--hot) 60%, transparent); animation: hot-shift 1.4s linear infinite; }
+.strategy-bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.55), transparent); animation: cta-shimmer 1.8s ease-in-out infinite; }
+.strategy-pulse { background: color-mix(in oklab, var(--hot) 45%, transparent); animation: strategy-pulse 1.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .strategy-bar, .strategy-bar::after, .strategy-pulse { animation: none; } }
