@@ -1,5 +1,5 @@
 export type ActivityKind = "swap" | "predict_claim" | "predict_buy" | "predict_fill" | "predict_sell" | "predict_close" | "predict_cancel" | "predict_unfilled" | "vault_deposit" | "vault_harvest" | "vault_exit" | "vault_rebalance" | "autopilot_compound" | "transfer" | "receive" | "other";
-export type WalletActivity = { signature: string; at: number | null; failed: boolean; status: string; kind: ActivityKind };
+export type WalletActivity = { signature: string; at: number | null; failed: boolean; status: string; kind: ActivityKind; strategy?: boolean };
 
 const PREDICT = "3ZZuTbwC6aJbvteyVxXUS7gtFYdf7AuXeitx6VyvjvUp";
 const VAULT = "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG";

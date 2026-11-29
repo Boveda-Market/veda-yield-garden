@@ -51,7 +51,7 @@ function StrategyPairCard({ wallet, pair, first, onChanged }: { wallet: string; 
       {first && <div className="mt-3"><StrategyPilot /><StrategyMarket /></div>}
     </div>
     {open === "add" && <StrategyDeposit wallet={wallet} pair={{ btc: pair.btc.address, trump: pair.trump.address }} onClose={done} />}
-    {open === "harvest" && <HarvestAllDialog wallet={wallet} targets={[{ position: pair.btc.address, vaultId: "btc" }, { position: pair.trump.address, vaultId: "trump" }]} onClose={done} />}
+    {open === "harvest" && <HarvestAllDialog wallet={wallet} targets={[{ position: pair.btc.address, vaultId: "btc" }, { position: pair.trump.address, vaultId: "trump" }]} strategy onClose={done} />}
     {open === "close" && <MultiCloseSheet wallet={wallet} positions={[{ position: pair.btc.address, vaultId: "btc" }, { position: pair.trump.address, vaultId: "trump" }]} together onClose={done} />}
   </section>;
 }

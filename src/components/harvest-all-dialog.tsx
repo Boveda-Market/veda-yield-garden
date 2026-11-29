@@ -22,7 +22,7 @@ export type HarvestTarget = { position: string; vaultId: OperableVault };
 type Quote = HarvestTarget & { r: HarvestResult };
 
 /** «Cosechar todo»: quotes every open vault, then one tap harvests them all in sequence (each tx simulated, wallet-signed, confirmed). */
-export function HarvestAllDialog({ wallet, targets, onClose }: { wallet: string; targets: HarvestTarget[]; onClose: () => void }) {
+export function HarvestAllDialog({ wallet, targets, onClose, strategy = false }: { wallet: string; targets: HarvestTarget[]; onClose: () => void; strategy?: boolean }) {
   const t = useT();
   const simulate = useServerFn(simulateRealHarvest);
   const prepare = useServerFn(prepareRealHarvest);
@@ -72,13 +72,14 @@ export function HarvestAllDialog({ wallet, targets, onClose }: { wallet: string;
         if (!(await confirmOne(sig))) { failed.push(coin); continue; }
         window.__lovableEvents?.track?.("project.harvest_confirmed", {});
         sigs.push(sig); total += Number(next.net ?? 0);
-        void report(sig, "harvest", { ...(next.net ? { amountUsd: String(Number(String(next.net).replace(/,/g, ""))) } : {}), vault: coin });
+        void report(sig, "harvest", { ...(next.net ? { amountUsd: String(Number(String(next.net).replace(/,/g, ""))) } : {}), vault: coin, silent: strategy });
         if (next.tokenRaw && BigInt(next.tokenRaw) > 0n && next.tokenSymbol) {
           try { total += Number(await harvestedToUsdc(wallet, next.tokenSymbol, BigInt(next.tokenRaw), session.signAndSend)) / 1e6; } catch { /* stays as token */ }
         }
       } catch { failed.push(coin); if (!sigs.length && i === 0) { setError(t("Cancelaste la aprobación. No se movió dinero.")); setBusy(false); setStep(""); return; } }
     }
     await qc.invalidateQueries({ queryKey: ["real-solana", wallet] }); await qc.invalidateQueries({ queryKey: ["meteora-history", wallet] });
+    if (strategy && sigs.length) void report.notifyOnly(sigs[sigs.length - 1]!, "harvest", { ...(total > 0 ? { amountUsd: total.toFixed(2) } : {}), vault: "Estrategia BTC TRUMP" });
     if (sigs.length) { setDone({ total, sigs, failed, refillMicro }); }
     else setError(t("No se pudo completar la cosecha. No se movió dinero."));
     setBusy(false); setStep("");

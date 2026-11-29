@@ -28,7 +28,7 @@ vi.mock("@/components/buy-usdc", () => ({ BuyUsdc: () => null }));
 vi.mock("@/components/real-portfolio-panel", () => ({ RealPortfolioPanel: () => null }));
 vi.mock("@/components/portfolio-summary", () => ({ PortfolioSummary: () => null }));
 vi.mock("@/components/rebalance-button", () => ({ RebalanceButton: () => null }));
-vi.mock("@/hooks/use-strategy-pairs", () => ({ useStrategyPairs: () => [] }));
+vi.mock("@/hooks/use-strategy-pairs", () => ({ useStrategyPairs: () => [], useStrategyEver: () => false }));
 
 import { RealOverview } from "@/components/real-overview";
 import { Page as BringCoinsGuide } from "@/routes/guias/trae-tus-monedas";

@@ -22,7 +22,7 @@ vi.mock("@/components/migrate-banner", () => ({ MigrateOffer: () => null }));
 vi.mock("@/components/migrate-picker", () => ({ MigratePicker: () => null }));
 vi.mock("@/lib/migrate-policy.functions", () => ({ getMigratePolicy: vi.fn(async () => ({ enabled: false })), setMigratePolicy: vi.fn() }));
 vi.mock("@/lib/autopilot.functions", () => ({ autopilotStatus: vi.fn(), enableAutopilot: vi.fn(), disableAutopilot: vi.fn() }));
-vi.mock("@/hooks/use-strategy-pairs", () => ({ useStrategyPairs: () => [] }));
+vi.mock("@/hooks/use-strategy-pairs", () => ({ useStrategyPairs: () => [], useStrategyEver: () => false }));
 
 // The Mi Billetera card list comes from the shared wallet read; feed it from the test.
 const walletState = vi.hoisted(() => ({ positions: [] as unknown[] }));

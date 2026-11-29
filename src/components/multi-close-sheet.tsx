@@ -42,6 +42,7 @@ export function MultiCloseSheet({ wallet, positions, onClose, together = false }
   const started = useRef(false);
   // Strategies can take out part of both vaults (same split) or close both; other multi-closes always close fully.
   const [percent, setPercent] = useState<number>(100);
+  const netRef = useRef(0);
   const patch = (pos: string, p: Partial<Row>) => setRows((rs) => rs.map((r) => r.position === pos ? { ...r, ...p } : r));
   const name = (id: OperableVault) => t(VAULTS.find((v) => v.id === id)?.name ?? vaultSymbol(id));
 
@@ -80,7 +81,8 @@ export function MultiCloseSheet({ wallet, positions, onClose, together = false }
       const s = await readStatus({ data: { signature: sig } }).catch(() => ({ status: "pending" as const }));
       if (s.status === "failed") throw new Error(t("La red rechazó el retiro. No se cobró comisión y tu dinero sigue en la bóveda."));
       if (s.status !== "pending") {
-        void reportAffiliate(sig, "exit", { percent, amountUsd: next.net?.replace(/,/g, ""), vault: vaultSymbol(r.vaultId) });
+        void reportAffiliate(sig, "exit", { percent, amountUsd: next.net?.replace(/,/g, ""), vault: vaultSymbol(r.vaultId), silent: together });
+        netRef.current = Number(String(next.net ?? q.net ?? "0").replace(/,/g, "")) || 0;
         patch(r.position, { status: "done", net: next.net ?? q.net });
         return sig;
       }
@@ -92,13 +94,14 @@ export function MultiCloseSheet({ wallet, positions, onClose, together = false }
   async function runAll() {
     if (started.current || !canSign || closable.length === 0) return;
     started.current = true; setRunning(true);
-    let any = false;
+    let any = false; let sum = 0; let last: string | null = null;
     for (const [i, r] of closable.entries()) {
       setStep(t("Cerrando {v} ({n} de {m})…", { v: name(r.vaultId), n: String(i + 1), m: String(closable.length) }));
       patch(r.position, { status: "working" });
-      try { const sig = await closeOne(r); if (sig) { any = true; setLastSig(sig); } }
+      try { const sig = await closeOne(r); if (sig) { any = true; last = sig; setLastSig(sig); sum += netRef.current; } }
       catch (e) { patch(r.position, { status: "failed", error: e instanceof Error ? e.message : t("No se pudo cerrar.") }); }
     }
+    if (any && together && last) void reportAffiliate.notifyOnly(last, "exit", { percent, ...(sum > 0 ? { amountUsd: sum.toFixed(2) } : {}), vault: "Estrategia BTC TRUMP" });
     if (any) {
       setStep(t("Pasando todo a dólares…"));
       try { await sweepLeftovers(wallet, session.signAndSend); } catch { /* leftovers stay in the wallet */ }

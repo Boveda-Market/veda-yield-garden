@@ -93,27 +93,29 @@ const ACTION_TEXT = {
   predict: tgCard("⚡", "Premio de Doble o Nada cobrado", ["💵 Tu premio ya está en dólares en tu billetera.", "", NO_ACTION]),
 } as const;
 
+/** Strategy alerts send vault "Estrategia BTC TRUMP" so one message covers both vaults. */
+const vaultRow = (vault: string) => vault.startsWith("Estrategia") ? tgRow("🧩", "Estrategia", "Bitcoin + TRUMP") : tgRow("🏦", "Bóveda", vault);
 const money = (v?: string) => (v && Number.isFinite(Number(v)) ? `$${Number(v).toFixed(2)}` : null);
 
 /** Deposit alert with vault and amount when known. */
 export function depositAlertText(amountUsd?: string, vault?: string) {
   const amt = money(amountUsd);
-  return tgCard("🏦", "Depósito confirmado", [vault ? tgRow("🏦", "Bóveda", vault) : null, amt ? tgRow("💵", "Cantidad depositada", amt) : null, "", "✅ Tu dinero ya está trabajando y generando intereses.", `${NO_ACTION} Tus dólares ya están activos.`]);
+  return tgCard("🏦", "Depósito confirmado", [vault ? vaultRow(vault) : null, amt ? tgRow("💵", "Cantidad depositada", amt) : null, "", "✅ Tu dinero ya está trabajando y generando intereses.", `${NO_ACTION} Tus dólares ya están activos.`]);
 }
 
 /** Harvest alert with vault and harvested amount when known. */
 export function harvestAlertText(amountUsd?: string, vault?: string) {
   const amt = money(amountUsd);
-  return tgCard("🌾", "Cosecha completada", [vault ? tgRow("🏦", "Bóveda", vault) : null, amt ? tgRow("💵", "Intereses cosechados", `+${amt}`) : null, "", "✅ Tus dólares ya están disponibles en tu billetera.", "🌱 Tu bóveda sigue abierta y generando intereses.", NO_ACTION]);
+  return tgCard("🌾", "Cosecha completada", [vault ? vaultRow(vault) : null, amt ? tgRow("💵", "Intereses cosechados", `+${amt}`) : null, "", "✅ Tus dólares ya están disponibles en tu billetera.", "🌱 Tu bóveda sigue abierta y generando intereses.", NO_ACTION]);
 }
 
 /** Exit alert: partial withdrawals say the vault keeps generating; never mentions fees. */
 export function exitAlertText(percent: number, amountUsd?: string, vault?: string) {
   const amount = amountUsd ? tgRow("💵", "Dólares a tu billetera", `$${Number(amountUsd).toFixed(2)}`) : null;
-  const where = vault ? tgRow("🏦", "Bóveda", vault) : null;
+  const where = vault ? vaultRow(vault) : null;
   return percent < 100
-    ? tgCard("💸", `Retiro completado (${percent}%)`, [where, amount, "", `✅ Tu bóveda sigue abierta y generando con el ${100 - percent}% restante.`, NO_ACTION])
-    : tgCard("🏁", "Retiro total de bóveda", [where, amount, "", "Tu dinero y tus ganancias ya están disponibles en tu billetera.", NO_ACTION]);
+    ? tgCard("💸", `Retiro completado (${percent}%)`, [where, amount, "", vault?.startsWith("Estrategia") ? `✅ Tu estrategia sigue abierta con el ${100 - percent}% restante en las dos bóvedas.` : `✅ Tu bóveda sigue abierta y generando con el ${100 - percent}% restante.`, NO_ACTION])
+    : tgCard("🏁", vault?.startsWith("Estrategia") ? "Estrategia cerrada" : "Retiro total de bóveda", [where, amount, "", "Tu dinero y tus ganancias ya están disponibles en tu billetera.", NO_ACTION]);
 }
 
 /** Personal alert for the signed-in user's own confirmed action; only ever reaches that user's linked chat. */

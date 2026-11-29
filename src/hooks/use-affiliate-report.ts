@@ -16,12 +16,13 @@ export function useAffiliateReport() {
   const isVerified = useServerFn(walletIsVerified);
   const verify = useServerFn(verifyWalletOwnership);
   const notify = useServerFn(notifyMyAction);
-  return async (signature: string, kind: AffiliateKind, details?: { percent?: number; amountUsd?: string | undefined; vault?: string }) => {
+  const notifyOnly = async (signature: string, kind: "deposit" | "harvest" | "exit", details: { percent?: number; amountUsd?: string; vault?: string }) => { try { const token = await session.getAccessToken?.(); if (token) await notify({ data: { token, kind, signature, ...details } }); } catch { /* best-effort */ } };
+  const fn = async (signature: string, kind: AffiliateKind, details?: { percent?: number; amountUsd?: string | undefined; vault?: string; silent?: boolean }) => {
     try {
       const token = await session.getAccessToken?.();
       const wallet = session.walletAddress;
       if (!token || !wallet || !session.userId) return;
-      void notify({ data: { token, kind, signature, ...details } }).catch(() => null);
+      if (!details?.silent) { const { silent: _s, ...d } = details ?? {}; void notify({ data: { token, kind, signature, ...d } }).catch(() => null); }
       const stored = normalizeCode(localStorage.getItem(REF_STORAGE_KEY));
       if (stored) { await join({ data: { token, code: stored } }).catch(() => null); localStorage.removeItem(REF_STORAGE_KEY); }
       const { verified } = await isVerified({ data: { token, wallet } });
@@ -37,4 +38,5 @@ export function useAffiliateReport() {
       }
     } catch { /* affiliate credit is best-effort */ }
   };
+  return Object.assign(fn, { notifyOnly });
 }

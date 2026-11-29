@@ -198,3 +198,5 @@
 - [x] Separar la espera de 5 minutos por posición y comprobar que una bóveda sin liquidez no bloquea otras.
 - [x] Comprobar recuperación de liquidez, persistencia y protección de confirmaciones pendientes mediante pruebas del proceso automático, sin mover fondos reales.
 - [x] Revisar que cosechas y retiros (incluida la estrategia) funcionen con pruebas
+- [x] Telegram: avisos de estrategia unificados (retiros/cosechas en un solo mensaje)
+- [x] Historial: identificar transacciones de la estrategia
