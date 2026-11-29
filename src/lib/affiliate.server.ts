@@ -68,7 +68,7 @@ export async function buildAffiliateClaim(apiKey: string, secret: string, payout
  * Network-reserve refill: the treasury pays the network fee and sends `lamports` SOL; in the same transaction
  * the user's wallet pays `charge` USDC to the treasury. Pre-signed by the treasury and simulated; the user co-signs.
  */
-export async function buildGasRefill(apiKey: string, secret: string, treasury: string, user: string, lamports: bigint, charge: bigint) {
+export async function buildGasRefill(apiKey: string, secret: string, treasury: string, user: string, lamports: bigint, charge: bigint, onExpiry?: (height: number) => void) {
   const { PublicKey, SystemProgram, TransactionMessage, VersionedTransaction } = await import("@solana/web3.js");
   const { createTransferCheckedInstruction, getAssociatedTokenAddressSync } = await import("@solana/spl-token");
   const { heliusConnection } = await import("@/lib/solana-read.server");
@@ -78,7 +78,7 @@ export async function buildGasRefill(apiKey: string, secret: string, treasury: s
   const mint = new PublicKey(USDC_MINT.toString());
   const fromAta = getAssociatedTokenAddressSync(mint, owner, true);
   const toAta = getAssociatedTokenAddressSync(mint, kp.publicKey);
-  const { blockhash } = await conn.getLatestBlockhash("confirmed");
+  const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
   const { smallTxBudgetIxs } = await import("@/lib/compute-budget");
   const message = new TransactionMessage({ payerKey: kp.publicKey, recentBlockhash: blockhash, instructions: [
     ...smallTxBudgetIxs(20_000),
@@ -89,5 +89,6 @@ export async function buildGasRefill(apiKey: string, secret: string, treasury: s
   tx.sign([kp]);
   const sim = await conn.simulateTransaction(tx, { sigVerify: false, replaceRecentBlockhash: true });
   if (sim.value.err) throw new Error("simulation failed");
+  onExpiry?.(lastValidBlockHeight);
   return Buffer.from(tx.serialize()).toString("base64");
 }

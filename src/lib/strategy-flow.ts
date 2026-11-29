@@ -1,0 +1,64 @@
+import { z } from "zod";
+import { STRATEGY_MAX } from "@/lib/strategies";
+import { solanaAddressSchema } from "@/lib/solana-data";
+
+const integer = z.string().regex(/^\d+$/);
+export const strategyStepSchema = z.object({
+  id: z.enum(["reserve", "btc-center", "btc", "trump-center", "trump"]), state: z.enum(["ready", "signing", "pending", "confirmed"]),
+  signature: z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{64,88}$/).optional(), blockhash: solanaAddressSchema.optional(),
+  position: solanaAddressSchema.optional(), amount: integer, lastValidBlockHeight: z.number().int().positive().optional(), lamports: integer.optional(),
+});
+export const strategyJournalSchema = z.object({ version: z.literal(1), wallet: solanaAddressSchema, at: z.number().finite(), half: integer, charge: integer, steps: z.array(strategyStepSchema).length(5) }).superRefine((r, ctx) => {
+  if (r.steps.map((s) => s.id).join(",") !== "reserve,btc-center,btc,trump-center,trump" || BigInt(r.half) < 500_000n || BigInt(r.half) * 2n > STRATEGY_MAX || r.steps[2]?.amount !== r.half || r.steps[4]?.amount !== r.half || r.steps[0]?.amount !== r.charge || r.steps.some((s) => (s.state === "pending" || s.state === "confirmed") && s.amount !== "0" && (!s.signature || !s.blockhash))) ctx.addIssue({ code: "custom", message: "Invalid operation record" });
+});
+export type StrategyStep = z.infer<typeof strategyStepSchema>;
+export type StrategyJournal = z.infer<typeof strategyJournalSchema>;
+export type StrategyPrepared = { bytes: Uint8Array; blockhash: string; lastValidBlockHeight: number; position?: string; lamports?: string };
+export type StrategyCheck = "pending" | "confirmed" | "failed" | "expired";
+export type StrategyDeps = {
+  save: (journal: StrategyJournal) => void;
+  prepare: (step: StrategyStep, journal: StrategyJournal) => Promise<StrategyPrepared | null>;
+  sign: (prepared: StrategyPrepared) => Promise<{ bytes: Uint8Array; signature: string }>;
+  broadcast: (bytes: Uint8Array) => Promise<void>;
+  check: (step: StrategyStep) => Promise<StrategyCheck>;
+};
+
+/** Public signatures only, no signed bytes or reusable authorizations stored. Always called after a user's confirmation. */
+export async function runStrategy(initial: StrategyJournal, deps: StrategyDeps) {
+  const journal = structuredClone(initial);
+  const update = () => deps.save(structuredClone(journal));
+  for (const step of journal.steps) {
+    // Re-read every signature, including previously confirmed browser records: storage never proves a deposit.
+    if (step.signature) {
+      const status = await deps.check(step);
+      if (status === "pending") return { kind: "pending" as const, journal };
+      if (status === "confirmed") { step.state = "confirmed"; update(); continue; }
+      step.state = "ready"; delete step.signature; delete step.blockhash; delete step.position; delete step.lastValidBlockHeight; delete step.lamports; update();
+    }
+    if (step.id === "reserve" && step.amount === "0") { step.state = "confirmed"; update(); continue; }
+    step.state = "ready";
+    const prepared = await deps.prepare(step, journal);
+    if (!prepared) { if (!step.id.endsWith("-center")) throw new Error("Missing verified transaction"); step.state = "confirmed"; update(); continue; }
+    step.state = "signing"; update();
+    let signed;
+    try { signed = await deps.sign(prepared); }
+    catch (e) { step.state = "ready"; update(); throw e; }
+    step.signature = signed.signature; step.blockhash = prepared.blockhash;
+    step.lastValidBlockHeight = prepared.lastValidBlockHeight;
+    if (prepared.lamports != null) step.lamports = prepared.lamports;
+    if (prepared.position) step.position = prepared.position;
+    step.state = "pending";
+    update(); // Must succeed BEFORE any network broadcast; storage failures cannot send money.
+    try { await deps.broadcast(signed.bytes); } catch { /* ambiguous send: check original signature, never prepare again */ }
+    const status = await deps.check(step);
+    if (status === "pending") return { kind: "pending" as const, journal };
+    if (status !== "confirmed") return { kind: "failed" as const, journal };
+    step.state = "confirmed"; update();
+  }
+  return { kind: "done" as const, journal };
+}
+
+export const strategyJournalKey = (wallet: string) => `boveda:strategy-operation:v1:${wallet}`;
+export function readStrategyJournal(wallet: string, store: Pick<Storage, "getItem">, now = Date.now()): StrategyJournal | null {
+  try { const raw = store.getItem(strategyJournalKey(wallet)); const r = raw ? strategyJournalSchema.safeParse(JSON.parse(raw)) : null; return r?.success && r.data.wallet === wallet && r.data.at <= now ? r.data : null; } catch { return null; }
+}

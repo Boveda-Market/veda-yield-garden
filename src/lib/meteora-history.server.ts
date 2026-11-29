@@ -35,17 +35,31 @@ export function decodeDlmmRecords(events: { id: string; data: Buffer }[], wallet
   for (const { id, data } of events) {
     if (data.length < 16 || data.subarray(0, 8).toString("hex") !== "e445a52e51cb9a1d") continue;
     const tag = data.subarray(8, 16).toString("hex"), d = data.subarray(16);
-    if (![DLMM_CLAIM_FEE, DLMM_CLAIM_FEE2, DLMM_REBALANCING].includes(tag) || d.length < 112) continue;
+    if (![DLMM_CLAIM_FEE, DLMM_CLAIM_FEE2, DLMM_REBALANCING, DLMM_ADD_LIQUIDITY, DLMM_REMOVE_LIQUIDITY].includes(tag) || d.length < 112) continue;
     const key = (o: number) => new PublicKey(d.subarray(o, o + 32)).toBase58();
-    if (key(64) !== wallet) continue;
+    const liquidity = tag === DLMM_ADD_LIQUIDITY || tag === DLMM_REMOVE_LIQUIDITY;
+    if (key(liquidity ? 32 : 64) !== wallet) continue;
     const pool = key(0);
     if (!CHAIN_POOLS.some((c) => c.kind === "dlmm" && c.pool === pool)) continue;
     if (tag === DLMM_REBALANCING) { if (d.length < 148) continue; parsed.push({ id, tag, pool, position: key(32), x: d.readBigUInt64LE(132), y: d.readBigUInt64LE(140) }); }
-    else parsed.push({ id, tag, pool, position: key(32), x: d.readBigUInt64LE(96), y: d.readBigUInt64LE(104) });
+    else parsed.push({ id, tag, pool, position: key(liquidity ? 64 : 32), x: d.readBigUInt64LE(96), y: d.readBigUInt64LE(104) });
   }
   return parsed.filter((e) => !(e.tag === DLMM_CLAIM_FEE && parsed.some((o) => o.tag === DLMM_CLAIM_FEE2 && o.position === e.position)))
     .filter((e) => meta.auto || e.x > 0n || e.y > 0n)
-    .map((e) => ({ id: e.id, signature: meta.signature, at: meta.at, slot: meta.slot, pool: e.pool, position: e.position, kind: "harvest" as const, tokenRaw: e.x.toString(), usdcRaw: e.y.toString(), ...(meta.auto ? { auto: true } : {}) }));
+    .map((e) => ({ id: e.id, signature: meta.signature, at: meta.at, slot: meta.slot, pool: e.pool, position: e.position, kind: e.tag === DLMM_ADD_LIQUIDITY ? "deposit" as const : e.tag === DLMM_REMOVE_LIQUIDITY ? "withdraw" as const : "harvest" as const, tokenRaw: e.x.toString(), usdcRaw: e.y.toString(), ...(meta.auto ? { auto: true } : {}) }));
+}
+
+/** Zero-fee recentres are still verifiable operations; never infer one from account keys alone. */
+export function hasDlmmRebalance(tx: ParsedTransactionWithMeta, wallet: string, pool: string, position: string, signature: string) {
+  if (!tx.meta || tx.meta.err !== null || tx.transaction.signatures[0] !== signature) return false;
+  for (const group of tx.meta.innerInstructions ?? []) for (const ix of group.instructions) {
+    if (ix.programId.toBase58() !== DLMM_PROGRAM_ID || !("data" in ix)) continue;
+    let data: Buffer; try { data = decode58(ix.data); } catch { continue; }
+    if (data.length < 164 || data.subarray(0, 16).toString("hex") !== `e445a52e51cb9a1d${DLMM_REBALANCING}`) continue;
+    const d = data.subarray(16);
+    if (new PublicKey(d.subarray(0, 32)).toBase58() === pool && new PublicKey(d.subarray(32, 64)).toBase58() === position && new PublicKey(d.subarray(64, 96)).toBase58() === wallet) return true;
+  }
+  return false;
 }
 
 export function decodeMeteoraRecords(tx: ParsedTransactionWithMeta, wallet: string, signature: string): MeteoraRecord[] {
@@ -106,7 +120,7 @@ export function decodeVaultFlow(tx: ParsedTransactionWithMeta, wallet: string, s
 }
 
 /** Bump when decoding changes so cached results are re-read. */
-export const DECODER_VERSION = 1;
+export const DECODER_VERSION = 2;
 type Decoded = { records: MeteoraRecord[]; flow: VaultFlow | null };
 export type HistoryCache = { get: (wallet: string, signatures: string[]) => Promise<Map<string, Decoded>>; put: (wallet: string, rows: { signature: string; decoded: Decoded }[]) => Promise<void> };
 

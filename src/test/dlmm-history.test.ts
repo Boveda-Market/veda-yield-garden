@@ -24,4 +24,15 @@ describe("GTA6 vault history", () => {
     expect(r[0]).toMatchObject({ kind: "harvest", usdcRaw: "3000000", tokenRaw: "7" });
   });
   it("ignores other wallets", () => expect(decodeDlmmRecords([{ id: "a", data: ev("e8abf2613a4d232d", 1n, 1n) }], PublicKey.unique().toBase58(), meta)).toHaveLength(0));
+  it("attributes an official deposit to its owner, exact pool and position in integer amounts", () => {
+    const amounts = Buffer.alloc(20); amounts.writeBigUInt64LE(3n, 0); amounts.writeBigUInt64LE(25_000_000n, 8);
+    const data = Buffer.concat([Buffer.from("e445a52e51cb9a1d1f5e7d5ae3343dba", "hex"), ...[POOL, OWNER, POS].map((k) => Buffer.from(new PublicKey(k).toBytes())), amounts]);
+    expect(decodeDlmmRecords([{ id: "deposit", data }], OWNER, meta)[0]).toMatchObject({ kind: "deposit", pool: POOL, position: POS, tokenRaw: "3", usdcRaw: "25000000" });
+    expect(decodeDlmmRecords([{ id: "deposit", data }], POS, meta)).toEqual([]);
+  });
+  it("distinguishes withdrawals from deposits and harvests", () => {
+    const amounts = Buffer.alloc(20); amounts.writeBigUInt64LE(10n, 8);
+    const data = Buffer.concat([Buffer.from("e445a52e51cb9a1d74f461e8671f983a", "hex"), ...[POOL, OWNER, POS].map((k) => Buffer.from(new PublicKey(k).toBytes())), amounts]);
+    expect(decodeDlmmRecords([{ id: "withdraw", data }], OWNER, meta)[0]).toMatchObject({ kind: "withdraw", position: POS, usdcRaw: "10" });
+  });
 });

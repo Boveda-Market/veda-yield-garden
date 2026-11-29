@@ -184,9 +184,9 @@
 
 # Estrategias de ahorro
 - [x] Resumir el alcance para recibir ajustes del usuario antes de cambiar los flujos financieros.
-- [ ] Presentación de estrategias individuales y Bitcoin/TRUMP con reparto inicial 50/50.
-- [ ] Flujo combinado: cotización conjunta, reparto neto exacto, confirmación, recuperación de resultados parciales y comprobante único.
-- [ ] Gráfica: distinguir índice de mercado de rendimiento personal verificable.
-- [ ] Indicador real de Piloto automático y ayuda de Sofía en tour/asistente, ES/EN.
-- [ ] Pruebas de cálculos, autorizaciones, errores, reanudación y pantallas móvil/escritorio.
+- [x] Presentación de estrategias individuales y Bitcoin/TRUMP con reparto inicial 50/50.
+- [x] Gráfica: índice de precios base 100, distinto del saldo y los intereses personales.
+- [x] Indicador consultado de Piloto automático y ayuda de Sofía en tour/asistente, ES/EN.
+- [x] Pruebas unitarias de cálculos, autorizaciones, errores y reanudación; catálogo/acceso ES/EN en 360×640, 390×844 y escritorio.
+- [ ] Activar el flujo combinado (cotización, reserva, firmas y recuperación): bloqueado hasta validar las dos simulaciones de producción y el recorrido con una sesión Privy autorizada; no se permite firmar ni enviar desde la vista previa.
 - [ ] Validación final con sesión del titular y depósitos autorizados; requiere acceso real y autorización antes de mover fondos.

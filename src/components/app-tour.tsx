@@ -49,7 +49,7 @@ function SafetyMock() {
 }
 
 const STEPS: Step[] = [
-  { key: "vaults", icon: LayoutDashboard, tone: "btc", area: "Bóvedas", title: "Tus dólares trabajan en una bóveda", body: "Aportas dólares a un mercado público donde miles de personas intercambian monedas. Cada intercambio deja una comisión y recibes tu parte. El Piloto Automático la vigila 24/7 y reinvierte por ti.", mock: VaultMock },
+  { key: "vaults", icon: LayoutDashboard, tone: "btc", area: "Bóvedas", title: "Tus dólares digitales, con una estrategia", body: "Elige una bóveda inteligente o reparte tus dólares digitales entre Bitcoin y TRUMP, 50/50. Los intereses dependen de la actividad del mercado y el valor puede cambiar. Tú tienes el control.", mock: VaultMock },
   { key: "markets", icon: Zap, tone: "trump", area: "Doble o Nada", title: "¿Sube o baja en 15 minutos?", body: "Rondas relámpago sobre Bitcoin, Ethereum y Solana. Eliges en dólares, sin comprar la moneda, y la ronda se resuelve sola. Si aciertas, cobras tu premio en tu cuenta.", mock: PredictMock },
   { key: "portfolio", icon: PieChart, tone: "met", area: "Mi Portafolio", title: "Tu centro de control", body: "Ves cuánto depositaste, cuánto tienes hoy y cuánto has ganado. Cosechas tus intereses cuando quieras o los dejas crecer.", mock: PortfolioMock },
   { key: "wallet", icon: Wallet, tone: "btc", area: "Billetera", title: "Entras y sales solo en dólares", body: "1 dólar digital vale 1 dólar. Recargas con tarjeta, Apple Pay o Coinbase, y retiras a tu banco cuando quieras, sin plazos.", note: "Sujeto a verificación de identidad.", mock: WalletMock },
@@ -95,11 +95,11 @@ export function AppTour({ open, onOpenChange }: { open: boolean; onOpenChange: (
 
 type Station = { target: string | null; tone: "btc" | "met" | "trump"; area: string; text: string; note?: string };
 const STATIONS: Station[] = [
-  { target: "#sofia-tour-banner + *", tone: "btc", area: "Bóvedas", text: "Aquí tus dólares trabajan en mercados públicos y generan comisiones 24/7 de forma automática." },
+  { target: "[data-tour='strategy']", tone: "btc", area: "Bóvedas", text: "Elige una estrategia individual o Bitcoin + TRUMP: cada depósito se reparte 50/50. Tú tienes el control; los intereses son variables." },
   { target: "[data-tour='markets']", tone: "trump", area: "Doble o Nada", text: "Rondas de 15 minutos en dólares: pronosticas si el precio sube o baja y cobras tu premio si aciertas." },
   { target: "[data-tour='portfolio']", tone: "met", area: "Mi Portafolio", text: "Tu centro de control: mira cuánto has ganado y cosecha tus intereses cuando quieras en un solo toque." },
   { target: "[data-tour='wallet']", tone: "btc", area: "Billetera", text: "Tus dólares listos para usar: añade fondos con tarjeta o banco y retira a tu cuenta sin plazos.", note: "Sujeto a verificación de identidad." },
-  { target: null, tone: "trump", area: "Seguridad", text: "Solo tú autorizas movimientos con tu huella o Face ID. Si tienes dudas mientras exploras, tócame aquí abajo." },
+  { target: null, tone: "trump", area: "Seguridad", text: "Tú eliges y autorizas; el piloto atiende tus bóvedas bajo permisos limitados. Yo te guío, pero no firmo ni muevo dinero." },
 ];
 const ORB = 60;
 
