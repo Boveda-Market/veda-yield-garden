@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/comprar-casa-puerto-rico", toEn: "/en/blog/home-buying-assistance-puerto-rico", date: "2026-11-29", minutes: 6, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Quieres comprar casa en Puerto Rico: qué ayudas buscar y cómo cuidar el ahorro del pronto",
+    titleEn: "Buying a Home in Puerto Rico: Which Assistance to Look For and How to Protect Your Down Payment",
+    desc: "Pronto Pa' Tu Casa, Asistencia Directa al Comprador, Vivienda Joven y la asesoría del HUD: qué da cada programa, qué preguntar y cómo cuidar el dinero del cierre.",
+    descEn: "Pronto Pa' Tu Casa, Homebuyer Direct Assistance, Vivienda Joven and HUD counseling: what each program provides, what to ask and how to protect closing money.",
+  },
+  {
     to: "/blog/ayudas-pequenos-negocios", toEn: "/en/blog/small-business-assistance-puerto-rico", date: "2026-11-29", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Tu negocio necesita un empujón: cómo buscar ayudas para pequeños negocios en Puerto Rico",

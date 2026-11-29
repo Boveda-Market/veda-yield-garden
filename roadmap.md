@@ -210,3 +210,6 @@
 - [x] Borradores del blog: contexto local del país seleccionado (Puerto Rico por defecto) y contraste híbrido según el tema; conservar keywords reales y revisión antes de publicar.
 
 - Blog panel: discard asks for confirmation; discarded ideas stay listed under «Descartados» with Recuperar. Nothing auto-deletes ideas or drafts.
+
+# Blog: comprar casa en Puerto Rico
+- [x] Publicar «Quieres comprar casa en Puerto Rico: qué ayudas buscar y cómo cuidar el ahorro del pronto» ES/EN: el panel lo marca publicado, pero no existe la página. Verificar datos oficiales (AFV Pronto Pa' Tu Casa, HBA cerrado, HOME, Vivienda Joven), portada en acuarela, rutas ES/EN y enlaces internos.

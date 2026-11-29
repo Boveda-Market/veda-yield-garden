@@ -24,10 +24,12 @@ import coopCoverAsset from "@/assets/blog/credit-union-saving.jpg.asset.json";
 import bizCoverAsset from "@/assets/blog/small-business-boost.jpg.asset.json";
 import benefitsCoverAsset from "@/assets/blog/saving-with-benefits.jpg.asset.json";
 import thanksgivingCover from "@/assets/blog/thanksgiving-real-progress.jpg.asset.json";
+import homeBuyCoverAsset from "@/assets/blog/home-buying-assistance.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/comprar-casa-puerto-rico": "homebuy",
   "/blog/ahorrar-y-recibir-ayudas": "benefits",
   "/blog/ayudas-pequenos-negocios": "smallbiz",
   "/blog/ahorrar-o-pagar-deudas": "debt",
@@ -58,6 +60,14 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  homebuy: {
+    url: homeBuyCoverAsset.url,
+    width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: una pareja revisa anuncios de casas en la mesa de su cocina de noche, con un frasco de monedas, unas llaves con un llavero de madera en forma de casita y un dibujo de una casa con palmeras; por la ventana se ve el mar.",
+    altEn: "Ink-and-watercolor illustration: a couple reviews house listings at their kitchen table at night, with a jar of coins, keys on a wooden house-shaped fob and a drawing of a house with palm trees; the sea is visible through the window.",
+    capEs: "Escena ilustrativa: antes de las llaves, conviene tener claras las condiciones del pronto.",
+    capEn: "Illustrative scene: before the keys, it pays to have the down payment terms clear.",
+  },
   debt: {
     url: debtCoverAsset.url,
     width: 1200, height: 640,

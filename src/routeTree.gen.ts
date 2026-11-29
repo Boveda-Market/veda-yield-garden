@@ -49,6 +49,7 @@ import { Route as BlogAutocustodiaLlaveInteligenteRouteImport } from './routes/b
 import { Route as BlogAyudasPequenosNegociosRouteImport } from './routes/blog/ayudas-pequenos-negocios'
 import { Route as BlogBitcoinAtmsFormaCaraRiesgosaRouteImport } from './routes/blog/bitcoin-atms-forma-cara-riesgosa'
 import { Route as BlogCamarasPrivacidadGooglePrivyRouteImport } from './routes/blog/camaras-privacidad-google-privy'
+import { Route as BlogComprarCasaPuertoRicoRouteImport } from './routes/blog/comprar-casa-puerto-rico'
 import { Route as BlogDeMicroprestamosAMicroahorroRouteImport } from './routes/blog/de-microprestamos-a-microahorro'
 import { Route as BlogDeepfakesNvidiaSwingsMasivosRouteImport } from './routes/blog/deepfakes-nvidia-swings-masivos'
 import { Route as BlogDesempleoAhorroBitcoinPilotoAutomaticoRouteImport } from './routes/blog/desempleo-ahorro-bitcoin-piloto-automatico'
@@ -126,6 +127,7 @@ import { Route as EnBlogDeepfakesNvidiaMassiveSwingsRouteImport } from './routes
 import { Route as EnBlogDigitalDollarsOnYourPhoneRouteImport } from './routes/en/blog/digital-dollars-on-your-phone'
 import { Route as EnBlogDollarsOrFixedTermDepositRouteImport } from './routes/en/blog/dollars-or-fixed-term-deposit'
 import { Route as EnBlogFromMicroloansToMicroSavingsRouteImport } from './routes/en/blog/from-microloans-to-micro-savings'
+import { Route as EnBlogHomeBuyingAssistancePuertoRicoRouteImport } from './routes/en/blog/home-buying-assistance-puerto-rico'
 import { Route as EnBlogHowSavingAtACreditUnionWorksRouteImport } from './routes/en/blog/how-saving-at-a-credit-union-works'
 import { Route as EnBlogIsTrumpOffering5000DollarsRouteImport } from './routes/en/blog/is-trump-offering-5000-dollars'
 import { Route as EnBlogJobUncertaintySavingBitcoinAutopilotRouteImport } from './routes/en/blog/job-uncertainty-saving-bitcoin-autopilot'
@@ -383,6 +385,12 @@ const BlogCamarasPrivacidadGooglePrivyRoute =
   BlogCamarasPrivacidadGooglePrivyRouteImport.update({
     id: '/blog/camaras-privacidad-google-privy',
     path: '/blog/camaras-privacidad-google-privy',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogComprarCasaPuertoRicoRoute =
+  BlogComprarCasaPuertoRicoRouteImport.update({
+    id: '/blog/comprar-casa-puerto-rico',
+    path: '/blog/comprar-casa-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogDeMicroprestamosAMicroahorroRoute =
@@ -808,6 +816,12 @@ const EnBlogFromMicroloansToMicroSavingsRoute =
     path: '/en/blog/from-microloans-to-micro-savings',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogHomeBuyingAssistancePuertoRicoRoute =
+  EnBlogHomeBuyingAssistancePuertoRicoRouteImport.update({
+    id: '/en/blog/home-buying-assistance-puerto-rico',
+    path: '/en/blog/home-buying-assistance-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogHowSavingAtACreditUnionWorksRoute =
   EnBlogHowSavingAtACreditUnionWorksRouteImport.update({
     id: '/en/blog/how-saving-at-a-credit-union-works',
@@ -1148,6 +1162,7 @@ export interface FileRoutesByFullPath {
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
+  '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
@@ -1225,6 +1240,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
+  '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
   '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
@@ -1319,6 +1335,7 @@ export interface FileRoutesByTo {
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
+  '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
@@ -1396,6 +1413,7 @@ export interface FileRoutesByTo {
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
+  '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
   '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
@@ -1491,6 +1509,7 @@ export interface FileRoutesById {
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
+  '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
@@ -1568,6 +1587,7 @@ export interface FileRoutesById {
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
+  '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
   '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
@@ -1664,6 +1684,7 @@ export interface FileRouteTypes {
     | '/blog/ayudas-pequenos-negocios'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
+    | '/blog/comprar-casa-puerto-rico'
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
@@ -1741,6 +1762,7 @@ export interface FileRouteTypes {
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/from-microloans-to-micro-savings'
+    | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-saving-at-a-credit-union-works'
     | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
@@ -1835,6 +1857,7 @@ export interface FileRouteTypes {
     | '/blog/ayudas-pequenos-negocios'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
+    | '/blog/comprar-casa-puerto-rico'
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
@@ -1912,6 +1935,7 @@ export interface FileRouteTypes {
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/from-microloans-to-micro-savings'
+    | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-saving-at-a-credit-union-works'
     | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
@@ -2006,6 +2030,7 @@ export interface FileRouteTypes {
     | '/blog/ayudas-pequenos-negocios'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
+    | '/blog/comprar-casa-puerto-rico'
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
@@ -2083,6 +2108,7 @@ export interface FileRouteTypes {
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/from-microloans-to-micro-savings'
+    | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-saving-at-a-credit-union-works'
     | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
@@ -2178,6 +2204,7 @@ export interface RootRouteChildren {
   BlogAyudasPequenosNegociosRoute: typeof BlogAyudasPequenosNegociosRoute
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   BlogCamarasPrivacidadGooglePrivyRoute: typeof BlogCamarasPrivacidadGooglePrivyRoute
+  BlogComprarCasaPuertoRicoRoute: typeof BlogComprarCasaPuertoRicoRoute
   BlogDeMicroprestamosAMicroahorroRoute: typeof BlogDeMicroprestamosAMicroahorroRoute
   BlogDeepfakesNvidiaSwingsMasivosRoute: typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute: typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
@@ -2255,6 +2282,7 @@ export interface RootRouteChildren {
   EnBlogDigitalDollarsOnYourPhoneRoute: typeof EnBlogDigitalDollarsOnYourPhoneRoute
   EnBlogDollarsOrFixedTermDepositRoute: typeof EnBlogDollarsOrFixedTermDepositRoute
   EnBlogFromMicroloansToMicroSavingsRoute: typeof EnBlogFromMicroloansToMicroSavingsRoute
+  EnBlogHomeBuyingAssistancePuertoRicoRoute: typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   EnBlogHowSavingAtACreditUnionWorksRoute: typeof EnBlogHowSavingAtACreditUnionWorksRoute
   EnBlogIsTrumpOffering5000DollarsRoute: typeof EnBlogIsTrumpOffering5000DollarsRoute
   EnBlogJobUncertaintySavingBitcoinAutopilotRoute: typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
@@ -2590,6 +2618,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/camaras-privacidad-google-privy'
       fullPath: '/blog/camaras-privacidad-google-privy'
       preLoaderRoute: typeof BlogCamarasPrivacidadGooglePrivyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/comprar-casa-puerto-rico': {
+      id: '/blog/comprar-casa-puerto-rico'
+      path: '/blog/comprar-casa-puerto-rico'
+      fullPath: '/blog/comprar-casa-puerto-rico'
+      preLoaderRoute: typeof BlogComprarCasaPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/de-microprestamos-a-microahorro': {
@@ -3131,6 +3166,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogFromMicroloansToMicroSavingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/home-buying-assistance-puerto-rico': {
+      id: '/en/blog/home-buying-assistance-puerto-rico'
+      path: '/en/blog/home-buying-assistance-puerto-rico'
+      fullPath: '/en/blog/home-buying-assistance-puerto-rico'
+      preLoaderRoute: typeof EnBlogHomeBuyingAssistancePuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/how-saving-at-a-credit-union-works': {
       id: '/en/blog/how-saving-at-a-credit-union-works'
       path: '/en/blog/how-saving-at-a-credit-union-works'
@@ -3538,6 +3580,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogAyudasPequenosNegociosRoute: BlogAyudasPequenosNegociosRoute,
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: BlogBitcoinAtmsFormaCaraRiesgosaRoute,
   BlogCamarasPrivacidadGooglePrivyRoute: BlogCamarasPrivacidadGooglePrivyRoute,
+  BlogComprarCasaPuertoRicoRoute: BlogComprarCasaPuertoRicoRoute,
   BlogDeMicroprestamosAMicroahorroRoute: BlogDeMicroprestamosAMicroahorroRoute,
   BlogDeepfakesNvidiaSwingsMasivosRoute: BlogDeepfakesNvidiaSwingsMasivosRoute,
   BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute:
@@ -3623,6 +3666,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogDollarsOrFixedTermDepositRoute: EnBlogDollarsOrFixedTermDepositRoute,
   EnBlogFromMicroloansToMicroSavingsRoute:
     EnBlogFromMicroloansToMicroSavingsRoute,
+  EnBlogHomeBuyingAssistancePuertoRicoRoute:
+    EnBlogHomeBuyingAssistancePuertoRicoRoute,
   EnBlogHowSavingAtACreditUnionWorksRoute:
     EnBlogHowSavingAtACreditUnionWorksRoute,
   EnBlogIsTrumpOffering5000DollarsRoute: EnBlogIsTrumpOffering5000DollarsRoute,
