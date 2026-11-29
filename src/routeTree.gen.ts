@@ -154,6 +154,7 @@ import { Route as EnGuidesWithdrawToRobinhoodRouteImport } from './routes/en/gui
 import { Route as EnGuidesWithdrawToStrikeRouteImport } from './routes/en/guides/withdraw-to-strike'
 import { Route as EnGuidesWithdrawToVenmoRouteImport } from './routes/en/guides/withdraw-to-venmo'
 import { Route as ApiPublicJobsCheckSystemStatusRouteImport } from './routes/api/public/jobs/check-system-status'
+import { Route as ApiPublicJobsIndexnowRouteImport } from './routes/api/public/jobs/indexnow'
 import { Route as ApiPublicJobsMarketPulseRouteImport } from './routes/api/public/jobs/market-pulse'
 import { Route as ApiPublicJobsPromoPostRouteImport } from './routes/api/public/jobs/promo-post'
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
@@ -957,6 +958,11 @@ const ApiPublicJobsCheckSystemStatusRoute =
     path: '/api/public/jobs/check-system-status',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicJobsIndexnowRoute = ApiPublicJobsIndexnowRouteImport.update({
+  id: '/api/public/jobs/indexnow',
+  path: '/api/public/jobs/indexnow',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJobsMarketPulseRoute =
   ApiPublicJobsMarketPulseRouteImport.update({
     id: '/api/public/jobs/market-pulse',
@@ -1137,6 +1143,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/': typeof EnBlogIndexRoute
   '/en/guides/': typeof EnGuidesIndexRoute
   '/api/public/jobs/check-system-status': typeof ApiPublicJobsCheckSystemStatusRoute
+  '/api/public/jobs/indexnow': typeof ApiPublicJobsIndexnowRoute
   '/api/public/jobs/market-pulse': typeof ApiPublicJobsMarketPulseRoute
   '/api/public/jobs/promo-post': typeof ApiPublicJobsPromoPostRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
@@ -1290,6 +1297,7 @@ export interface FileRoutesByTo {
   '/en/blog': typeof EnBlogIndexRoute
   '/en/guides': typeof EnGuidesIndexRoute
   '/api/public/jobs/check-system-status': typeof ApiPublicJobsCheckSystemStatusRoute
+  '/api/public/jobs/indexnow': typeof ApiPublicJobsIndexnowRoute
   '/api/public/jobs/market-pulse': typeof ApiPublicJobsMarketPulseRoute
   '/api/public/jobs/promo-post': typeof ApiPublicJobsPromoPostRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
@@ -1444,6 +1452,7 @@ export interface FileRoutesById {
   '/en/blog/': typeof EnBlogIndexRoute
   '/en/guides/': typeof EnGuidesIndexRoute
   '/api/public/jobs/check-system-status': typeof ApiPublicJobsCheckSystemStatusRoute
+  '/api/public/jobs/indexnow': typeof ApiPublicJobsIndexnowRoute
   '/api/public/jobs/market-pulse': typeof ApiPublicJobsMarketPulseRoute
   '/api/public/jobs/promo-post': typeof ApiPublicJobsPromoPostRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
@@ -1599,6 +1608,7 @@ export interface FileRouteTypes {
     | '/en/blog/'
     | '/en/guides/'
     | '/api/public/jobs/check-system-status'
+    | '/api/public/jobs/indexnow'
     | '/api/public/jobs/market-pulse'
     | '/api/public/jobs/promo-post'
     | '/api/public/telegram/webhook'
@@ -1752,6 +1762,7 @@ export interface FileRouteTypes {
     | '/en/blog'
     | '/en/guides'
     | '/api/public/jobs/check-system-status'
+    | '/api/public/jobs/indexnow'
     | '/api/public/jobs/market-pulse'
     | '/api/public/jobs/promo-post'
     | '/api/public/telegram/webhook'
@@ -1905,6 +1916,7 @@ export interface FileRouteTypes {
     | '/en/blog/'
     | '/en/guides/'
     | '/api/public/jobs/check-system-status'
+    | '/api/public/jobs/indexnow'
     | '/api/public/jobs/market-pulse'
     | '/api/public/jobs/promo-post'
     | '/api/public/telegram/webhook'
@@ -2059,6 +2071,7 @@ export interface RootRouteChildren {
   EnBlogIndexRoute: typeof EnBlogIndexRoute
   EnGuidesIndexRoute: typeof EnGuidesIndexRoute
   ApiPublicJobsCheckSystemStatusRoute: typeof ApiPublicJobsCheckSystemStatusRoute
+  ApiPublicJobsIndexnowRoute: typeof ApiPublicJobsIndexnowRoute
   ApiPublicJobsMarketPulseRoute: typeof ApiPublicJobsMarketPulseRoute
   ApiPublicJobsPromoPostRoute: typeof ApiPublicJobsPromoPostRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
@@ -3084,6 +3097,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsCheckSystemStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/indexnow': {
+      id: '/api/public/jobs/indexnow'
+      path: '/api/public/jobs/indexnow'
+      fullPath: '/api/public/jobs/indexnow'
+      preLoaderRoute: typeof ApiPublicJobsIndexnowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/market-pulse': {
       id: '/api/public/jobs/market-pulse'
       path: '/api/public/jobs/market-pulse'
@@ -3288,6 +3308,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogIndexRoute: EnBlogIndexRoute,
   EnGuidesIndexRoute: EnGuidesIndexRoute,
   ApiPublicJobsCheckSystemStatusRoute: ApiPublicJobsCheckSystemStatusRoute,
+  ApiPublicJobsIndexnowRoute: ApiPublicJobsIndexnowRoute,
   ApiPublicJobsMarketPulseRoute: ApiPublicJobsMarketPulseRoute,
   ApiPublicJobsPromoPostRoute: ApiPublicJobsPromoPostRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,

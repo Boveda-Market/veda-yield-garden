@@ -82,3 +82,4 @@
 - Strategy signing stays in the browser without @solana/web3.js (strategy-broadcast.ts parses wire bytes, statically imported): a failing lazy chunk tripped the stale-chunk reload mid-flow.
 - Strategy operations send ONE Telegram alert (vault "Estrategia BTC TRUMP" → strategy row): per-leg affiliate reports pass silent, then report.notifyOnly sends the combined amount; activity rows touching strategy_pairs positions carry strategy:true and show a «Estrategia Bitcoin + TRUMP» chip.
 - Strategy resume asks findStrategyDeposit for each unconfirmed leg before preparing it, so a slow-landing deposit is recognised instead of re-prepared; confirmation polling waits up to 2 minutes.
+- IndexNow: public key file in public/<key>.txt matching INDEXNOW_KEY (indexnow.server.ts); weekly cron /api/public/jobs/indexnow submits every sitemap URL so Bing/Yandex index new pages fast.
