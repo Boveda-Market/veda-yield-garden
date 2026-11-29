@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/ahorrar-vs-invertir", toEn: "/en/blog/saving-vs-investing", date: "2026-11-29", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "¿Para una emergencia o para el futuro? Ahorrar vs. invertir sin enredos",
+    titleEn: "For an Emergency or the Future? Saving vs. Investing Made Simple",
+    desc: "Ahorrar es llenar la despensa; invertir es sembrar. Cómo darle una tarea a cada parte de tu dinero antes de pensar en cuánto puede crecer.",
+    descEn: "Saving is stocking the pantry; investing is planting. How to give each part of your money a job before thinking about how much it can grow.",
+  },
+  {
     to: "/blog/dolares-o-plazo-fijo", toEn: "/en/blog/dollars-or-fixed-term-deposit", date: "2026-11-29", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Dólares o plazo fijo? Cómo decidir dónde guardar lo que te sobró del mes",

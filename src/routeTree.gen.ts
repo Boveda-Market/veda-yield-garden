@@ -40,6 +40,7 @@ import { Route as TraeTusMonedasRouteImport } from './routes/trae-tus-monedas'
 import { Route as TrumpRouteImport } from './routes/trump'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
+import { Route as BlogAhorrarVsInvertirRouteImport } from './routes/blog/ahorrar-vs-invertir'
 import { Route as BlogAutocustodiaLlaveInteligenteRouteImport } from './routes/blog/autocustodia-llave-inteligente'
 import { Route as BlogBitcoinAtmsFormaCaraRiesgosaRouteImport } from './routes/blog/bitcoin-atms-forma-cara-riesgosa'
 import { Route as BlogCamarasPrivacidadGooglePrivyRouteImport } from './routes/blog/camaras-privacidad-google-privy'
@@ -122,6 +123,7 @@ import { Route as EnBlogJobUncertaintySavingBitcoinAutopilotRouteImport } from '
 import { Route as EnBlogMeteoraHistoryAndHowItWorksRouteImport } from './routes/en/blog/meteora-history-and-how-it-works'
 import { Route as EnBlogMythGettingRichOvernightCryptoLawsRouteImport } from './routes/en/blog/myth-getting-rich-overnight-crypto-laws'
 import { Route as EnBlogQuickLoanDontBurnItBitcoinRouteImport } from './routes/en/blog/quick-loan-dont-burn-it-bitcoin'
+import { Route as EnBlogSavingVsInvestingRouteImport } from './routes/en/blog/saving-vs-investing'
 import { Route as EnBlogSecretSitesMakeMoneyDigitalDollarsRouteImport } from './routes/en/blog/secret-sites-make-money-digital-dollars'
 import { Route as EnBlogWhatIsGta6CoinRouteImport } from './routes/en/blog/what-is-gta6-coin'
 import { Route as EnBlogWhatIsScamLikelyCallsDefiSecurityRouteImport } from './routes/en/blog/what-is-scam-likely-calls-defi-security'
@@ -318,6 +320,11 @@ const WalletRoute = WalletRouteImport.update({
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogAhorrarVsInvertirRoute = BlogAhorrarVsInvertirRouteImport.update({
+  id: '/blog/ahorrar-vs-invertir',
+  path: '/blog/ahorrar-vs-invertir',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogAutocustodiaLlaveInteligenteRoute =
@@ -774,6 +781,11 @@ const EnBlogQuickLoanDontBurnItBitcoinRoute =
     path: '/en/blog/quick-loan-dont-burn-it-bitcoin',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogSavingVsInvestingRoute = EnBlogSavingVsInvestingRouteImport.update({
+  id: '/en/blog/saving-vs-investing',
+  path: '/en/blog/saving-vs-investing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EnBlogSecretSitesMakeMoneyDigitalDollarsRoute =
   EnBlogSecretSitesMakeMoneyDigitalDollarsRouteImport.update({
     id: '/en/blog/secret-sites-make-money-digital-dollars',
@@ -1047,6 +1059,7 @@ export interface FileRoutesByFullPath {
   '/trae-tus-monedas': typeof TraeTusMonedasRoute
   '/trump': typeof TrumpRoute
   '/wallet': typeof WalletRoute
+  '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
@@ -1129,6 +1142,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
+  '/en/blog/saving-vs-investing': typeof EnBlogSavingVsInvestingRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
@@ -1204,6 +1218,7 @@ export interface FileRoutesByTo {
   '/trae-tus-monedas': typeof TraeTusMonedasRoute
   '/trump': typeof TrumpRoute
   '/wallet': typeof WalletRoute
+  '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
@@ -1286,6 +1301,7 @@ export interface FileRoutesByTo {
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
+  '/en/blog/saving-vs-investing': typeof EnBlogSavingVsInvestingRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
@@ -1362,6 +1378,7 @@ export interface FileRoutesById {
   '/trae-tus-monedas': typeof TraeTusMonedasRoute
   '/trump': typeof TrumpRoute
   '/wallet': typeof WalletRoute
+  '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
@@ -1444,6 +1461,7 @@ export interface FileRoutesById {
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
+  '/en/blog/saving-vs-investing': typeof EnBlogSavingVsInvestingRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
@@ -1521,6 +1539,7 @@ export interface FileRouteTypes {
     | '/trae-tus-monedas'
     | '/trump'
     | '/wallet'
+    | '/blog/ahorrar-vs-invertir'
     | '/blog/autocustodia-llave-inteligente'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
@@ -1603,6 +1622,7 @@ export interface FileRouteTypes {
     | '/en/blog/meteora-history-and-how-it-works'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
+    | '/en/blog/saving-vs-investing'
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
@@ -1678,6 +1698,7 @@ export interface FileRouteTypes {
     | '/trae-tus-monedas'
     | '/trump'
     | '/wallet'
+    | '/blog/ahorrar-vs-invertir'
     | '/blog/autocustodia-llave-inteligente'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
@@ -1760,6 +1781,7 @@ export interface FileRouteTypes {
     | '/en/blog/meteora-history-and-how-it-works'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
+    | '/en/blog/saving-vs-investing'
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
@@ -1835,6 +1857,7 @@ export interface FileRouteTypes {
     | '/trae-tus-monedas'
     | '/trump'
     | '/wallet'
+    | '/blog/ahorrar-vs-invertir'
     | '/blog/autocustodia-llave-inteligente'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
@@ -1917,6 +1940,7 @@ export interface FileRouteTypes {
     | '/en/blog/meteora-history-and-how-it-works'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
+    | '/en/blog/saving-vs-investing'
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
@@ -1993,6 +2017,7 @@ export interface RootRouteChildren {
   TraeTusMonedasRoute: typeof TraeTusMonedasRoute
   TrumpRoute: typeof TrumpRoute
   WalletRoute: typeof WalletRoute
+  BlogAhorrarVsInvertirRoute: typeof BlogAhorrarVsInvertirRoute
   BlogAutocustodiaLlaveInteligenteRoute: typeof BlogAutocustodiaLlaveInteligenteRoute
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   BlogCamarasPrivacidadGooglePrivyRoute: typeof BlogCamarasPrivacidadGooglePrivyRoute
@@ -2075,6 +2100,7 @@ export interface RootRouteChildren {
   EnBlogMeteoraHistoryAndHowItWorksRoute: typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   EnBlogMythGettingRichOvernightCryptoLawsRoute: typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   EnBlogQuickLoanDontBurnItBitcoinRoute: typeof EnBlogQuickLoanDontBurnItBitcoinRoute
+  EnBlogSavingVsInvestingRoute: typeof EnBlogSavingVsInvestingRoute
   EnBlogSecretSitesMakeMoneyDigitalDollarsRoute: typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   EnBlogWhatIsGta6CoinRoute: typeof EnBlogWhatIsGta6CoinRoute
   EnBlogWhatIsScamLikelyCallsDefiSecurityRoute: typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
@@ -2337,6 +2363,13 @@ declare module '@tanstack/react-router' {
       path: '/blog'
       fullPath: '/blog/'
       preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/ahorrar-vs-invertir': {
+      id: '/blog/ahorrar-vs-invertir'
+      path: '/blog/ahorrar-vs-invertir'
+      fullPath: '/blog/ahorrar-vs-invertir'
+      preLoaderRoute: typeof BlogAhorrarVsInvertirRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/autocustodia-llave-inteligente': {
@@ -2913,6 +2946,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogQuickLoanDontBurnItBitcoinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/saving-vs-investing': {
+      id: '/en/blog/saving-vs-investing'
+      path: '/en/blog/saving-vs-investing'
+      fullPath: '/en/blog/saving-vs-investing'
+      preLoaderRoute: typeof EnBlogSavingVsInvestingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/secret-sites-make-money-digital-dollars': {
       id: '/en/blog/secret-sites-make-money-digital-dollars'
       path: '/en/blog/secret-sites-make-money-digital-dollars'
@@ -3241,6 +3281,7 @@ const rootRouteChildren: RootRouteChildren = {
   TraeTusMonedasRoute: TraeTusMonedasRoute,
   TrumpRoute: TrumpRoute,
   WalletRoute: WalletRoute,
+  BlogAhorrarVsInvertirRoute: BlogAhorrarVsInvertirRoute,
   BlogAutocustodiaLlaveInteligenteRoute: BlogAutocustodiaLlaveInteligenteRoute,
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: BlogBitcoinAtmsFormaCaraRiesgosaRoute,
   BlogCamarasPrivacidadGooglePrivyRoute: BlogCamarasPrivacidadGooglePrivyRoute,
@@ -3334,6 +3375,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogMythGettingRichOvernightCryptoLawsRoute:
     EnBlogMythGettingRichOvernightCryptoLawsRoute,
   EnBlogQuickLoanDontBurnItBitcoinRoute: EnBlogQuickLoanDontBurnItBitcoinRoute,
+  EnBlogSavingVsInvestingRoute: EnBlogSavingVsInvestingRoute,
   EnBlogSecretSitesMakeMoneyDigitalDollarsRoute:
     EnBlogSecretSitesMakeMoneyDigitalDollarsRoute,
   EnBlogWhatIsGta6CoinRoute: EnBlogWhatIsGta6CoinRoute,
