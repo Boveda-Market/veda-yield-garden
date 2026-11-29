@@ -20,6 +20,8 @@ export function announcementButton(a: Announcement): TelegramButton | undefined 
 }
 
 export type TelegramButton = { text: string; url: string };
+/** Personal alerts send the user to their own Portafolio instead of a block explorer. */
+export const PORTFOLIO_BUTTON: TelegramButton = { text: "📊 Ver Portafolio", url: `${SITE}/portfolio` };
 /** Sends a message (optionally with one tappable link button) through the connector gateway; returns false (never throws) when unavailable. */
 export async function sendTelegram(chatId: string, html: string, button?: TelegramButton): Promise<boolean> {
   const lk = process.env["LOVABLE_API_KEY"], tk = process.env["TELEGRAM_API_KEY"];

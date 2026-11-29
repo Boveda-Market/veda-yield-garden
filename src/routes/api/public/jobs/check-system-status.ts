@@ -78,7 +78,7 @@ export const Route = createFileRoute("/api/public/jobs/check-system-status")({
             if (!o && !expired) { if (st) await db.from("cashapp_withdraw_alerts").update({ status: st.status, updated_at: new Date(now).toISOString() }).eq("shift_id", w.shift_id); continue; }
             // Mark done first (only if still pending) so overlapping runs never send twice.
             const { data: claimed } = await db.from("cashapp_withdraw_alerts").update({ done: true, status: st?.status ?? "expired", updated_at: new Date(now).toISOString() }).eq("shift_id", w.shift_id).eq("done", false).select("shift_id");
-            if (o && claimed?.length) await tg.userAlert(w.privy_user_id, o === "settled" ? cashAppSettledText(w.btc) : cashAppRefundedText(), "withdraw", { text: "🧾 Ver comprobante", url: `https://solscan.io/tx/${w.signature}` });
+            if (o && claimed?.length) await tg.userAlert(w.privy_user_id, o === "settled" ? cashAppSettledText(w.btc) : cashAppRefundedText(), "withdraw", tg.PORTFOLIO_BUTTON);
           }
         } catch { /* best-effort */ }
         try {

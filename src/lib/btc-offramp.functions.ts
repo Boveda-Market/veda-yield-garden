@@ -47,7 +47,7 @@ export const trackBtcWithdraw = createServerFn({ method: "POST" })
       if (!error && linked) {
         const tg = await import("@/lib/telegram.server");
         const { cashAppSentText } = await import("@/lib/cashapp-alerts");
-        await tg.userAlert(context.privyUserId, cashAppSentText(data.btc), "withdraw", { text: "🧾 Ver comprobante", url: `https://solscan.io/tx/${data.signature}` });
+        await tg.userAlert(context.privyUserId, cashAppSentText(data.btc), "withdraw", tg.PORTFOLIO_BUTTON);
       }
     } catch (e) { console.error("trackBtcWithdraw", e); }
     return { linked };

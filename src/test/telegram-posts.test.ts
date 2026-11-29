@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ANNOUNCEMENTS, PUBLISHED_IDS, announcementSections, latestAnnouncementId } from "@/lib/announcements";
-import { announcementButton, announcementPost } from "@/lib/telegram.server";
+import { PORTFOLIO_BUTTON, announcementButton, announcementPost } from "@/lib/telegram.server";
 
 describe("Telegram channel posts", () => {
   it("keeps the November 28 funding announcement latest and already published", () => {
@@ -17,5 +17,9 @@ describe("Telegram channel posts", () => {
   });
   it("only links the call to action to the official domain", () => {
     for (const a of ANNOUNCEMENTS) { const b = announcementButton(a); if (b) expect(b.url.startsWith("https://bovedamarket.app")).toBe(true); }
+  });
+  it("sends personal alerts to the portfolio, not a block explorer", () => {
+    expect(PORTFOLIO_BUTTON.text).toBe("📊 Ver Portafolio");
+    expect(PORTFOLIO_BUTTON.url).toBe("https://bovedamarket.app/portfolio");
   });
 });
