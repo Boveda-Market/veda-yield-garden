@@ -35,8 +35,9 @@ export const GTA6_HERO_SHARE = 1 / 3;
 
 export const HERO_KEY = "boveda-hero-v";
 
-/** Bitcoin, Trump and GTA6 rotate equally; other campaigns stay available at their own addresses. */
-export const HERO_WEIGHTS: readonly number[] = HERO_VARIANTS.map((v) => v.theme === "bitcoin" || v.theme === "trump" || v.theme === "gta6" ? 1 / 3 : 0);
+/** Bitcoin, Trump, GTA6 and Bitcoin savings rotate equally; other campaigns stay available at their own addresses. */
+const ROTATION = new Set(["bitcoin", "trump", "gta6", "btcsave"]);
+export const HERO_WEIGHTS: readonly number[] = HERO_VARIANTS.map((v) => v.theme && ROTATION.has(v.theme) ? 1 / ROTATION.size : 0);
 
 /** Pick a variant for "/": forced value wins, then the saved one (if still in rotation), else weighted random. */
 export function pickHeroVariant(forced: string | null, saved: string | null, rand: number): number {
