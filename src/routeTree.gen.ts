@@ -47,6 +47,7 @@ import { Route as BlogDeMicroprestamosAMicroahorroRouteImport } from './routes/b
 import { Route as BlogDeepfakesNvidiaSwingsMasivosRouteImport } from './routes/blog/deepfakes-nvidia-swings-masivos'
 import { Route as BlogDesempleoAhorroBitcoinPilotoAutomaticoRouteImport } from './routes/blog/desempleo-ahorro-bitcoin-piloto-automatico'
 import { Route as BlogDolaresDigitalesEnElCelularRouteImport } from './routes/blog/dolares-digitales-en-el-celular'
+import { Route as BlogDolaresOPlazoFijoRouteImport } from './routes/blog/dolares-o-plazo-fijo'
 import { Route as BlogHackeoBinanceLlavesRouteImport } from './routes/blog/hackeo-binance-llaves'
 import { Route as BlogLiquidezConcentradaRouteImport } from './routes/blog/liquidez-concentrada'
 import { Route as BlogMeteoraHistoriaYComoFuncionaRouteImport } from './routes/blog/meteora-historia-y-como-funciona'
@@ -115,6 +116,7 @@ import { Route as EnBlogConcentratedLiquidityRouteImport } from './routes/en/blo
 import { Route as EnBlogCryptoLiquidityPoolExplainedRouteImport } from './routes/en/blog/crypto-liquidity-pool-explained'
 import { Route as EnBlogDeepfakesNvidiaMassiveSwingsRouteImport } from './routes/en/blog/deepfakes-nvidia-massive-swings'
 import { Route as EnBlogDigitalDollarsOnYourPhoneRouteImport } from './routes/en/blog/digital-dollars-on-your-phone'
+import { Route as EnBlogDollarsOrFixedTermDepositRouteImport } from './routes/en/blog/dollars-or-fixed-term-deposit'
 import { Route as EnBlogFromMicroloansToMicroSavingsRouteImport } from './routes/en/blog/from-microloans-to-micro-savings'
 import { Route as EnBlogJobUncertaintySavingBitcoinAutopilotRouteImport } from './routes/en/blog/job-uncertainty-saving-bitcoin-autopilot'
 import { Route as EnBlogMeteoraHistoryAndHowItWorksRouteImport } from './routes/en/blog/meteora-history-and-how-it-works'
@@ -360,6 +362,11 @@ const BlogDolaresDigitalesEnElCelularRoute =
     path: '/blog/dolares-digitales-en-el-celular',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogDolaresOPlazoFijoRoute = BlogDolaresOPlazoFijoRouteImport.update({
+  id: '/blog/dolares-o-plazo-fijo',
+  path: '/blog/dolares-o-plazo-fijo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogHackeoBinanceLlavesRoute = BlogHackeoBinanceLlavesRouteImport.update({
   id: '/blog/hackeo-binance-llaves',
   path: '/blog/hackeo-binance-llaves',
@@ -731,6 +738,12 @@ const EnBlogDigitalDollarsOnYourPhoneRoute =
     path: '/en/blog/digital-dollars-on-your-phone',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogDollarsOrFixedTermDepositRoute =
+  EnBlogDollarsOrFixedTermDepositRouteImport.update({
+    id: '/en/blog/dollars-or-fixed-term-deposit',
+    path: '/en/blog/dollars-or-fixed-term-deposit',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogFromMicroloansToMicroSavingsRoute =
   EnBlogFromMicroloansToMicroSavingsRouteImport.update({
     id: '/en/blog/from-microloans-to-micro-savings',
@@ -1041,6 +1054,7 @@ export interface FileRoutesByFullPath {
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
+  '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -1109,6 +1123,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
+  '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
@@ -1196,6 +1211,7 @@ export interface FileRoutesByTo {
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
+  '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -1264,6 +1280,7 @@ export interface FileRoutesByTo {
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
+  '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
@@ -1352,6 +1369,7 @@ export interface FileRoutesById {
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
+  '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -1420,6 +1438,7 @@ export interface FileRoutesById {
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
+  '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
@@ -1509,6 +1528,7 @@ export interface FileRouteTypes {
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
     | '/blog/dolares-digitales-en-el-celular'
+    | '/blog/dolares-o-plazo-fijo'
     | '/blog/hackeo-binance-llaves'
     | '/blog/liquidez-concentrada'
     | '/blog/meteora-historia-y-como-funciona'
@@ -1577,6 +1597,7 @@ export interface FileRouteTypes {
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/digital-dollars-on-your-phone'
+    | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/meteora-history-and-how-it-works'
@@ -1664,6 +1685,7 @@ export interface FileRouteTypes {
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
     | '/blog/dolares-digitales-en-el-celular'
+    | '/blog/dolares-o-plazo-fijo'
     | '/blog/hackeo-binance-llaves'
     | '/blog/liquidez-concentrada'
     | '/blog/meteora-historia-y-como-funciona'
@@ -1732,6 +1754,7 @@ export interface FileRouteTypes {
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/digital-dollars-on-your-phone'
+    | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/meteora-history-and-how-it-works'
@@ -1819,6 +1842,7 @@ export interface FileRouteTypes {
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
     | '/blog/dolares-digitales-en-el-celular'
+    | '/blog/dolares-o-plazo-fijo'
     | '/blog/hackeo-binance-llaves'
     | '/blog/liquidez-concentrada'
     | '/blog/meteora-historia-y-como-funciona'
@@ -1887,6 +1911,7 @@ export interface FileRouteTypes {
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/digital-dollars-on-your-phone'
+    | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/meteora-history-and-how-it-works'
@@ -1975,6 +2000,7 @@ export interface RootRouteChildren {
   BlogDeepfakesNvidiaSwingsMasivosRoute: typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute: typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   BlogDolaresDigitalesEnElCelularRoute: typeof BlogDolaresDigitalesEnElCelularRoute
+  BlogDolaresOPlazoFijoRoute: typeof BlogDolaresOPlazoFijoRoute
   BlogHackeoBinanceLlavesRoute: typeof BlogHackeoBinanceLlavesRoute
   BlogLiquidezConcentradaRoute: typeof BlogLiquidezConcentradaRoute
   BlogMeteoraHistoriaYComoFuncionaRoute: typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -2043,6 +2069,7 @@ export interface RootRouteChildren {
   EnBlogCryptoLiquidityPoolExplainedRoute: typeof EnBlogCryptoLiquidityPoolExplainedRoute
   EnBlogDeepfakesNvidiaMassiveSwingsRoute: typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   EnBlogDigitalDollarsOnYourPhoneRoute: typeof EnBlogDigitalDollarsOnYourPhoneRoute
+  EnBlogDollarsOrFixedTermDepositRoute: typeof EnBlogDollarsOrFixedTermDepositRoute
   EnBlogFromMicroloansToMicroSavingsRoute: typeof EnBlogFromMicroloansToMicroSavingsRoute
   EnBlogJobUncertaintySavingBitcoinAutopilotRoute: typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   EnBlogMeteoraHistoryAndHowItWorksRoute: typeof EnBlogMeteoraHistoryAndHowItWorksRoute
@@ -2359,6 +2386,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/dolares-digitales-en-el-celular'
       fullPath: '/blog/dolares-digitales-en-el-celular'
       preLoaderRoute: typeof BlogDolaresDigitalesEnElCelularRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/dolares-o-plazo-fijo': {
+      id: '/blog/dolares-o-plazo-fijo'
+      path: '/blog/dolares-o-plazo-fijo'
+      fullPath: '/blog/dolares-o-plazo-fijo'
+      preLoaderRoute: typeof BlogDolaresOPlazoFijoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/hackeo-binance-llaves': {
@@ -2837,6 +2871,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogDigitalDollarsOnYourPhoneRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/dollars-or-fixed-term-deposit': {
+      id: '/en/blog/dollars-or-fixed-term-deposit'
+      path: '/en/blog/dollars-or-fixed-term-deposit'
+      fullPath: '/en/blog/dollars-or-fixed-term-deposit'
+      preLoaderRoute: typeof EnBlogDollarsOrFixedTermDepositRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/from-microloans-to-micro-savings': {
       id: '/en/blog/from-microloans-to-micro-savings'
       path: '/en/blog/from-microloans-to-micro-savings'
@@ -3208,6 +3249,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute:
     BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute,
   BlogDolaresDigitalesEnElCelularRoute: BlogDolaresDigitalesEnElCelularRoute,
+  BlogDolaresOPlazoFijoRoute: BlogDolaresOPlazoFijoRoute,
   BlogHackeoBinanceLlavesRoute: BlogHackeoBinanceLlavesRoute,
   BlogLiquidezConcentradaRoute: BlogLiquidezConcentradaRoute,
   BlogMeteoraHistoriaYComoFuncionaRoute: BlogMeteoraHistoriaYComoFuncionaRoute,
@@ -3282,6 +3324,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogDeepfakesNvidiaMassiveSwingsRoute:
     EnBlogDeepfakesNvidiaMassiveSwingsRoute,
   EnBlogDigitalDollarsOnYourPhoneRoute: EnBlogDigitalDollarsOnYourPhoneRoute,
+  EnBlogDollarsOrFixedTermDepositRoute: EnBlogDollarsOrFixedTermDepositRoute,
   EnBlogFromMicroloansToMicroSavingsRoute:
     EnBlogFromMicroloansToMicroSavingsRoute,
   EnBlogJobUncertaintySavingBitcoinAutopilotRoute:

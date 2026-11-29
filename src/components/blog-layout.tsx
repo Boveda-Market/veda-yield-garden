@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/dolares-o-plazo-fijo", toEn: "/en/blog/dollars-or-fixed-term-deposit", date: "2026-11-29", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "¿Dólares o plazo fijo? Cómo decidir dónde guardar lo que te sobró del mes",
+    titleEn: "Dollars or a Fixed-Term Deposit? How to Decide Where to Keep This Month's Leftover Money",
+    desc: "Antes de comparar tasas, pregúntate cuándo vas a necesitar el dinero. Una guía sencilla para elegir entre dólares, plazo fijo y otras opciones.",
+    descEn: "Before comparing rates, ask when you'll need the money. A simple guide to choosing between dollars, fixed-term deposits and other options.",
+  },
+  {
     to: "/blog/autocustodia-llave-inteligente", toEn: "/en/blog/what-is-self-custody-crypto", date: "2026-11-29", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Valet parking o llave en mano? Qué significa realmente la autocustodia en cripto",

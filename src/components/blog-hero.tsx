@@ -16,11 +16,13 @@ import loanCover from "@/assets/blog/ink-loan.jpg.asset.json";
 import microCover from "@/assets/blog/microsavings-conceptual-ink.jpg.asset.json";
 import liquidityCover from "@/assets/blog/liquidity-pool-exchange-booth.jpg";
 import smartKeyCover from "@/assets/blog/self-custody-smart-key.jpg";
+import fixedTermCover from "@/assets/blog/dollars-or-fixed-term.jpg";
 import thanksgivingCover from "@/assets/blog/thanksgiving-real-progress.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/dolares-o-plazo-fijo": "fixedterm",
   "/blog/autocustodia-llave-inteligente": "smartkey",
   "/blog/piscina-de-liquidez-explicada": "booth",
   "/blog/mito-hacerse-millonario-cripto-leyes": "thanksgiving",
@@ -44,6 +46,14 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  fixedterm: {
+    url: fixedTermCover,
+    width: 1200, height: 640,
+    altEs: "Ilustración en tinta y acuarela: una mujer en la fila del supermercado mira su celular pensativa; a un lado, un frasco con billetes de dólar y al otro una caja con candado junto a un calendario.",
+    altEn: "Ink-and-watercolor illustration: a woman in a supermarket checkout line looks thoughtfully at her phone; on one side a jar of dollar bills, on the other a locked box next to a calendar.",
+    capEs: "Escena ilustrativa: dinero a mano o dinero guardado hasta una fecha.",
+    capEn: "Illustrative scene: money at hand or money locked until a date.",
+  },
   smartkey: {
     url: smartKeyCover,
     width: 1200, height: 640,
