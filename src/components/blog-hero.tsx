@@ -14,16 +14,20 @@ import scamCover from "@/assets/blog/ink-scam.jpg.asset.json";
 import jobsCover from "@/assets/blog/ink-jobs.jpg.asset.json";
 import loanCover from "@/assets/blog/ink-loan.jpg.asset.json";
 import microCover from "@/assets/blog/microsavings-conceptual-ink.jpg.asset.json";
-import liquidityCover from "@/assets/blog/liquidity-pool-exchange-booth.jpg";
-import smartKeyCover from "@/assets/blog/self-custody-smart-key.jpg";
-import savingInvestCover from "@/assets/blog/saving-vs-investing.jpg";
-import fixedTermCover from "@/assets/blog/dollars-or-fixed-term.jpg";
-import trumpCheckCover from "@/assets/blog/trump-5000-check.jpg";
+import liquidityCoverAsset from "@/assets/blog/liquidity-pool-exchange-booth.jpg.asset.json";
+import smartKeyCoverAsset from "@/assets/blog/self-custody-smart-key.jpg.asset.json";
+import savingInvestCoverAsset from "@/assets/blog/saving-vs-investing.jpg.asset.json";
+import fixedTermCoverAsset from "@/assets/blog/dollars-or-fixed-term.jpg.asset.json";
+import trumpCheckCoverAsset from "@/assets/blog/trump-5000-check.jpg.asset.json";
+import debtCoverAsset from "@/assets/blog/save-or-pay-debt.jpg.asset.json";
+import coopCoverAsset from "@/assets/blog/credit-union-saving.jpg.asset.json";
 import thanksgivingCover from "@/assets/blog/thanksgiving-real-progress.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/ahorrar-o-pagar-deudas": "debt",
+  "/blog/ahorrar-en-cooperativa": "coop",
   "/blog/trump-ofrece-5000-dolares": "trumpcheck",
   "/blog/ahorrar-vs-invertir": "saveinvest",
   "/blog/dolares-o-plazo-fijo": "fixedterm",
@@ -50,8 +54,24 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  debt: {
+    url: debtCoverAsset.url,
+    width: 1200, height: 640,
+    altEs: "Ilustración en tinta y acuarela: en la fila del supermercado, una mujer mira el saldo de su tarjeta en el celular con un billete de $100 en la mano mientras su hermano empaca las compras; arriba, una gotera cae en un cubo.",
+    altEn: "Ink-and-watercolor illustration: in a supermarket checkout line, a woman checks her card balance on her phone holding a $100 bill while her brother bags groceries; above, a leak drips into a bucket.",
+    capEs: "Escena ilustrativa: cerrar la gotera sin quedarte sin cubo.",
+    capEn: "Illustrative scene: fixing the leak without losing the bucket.",
+  },
+  coop: {
+    url: coopCoverAsset.url,
+    width: 1200, height: 640,
+    altEs: "Ilustración en tinta y acuarela: una mujer sonríe mirando su celular en la fila del supermercado junto a su hermano; arriba, una despensa compartida con frascos donde muchas manos depositan monedas.",
+    altEn: "Ink-and-watercolor illustration: a woman smiles at her phone in a supermarket line next to her brother; above, a shared pantry with jars where many hands drop coins.",
+    capEs: "Escena ilustrativa: una despensa compartida, con reglas que conviene conocer.",
+    capEn: "Illustrative scene: a shared pantry, with rules worth knowing.",
+  },
   trumpcheck: {
-    url: trumpCheckCover,
+    url: trumpCheckCoverAsset.url,
     width: 1200, height: 640,
     altEs: "Ilustración en tinta y acuarela: en la fila del supermercado, una mujer duda mirando en su celular la imagen de un cheque de $5,000 mientras su hermano señala la pantalla con desconfianza.",
     altEn: "Ink-and-watercolor illustration: in a supermarket checkout line, a doubtful woman looks at a $5,000 check image on her phone while her brother points at the screen skeptically.",
@@ -59,7 +79,7 @@ const COVERS: Record<Scene, Cover> = {
     capEn: "Illustrative scene: before counting on a check, verify where it comes from.",
   },
   saveinvest: {
-    url: savingInvestCover,
+    url: savingInvestCoverAsset.url,
     width: 1200, height: 640,
     altEs: "Ilustración en tinta y acuarela: una mujer preocupada lee un mensaje en su celular en una cafetería junto a su hermano; arriba, una despensa con frascos y una planta que brota de la tierra con monedas.",
     altEn: "Ink-and-watercolor illustration: a worried woman reads a message on her phone at a café next to her brother; above, a pantry shelf with jars and a sprout growing from soil with coins.",
@@ -67,7 +87,7 @@ const COVERS: Record<Scene, Cover> = {
     capEn: "Illustrative scene: the pantry for today and the garden for tomorrow.",
   },
   fixedterm: {
-    url: fixedTermCover,
+    url: fixedTermCoverAsset.url,
     width: 1200, height: 640,
     altEs: "Ilustración en tinta y acuarela: una mujer en la fila del supermercado mira su celular pensativa; a un lado, un frasco con billetes de dólar y al otro una caja con candado junto a un calendario.",
     altEn: "Ink-and-watercolor illustration: a woman in a supermarket checkout line looks thoughtfully at her phone; on one side a jar of dollar bills, on the other a locked box next to a calendar.",
@@ -75,7 +95,7 @@ const COVERS: Record<Scene, Cover> = {
     capEn: "Illustrative scene: money at hand or money locked until a date.",
   },
   smartkey: {
-    url: smartKeyCover,
+    url: smartKeyCoverAsset.url,
     width: 1200, height: 640,
     altEs: "Ilustración en tinta y acuarela: a la izquierda un empleado de valet cuelga llaves y entrega un ticket a un hombre preocupado; a la derecha una mujer abre su carro con una llave inteligente y su celular en la mano.",
     altEn: "Ink-and-watercolor illustration: on the left a valet attendant hangs keys and hands a ticket to a worried man; on the right a woman unlocks her car with a smart key and her phone in hand.",
@@ -83,7 +103,7 @@ const COVERS: Record<Scene, Cover> = {
     capEn: "Illustrative scene: handing your key to the valet or keeping it in your pocket.",
   },
   booth: {
-    url: liquidityCover,
+    url: liquidityCoverAsset.url,
     width: 1200, height: 640,
     altEs: "Ilustración en tinta y acuarela de una ventanilla de cambio donde una mujer atiende a un viajero, con una balanza de billetes y monedas doradas y un frasco que recibe monedas.",
     altEn: "Ink-and-watercolor illustration of an exchange booth where a woman serves a traveler, with a scale of bills and golden coins and a jar collecting coins.",

@@ -19,6 +19,22 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/ahorrar-o-pagar-deudas", toEn: "/en/blog/save-or-pay-off-debt", date: "2026-11-29", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Te sobran $100 y tienes saldo en la tarjeta: ¿ahorrar o pagar deudas?",
+    titleEn: "You Have $100 Left and a Credit Card Balance: Save or Pay Off Debt?",
+    desc: "La tarjeta es una gotera y el fondo de emergencia, un cubo. Cómo ordenar tus $100 entre ahorrar y pagar deudas sin volver a endeudarte.",
+    descEn: "Your card is a leak and your emergency fund is a bucket. How to split your $100 between saving and paying off debt without falling back into it.",
+  },
+  {
+    to: "/blog/ahorrar-en-cooperativa", toEn: "/en/blog/how-saving-at-a-credit-union-works", date: "2026-11-29", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Cobraste y quieres separar algo: cómo funciona ahorrar en una cooperativa",
+    titleEn: "You Got Paid and Want to Set Some Aside: How Saving at a Credit Union Works",
+    desc: "Qué es una cooperativa, qué preguntar antes de abrir la cuenta y en qué se diferencia de guardar dólares digitales en tu propia billetera.",
+    descEn: "What a credit union is, what to ask before opening an account and how it differs from keeping digital dollars in your own wallet.",
+  },
+  {
     to: "/blog/trump-ofrece-5000-dolares", toEn: "/en/blog/is-trump-offering-5000-dollars", date: "2026-11-29", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Trump ofrece $5,000? Qué verificar antes de contar con ese dinero",
