@@ -47,6 +47,17 @@ describe("provider tracking never invents available dollars", () => {
     expect(result.credited).toBe(true); expect(result.received_micro).toBe("24500000");
     expect(m.alert).toHaveBeenCalledOnce();
   });
+  it("open-amount orders credit whatever amount the person sent, verified on-chain", async () => {
+    m.rows = [{ ...row, quote_id: null, deposit_amount: null, settle_amount: null }]; m.tx.mockResolvedValue({ meta: { err: null, preTokenBalances: [], postTokenBalances: [{ accountIndex: 1, mint: USDC_MINT, owner: wallet, uiTokenAmount: { amount: "42100000", decimals: 6 } }] } });
+    vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ ...shift, depositAmount: "43", settleAmount: "42.1", depositMin: "10" }), { status: 200 }));
+    const r = await followIncoming("row", "owner");
+    expect(r.credited).toBe(true); expect(r.received_micro).toBe("42100000"); expect(r.deposit_amount).toBe("43");
+  });
+  it("open-amount orders still reject a different destination", async () => {
+    m.rows = [{ ...row, quote_id: null, deposit_amount: null, settle_amount: null }];
+    vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ ...shift, status: "waiting", depositAmount: null, settleAmount: null, settleAddress: address }), { status: 200 }));
+    await expect(followIncoming("row", "owner")).rejects.toThrow("La orden no coincide");
+  });
   it("scopes each lookup to the authenticated owner", async () => {
     await expect(followIncoming("row", "stranger")).rejects.toThrow("No se encontró"); expect(fetch).not.toHaveBeenCalled();
   });

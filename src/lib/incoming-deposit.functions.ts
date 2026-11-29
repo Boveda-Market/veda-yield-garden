@@ -13,7 +13,7 @@ export const incomingDepositQuote = createServerFn({ method: "POST" }).middlewar
     return quoteIncoming(data.source, data.amount);
   });
 export const startIncomingDeposit = createServerFn({ method: "POST" }).middleware([requirePrivyAuth])
-  .inputValidator((d) => z.object({ wallet: solanaAddressSchema, source: z.enum(INCOMING_SOURCES), amount: incomingAmount }).strict().parse(d))
+  .inputValidator((d) => z.object({ wallet: solanaAddressSchema, source: z.enum(INCOMING_SOURCES), amount: incomingAmount.optional() }).strict().parse(d))
   .handler(async ({ data, context }) => {
     const { assertTradingWallet } = await import("./trade-guard.server");
     await assertTradingWallet(context.privyUserId, data.wallet);

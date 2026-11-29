@@ -2147,4 +2147,8 @@ export const extra: Record<string, string> = {
   "Abrir {app}": "Open {app}",
   "Abrir mi billetera": "Open my wallet",
   "Abre {app} en tu celular para seguir estos pasos.": "Open {app} on your phone to follow these steps.",
+  "Envía la cantidad que quieras": "Send any amount you like",
+  "mínimo": "minimum",
+  "Recibirás {n} dólares disponibles.": "You will receive {n} available dollars.",
+  "Escribe el monto en {app}. Al llegar, se convierte a dólares disponibles al cambio de ese momento.": "Type the amount in {app}. When it arrives, it converts to available dollars at that moment's rate.",
 };
