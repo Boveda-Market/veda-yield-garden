@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildQueries, groupByIntent, parseSuggest, seedFor, WEEKLY_SEEDS } from "@/lib/blog-ideas";
+import { exploreInput, buildQueries, groupByIntent, parseSuggest, seedFor, WEEKLY_SEEDS } from "@/lib/blog-ideas";
 
 describe("blog ideas", () => {
   it("builds question phrases for every intent", () => {
@@ -19,5 +19,11 @@ describe("blog ideas", () => {
     const w = 7 * 86_400_000;
     expect(seedFor(0)).toBe(WEEKLY_SEEDS[0]);
     expect(seedFor(w)).toBe(WEEKLY_SEEDS[1]);
+  });
+  it("searches Puerto Rico by default and rejects unknown countries", () => {
+    const base = { token: "x".repeat(30), seed: "bitcoin", lang: "es", existing: [] };
+    expect(exploreInput.parse(base).country).toBe("pr");
+    expect(exploreInput.parse({ ...base, country: "mx" }).country).toBe("mx");
+    expect(() => exploreInput.parse({ ...base, country: "zz" })).toThrow();
   });
 });

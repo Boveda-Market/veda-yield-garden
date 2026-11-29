@@ -253,7 +253,11 @@ export type Database = {
       }
       blog_topic_ideas: {
         Row: {
+          country: string
           created_at: string
+          draft_en: string | null
+          draft_es: string | null
+          drafted_at: string | null
           id: string
           intent: string
           query: string
@@ -265,7 +269,11 @@ export type Database = {
           why: string
         }
         Insert: {
+          country?: string
           created_at?: string
+          draft_en?: string | null
+          draft_es?: string | null
+          drafted_at?: string | null
           id?: string
           intent: string
           query: string
@@ -277,7 +285,11 @@ export type Database = {
           why: string
         }
         Update: {
+          country?: string
           created_at?: string
+          draft_en?: string | null
+          draft_es?: string | null
+          drafted_at?: string | null
           id?: string
           intent?: string
           query?: string

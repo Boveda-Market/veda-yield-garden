@@ -9,6 +9,21 @@ export const INTENTS = {
 export type Intent = keyof typeof INTENTS;
 export type IdeaLang = "es" | "en";
 
+/** Countries the search can simulate; Puerto Rico is the default market. Bing has no es-PR market, so PR uses es-US. */
+export const COUNTRIES = {
+  pr: { label: "Puerto Rico", bing: { es: "es-US", en: "en-US" } },
+  us: { label: "Estados Unidos", bing: { es: "es-US", en: "en-US" } },
+  mx: { label: "México", bing: { es: "es-MX", en: "en-US" } },
+  co: { label: "Colombia", bing: { es: "es-CO", en: "en-US" } },
+  ar: { label: "Argentina", bing: { es: "es-AR", en: "en-US" } },
+  do: { label: "República Dominicana", bing: { es: "es-US", en: "en-US" } },
+  ve: { label: "Venezuela", bing: { es: "es-VE", en: "en-US" } },
+  es: { label: "España", bing: { es: "es-ES", en: "en-GB" } },
+} as const;
+export type Country = keyof typeof COUNTRIES;
+export const DEFAULT_COUNTRY: Country = "pr";
+const countryEnum = z.enum(Object.keys(COUNTRIES) as [Country, ...Country[]]);
+
 /** Topics the weekly scan rotates through, one per week. */
 export const WEEKLY_SEEDS = ["dólares digitales", "ahorrar en dólares", "bitcoin", "billetera digital", "intereses cripto", "retirar dinero cripto", "estafas cripto", "autocustodia"] as const;
 
@@ -51,11 +66,15 @@ export const exploreInput = z.object({
   token: z.string().min(20).max(4000),
   seed: z.string().trim().min(2).max(60),
   lang: z.enum(["es", "en"]),
+  country: countryEnum.default(DEFAULT_COUNTRY),
   existing: z.array(z.string().max(200)).max(80),
 }).strict();
 
-export const approveInput = z.object({ token: z.string().min(20).max(4000), idea: ideaSchema, seed: z.string().trim().min(2).max(60) }).strict();
+export const approveInput = z.object({ token: z.string().min(20).max(4000), idea: ideaSchema, seed: z.string().trim().min(2).max(60), country: countryEnum.default(DEFAULT_COUNTRY) }).strict();
 export const listInput = z.object({ token: z.string().min(20).max(4000) }).strict();
-export const setStatusInput = z.object({ token: z.string().min(20).max(4000), id: z.string().uuid(), status: z.enum(["approved", "written", "dismissed"]) }).strict();
+export const setStatusInput = z.object({ token: z.string().min(20).max(4000), id: z.string().uuid(), status: z.enum(["approved", "ready", "written", "dismissed"]) }).strict();
+export const draftInput = z.object({ token: z.string().min(20).max(4000), id: z.string().uuid(), existing: z.array(z.string().max(200)).max(80) }).strict();
+export const saveDraftInput = z.object({ token: z.string().min(20).max(4000), id: z.string().uuid(), draftEs: z.string().min(50).max(40_000), draftEn: z.string().min(50).max(40_000) }).strict();
 
-export type SavedIdea = BlogIdea & { id: string; seed: string; status: "approved" | "written" | "dismissed"; createdAt: string };
+export type IdeaStatus = "approved" | "drafted" | "ready" | "written" | "dismissed";
+export type SavedIdea = BlogIdea & { id: string; seed: string; country: Country; status: IdeaStatus; createdAt: string; draftEs: string | null; draftEn: string | null; draftedAt: string | null };

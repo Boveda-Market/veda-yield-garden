@@ -12,12 +12,12 @@ export const Route = createFileRoute("/api/public/jobs/blog-ideas")({
         const { seedFor, INTENTS } = await import("@/lib/blog-ideas");
         const s = await import("@/lib/blog-ideas.server");
         const seed = seedFor(Date.now());
-        const ideas = await s.rankIdeas(await s.collectQuestions(seed, "es"), []);
+        const ideas = await s.rankIdeas(await s.collectQuestions(seed, "es", "pr"), [], "pr");
         if (!ideas.length) return Response.json({ ok: false, reason: "no ideas" });
         const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         const body = ideas.map((i, n) => `<b>${n + 1}. ${esc(i.titleEs)}</b>\n🔎 «${esc(i.query)}» · ${INTENTS[i.intent].label} · ${i.score}/10\n<i>${esc(i.why)}</i>`).join("\n\n");
         const tg = await import("@/lib/telegram.server");
-        await tg.treasuryAlert(`📝 <b>Ideas del blog de esta semana</b> (tema: ${esc(seed)})\n\n${body}\n\nAprueba la que prefieras en el Panel de Control → Comunicaciones → Blog.`);
+        await tg.treasuryAlert(`📝 <b>Ideas del blog de esta semana</b> (tema: ${esc(seed)} · Puerto Rico)\n\n${body}\n\nAprueba la que prefieras en el Panel de Control → Blog; desde ahí puedes pedir el borrador.`);
         return Response.json({ ok: true, count: ideas.length });
       },
     },
