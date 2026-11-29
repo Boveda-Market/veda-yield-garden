@@ -190,3 +190,7 @@
 - [x] Pruebas unitarias de cálculos, autorizaciones, errores y reanudación; catálogo/acceso ES/EN en 360×640, 390×844 y escritorio.
 - [ ] Activar el flujo combinado (cotización, reserva, firmas y recuperación): bloqueado hasta validar las dos simulaciones de producción y el recorrido con una sesión Privy autorizada; no se permite firmar ni enviar desde la vista previa.
 - [ ] Validación final con sesión del titular y depósitos autorizados; requiere acceso real y autorización antes de mover fondos.
+
+# Reintentos del Piloto Automático
+- [x] Separar la espera de 5 minutos por posición y comprobar que una bóveda sin liquidez no bloquea otras.
+- [x] Comprobar recuperación de liquidez, persistencia y protección de confirmaciones pendientes mediante pruebas del proceso automático, sin mover fondos reales.

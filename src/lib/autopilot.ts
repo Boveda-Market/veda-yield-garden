@@ -29,6 +29,14 @@ export const AUTOPILOT_MAX_PER_RUN = 3;
 
 export type AutopilotRow = { enabled: boolean; last_attempt_at: string | null; last_rebalance_at: string | null };
 
+/** Separate from range:<position>: the range monitor must never overwrite the retry clock. */
+export const autopilotAttemptKey = (position: string) => `autopilot:attempt:${position}`;
+
+/** Enrollment timestamps are informational; only this position's durable attempt gates its retry. */
+export function autopilotPositionDecision(enabled: boolean, outSince: string | null | undefined, lastAttempt: string | null | undefined, now: number) {
+  return autopilotDecision({ enabled, last_attempt_at: lastAttempt ?? null, last_rebalance_at: null }, outSince, now);
+}
+
 const ms = (v: string | null | undefined) => { const t = v ? Date.parse(v) : NaN; return Number.isFinite(t) ? t : null; };
 
 /** Why Autopilot should (or should not) re-centre a position on this pass. */

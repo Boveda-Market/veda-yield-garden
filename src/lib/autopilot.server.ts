@@ -1,7 +1,7 @@
 import type { Connection } from "@solana/web3.js";
 import type { MonitorRow } from "@/lib/status-monitor";
 import { AUTOPILOT_POLICY_ID, AUTOPILOT_PROGRAMS, AUTOPILOT_SIGNER_ID, PRIVY_APP_ID, privyWalletRpc } from "@/lib/privy-signer";
-import { AUTOPILOT_MEMO, AUTOPILOT_FEE_ATA, AUTOPILOT_MAX_IMPACT_PCT, AUTOPILOT_MAX_PER_RUN, autopilotDecision, autopilotDoneText, vaultTag, vaultFromResult, gainsDestinationFromResult, onlyAllowedPrograms, privyLimitError, PRIVY_LIMIT_ALERT_MS, withFailure, type AutopilotRow } from "@/lib/autopilot";
+import { AUTOPILOT_MEMO, AUTOPILOT_FEE_ATA, AUTOPILOT_MAX_IMPACT_PCT, AUTOPILOT_MAX_PER_RUN, autopilotAttemptKey, autopilotPositionDecision, autopilotDoneText, vaultTag, vaultFromResult, gainsDestinationFromResult, onlyAllowedPrograms, privyLimitError, PRIVY_LIMIT_ALERT_MS, withFailure, type AutopilotRow } from "@/lib/autopilot";
 
 type Db = { from: (t: string) => any };
 type Enrollment = AutopilotRow & { last_result?: string | null; wallet: string; privy_user_id: string; wallet_id: string };
@@ -27,7 +27,7 @@ export async function hasAutopilotSigner(walletId: string, secret: string): Prom
 
 /**
  * One Autopilot pass (2-min status cron): for every enabled wallet, re-centre range positions that stayed out of range
- * past AUTOPILOT_WAIT_MS (no cooldown; failures retry after AUTOPILOT_RETRY_MS). The transaction is the same simulated, owner-verified rebalance
+ * past AUTOPILOT_WAIT_MS (failures retry per position after AUTOPILOT_RETRY_MS). The transaction is the same simulated, owner-verified rebalance
  * the user would sign by hand; it is signed by the user's own Privy wallet through the delegated signer, whose Privy
  * policy only allows the rebalance programs. Anything unusual is skipped and the regular alert stays the fallback.
  */
@@ -61,6 +61,8 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
         done++;
         continue;
       }
+      // Do not overwrite the wallet's sole pending receipt with another position's operation.
+      if (!st || !st.err) continue;
     }
     const positions = await readDlmmPositions(connection, new PublicKey(e.wallet)).catch(() => null);
     if (!positions) continue;
@@ -70,7 +72,13 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
       let since = opts.rows.get(k)?.first_down_at ?? null;
       // Start the out-of-range clock for wallets that do not get Telegram alerts (the range monitor only tracks linked ones).
       if (!since) { since = iso; opts.rows.set(k, { service: k, first_down_at: since, operator_alerted: false, public_alerted: false }); await db.from("system_service_status").upsert({ service: k, first_down_at: since, operator_alerted: false, public_alerted: false, updated_at: iso }, { onConflict: "service" }); continue; }
-      if (autopilotDecision(e, since, now) !== "due") continue;
+      const attemptKey = autopilotAttemptKey(p.address);
+      if (autopilotPositionDecision(e.enabled, since, opts.rows.get(attemptKey)?.first_down_at, now) !== "due") continue;
+      // Persist before doing any work; a failed write must never permit an untracked attempt.
+      const attempt = { service: attemptKey, first_down_at: iso, operator_alerted: false, public_alerted: false };
+      const savedAttempt = await db.from("system_service_status").upsert({ ...attempt, updated_at: iso }, { onConflict: "service" });
+      if (savedAttempt.error) continue;
+      opts.rows.set(attemptKey, attempt);
       await save(e.wallet, { last_attempt_at: iso });
       e.last_attempt_at = iso;
       if (!(await hasAutopilotSigner(e.wallet_id, appSecret))) { await save(e.wallet, { enabled: false, last_result: "Permiso retirado: el piloto se apagó." }); break; }
@@ -78,7 +86,8 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
       const { autopilotSweep } = await import("@/lib/autopilot-sweep.server");
             const vaultMint = dlmmConfig(p.vaultId)?.mint ?? "";
       const swept = vaultMint ? await autopilotSweep(connection, { wallet: e.wallet, walletId: e.wallet_id, vaultMint, appSecret, seed }).catch(() => 0n) : 0n;
-      const quote = await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, { prepare: true, maxImpactPct: AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, absorbWalletToken: true, absorbUsdc: swept });
+      const quote = await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, { prepare: true, maxImpactPct: AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, absorbWalletToken: true, absorbUsdc: swept }).catch(() => null);
+      if (!quote) { await fail(e, "No se pudo preparar el rebalanceo; se reintentará."); continue; }
       if (!quote.success || !quote.prepared || quote.prepared.wallet !== e.wallet) { await fail(e, quote.message); continue; }
       const tx = VersionedTransaction.deserialize(Buffer.from(quote.prepared.transaction, "base64"));
       const keys = tx.message.staticAccountKeys.map((k) => k.toBase58());
@@ -114,11 +123,13 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
         if (st?.err) break;
         ok = st?.confirmationStatus === "confirmed" || st?.confirmationStatus === "finalized";
       }
-      if (!ok) { await fail(e, "Sin confirmación; se revisará en el próximo ciclo." + resultTag); continue; }
+      if (!ok) { await fail(e, "Sin confirmación; se revisará en el próximo ciclo." + resultTag); break; }
       await save(e.wallet, { last_rebalance_at: iso, last_signature: signature, last_result: "Rebalanceada" + resultTag, last_gains_usd: gains });
       e.last_rebalance_at = iso;
       await db.from("system_service_status").delete().eq("service", k);
       opts.rows.delete(k);
+      await db.from("system_service_status").delete().eq("service", attemptKey);
+      opts.rows.delete(attemptKey);
       await opts.alert(e.privy_user_id, autopilotDoneText(opts.vaultName(p.vaultId), quote.valueUsd, gains, destination), { text: "👀 Ver Mi Billetera", url: "https://bovedamarket.app/wallet" }).catch(() => undefined);
       done++;
       break; // one rebalance per wallet per pass
