@@ -204,3 +204,5 @@
 - [x] Vista de estrategia con oscilación de 1 minuto, indicador de frescura y verificación móvil; sin movimientos o ganancias inventados.
 - [x] Gráfica de Mi Portafolio a la misma resolución: 1 minuto, últimas 5 h (ventana compartida con la tarjeta de estrategia), con prueba de la ventana.
 - [x] Revisar el tour de Sofía en móvil y añadir una parada para las bóvedas individuales antes de Doble o Nada; seis pasos comprobados en 360×640, 393×852 y escritorio.
+
+- [x] Bóvedas: quitar los 3 pasos numerados, el botón «¿Cómo funcionan las bóvedas?» y la tarjeta de avisos de Telegram
