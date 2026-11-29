@@ -97,7 +97,7 @@ export function BlogIdeasAdmin() {
         <p className="mt-1 text-sm font-semibold">{s.titleEs}</p>
         <p className="text-xs text-muted-foreground">«{s.query}»</p>
         <div className="mt-2 flex flex-wrap gap-1">
-          {s.status === "approved" && <Button size="sm" disabled={drafting !== null} onClick={() => void write(s)}><PenLine size={14} aria-hidden />{drafting === s.id ? t("Redactando… (1-2 min)") : t("Redactar borrador")}</Button>}
+          {s.status !== "written" && <Button size="sm" variant={s.draftEs ? "secondary" : "default"} disabled={drafting !== null} onClick={() => { if (s.draftEs && !window.confirm(t("¿Rehacer el borrador? Se reemplaza el actual con uno nuevo."))) return; void write(s); }}><PenLine size={14} aria-hidden />{drafting === s.id ? t("Redactando… (1-2 min)") : s.draftEs ? t("Rehacer borrador") : t("Redactar borrador")}</Button>}
           {s.draftEs && s.draftEn && <Button size="sm" variant="secondary" onClick={() => setOpen(open?.id === s.id ? null : { id: s.id, lang: "es", es: s.draftEs!, en: s.draftEn!, dirty: false })}><FileText size={14} aria-hidden />{open?.id === s.id ? t("Ocultar borrador") : t("Revisar borrador")}</Button>}
           {s.status === "drafted" && <Button size="sm" onClick={() => void setStatus(s, "ready")}><Check size={14} aria-hidden />{t("Aprobar para publicar")}</Button>}
           {s.status === "ready" && <Button size="sm" variant="ghost" className="px-2" onClick={() => void setStatus(s, "written")}><Check size={14} aria-hidden />{t("Marcar como publicado")}</Button>}<Button size="sm" variant="ghost" className="px-2" onClick={() => void setStatus(s, "dismissed")}><X size={14} aria-hidden />{t("Descartar")}</Button></div>
