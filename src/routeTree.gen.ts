@@ -40,6 +40,7 @@ import { Route as TraeTusMonedasRouteImport } from './routes/trae-tus-monedas'
 import { Route as TrumpRouteImport } from './routes/trump'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
+import { Route as BlogAutocustodiaLlaveInteligenteRouteImport } from './routes/blog/autocustodia-llave-inteligente'
 import { Route as BlogBitcoinAtmsFormaCaraRiesgosaRouteImport } from './routes/blog/bitcoin-atms-forma-cara-riesgosa'
 import { Route as BlogCamarasPrivacidadGooglePrivyRouteImport } from './routes/blog/camaras-privacidad-google-privy'
 import { Route as BlogDeMicroprestamosAMicroahorroRouteImport } from './routes/blog/de-microprestamos-a-microahorro'
@@ -122,6 +123,7 @@ import { Route as EnBlogQuickLoanDontBurnItBitcoinRouteImport } from './routes/e
 import { Route as EnBlogSecretSitesMakeMoneyDigitalDollarsRouteImport } from './routes/en/blog/secret-sites-make-money-digital-dollars'
 import { Route as EnBlogWhatIsGta6CoinRouteImport } from './routes/en/blog/what-is-gta6-coin'
 import { Route as EnBlogWhatIsScamLikelyCallsDefiSecurityRouteImport } from './routes/en/blog/what-is-scam-likely-calls-defi-security'
+import { Route as EnBlogWhatIsSelfCustodyCryptoRouteImport } from './routes/en/blog/what-is-self-custody-crypto'
 import { Route as EnGuidesIndexRouteImport } from './routes/en/guides/index'
 import { Route as EnGuidesAddDollarsWithCoinbaseRouteImport } from './routes/en/guides/add-dollars-with-coinbase'
 import { Route as EnGuidesAvoidInvestmentScamsRouteImport } from './routes/en/guides/avoid-investment-scams'
@@ -314,6 +316,12 @@ const BlogIndexRoute = BlogIndexRouteImport.update({
   path: '/blog/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogAutocustodiaLlaveInteligenteRoute =
+  BlogAutocustodiaLlaveInteligenteRouteImport.update({
+    id: '/blog/autocustodia-llave-inteligente',
+    path: '/blog/autocustodia-llave-inteligente',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogBitcoinAtmsFormaCaraRiesgosaRoute =
   BlogBitcoinAtmsFormaCaraRiesgosaRouteImport.update({
     id: '/blog/bitcoin-atms-forma-cara-riesgosa',
@@ -768,6 +776,12 @@ const EnBlogWhatIsScamLikelyCallsDefiSecurityRoute =
     path: '/en/blog/what-is-scam-likely-calls-defi-security',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogWhatIsSelfCustodyCryptoRoute =
+  EnBlogWhatIsSelfCustodyCryptoRouteImport.update({
+    id: '/en/blog/what-is-self-custody-crypto',
+    path: '/en/blog/what-is-self-custody-crypto',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnGuidesIndexRoute = EnGuidesIndexRouteImport.update({
   id: '/en/guides/',
   path: '/en/guides/',
@@ -1008,6 +1022,7 @@ export interface FileRoutesByFullPath {
   '/trae-tus-monedas': typeof TraeTusMonedasRoute
   '/trump': typeof TrumpRoute
   '/wallet': typeof WalletRoute
+  '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
@@ -1090,6 +1105,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
+  '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -1159,6 +1175,7 @@ export interface FileRoutesByTo {
   '/trae-tus-monedas': typeof TraeTusMonedasRoute
   '/trump': typeof TrumpRoute
   '/wallet': typeof WalletRoute
+  '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
@@ -1241,6 +1258,7 @@ export interface FileRoutesByTo {
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
+  '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -1311,6 +1329,7 @@ export interface FileRoutesById {
   '/trae-tus-monedas': typeof TraeTusMonedasRoute
   '/trump': typeof TrumpRoute
   '/wallet': typeof WalletRoute
+  '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
@@ -1393,6 +1412,7 @@ export interface FileRoutesById {
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
+  '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -1464,6 +1484,7 @@ export interface FileRouteTypes {
     | '/trae-tus-monedas'
     | '/trump'
     | '/wallet'
+    | '/blog/autocustodia-llave-inteligente'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/de-microprestamos-a-microahorro'
@@ -1546,6 +1567,7 @@ export interface FileRouteTypes {
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
+    | '/en/blog/what-is-self-custody-crypto'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
     | '/en/guides/bitcoin-coinbase-cash-app'
@@ -1615,6 +1637,7 @@ export interface FileRouteTypes {
     | '/trae-tus-monedas'
     | '/trump'
     | '/wallet'
+    | '/blog/autocustodia-llave-inteligente'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/de-microprestamos-a-microahorro'
@@ -1697,6 +1720,7 @@ export interface FileRouteTypes {
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
+    | '/en/blog/what-is-self-custody-crypto'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
     | '/en/guides/bitcoin-coinbase-cash-app'
@@ -1766,6 +1790,7 @@ export interface FileRouteTypes {
     | '/trae-tus-monedas'
     | '/trump'
     | '/wallet'
+    | '/blog/autocustodia-llave-inteligente'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/de-microprestamos-a-microahorro'
@@ -1848,6 +1873,7 @@ export interface FileRouteTypes {
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
+    | '/en/blog/what-is-self-custody-crypto'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
     | '/en/guides/bitcoin-coinbase-cash-app'
@@ -1918,6 +1944,7 @@ export interface RootRouteChildren {
   TraeTusMonedasRoute: typeof TraeTusMonedasRoute
   TrumpRoute: typeof TrumpRoute
   WalletRoute: typeof WalletRoute
+  BlogAutocustodiaLlaveInteligenteRoute: typeof BlogAutocustodiaLlaveInteligenteRoute
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   BlogCamarasPrivacidadGooglePrivyRoute: typeof BlogCamarasPrivacidadGooglePrivyRoute
   BlogDeMicroprestamosAMicroahorroRoute: typeof BlogDeMicroprestamosAMicroahorroRoute
@@ -2000,6 +2027,7 @@ export interface RootRouteChildren {
   EnBlogSecretSitesMakeMoneyDigitalDollarsRoute: typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   EnBlogWhatIsGta6CoinRoute: typeof EnBlogWhatIsGta6CoinRoute
   EnBlogWhatIsScamLikelyCallsDefiSecurityRoute: typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
+  EnBlogWhatIsSelfCustodyCryptoRoute: typeof EnBlogWhatIsSelfCustodyCryptoRoute
   EnGuidesAddDollarsWithCoinbaseRoute: typeof EnGuidesAddDollarsWithCoinbaseRoute
   EnGuidesAvoidInvestmentScamsRoute: typeof EnGuidesAvoidInvestmentScamsRoute
   EnGuidesBitcoinCoinbaseCashAppRoute: typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -2256,6 +2284,13 @@ declare module '@tanstack/react-router' {
       path: '/blog'
       fullPath: '/blog/'
       preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/autocustodia-llave-inteligente': {
+      id: '/blog/autocustodia-llave-inteligente'
+      path: '/blog/autocustodia-llave-inteligente'
+      fullPath: '/blog/autocustodia-llave-inteligente'
+      preLoaderRoute: typeof BlogAutocustodiaLlaveInteligenteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/bitcoin-atms-forma-cara-riesgosa': {
@@ -2832,6 +2867,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/what-is-self-custody-crypto': {
+      id: '/en/blog/what-is-self-custody-crypto'
+      path: '/en/blog/what-is-self-custody-crypto'
+      fullPath: '/en/blog/what-is-self-custody-crypto'
+      preLoaderRoute: typeof EnBlogWhatIsSelfCustodyCryptoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/guides/': {
       id: '/en/guides/'
       path: '/en/guides'
@@ -3118,6 +3160,7 @@ const rootRouteChildren: RootRouteChildren = {
   TraeTusMonedasRoute: TraeTusMonedasRoute,
   TrumpRoute: TrumpRoute,
   WalletRoute: WalletRoute,
+  BlogAutocustodiaLlaveInteligenteRoute: BlogAutocustodiaLlaveInteligenteRoute,
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: BlogBitcoinAtmsFormaCaraRiesgosaRoute,
   BlogCamarasPrivacidadGooglePrivyRoute: BlogCamarasPrivacidadGooglePrivyRoute,
   BlogDeMicroprestamosAMicroahorroRoute: BlogDeMicroprestamosAMicroahorroRoute,
@@ -3213,6 +3256,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogWhatIsGta6CoinRoute: EnBlogWhatIsGta6CoinRoute,
   EnBlogWhatIsScamLikelyCallsDefiSecurityRoute:
     EnBlogWhatIsScamLikelyCallsDefiSecurityRoute,
+  EnBlogWhatIsSelfCustodyCryptoRoute: EnBlogWhatIsSelfCustodyCryptoRoute,
   EnGuidesAddDollarsWithCoinbaseRoute: EnGuidesAddDollarsWithCoinbaseRoute,
   EnGuidesAvoidInvestmentScamsRoute: EnGuidesAvoidInvestmentScamsRoute,
   EnGuidesBitcoinCoinbaseCashAppRoute: EnGuidesBitcoinCoinbaseCashAppRoute,

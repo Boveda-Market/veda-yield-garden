@@ -15,11 +15,13 @@ import jobsCover from "@/assets/blog/ink-jobs.jpg.asset.json";
 import loanCover from "@/assets/blog/ink-loan.jpg.asset.json";
 import microCover from "@/assets/blog/microsavings-conceptual-ink.jpg.asset.json";
 import liquidityCover from "@/assets/blog/liquidity-pool-exchange-booth.jpg";
+import smartKeyCover from "@/assets/blog/self-custody-smart-key.jpg";
 import thanksgivingCover from "@/assets/blog/thanksgiving-real-progress.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/autocustodia-llave-inteligente": "smartkey",
   "/blog/piscina-de-liquidez-explicada": "booth",
   "/blog/mito-hacerse-millonario-cripto-leyes": "thanksgiving",
   "/blog/de-microprestamos-a-microahorro": "micro",
@@ -42,6 +44,14 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  smartkey: {
+    url: smartKeyCover,
+    width: 1200, height: 640,
+    altEs: "Ilustración en tinta y acuarela: a la izquierda un empleado de valet cuelga llaves y entrega un ticket a un hombre preocupado; a la derecha una mujer abre su carro con una llave inteligente y su celular en la mano.",
+    altEn: "Ink-and-watercolor illustration: on the left a valet attendant hangs keys and hands a ticket to a worried man; on the right a woman unlocks her car with a smart key and her phone in hand.",
+    capEs: "Escena ilustrativa: entregar tu llave al valet o llevarla en tu bolsillo.",
+    capEn: "Illustrative scene: handing your key to the valet or keeping it in your pocket.",
+  },
   booth: {
     url: liquidityCover,
     width: 1200, height: 640,

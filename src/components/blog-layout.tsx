@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/autocustodia-llave-inteligente", toEn: "/en/blog/what-is-self-custody-crypto", date: "2026-11-29", minutes: 6, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "¿Valet parking o llave en mano? Qué significa realmente la autocustodia en cripto",
+    titleEn: "Valet Parking or Smart Key in Hand? What Self-Custody Actually Means in Crypto",
+    desc: "La autocustodia explicada con la llave inteligente de tu carro: quién guarda tu dinero, quién puede pausarlo y cómo tener el control sin frases de 24 palabras.",
+    descEn: "Self-custody explained with your car's smart key: who holds your money, who can pause it and how to stay in control without 24-word phrases.",
+  },
+  {
     to: "/blog/piscina-de-liquidez-explicada", toEn: "/en/blog/crypto-liquidity-pool-explained", date: "2026-11-29", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Piscina de liquidez (liquidity pool) explicada sin enredos: cómo cobrar comisiones como una casa de cambio",
