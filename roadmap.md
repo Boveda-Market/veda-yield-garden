@@ -183,6 +183,8 @@
 - [x] Convertir también la portada de GTA6 a tinta y acuarela (petición posterior del usuario), verificada ES/EN en móvil y escritorio.
 
 # Estrategias de ahorro
+- [x] Añadir «Comprobar depósitos» sin firmas ni envíos, resultados por bóveda y 34 pruebas; verificar acceso y pantalla móvil/escritorio.
+- [ ] Ejecutar ambas simulaciones con la sesión real del titular: bloqueado para el agente por falta de acceso a la sesión Privy; el titular puede usar «Comprobar depósitos».
 - [x] Resumir el alcance para recibir ajustes del usuario antes de cambiar los flujos financieros.
 - [x] Presentación de estrategias individuales y Bitcoin/TRUMP con reparto inicial 50/50.
 - [x] Gráfica: índice de precios base 100, distinto del saldo y los intereses personales.

@@ -11,6 +11,8 @@ import { preparePilotDeposit } from "@/lib/pilot-deposit.functions";
 import { prepareRealRebalance } from "@/lib/rebalance.functions";
 import { getRealWallet } from "@/lib/solana.functions";
 import { checkStrategyOperation } from "@/lib/strategy.functions";
+import { simulateRealDeposit } from "@/lib/deposit-simulation.functions";
+import { validateStrategyLegs, type StrategyValidationLeg } from "@/lib/strategy-validation";
 import { decimalToUnits, unitsToDecimal } from "@/lib/onboarding";
 import { STRATEGY_ID, STRATEGY_LIVE_ENABLED, strategyBudget } from "@/lib/strategies";
 import { readStrategyJournal, runStrategy, strategyJournalKey, type StrategyJournal, type StrategyStep } from "@/lib/strategy-flow";
@@ -43,6 +45,8 @@ export function StrategyDeposit({ wallet, initialAmount = "20", onClose }: { wal
   const center = useServerFn(prepareRealRebalance);
   const read = useServerFn(getRealWallet);
   const check = useServerFn(checkStrategyOperation);
+  const simulate = useServerFn(simulateRealDeposit);
+  const [validation, setValidation] = useState<{ half: bigint; charge: bigint; legs: StrategyValidationLeg[] } | null>(null);
   const [amount, setAmount] = useState(initialAmount || "20");
   const [journal, setJournal] = useState<StrategyJournal | null>(null);
   const [busy, setBusy] = useState(false);
@@ -61,7 +65,8 @@ export function StrategyDeposit({ wallet, initialAmount = "20", onClose }: { wal
   const typed = decimalToUnits(amount, 6);
   const validAmount = typed != null && typed >= 1_000_000n && typed <= 5_000_000_000n;
   const budget = wallet && balance != null && quote.data ? strategyBudget(amount, quote.data.charge, balance) : null;
-  const half = journal ? BigInt(journal.half) : budget?.half ?? (decimalToUnits(amount, 6) ?? 0n) / 2n;
+  const half = journal ? BigInt(journal.half) : validation?.half ?? budget?.half ?? (decimalToUnits(amount, 6) ?? 0n) / 2n;
+  useEffect(() => { setValidation(null); setMessage(null); }, [wallet, amount]);
   useEffect(() => { if (STRATEGY_LIVE_ENABLED && wallet) setJournal(readStrategyJournal(wallet, localStorage)); }, [wallet]);
   useEffect(() => { if (STRATEGY_LIVE_ENABLED && !wallet) savePendingDeposit({ vaultId: STRATEGY_ID, amount }); }, [amount, wallet]);
   const pending = journal?.steps.some((s) => s.state === "pending") ?? false;
@@ -152,13 +157,40 @@ export function StrategyDeposit({ wallet, initialAmount = "20", onClose }: { wal
     if (done && wallet) localStorage.removeItem(strategyJournalKey(wallet));
     clearPendingDeposit(); clearResumeDeposit(); onClose();
   }
-  if (!STRATEGY_LIVE_ENABLED) return <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}><ActionSheetContent>
+  async function validate() {
+    if (!wallet || !validAmount || running.current || !session.authenticated) return;
+    running.current = true; setBusy(true); setMessage(null); setValidation(null);
+    try {
+      const fresh = await read({ data: { wallet } });
+      if (!fresh.success || !fresh.data.positionsComplete) throw new Error(t("No se pudieron verificar tus bóvedas. Inténtalo de nuevo."));
+      const q = await reserve({ data: { wallet, activation: true, strategy: STRATEGY_ID, quoteOnly: true } });
+      if (!q.success) throw new Error(t(q.error));
+      const cash = decimalToUnits(fresh.data.usdc, 6);
+      const b = cash == null ? null : strategyBudget(amount, BigInt(q.chargeMicro), cash);
+      if (!b) throw new Error(t("No tienes suficientes dólares para completar ambos depósitos."));
+      const legs = await validateStrategyLegs(wallet, b.half, fresh.data.positions, (input) => simulate({ data: input }));
+      setValidation({ half: b.half, charge: b.charge, legs });
+    } catch (e) {
+      setMessage(e instanceof Error ? t(e.message) : t("No se pudo comprobar la estrategia. Inténtalo de nuevo."));
+    } finally { running.current = false; setBusy(false); }
+  }
+  if (!STRATEGY_LIVE_ENABLED) return <Dialog open onOpenChange={(o) => { if (!o && !busy) onClose(); }}><ActionSheetContent>
     <DialogTitle>Bitcoin + TRUMP · 50/50</DialogTitle>
     <DialogDescription>{t("Reparto de cada depósito, no del valor futuro. Para otra proporción, deposita en las bóvedas por separado.")}</DialogDescription>
-    <TapAmount label={t("Cantidad ($)")} prefix="$" value={amount} onChange={(s) => setAmount(s.replace(/[^\d.]/g, "").slice(0, 16))} />
+    <TapAmount label={t("Cantidad ($)")} prefix="$" value={amount} disabled={busy} onChange={(s) => setAmount(s.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1").slice(0, 16))} />
     <div className="grid grid-cols-2 gap-3 border-y border-border py-3">{(["btc", "trump"] as const).map((id) => <div key={id}><p className="flex items-center gap-2 text-xs"><TokenIcon symbol={id === "btc" ? "BTC" : "TRUMP"} size={20} />{id === "btc" ? "Bitcoin" : "TRUMP"} · 50%</p><p className="mt-1 text-xl font-bold tabular-nums">{validAmount ? usd(half) : "—"}</p></div>)}</div>
     <p role="status" className="text-sm text-muted-foreground">{t("La activación combinada aún no está disponible. Puedes depositar en cada bóveda por separado.")}</p>
-    <Button onClick={onClose}>{t("Cerrar")}</Button>
+    {validation && <div aria-live="polite" className="grid gap-2 text-sm">
+      <p className="text-muted-foreground">{t("Activación y reserva")}: {usd(validation.charge)}</p>
+      {validation.legs.map((leg) => <p key={leg.id} className="flex items-start gap-2"><ShieldCheck size={16} className={leg.passed ? "mt-0.5 shrink-0 text-primary" : "mt-0.5 shrink-0 text-destructive"} /><span>{leg.id === "btc" ? "Bitcoin" : "TRUMP"}: {t(leg.passed ? "Simulación verificada" : leg.reason === "reserve" ? "Falta reserva de operaciones para comprobar el depósito." : leg.reason === "position" ? "Esta bóveda necesita completar su mantenimiento antes del depósito." : "El depósito no superó las comprobaciones. Inténtalo de nuevo.")}</span></p>)}
+      <p className="text-xs text-muted-foreground">{t("No se movió dinero. Estas comprobaciones no activan la estrategia ni garantizan el siguiente depósito.")}</p>
+    </div>}
+    {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
+    <div data-sheet-actions="" className="sticky -bottom-5 -mx-5 -mb-5 grid gap-2 border-t border-border bg-background px-5 pb-5 pt-3 sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6">
+      <Button disabled={busy || !validAmount || (wallet != null && !session.authenticated)} onClick={() => { if (!wallet) setLogin(true); else void validate(); }}>{busy ? <LoaderCircle size={16} className="animate-spin motion-reduce:animate-none" /> : <ShieldCheck size={16} />}{t(busy ? "Comprobando depósitos…" : "Comprobar depósitos")}</Button>
+      <Button variant="ghost" disabled={busy} onClick={onClose}>{t("Cerrar")}</Button>
+    </div>
+    <LoginSheet open={login} onOpenChange={setLogin} title={t("Entra para comprobar los depósitos")} body={t("La comprobación no pide firmas ni mueve dinero.")} />
   </ActionSheetContent></Dialog>;
   return <Dialog open onOpenChange={(o) => { if (o || busy) return; if (!started && budget && !done && !kept) setKept(true); else close(); }}><ActionSheetContent>
     <SofiaGuide reserveClose steps={STRATEGY_STEPS} stage="strategy" blocked={busy || done || kept}>
