@@ -635,3 +635,13 @@ html.boveda-returning .boveda-returning-cover { display: contents; }
 @theme inline {
   --color-poly: var(--poly-blue);
 }
+
+/* Bitcoin + TRUMP strategy card: bitcoin orange meets presidential stripes and stars. Same in Día and Noche. */
+:root { --duo-btc: #f7931a; --duo-trump: #c8102e; --duo-navy: #0a2255; --duo-gold: #caa75e; --duo-foreground: #ffffff; --duo-ink: #0a2255; --shadow-duo: 0 18px 40px -18px rgb(247 147 26 / 0.7), 0 8px 24px -14px rgb(200 16 46 / 0.6); }
+@theme inline { --color-duo-btc: var(--duo-btc); --color-duo-trump: var(--duo-trump); --color-duo-foreground: var(--duo-foreground); --color-duo-ink: var(--duo-ink); }
+.strategy-duo { background: linear-gradient(120deg, var(--duo-btc), var(--duo-gold) 40%, var(--duo-trump) 70%, var(--duo-navy)); }
+.strategy-duo-banner {
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.4) 1.5px, transparent 2px), linear-gradient(100deg, var(--duo-btc) 0 42%, transparent 58%), linear-gradient(180deg, var(--duo-navy) 0 55%, transparent 55%), repeating-linear-gradient(180deg, var(--duo-trump) 0 5px, #fff 5px 10px);
+  background-size: 14px 14px, 100% 100%, 100% 100%, 100% 100%;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.4);
+}
