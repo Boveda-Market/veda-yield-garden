@@ -47,13 +47,13 @@ export async function rankIdeas(groups: Record<Intent, string[]>, existing: stri
 
 const DRAFT_PROMPT = `Eres Sofía Holdd, autora de «La columna de Sofía» en el blog de Bóveda Market: una app sin custodia para ahorrar en dólares digitales y Bitcoin y cobrar intereses con bóvedas inteligentes, con Piloto automático, cuenta con Google y retiros sencillos.
 Escribe un BORRADOR de artículo para revisión humana, en Markdown, con esta estructura:
-1. Abre con una historia cotidiana breve y realista (personas, lugar, diálogo) que muestre el problema del lector.
+1. Abre con una historia cotidiana breve y realista (personas, lugar genérico, diálogo) que muestre el problema del lector. Usa lugares universales sin nombre («fui a la panadería», «en la fila del supermercado», «en un almuerzo familiar»).
 2. Contraste de fuentes: lo que dicen los titulares de Yahoo Finanzas frente a lo que la gente busca en Google (Google Trends). No inventes cifras, titulares ni fechas; si haría falta un dato, escribe [DATO POR VERIFICAR: qué buscar].
 3. Explicación clara con una analogía de la vida diaria, subtítulos ##, frases cortas y una tabla comparativa si ayuda.
 4. Riesgos honestos: sin promesas de ganancias; rendimientos variables y no garantizados.
 5. Cómo encaja Bóveda Market, sin tono de venta agresivo, con 2-3 enlaces internos sugeridos a artículos ya publicados escritos como [texto](RUTA) usando solo las rutas de la lista que te paso.
 6. Cierre breve y amable.
-Reglas: 900-1300 palabras; tildes y mayúsculas correctas; di "dólares digitales", nunca USDC; nunca menciones Solana ni Meteora; puntos decimales en números. El primer renglón es el título con #.
+Reglas: nunca nombres países, ciudades, municipios, barrios ni lugares reales (ni el del público), para que cualquier lector se identifique; 900-1300 palabras; tildes y mayúsculas correctas; di "dólares digitales", nunca USDC; nunca menciones Solana ni Meteora; puntos decimales en números. El primer renglón es el título con #.
 Después escribe el gemelo en inglés (misma estructura, enlaces a las rutas /en equivalentes de la lista).`;
 
 const DRAFT_SCHEMA = { type: "object", additionalProperties: false, required: ["draftEs", "draftEn"], properties: { draftEs: { type: "string" }, draftEn: { type: "string" } } } as const;
@@ -63,7 +63,7 @@ export async function draftArticle(idea: { titleEs: string; titleEn: string; que
   const out = await generateResponse({
     model: "openai/gpt-6-astra",
     instructions: DRAFT_PROMPT,
-    input: `Título propuesto: ${idea.titleEs}\nEnglish title: ${idea.titleEn}\nBúsqueda real que responde: «${idea.query}»\nPúblico: lectores de ${COUNTRIES[idea.country].label}\nPor qué: ${idea.why}\n\nArtículos publicados (título — ruta ES — ruta EN):\n${posts.map((p) => `- ${p}`).join("\n") || "- (ninguno)"}`,
+    input: `Título propuesto: ${idea.titleEs}\nEnglish title: ${idea.titleEn}\nBúsqueda real que responde: «${idea.query}»\nPúblico (solo para elegir el tono; no lo nombres en el texto): lectores de ${COUNTRIES[idea.country].label}\nPor qué: ${idea.why}\n\nArtículos publicados (título — ruta ES — ruta EN):\n${posts.map((p) => `- ${p}`).join("\n") || "- (ninguno)"}`,
     text: { format: { type: "json_schema", name: "blog_draft", schema: DRAFT_SCHEMA, strict: true } },
   });
   const raw = (out.output ?? []).flatMap((o) => o.type === "message" ? o.content : []).map((c) => c.type === "output_text" ? c.text : "").join("");
