@@ -60,6 +60,7 @@ import { Route as BlogPrivacidadBitcoin35CentavosRouteImport } from './routes/bl
 import { Route as BlogQueEsGta6CoinRouteImport } from './routes/blog/que-es-gta6-coin'
 import { Route as BlogQueSignificaScamLikelyEstafasDefiRouteImport } from './routes/blog/que-significa-scam-likely-estafas-defi'
 import { Route as BlogSitiosSecretosDineroDolaresDigitalesRouteImport } from './routes/blog/sitios-secretos-dinero-dolares-digitales'
+import { Route as BlogTrumpOfrece5000DolaresRouteImport } from './routes/blog/trump-ofrece-5000-dolares'
 import { Route as EnIndexRouteImport } from './routes/en/index'
 import { Route as EnAboutRouteImport } from './routes/en/about'
 import { Route as EnBitcoinRouteImport } from './routes/en/bitcoin'
@@ -119,6 +120,7 @@ import { Route as EnBlogDeepfakesNvidiaMassiveSwingsRouteImport } from './routes
 import { Route as EnBlogDigitalDollarsOnYourPhoneRouteImport } from './routes/en/blog/digital-dollars-on-your-phone'
 import { Route as EnBlogDollarsOrFixedTermDepositRouteImport } from './routes/en/blog/dollars-or-fixed-term-deposit'
 import { Route as EnBlogFromMicroloansToMicroSavingsRouteImport } from './routes/en/blog/from-microloans-to-micro-savings'
+import { Route as EnBlogIsTrumpOffering5000DollarsRouteImport } from './routes/en/blog/is-trump-offering-5000-dollars'
 import { Route as EnBlogJobUncertaintySavingBitcoinAutopilotRouteImport } from './routes/en/blog/job-uncertainty-saving-bitcoin-autopilot'
 import { Route as EnBlogMeteoraHistoryAndHowItWorksRouteImport } from './routes/en/blog/meteora-history-and-how-it-works'
 import { Route as EnBlogMythGettingRichOvernightCryptoLawsRouteImport } from './routes/en/blog/myth-getting-rich-overnight-crypto-laws'
@@ -435,6 +437,12 @@ const BlogSitiosSecretosDineroDolaresDigitalesRoute =
   BlogSitiosSecretosDineroDolaresDigitalesRouteImport.update({
     id: '/blog/sitios-secretos-dinero-dolares-digitales',
     path: '/blog/sitios-secretos-dinero-dolares-digitales',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogTrumpOfrece5000DolaresRoute =
+  BlogTrumpOfrece5000DolaresRouteImport.update({
+    id: '/blog/trump-ofrece-5000-dolares',
+    path: '/blog/trump-ofrece-5000-dolares',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnIndexRoute = EnIndexRouteImport.update({
@@ -755,6 +763,12 @@ const EnBlogFromMicroloansToMicroSavingsRoute =
   EnBlogFromMicroloansToMicroSavingsRouteImport.update({
     id: '/en/blog/from-microloans-to-micro-savings',
     path: '/en/blog/from-microloans-to-micro-savings',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogIsTrumpOffering5000DollarsRoute =
+  EnBlogIsTrumpOffering5000DollarsRouteImport.update({
+    id: '/en/blog/is-trump-offering-5000-dollars',
+    path: '/en/blog/is-trump-offering-5000-dollars',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogJobUncertaintySavingBitcoinAutopilotRoute =
@@ -1079,6 +1093,7 @@ export interface FileRoutesByFullPath {
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
+  '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
   '/en/about': typeof EnAboutRoute
   '/en/bitcoin': typeof EnBitcoinRoute
   '/en/bitcoin-savings': typeof EnBitcoinSavingsRoute
@@ -1138,6 +1153,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
+  '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
@@ -1238,6 +1254,7 @@ export interface FileRoutesByTo {
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
+  '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
   '/en/about': typeof EnAboutRoute
   '/en/bitcoin': typeof EnBitcoinRoute
   '/en/bitcoin-savings': typeof EnBitcoinSavingsRoute
@@ -1297,6 +1314,7 @@ export interface FileRoutesByTo {
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
+  '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
@@ -1398,6 +1416,7 @@ export interface FileRoutesById {
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
+  '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
   '/en/about': typeof EnAboutRoute
   '/en/bitcoin': typeof EnBitcoinRoute
   '/en/bitcoin-savings': typeof EnBitcoinSavingsRoute
@@ -1457,6 +1476,7 @@ export interface FileRoutesById {
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
+  '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
@@ -1559,6 +1579,7 @@ export interface FileRouteTypes {
     | '/blog/que-es-gta6-coin'
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
+    | '/blog/trump-ofrece-5000-dolares'
     | '/en/about'
     | '/en/bitcoin'
     | '/en/bitcoin-savings'
@@ -1618,6 +1639,7 @@ export interface FileRouteTypes {
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/from-microloans-to-micro-savings'
+    | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/meteora-history-and-how-it-works'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
@@ -1718,6 +1740,7 @@ export interface FileRouteTypes {
     | '/blog/que-es-gta6-coin'
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
+    | '/blog/trump-ofrece-5000-dolares'
     | '/en/about'
     | '/en/bitcoin'
     | '/en/bitcoin-savings'
@@ -1777,6 +1800,7 @@ export interface FileRouteTypes {
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/from-microloans-to-micro-savings'
+    | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/meteora-history-and-how-it-works'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
@@ -1877,6 +1901,7 @@ export interface FileRouteTypes {
     | '/blog/que-es-gta6-coin'
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
+    | '/blog/trump-ofrece-5000-dolares'
     | '/en/about'
     | '/en/bitcoin'
     | '/en/bitcoin-savings'
@@ -1936,6 +1961,7 @@ export interface FileRouteTypes {
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/from-microloans-to-micro-savings'
+    | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/meteora-history-and-how-it-works'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
@@ -2037,6 +2063,7 @@ export interface RootRouteChildren {
   BlogQueEsGta6CoinRoute: typeof BlogQueEsGta6CoinRoute
   BlogQueSignificaScamLikelyEstafasDefiRoute: typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   BlogSitiosSecretosDineroDolaresDigitalesRoute: typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
+  BlogTrumpOfrece5000DolaresRoute: typeof BlogTrumpOfrece5000DolaresRoute
   EnAboutRoute: typeof EnAboutRoute
   EnBitcoinRoute: typeof EnBitcoinRoute
   EnBitcoinSavingsRoute: typeof EnBitcoinSavingsRoute
@@ -2096,6 +2123,7 @@ export interface RootRouteChildren {
   EnBlogDigitalDollarsOnYourPhoneRoute: typeof EnBlogDigitalDollarsOnYourPhoneRoute
   EnBlogDollarsOrFixedTermDepositRoute: typeof EnBlogDollarsOrFixedTermDepositRoute
   EnBlogFromMicroloansToMicroSavingsRoute: typeof EnBlogFromMicroloansToMicroSavingsRoute
+  EnBlogIsTrumpOffering5000DollarsRoute: typeof EnBlogIsTrumpOffering5000DollarsRoute
   EnBlogJobUncertaintySavingBitcoinAutopilotRoute: typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   EnBlogMeteoraHistoryAndHowItWorksRoute: typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   EnBlogMythGettingRichOvernightCryptoLawsRoute: typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
@@ -2503,6 +2531,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/sitios-secretos-dinero-dolares-digitales'
       fullPath: '/blog/sitios-secretos-dinero-dolares-digitales'
       preLoaderRoute: typeof BlogSitiosSecretosDineroDolaresDigitalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/trump-ofrece-5000-dolares': {
+      id: '/blog/trump-ofrece-5000-dolares'
+      path: '/blog/trump-ofrece-5000-dolares'
+      fullPath: '/blog/trump-ofrece-5000-dolares'
+      preLoaderRoute: typeof BlogTrumpOfrece5000DolaresRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/': {
@@ -2918,6 +2953,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogFromMicroloansToMicroSavingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/is-trump-offering-5000-dollars': {
+      id: '/en/blog/is-trump-offering-5000-dollars'
+      path: '/en/blog/is-trump-offering-5000-dollars'
+      fullPath: '/en/blog/is-trump-offering-5000-dollars'
+      preLoaderRoute: typeof EnBlogIsTrumpOffering5000DollarsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/job-uncertainty-saving-bitcoin-autopilot': {
       id: '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
       path: '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
@@ -3306,6 +3348,7 @@ const rootRouteChildren: RootRouteChildren = {
     BlogQueSignificaScamLikelyEstafasDefiRoute,
   BlogSitiosSecretosDineroDolaresDigitalesRoute:
     BlogSitiosSecretosDineroDolaresDigitalesRoute,
+  BlogTrumpOfrece5000DolaresRoute: BlogTrumpOfrece5000DolaresRoute,
   EnAboutRoute: EnAboutRoute,
   EnBitcoinRoute: EnBitcoinRoute,
   EnBitcoinSavingsRoute: EnBitcoinSavingsRoute,
@@ -3368,6 +3411,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogDollarsOrFixedTermDepositRoute: EnBlogDollarsOrFixedTermDepositRoute,
   EnBlogFromMicroloansToMicroSavingsRoute:
     EnBlogFromMicroloansToMicroSavingsRoute,
+  EnBlogIsTrumpOffering5000DollarsRoute: EnBlogIsTrumpOffering5000DollarsRoute,
   EnBlogJobUncertaintySavingBitcoinAutopilotRoute:
     EnBlogJobUncertaintySavingBitcoinAutopilotRoute,
   EnBlogMeteoraHistoryAndHowItWorksRoute:

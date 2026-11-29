@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/trump-ofrece-5000-dolares", toEn: "/en/blog/is-trump-offering-5000-dollars", date: "2026-11-29", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "¿Trump ofrece $5,000? Qué verificar antes de contar con ese dinero",
+    titleEn: "Is Trump Offering $5,000? What to Check Before Counting on That Money",
+    desc: "Una propuesta no es un depósito. Cómo saber si un pago del gobierno es real, qué revisar antes de hacer planes y cómo evitar estafas que piden dinero para «activarlo».",
+    descEn: "A proposal isn't a deposit. How to tell whether a government payment is real, what to check before making plans and how to avoid scams that ask for money to “activate” it.",
+  },
+  {
     to: "/blog/ahorrar-vs-invertir", toEn: "/en/blog/saving-vs-investing", date: "2026-11-29", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Para una emergencia o para el futuro? Ahorrar vs. invertir sin enredos",

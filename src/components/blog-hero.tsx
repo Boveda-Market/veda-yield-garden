@@ -18,11 +18,13 @@ import liquidityCover from "@/assets/blog/liquidity-pool-exchange-booth.jpg";
 import smartKeyCover from "@/assets/blog/self-custody-smart-key.jpg";
 import savingInvestCover from "@/assets/blog/saving-vs-investing.jpg";
 import fixedTermCover from "@/assets/blog/dollars-or-fixed-term.jpg";
+import trumpCheckCover from "@/assets/blog/trump-5000-check.jpg";
 import thanksgivingCover from "@/assets/blog/thanksgiving-real-progress.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/trump-ofrece-5000-dolares": "trumpcheck",
   "/blog/ahorrar-vs-invertir": "saveinvest",
   "/blog/dolares-o-plazo-fijo": "fixedterm",
   "/blog/autocustodia-llave-inteligente": "smartkey",
@@ -48,6 +50,14 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  trumpcheck: {
+    url: trumpCheckCover,
+    width: 1200, height: 640,
+    altEs: "Ilustración en tinta y acuarela: en la fila del supermercado, una mujer duda mirando en su celular la imagen de un cheque de $5,000 mientras su hermano señala la pantalla con desconfianza.",
+    altEn: "Ink-and-watercolor illustration: in a supermarket checkout line, a doubtful woman looks at a $5,000 check image on her phone while her brother points at the screen skeptically.",
+    capEs: "Escena ilustrativa: antes de contar con un cheque, verifica de dónde viene.",
+    capEn: "Illustrative scene: before counting on a check, verify where it comes from.",
+  },
   saveinvest: {
     url: savingInvestCover,
     width: 1200, height: 640,
