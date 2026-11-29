@@ -1,0 +1,55 @@
+import { createServerFn } from "@tanstack/react-start";
+import { approveInput, exploreInput, listInput, setStatusInput, type BlogIdea, type Intent, type SavedIdea } from "./blog-ideas";
+
+type Fail = { success: false; error: string };
+const DENIED = "Solo la wallet de tesorería verificada puede usar las ideas del blog.";
+
+/** Operator-only: real search questions for a topic plus the 3 best article ideas. */
+export const exploreBlogIdeas = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => exploreInput.parse(d))
+  .handler(async ({ data }): Promise<{ success: true; groups: Record<Intent, string[]>; ideas: BlogIdea[] } | Fail> => {
+    try { const { payoutAdmin } = await import("./affiliate.functions"); await payoutAdmin(data.token); } catch { return { success: false, error: DENIED }; }
+    try {
+      const s = await import("./blog-ideas.server");
+      const groups = await s.collectQuestions(data.seed, data.lang);
+      if (!Object.values(groups).some((g) => g.length)) return { success: false, error: "No encontramos preguntas para ese tema. Prueba otra palabra." };
+      let ideas: BlogIdea[] = [];
+      try { ideas = await s.rankIdeas(groups, data.existing); } catch (e) { console.error("blog ideas AI failed:", e); }
+      return { success: true, groups, ideas };
+    } catch (e) { console.error("blog ideas failed:", e); return { success: false, error: "No se pudieron buscar las preguntas. Inténtalo de nuevo." }; }
+  });
+
+export const approveBlogIdea = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => approveInput.parse(d))
+  .handler(async ({ data }): Promise<{ success: true } | Fail> => {
+    try {
+      const { payoutAdmin } = await import("./affiliate.functions");
+      const { db } = await payoutAdmin(data.token);
+      const i = data.idea;
+      const { error } = await db.from("blog_topic_ideas").insert({ seed: data.seed, title_es: i.titleEs, title_en: i.titleEn, query: i.query, intent: i.intent, why: i.why, score: i.score });
+      return error ? { success: false, error: "No se pudo guardar el tema." } : { success: true };
+    } catch { return { success: false, error: DENIED }; }
+  });
+
+export const listBlogIdeas = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => listInput.parse(d))
+  .handler(async ({ data }): Promise<{ success: true; items: SavedIdea[] } | Fail> => {
+    try {
+      const { payoutAdmin } = await import("./affiliate.functions");
+      const { db } = await payoutAdmin(data.token);
+      const { data: rows, error } = await db.from("blog_topic_ideas").select("*").neq("status", "dismissed").order("created_at", { ascending: false }).limit(50);
+      if (error) return { success: false, error: "No se pudieron cargar los temas." };
+      return { success: true, items: (rows ?? []).map((r) => ({ id: r.id, seed: r.seed, titleEs: r.title_es, titleEn: r.title_en, query: r.query, intent: r.intent as Intent, why: r.why, score: r.score, status: r.status as SavedIdea["status"], createdAt: r.created_at })) };
+    } catch { return { success: false, error: DENIED }; }
+  });
+
+export const setBlogIdeaStatus = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => setStatusInput.parse(d))
+  .handler(async ({ data }): Promise<{ success: true } | Fail> => {
+    try {
+      const { payoutAdmin } = await import("./affiliate.functions");
+      const { db } = await payoutAdmin(data.token);
+      const { error } = await db.from("blog_topic_ideas").update({ status: data.status }).eq("id", data.id);
+      return error ? { success: false, error: "No se pudo actualizar." } : { success: true };
+    } catch { return { success: false, error: DENIED }; }
+  });

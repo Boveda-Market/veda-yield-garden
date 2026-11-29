@@ -153,6 +153,7 @@ import { Route as EnGuidesWithdrawToRevolutRouteImport } from './routes/en/guide
 import { Route as EnGuidesWithdrawToRobinhoodRouteImport } from './routes/en/guides/withdraw-to-robinhood'
 import { Route as EnGuidesWithdrawToStrikeRouteImport } from './routes/en/guides/withdraw-to-strike'
 import { Route as EnGuidesWithdrawToVenmoRouteImport } from './routes/en/guides/withdraw-to-venmo'
+import { Route as ApiPublicJobsBlogIdeasRouteImport } from './routes/api/public/jobs/blog-ideas'
 import { Route as ApiPublicJobsCheckSystemStatusRouteImport } from './routes/api/public/jobs/check-system-status'
 import { Route as ApiPublicJobsIndexnowRouteImport } from './routes/api/public/jobs/indexnow'
 import { Route as ApiPublicJobsMarketPulseRouteImport } from './routes/api/public/jobs/market-pulse'
@@ -952,6 +953,11 @@ const EnGuidesWithdrawToVenmoRoute = EnGuidesWithdrawToVenmoRouteImport.update({
   path: '/en/guides/withdraw-to-venmo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsBlogIdeasRoute = ApiPublicJobsBlogIdeasRouteImport.update({
+  id: '/api/public/jobs/blog-ideas',
+  path: '/api/public/jobs/blog-ideas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJobsCheckSystemStatusRoute =
   ApiPublicJobsCheckSystemStatusRouteImport.update({
     id: '/api/public/jobs/check-system-status',
@@ -1142,6 +1148,7 @@ export interface FileRoutesByFullPath {
   '/en/guides/withdraw-to-venmo': typeof EnGuidesWithdrawToVenmoRoute
   '/en/blog/': typeof EnBlogIndexRoute
   '/en/guides/': typeof EnGuidesIndexRoute
+  '/api/public/jobs/blog-ideas': typeof ApiPublicJobsBlogIdeasRoute
   '/api/public/jobs/check-system-status': typeof ApiPublicJobsCheckSystemStatusRoute
   '/api/public/jobs/indexnow': typeof ApiPublicJobsIndexnowRoute
   '/api/public/jobs/market-pulse': typeof ApiPublicJobsMarketPulseRoute
@@ -1296,6 +1303,7 @@ export interface FileRoutesByTo {
   '/en/guides/withdraw-to-venmo': typeof EnGuidesWithdrawToVenmoRoute
   '/en/blog': typeof EnBlogIndexRoute
   '/en/guides': typeof EnGuidesIndexRoute
+  '/api/public/jobs/blog-ideas': typeof ApiPublicJobsBlogIdeasRoute
   '/api/public/jobs/check-system-status': typeof ApiPublicJobsCheckSystemStatusRoute
   '/api/public/jobs/indexnow': typeof ApiPublicJobsIndexnowRoute
   '/api/public/jobs/market-pulse': typeof ApiPublicJobsMarketPulseRoute
@@ -1451,6 +1459,7 @@ export interface FileRoutesById {
   '/en/guides/withdraw-to-venmo': typeof EnGuidesWithdrawToVenmoRoute
   '/en/blog/': typeof EnBlogIndexRoute
   '/en/guides/': typeof EnGuidesIndexRoute
+  '/api/public/jobs/blog-ideas': typeof ApiPublicJobsBlogIdeasRoute
   '/api/public/jobs/check-system-status': typeof ApiPublicJobsCheckSystemStatusRoute
   '/api/public/jobs/indexnow': typeof ApiPublicJobsIndexnowRoute
   '/api/public/jobs/market-pulse': typeof ApiPublicJobsMarketPulseRoute
@@ -1607,6 +1616,7 @@ export interface FileRouteTypes {
     | '/en/guides/withdraw-to-venmo'
     | '/en/blog/'
     | '/en/guides/'
+    | '/api/public/jobs/blog-ideas'
     | '/api/public/jobs/check-system-status'
     | '/api/public/jobs/indexnow'
     | '/api/public/jobs/market-pulse'
@@ -1761,6 +1771,7 @@ export interface FileRouteTypes {
     | '/en/guides/withdraw-to-venmo'
     | '/en/blog'
     | '/en/guides'
+    | '/api/public/jobs/blog-ideas'
     | '/api/public/jobs/check-system-status'
     | '/api/public/jobs/indexnow'
     | '/api/public/jobs/market-pulse'
@@ -1915,6 +1926,7 @@ export interface FileRouteTypes {
     | '/en/guides/withdraw-to-venmo'
     | '/en/blog/'
     | '/en/guides/'
+    | '/api/public/jobs/blog-ideas'
     | '/api/public/jobs/check-system-status'
     | '/api/public/jobs/indexnow'
     | '/api/public/jobs/market-pulse'
@@ -2070,6 +2082,7 @@ export interface RootRouteChildren {
   EnGuidesWithdrawToVenmoRoute: typeof EnGuidesWithdrawToVenmoRoute
   EnBlogIndexRoute: typeof EnBlogIndexRoute
   EnGuidesIndexRoute: typeof EnGuidesIndexRoute
+  ApiPublicJobsBlogIdeasRoute: typeof ApiPublicJobsBlogIdeasRoute
   ApiPublicJobsCheckSystemStatusRoute: typeof ApiPublicJobsCheckSystemStatusRoute
   ApiPublicJobsIndexnowRoute: typeof ApiPublicJobsIndexnowRoute
   ApiPublicJobsMarketPulseRoute: typeof ApiPublicJobsMarketPulseRoute
@@ -3090,6 +3103,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnGuidesWithdrawToVenmoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/blog-ideas': {
+      id: '/api/public/jobs/blog-ideas'
+      path: '/api/public/jobs/blog-ideas'
+      fullPath: '/api/public/jobs/blog-ideas'
+      preLoaderRoute: typeof ApiPublicJobsBlogIdeasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/check-system-status': {
       id: '/api/public/jobs/check-system-status'
       path: '/api/public/jobs/check-system-status'
@@ -3307,6 +3327,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnGuidesWithdrawToVenmoRoute: EnGuidesWithdrawToVenmoRoute,
   EnBlogIndexRoute: EnBlogIndexRoute,
   EnGuidesIndexRoute: EnGuidesIndexRoute,
+  ApiPublicJobsBlogIdeasRoute: ApiPublicJobsBlogIdeasRoute,
   ApiPublicJobsCheckSystemStatusRoute: ApiPublicJobsCheckSystemStatusRoute,
   ApiPublicJobsIndexnowRoute: ApiPublicJobsIndexnowRoute,
   ApiPublicJobsMarketPulseRoute: ApiPublicJobsMarketPulseRoute,

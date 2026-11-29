@@ -251,6 +251,45 @@ export type Database = {
         }
         Relationships: []
       }
+      blog_topic_ideas: {
+        Row: {
+          created_at: string
+          id: string
+          intent: string
+          query: string
+          score: number
+          seed: string
+          status: string
+          title_en: string
+          title_es: string
+          why: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          intent: string
+          query: string
+          score: number
+          seed: string
+          status?: string
+          title_en: string
+          title_es: string
+          why: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          intent?: string
+          query?: string
+          score?: number
+          seed?: string
+          status?: string
+          title_en?: string
+          title_es?: string
+          why?: string
+        }
+        Relationships: []
+      }
       cashapp_withdraw_alerts: {
         Row: {
           btc: string
