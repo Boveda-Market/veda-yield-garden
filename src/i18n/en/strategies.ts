@@ -96,6 +96,8 @@ export const strategies: Record<string, string> = {
   "Estrategia": "Strategy",
   "Manejar": "Manage",
   "Retirar o cerrar": "Withdraw or close",
+  "Toca Bitcoin o TRUMP para ver su rendimiento. Se manejan juntas.": "Tap Bitcoin or TRUMP to see its yield. They are managed together.",
+  "Ver rendimiento de": "See yield of",
   "Las dos bóvedas de tu estrategia se manejan juntas: cosechas, añades o retiras de las dos a la vez. También puedes abrir Bitcoin o TRUMP por separado desde Bóvedas.": "Both vaults in your strategy are managed together: you harvest, add or withdraw from both at once. You can also open Bitcoin or TRUMP separately from Vaults.",
   "Estrategia Bitcoin + TRUMP": "Bitcoin + TRUMP strategy",
   "Añade dólares a tu misma estrategia": "Add dollars to your same strategy",
