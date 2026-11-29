@@ -101,7 +101,6 @@ const STATIONS: Station[] = [
   { target: "[data-tour='markets']", tone: "trump", area: "Doble o Nada", text: "Rondas de 15 minutos en dólares: pronosticas si el precio sube o baja y cobras tu premio si aciertas. Este servicio externo puede no estar disponible en algunos países." },
   { target: "[data-tour='portfolio']", tone: "met", area: "Mi Portafolio", text: "Aquí aparecen tus nuevas bóvedas y estrategias cuando se confirman. Revisa su valor, añade dólares, cosecha o retira; las dos bóvedas de una estrategia se manejan juntas." },
   { target: "[data-tour='wallet']", tone: "btc", area: "Billetera", text: "Tus dólares listos para usar: añade fondos con tarjeta o banco y retira a tu cuenta sin plazos.", note: "Sujeto a verificación de identidad." },
-  { target: null, tone: "trump", area: "Seguridad", text: "Solo eliges y autorizas; la tecnologia de piloto automatico de Boveda Market atiende las bóvedas por tí. ." },
 ];
 const ORB = 60;
 
