@@ -2125,7 +2125,7 @@ export const extra: Record<string, string> = {
   "¿Te muestro en 1 minuto cómo funciona Bóveda Market? Puedes explorar sin cuenta.": "Want a 1-minute look at how Bóveda Market works? You can explore without an account.",
   "Hacer el tour con Sofía": "Take the tour with Sofia",
   "Aquí tus dólares trabajan en mercados públicos y generan comisiones 24/7 de forma automática.": "Here your dollars work in public markets and earn fees 24/7, automatically.",
-  "Rondas de 15 minutos en dólares: pronosticas si el precio sube o baja y cobras tu premio si aciertas.": "15-minute rounds in dollars: call whether the price goes up or down and collect your prize if you're right.",
+  "Rondas de 15 minutos en dólares: pronosticas si el precio sube o baja y cobras tu premio si aciertas. Este servicio externo puede no estar disponible en algunos países.": "15-minute rounds in dollars: call whether the price goes up or down and collect your prize if you're right. This external service may not be available in some countries.",
   "Aquí aparecen tus nuevas bóvedas y estrategias cuando se confirman. Revisa su valor, añade dólares, cosecha o retira; las dos bóvedas de una estrategia se manejan juntas.": "Your new vaults and strategies appear here once confirmed. Check their value, add dollars, harvest or withdraw; both vaults in a strategy are managed together.",
   "Tus dólares listos para usar: añade fondos con tarjeta o banco y retira a tu cuenta sin plazos.": "Your dollars, ready to use: add funds by card or bank and withdraw to your account with no lock-ups.",
   "Sujeto a verificación de identidad.": "Subject to identity verification.",
