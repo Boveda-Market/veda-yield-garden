@@ -19,11 +19,11 @@ export function StrategyCard({ onOpen }: { onOpen: () => void }) {
 /** Returning users (strategy open now or opened before) get this standout two-column button inside the vault grid instead of the big intro card. */
 export function StrategyPill({ active, onOpen }: { active: boolean; onOpen: () => void }) {
   const t = useT();
-  return <button type="button" data-tour="strategy" onClick={onOpen} className={`col-span-2 rounded-2xl bg-[linear-gradient(135deg,#f7931a,#caa75e,#b91c1c)] p-[2px] text-left shadow-lg transition active:scale-95 sm:col-span-3 lg:col-span-4 ${active ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : ""}`}>
-    <span className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-[14px] bg-card px-3 py-3">
+  return <button type="button" data-tour="strategy" onClick={onOpen} className={`col-span-2 rounded-full bg-[linear-gradient(135deg,#f7931a,#caa75e,#b91c1c)] p-[2px] text-left shadow-lg transition active:scale-95 ${active ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : ""}`}>
+    <span className="flex items-center gap-2 rounded-full bg-card px-3 py-2.5">
       <span className="flex shrink-0 -space-x-2"><TokenIcon symbol="BTC" size={26} /><TokenIcon symbol="TRUMP" size={26} /></span>
-      <span className="min-w-0"><span className="block truncate font-display text-base font-extrabold leading-tight">{t("Estrategia Bitcoin + TRUMP")}</span><span className="block truncate text-[11px] text-muted-foreground">{active ? t("Añade dólares a tu misma estrategia") : t("Vuelve a activarla en un toque")}</span></span>
-      {active ? <span className="flex shrink-0 items-center gap-1 rounded-full bg-primary/15 px-2 py-1 text-[11px] font-bold text-primary"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live motion-reduce:animate-none" />{t("Activa")}</span> : <span className="shrink-0 rounded-full bg-muted px-2 py-1 text-[11px] font-bold">{t("Activar")}</span>}
+      <span className="min-w-0 flex-1"><span className="block truncate font-display text-sm font-extrabold leading-tight">{t("Estrategia Bitcoin + TRUMP")}</span><span className="block truncate text-[11px] text-muted-foreground">{active ? t("Añade dólares a tu misma estrategia") : t("Vuelve a activarla en un toque")}</span></span>
+      {active ? <span className="flex shrink-0 items-center gap-1 rounded-full bg-primary/15 px-2 py-1 text-[11px] font-bold text-primary"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live motion-reduce:animate-none" />{t("Activa")}</span> : <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-[11px] font-bold">{t("Activar")}</span>}
     </span>
   </button>;
 }
