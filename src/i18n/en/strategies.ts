@@ -89,4 +89,9 @@ export const strategies: Record<string, string> = {
   "Manejar": "Manage",
   "Retirar o cerrar": "Withdraw or close",
   "Las dos bóvedas de tu estrategia se manejan juntas: cosechas, añades o retiras de las dos a la vez; no se pueden separar ni mover.": "Both vaults in your strategy are managed together: you harvest, add or withdraw from both at once; they can't be split or moved.",
+  "Estrategia Bitcoin + TRUMP": "Bitcoin + TRUMP strategy",
+  "Añade dólares a tu misma estrategia": "Add dollars to your same strategy",
+  "Vuelve a activarla en un toque": "Turn it back on in one tap",
+  "Activa": "Active",
+  "Activar": "Activate",
 };
