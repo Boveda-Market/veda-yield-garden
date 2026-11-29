@@ -191,7 +191,8 @@
 - [x] Indicador consultado de Piloto automático y ayuda de Sofía en tour/asistente, ES/EN.
 - [x] Pruebas unitarias de cálculos, autorizaciones, errores y reanudación; catálogo/acceso ES/EN en 360×640, 390×844 y escritorio.
 - [x] Habilitar el depósito combinado para la prueba real autorizada, con simulaciones nuevas de ambas bóvedas y comprobación de pendientes sin firmas adicionales.
-- [ ] Validación final con sesión del titular y depósitos autorizados; requiere acceso real y autorización antes de mover fondos.
+- [x] Validación final con sesión del titular y depósitos autorizados: depósito real de la estrategia abrió ambas posiciones y el par quedó registrado.
+- [x] Tarjeta conjunta de estrategia: añadir dólares juntas (50/50 por defecto), cosechar ambas y cerrar ambas; sin acciones individuales.
 
 # Reintentos del Piloto Automático
 - [x] Separar la espera de 5 minutos por posición y comprobar que una bóveda sin liquidez no bloquea otras.
