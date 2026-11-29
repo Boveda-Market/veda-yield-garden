@@ -24,7 +24,7 @@ export type StrategyDeps = {
 };
 
 /** Public signatures only, no signed bytes or reusable authorizations stored. Always called after a user's confirmation. */
-export async function runStrategy(initial: StrategyJournal, deps: StrategyDeps) {
+export async function runStrategy(initial: StrategyJournal, deps: StrategyDeps, options: { checkOnly?: boolean } = {}) {
   const journal = structuredClone(initial);
   const update = () => deps.save(structuredClone(journal));
   for (const step of journal.steps) {
@@ -36,6 +36,11 @@ export async function runStrategy(initial: StrategyJournal, deps: StrategyDeps) 
       step.state = "ready"; delete step.signature; delete step.blockhash; delete step.position; delete step.lastValidBlockHeight; delete step.lamports; update();
     }
     if (step.id === "reserve" && step.amount === "0") { step.state = "confirmed"; update(); continue; }
+    if (options.checkOnly) {
+      if (step.state === "confirmed" && step.id.endsWith("-center")) continue;
+      step.state = "ready"; update();
+      return { kind: "ready" as const, journal };
+    }
     step.state = "ready";
     const prepared = await deps.prepare(step, journal);
     if (!prepared) { if (!step.id.endsWith("-center")) throw new Error("Missing verified transaction"); step.state = "confirmed"; update(); continue; }

@@ -5,6 +5,24 @@ const signature = "2".repeat(88);
 function journal(): StrategyJournal { return { version: 1, wallet, at: 1, half: "25000000", charge: "0", steps: [{ id: "reserve", state: "ready", amount: "0" }, { id: "btc-center", state: "ready", amount: "0" }, { id: "btc", state: "ready", amount: "25000000" }, { id: "trump-center", state: "ready", amount: "0" }, { id: "trump", state: "ready", amount: "25000000" }] }; }
 function deps(): StrategyDeps { return { save: vi.fn(), prepare: vi.fn(async (s) => s.id.endsWith("-center") ? null : ({ bytes: new Uint8Array([1]), blockhash: wallet, lastValidBlockHeight: 100, position: wallet })), sign: vi.fn(async () => ({ bytes: new Uint8Array([2]), signature })), broadcast: vi.fn(async () => {}), check: vi.fn(async () => "confirmed" as const) }; }
 describe("one approval flow with independent verified steps", () => {
+  it("checking a confirmed pending Bitcoin receipt never signs the remaining TRUMP deposit", async () => {
+    const j = journal(); const btc = j.steps[2];
+    if (!btc) throw new Error("missing Bitcoin");
+    j.steps[1] = { id: "btc-center", state: "confirmed", amount: "0" };
+    btc.state = "pending"; btc.signature = signature; btc.blockhash = wallet; btc.lastValidBlockHeight = 100;
+    const d = deps(); const r = await runStrategy(j, d, { checkOnly: true });
+    expect(r.kind).toBe("ready"); expect(r.journal.steps[2]?.state).toBe("confirmed");
+    expect(d.prepare).not.toHaveBeenCalled(); expect(d.sign).not.toHaveBeenCalled(); expect(d.broadcast).not.toHaveBeenCalled();
+  });
+  it("checking an expired signature clears it without authorizing a retry", async () => {
+    const j = journal(); const btc = j.steps[2];
+    if (!btc) throw new Error("missing Bitcoin");
+    j.steps[1] = { id: "btc-center", state: "confirmed", amount: "0" };
+    btc.state = "pending"; btc.signature = signature; btc.blockhash = wallet; btc.lastValidBlockHeight = 100;
+    const d = deps(); d.check = vi.fn(async () => "expired" as const);
+    const r = await runStrategy(j, d, { checkOnly: true });
+    expect(r.kind).toBe("ready"); expect(r.journal.steps[2]?.signature).toBeUndefined(); expect(d.sign).not.toHaveBeenCalled();
+  });
   it("prepares and signs exactly two 25 dollar deposits when activation is already covered", async () => { const d = deps(); const r = await runStrategy(journal(), d); expect(r.kind).toBe("done"); expect(d.sign).toHaveBeenCalledTimes(2); expect(r.journal.steps.filter((s) => s.id === "btc" || s.id === "trump").map((s) => s.amount)).toEqual(["25000000", "25000000"]); });
   it("records the signature before broadcasting", async () => { const d = deps(); let saved = false; d.save = (j) => { if (j.steps.some((s) => s.state === "pending" && s.signature)) saved = true; }; d.broadcast = async () => { expect(saved).toBe(true); }; await runStrategy(journal(), d); });
   it("does not send if the receipt cannot be stored", async () => { const d = deps(); d.save = () => { throw new Error("storage"); }; await expect(runStrategy(journal(), d)).rejects.toThrow("storage"); expect(d.broadcast).not.toHaveBeenCalled(); });

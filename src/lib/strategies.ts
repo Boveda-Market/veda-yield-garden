@@ -3,8 +3,8 @@ import { decimalToUnits } from "@/lib/onboarding";
 import type { PoolCandle } from "@/lib/pool-candles";
 
 export const STRATEGY_ID = "btc-trump";
-/** Keep fund-moving paths closed until production simulations and an authorized Privy flow are verified. */
-export const STRATEGY_LIVE_ENABLED = false;
+/** Enabled for the owner-authorized live trial after both production preflights passed; every operation still requires fresh simulation and wallet signature. */
+export const STRATEGY_LIVE_ENABLED = true;
 export const STRATEGY_VAULTS = ["btc", "trump"] as const;
 export type StrategyVault = typeof STRATEGY_VAULTS[number];
 export const STRATEGY_MIN_LEG = 500_000n;

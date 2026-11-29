@@ -184,13 +184,13 @@
 
 # Estrategias de ahorro
 - [x] Añadir «Comprobar depósitos» sin firmas ni envíos, resultados por bóveda y 34 pruebas; verificar acceso y pantalla móvil/escritorio.
-- [ ] Ejecutar ambas simulaciones con la sesión real del titular: bloqueado para el agente por falta de acceso a la sesión Privy; el titular puede usar «Comprobar depósitos».
+- [x] Titular ejecutó ambas simulaciones de producción: captura muestra $7.50/$7.50 y $0 de activación/reserva; no se movieron fondos.
 - [x] Resumir el alcance para recibir ajustes del usuario antes de cambiar los flujos financieros.
 - [x] Presentación de estrategias individuales y Bitcoin/TRUMP con reparto inicial 50/50.
 - [x] Gráfica: índice de precios base 100, distinto del saldo y los intereses personales.
 - [x] Indicador consultado de Piloto automático y ayuda de Sofía en tour/asistente, ES/EN.
 - [x] Pruebas unitarias de cálculos, autorizaciones, errores y reanudación; catálogo/acceso ES/EN en 360×640, 390×844 y escritorio.
-- [ ] Activar el flujo combinado (cotización, reserva, firmas y recuperación): bloqueado hasta validar las dos simulaciones de producción y el recorrido con una sesión Privy autorizada; no se permite firmar ni enviar desde la vista previa.
+- [x] Habilitar el depósito combinado para la prueba real autorizada, con simulaciones nuevas de ambas bóvedas y comprobación de pendientes sin firmas adicionales.
 - [ ] Validación final con sesión del titular y depósitos autorizados; requiere acceso real y autorización antes de mover fondos.
 
 # Reintentos del Piloto Automático

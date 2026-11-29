@@ -1,4 +1,5 @@
 export const strategies: Record<string, string> = {
+  "Estado comprobado. Continúa para autorizar únicamente el paso pendiente.": "Status checked. Continue to authorize only the remaining step.",
   "Comprobar depósitos": "Check deposits",
   "Comprobando depósitos…": "Checking deposits…",
   "Simulación verificada": "Simulation verified",

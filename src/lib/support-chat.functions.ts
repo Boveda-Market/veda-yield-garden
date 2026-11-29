@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { CHAT_MAX_CHARS, CHAT_MAX_TURNS, ESCALATE_TAG, chatWait, escalateAllowed, escalationTopic, looksLikeSecret, splitEscalation } from "./support-chat";
 import { SOFIA_FUNDING_GUIDE } from "./sofia-funding";
 import { BTC_OFFRAMP_MIN_USDC } from "./btc-offramp";
+import { STRATEGY_LIVE_ENABLED } from "./strategies";
 
 type Turn = { role: "user" | "assistant"; text: string };
 type Input = { lang: "es" | "en"; messages: Turn[] };
@@ -50,7 +51,7 @@ RETIROS CON DÓLARES DIGITALES:
 
 DATOS DE LA APP:
 ESTRATEGIAS DE AHORRO:
-- Actualmente Bitcoin + TRUMP ofrece solo «Ver reparto»: la activación conjunta está bloqueada mientras se valida. No digas que puede activarse ni que se realizaron depósitos desde esa pantalla; orienta a las bóvedas individuales. Las reglas de ejecución siguientes describen el flujo previsto, no disponibilidad actual.
+- ${STRATEGY_LIVE_ENABLED ? "Bitcoin + TRUMP ofrece «Activar estrategia»: elegir cantidad, revisar reparto y «Confirmar estrategia». Se verifican ambas bóvedas de nuevo antes del primer depósito; cada depósito necesita su firma y confirmación. No afirmes que una prueba se completó ni que existe dinero depositado sin el comprobante del usuario. «Comprobar estado» solo consulta; «Continuar paso pendiente» autoriza lo que falta." : "Bitcoin + TRUMP ofrece solo «Ver reparto»; la activación conjunta está bloqueada. Orienta a las bóvedas individuales y no afirmes que se puede activar."}
 - Cada bóveda inteligente también es una estrategia. Bitcoin + TRUMP distribuye cada depósito a partes iguales entre las dos bóvedas; para otra proporción, la persona deposita por separado. En este contexto puedes decir «dólares digitales (USDC)». No uses «inversión».
 - 50/50 es el reparto de los dólares destinados a las bóvedas, no una promesa de que sus valores permanezcan iguales. Cada bóveda combina dólares digitales con su moneda; no es comprar solo Bitcoin y TRUMP.
 - La persona elige una cantidad, revisa el presupuesto conjunto (activación y reserva antes del reparto si salen de ese presupuesto) y autoriza. No prometas una sola firma: los pasos se completan en orden con las autorizaciones necesarias.

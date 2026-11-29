@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { STRATEGY_LIVE_ENABLED, strategyBudget, strategyActivationFees, strategyReserveTarget, strategyMarketIndex, strategyPilotState } from "@/lib/strategies";
 
 describe("fixed 50/50 deposits", () => {
-  it("keeps real-money combined activation off until end-to-end validation", () => { expect(STRATEGY_LIVE_ENABLED).toBe(false); });
+  it("enables the owner-authorized combined live deposit trial", () => { expect(STRATEGY_LIVE_ENABLED).toBe(true); });
   it("splits 50 dollars into 25 dollars in each vault", () => { const b = strategyBudget("50", 0n, 50_000_000n); expect(b?.half).toBe(25_000_000n); expect(b?.net).toBe(50_000_000n); });
   it("deducts shared charges before splitting when paid from the same budget", () => { const b = strategyBudget("50", 7_000_000n, 50_000_000n); expect(b?.half).toBe(21_500_000n); expect(b?.total).toBe(50_000_000n); });
   it("keeps the 25/25 deposits when extra dollars cover the charge", () => { const b = strategyBudget("50", 7_000_000n, 57_000_000n); expect(b?.half).toBe(25_000_000n); expect(b?.total).toBe(57_000_000n); });

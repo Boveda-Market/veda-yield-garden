@@ -88,6 +88,9 @@ export function StrategyDeposit({ wallet, initialAmount = "20", onClose }: { wal
           const fresh = await reserve({ data: { wallet, activation: true, strategy: STRATEGY_ID, quoteOnly: true } });
           if (!fresh.success) throw new Error(fresh.error);
           if (!budget || BigInt(fresh.chargeMicro) !== budget.charge) { void quote.refetch(); throw new Error(t("La cotización cambió. Revisa los importes y confirma de nuevo.")); }
+          const facts = await read({ data: { wallet } });
+          if (!facts.success || !facts.data.positionsComplete) throw new Error(t("No se pudieron verificar tus bóvedas. Inténtalo de nuevo."));
+          if (facts.data.positions.some((p) => (p.vaultId === "btc" || p.vaultId === "trump") && (p.locked || p.outOfRange))) throw new Error(t("Esta bóveda necesita completar su mantenimiento antes del depósito."));
           current = { version: 1, wallet, at: Date.now(), half: budget.half.toString(), charge: budget.charge.toString(), steps: [
             { id: "reserve", state: "ready", amount: budget.charge.toString() },
             { id: "btc-center", state: "ready", amount: "0" }, { id: "btc", state: "ready", amount: budget.half.toString() },
@@ -114,6 +117,11 @@ export function StrategyDeposit({ wallet, initialAmount = "20", onClose }: { wal
               return { bytes, blockhash: transport.strategyBlockhash(bytes), lastValidBlockHeight: r.lastValidBlockHeight, lamports: r.lamports };
             }
             const id = step.id.startsWith("btc") ? "btc" : "trump";
+            if (step.id === "btc") {
+              // Check BOTH legs against the current account before moving the first half.
+              const legs = await validateStrategyLegs(wallet, BigInt(j.half), freshWallet.data.positions, (input) => simulate({ data: input }));
+              if (legs.some((leg) => !leg.passed)) throw new Error(t("El depósito no superó las comprobaciones. Inténtalo de nuevo."));
+            }
             const position = freshWallet.data.positions.find((p) => p.vaultId === id && !p.locked);
             if (step.id.endsWith("-center")) {
               if (!position?.outOfRange) return null;
@@ -128,7 +136,7 @@ export function StrategyDeposit({ wallet, initialAmount = "20", onClose }: { wal
             const bytes = decode(r.prepared.transaction);
             return { bytes, blockhash: transport.strategyBlockhash(bytes), lastValidBlockHeight: r.prepared.lastValidBlockHeight, position: r.prepared.position };
           },
-          sign: async (p) => { const sign = session.signOnly; if (!sign) throw new Error(t("Tu billetera todavía no está lista.")); const bytes = await sign(p.bytes); return { bytes, signature: transport.strategyTransactionInfo(bytes, wallet).signature }; },
+          sign: async (p) => { const sign = session.signOnly; if (!sign) throw new Error(t("Tu billetera todavía no está lista.")); const bytes = await sign(p.bytes); return { bytes, signature: transport.verifyStrategySignedTransaction(p.bytes, bytes, wallet).signature }; },
           broadcast: transport.broadcastStrategy,
           check: async (step) => {
             if (!step.signature || !step.blockhash || !step.lastValidBlockHeight) return "pending";
@@ -139,10 +147,10 @@ export function StrategyDeposit({ wallet, initialAmount = "20", onClose }: { wal
             }
             return "pending";
           },
-        });
+        }, { checkOnly: current.steps.some((s) => s.state === "pending") });
         setJournal(result.journal); refresh();
         if (result.kind === "done") { setDone(true); clearPendingDeposit(); clearResumeDeposit(); for (const s of result.journal.steps) if ((s.id === "btc" || s.id === "trump") && s.signature) void report(s.signature, "deposit", { amountUsd: unitsToDecimal(BigInt(s.amount), 6), vault: s.id.toUpperCase() }); }
-        else setMessage(t(result.kind === "pending" ? "Hay una confirmación pendiente. Comprueba su estado; no repitas el depósito." : "Un paso no se completó. Lo confirmado se conserva; puedes continuar con el paso pendiente."));
+        else setMessage(t(result.kind === "pending" ? "Hay una confirmación pendiente. Comprueba su estado; no repitas el depósito." : result.kind === "ready" ? "Estado comprobado. Continúa para autorizar únicamente el paso pendiente." : "Un paso no se completó. Lo confirmado se conserva; puedes continuar con el paso pendiente."));
       });
     } catch (e) {
       const latest = readStrategyJournal(wallet, localStorage);
