@@ -4,7 +4,7 @@ export const SOFIA_GUIDE_AVAILABLE = "boveda:sofia-guide-available";
 export const SOFIA_GUIDE_OFFER_KEY = "boveda:sofia-guide-offered";
 export const GUIDE_IDLE_MS = 40_000;
 export const GUIDE_OFFER_MS = 8_000;
-export type GuideStep = { target: string; es: string; en: string };
+export type GuideStep = { target: string; es: string; en: string; portfolio?: true };
 export function shouldOfferGuide(input: { idleMs: number; explorations: number; blocked: boolean; hidden: boolean; offered: boolean; visible: boolean }) {
   return !input.blocked && !input.hidden && !input.offered && input.visible && (input.idleMs >= GUIDE_IDLE_MS || input.explorations >= 3);
 }
@@ -36,14 +36,16 @@ export const DEPOSIT_STEPS: GuideStep[] = [
   { target: "[data-sofia='amount']", es: "Elige la cantidad que quieres depositar. No necesitas escribir si prefieres una de las cantidades sugeridas.", en: "Choose how much to deposit. Use a suggested amount if you prefer not to type." },
   { target: "[data-sofia='quote']", es: "Revisa cuánto sale de tu billetera y cuánto se estima que llega a la bóveda. Su valor puede cambiar.", en: "Review what leaves your wallet and the estimated amount reaching the vault. Its value can change." },
   { target: "[data-sofia='confirm']", es: "Aquí autorizas el depósito cuando estés listo. Tomar el tour no abre la bóveda ni confirma por ti.", en: "Authorize the deposit here when you're ready. Taking the tour doesn't open the vault or confirm for you." },
+  { target: "[data-sofia='confirm']", portfolio: true, es: "Cuando se confirme, tu nueva bóveda aparecerá en Mi Portafolio. Ahí ves su valor, sus ganancias y la manejas.", en: "Once confirmed, your new vault will appear in My Portfolio. There you'll see its value and earnings, and manage it." },
 ];
 export const STRATEGY_STEPS: GuideStep[] = [
   { target: "[data-sofia='amount']", es: "Elige una cantidad total en dólares digitales. Revisa el reparto antes de confirmar.", en: "Choose one total amount in digital dollars. Review the split before confirming." },
-  { target: "[data-sofia='split']", es: "Cada depósito se reparte 50/50 entre las dos bóvedas. Sus valores pueden cambiar después; para otra proporción, deposita por separado.", en: "Each deposit is split 50/50 between the two vaults. Their values can change afterward; deposit separately for a different split." },
+  { target: "[data-sofia='split']", es: "Elige el reparto: 50/50 de forma predeterminada, o 70/30, 30/70, 60/40 y 40/60. Sus valores pueden cambiar después.", en: "Pick the split: 50/50 by default, or 70/30, 30/70, 60/40 and 40/60. Their values can change afterward." },
   { target: "[data-sofia='quote']", es: "Aquí ves lo que sale de tu billetera y la activación y reserva aplicables. Si salen del mismo presupuesto, se descuentan antes de repartir.", en: "This shows what leaves your wallet and any activation and reserve costs. If they come from the same budget, they are deducted before splitting." },
   { target: "[data-sofia='pilot']", es: "La luz verde aparece cuando el piloto está verificado. Atiende cada bóveda, pero no mantiene iguales sus valores ni garantiza ganancias.", en: "The green light appears when Autopilot is verified. It manages each vault, but does not keep their values equal or guarantee earnings." },
   { target: "[data-sofia='confirm']", es: "Solo tú autorizas. Los depósitos se confirman en orden; si un paso queda pendiente, comprueba su estado sin repetir el anterior. Yo te guío, no muevo dinero.", en: "Only you authorize. Deposits are confirmed in order; if a step remains pending, check its status without repeating the previous one. I guide you, but never move money." },
   { target: "[data-sofia='result']", es: "Revisa cada comprobante. Si solo una bóveda se completó, ese depósito se conserva y puedes continuar con la otra.", en: "Review each receipt. If only one vault completed, that deposit is preserved and you can continue with the other." },
+  { target: "[data-sofia='confirm']", portfolio: true, es: "Al confirmarse, tu estrategia aparecerá en Mi Portafolio como una sola tarjeta: ahí añades dólares, cosechas o cierras las dos bóvedas juntas.", en: "Once confirmed, your strategy will appear in My Portfolio as a single card: there you add dollars, harvest or close both vaults together." },
 ];
 export const ARTICLE_STEPS: GuideStep[] = [
   { target: "[data-sofia='compatibility']", es: "Empieza por comprobar la moneda y la red. Si tu app no las ofrece, no hagas el envío.", en: "Start by checking the currency and network. Don't send if your app doesn't offer them." },

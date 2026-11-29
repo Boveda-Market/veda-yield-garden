@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, Compass, Headset, X } from "lucide-react";
 import { Button } from "./ui/button";
+import { useNavigate } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
 import { useHideSofia } from "@/lib/preferences";
 import { markOnce, SOFIA_TOUR_ACTIVE, OPEN_SOFIA } from "@/lib/sofia-controls";
@@ -16,6 +17,7 @@ const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(mi
 /** Guidance stays inside the existing sheet. It never clicks an action or edits an input. */
 export function SofiaGuide({ children, steps, stage, blocked = false, className = "space-y-3", reserveClose = false }: { reserveClose?: boolean; className?: string; children: ReactNode; steps: GuideStep[]; stage: string; blocked?: boolean }) {
   const { lang } = useI18n();
+  const navigate = useNavigate();
   const en = lang === "en";
   const [hidden] = useHideSofia();
   const root = useRef<HTMLDivElement>(null), closeRef = useRef<HTMLButtonElement>(null);
@@ -207,10 +209,10 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
           </div>
           <p className="mt-1 min-h-0 overflow-y-auto text-[15px] font-medium leading-6" aria-live="polite">{words.map((word, n) => <span key={n} className="sofia-word" style={{ animationDelay: `${n * 45}ms` }}>{word} </span>)}</p>
           <div className="-mx-3 -mb-3 mt-3 flex shrink-0 items-center gap-2 rounded-b-3xl bg-card px-3 pb-3 pt-2">
-            <div className="flex flex-1 gap-1" aria-label={`${safeIndex + 1}/${available.length}`}>{available.map((item, n) => <span key={item.target} className={`h-1.5 rounded-full transition-all duration-300 ${n === safeIndex ? "w-5 bg-sofia-text" : "w-1.5 bg-muted-foreground/30"}`} />)}</div>
+            <div className="flex flex-1 gap-1" aria-label={`${safeIndex + 1}/${available.length}`}>{available.map((item, n) => <span key={n} className={`h-1.5 rounded-full transition-all duration-300 ${n === safeIndex ? "w-5 bg-sofia-text" : "w-1.5 bg-muted-foreground/30"}`} />)}</div>
             {safeIndex > 0 && <Button type="button" size="sm" variant="ghost" className="min-h-11 min-w-11" onClick={() => go(-1)} aria-label={en ? "Back" : "Atrás"}><ArrowLeft size={16} /></Button>}
-            <Button type="button" size="sm" className="min-h-11 whitespace-nowrap font-bold" onClick={last ? close : () => go(1)}>
-              {last ? <><Compass size={16} />{en ? "Keep exploring" : "Seguir explorando"}</> : <>{en ? "Next" : "Siguiente"}<ArrowRight size={16} /></>}
+            <Button type="button" size="sm" className="min-h-11 whitespace-nowrap font-bold" onClick={last ? (step.portfolio ? () => { close(); void navigate({ to: "/portfolio" }); } : close) : () => go(1)}>
+              {last && step.portfolio ? <>{en ? "See My Portfolio" : "Ver Mi Portafolio"}<ArrowRight size={16} /></> : last ? <><Compass size={16} />{en ? "Keep exploring" : "Seguir explorando"}</> : <>{en ? "Next" : "Siguiente"}<ArrowRight size={16} /></>}
             </Button>
           </div>
         </div>}
