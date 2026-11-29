@@ -8,11 +8,12 @@ import { BackToClose } from "@/lib/back-close";
  * Action sheet (Robinhood / Cash App style): on phones it slides up from the bottom with a grab
  * handle and can be swiped down to close; on larger screens it stays a centered card.
  * Use inside the regular `Dialog` root from `@/components/ui/dialog`.
+ * `centered` keeps the card in the middle of the screen at every size (no bottom-sheet slide).
  */
 export const ActionSheetContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { closeLabel?: string; hideClose?: boolean }
->(({ className, children, closeLabel = "Cerrar", hideClose = false, style, onOpenAutoFocus, ...props }, ref) => {
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { closeLabel?: string; hideClose?: boolean; centered?: boolean }
+>(({ className, children, closeLabel = "Cerrar", hideClose = false, centered = false, style, onOpenAutoFocus, ...props }, ref) => {
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const start = React.useRef<number | null>(null);
   const [drag, setDrag] = React.useState(0);
@@ -36,20 +37,26 @@ export const ActionSheetContent = React.forwardRef<
       ref={setBox}
       style={drag ? { ...style, transform: `translateY(${drag}px)`, transition: "none" } : { ...style, transition: "transform 200ms ease-out" }}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-50 mx-auto grid max-h-[92dvh] w-full max-w-lg grid-cols-[minmax(0,1fr)] gap-3 overflow-x-hidden overflow-y-auto sm:gap-4 overscroll-contain rounded-t-3xl border border-b-0 bg-background px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl",
-        "duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom",
-        "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[90dvh] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:border-b sm:p-6",
-        "sm:duration-200 sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=open]:fade-in-0 sm:data-[state=closed]:fade-out-0 sm:data-[state=open]:zoom-in-95 sm:data-[state=closed]:zoom-out-95",
+        "fixed z-50 mx-auto grid max-h-[92dvh] w-full max-w-lg grid-cols-[minmax(0,1fr)] gap-3 overflow-x-hidden overflow-y-auto sm:gap-4 overscroll-contain shadow-2xl",
+        // Centered cards float in the middle at every size; bottom sheets slide up from the bottom on phones.
+        centered
+          ? "inset-0 m-auto h-fit max-h-[90dvh] rounded-3xl border bg-background px-5 py-4"
+          : "inset-x-0 bottom-0 rounded-t-3xl border border-b-0 bg-background px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]",
+        centered
+          ? "duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95"
+          : "duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom",
+        !centered && "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[90dvh] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:border-b sm:p-6",
+        !centered && "sm:duration-200 sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=open]:fade-in-0 sm:data-[state=closed]:fade-out-0 sm:data-[state=open]:zoom-in-95 sm:data-[state=closed]:zoom-out-95",
         className,
       )}
       // Never focus a field on open: the phone keyboard would cover the quote and confirm button.
       onOpenAutoFocus={(e) => { e.preventDefault(); onOpenAutoFocus?.(e); }}
       {...props}
     >
-      <div data-sheet-handle aria-hidden onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+      {!centered && <div data-sheet-handle aria-hidden onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
         className="-mx-5 -mt-2 flex h-7 cursor-grab touch-none items-center justify-center active:cursor-grabbing sm:hidden">
         <span className="h-1.5 w-10 rounded-full bg-muted-foreground/30" />
-      </div>
+      </div>}
       {children}
       <div aria-hidden className={`pointer-events-none sticky -bottom-5 z-10 -mx-5 -mt-16 flex h-16 items-end justify-center bg-gradient-to-t from-background to-transparent pb-1 transition-opacity duration-300 sm:-bottom-6 sm:-mx-6 ${more ? "opacity-100" : "opacity-0"}`}><ChevronDown size={22} className="animate-bounce text-muted-foreground motion-reduce:animate-none" /></div>
       <BackToClose closeRef={closeRef} />
