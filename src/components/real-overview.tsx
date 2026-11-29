@@ -88,6 +88,7 @@ export function RealOverview({ walletAddress, onDetails, portfolioOnly = false }
   const tab = "all" as "all" | "vaults" | "predict";
   const [hotPick, setHotPick] = useState<string | null>(null);
   const [portPick, setPortPick] = useState<string | null>(null);
+  const [stratPick, setStratPick] = useState<string | null>(null);
   // Banners link to /app#open-<vault> so the chosen vault's card opens right away.
   useEffect(() => { const m = /^#open-([\w-]+)$/.exec(window.location.hash); if (m && VAULTS.some((v) => v.id === m[1])) { setHotPick(m[1]!); history.replaceState(history.state, "", window.location.pathname + window.location.search); } }, []);
   const predictions = useOpenPredictions();
@@ -115,7 +116,7 @@ export function RealOverview({ walletAddress, onDetails, portfolioOnly = false }
       <div className="flex items-center justify-between gap-3"><h1 className="font-display text-xl font-semibold sm:text-2xl">{t("Mi Portafolio")}</h1>{refresh}</div>
       {!walletAddress && !visitor && <p className="mt-3 text-sm text-muted-foreground">{t("Conecta tu wallet para ver tu portafolio.")}</p>}
       {errors}
-      {data && <VaultMiniCards positions={data.positions} pairs={strategyPairs} onOpen={setPortPick} />}
+      {data && <VaultMiniCards positions={data.positions} pairs={strategyPairs} onOpen={setPortPick} onOpenStrategy={setStratPick} />}
     </section> : <section aria-label={t("Bóvedas de rendimiento")} className="pb-1 pt-1">
       <div className="flex items-center justify-between gap-3"><h1 className="font-display text-2xl font-semibold">{t("Estrategias de ahorro")}</h1>{refresh}</div>
       <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">{t("Tus dólares digitales, con una estrategia. Tú tienes el control.")}</p>
@@ -124,7 +125,7 @@ export function RealOverview({ walletAddress, onDetails, portfolioOnly = false }
     {portfolioOnly && showExplore && <>{visitor && <VisitorBtcChart />}<PortfolioEmpty /><ExploreCards onPortfolio /></>}
     {portfolioOnly && walletAddress && !exploring && <Suspense fallback={<div className="mt-6 space-y-4"><Skeleton className="h-64" /><Skeleton className="h-28" /></div>}><PortfolioSummary wallet={walletAddress} cashUsd={data ? Number(data.usdc) : null} solLamports={data ? decimalToUnits(data.sol, 9) ?? undefined : undefined} positions={data?.positions ?? []} positionsComplete={Boolean(data?.positionsComplete)} predictionsMicro={predictionsMicro} onHarvest={(p) => openPositionAction(p, "harvest")} onHarvestAll={(ps) => setHarvestAll(ps.filter((p) => isOperableVault(p.vaultId)).map((p) => ({ position: p.address, vaultId: p.vaultId as OperableVault })))} /></Suspense>}
     {portfolioOnly && data && <MigrateBanner positions={data.positions.filter((p) => !paired.has(p.address))} onMigrate={migrate} />}
-    {portfolioOnly && data?.positionsComplete && <StrategyPortfolio wallet={walletAddress} positions={data.positions} onChanged={() => void query.refetch()} />}
+    {portfolioOnly && data?.positionsComplete && <StrategyPortfolio wallet={walletAddress} positions={data.positions} show={stratPick} onHide={() => setStratPick(null)} onChanged={() => void query.refetch()} />}
     {portfolioOnly && tab !== "vaults" && predictions.items.length > 0 && <section aria-label={t("Predicciones abiertas")} className="border-b border-border py-8"><OpenPredictions state={predictions} /></section>}
     {portfolioOnly && tab !== "predict" && walletAddress && !data && query.isFetching && <div className="mt-6 space-y-4"><Skeleton className="h-48" /><Skeleton className="h-48" /></div>}
     {portfolioOnly && data && (() => { const pp = data.positions.filter((p) => p.address === portPick); return <Dialog open={pp.length > 0} onOpenChange={(o) => { if (!o) setPortPick(null); }}><ActionSheetContent><DialogTitle className="sr-only">{t("Tu bóveda")}</DialogTitle><DialogDescription className="sr-only">{t("Detalles de tu bóveda")}</DialogDescription>{pp.length > 0 && <RealPositions paired={paired} showHarvestBanner={false} positions={pp} onAction={(p, k) => { setPortPick(null); openPositionAction(p, k); }} onMigrate={(p, v) => { setPortPick(null); migrate(p, v); }} onRotate={(p, v) => { setPortPick(null); migrate(p, v, true); }} onDeposit={(p) => { setPortPick(null); const v = VAULTS.find((x) => x.id === p.vaultId); if (v && walletAddress) { setAddTo(p.address); setSimulationVault(v); } }} onDetails={(v) => { setPortPick(null); onDetails(v); }} />}</ActionSheetContent></Dialog>; })()}

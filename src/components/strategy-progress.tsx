@@ -40,6 +40,6 @@ export function StrategyProgress({ journal }: { journal: StrategyJournal | null 
       </div>;
     })}</div>
     <p key={p.text} className="balance-step text-center text-sm font-medium">{t(p.text)}</p>
-    <p className="text-center text-[11px] text-muted-foreground">{t("Puede tardar hasta un minuto. No cierres esta ventana.")}</p>
+    <p className="text-center text-[11px] text-muted-foreground">{t("Puede tardar unos minutos según la congestión de la red.")}</p>
   </section>;
 }

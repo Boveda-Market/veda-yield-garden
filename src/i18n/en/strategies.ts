@@ -111,5 +111,9 @@ export const strategies: Record<string, string> = {
   "Progreso de la estrategia": "Strategy progress",
   "En proceso": "In progress",
   "En espera": "Waiting",
-  "Puede tardar hasta un minuto. No cierres esta ventana.": "This can take up to a minute. Keep this window open.",
+  "Puede tardar unos minutos según la congestión de la red.": "This can take a few minutes depending on network congestion.",
+  "Está tardando un poco más": "This is taking a little longer",
+  "La red está congestionada y la confirmación puede tardar unos minutos. Puedes cerrar esta ventana y seguir usando la app: la operación continúa y te avisaremos por Telegram cuando quede confirmada.": "The network is congested and confirmation may take a few minutes. You can close this window and keep using the app: the operation continues and we'll let you know on Telegram once it's confirmed.",
+  "Cerrar y avisarme por Telegram": "Close and notify me on Telegram",
+  "Seguir esperando aquí": "Keep waiting here",
 };

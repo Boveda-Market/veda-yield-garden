@@ -175,6 +175,10 @@ export function StrategyDeposit({ wallet, initialAmount = "20", pair, onClose }:
     }
     finally { running.current = false; setBusy(false); }
   }
+  // Slow network: after 1 minute of waiting, offer to leave; the operation keeps running and Telegram confirms it.
+  const [slow, setSlow] = useState(false);
+  const [slowSeen, setSlowSeen] = useState(false);
+  useEffect(() => { if (!busy) { setSlow(false); return; } const id = window.setTimeout(() => setSlow(true), 60_000); return () => window.clearTimeout(id); }, [busy]);
   function close() {
     if (busy) return;
     if (done && wallet) localStorage.removeItem(strategyJournalKey(wallet));
@@ -215,6 +219,11 @@ export function StrategyDeposit({ wallet, initialAmount = "20", pair, onClose }:
         </div>
       </>}
     </SofiaGuide>
+    <Dialog open={slow && busy && !slowSeen} onOpenChange={(o) => { if (!o) setSlowSeen(true); }}><ActionSheetContent closeLabel={t("Cerrar")}>
+      <DialogTitle>{t("Está tardando un poco más")}</DialogTitle>
+      <DialogDescription>{t("La red está congestionada y la confirmación puede tardar unos minutos. Puedes cerrar esta ventana y seguir usando la app: la operación continúa y te avisaremos por Telegram cuando quede confirmada.")}</DialogDescription>
+      <div className="mt-4 grid gap-2"><Button size="lg" onClick={() => { setSlowSeen(true); onClose(); }}>{t("Cerrar y avisarme por Telegram")}</Button><Button variant="ghost" onClick={() => setSlowSeen(true)}>{t("Seguir esperando aquí")}</Button></div>
+    </ActionSheetContent></Dialog>
     <LoginSheet open={login} onOpenChange={setLogin} title={t("Entra para activar la estrategia")} body={t("Al entrar volverás al reparto Bitcoin + TRUMP con una cotización nueva.")} />
   </ActionSheetContent></Dialog>;
 }
