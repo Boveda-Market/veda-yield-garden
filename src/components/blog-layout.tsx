@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/piscina-de-liquidez-explicada", toEn: "/en/blog/crypto-liquidity-pool-explained", date: "2026-11-29", minutes: 6, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Piscina de liquidez (liquidity pool) explicada sin enredos: cómo cobrar comisiones como una casa de cambio",
+    titleEn: "Crypto Liquidity Pools Explained Without the Jargon: How to Earn Fees Like a Currency Exchange",
+    desc: "Qué es una piscina de liquidez, de dónde salen sus intereses, sus riesgos reales y cómo una bóveda inteligente te permite ser la ventanilla que cobra por cada cambio.",
+    descEn: "What a liquidity pool is, where its interest comes from, its real risks and how a smart vault lets you be the booth that earns on every swap.",
+  },
+  {
     to: "/blog/mito-hacerse-millonario-cripto-leyes", toEn: "/en/blog/myth-getting-rich-overnight-crypto-laws", date: "2026-11-29", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "El mito de hacerse millonario de un día para otro: por qué ni las leyes pro-cripto cambian las reglas del dinero real",

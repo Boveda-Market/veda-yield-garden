@@ -14,11 +14,13 @@ import scamCover from "@/assets/blog/ink-scam.jpg.asset.json";
 import jobsCover from "@/assets/blog/ink-jobs.jpg.asset.json";
 import loanCover from "@/assets/blog/ink-loan.jpg.asset.json";
 import microCover from "@/assets/blog/microsavings-conceptual-ink.jpg.asset.json";
+import liquidityCover from "@/assets/blog/liquidity-pool-exchange-booth.jpg";
 import thanksgivingCover from "@/assets/blog/thanksgiving-real-progress.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/piscina-de-liquidez-explicada": "booth",
   "/blog/mito-hacerse-millonario-cripto-leyes": "thanksgiving",
   "/blog/de-microprestamos-a-microahorro": "micro",
   "/blog/prestamo-rapido-no-lo-quemes-bitcoin": "loan",
@@ -40,6 +42,14 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  booth: {
+    url: liquidityCover,
+    width: 1200, height: 640,
+    altEs: "Ilustración en tinta y acuarela de una ventanilla de cambio donde una mujer atiende a un viajero, con una balanza de billetes y monedas doradas y un frasco que recibe monedas.",
+    altEn: "Ink-and-watercolor illustration of an exchange booth where a woman serves a traveler, with a scale of bills and golden coins and a jar collecting coins.",
+    capEs: "Escena ilustrativa: quien aporta la reserva cobra una pequeña comisión por cada cambio.",
+    capEn: "Illustrative scene: whoever supplies the reserve earns a small fee on every swap.",
+  },
   thanksgiving: {
     url: thanksgivingCover.url,
     width: 1200, height: 640,

@@ -51,6 +51,7 @@ import { Route as BlogLiquidezConcentradaRouteImport } from './routes/blog/liqui
 import { Route as BlogMeteoraHistoriaYComoFuncionaRouteImport } from './routes/blog/meteora-historia-y-como-funciona'
 import { Route as BlogMiedoCaidaBitcoinHoldearRouteImport } from './routes/blog/miedo-caida-bitcoin-holdear'
 import { Route as BlogMitoHacerseMillonarioCriptoLeyesRouteImport } from './routes/blog/mito-hacerse-millonario-cripto-leyes'
+import { Route as BlogPiscinaDeLiquidezExplicadaRouteImport } from './routes/blog/piscina-de-liquidez-explicada'
 import { Route as BlogPrestamoRapidoNoLoQuemesBitcoinRouteImport } from './routes/blog/prestamo-rapido-no-lo-quemes-bitcoin'
 import { Route as BlogPrivacidadBitcoin35CentavosRouteImport } from './routes/blog/privacidad-bitcoin-35-centavos'
 import { Route as BlogQueEsGta6CoinRouteImport } from './routes/blog/que-es-gta6-coin'
@@ -110,6 +111,7 @@ import { Route as EnBlogBitcoinFearAndHoldingRouteImport } from './routes/en/blo
 import { Route as EnBlogBitcoinPrivacy35CentsRouteImport } from './routes/en/blog/bitcoin-privacy-35-cents'
 import { Route as EnBlogCamerasPrivacyGooglePrivyRouteImport } from './routes/en/blog/cameras-privacy-google-privy'
 import { Route as EnBlogConcentratedLiquidityRouteImport } from './routes/en/blog/concentrated-liquidity'
+import { Route as EnBlogCryptoLiquidityPoolExplainedRouteImport } from './routes/en/blog/crypto-liquidity-pool-explained'
 import { Route as EnBlogDeepfakesNvidiaMassiveSwingsRouteImport } from './routes/en/blog/deepfakes-nvidia-massive-swings'
 import { Route as EnBlogDigitalDollarsOnYourPhoneRouteImport } from './routes/en/blog/digital-dollars-on-your-phone'
 import { Route as EnBlogFromMicroloansToMicroSavingsRouteImport } from './routes/en/blog/from-microloans-to-micro-savings'
@@ -374,6 +376,12 @@ const BlogMitoHacerseMillonarioCriptoLeyesRoute =
   BlogMitoHacerseMillonarioCriptoLeyesRouteImport.update({
     id: '/blog/mito-hacerse-millonario-cripto-leyes',
     path: '/blog/mito-hacerse-millonario-cripto-leyes',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogPiscinaDeLiquidezExplicadaRoute =
+  BlogPiscinaDeLiquidezExplicadaRouteImport.update({
+    id: '/blog/piscina-de-liquidez-explicada',
+    path: '/blog/piscina-de-liquidez-explicada',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogPrestamoRapidoNoLoQuemesBitcoinRoute =
@@ -695,6 +703,12 @@ const EnBlogConcentratedLiquidityRoute =
     path: '/en/blog/concentrated-liquidity',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogCryptoLiquidityPoolExplainedRoute =
+  EnBlogCryptoLiquidityPoolExplainedRouteImport.update({
+    id: '/en/blog/crypto-liquidity-pool-explained',
+    path: '/en/blog/crypto-liquidity-pool-explained',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogDeepfakesNvidiaMassiveSwingsRoute =
   EnBlogDeepfakesNvidiaMassiveSwingsRouteImport.update({
     id: '/en/blog/deepfakes-nvidia-massive-swings',
@@ -1005,6 +1019,7 @@ export interface FileRoutesByFullPath {
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
+  '/blog/piscina-de-liquidez-explicada': typeof BlogPiscinaDeLiquidezExplicadaRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
@@ -1064,6 +1079,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
+  '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
@@ -1154,6 +1170,7 @@ export interface FileRoutesByTo {
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
+  '/blog/piscina-de-liquidez-explicada': typeof BlogPiscinaDeLiquidezExplicadaRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
@@ -1213,6 +1230,7 @@ export interface FileRoutesByTo {
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
+  '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
@@ -1304,6 +1322,7 @@ export interface FileRoutesById {
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
+  '/blog/piscina-de-liquidez-explicada': typeof BlogPiscinaDeLiquidezExplicadaRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
@@ -1363,6 +1382,7 @@ export interface FileRoutesById {
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
+  '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
@@ -1455,6 +1475,7 @@ export interface FileRouteTypes {
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
+    | '/blog/piscina-de-liquidez-explicada'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/que-es-gta6-coin'
@@ -1514,6 +1535,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-privacy-35-cents'
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/concentrated-liquidity'
+    | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/from-microloans-to-micro-savings'
@@ -1604,6 +1626,7 @@ export interface FileRouteTypes {
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
+    | '/blog/piscina-de-liquidez-explicada'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/que-es-gta6-coin'
@@ -1663,6 +1686,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-privacy-35-cents'
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/concentrated-liquidity'
+    | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/from-microloans-to-micro-savings'
@@ -1753,6 +1777,7 @@ export interface FileRouteTypes {
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
+    | '/blog/piscina-de-liquidez-explicada'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/que-es-gta6-coin'
@@ -1812,6 +1837,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-privacy-35-cents'
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/concentrated-liquidity'
+    | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/from-microloans-to-micro-savings'
@@ -1903,6 +1929,7 @@ export interface RootRouteChildren {
   BlogMeteoraHistoriaYComoFuncionaRoute: typeof BlogMeteoraHistoriaYComoFuncionaRoute
   BlogMiedoCaidaBitcoinHoldearRoute: typeof BlogMiedoCaidaBitcoinHoldearRoute
   BlogMitoHacerseMillonarioCriptoLeyesRoute: typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
+  BlogPiscinaDeLiquidezExplicadaRoute: typeof BlogPiscinaDeLiquidezExplicadaRoute
   BlogPrestamoRapidoNoLoQuemesBitcoinRoute: typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   BlogPrivacidadBitcoin35CentavosRoute: typeof BlogPrivacidadBitcoin35CentavosRoute
   BlogQueEsGta6CoinRoute: typeof BlogQueEsGta6CoinRoute
@@ -1962,6 +1989,7 @@ export interface RootRouteChildren {
   EnBlogBitcoinPrivacy35CentsRoute: typeof EnBlogBitcoinPrivacy35CentsRoute
   EnBlogCamerasPrivacyGooglePrivyRoute: typeof EnBlogCamerasPrivacyGooglePrivyRoute
   EnBlogConcentratedLiquidityRoute: typeof EnBlogConcentratedLiquidityRoute
+  EnBlogCryptoLiquidityPoolExplainedRoute: typeof EnBlogCryptoLiquidityPoolExplainedRoute
   EnBlogDeepfakesNvidiaMassiveSwingsRoute: typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   EnBlogDigitalDollarsOnYourPhoneRoute: typeof EnBlogDigitalDollarsOnYourPhoneRoute
   EnBlogFromMicroloansToMicroSavingsRoute: typeof EnBlogFromMicroloansToMicroSavingsRoute
@@ -2305,6 +2333,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/mito-hacerse-millonario-cripto-leyes'
       fullPath: '/blog/mito-hacerse-millonario-cripto-leyes'
       preLoaderRoute: typeof BlogMitoHacerseMillonarioCriptoLeyesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/piscina-de-liquidez-explicada': {
+      id: '/blog/piscina-de-liquidez-explicada'
+      path: '/blog/piscina-de-liquidez-explicada'
+      fullPath: '/blog/piscina-de-liquidez-explicada'
+      preLoaderRoute: typeof BlogPiscinaDeLiquidezExplicadaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/prestamo-rapido-no-lo-quemes-bitcoin': {
@@ -2720,6 +2755,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogConcentratedLiquidityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/crypto-liquidity-pool-explained': {
+      id: '/en/blog/crypto-liquidity-pool-explained'
+      path: '/en/blog/crypto-liquidity-pool-explained'
+      fullPath: '/en/blog/crypto-liquidity-pool-explained'
+      preLoaderRoute: typeof EnBlogCryptoLiquidityPoolExplainedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/deepfakes-nvidia-massive-swings': {
       id: '/en/blog/deepfakes-nvidia-massive-swings'
       path: '/en/blog/deepfakes-nvidia-massive-swings'
@@ -3089,6 +3131,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogMiedoCaidaBitcoinHoldearRoute: BlogMiedoCaidaBitcoinHoldearRoute,
   BlogMitoHacerseMillonarioCriptoLeyesRoute:
     BlogMitoHacerseMillonarioCriptoLeyesRoute,
+  BlogPiscinaDeLiquidezExplicadaRoute: BlogPiscinaDeLiquidezExplicadaRoute,
   BlogPrestamoRapidoNoLoQuemesBitcoinRoute:
     BlogPrestamoRapidoNoLoQuemesBitcoinRoute,
   BlogPrivacidadBitcoin35CentavosRoute: BlogPrivacidadBitcoin35CentavosRoute,
@@ -3151,6 +3194,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogBitcoinPrivacy35CentsRoute: EnBlogBitcoinPrivacy35CentsRoute,
   EnBlogCamerasPrivacyGooglePrivyRoute: EnBlogCamerasPrivacyGooglePrivyRoute,
   EnBlogConcentratedLiquidityRoute: EnBlogConcentratedLiquidityRoute,
+  EnBlogCryptoLiquidityPoolExplainedRoute:
+    EnBlogCryptoLiquidityPoolExplainedRoute,
   EnBlogDeepfakesNvidiaMassiveSwingsRoute:
     EnBlogDeepfakesNvidiaMassiveSwingsRoute,
   EnBlogDigitalDollarsOnYourPhoneRoute: EnBlogDigitalDollarsOnYourPhoneRoute,
