@@ -10,7 +10,7 @@ import { prepareGasRefill } from "@/lib/gas-refill.functions";
 import { preparePilotDeposit } from "@/lib/pilot-deposit.functions";
 import { prepareRealRebalance } from "@/lib/rebalance.functions";
 import { getRealWallet } from "@/lib/solana.functions";
-import { checkStrategyOperation } from "@/lib/strategy.functions";
+import { checkStrategyOperation, recordStrategyPair } from "@/lib/strategy.functions";
 import { simulateRealDeposit } from "@/lib/deposit-simulation.functions";
 import { validateStrategyLegs } from "@/lib/strategy-validation";
 import { poolYieldOptions } from "@/lib/pool-yield";
@@ -36,7 +36,7 @@ const usd = (n: bigint) => `$${(Number(n) / 1e6).toFixed(2)}`;
 const decode = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const titleOf = (id: StrategyStep["id"]) => id === "reserve" ? "Activación y reserva" : id.startsWith("btc") ? "Estrategia Bitcoin" : "Estrategia TRUMP";
 
-export function StrategyDeposit({ wallet, initialAmount = "20", onClose }: { wallet: string | null; initialAmount?: string; onClose: () => void }) {
+export function StrategyDeposit({ wallet, initialAmount = "20", pair, onClose }: { wallet: string | null; initialAmount?: string; pair?: { btc: string; trump: string }; onClose: () => void }) {
   const t = useT();
   const session = useBovedaSession();
   const real = useRealWallet(wallet);
@@ -48,6 +48,7 @@ export function StrategyDeposit({ wallet, initialAmount = "20", onClose }: { wal
   const read = useServerFn(getRealWallet);
   const check = useServerFn(checkStrategyOperation);
   const simulate = useServerFn(simulateRealDeposit);
+  const recordPair = useServerFn(recordStrategyPair);
   const [splitId, setSplitId] = useState<(typeof STRATEGY_SPLITS)[number]["id"]>("equilibrada");
   const [customPct, setCustomPct] = useState<number>(STRATEGY_CUSTOM_PCTS[0]);
   const btcPct = splitId === "personalizada" ? customPct : STRATEGY_SPLITS.find((o) => o.id === splitId)!.btc;
@@ -131,7 +132,9 @@ export function StrategyDeposit({ wallet, initialAmount = "20", onClose }: { wal
               const legs = await validateStrategyLegs(wallet, strategyLegAmounts(j), freshWallet.data.positions, (input) => simulate({ data: input }));
               if (legs.some((leg) => !leg.passed)) throw new Error(t("El depósito no superó las comprobaciones. Inténtalo de nuevo."));
             }
-            const position = freshWallet.data.positions.find((p) => p.vaultId === id && !p.locked);
+            const target = pair?.[id];
+            const position = freshWallet.data.positions.find((p) => p.vaultId === id && !p.locked && (!target || p.address === target));
+            if (target && !position) throw new Error(t("No se encontró la bóveda de tu estrategia. Actualiza e inténtalo de nuevo."));
             if (step.id.endsWith("-center")) {
               if (!position?.outOfRange) return null;
               const r = await center({ data: { wallet, vaultId: id, position: position.address, prepare: true } });
@@ -158,7 +161,7 @@ export function StrategyDeposit({ wallet, initialAmount = "20", onClose }: { wal
           },
         }, { checkOnly: current.steps.some((s) => s.state === "pending") });
         setJournal(result.journal); refresh();
-        if (result.kind === "done") { setDone(true); clearPendingDeposit(); clearResumeDeposit(); for (const s of result.journal.steps) if ((s.id === "btc" || s.id === "trump") && s.signature) void report(s.signature, "deposit", { amountUsd: unitsToDecimal(BigInt(s.amount), 6), vault: s.id.toUpperCase() }); }
+        if (result.kind === "done") { const b = result.journal.steps[2]?.position, tr = result.journal.steps[4]?.position; if (b && tr) void recordPair({ data: { wallet, btc: b, trump: tr } }).then(() => queryClient.invalidateQueries({ queryKey: ["strategy-pairs", wallet] })).catch(() => {}); setDone(true); clearPendingDeposit(); clearResumeDeposit(); for (const s of result.journal.steps) if ((s.id === "btc" || s.id === "trump") && s.signature) void report(s.signature, "deposit", { amountUsd: unitsToDecimal(BigInt(s.amount), 6), vault: s.id.toUpperCase() }); }
         else setMessage(t(result.kind === "pending" ? "Hay una confirmación pendiente. Comprueba su estado; no repitas el depósito." : result.kind === "ready" ? "Estado comprobado. Continúa para autorizar únicamente el paso pendiente." : "Un paso no se completó. Lo confirmado se conserva; puedes continuar con el paso pendiente."));
       });
     } catch (e) {
@@ -188,7 +191,7 @@ export function StrategyDeposit({ wallet, initialAmount = "20", onClose }: { wal
   return <Dialog open onOpenChange={(o) => { if (o || busy) return; if (!started && budget && !done && !kept) setKept(true); else close(); }}><ActionSheetContent>
     <SofiaGuide reserveClose steps={STRATEGY_STEPS} stage="strategy" blocked={busy || done || kept}>
       <DialogTitle className={done || kept ? "sr-only" : "pr-8"}>Bitcoin + TRUMP <span className="text-muted-foreground">· {legPct.btc}/{legPct.trump}</span></DialogTitle>
-      <DialogDescription className={done || kept ? "sr-only" : undefined}>{t("Tú tienes el control. Elige cuánto destinar a las dos estrategias.")}</DialogDescription>
+      <DialogDescription className={done || kept ? "sr-only" : undefined}>{t(pair ? "Añade dólares a tu estrategia. Si no eliges otro reparto, se suma 50/50." : "Tú tienes el control. Elige cuánto destinar a las dos estrategias.")}</DialogDescription>
       {kept ? <FundsKeptCard amountMicro={balance ?? undefined} onDone={close} /> : done && journal ? <ActionSuccess signature={journal.steps.find((s) => s.id === "trump")?.signature ?? null} title={t("¡Estrategia lista!")} body={t("Los dos depósitos están confirmados. Consulta tus bóvedas inteligentes y sus intereses en Mi Portafolio.")} amount={{ value: unitsToDecimal(strategyLegAmounts(journal).btc + strategyLegAmounts(journal).trump, 6), unit: "$" }} details={journal.steps.filter((s) => s.id === "btc" || s.id === "trump").map((s) => ({ label: t(titleOf(s.id)), value: usd(BigInt(s.amount)) }))} onClose={close} /> : <>
         {!journal && <div data-sofia="amount" className="py-1"><TapAmount label={t("Cantidad ($)")} prefix="$" value={amount} disabled={busy} onChange={(s) => setAmount(s.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1").slice(0, 16))} /><div className="mt-2 grid grid-cols-4 gap-2">{["20", "50", "100"].map((n) => <Button key={n} size="sm" variant="secondary" disabled={busy} onClick={() => setAmount(n)}>${n}</Button>)}<Button size="sm" variant="secondary" disabled={busy || balance == null} onClick={() => { if (balance != null) setAmount(unitsToDecimal(balance < 5_000_000_000n ? balance : 5_000_000_000n, 6)); }}>{t("Máx")}</Button></div></div>}
         {!journal && <div role="radiogroup" aria-label={t("Reparto")} className="grid grid-cols-2 gap-2">{STRATEGY_SPLITS.map((o) => { const on = splitId === o.id; const pb = o.id === "personalizada" ? customPct : o.btc; return <button key={o.id} type="button" role="radio" aria-checked={on} disabled={busy} onClick={() => { if (o.id === "personalizada" && on) setCustomPct((p) => (p === 60 ? 40 : 60)); setSplitId(o.id); }} className={`min-w-0 rounded-xl border px-3 py-2 text-left transition-colors ${on ? "border-primary bg-primary/10" : "border-border bg-card"}`}><span className="block truncate text-xs font-semibold">{t(o.label)}</span><span className="block text-[11px] tabular-nums text-muted-foreground">{pb}% BTC · {100 - pb}% TRUMP</span></button>; })}</div>}

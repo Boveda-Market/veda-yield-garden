@@ -494,6 +494,30 @@ export type Database = {
         }
         Relationships: []
       }
+      strategy_pairs: {
+        Row: {
+          btc_position: string
+          created_at: string
+          privy_user_id: string
+          trump_position: string
+          wallet: string
+        }
+        Insert: {
+          btc_position: string
+          created_at?: string
+          privy_user_id: string
+          trump_position: string
+          wallet: string
+        }
+        Update: {
+          btc_position?: string
+          created_at?: string
+          privy_user_id?: string
+          trump_position?: string
+          wallet?: string
+        }
+        Relationships: []
+      }
       system_service_status: {
         Row: {
           first_down_at: string | null

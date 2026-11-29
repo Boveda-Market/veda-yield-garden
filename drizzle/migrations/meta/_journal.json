@@ -183,6 +183,13 @@
       "when": 1795873439098,
       "tag": "0025_incoming_stablecoin_deposits",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1795959494213,
+      "tag": "0026_create_strategy_pairs",
+      "breakpoints": true
     }
   ]
 }

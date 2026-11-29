@@ -10,6 +10,8 @@ import { Dialog, DialogHeader, DialogTitle, DialogDescription } from "@/componen
 import { ActionSheetContent } from "@/components/ui/action-sheet";
 import { useWalletVaults } from "@/components/wallet-positions";
 import { RealPositions } from "@/components/real-positions";
+import { useStrategyPairs } from "@/hooks/use-strategy-pairs";
+import { pairedAddresses } from "@/lib/strategy-pairs";
 import { HarvestDialog } from "@/components/harvest-dialog";
 import { WithdrawalSimulation } from "@/components/withdrawal-simulation";
 import { DepositSimulation } from "@/components/deposit-simulation";
@@ -62,6 +64,7 @@ export function WalletHeroShortcuts({ wallet }: { wallet?: string }) {
   const [withdrawal, setWithdrawal] = useState<{ position: string; vaultId: OperableVault; migrateTo?: Vault; rotate?: boolean } | null>(null);
   const [deposit, setDeposit] = useState<{ vault: Vault; position?: string; amount?: string; migrate?: boolean } | null>(null);
   const mineAll = all.filter((p) => p.vaultId === openId);
+  const paired = pairedAddresses(useStrategyPairs(wallet ?? null, all));
   // Every action closes the popup first so only one sheet is ever on screen.
   const act = (p: ChainPosition, a: "harvest" | "exit" | "compound") => { if (!isOperableVault(p.vaultId)) return; setOpen(false); if (a === "exit") setWithdrawal({ position: p.address, vaultId: p.vaultId }); else setHarvest({ position: p.address, vaultId: p.vaultId, compound: a === "compound" }); };
   const move = (p: ChainPosition, target: Vault, rotate = false) => { if (!isOperableVault(p.vaultId) || !isOperableVault(target.id) || p.locked || (target.id === p.vaultId && !rotate)) return; setOpen(false); setWithdrawal({ position: p.address, vaultId: p.vaultId, migrateTo: target, ...(rotate ? { rotate: true } : {}) }); };
@@ -93,7 +96,7 @@ export function WalletHeroShortcuts({ wallet }: { wallet?: string }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <ActionSheetContent closeLabel={t("Cerrar")} className={vaultSkin(openId ?? undefined)}>
         <DialogHeader className="pr-10 text-left"><DialogTitle className="font-display text-xl">{openId === "trump" ? t("Tu Bóveda TRUMP") : openId === "dcty" ? t("Tu Bóveda DCTY") : openId === "btc" ? t("Tu Bóveda Bitcoin") : t("Tu Bóveda GTA6")}</DialogTitle><DialogDescription className="sr-only">{t("Ver ganancias")}</DialogDescription></DialogHeader>
-        {open && wallet && <RealPositions bare showHarvestBanner={false} positions={mineAll} onAction={act} onMigrate={(p, v) => move(p, v)} onRotate={(p, v) => move(p, v, true)} onDeposit={(p) => { if (!openVault) return; setOpen(false); setDeposit({ vault: openVault, position: p.address }); }} />}
+        {open && wallet && <RealPositions paired={paired} bare showHarvestBanner={false} positions={mineAll} onAction={act} onMigrate={(p, v) => move(p, v)} onRotate={(p, v) => move(p, v, true)} onDeposit={(p) => { if (!openVault) return; setOpen(false); setDeposit({ vault: openVault, position: p.address }); }} />}
       </ActionSheetContent>
     </Dialog>
     {wallet && harvest && <HarvestDialog wallet={wallet} position={harvest.position} vaultId={harvest.vaultId} compound={harvest.compound} onClose={() => { setHarvest(null); refetch(); }} />}

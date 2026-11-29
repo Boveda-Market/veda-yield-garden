@@ -78,3 +78,22 @@ export const strategyAutopilotStatus = createServerFn({ method: "POST" }).middle
   const enabled = Boolean(enrollment.data?.enabled && enrollment.data.wallet_id === walletId && await hasAutopilotSigner(walletId, secret));
   return { verified: true, enabled, serviceOn: !policy.data?.operator_alerted, available: true };
 });
+
+/** Strategy pairs only group the caller's own positions in the UI; they never authorize money. The UI shows a pair only when both positions are live in the wallet. */
+export const getStrategyPairs = createServerFn({ method: "POST" }).middleware([requirePrivyAuth]).inputValidator((d: unknown) => z.object({ wallet: solanaAddressSchema }).strict().parse(d)).handler(async ({ data, context }) => {
+  const { assertReadableWallet } = await import("@/lib/trade-guard.server");
+  await assertReadableWallet(context.privyUserId, data.wallet);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: rows, error } = await supabaseAdmin.from("strategy_pairs").select("btc_position, trump_position").eq("wallet", data.wallet).limit(20);
+  if (error) throw new Error("No se pudieron leer tus estrategias.");
+  return (rows ?? []).map((r) => ({ btc: r.btc_position, trump: r.trump_position }));
+});
+
+export const recordStrategyPair = createServerFn({ method: "POST" }).middleware([requirePrivyAuth]).inputValidator((d: unknown) => z.object({ wallet: solanaAddressSchema, btc: solanaAddressSchema, trump: solanaAddressSchema }).strict().refine((r) => r.btc !== r.trump).parse(d)).handler(async ({ data, context }) => {
+  const { assertReadableWallet } = await import("@/lib/trade-guard.server");
+  await assertReadableWallet(context.privyUserId, data.wallet);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { error } = await supabaseAdmin.from("strategy_pairs").upsert({ wallet: data.wallet, privy_user_id: context.privyUserId, btc_position: data.btc, trump_position: data.trump }, { onConflict: "wallet,btc_position", ignoreDuplicates: true });
+  if (error) throw new Error("No se pudo guardar la estrategia.");
+  return { ok: true };
+});

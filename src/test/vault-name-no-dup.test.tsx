@@ -23,6 +23,7 @@ vi.mock("@/components/buy-usdc", () => ({ BuyUsdc: () => null }));
 vi.mock("@/components/real-portfolio-panel", () => ({ RealPortfolioPanel: () => null }));
 vi.mock("@/components/portfolio-summary", () => ({ PortfolioSummary: () => null }));
 vi.mock("@/components/rebalance-button", () => ({ RebalanceButton: () => null }));
+vi.mock("@/hooks/use-strategy-pairs", () => ({ useStrategyPairs: () => [] }));
 import { RealOverview } from "@/components/real-overview";
 
 const POSITION = { address: "p1", vaultId: "sol", symbol: "SOL", tokenAmount: "1", usdcAmount: "1", feeTokenAmount: "0", feeUsdcAmount: "0", locked: false };

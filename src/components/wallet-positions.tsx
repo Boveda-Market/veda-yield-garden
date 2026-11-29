@@ -23,6 +23,8 @@ import { PoweredBy } from "@/components/powered-by";
 import { RebalanceButton } from "@/components/rebalance-button";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useRealWallet } from "@/hooks/use-real-wallet";
+import { useStrategyPairs } from "@/hooks/use-strategy-pairs";
+import { pairedAddresses } from "@/lib/strategy-pairs";
 import { canHarvest } from "@/lib/harvest";
 import { vaultSkin, DctySkyline, TrumpFlag, VaultTitle } from "@/components/vault-skin";
 
@@ -59,6 +61,7 @@ export function WalletPositions({ wallet, only, bare }: { wallet: string; only?:
   const query = useWalletVaults(wallet);
   const all: ChainPosition[] = query.data?.success ? query.data.data.positions : [];
   const positions = only ? all.filter((p) => p.vaultId === only) : all;
+  const paired = pairedAddresses(useStrategyPairs(wallet, all));
   const pools = positions.map((p) => VAULTS.find((v) => v.id === p.vaultId)?.pool ?? null);
   const stats = useQueries({ queries: pools.map((pool) => ({ queryKey: ["dexscreener-pool-stats", pool], queryFn: ({ signal }: { signal: AbortSignal }) => fetchPoolStats(pool as string, signal), enabled: Boolean(pool), staleTime: 60_000, retry: 1 })) });
   const yields = useQueries({ queries: pools.map((pool) => ({ ...poolYieldOptions(pool ?? ""), enabled: Boolean(pool) })) });
@@ -67,7 +70,7 @@ export function WalletPositions({ wallet, only, bare }: { wallet: string; only?:
   const [exit, setExit] = useState<{ position: string; vaultId: Supported } | null>(null);
   const [addTo, setAddTo] = useState<{ position: string; vaultId: Supported } | null>(null);
   const [multi, setMulti] = useState(false);
-  const closable = positions.filter((p) => supported(p.vaultId) && !p.locked).map((p) => ({ position: p.address, vaultId: p.vaultId as Supported }));
+  const closable = positions.filter((p) => supported(p.vaultId) && !p.locked && !paired.has(p.address)).map((p) => ({ position: p.address, vaultId: p.vaultId as Supported }));
   if (positions.length === 0) return null;
   const addVault = addTo ? VAULTS.find((v) => v.id === addTo.vaultId) : undefined;
   return <section aria-label={t("Tus posiciones abiertas")} className={bare ? "" : "rounded-2xl border border-border bg-card p-4"}>
@@ -92,10 +95,10 @@ export function WalletPositions({ wallet, only, bare }: { wallet: string; only?:
         {fees === null && <SyncBar className="mt-3" />}
         {fees !== null && <LiveEarnings base={fees} ratePerMs={p.locked ? 0 : earningRatePerMs(value, apr)} since={since} label={t("Ganancias por cosechar · estimado en vivo")} />}
         {ok ? <>{manualCompound && <Button variant="outline" className="cta-attn mt-3 h-14 w-full rounded-xl border-2 border-primary disabled:animate-none bg-primary/15 text-base font-extrabold text-primary shadow-md hover:bg-primary/25 disabled:border-border disabled:bg-muted disabled:text-muted-foreground" disabled={p.outOfRange || !canHarvest(fees)} onClick={() => setHarvest({ position: p.address, vaultId: p.vaultId as Supported, compound: true })}><span className="cta-wiggle"><Repeat size={18} strokeWidth={2.5} /></span>{t("Sumar ganancias a la bóveda")}</Button>}<Button className="mt-2 w-full" disabled={!canHarvest(fees)} onClick={() => setHarvest({ position: p.address, vaultId: p.vaultId as Supported })}><Sprout size={16} />{t("Cosechar dólares")}</Button>
-          <div className="mt-2 grid grid-cols-2 gap-2">
+          {paired.has(p.address) ? <p className="mt-2 rounded-lg bg-primary/10 p-2 text-xs font-semibold text-primary">{t("Parte de tu estrategia Bitcoin + TRUMP. Se maneja desde su tarjeta en Mi Portafolio.")}</p> : <div className="mt-2 grid grid-cols-2 gap-2">
             <Button size="sm" variant="secondary" onClick={() => setAddTo({ position: p.address, vaultId: p.vaultId as Supported })}><Plus size={14} />{t("Depositar")}</Button>
             <Button size="sm" variant="outline" disabled={p.locked} onClick={() => setExit({ position: p.address, vaultId: p.vaultId as Supported })}><ArrowDownToLine size={14} />{t("Cerrar")}</Button>
-          </div></> : <p className="mt-2 text-xs text-muted-foreground">{t("Cosechas y retiros todavía no disponibles para esta posición.")}</p>}
+          </div>}</> : <p className="mt-2 text-xs text-muted-foreground">{t("Cosechas y retiros todavía no disponibles para esta posición.")}</p>}
 
       </div></div></li>;
     })}</ul>

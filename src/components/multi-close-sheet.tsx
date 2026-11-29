@@ -24,7 +24,7 @@ export type ClosablePosition = { position: string; vaultId: OperableVault };
 type Row = ClosablePosition & { quote?: WithdrawalResult; status: "idle" | "working" | "done" | "failed"; net?: string | undefined; error?: string };
 
 /** Close several vaults to dollars: pick with checkboxes, one confirm, then each closes in sequence (one approval each, chained automatically). */
-export function MultiCloseSheet({ wallet, positions, onClose }: { wallet: string; positions: ClosablePosition[]; onClose: () => void }) {
+export function MultiCloseSheet({ wallet, positions, onClose, together = false }: { wallet: string; positions: ClosablePosition[]; onClose: () => void; together?: boolean }) {
   const t = useT();
   const simulate = useServerFn(simulateRealWithdrawal);
   const prepare = useServerFn(prepareRealWithdrawal);
@@ -113,12 +113,12 @@ export function MultiCloseSheet({ wallet, positions, onClose }: { wallet: string
     </> : <>
       <DialogTitle>{t("Cerrar bóvedas")}</DialogTitle>
       <DialogDescription>{t("Elige cuáles pasar a dólares. Confirmas una vez y las cerramos una tras otra.")}</DialogDescription>
-      {!running && !finished && <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" className="size-5 accent-primary" checked={picked.size === rows.length} onChange={(e) => setPicked(e.target.checked ? new Set(rows.map((r) => r.position)) : new Set())} />{t("Seleccionar todas")}</label>}
+      {!together && !running && !finished && <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" className="size-5 accent-primary" checked={picked.size === rows.length} onChange={(e) => setPicked(e.target.checked ? new Set(rows.map((r) => r.position)) : new Set())} />{t("Seleccionar todas")}</label>}
       <ul className="grid gap-2">{rows.map((r) => {
         const on = picked.has(r.position);
         return <li key={r.position}><label className={`flex items-center gap-3 rounded-xl border p-3 text-sm ${on ? "border-primary bg-primary/10" : "border-border"}`}>
           {r.status === "done" ? <Check className="size-5 text-primary" /> : r.status === "failed" ? <X className="size-5 text-destructive" /> : r.status === "working" ? <LoaderCircle className="size-5 animate-spin text-primary motion-reduce:animate-none" /> :
-            <input type="checkbox" className="size-5 accent-primary" disabled={running || finished} checked={on} onChange={(e) => setPicked((s) => { const n = new Set(s); if (e.target.checked) n.add(r.position); else n.delete(r.position); return n; })} />}
+            <input type="checkbox" className="size-5 accent-primary" disabled={together || running || finished} checked={on} onChange={(e) => setPicked((s) => { const n = new Set(s); if (e.target.checked) n.add(r.position); else n.delete(r.position); return n; })} />}
           <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{name(r.vaultId)}</span>{r.error ? <span className="block text-xs text-destructive">{r.error}</span> : r.quote && !r.quote.success ? <span className="block text-xs text-muted-foreground">{t("No disponible ahora")}</span> : null}</span>
           <span className="tabular-nums font-semibold">{!r.quote ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" /> : r.quote.success ? `≈ $${r.net ?? r.quote.net ?? "—"}` : "—"}</span>
         </label></li>;
