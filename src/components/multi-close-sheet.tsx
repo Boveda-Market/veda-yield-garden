@@ -11,7 +11,7 @@ import { ActionSuccess } from "@/components/action-success";
 import { FundsKeptCard } from "@/components/funds-kept-card";
 import { simulateRealWithdrawal, prepareRealWithdrawal } from "@/lib/withdrawal.functions";
 import { pilotDepositStatus } from "@/lib/pilot-deposit.functions";
-import type { WithdrawalResult } from "@/lib/withdrawal";
+import { EXIT_PERCENTS, type WithdrawalResult } from "@/lib/withdrawal";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { useAffiliateReport } from "@/hooks/use-affiliate-report";
 import { sweepLeftovers } from "@/lib/sweep-leftovers";
@@ -40,15 +40,20 @@ export function MultiCloseSheet({ wallet, positions, onClose, together = false }
   const [kept, setKept] = useState(false);
   const [lastSig, setLastSig] = useState<string | null>(null);
   const started = useRef(false);
+  // Strategies can take out part of both vaults (same split) or close both; other multi-closes always close fully.
+  const [percent, setPercent] = useState<number>(100);
   const patch = (pos: string, p: Partial<Row>) => setRows((rs) => rs.map((r) => r.position === pos ? { ...r, ...p } : r));
   const name = (id: OperableVault) => t(VAULTS.find((v) => v.id === id)?.name ?? vaultSymbol(id));
 
-  // Quotes load on open, all in parallel.
+  // Quotes load on open (and again when the share changes), all in parallel; stale answers are ignored.
   useEffect(() => {
-    for (const p of positions) void simulate({ data: { wallet, position: p.position, vaultId: p.vaultId, percent: 100 } })
-      .then((q) => patch(p.position, { quote: q }))
-      .catch(() => patch(p.position, { quote: { success: false, sent: false, message: t("No se pudo consultar el retiro. No se firmó ni envió nada.") } }));
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    let live = true;
+    setRows((rs) => rs.map((r) => ({ ...r, quote: undefined })));
+    for (const p of positions) void simulate({ data: { wallet, position: p.position, vaultId: p.vaultId, percent } })
+      .then((q) => { if (live) patch(p.position, { quote: q }); })
+      .catch(() => { if (live) patch(p.position, { quote: { success: false, sent: false, message: t("No se pudo consultar el retiro. No se firmó ni envió nada.") } }); });
+    return () => { live = false; };
+  }, [percent]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const chosen = rows.filter((r) => picked.has(r.position));
   const quotesReady = chosen.length > 0 && chosen.every((r) => r.quote);
@@ -60,7 +65,7 @@ export function MultiCloseSheet({ wallet, positions, onClose, together = false }
   async function closeOne(r: Row): Promise<string | null> {
     const q = r.quote;
     if (!q?.feeRaw || !q.minimumNetRaw) return null;
-    const input = { wallet, position: r.position, vaultId: r.vaultId, percent: 100 };
+    const input = { wallet, position: r.position, vaultId: r.vaultId, percent };
     let next = await prepare({ data: { ...input, maximumFeeRaw: q.feeRaw, minimumNetRaw: q.minimumNetRaw } });
     if (!next.success && next.message.includes("cotización cambió")) {
       // Price moved: refresh once and retry with the new reviewed minimum.
@@ -75,7 +80,7 @@ export function MultiCloseSheet({ wallet, positions, onClose, together = false }
       const s = await readStatus({ data: { signature: sig } }).catch(() => ({ status: "pending" as const }));
       if (s.status === "failed") throw new Error(t("La red rechazó el retiro. No se cobró comisión y tu dinero sigue en la bóveda."));
       if (s.status !== "pending") {
-        void reportAffiliate(sig, "exit", { percent: 100, amountUsd: next.net?.replace(/,/g, ""), vault: vaultSymbol(r.vaultId) });
+        void reportAffiliate(sig, "exit", { percent, amountUsd: next.net?.replace(/,/g, ""), vault: vaultSymbol(r.vaultId) });
         patch(r.position, { status: "done", net: next.net ?? q.net });
         return sig;
       }
@@ -108,11 +113,12 @@ export function MultiCloseSheet({ wallet, positions, onClose, together = false }
     {kept ? <FundsKeptCard where="vault" onDone={onClose} /> : finished && done.length > 0 ? <>
       <DialogTitle className="sr-only">{t("Bóvedas cerradas")}</DialogTitle>
       <ActionSuccess destination="/wallet" title={failed.length ? t("{n} de {m} bóvedas cerradas", { n: String(done.length), m: String(done.length + failed.length) }) : t("¡Tus dólares están en tu billetera!")} amount={{ value: received, unit: "$", label: "≈" }}
-        details={[...done.map((r) => ({ label: name(r.vaultId), value: `+$${r.net ?? "—"}` })), ...failed.map((r) => ({ label: name(r.vaultId), value: t("Sigue abierta") })), { label: t("Garantía de apertura"), value: t("Devuelta") }]}
-        body={failed.length ? t("Las que no se pudieron cerrar siguen invirtiendo; puedes intentarlo de nuevo.") : t("Cerramos tus bóvedas y recuperaste la garantía de apertura.")} signature={lastSig} onClose={onClose} />
+        details={[...done.map((r) => ({ label: name(r.vaultId), value: `+$${r.net ?? "—"}` })), ...failed.map((r) => ({ label: name(r.vaultId), value: t("Sigue abierta") })), ...(percent === 100 ? [{ label: t("Garantía de apertura"), value: t("Devuelta") }] : [{ label: t("Retirado"), value: `${percent}%` }])]}
+        body={failed.length ? t("Las que no se pudieron cerrar siguen invirtiendo; puedes intentarlo de nuevo.") : percent < 100 ? t("Retiramos {p}% de cada bóveda de tu estrategia. El resto sigue trabajando junto.", { p: String(percent) }) : t("Cerramos tus bóvedas y recuperaste la garantía de apertura.")} signature={lastSig} onClose={onClose} />
     </> : <>
-      <DialogTitle>{t("Cerrar bóvedas")}</DialogTitle>
-      <DialogDescription>{t("Elige cuáles pasar a dólares. Confirmas una vez y las cerramos una tras otra.")}</DialogDescription>
+      <DialogTitle>{together ? t("Retirar de tu estrategia") : t("Cerrar bóvedas")}</DialogTitle>
+      <DialogDescription>{together ? t("Elige cuánto retirar. Sale la misma parte de las dos bóvedas; con 100% se cierra la estrategia.") : t("Elige cuáles pasar a dólares. Confirmas una vez y las cerramos una tras otra.")}</DialogDescription>
+      {together && !running && !finished && <div role="radiogroup" aria-label={t("Cuánto retirar")} className="grid grid-cols-4 gap-2">{EXIT_PERCENTS.map((p) => <Button key={p} type="button" role="radio" aria-checked={percent === p} variant={percent === p ? "default" : "outline"} className="h-11 rounded-xl font-bold" onClick={() => setPercent(p)}>{p === 100 ? t("Todo") : `${p}%`}</Button>)}</div>}
       {!together && !running && !finished && <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" className="size-5 accent-primary" checked={picked.size === rows.length} onChange={(e) => setPicked(e.target.checked ? new Set(rows.map((r) => r.position)) : new Set())} />{t("Seleccionar todas")}</label>}
       <ul className="grid gap-2">{rows.map((r) => {
         const on = picked.has(r.position);
@@ -124,11 +130,11 @@ export function MultiCloseSheet({ wallet, positions, onClose, together = false }
         </label></li>;
       })}</ul>
       {!finished && <div className="flex items-baseline justify-between rounded-xl bg-muted p-3"><span className="text-sm text-muted-foreground">{t("Recibes aproximadamente")}</span><span className="font-display text-2xl font-bold tabular-nums">{quotesReady ? `$${total}` : "…"}</span></div>}
-      {!finished && <p className="text-xs text-muted-foreground">{t("Ya incluye la comisión del servicio. También recuperas la garantía de apertura de cada bóveda.")}</p>}
+      {!finished && <p className="text-xs text-muted-foreground">{percent < 100 ? t("Ya incluye la comisión del servicio. Tus dos bóvedas siguen abiertas con el resto.") : t("Ya incluye la comisión del servicio. También recuperas la garantía de apertura de cada bóveda.")}</p>}
       {running && step && <WorkingLine text={step} />}
       {finished && done.length === 0 && <SignalErrorCard message={t("No se cerró ninguna bóveda. Tu dinero sigue invirtiendo.")} />}
       {!canSign && <p role="note" className="text-xs text-muted-foreground">{t("Conecta la wallet propietaria para firmar esta liquidación. No hay movimientos hasta que firmes.")}</p>}
-      {!finished && <Button size="lg" className="sheet-action" disabled={!canSign || !quotesReady || closable.length === 0 || running} onClick={() => void runAll()}>{running ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <PenLine className="mr-2 h-4 w-4" />}{running ? t("Cerrando…") : closable.length === 1 ? t("Cerrar 1 bóveda y recibir ~${a}", { a: total }) : t("Cerrar {n} bóvedas y recibir ~${a}", { n: String(closable.length), a: total })}</Button>}
+      {!finished && <Button size="lg" className="sheet-action" disabled={!canSign || !quotesReady || closable.length === 0 || running} onClick={() => void runAll()}>{running ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <PenLine className="mr-2 h-4 w-4" />}{running ? (percent < 100 ? t("Retirando…") : t("Cerrando…")) : together && percent < 100 ? t("Retirar {p}% y recibir ~${a}", { p: String(percent), a: total }) : together ? t("Cerrar estrategia y recibir ~${a}", { a: total }) : closable.length === 1 ? t("Cerrar 1 bóveda y recibir ~${a}", { a: total }) : t("Cerrar {n} bóvedas y recibir ~${a}", { n: String(closable.length), a: total })}</Button>}
       {!running && <Button variant="ghost" onClick={() => finished ? onClose() : quotesReady && closable.length > 0 ? setKept(true) : onClose()}>{finished ? t("Listo") : t("Cancelar")}</Button>}
     </>}
   </ActionSheetContent></Dialog>;

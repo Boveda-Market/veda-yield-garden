@@ -197,3 +197,4 @@
 # Reintentos del Piloto Automático
 - [x] Separar la espera de 5 minutos por posición y comprobar que una bóveda sin liquidez no bloquea otras.
 - [x] Comprobar recuperación de liquidez, persistencia y protección de confirmaciones pendientes mediante pruebas del proceso automático, sin mover fondos reales.
+- [x] Revisar que cosechas y retiros (incluida la estrategia) funcionen con pruebas

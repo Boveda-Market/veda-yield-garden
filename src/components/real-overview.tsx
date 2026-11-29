@@ -91,7 +91,8 @@ export function RealOverview({ walletAddress, onDetails, portfolioOnly = false }
   const predictions = useOpenPredictions();
   const query = useRealWallet(walletAddress);
   const data = query.data?.success ? query.data.data : null;
-  const paired = pairedAddresses(useStrategyPairs(walletAddress, data?.positions ?? []));
+  const strategyPairs = useStrategyPairs(walletAddress, data?.positions ?? []);
+  const paired = pairedAddresses(strategyPairs);
   // New account with nothing in it (no dollars, no reserve, no vaults, no open predictions): explore first instead of an empty $0 chart.
   const exploring = !!data && data.positionsComplete && isEmptyPortfolio(data.usdc, data.sol, data.positions.length) && predictions.items.length === 0
   // Visitors without an account explore Mi Portafolio the same way: welcome + explore cards, no empty chart or history.
@@ -110,7 +111,7 @@ export function RealOverview({ walletAddress, onDetails, portfolioOnly = false }
       <div className="flex items-center justify-between gap-3"><h1 className="font-display text-xl font-semibold sm:text-2xl">{t("Mi Portafolio")}</h1>{refresh}</div>
       {!walletAddress && !visitor && <p className="mt-3 text-sm text-muted-foreground">{t("Conecta tu wallet para ver tu portafolio.")}</p>}
       {errors}
-      {data && <VaultMiniCards positions={data.positions} onOpen={setPortPick} />}
+      {data && <VaultMiniCards positions={data.positions} pairs={strategyPairs} onOpen={setPortPick} />}
     </section> : <section aria-label={t("Bóvedas de rendimiento")} className="pb-1 pt-1">
       <div className="flex items-center justify-between gap-3"><h1 className="font-display text-2xl font-semibold">{t("Estrategias de ahorro")}</h1>{refresh}</div>
       <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">{t("Tus dólares digitales, con una estrategia. Tú tienes el control.")}</p>

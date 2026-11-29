@@ -35,7 +35,7 @@ function StrategyPairCard({ wallet, pair, first, onChanged }: { wallet: string; 
   const pct = (v: number | null) => hidden ? MASK : total == null || total <= 0 || v == null ? "—" : `${(v / total * 100).toFixed(0)}%`;
   const locked = pair.btc.locked || pair.trump.locked;
   const done = () => { setOpen(null); onChanged?.(); };
-  return <section data-strategy-card="" aria-label={t("Tu estrategia Bitcoin + TRUMP")} className="mt-4 rounded-2xl bg-[linear-gradient(135deg,#f7931a,#caa75e,#b91c1c)] p-[2px] shadow-lg">
+  return <section id={`strategy-${pair.btc.address}`} data-strategy-card="" aria-label={t("Tu estrategia Bitcoin + TRUMP")} className="mt-4 scroll-mt-20 rounded-2xl bg-[linear-gradient(135deg,#f7931a,#caa75e,#b91c1c)] p-[2px] shadow-lg">
     <div className="rounded-[calc(1rem-2px)] bg-card p-4">
       <div className="flex items-center justify-between gap-2"><span className="flex items-center gap-1.5 rounded-full bg-primary/15 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-primary"><Layers size={12} />{t("Estrategia activa")}</span><span className="flex -space-x-1.5"><TokenIcon symbol="BTC" size={22} /><TokenIcon symbol="TRUMP" size={22} /></span></div>
       <h2 className="mt-2 font-display text-lg font-bold">Bitcoin + TRUMP</h2>
@@ -44,10 +44,10 @@ function StrategyPairCard({ wallet, pair, first, onChanged }: { wallet: string; 
       <p className="mt-2 text-xs font-semibold tabular-nums text-primary">{fees == null ? t("Consultando…") : `+${formatUsd(fees)} ${t("por cosechar")}`}</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <Button className="h-12 rounded-xl font-bold" disabled={locked} onClick={() => setOpen("add")}><Plus size={16} strokeWidth={3} />{t("Añadir dólares")}</Button>
-        <Button className="h-12 rounded-xl font-bold" variant="secondary" disabled={!canHarvest(fees)} onClick={() => setOpen("harvest")}><Sprout size={16} />{t("Cosechar ambas")}</Button>
-        <Button className="col-span-2 h-12 rounded-xl font-semibold" variant="outline" disabled={locked} onClick={() => setOpen("close")}><ArrowDownToLine size={16} />{t("Cerrar estrategia")}</Button>
+        <Button className="h-12 rounded-xl font-bold" variant="secondary" disabled={!canHarvest(fees)} onClick={() => setOpen("harvest")}><Sprout size={16} />{t("Cosechar")}</Button>
+        <Button className="col-span-2 h-12 rounded-xl font-semibold" variant="outline" disabled={locked} onClick={() => setOpen("close")}><ArrowDownToLine size={16} />{t("Retirar o cerrar")}</Button>
       </div>
-      <p className="mt-2 text-[11px] leading-4 text-muted-foreground">{t("Las dos bóvedas de tu estrategia se manejan juntas: no se pueden cerrar ni separar por separado.")}</p>
+      <p className="mt-2 text-[11px] leading-4 text-muted-foreground">{t("Las dos bóvedas de tu estrategia se manejan juntas: cosechas, añades o retiras de las dos a la vez; no se pueden separar ni mover.")}</p>
       {first && <div className="mt-3"><StrategyPilot /><StrategyMarket /></div>}
     </div>
     {open === "add" && <StrategyDeposit wallet={wallet} pair={{ btc: pair.btc.address, trump: pair.trump.address }} onClose={done} />}
