@@ -51,7 +51,11 @@ function StrategyPairCard({ wallet, pair, first, onChanged, visible, onHide, onO
         <Button className="h-11 rounded-xl px-1 text-xs font-bold" variant="secondary" disabled={!canHarvest(fees)} onClick={() => act("harvest")}><Sprout size={14} />{t("Cosechar")}</Button>
         <Button className="h-11 rounded-xl px-1 text-xs font-semibold" variant="outline" disabled={locked} onClick={() => act("close")}><ArrowDownToLine size={14} />{t("Retirar")}</Button>
       </div>
-      <p className="mt-2 text-[11px] leading-4 text-muted-foreground">{t("Toca Bitcoin o TRUMP para ver su rendimiento. Se manejan juntas.")}</p>
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <p className="min-w-0 flex-1 text-[11px] leading-4 text-muted-foreground">{t("Toca Bitcoin o TRUMP para ver su rendimiento. Se manejan juntas.")}</p>
+        {/* The pop-up has no X (it covered the banner), so this pill is its way out. */}
+        <Button variant="outline" className="h-7 shrink-0 rounded-full px-3 text-[11px] font-bold text-muted-foreground" onClick={onHide}>{t("Cerrar")}</Button>
+      </div>
       {first && <div className="mt-2"><StrategyPilot /></div>}
     </div>
     </section></ActionSheetContent></Dialog>
