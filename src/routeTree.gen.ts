@@ -45,6 +45,7 @@ import { Route as BlogAhorrarOPagarDeudasRouteImport } from './routes/blog/ahorr
 import { Route as BlogAhorrarVsInvertirRouteImport } from './routes/blog/ahorrar-vs-invertir'
 import { Route as BlogAhorrarYRecibirAyudasRouteImport } from './routes/blog/ahorrar-y-recibir-ayudas'
 import { Route as BlogAutocustodiaLlaveInteligenteRouteImport } from './routes/blog/autocustodia-llave-inteligente'
+import { Route as BlogAyudasPequenosNegociosRouteImport } from './routes/blog/ayudas-pequenos-negocios'
 import { Route as BlogBitcoinAtmsFormaCaraRiesgosaRouteImport } from './routes/blog/bitcoin-atms-forma-cara-riesgosa'
 import { Route as BlogCamarasPrivacidadGooglePrivyRouteImport } from './routes/blog/camaras-privacidad-google-privy'
 import { Route as BlogDeMicroprestamosAMicroahorroRouteImport } from './routes/blog/de-microprestamos-a-microahorro'
@@ -133,6 +134,7 @@ import { Route as EnBlogSaveOrPayOffDebtRouteImport } from './routes/en/blog/sav
 import { Route as EnBlogSavingVsInvestingRouteImport } from './routes/en/blog/saving-vs-investing'
 import { Route as EnBlogSavingWhileReceivingBenefitsRouteImport } from './routes/en/blog/saving-while-receiving-benefits'
 import { Route as EnBlogSecretSitesMakeMoneyDigitalDollarsRouteImport } from './routes/en/blog/secret-sites-make-money-digital-dollars'
+import { Route as EnBlogSmallBusinessAssistancePuertoRicoRouteImport } from './routes/en/blog/small-business-assistance-puerto-rico'
 import { Route as EnBlogWhatIsGta6CoinRouteImport } from './routes/en/blog/what-is-gta6-coin'
 import { Route as EnBlogWhatIsScamLikelyCallsDefiSecurityRouteImport } from './routes/en/blog/what-is-scam-likely-calls-defi-security'
 import { Route as EnBlogWhatIsSelfCustodyCryptoRouteImport } from './routes/en/blog/what-is-self-custody-crypto'
@@ -356,6 +358,12 @@ const BlogAutocustodiaLlaveInteligenteRoute =
   BlogAutocustodiaLlaveInteligenteRouteImport.update({
     id: '/blog/autocustodia-llave-inteligente',
     path: '/blog/autocustodia-llave-inteligente',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogAyudasPequenosNegociosRoute =
+  BlogAyudasPequenosNegociosRouteImport.update({
+    id: '/blog/ayudas-pequenos-negocios',
+    path: '/blog/ayudas-pequenos-negocios',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogBitcoinAtmsFormaCaraRiesgosaRoute =
@@ -846,6 +854,12 @@ const EnBlogSecretSitesMakeMoneyDigitalDollarsRoute =
     path: '/en/blog/secret-sites-make-money-digital-dollars',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogSmallBusinessAssistancePuertoRicoRoute =
+  EnBlogSmallBusinessAssistancePuertoRicoRouteImport.update({
+    id: '/en/blog/small-business-assistance-puerto-rico',
+    path: '/en/blog/small-business-assistance-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogWhatIsGta6CoinRoute = EnBlogWhatIsGta6CoinRouteImport.update({
   id: '/en/blog/what-is-gta6-coin',
   path: '/en/blog/what-is-gta6-coin',
@@ -1118,6 +1132,7 @@ export interface FileRoutesByFullPath {
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
+  '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
@@ -1206,6 +1221,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/saving-vs-investing': typeof EnBlogSavingVsInvestingRoute
   '/en/blog/saving-while-receiving-benefits': typeof EnBlogSavingWhileReceivingBenefitsRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
+  '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
@@ -1285,6 +1301,7 @@ export interface FileRoutesByTo {
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
+  '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
@@ -1373,6 +1390,7 @@ export interface FileRoutesByTo {
   '/en/blog/saving-vs-investing': typeof EnBlogSavingVsInvestingRoute
   '/en/blog/saving-while-receiving-benefits': typeof EnBlogSavingWhileReceivingBenefitsRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
+  '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
@@ -1453,6 +1471,7 @@ export interface FileRoutesById {
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
+  '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
@@ -1541,6 +1560,7 @@ export interface FileRoutesById {
   '/en/blog/saving-vs-investing': typeof EnBlogSavingVsInvestingRoute
   '/en/blog/saving-while-receiving-benefits': typeof EnBlogSavingWhileReceivingBenefitsRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
+  '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
@@ -1622,6 +1642,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
     | '/blog/autocustodia-llave-inteligente'
+    | '/blog/ayudas-pequenos-negocios'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/de-microprestamos-a-microahorro'
@@ -1710,6 +1731,7 @@ export interface FileRouteTypes {
     | '/en/blog/saving-vs-investing'
     | '/en/blog/saving-while-receiving-benefits'
     | '/en/blog/secret-sites-make-money-digital-dollars'
+    | '/en/blog/small-business-assistance-puerto-rico'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
@@ -1789,6 +1811,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
     | '/blog/autocustodia-llave-inteligente'
+    | '/blog/ayudas-pequenos-negocios'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/de-microprestamos-a-microahorro'
@@ -1877,6 +1900,7 @@ export interface FileRouteTypes {
     | '/en/blog/saving-vs-investing'
     | '/en/blog/saving-while-receiving-benefits'
     | '/en/blog/secret-sites-make-money-digital-dollars'
+    | '/en/blog/small-business-assistance-puerto-rico'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
@@ -1956,6 +1980,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
     | '/blog/autocustodia-llave-inteligente'
+    | '/blog/ayudas-pequenos-negocios'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/de-microprestamos-a-microahorro'
@@ -2044,6 +2069,7 @@ export interface FileRouteTypes {
     | '/en/blog/saving-vs-investing'
     | '/en/blog/saving-while-receiving-benefits'
     | '/en/blog/secret-sites-make-money-digital-dollars'
+    | '/en/blog/small-business-assistance-puerto-rico'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
@@ -2124,6 +2150,7 @@ export interface RootRouteChildren {
   BlogAhorrarVsInvertirRoute: typeof BlogAhorrarVsInvertirRoute
   BlogAhorrarYRecibirAyudasRoute: typeof BlogAhorrarYRecibirAyudasRoute
   BlogAutocustodiaLlaveInteligenteRoute: typeof BlogAutocustodiaLlaveInteligenteRoute
+  BlogAyudasPequenosNegociosRoute: typeof BlogAyudasPequenosNegociosRoute
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   BlogCamarasPrivacidadGooglePrivyRoute: typeof BlogCamarasPrivacidadGooglePrivyRoute
   BlogDeMicroprestamosAMicroahorroRoute: typeof BlogDeMicroprestamosAMicroahorroRoute
@@ -2212,6 +2239,7 @@ export interface RootRouteChildren {
   EnBlogSavingVsInvestingRoute: typeof EnBlogSavingVsInvestingRoute
   EnBlogSavingWhileReceivingBenefitsRoute: typeof EnBlogSavingWhileReceivingBenefitsRoute
   EnBlogSecretSitesMakeMoneyDigitalDollarsRoute: typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
+  EnBlogSmallBusinessAssistancePuertoRicoRoute: typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   EnBlogWhatIsGta6CoinRoute: typeof EnBlogWhatIsGta6CoinRoute
   EnBlogWhatIsScamLikelyCallsDefiSecurityRoute: typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   EnBlogWhatIsSelfCustodyCryptoRoute: typeof EnBlogWhatIsSelfCustodyCryptoRoute
@@ -2508,6 +2536,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/autocustodia-llave-inteligente'
       fullPath: '/blog/autocustodia-llave-inteligente'
       preLoaderRoute: typeof BlogAutocustodiaLlaveInteligenteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/ayudas-pequenos-negocios': {
+      id: '/blog/ayudas-pequenos-negocios'
+      path: '/blog/ayudas-pequenos-negocios'
+      fullPath: '/blog/ayudas-pequenos-negocios'
+      preLoaderRoute: typeof BlogAyudasPequenosNegociosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/bitcoin-atms-forma-cara-riesgosa': {
@@ -3126,6 +3161,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/small-business-assistance-puerto-rico': {
+      id: '/en/blog/small-business-assistance-puerto-rico'
+      path: '/en/blog/small-business-assistance-puerto-rico'
+      fullPath: '/en/blog/small-business-assistance-puerto-rico'
+      preLoaderRoute: typeof EnBlogSmallBusinessAssistancePuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/what-is-gta6-coin': {
       id: '/en/blog/what-is-gta6-coin'
       path: '/en/blog/what-is-gta6-coin'
@@ -3452,6 +3494,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogAhorrarVsInvertirRoute: BlogAhorrarVsInvertirRoute,
   BlogAhorrarYRecibirAyudasRoute: BlogAhorrarYRecibirAyudasRoute,
   BlogAutocustodiaLlaveInteligenteRoute: BlogAutocustodiaLlaveInteligenteRoute,
+  BlogAyudasPequenosNegociosRoute: BlogAyudasPequenosNegociosRoute,
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: BlogBitcoinAtmsFormaCaraRiesgosaRoute,
   BlogCamarasPrivacidadGooglePrivyRoute: BlogCamarasPrivacidadGooglePrivyRoute,
   BlogDeMicroprestamosAMicroahorroRoute: BlogDeMicroprestamosAMicroahorroRoute,
@@ -3554,6 +3597,8 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogSavingWhileReceivingBenefitsRoute,
   EnBlogSecretSitesMakeMoneyDigitalDollarsRoute:
     EnBlogSecretSitesMakeMoneyDigitalDollarsRoute,
+  EnBlogSmallBusinessAssistancePuertoRicoRoute:
+    EnBlogSmallBusinessAssistancePuertoRicoRoute,
   EnBlogWhatIsGta6CoinRoute: EnBlogWhatIsGta6CoinRoute,
   EnBlogWhatIsScamLikelyCallsDefiSecurityRoute:
     EnBlogWhatIsScamLikelyCallsDefiSecurityRoute,

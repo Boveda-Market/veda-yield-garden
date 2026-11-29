@@ -21,13 +21,15 @@ import fixedTermCoverAsset from "@/assets/blog/dollars-or-fixed-term.jpg.asset.j
 import trumpCheckCoverAsset from "@/assets/blog/trump-5000-check.jpg.asset.json";
 import debtCoverAsset from "@/assets/blog/save-or-pay-debt.jpg.asset.json";
 import coopCoverAsset from "@/assets/blog/credit-union-saving.jpg.asset.json";
+import bizCoverAsset from "@/assets/blog/small-business-boost.jpg.asset.json";
 import benefitsCoverAsset from "@/assets/blog/saving-with-benefits.jpg.asset.json";
 import thanksgivingCover from "@/assets/blog/thanksgiving-real-progress.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
   "/blog/ahorrar-y-recibir-ayudas": "benefits",
+  "/blog/ayudas-pequenos-negocios": "smallbiz",
   "/blog/ahorrar-o-pagar-deudas": "debt",
   "/blog/ahorrar-en-cooperativa": "coop",
   "/blog/trump-ofrece-5000-dolares": "trumpcheck",
@@ -63,6 +65,14 @@ const COVERS: Record<Scene, Cover> = {
     altEn: "Ink-and-watercolor illustration: in a supermarket checkout line, a woman checks her card balance on her phone holding a $100 bill while her brother bags groceries; above, a leak drips into a bucket.",
     capEs: "Escena ilustrativa: cerrar la gotera sin quedarte sin cubo.",
     capEn: "Illustrative scene: fixing the leak without losing the bucket.",
+  },
+  smallbiz: {
+    url: bizCoverAsset.url,
+    width: 1200, height: 640,
+    altEs: "Ilustración en tinta y acuarela: en una cocina caribeña, una mujer con delantal revisa el celular y una carpeta junto a una nevera vieja con envases de comida; arriba, una mano empuja un carrito de comida.",
+    altEn: "Ink-and-watercolor illustration: in a Caribbean kitchen, a woman in an apron checks her phone and a folder next to an old fridge stacked with food containers; above, a hand pushes a food cart.",
+    capEs: "Escena ilustrativa: el empujón correcto resuelve un problema sin crear otro.",
+    capEn: "Illustrative scene: the right boost solves a problem without creating another.",
   },
   benefits: {
     url: benefitsCoverAsset.url,

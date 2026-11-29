@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/ayudas-pequenos-negocios", toEn: "/en/blog/small-business-assistance-puerto-rico", date: "2026-11-29", minutes: 6, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Tu negocio necesita un empujón: cómo buscar ayudas para pequeños negocios en Puerto Rico",
+    titleEn: "Your Business Needs a Boost: How to Find Small Business Assistance in Puerto Rico",
+    desc: "Incentivos del DDEC, asesoría gratuita del SBTDC y la SBA: qué es cada ayuda, qué preguntar antes de firmar y cómo separar el dinero.",
+    descEn: "DDEC incentives, free SBTDC consulting and the SBA: what each kind of help is, what to ask before signing and how to separate the money.",
+  },
+  {
     to: "/blog/ahorrar-y-recibir-ayudas", toEn: "/en/blog/saving-while-receiving-benefits", date: "2026-11-29", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Estás ahorrando y recibes ayudas: qué revisar para no poner en riesgo tus beneficios",
