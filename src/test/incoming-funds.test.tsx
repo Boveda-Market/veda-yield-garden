@@ -28,15 +28,15 @@ describe("incoming funds flow", () => {
     await screen.findByText("Esperando la transferencia…");
     expect(mocks.cancel).not.toHaveBeenCalled();
   });
-  it("does not create an order before reviewing compatibility", async () => {
+  it("opens the address straight away: no checkbox, no amount, no provider quote", async () => {
     mount(); fireEvent.click(await screen.findByRole("button", { name: /Venmo/ }));
     expect(track).toHaveBeenCalledWith("project.deposit_method_selected", { method: "venmo", list: "sources" });
     const show = screen.getByRole("button", { name: "Mostrar dirección de depósito" });
-    await waitFor(() => expect(mocks.quote).toHaveBeenCalled());
-    expect(show).toBeDisabled(); expect(mocks.start).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("checkbox"));
-    await waitFor(() => expect(show).toBeEnabled()); fireEvent.click(show);
-    await waitFor(() => expect(mocks.start).toHaveBeenCalledWith({ data: { wallet: entry.deposit_address, source: "venmo", amount: "25" } }));
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(show).toBeEnabled(); expect(mocks.start).not.toHaveBeenCalled();
+    fireEvent.click(show);
+    await waitFor(() => expect(mocks.start).toHaveBeenCalledWith({ data: { wallet: entry.deposit_address, source: "venmo" } }));
+    expect(mocks.quote).not.toHaveBeenCalled();
     expect(await screen.findByRole("button", { name: "Copiar dirección" })).toBeEnabled();
     expect(track).not.toHaveBeenCalledWith("project.venmo_quote_resumed", {});
   });

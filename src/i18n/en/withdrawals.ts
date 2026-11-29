@@ -101,7 +101,6 @@ export const withdrawals: Record<string, string> = {
   "Esperando la transferencia…": "Waiting for the transfer…",
   "Puedes cerrar esta ventana. Con Telegram vinculado y avisos de depósito activos, intentaremos avisarte cuando tus dólares estén disponibles.": "You can close this window. With Telegram linked and deposit alerts enabled, we will try to notify you when your dollars are available.",
   "Cotización en vivo; la cantidad final aparece junto a la dirección.": "Live estimate; the final amount appears alongside the address.",
-  "Mi app permite enviar la moneda y red de la guía. Revisaré la dirección y el importe antes de enviar.": "My app allows sending the guide’s currency and network. I will check the address and amount before sending.",
   "Mostrar dirección de depósito": "Show deposit address",
   "Cantidad a enviar (PYUSD)": "Amount to send (PYUSD)",
   "La recepción no está disponible ahora.": "Incoming transfers are not available right now.",

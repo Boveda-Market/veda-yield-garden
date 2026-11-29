@@ -14,7 +14,6 @@ export const INCOMING_PICK_STEPS: GuideStep[] = [
 export const INCOMING_PREPARE_STEPS: GuideStep[] = [
   { target: "[data-sofia='guide']", es: "Abre la guía de tu app y comprueba que permite enviar la moneda y red indicadas. Si no aparecen, detente.", en: "Open your app's guide and check that it supports the listed currency and network. Stop if they aren't available." },
   { target: "[data-sofia='amount']", es: "Toca la cantidad para cambiarla. Revisa la estimación de dólares que recibirás.", en: "Tap the amount to change it. Review the estimated dollars you will receive." },
-  { target: "[data-sofia='check']", es: "Marca esta casilla solo después de comprobar la compatibilidad en tu app de origen.", en: "Check this box only after confirming compatibility in your sending app." },
   { target: "[data-sofia='prepare']", es: "Aquí obtienes la dirección. Todavía no se envía dinero; revisa el importe y el plazo que aparecerán.", en: "Get your address here. No money is sent yet; review the amount and deadline that appear next." },
 ];
 export const INCOMING_RECEIVE_STEPS: GuideStep[] = [

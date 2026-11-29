@@ -2134,6 +2134,7 @@ export const extra: Record<string, string> = {
   "¿Listo? Crea tu cuenta": "Ready? Create your account",
   "Pregúntale a Sofía": "Ask Sophia",
   "Tomar tour": "Take tour",
+  "Bienvenido": "Welcome",
   "Tour cerrado": "Tour closed",
   "Puedes tomarlo desde el menú: Tomar tour.": "Find it in the menu: Take tour.",
   "Cerrar bienvenida de Sofía": "Dismiss Sophia's welcome",
