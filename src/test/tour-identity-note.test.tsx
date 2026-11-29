@@ -34,7 +34,7 @@ describe("identity-verification disclosure in the tours", () => {
   it("shows the same note in Sofía's wallet station during the flying tour", async () => {
     render(<SofiaTour open onClose={vi.fn()} />);
     await waitFor(() => expect(screen.getByText("Sofía", { exact: false })).toBeInTheDocument(), { timeout: 4000 });
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       await waitFor(() => expect(screen.getByRole("button", { name: "Siguiente" })).toBeEnabled(), { timeout: 4000 });
       act(next);
     }

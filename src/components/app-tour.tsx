@@ -97,6 +97,7 @@ type Station = { target: string | null; tone: "btc" | "met" | "trump"; area: str
 const STATIONS: Station[] = [
   { target: "[data-tour='strategy']", tone: "btc", area: "Bóvedas", text: "Combina Bitcoin y TRUMP en una estrategia. Puedes elegir el reparto; si no lo cambias, será 50/50. Las dos bóvedas se manejan juntas; los intereses son variables." },
   { target: "[data-tour='individual-vaults']", tone: "btc", area: "Bóvedas individuales", text: "Estas son las bóvedas individuales. Toca la que te interese para ver sus detalles y elegir cuánto depositar. A diferencia de la estrategia combinada, cada una se maneja por separado; su valor puede cambiar." },
+  { target: "[data-tour='guides']", tone: "met", area: "Guías", text: "Aquí tienes guías paso a paso: cómo recargar dólares con tarjeta o banco, cómo retirar y cómo proteger tu cuenta. Consúltalas cuando tengas cualquier duda." },
   { target: "[data-tour='markets']", tone: "trump", area: "Doble o Nada", text: "Rondas de 15 minutos en dólares: pronosticas si el precio sube o baja y cobras tu premio si aciertas." },
   { target: "[data-tour='portfolio']", tone: "met", area: "Mi Portafolio", text: "Aquí aparecen tus nuevas bóvedas y estrategias cuando se confirman. Revisa su valor, añade dólares, cosecha o retira; las dos bóvedas de una estrategia se manejan juntas." },
   { target: "[data-tour='wallet']", tone: "btc", area: "Billetera", text: "Tus dólares listos para usar: añade fondos con tarjeta o banco y retira a tu cuenta sin plazos.", note: "Sujeto a verificación de identidad." },
