@@ -10,6 +10,8 @@ export const Route = createFileRoute("/blog/ahorrar-en-cooperativa")({
 const YAHOO = "https://finance.yahoo.com/topic/personal-finance/";
 const GOOGLE_ES = "https://trends.google.com/trends/explore?q=cooperativa%20de%20ahorro,cuenta%20de%20ahorro";
 const GOOGLE_EN = "https://trends.google.com/trends/explore?q=credit%20union,savings%20account";
+const COSSEC = "https://www.cossec.pr.gov/";
+const FDIC = "https://www.fdic.gov/resources/deposit-insurance";
 const Source = ({ href, children }: { href: string; children: string }) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
 
 export function Page() { return <PostLayout path={P} es={ES} enBody={EN} />; }
@@ -42,9 +44,21 @@ const ES = <>
     <p>Si dudas entre guardar dinero a mano o amarrarlo hasta una fecha, lee <Link to="/blog/dolares-o-plazo-fijo">¿dólares o plazo fijo?</Link></p>
   </section>
 
+  <section><h2>Si vives en Puerto Rico: COSSEC y FDIC</h2>
+    <p>En la isla, las cooperativas de ahorro y crédito las supervisa la <Source href={COSSEC}>Corporación Pública para la Supervisión y Seguro de Cooperativas (COSSEC)</Source>. Esa misma corporación administra un fondo que asegura las <strong>acciones y depósitos</strong> de los socios hasta <strong>$250,000 por persona en cada cooperativa</strong>.</p>
+    <p>Los bancos comerciales, en cambio, están cubiertos por el <Source href={FDIC}>seguro federal de la FDIC</Source>, también hasta $250,000 por depositante, por banco y por tipo de cuenta. La cantidad se parece, pero son sistemas distintos: uno lo respalda una corporación pública del gobierno de Puerto Rico y el otro una agencia federal.</p>
+    <CompareTable cols={["Cooperativa", "Banco comercial"]} rows={[
+      { label: "Quién supervisa", cells: ["COSSEC", "Reguladores bancarios"] },
+      { label: "Quién asegura", cells: ["Fondo de COSSEC", "FDIC (federal)"] },
+      { label: "Hasta cuánto", cells: ["$250,000 por persona y cooperativa", "$250,000 por depositante, banco y tipo de cuenta"] },
+      { label: "Qué cubre", cells: ["Acciones y depósitos", "Depósitos"] },
+    ]} />
+    <p>Un detalle que muchos no saben: las <strong>acciones</strong> también están aseguradas, pero suelen tener reglas de retiro más estrictas que una cuenta de ahorro, sobre todo si tienes un préstamo con la cooperativa. Pregunta antes de contar con ese dinero para una emergencia.</p>
+  </section>
+
   <section><h2>Antes de abrir la cuenta</h2>
     <Checklist title="Las preguntas de Sofía" items={[
-      "¿Quién supervisa esta cooperativa y quién protege mis depósitos, y hasta cuánto?",
+      "¿Está asegurada por COSSEC (o el seguro que aplique donde vivo) y hasta cuánto?",
       "¿Puedo retirar mis ahorros y mis acciones cuando quiera? ¿Hay espera o penalidad?",
       "¿Qué cargos hay por mantener la cuenta, transferir o retirar?",
       "¿La tasa que me ofrecen es fija o puede cambiar?",
@@ -95,9 +109,21 @@ const EN = <>
     <p>If you're torn between keeping money at hand or locking it until a date, read <Link to="/en/blog/dollars-or-fixed-term-deposit">dollars or a fixed-term deposit?</Link></p>
   </section>
 
+  <section><h2>If you live in Puerto Rico: COSSEC and FDIC</h2>
+    <p>On the island, savings and credit cooperatives are supervised by the <Source href={COSSEC}>Public Corporation for the Supervision and Insurance of Cooperatives (COSSEC)</Source>. That same corporation runs a fund that insures members' <strong>shares and deposits</strong> up to <strong>$250,000 per person at each cooperative</strong>.</p>
+    <p>Commercial banks, on the other hand, are covered by <Source href={FDIC}>federal FDIC insurance</Source>, also up to $250,000 per depositor, per bank, per account category. The amount looks the same, but they're different systems: one is backed by a public corporation of the Puerto Rico government and the other by a federal agency.</p>
+    <CompareTable cols={["Cooperative", "Commercial bank"]} rows={[
+      { label: "Who supervises", cells: ["COSSEC", "Banking regulators"] },
+      { label: "Who insures", cells: ["COSSEC's fund", "FDIC (federal)"] },
+      { label: "Up to how much", cells: ["$250,000 per person and cooperative", "$250,000 per depositor, bank and account category"] },
+      { label: "What it covers", cells: ["Shares and deposits", "Deposits"] },
+    ]} />
+    <p>A detail many people miss: <strong>shares</strong> are insured too, but they usually have stricter withdrawal rules than a savings account, especially if you have a loan with the cooperative. Ask before counting on that money for an emergency.</p>
+  </section>
+
   <section><h2>Before opening the account</h2>
     <Checklist title="Sofía's questions" items={[
-      "Who supervises this credit union and who protects my deposits, and up to how much?",
+      "Is it insured by COSSEC (or whatever insurance applies where I live), and up to how much?",
       "Can I withdraw my savings and shares whenever I want? Is there a wait or penalty?",
       "What fees are there to keep the account, transfer or withdraw?",
       "Is the rate they offer fixed, or can it change?",
