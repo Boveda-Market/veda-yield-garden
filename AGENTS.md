@@ -79,4 +79,4 @@ use the editor.
 - Share Sofía controls.
 - Funding safety follows src/lib/AGENTS.md.
 
-- Contextual tours follow src/components/AGENTS.md.
+- Contextual tours follow src/components/AGENTS.md; welcome bubbles stay above navigation and within the viewport.

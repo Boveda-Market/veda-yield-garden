@@ -49,7 +49,7 @@ function SafetyMock() {
 }
 
 const STEPS: Step[] = [
-  { key: "vaults", icon: LayoutDashboard, tone: "btc", area: "Bóvedas", title: "Tus dólares digitales, con una estrategia", body: "Elige una bóveda inteligente o reparte tus dólares digitales entre Bitcoin y TRUMP, 50/50. Los intereses dependen de la actividad del mercado y el valor puede cambiar. Tú tienes el control.", mock: VaultMock },
+  { key: "vaults", icon: LayoutDashboard, tone: "btc", area: "Bóvedas", title: "Tus dólares digitales, con una estrategia", body: "Elige una bóveda inteligente o combina Bitcoin y TRUMP con el reparto que prefieras. Los intereses dependen de la actividad del mercado y el valor puede cambiar. Tú tienes el control.", mock: VaultMock },
   { key: "markets", icon: Zap, tone: "trump", area: "Doble o Nada", title: "¿Sube o baja en 15 minutos?", body: "Rondas relámpago sobre Bitcoin, Ethereum y Solana. Eliges en dólares, sin comprar la moneda, y la ronda se resuelve sola. Si aciertas, cobras tu premio en tu cuenta.", mock: PredictMock },
   { key: "portfolio", icon: PieChart, tone: "met", area: "Mi Portafolio", title: "Tu centro de control", body: "Ves cuánto depositaste, cuánto tienes hoy y cuánto has ganado. Cosechas tus intereses cuando quieras o los dejas crecer.", mock: PortfolioMock },
   { key: "wallet", icon: Wallet, tone: "btc", area: "Billetera", title: "Entras y sales solo en dólares", body: "1 dólar digital vale 1 dólar. Recargas con tarjeta, Apple Pay o Coinbase, y retiras a tu banco cuando quieras, sin plazos.", note: "Sujeto a verificación de identidad.", mock: WalletMock },
@@ -95,9 +95,10 @@ export function AppTour({ open, onOpenChange }: { open: boolean; onOpenChange: (
 
 type Station = { target: string | null; tone: "btc" | "met" | "trump"; area: string; text: string; note?: string };
 const STATIONS: Station[] = [
-  { target: "[data-tour='strategy']", tone: "btc", area: "Bóvedas", text: "Elige una estrategia individual o Bitcoin + TRUMP: cada depósito se reparte 50/50. Tú tienes el control; los intereses son variables." },
+  { target: "[data-tour='strategy']", tone: "btc", area: "Bóvedas", text: "Combina Bitcoin y TRUMP en una estrategia. Puedes elegir el reparto; si no lo cambias, será 50/50. Las dos bóvedas se manejan juntas; los intereses son variables." },
+  { target: "[data-tour='individual-vaults']", tone: "btc", area: "Bóvedas individuales", text: "Estas son las bóvedas individuales. Toca la que te interese para ver sus detalles y elegir cuánto depositar. A diferencia de la estrategia combinada, cada una se maneja por separado; su valor puede cambiar." },
   { target: "[data-tour='markets']", tone: "trump", area: "Doble o Nada", text: "Rondas de 15 minutos en dólares: pronosticas si el precio sube o baja y cobras tu premio si aciertas." },
-  { target: "[data-tour='portfolio']", tone: "met", area: "Mi Portafolio", text: "Tu centro de control: mira cuánto has ganado y cosecha tus intereses cuando quieras en un solo toque." },
+  { target: "[data-tour='portfolio']", tone: "met", area: "Mi Portafolio", text: "Aquí aparecen tus nuevas bóvedas y estrategias cuando se confirman. Revisa su valor, añade dólares, cosecha o retira; las dos bóvedas de una estrategia se manejan juntas." },
   { target: "[data-tour='wallet']", tone: "btc", area: "Billetera", text: "Tus dólares listos para usar: añade fondos con tarjeta o banco y retira a tu cuenta sin plazos.", note: "Sujeto a verificación de identidad." },
   { target: null, tone: "trump", area: "Seguridad", text: "Tú eliges y autorizas; el piloto atiende tus bóvedas bajo permisos limitados. Yo te guío, pero no firmo ni muevo dinero." },
 ];
@@ -137,7 +138,7 @@ export function SofiaTour({ open, onClose }: { open: boolean; onClose: () => voi
       setNavRect(document.querySelector("[data-tour='vaults']")?.closest("nav")?.getBoundingClientRect() ?? null);
     };
     const el = st?.target ? document.querySelector(st.target) : null;
-    if (el && i === 0) el.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (el && !el.closest("nav")) el.scrollIntoView({ block: el.getBoundingClientRect().height > window.innerHeight * 0.45 ? "start" : "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     measure();
     const id = window.setTimeout(measure, 400);
     window.addEventListener("resize", measure); window.addEventListener("scroll", measure, true);
@@ -148,13 +149,23 @@ export function SofiaTour({ open, onClose }: { open: boolean; onClose: () => voi
   const pad = 12;
   // Keep the orb far enough from the edges that its expanding beacon rings never get clipped.
   const orbX = rect ? Math.min(vp.w - ORB - 26, Math.max(26, rect.left + rect.width / 2 - ORB / 2)) : vp.w - ORB - 26;
-  const lower = rect ? rect.top + rect.height / 2 > vp.h / 2 : true;
-  const orbY = rect ? (lower ? rect.top - ORB - 10 : rect.bottom + 10) : vp.h - ORB - 96;
+  const usableHeight = navRect && navRect.top > 0 ? Math.min(vp.h, navRect.top) : vp.h;
+  const targetTop = Math.max(pad, Math.min(usableHeight - pad, rect?.top ?? usableHeight / 2));
+  const targetBottom = Math.max(pad, Math.min(usableHeight - pad, rect?.bottom ?? usableHeight / 2));
+  const aboveSpace = targetTop - pad;
+  const belowSpace = usableHeight - targetBottom - pad;
+  const lower = rect ? aboveSpace > belowSpace : true;
+  const desiredOrbY = rect ? (lower ? targetBottom + 10 : targetTop - ORB - 10) : vp.h - ORB - 96;
+  const orbY = Math.min(usableHeight - ORB - 26, Math.max(26, desiredOrbY));
   const cardW = Math.min(320, vp.w - pad * 2);
   const cardX = Math.min(vp.w - cardW - pad, Math.max(pad, orbX + ORB / 2 - cardW / 2));
   // Sofía's name tag flips to the left when the orb sits near the right edge.
   const nameFlip = orbX + ORB + 62 > vp.w - pad;
-  const cardStyle: React.CSSProperties = lower ? { left: cardX, width: cardW, bottom: Math.max(pad, vp.h - orbY + 10) } : { left: cardX, width: cardW, top: orbY + ORB + 10 };
+  // Tall cards may fill the screen: overlap the spotlight instead of clipping the explanation.
+  const minCardHeight = Math.min(280, usableHeight - pad * 2);
+  const cardStyle: React.CSSProperties = lower
+    ? { left: cardX, width: cardW, bottom: Math.min(vp.h - pad - minCardHeight, Math.max(vp.h - usableHeight + pad, vp.h - targetTop + 10)), maxHeight: Math.min(usableHeight - pad * 2, Math.max(minCardHeight, aboveSpace - 10)) }
+    : { left: cardX, width: cardW, top: Math.min(usableHeight - pad - minCardHeight, Math.max(pad, targetBottom + 10)), maxHeight: Math.min(usableHeight - pad * 2, Math.max(minCardHeight, belowSpace - 10)) };
   const words = t(st.text).split(" ");
   // Leave every area icon unobscured; the spotlight alone identifies the current station.
   const holes = [navRect, rect && (!navRect || rect.bottom < navRect.top) ? rect : null];
@@ -186,14 +197,16 @@ export function SofiaTour({ open, onClose }: { open: boolean; onClose: () => voi
         <span key={`s${i}`} className={`sofia-fab sofia-core sofia-body grid size-full place-items-center rounded-full text-sofia-foreground ${flying ? "sofia-spin" : ""}`}><Headset size={28} /></span>
         <span className={`sofia-name rounded-full px-2 py-0.5 text-[10px] font-bold text-sofia-foreground ${nameFlip ? "sofia-name-flip" : ""}`}>Sofía</span>
       </div>
-      {!flying && <div key={i} className="sofia-bubble absolute rounded-3xl border border-sofia-text/30 bg-card p-3 shadow-xl" style={cardStyle}>
-        <div className="flex items-center gap-2">
+      {!flying && <div key={i} className="sofia-bubble absolute flex flex-col overflow-hidden rounded-3xl border border-sofia-text/30 bg-card p-3 shadow-xl" style={cardStyle}>
+        <div className="flex shrink-0 items-center gap-2">
           <p className="min-w-0 flex-1 text-xs"><span className="font-semibold text-sofia-text">Sofía</span> <span className="text-muted-foreground">· {t(st.area)}</span></p>
           <Button ref={closeRef} type="button" variant="ghost" size="icon" onClick={() => close()} aria-label={t("Cerrar tour")} className="size-11 shrink-0 text-muted-foreground"><X size={18} /></Button>
         </div>
-        <p className="mt-1 text-[15px] font-medium leading-6" aria-live="polite">{words.map((w, n) => <span key={n} className="sofia-word" style={{ animationDelay: `${n * 45}ms` }}>{w} </span>)}</p>
-        {st.note && <p className="mt-1.5 flex items-start gap-1.5 text-[11px] leading-4 text-muted-foreground"><ShieldCheck size={12} className="mt-0.5 shrink-0 text-sofia-text" />{t(st.note)}</p>}
-        <div className="mt-3 flex items-center gap-2">
+        <div className="min-h-0 overflow-y-auto">
+          <p className="mt-1 text-[15px] font-medium leading-6" aria-live="polite">{words.map((w, n) => <span key={n} className="sofia-word" style={{ animationDelay: `${n * 45}ms` }}>{w} </span>)}</p>
+          {st.note && <p className="mt-1.5 flex items-start gap-1.5 text-[11px] leading-4 text-muted-foreground"><ShieldCheck size={12} className="mt-0.5 shrink-0 text-sofia-text" />{t(st.note)}</p>}
+        </div>
+        <div className="mt-3 flex shrink-0 items-center gap-2">
           <div className="flex flex-1 gap-1" aria-label={`${i + 1}/${STATIONS.length}`}>{STATIONS.map((s, n) => <span key={s.area} className={`h-1.5 rounded-full transition-all duration-300 ${n === i ? "w-5 bg-sofia-text" : "w-1.5 bg-muted-foreground/30"}`} />)}</div>
           {i > 0 && <Button size="sm" variant="ghost" className="min-h-11 min-w-11" onClick={() => go(-1)} aria-label={t("Atrás")}><ArrowLeft size={16} /></Button>}
           <Button size="sm" className="min-h-11 whitespace-nowrap font-bold" onClick={last ? () => close(true) : () => go(1)}>
