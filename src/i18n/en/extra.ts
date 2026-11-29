@@ -2120,7 +2120,7 @@ export const extra: Record<string, string> = {
   "Explorar": "Explore",
   "Sofía, tu asistente": "Sofia, your assistant",
   "¡Hola! Soy Sofía": "Hi! I'm Sofia",
-  "Soy tu asistente en Bóveda Market. Me alegra verte por aquí. ¿Te acompaño a conocer tus bóvedas, tu portafolio y tu billetera? Puedes explorar sin cuenta.": "I'm your Bóveda Market assistant. It's lovely to see you here. Shall we take a look at your vaults, portfolio and wallet together? You can explore without an account.",
+  "Soy tu asistente con inteligencia artificial en Bóveda Market. Mi trabajo es asistirte y resolver cualquier imprevisto: si una transacción se interrumpe o tienes preguntas de seguridad, estoy aquí para que operes con total tranquilidad. Puedes recorrer la app sin cuenta.": "I'm your artificial intelligence assistant at Bóveda Market. My job is to help you and resolve any unexpected issue: if a transaction is interrupted or you have security questions, I'm here so you can operate with total peace of mind. You can explore the app without an account.",
   "¿Te muestro en 1 minuto cómo funciona Bóveda Market? Puedes explorar sin cuenta.": "Want a 1-minute look at how Bóveda Market works? You can explore without an account.",
   "Hacer el tour con Sofía": "Take the tour with Sofia",
   "Aquí tus dólares trabajan en mercados públicos y generan comisiones 24/7 de forma automática.": "Here your dollars work in public markets and earn fees 24/7, automatically.",
