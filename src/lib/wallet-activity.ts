@@ -1,4 +1,4 @@
-export type ActivityKind = "swap" | "predict_claim" | "predict_buy" | "predict_fill" | "predict_sell" | "predict_close" | "predict_cancel" | "predict_unfilled" | "vault_deposit" | "vault_harvest" | "vault_exit" | "vault_rebalance" | "autopilot_compound" | "transfer" | "other";
+export type ActivityKind = "swap" | "predict_claim" | "predict_buy" | "predict_fill" | "predict_sell" | "predict_close" | "predict_cancel" | "predict_unfilled" | "vault_deposit" | "vault_harvest" | "vault_exit" | "vault_rebalance" | "autopilot_compound" | "transfer" | "receive" | "other";
 export type WalletActivity = { signature: string; at: number | null; failed: boolean; status: string; kind: ActivityKind };
 
 const PREDICT = "3ZZuTbwC6aJbvteyVxXUS7gtFYdf7AuXeitx6VyvjvUp";
@@ -59,5 +59,15 @@ export const ACTIVITY_LABEL: Record<ActivityKind, string> = {
   vault_rebalance: "Rebalanceo de bóveda",
   autopilot_compound: "⚡ Auto-Compound · Piloto Automático",
   transfer: "Envío / transferencia",
+  receive: "Dólares recibidos",
   other: "Otra transacción",
 };
+
+type Bal = { accountIndex: number; mint: string; owner?: string; uiTokenAmount: { amount: string } };
+/** Net USDC change for the wallet's own token accounts in one transaction (integer units). */
+export function ownerTokenDelta(pre: readonly Bal[], post: readonly Bal[], wallet: string, mint: string): bigint {
+  let d = 0n;
+  for (const b of post) if (b.owner === wallet && b.mint === mint) d += BigInt(b.uiTokenAmount.amount);
+  for (const b of pre) if (b.owner === wallet && b.mint === mint) d -= BigInt(b.uiTokenAmount.amount);
+  return d;
+}

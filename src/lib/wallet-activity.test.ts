@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyActivity } from "./wallet-activity";
+import { classifyActivity, ownerTokenDelta } from "./wallet-activity";
 
 const p = (id: string, ix: string) => [`Program ${id} invoke [1]`, `Program log: Instruction: ${ix}`];
 describe("classifyActivity", () => {
@@ -22,5 +22,10 @@ describe("classifyActivity", () => {
 describe("autopilot tag", () => {
   it("labels an Autopilot rebalance as Auto-Compound", () => {
     expect(classifyActivity(["Program LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo invoke [1]", "Program log: Instruction: RemoveLiquidity", "Program log: Instruction: AddLiquidity", "Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr invoke [1]", 'Program log: Memo (len 16): "boveda:autopilot"'])).toBe("autopilot_compound");
+  });
+  it("incoming dollars count as received", () => {
+    const b = (amount: string, owner = "W") => ({ accountIndex: 1, mint: "M", owner, uiTokenAmount: { amount } });
+    expect(ownerTokenDelta([b("1000000")], [b("26000000")], "W", "M")).toBe(25000000n);
+    expect(ownerTokenDelta([b("5", "X")], [b("9", "X")], "W", "M")).toBe(0n);
   });
 });
