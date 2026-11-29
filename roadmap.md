@@ -181,3 +181,12 @@
 
 - [x] Convertir las portadas del blog a tinta y acuarela, comprobar 30 artículos ES/EN en móvil y el índice en escritorio.
 - [x] Convertir también la portada de GTA6 a tinta y acuarela (petición posterior del usuario), verificada ES/EN en móvil y escritorio.
+
+# Estrategias de ahorro
+- [x] Resumir el alcance para recibir ajustes del usuario antes de cambiar los flujos financieros.
+- [ ] Presentación de estrategias individuales y Bitcoin/TRUMP con reparto inicial 50/50.
+- [ ] Flujo combinado: cotización conjunta, reparto neto exacto, confirmación, recuperación de resultados parciales y comprobante único.
+- [ ] Gráfica: distinguir índice de mercado de rendimiento personal verificable.
+- [ ] Indicador real de Piloto automático y ayuda de Sofía en tour/asistente, ES/EN.
+- [ ] Pruebas de cálculos, autorizaciones, errores, reanudación y pantallas móvil/escritorio.
+- [ ] Validación final con sesión del titular y depósitos autorizados; requiere acceso real y autorización antes de mover fondos.
