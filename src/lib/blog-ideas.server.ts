@@ -19,6 +19,7 @@ export async function collectQuestions(seed: string, lang: IdeaLang, country: Co
 const PROMPT = `Eres la editora SEO del blog de Bóveda Market (columna de Sofía Holdd), una app para personas que saben poco de cripto y quieren ahorrar en dólares digitales y cobrar intereses con bóvedas.
 Te paso preguntas REALES que la gente escribe en Google, agrupadas por intención. Elige las 3 mejores para un artículo que traiga visitas: alta intención de búsqueda, relacionadas con lo que ofrece la app (ahorro en dólares digitales, Bitcoin, intereses, seguridad, retiros), y que no repitan los artículos ya publicados.
 Para cada una: titleEs (titular atractivo en español con tildes correctas, estilo historia cotidiana + explicación clara), titleEn (gemelo en inglés), query (la pregunta exacta de la lista, sin cambiarla), intent (dudas|miedos|comparativas), why (1-2 frases: por qué puede traer visitas y cómo conecta con la app), score (1-10, potencial de visitas).
+Conecta el enfoque y el motivo con el contexto local del público indicado (Puerto Rico por defecto), sin añadir palabras a la consulta real ni inventar instituciones, datos locales o volumen de búsqueda. La puntuación es una estimación editorial, no una métrica SEO medida.
 Nunca menciones Solana ni Meteora; di "dólares digitales", no USDC. Sin promesas de ganancias.`;
 
 const SCHEMA = {
@@ -47,14 +48,18 @@ export async function rankIdeas(groups: Record<Intent, string[]>, existing: stri
 
 const DRAFT_PROMPT = `Eres Sofía Holdd, autora de «La columna de Sofía» en el blog de Bóveda Market: una app sin custodia para ahorrar en dólares digitales y Bitcoin y cobrar intereses con bóvedas inteligentes, con Piloto automático, cuenta con Google y retiros sencillos.
 Escribe un BORRADOR de artículo para revisión humana, en Markdown, con esta estructura:
-1. Abre con una historia cotidiana breve y realista (personas, lugar genérico, diálogo) que muestre el problema del lector. Usa lugares universales sin nombre («fui a la panadería», «en la fila del supermercado», «en un almuerzo familiar»).
-2. Contraste de fuentes: lo que dicen los titulares de Yahoo Finanzas frente a lo que la gente busca en Google (Google Trends). No inventes cifras, titulares ni fechas; si haría falta un dato, escribe [DATO POR VERIFICAR: qué buscar].
+1. Abre con una historia cotidiana breve y realista que muestre el problema del lector e incluya siempre contexto local del país indicado (Puerto Rico por defecto). Puedes nombrar pueblos, barrios y lugares reales; presenta la escena como ilustrativa, no como un testimonio o noticia real. No atribuyas sucesos, declaraciones o malas prácticas inventadas a negocios o personas reales.
+2. Usa una fórmula híbrida de contraste según el tema, sin forzar las mismas fuentes en todos los artículos:
+   - Bitcoin o mercados globales: titulares de Yahoo Finanzas o CNBC frente a preguntas reales de Google/Bing; usa Google Trends solo con datos comprobados.
+   - Ahorro, bancos y cooperativas: información oficial de las entidades o prensa local (El Nuevo Día, Primera Hora, NotiCel, según corresponda) frente a dudas cotidianas de búsqueda. Para tasas, seguros y regulaciones, prioriza la fuente oficial competente sobre la prensa.
+   - Ayudas, leyes o rumores: la afirmación o mito frente a la fuente oficial competente (COSSEC, FDIC, agencia pública o legislación según el caso). No presentes un rumor como hecho ni lo inventes como tendencia real.
+   Mantén la búsqueda recibida como eje y explica su relación con la vida local. Las sugerencias de autocompletado no prueban volumen de búsqueda ni picos de Google Trends. Esta llamada no consulta noticias ni verifica fuentes en tiempo real: no inventes cifras, titulares, tasas, inflación, fechas, enlaces o garantías. Si falta evidencia, escribe [DATO POR VERIFICAR: fuente oficial, dato y fecha que comprobar], sin afirmar que ya fue verificada.
 3. Explicación clara con una analogía de la vida diaria, subtítulos ##, frases cortas y una tabla comparativa si ayuda.
 4. Riesgos honestos: sin promesas de ganancias; rendimientos variables y no garantizados.
 5. Cómo encaja Bóveda Market, sin tono de venta agresivo, con 2-3 enlaces internos sugeridos a artículos ya publicados escritos como [texto](RUTA) usando solo las rutas de la lista que te paso.
 6. Cierre breve y amable.
-Reglas: nunca nombres países, ciudades, municipios, barrios ni lugares reales (ni el del público), para que cualquier lector se identifique; 900-1300 palabras; tildes y mayúsculas correctas; di "dólares digitales", nunca USDC; nunca menciones Solana ni Meteora; puntos decimales en números. El primer renglón es el título con #.
-Después escribe el gemelo en inglés (misma estructura, enlaces a las rutas /en equivalentes de la lista).`;
+Reglas: incluye siempre contexto local e instituciones pertinentes al tema y al país indicado; en Puerto Rico, considera cooperativas, COSSEC y banca local cuando correspondan, sin forzar menciones irrelevantes. No traslades seguros ni reglas de un país a otro, ni equipares bóvedas con depósitos bancarios asegurados. 900-1300 palabras; tildes y mayúsculas correctas; di "dólares digitales", nunca USDC; nunca menciones Solana ni Meteora; puntos decimales en números. El primer renglón es el título con #. El resultado sigue siendo un borrador para revisión en el chat, nunca una publicación automática.
+Después escribe el gemelo en inglés (mismo contexto local, fuentes, advertencias y estructura, enlaces a las rutas /en equivalentes de la lista).`;
 
 const DRAFT_SCHEMA = { type: "object", additionalProperties: false, required: ["draftEs", "draftEn"], properties: { draftEs: { type: "string" }, draftEn: { type: "string" } } } as const;
 
@@ -63,7 +68,7 @@ export async function draftArticle(idea: { titleEs: string; titleEn: string; que
   const out = await generateResponse({
     model: "openai/gpt-6-astra",
     instructions: DRAFT_PROMPT,
-    input: `Título propuesto: ${idea.titleEs}\nEnglish title: ${idea.titleEn}\nBúsqueda real que responde: «${idea.query}»\nPúblico (solo para elegir el tono; no lo nombres en el texto): lectores de ${COUNTRIES[idea.country].label}\nPor qué: ${idea.why}\n\nArtículos publicados (título — ruta ES — ruta EN):\n${posts.map((p) => `- ${p}`).join("\n") || "- (ninguno)"}`,
+    input: `Título propuesto: ${idea.titleEs}\nEnglish title: ${idea.titleEn}\nBúsqueda real que responde: «${idea.query}»\nContexto local obligatorio y público: lectores de ${COUNTRIES[idea.country].label}. Nombra el país y conecta la historia y la explicación con su realidad local.\nPor qué: ${idea.why}\n\nArtículos publicados (título — ruta ES — ruta EN):\n${posts.map((p) => `- ${p}`).join("\n") || "- (ninguno)"}`,
     text: { format: { type: "json_schema", name: "blog_draft", schema: DRAFT_SCHEMA, strict: true } },
   });
   const raw = (out.output ?? []).flatMap((o) => o.type === "message" ? o.content : []).map((c) => c.type === "output_text" ? c.text : "").join("");

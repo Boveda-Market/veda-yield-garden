@@ -207,3 +207,4 @@
 
 - [x] Bóvedas: quitar los 3 pasos numerados, el botón «¿Cómo funcionan las bóvedas?» y la tarjeta de avisos de Telegram
 - [x] Blog: mito de hacerse millonario con cripto, historia de Acción de Gracias, palabras clave verificadas para EE. UU., portada y versiones ES/EN.
+- [x] Borradores del blog: contexto local del país seleccionado (Puerto Rico por defecto) y contraste híbrido según el tema; conservar keywords reales y revisión antes de publicar.

@@ -1,5 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { exploreInput, buildQueries, groupByIntent, parseSuggest, seedFor, WEEKLY_SEEDS } from "@/lib/blog-ideas";
+import { rankIdeas, draftArticle } from "@/lib/blog-ideas.server";
+
+const { generateResponse } = vi.hoisted(() => ({ generateResponse: vi.fn() }));
+vi.mock("@lovable.dev/ai-gateway", () => ({ generateResponse }));
+
+function reply(value: unknown) {
+  return { output: [{ type: "message", content: [{ type: "output_text", text: JSON.stringify(value) }] }] };
+}
 
 describe("blog ideas", () => {
   it("builds question phrases for every intent", () => {
@@ -25,5 +33,16 @@ describe("blog ideas", () => {
     expect(exploreInput.parse(base).country).toBe("pr");
     expect(exploreInput.parse({ ...base, country: "mx" }).country).toBe("mx");
     expect(() => exploreInput.parse({ ...base, country: "zz" })).toThrow();
+  });
+  it("keeps the actual query even when a local variant is suggested by the model", async () => {
+    const idea = { titleEs: "Ahorro local", titleEn: "Local savings", query: "cómo ahorrar en una cooperativa", intent: "dudas", why: "Ahorro", score: 8 };
+    generateResponse.mockResolvedValueOnce(reply({ ideas: [idea, { ...idea, query: `${idea.query} en Puerto Rico` }] }));
+    const result = await rankIdeas({ dudas: [idea.query], miedos: [], comparativas: [] }, [], "pr");
+    expect(result.map((entry) => entry.query)).toEqual(["cómo ahorrar en una cooperativa"]);
+  });
+  it("returns both draft languages without changing the publication workflow", async () => {
+    const drafts = { draftEs: "Contenido de revisión. ".repeat(20), draftEn: "Review content. ".repeat(20) };
+    generateResponse.mockResolvedValueOnce(reply(drafts));
+    expect(await draftArticle({ titleEs: "Ahorro", titleEn: "Savings", query: "ahorrar", why: "Ahorro local", country: "pr" }, [])).toEqual(drafts);
   });
 });
