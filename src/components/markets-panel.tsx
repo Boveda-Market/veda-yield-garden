@@ -96,7 +96,7 @@ export function MarketsPanel(_: { identity: string }) {
       <header className="space-y-0.5">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="min-w-0"><img src={dobleLogo} alt={t("Doble o Nada")} width={900} height={286} className="h-9 w-auto -ml-1 sm:h-14" /><span className="sr-only">{t("Sube o Baja")}</span></h1><LightningBadge />
-          <span className="flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />{t("En vivo")}</span>
+          <span className="flex items-center gap-1 rounded-full bg-poly/15 px-2 py-0.5 text-xs font-semibold text-poly"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-poly" />{t("En vivo")}</span>
           <PoweredBy brand="polymarket" className="ml-auto" />
         </div>
         <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold text-primary">{t("🔥 Doble o Nada en vivo · Hasta +90% de ganancia en una sola jugada, sin comprar la moneda")}</p><PredictHow /></div>
@@ -108,7 +108,7 @@ export function MarketsPanel(_: { identity: string }) {
           // Every coin shows its own live round odds for the chosen duration, so the other markets stay in view.
           const r = rounds.find((x) => x.asset === m.id && x.window === win && x.closeTime * 1000 > now);
           const lean = r?.upPrice && r.downPrice ? (r.upPrice >= r.downPrice ? { up: true, v: Math.round((r.upPrice / (r.upPrice + r.downPrice)) * 100) } : { up: false, v: Math.round((r.downPrice / (r.upPrice + r.downPrice)) * 100) }) : null;
-          return <button key={m.id} role="tab" aria-selected={on} onClick={() => setMarket(m.id)} className={`flex flex-col items-center justify-center rounded-2xl border px-2 py-1.5 transition ${on ? "border-primary bg-primary/10" : "border-border bg-card"}`}>
+          return <button key={m.id} role="tab" aria-selected={on} onClick={() => setMarket(m.id)} className={`flex flex-col items-center justify-center rounded-2xl border px-2 py-1.5 transition ${on ? "border-poly bg-poly/10" : "border-border bg-card"}`}>
             <span className="flex items-center"><span className="inline-flex items-center gap-1.5 text-sm font-bold"><TokenIcon symbol={m.id} size={18} />{m.id}</span>
             <span className="ml-1 font-display text-xs font-semibold tabular-nums text-muted-foreground">{p ? short(p) : "—"}</span></span>
             {lean && <span className={`text-[10px] font-bold tabular-nums transition-colors ${lean.up ? "text-primary" : "text-destructive"}`}>{lean.up ? "▲" : "▼"} {t(lean.up ? "Sube" : "Baja")} {lean.v}%</span>}
@@ -116,7 +116,7 @@ export function MarketsPanel(_: { identity: string }) {
         })}
       </div>
       <div className="grid grid-cols-3 gap-1.5 rounded-full border border-border bg-muted p-1" role="tablist" aria-label={t("Duración de la ronda")}>
-        {PREDICT_WINDOWS.map((w) => <button key={w} role="tab" aria-selected={win === w} onClick={() => setWin(w)} className={`rounded-full border py-1.5 text-sm font-bold transition ${win === w ? "border-primary bg-primary text-primary-foreground shadow-md" : "border-border bg-card text-foreground hover:border-primary/60"}`}>{t(WIN_LABEL[w])}</button>)}
+        {PREDICT_WINDOWS.map((w) => <button key={w} role="tab" aria-selected={win === w} onClick={() => setWin(w)} className={`rounded-full border py-1.5 text-sm font-bold transition ${win === w ? "border-poly bg-poly text-white shadow-md" : "border-border bg-card text-foreground hover:border-poly/60"}`}>{t(WIN_LABEL[w])}</button>)}
       </div>
 
       <section className="overflow-hidden rounded-3xl border border-border bg-card">

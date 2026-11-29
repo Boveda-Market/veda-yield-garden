@@ -627,3 +627,22 @@ html.boveda-returning .boveda-returning-cover { display: contents; }
 .strategy-bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.55), transparent); animation: cta-shimmer 1.8s ease-in-out infinite; }
 .strategy-pulse { background: color-mix(in oklab, var(--hot) 45%, transparent); animation: strategy-pulse 1.4s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .strategy-bar, .strategy-bar::after, .strategy-pulse { animation: none; } }
+
+/* Partner brand colors taken from the official logos (same in both themes): Polymarket blue for Doble o Nada, Meteora gold→coral→violet for vault accents. Bóveda green stays for confirmations and gains. */
+:root {
+  --poly-blue: #2e5cff;
+  --mt-gold: #f5bd00;
+  --mt-coral: #f54b00;
+  --mt-violet-logo: #6e45ff;
+  --gradient-meteora: linear-gradient(100deg, var(--mt-gold), var(--mt-coral) 40%, var(--mt-violet-logo));
+}
+@theme inline {
+  --color-poly: var(--poly-blue);
+  --color-mt-coral: var(--mt-coral);
+  --color-mt-violet: var(--mt-violet-logo);
+}
+@utility text-meteora {
+  background-image: var(--gradient-meteora);
+  background-clip: text;
+  color: transparent;
+}

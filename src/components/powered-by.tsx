@@ -17,7 +17,7 @@ export function PoweredBy({ brand, className = "", asLink = false, label = "Powe
       <span>{label}</span>
       {b.wide
         ? <img src={b.src} alt={b.name} className="h-3 w-auto rounded-sm bg-foreground/90 px-1 py-0.5 dark:bg-transparent" loading="lazy" />
-        : <><img src={b.src} alt="" className={`h-4 w-4${b.square ? "" : " rounded-full"}`} loading="lazy" /><span className="font-semibold text-foreground">{b.name}</span></>}
+        : <><img src={b.src} alt="" className={`h-4 w-4${b.square ? "" : " rounded-full"}`} loading="lazy" /><span className={`font-semibold ${brand === "meteora" ? "text-meteora" : brand === "polymarket" ? "text-poly" : "text-foreground"}`}>{b.name}</span></>}
       {asLink && "site" in b && b.site && <ExternalLink size={11} aria-hidden className="shrink-0 opacity-70" />}
     </>
   );
