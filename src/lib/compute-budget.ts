@@ -1,7 +1,7 @@
 import { ComputeBudgetProgram, type Connection, type TransactionInstruction, type VersionedMessage } from "@solana/web3.js";
 
 /** Modest fixed priority price; an explicit price stops wallets adding inflated congestion fees. */
-export const PRIORITY_MICRO_LAMPORTS = 20_000;
+export const PRIORITY_MICRO_LAMPORTS = 60_000;
 export const MAX_COMPUTE_UNITS = 1_400_000;
 
 /** Simulated usage plus a 25% margin and 20k buffer, capped at the network maximum. */

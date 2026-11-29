@@ -60,6 +60,35 @@ export const checkStrategyOperation = createServerFn({ method: "POST" }).middlew
   } catch { throw new Error("No se pudo verificar la operación. No repitas el depósito mientras comprobamos su estado."); }
 });
 
+/** Looks for the caller's own vault deposit that landed after the strategy started, so a slow confirmation is recognised instead of repeated. */
+export const findStrategyDeposit = createServerFn({ method: "POST" }).middleware([requirePrivyAuth]).inputValidator((d: unknown) => z.object({ wallet: solanaAddressSchema, id: z.enum(["btc", "trump"]), amount: z.string().regex(/^\d+$/).refine((s) => BigInt(s) > 0n && BigInt(s) <= 5_000_000_000n), since: z.number().int().positive() }).strict().parse(d)).handler(async ({ data, context }) => {
+  const { assertReadableWallet } = await import("@/lib/trade-guard.server");
+  await assertReadableWallet(context.privyUserId, data.wallet);
+  const key = process.env["HELIUS_API_KEY"];
+  if (!key) throw new Error("No se pudo verificar la operación.");
+  const pool = CHAIN_POOLS.find((p) => p.id === data.id);
+  if (!pool) return null;
+  const { heliusConnection, MAX_TX_VERSION } = await import("@/lib/solana-read.server");
+  const { PublicKey } = await import("@solana/web3.js");
+  const conn = heliusConnection(key);
+  const sinceSec = Math.floor(data.since / 1000) - 60;
+  const sigs = (await conn.getSignaturesForAddress(new PublicKey(data.wallet), { limit: 15 }, "confirmed")).filter((s) => !s.err && (s.blockTime ?? 0) >= sinceSec);
+  const { decodeMeteoraRecords } = await import("@/lib/meteora-history.server");
+  const budget = BigInt(data.amount);
+  for (const s of sigs) {
+    const tx = await conn.getParsedTransaction(s.signature, { commitment: "confirmed", maxSupportedTransactionVersion: MAX_TX_VERSION });
+    if (!tx?.meta || tx.meta.err) continue;
+    const rec = decodeMeteoraRecords(tx, data.wallet, s.signature).find((r) => r.kind === "deposit" && r.pool === pool.pool);
+    if (!rec?.position) continue;
+    const sum = (rows: typeof tx.meta.preTokenBalances) => (rows ?? []).filter((r) => r.owner === data.wallet && r.mint === USDC_MINT && r.uiTokenAmount.decimals === 6).reduce((n, r) => n + BigInt(r.uiTokenAmount.amount), 0n);
+    const spent = sum(tx.meta.preTokenBalances) - sum(tx.meta.postTokenBalances);
+    // Same leg: spent at most its budget and at least 90% of it (swap slippage), never an unrelated small deposit.
+    if (spent <= 0n || spent > budget || spent * 10n < budget * 9n) continue;
+    return { signature: s.signature, blockhash: tx.transaction.message.recentBlockhash, position: rec.position };
+  }
+  return null;
+});
+
 /** Actual permission AND operator service state, not an optimistic decorative indicator. */
 export const strategyAutopilotStatus = createServerFn({ method: "POST" }).middleware([requirePrivyAuth]).inputValidator((d: unknown) => z.object({ wallet: solanaAddressSchema }).strict().parse(d)).handler(async ({ data, context }) => {
   const { assertReadableWallet } = await import("@/lib/trade-guard.server");

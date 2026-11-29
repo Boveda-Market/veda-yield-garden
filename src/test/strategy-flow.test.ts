@@ -35,3 +35,23 @@ describe("one approval flow with independent verified steps", () => {
   it("keeps a failed second transaction separate from the successful first", async () => { const d = deps(); d.check = vi.fn().mockResolvedValueOnce("confirmed").mockResolvedValueOnce("failed"); const r = await runStrategy(journal(), d); expect(r.kind).toBe("failed"); expect(r.journal.steps[2]?.state).toBe("confirmed"); expect(r.journal.steps[4]?.state).toBe("pending"); });
   it("restores receipts only for the verified wallet and rejects changed split", () => { const j = journal(); const store = { getItem: (k: string) => k === strategyJournalKey(wallet) ? JSON.stringify(j) : null }; expect(readStrategyJournal(wallet, store, 2)?.half).toBe("25000000"); expect(readStrategyJournal("3".repeat(32), store, 2)).toBeNull(); j.steps[4] = { id: "trump", amount: "400000", state: "ready" }; expect(readStrategyJournal(wallet, store, 2)).toBeNull(); });
 });
+
+import { runStrategy as runRecover } from "@/lib/strategy-flow";
+describe("strategy recovery", () => {
+  it("marks a leg confirmed when its deposit already landed and never prepares it again", async () => {
+    const wallet = "5WbsuG4T4FrtwYDCB7YWTDxLj47yqAwAJD9o4Rk886nu";
+    const j = { version: 1 as const, wallet, at: 1, charge: "0", steps: [
+      { id: "reserve" as const, state: "ready" as const, amount: "0" },
+      { id: "btc-center" as const, state: "confirmed" as const, amount: "0" },
+      { id: "btc" as const, state: "ready" as const, amount: "9910000" },
+      { id: "trump-center" as const, state: "confirmed" as const, amount: "0" },
+      { id: "trump" as const, state: "ready" as const, amount: "6610000" },
+    ] };
+    const prepared: string[] = [];
+    const r = await runRecover(j, { save: () => {}, prepare: async (s) => { if (s.id.endsWith("-center")) return null; prepared.push(s.id); throw new Error("stop"); }, sign: async () => { throw new Error("x"); }, broadcast: async () => {}, check: async () => "confirmed",
+      recover: async (s) => s.id === "btc" ? { signature: "5Jdx5PPswhAk5RhukwqjKUWP93jLNtEnhXDjbd2m9a82LEFMoc1JsFiAeM54rBHKa4THscUNwMU67qtPjnu1wbES", blockhash: wallet, position: wallet } : null,
+    }).catch((e) => e);
+    expect(r).toBeInstanceOf(Error);
+    expect(prepared).toEqual(["trump"]);
+  });
+});

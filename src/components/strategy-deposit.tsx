@@ -10,7 +10,7 @@ import { prepareGasRefill } from "@/lib/gas-refill.functions";
 import { preparePilotDeposit } from "@/lib/pilot-deposit.functions";
 import { prepareRealRebalance } from "@/lib/rebalance.functions";
 import { getRealWallet } from "@/lib/solana.functions";
-import { checkStrategyOperation, recordStrategyPair } from "@/lib/strategy.functions";
+import { checkStrategyOperation, findStrategyDeposit, recordStrategyPair } from "@/lib/strategy.functions";
 import { simulateRealDeposit } from "@/lib/deposit-simulation.functions";
 import { validateStrategyLegs } from "@/lib/strategy-validation";
 import * as transport from "@/lib/strategy-broadcast";
@@ -49,6 +49,7 @@ export function StrategyDeposit({ wallet, initialAmount = "20", pair, onClose }:
   const center = useServerFn(prepareRealRebalance);
   const read = useServerFn(getRealWallet);
   const check = useServerFn(checkStrategyOperation);
+  const find = useServerFn(findStrategyDeposit);
   const simulate = useServerFn(simulateRealDeposit);
   const recordPair = useServerFn(recordStrategyPair);
   const [splitId, setSplitId] = useState<(typeof STRATEGY_SPLITS)[number]["id"]>("equilibrada");
@@ -151,9 +152,10 @@ export function StrategyDeposit({ wallet, initialAmount = "20", pair, onClose }:
           },
           sign: async (p) => { const sign = session.signOnly; if (!sign) throw new Error(t("Tu billetera todavía no está lista.")); const bytes = await sign(p.bytes); return { bytes, signature: transport.verifyStrategySignedTransaction(p.bytes, bytes, wallet).signature }; },
           broadcast: transport.broadcastStrategy,
+          recover: async (step, j) => { const r = await find({ data: { wallet, id: step.id as "btc" | "trump", amount: step.amount, since: j.at } }); return r ?? null; },
           check: async (step) => {
             if (!step.signature || !step.blockhash || !step.lastValidBlockHeight) return "pending";
-            for (let i = 0; i < 18; i++) {
+            for (let i = 0; i < 60; i++) {
               const state = await check({ data: { wallet, signature: step.signature, blockhash: step.blockhash, lastValidBlockHeight: step.lastValidBlockHeight, id: step.id, amount: step.amount, ...(step.position ? { position: step.position } : {}), ...(step.lamports != null ? { lamports: step.lamports } : {}) } });
               if (state !== "pending") return state;
               await new Promise((r) => setTimeout(r, 2_000));

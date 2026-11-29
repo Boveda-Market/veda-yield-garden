@@ -23,6 +23,8 @@ export type StrategyDeps = {
   sign: (prepared: StrategyPrepared) => Promise<{ bytes: Uint8Array; signature: string }>;
   broadcast: (bytes: Uint8Array) => Promise<void>;
   check: (step: StrategyStep) => Promise<StrategyCheck>;
+  /** Finds a deposit for this leg that already landed on-chain (e.g. confirmed after the screen timed out), so it is never repeated. */
+  recover?: (step: StrategyStep, journal: StrategyJournal) => Promise<{ signature: string; blockhash: string; position: string } | null>;
 };
 
 /** Public signatures only, no signed bytes or reusable authorizations stored. Always called after a user's confirmation. */
@@ -44,6 +46,10 @@ export async function runStrategy(initial: StrategyJournal, deps: StrategyDeps, 
       return { kind: "ready" as const, journal };
     }
     step.state = "ready";
+    if (deps.recover && (step.id === "btc" || step.id === "trump")) {
+      const found = await deps.recover(step, journal);
+      if (found) { step.signature = found.signature; step.blockhash = found.blockhash; step.position = found.position; step.state = "confirmed"; update(); continue; }
+    }
     const prepared = await deps.prepare(step, journal);
     if (!prepared) { if (!step.id.endsWith("-center")) throw new Error("Missing verified transaction"); step.state = "confirmed"; update(); continue; }
     step.state = "signing"; update();
