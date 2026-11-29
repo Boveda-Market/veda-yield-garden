@@ -622,6 +622,7 @@ export const extra: Record<string, string> = {
   "Cargando gráfica…": "Loading chart…",
   "Ver gráfica": "View chart",
   "Hace 5 h": "5 h ago",
+  "5 h": "5 h",
   "Pulso del mercado": "Market pulse",
   "Ver página web": "See the website",
   "Sincronizando con la red…": "Syncing with the network…",

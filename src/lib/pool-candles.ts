@@ -18,6 +18,15 @@ export type ChartRange = keyof typeof RANGE_RES;
 /** Fewer real points than this draws an artificial-looking line, so the chart keeps loading and retries instead. */
 export const MIN_DENSE = 10;
 
+/** Shared recent-swing window: the strategy card and the Portafolio chart both draw 1-minute candles over the last 5 h. */
+export const SWING_RANGE: ChartRange = "1m";
+export const SWING_WINDOW_MS = RANGE_RES[SWING_RANGE].ms;
+
+/** Candles inside the shared swing window (oldest first); `now` is injectable so the cut is testable. */
+export function swingCandles(candles: PoolCandle[], now = Date.now()): PoolCandle[] {
+  return candles.filter((c) => c.t >= now - SWING_WINDOW_MS);
+}
+
 /** Candles for an exact pool (oldest first) at the range's resolution, served through the shared server cache. */
 export async function fetchRangeCandles(pool: string, range: ChartRange, _signal?: AbortSignal): Promise<PoolCandle[]> {
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(pool)) return [];

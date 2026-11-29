@@ -202,3 +202,4 @@
 - [x] Historial: identificar transacciones de la estrategia
 
 - [x] Vista de estrategia con oscilación de 1 minuto, indicador de frescura y verificación móvil; sin movimientos o ganancias inventados.
+- [x] Gráfica de Mi Portafolio a la misma resolución: 1 minuto, últimas 5 h (ventana compartida con la tarjeta de estrategia), con prueba de la ventana.

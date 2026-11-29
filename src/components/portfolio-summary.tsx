@@ -10,7 +10,7 @@ import type { ChainPosition } from "@/lib/solana-data";
 import { useQueries } from "@tanstack/react-query";
 import { fetchPoolStats } from "@/lib/pool-stats";
 import { coinLabel } from "@/lib/coin-label";
-import { chartRangeFor, closesForDays, fetchDailyCloses, fetchRangeCandles, globalMarket, intradayGlobal, readCachedCandles, type ChartRange } from "@/lib/pool-candles";
+import { chartRangeFor, closesForDays, fetchDailyCloses, fetchRangeCandles, globalMarket, intradayGlobal, readCachedCandles, SWING_RANGE, SWING_WINDOW_MS, type ChartRange } from "@/lib/pool-candles";
 import { useMeteoraHistory } from "@/hooks/use-meteora-history";
 import { usePositionRows } from "@/hooks/use-position-rows";
 import { MASK, useHideBalances } from "@/lib/preferences";
@@ -134,7 +134,7 @@ function WeeklyChart({ records, poolPrices, money, vaults }: { records: Paramete
   const gid = useId().replace(/:/g, "");
   const hydrated = useHydrated();
   const [sel, setSel] = useState<number | null>(null);
-  const n0: number = 7; // period hidden for now: fixed 7D (1-h candles); 30D (4-h), 1Y and Todo (1-day) stay available in code
+  const n0: number = 0; // period hidden for now: fixed 5 h of 1-minute candles (same resolution as the strategy card); 7D (1-h), 30D (4-h), 1Y and Todo (1-day) stay available in code
   const [tabId, setTab] = useState<string>("global");
   const [pickOpen, setPickOpen] = useState(false);
   // Pinch zoom: two fingers spread the time axis (1–6×), one finger pans while zoomed.
@@ -180,7 +180,7 @@ function WeeklyChart({ records, poolPrices, money, vaults }: { records: Paramete
   const week = active !== "global" && chartRangeFor(active) === "1h";
   const n = week ? 7 : n0;
   const dn = n <= 1 ? 2 : Math.min(n, 365);
-  const range: ChartRange = n >= 365 ? "1d" : n === 30 ? "4h" : n === 0 ? "1m" : "1h";
+  const range: ChartRange = n >= 365 ? "1d" : n === 30 ? "4h" : n === 0 ? SWING_RANGE : "1h";
   const candleQ = useQueries({ queries: open.map((v) => ({ queryKey: ["pool-daily", v.pool, 90], queryFn: ({ signal }: { signal: AbortSignal }) => fetchDailyCloses(v.pool, 91, signal), staleTime: 10 * 60_000, retry: 1 })) });
   const introQ = useQueries({ queries: open.map((v) => ({ queryKey: ["pool-range", v.pool, range], queryFn: ({ signal }: { signal: AbortSignal }) => fetchRangeCandles(v.pool, range, signal), ...(hydrated && readCachedCandles(v.pool, range) ? { placeholderData: readCachedCandles(v.pool, range)! } : {}), staleTime: n <= 1 ? 30_000 : 5 * 60_000, refetchInterval: n <= 1 ? 30_000 : 5 * 60_000, retry: 1, retryDelay: 1500 })) });
   const statsQ = useQueries({ queries: open.map((v) => ({ queryKey: ["dexscreener-pool-stats", v.pool], queryFn: ({ signal }: { signal: AbortSignal }) => fetchPoolStats(v.pool, signal), staleTime: 60_000, retry: 1 })) });
@@ -226,7 +226,7 @@ function WeeklyChart({ records, poolPrices, money, vaults }: { records: Paramete
   const ePts = earn.map((v, i) => ({ x: x(i), y: EB - (v / emax) * (EB - ET) }));
   const angular = (pts: { x: number; y: number }[]) => pts.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
   // Market line: 1-minute (1 h), 5-minute (24 h), 1-hour (7 d) or 4-hour (30 d) closes placed by time with straight segments, so every real spike and drop shows; Global sums each vault moved by its own price.
-  const now = Date.now(), wBase = n === 0 ? now - 5 * 3_600_000 : n === 1 ? now - 86_400_000 : n === 9999 ? 0 : days[0]!.start;
+  const now = Date.now(), wBase = n === 0 ? now - SWING_WINDOW_MS : n === 1 ? now - 86_400_000 : n === 9999 ? 0 : days[0]!.start;
   const inWin = (i: number) => (introQ[i]?.data ?? []).filter((c) => c.t >= wBase);
   const mSeries = isPrice ? inWin(curIdx).map((c) => ({ t: c.t, v: c.c })) : intradayGlobal(open.map((v, i) => ({ value: capW[i]!, candles: inWin(i) })));
   const live = mSeries.length >= 2;
@@ -268,7 +268,7 @@ function WeeklyChart({ records, poolPrices, money, vaults }: { records: Paramete
       <p className="text-sm font-semibold">{isPrice ? t("Mercado {s}", { s: sym }) : t("Pulso de tus bóvedas")}</p>
       <div className="flex items-center gap-1.5">
         {gmgnUrl && <a href={gmgnUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/5 px-2 py-0.5 text-[11px] font-semibold text-primary transition-colors hover:bg-primary/10"><img src="/gmgn-logo.png" alt="" width={12} height={12} className="h-3 w-3 rounded-sm opacity-80" />{t("Ver en GMGN")}<ExternalLink size={10} aria-hidden /></a>}
-        {!week && <span className="px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">7D</span>}
+        {!week && <span className="px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">{t("5 h")}</span>}
       </div>
     </div>
     {open.length > 2 && (() => { const opts = [{ id: "global", label: t("Global") }, ...open.map((v) => ({ id: v.id, label: `${VAULTS.find((x) => x.id === v.id)?.badge ? "⚡ " : ""}${v.label}` }))]; const curLabel = opts.find((o) => o.id === active)?.label ?? t("Global"); return <Drawer open={pickOpen} onOpenChange={setPickOpen}><DrawerTrigger asChild><button type="button" aria-label={t("Bóvedas")} className="relative mt-2 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-background/80 py-1 pl-3 pr-1 text-xs font-bold shadow-sm transition-colors hover:border-primary active:scale-95">{curLabel}<span className="flex size-6 items-center justify-center rounded-full bg-primary/20 text-primary"><ChevronDown size={15} strokeWidth={2.75} aria-hidden /></span></button></DrawerTrigger>

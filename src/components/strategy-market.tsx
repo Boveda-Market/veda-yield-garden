@@ -2,7 +2,7 @@ import { useId } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { useT } from "@/lib/i18n";
 import { VAULTS } from "@/lib/vaults";
-import { fetchRangeCandles } from "@/lib/pool-candles";
+import { fetchRangeCandles, SWING_RANGE, swingCandles } from "@/lib/pool-candles";
 import { STRATEGY_VAULTS, strategyMarketIndex } from "@/lib/strategies";
 
 /** Market reference only: LP fees, ranges and cash flows do not enter this index. */
@@ -10,9 +10,8 @@ export function StrategyMarket() {
   const t = useT();
   const gid = useId().replace(/:/g, "");
   const pools = STRATEGY_VAULTS.map((id) => VAULTS.find((v) => v.id === id)?.pool ?? "");
-  const q = useQueries({ queries: pools.map((pool) => ({ queryKey: ["pool-range", pool, "1m"], queryFn: ({ signal }: { signal: AbortSignal }) => fetchRangeCandles(pool, "1m", signal), enabled: !!pool, staleTime: 60_000, refetchInterval: 60_000, retry: 1 })) });
-  const cutoff = Date.now() - 5 * 3_600_000;
-  const series = strategyMarketIndex((q[0]?.data ?? []).filter((c) => c.t >= cutoff), (q[1]?.data ?? []).filter((c) => c.t >= cutoff));
+  const q = useQueries({ queries: pools.map((pool) => ({ queryKey: ["pool-range", pool, SWING_RANGE], queryFn: ({ signal }: { signal: AbortSignal }) => fetchRangeCandles(pool, SWING_RANGE, signal), enabled: !!pool, staleTime: 60_000, refetchInterval: 60_000, retry: 1 })) });
+  const series = strategyMarketIndex(swingCandles(q[0]?.data ?? []), swingCandles(q[1]?.data ?? []));
   const first = series[0], last = series[series.length - 1];
   const pct = last ? last.v - 100 : null;
   const up = (pct ?? 0) >= 0;
