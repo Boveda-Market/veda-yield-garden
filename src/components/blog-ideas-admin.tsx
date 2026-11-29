@@ -62,8 +62,9 @@ export function BlogIdeasAdmin() {
     try { const r = await saveDraft({ data: { token: await token(), id: open.id, draftEs: open.es, draftEn: open.en } }); if (r.success) { setSaved((xs) => xs?.map((x) => x.id === open.id ? { ...x, draftEs: open.es, draftEn: open.en } : x) ?? null); setOpen({ ...open, dirty: false }); setMsg(t("Borrador guardado.")); } else setMsg(t(r.error)); }
     catch { setMsg(t("No se pudo guardar el borrador.")); }
   }
-  async function setStatus(s: SavedIdea, status: "ready" | "written" | "dismissed") {
-    try { const r = await mark({ data: { token: await token(), id: s.id, status } }); if (r.success) setSaved((xs) => status === "dismissed" ? xs?.filter((x) => x.id !== s.id) ?? null : xs?.map((x) => x.id === s.id ? { ...x, status } : x) ?? null); }
+  async function setStatus(s: SavedIdea, status: "approved" | "drafted" | "ready" | "written" | "dismissed") {
+    if (status === "dismissed" && !window.confirm(t("¿Descartar este tema? Podrás recuperarlo luego en «Descartados»."))) return;
+    try { const r = await mark({ data: { token: await token(), id: s.id, status } }); if (r.success) setSaved((xs) => xs?.map((x) => x.id === s.id ? { ...x, status } : x) ?? null); }
     catch { setMsg(t("No se pudo actualizar.")); }
   }
   return <section className="rounded-2xl border border-border bg-card p-5" aria-labelledby="blog-ideas-title">
@@ -92,7 +93,7 @@ export function BlogIdeasAdmin() {
     </details>}
     <div className="mt-5 flex items-center justify-between gap-3"><h3 className="text-sm font-semibold">{t("Temas aprobados")}</h3><Button size="sm" variant="secondary" onClick={() => void loadSaved()}>{saved ? t("Actualizar") : t("Ver temas")}</Button></div>
     {saved && (saved.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">{t("Aún no hay temas aprobados.")}</p> :
-      <ul className="mt-2 space-y-2">{saved.map((s) => <li key={s.id} className={`rounded-xl border p-3 ${s.status !== "written" ? "border-primary/40" : "border-border opacity-70"}`}>
+      <><ul className="mt-2 space-y-2">{saved.filter((s) => s.status !== "dismissed").map((s) => <li key={s.id} className={`rounded-xl border p-3 ${s.status !== "written" ? "border-primary/40" : "border-border opacity-70"}`}>
         <p className="text-xs text-muted-foreground">{new Date(s.createdAt).toLocaleDateString()} · {COUNTRIES[s.country]?.label ?? s.country} · {t(STATUS_LABEL[s.status])} · {s.score}/10</p>
         <p className="mt-1 text-sm font-semibold">{s.titleEs}</p>
         <p className="text-xs text-muted-foreground">«{s.query}»</p>
@@ -110,6 +111,7 @@ export function BlogIdeasAdmin() {
           <p className="text-xs text-muted-foreground">{t("Revisa los datos marcados [DATO POR VERIFICAR] antes de aprobar.")}</p>
           {open.dirty && <Button size="sm" onClick={() => void keep()}>{t("Guardar cambios")}</Button>}
         </div>}
-      </li>)}</ul>)}
+      </li>)}</ul>
+      {saved.some((s) => s.status === "dismissed") && <details className="mt-3 rounded-xl border border-border p-3"><summary className="cursor-pointer text-sm font-semibold">{t("Descartados")} ({saved.filter((s) => s.status === "dismissed").length})</summary><ul className="mt-2 space-y-2">{saved.filter((s) => s.status === "dismissed").map((s) => <li key={s.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm"><span className="min-w-0 truncate">{s.titleEs}</span><Button size="sm" variant="secondary" onClick={() => void setStatus(s, s.draftEs ? "drafted" : "approved")}>{t("Recuperar")}</Button></li>)}</ul></details>}</>)}
   </section>;
 }

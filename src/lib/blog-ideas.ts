@@ -72,7 +72,7 @@ export const exploreInput = z.object({
 
 export const approveInput = z.object({ token: z.string().min(20).max(4000), idea: ideaSchema, seed: z.string().trim().min(2).max(60), country: countryEnum.default(DEFAULT_COUNTRY) }).strict();
 export const listInput = z.object({ token: z.string().min(20).max(4000) }).strict();
-export const setStatusInput = z.object({ token: z.string().min(20).max(4000), id: z.string().uuid(), status: z.enum(["approved", "ready", "written", "dismissed"]) }).strict();
+export const setStatusInput = z.object({ token: z.string().min(20).max(4000), id: z.string().uuid(), status: z.enum(["approved", "drafted", "ready", "written", "dismissed"]) }).strict();
 export const draftInput = z.object({ token: z.string().min(20).max(4000), id: z.string().uuid(), existing: z.array(z.string().max(200)).max(80) }).strict();
 export const saveDraftInput = z.object({ token: z.string().min(20).max(4000), id: z.string().uuid(), draftEs: z.string().min(50).max(40_000), draftEn: z.string().min(50).max(40_000) }).strict();
 

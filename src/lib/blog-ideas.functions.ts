@@ -37,7 +37,7 @@ export const listBlogIdeas = createServerFn({ method: "POST" })
     try {
       const { payoutAdmin } = await import("./affiliate.functions");
       const { db } = await payoutAdmin(data.token);
-      const { data: rows, error } = await db.from("blog_topic_ideas").select("*").neq("status", "dismissed").order("created_at", { ascending: false }).limit(50);
+      const { data: rows, error } = await db.from("blog_topic_ideas").select("*").order("created_at", { ascending: false }).limit(200);
       if (error) return { success: false, error: "No se pudieron cargar los temas." };
       return { success: true, items: (rows ?? []).map((r) => ({ id: r.id, seed: r.seed, titleEs: r.title_es, titleEn: r.title_en, query: r.query, intent: r.intent as Intent, why: r.why, score: r.score, status: r.status as SavedIdea["status"], createdAt: r.created_at, country: r.country as Country, draftEs: r.draft_es, draftEn: r.draft_en, draftedAt: r.drafted_at })) };
     } catch { return { success: false, error: DENIED }; }
