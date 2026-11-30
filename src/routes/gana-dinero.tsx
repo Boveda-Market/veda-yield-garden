@@ -4,6 +4,6 @@ import { homeVariantHead } from "@/lib/home-variant-head";
 import { Landing } from "./index";
 
 export const Route = createFileRoute("/gana-dinero")({ staticData: { sitemap: true },
-  head: () => homeVariantHead({ path: "/gana-dinero", title: "Gana dinero todos los días con el mercado cripto | Bóveda Market", description: "Deposita desde tu celular, cobra comisiones de cada compra y venta del mercado y recibe tus ganancias en dólares. Retira cuando quieras.", alternates: { es: "/gana-dinero", en: "/en/make-money" } }),
+  head: () => homeVariantHead({ path: "/gana-dinero", title: "Intereses en dólares sin hacer trading | Bóveda Market", description: "Genera intereses variables con dólares digitales en bóvedas públicas del mercado cripto. Gestión automatizada desde tu celular, sin custodia. Puedes perder capital.", alternates: { es: "/gana-dinero", en: "/en/make-money" } }),
   component: () => <Landing variant={heroIndex("gana-dinero")} />,
 });
