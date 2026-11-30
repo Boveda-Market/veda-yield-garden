@@ -63,6 +63,7 @@ import { Route as BlogCuantoPierdenTusAhorrosPorInflacionRouteImport } from './r
 import { Route as BlogDeMicroprestamosAMicroahorroRouteImport } from './routes/blog/de-microprestamos-a-microahorro'
 import { Route as BlogDeepfakesNvidiaSwingsMasivosRouteImport } from './routes/blog/deepfakes-nvidia-swings-masivos'
 import { Route as BlogDesempleoAhorroBitcoinPilotoAutomaticoRouteImport } from './routes/blog/desempleo-ahorro-bitcoin-piloto-automatico'
+import { Route as BlogDocumentosParaSolicitarPanPuertoRicoRouteImport } from './routes/blog/documentos-para-solicitar-pan-puerto-rico'
 import { Route as BlogDolaresDigitalesEnElCelularRouteImport } from './routes/blog/dolares-digitales-en-el-celular'
 import { Route as BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRouteImport } from './routes/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
 import { Route as BlogDolaresOPlazoFijoRouteImport } from './routes/blog/dolares-o-plazo-fijo'
@@ -149,6 +150,7 @@ import { Route as EnBlogConcentratedLiquidityRouteImport } from './routes/en/blo
 import { Route as EnBlogCryptoLiquidityPoolExplainedRouteImport } from './routes/en/blog/crypto-liquidity-pool-explained'
 import { Route as EnBlogDeepfakesNvidiaMassiveSwingsRouteImport } from './routes/en/blog/deepfakes-nvidia-massive-swings'
 import { Route as EnBlogDigitalDollarsOnYourPhoneRouteImport } from './routes/en/blog/digital-dollars-on-your-phone'
+import { Route as EnBlogDocumentsToApplyForPanPuertoRicoRouteImport } from './routes/en/blog/documents-to-apply-for-pan-puerto-rico'
 import { Route as EnBlogDollarsOnYourPhoneWithoutUsBankAccountRouteImport } from './routes/en/blog/dollars-on-your-phone-without-us-bank-account'
 import { Route as EnBlogDollarsOrFixedTermDepositRouteImport } from './routes/en/blog/dollars-or-fixed-term-deposit'
 import { Route as EnBlogFromMicroloansToMicroSavingsRouteImport } from './routes/en/blog/from-microloans-to-micro-savings'
@@ -506,6 +508,12 @@ const BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute =
   BlogDesempleoAhorroBitcoinPilotoAutomaticoRouteImport.update({
     id: '/blog/desempleo-ahorro-bitcoin-piloto-automatico',
     path: '/blog/desempleo-ahorro-bitcoin-piloto-automatico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogDocumentosParaSolicitarPanPuertoRicoRoute =
+  BlogDocumentosParaSolicitarPanPuertoRicoRouteImport.update({
+    id: '/blog/documentos-para-solicitar-pan-puerto-rico',
+    path: '/blog/documentos-para-solicitar-pan-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogDolaresDigitalesEnElCelularRoute =
@@ -985,6 +993,12 @@ const EnBlogDigitalDollarsOnYourPhoneRoute =
     path: '/en/blog/digital-dollars-on-your-phone',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogDocumentsToApplyForPanPuertoRicoRoute =
+  EnBlogDocumentsToApplyForPanPuertoRicoRouteImport.update({
+    id: '/en/blog/documents-to-apply-for-pan-puerto-rico',
+    path: '/en/blog/documents-to-apply-for-pan-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute =
   EnBlogDollarsOnYourPhoneWithoutUsBankAccountRouteImport.update({
     id: '/en/blog/dollars-on-your-phone-without-us-bank-account',
@@ -1441,6 +1455,7 @@ export interface FileRoutesByFullPath {
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
+  '/blog/documentos-para-solicitar-pan-puerto-rico': typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
   '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos': typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
@@ -1527,6 +1542,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
+  '/en/blog/documents-to-apply-for-pan-puerto-rico': typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
   '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
@@ -1652,6 +1668,7 @@ export interface FileRoutesByTo {
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
+  '/blog/documentos-para-solicitar-pan-puerto-rico': typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
   '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos': typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
@@ -1738,6 +1755,7 @@ export interface FileRoutesByTo {
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
+  '/en/blog/documents-to-apply-for-pan-puerto-rico': typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
   '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
@@ -1864,6 +1882,7 @@ export interface FileRoutesById {
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
+  '/blog/documentos-para-solicitar-pan-puerto-rico': typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
   '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos': typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
@@ -1950,6 +1969,7 @@ export interface FileRoutesById {
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
+  '/en/blog/documents-to-apply-for-pan-puerto-rico': typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
   '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
@@ -2077,6 +2097,7 @@ export interface FileRouteTypes {
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
+    | '/blog/documentos-para-solicitar-pan-puerto-rico'
     | '/blog/dolares-digitales-en-el-celular'
     | '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
     | '/blog/dolares-o-plazo-fijo'
@@ -2163,6 +2184,7 @@ export interface FileRouteTypes {
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/digital-dollars-on-your-phone'
+    | '/en/blog/documents-to-apply-for-pan-puerto-rico'
     | '/en/blog/dollars-on-your-phone-without-us-bank-account'
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/from-microloans-to-micro-savings'
@@ -2288,6 +2310,7 @@ export interface FileRouteTypes {
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
+    | '/blog/documentos-para-solicitar-pan-puerto-rico'
     | '/blog/dolares-digitales-en-el-celular'
     | '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
     | '/blog/dolares-o-plazo-fijo'
@@ -2374,6 +2397,7 @@ export interface FileRouteTypes {
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/digital-dollars-on-your-phone'
+    | '/en/blog/documents-to-apply-for-pan-puerto-rico'
     | '/en/blog/dollars-on-your-phone-without-us-bank-account'
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/from-microloans-to-micro-savings'
@@ -2499,6 +2523,7 @@ export interface FileRouteTypes {
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
+    | '/blog/documentos-para-solicitar-pan-puerto-rico'
     | '/blog/dolares-digitales-en-el-celular'
     | '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
     | '/blog/dolares-o-plazo-fijo'
@@ -2585,6 +2610,7 @@ export interface FileRouteTypes {
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/digital-dollars-on-your-phone'
+    | '/en/blog/documents-to-apply-for-pan-puerto-rico'
     | '/en/blog/dollars-on-your-phone-without-us-bank-account'
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/from-microloans-to-micro-savings'
@@ -2711,6 +2737,7 @@ export interface RootRouteChildren {
   BlogDeMicroprestamosAMicroahorroRoute: typeof BlogDeMicroprestamosAMicroahorroRoute
   BlogDeepfakesNvidiaSwingsMasivosRoute: typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute: typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
+  BlogDocumentosParaSolicitarPanPuertoRicoRoute: typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
   BlogDolaresDigitalesEnElCelularRoute: typeof BlogDolaresDigitalesEnElCelularRoute
   BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute: typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   BlogDolaresOPlazoFijoRoute: typeof BlogDolaresOPlazoFijoRoute
@@ -2797,6 +2824,7 @@ export interface RootRouteChildren {
   EnBlogCryptoLiquidityPoolExplainedRoute: typeof EnBlogCryptoLiquidityPoolExplainedRoute
   EnBlogDeepfakesNvidiaMassiveSwingsRoute: typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   EnBlogDigitalDollarsOnYourPhoneRoute: typeof EnBlogDigitalDollarsOnYourPhoneRoute
+  EnBlogDocumentsToApplyForPanPuertoRicoRoute: typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
   EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute: typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   EnBlogDollarsOrFixedTermDepositRoute: typeof EnBlogDollarsOrFixedTermDepositRoute
   EnBlogFromMicroloansToMicroSavingsRoute: typeof EnBlogFromMicroloansToMicroSavingsRoute
@@ -3247,6 +3275,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
       fullPath: '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
       preLoaderRoute: typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/documentos-para-solicitar-pan-puerto-rico': {
+      id: '/blog/documentos-para-solicitar-pan-puerto-rico'
+      path: '/blog/documentos-para-solicitar-pan-puerto-rico'
+      fullPath: '/blog/documentos-para-solicitar-pan-puerto-rico'
+      preLoaderRoute: typeof BlogDocumentosParaSolicitarPanPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/dolares-digitales-en-el-celular': {
@@ -3851,6 +3886,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogDigitalDollarsOnYourPhoneRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/documents-to-apply-for-pan-puerto-rico': {
+      id: '/en/blog/documents-to-apply-for-pan-puerto-rico'
+      path: '/en/blog/documents-to-apply-for-pan-puerto-rico'
+      fullPath: '/en/blog/documents-to-apply-for-pan-puerto-rico'
+      preLoaderRoute: typeof EnBlogDocumentsToApplyForPanPuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/dollars-on-your-phone-without-us-bank-account': {
       id: '/en/blog/dollars-on-your-phone-without-us-bank-account'
       path: '/en/blog/dollars-on-your-phone-without-us-bank-account'
@@ -4399,6 +4441,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogDeepfakesNvidiaSwingsMasivosRoute: BlogDeepfakesNvidiaSwingsMasivosRoute,
   BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute:
     BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute,
+  BlogDocumentosParaSolicitarPanPuertoRicoRoute:
+    BlogDocumentosParaSolicitarPanPuertoRicoRoute,
   BlogDolaresDigitalesEnElCelularRoute: BlogDolaresDigitalesEnElCelularRoute,
   BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute:
     BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute,
@@ -4502,6 +4546,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogDeepfakesNvidiaMassiveSwingsRoute:
     EnBlogDeepfakesNvidiaMassiveSwingsRoute,
   EnBlogDigitalDollarsOnYourPhoneRoute: EnBlogDigitalDollarsOnYourPhoneRoute,
+  EnBlogDocumentsToApplyForPanPuertoRicoRoute:
+    EnBlogDocumentsToApplyForPanPuertoRicoRoute,
   EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute:
     EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute,
   EnBlogDollarsOrFixedTermDepositRoute: EnBlogDollarsOrFixedTermDepositRoute,

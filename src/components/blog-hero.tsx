@@ -41,15 +41,17 @@ import quickLoanCoverAsset from "@/assets/blog/quick-loan-folder.jpg.asset.json"
 import loanScamCoverAsset from "@/assets/blog/loan-scam-pause.jpg.asset.json";
 import panCoverAsset from "@/assets/blog/pan-snap-kitchen.jpg.asset.json";
 import chatBudgetAsset from "@/assets/blog/chat-budget-envelopes.jpg.asset.json";
+import panDocsAsset from "@/assets/blog/pan-documents-folders.jpg.asset.json";
 import panOnlineAsset from "@/assets/blog/pan-online-office.jpg.asset.json";
 import remitCoverAsset from "@/assets/blog/remittances-pr-family.jpg.asset.json";
 import appGoneCoverAsset from "@/assets/blog/app-gone-key.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
   "/blog/que-es-el-pan-y-snap-puerto-rico": "pan",
   "/blog/solicitar-pan-en-linea-o-en-oficina": "panonline",
+  "/blog/documentos-para-solicitar-pan-puerto-rico": "pandocs",
   "/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos": "chatbudget",
   "/blog/senales-estafa-prestamo-puerto-rico": "loanscam",
   "/blog/que-piden-para-un-prestamo-rapido-puerto-rico": "quickloan",
@@ -102,6 +104,13 @@ const COVERS: Record<Scene, Cover> = {
     altEn: "Ink-and-watercolor illustration: a young woman in her Bayamón apartment writes a budget in a notebook beside a calculator, a phone showing a chat and several paper envelopes on the table.",
     capEs: "Escena ilustrativa: el asistente ayuda a rotular los sobres; tú revisas las cuentas y decides.",
     capEn: "Illustrative scene: the assistant helps label the envelopes; you check the math and decide.",
+  },
+  pandocs: {
+    url: panDocsAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: una señora en su sala en Carolina organiza papeles en varias carpetas sobre la mesa, con su identificación, una factura y un talonario, mientras su celular fotografía un documento.",
+    altEn: "Ink-and-watercolor illustration: an older woman in her Carolina living room sorts papers into several folders on the table, with her ID, a bill and a pay stub, while her phone photographs a document.",
+    capEs: "Escena ilustrativa: una carpeta por tema antes de empezar la solicitud.",
+    capEn: "Illustrative scene: one folder per topic before starting the application.",
   },
   panonline: {
     url: panOnlineAsset.url, width: 1536, height: 1024,

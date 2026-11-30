@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/documentos-para-solicitar-pan-puerto-rico", toEn: "/en/blog/documents-to-apply-for-pan-puerto-rico", date: "2026-11-30", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Vas a solicitar asistencia nutricional en Puerto Rico: qué documentos preparar antes de empezar",
+    titleEn: "Applying for Nutrition Assistance in Puerto Rico: Which Documents to Prepare Before You Start",
+    desc: "Cómo organizar por temas los documentos que pide la hoja oficial del PAN, qué hacer si te falta uno y qué preguntar sobre tus ahorros.",
+    descEn: "How to organize by topic the documents the official PAN sheet asks for, what to do if one is missing and what to ask about your savings.",
+  },
+  {
     to: "/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos", toEn: "/en/blog/chatgpt-set-aside-paycheck-without-sharing-account", date: "2026-11-30", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Cómo usar ChatGPT para separar algo de tu cheque sin compartir datos de tu cuenta",
