@@ -13,3 +13,4 @@
 - Blog index (BlogIndex in blog-layout.tsx) is «La columna de Sofía»: Sofía avatar header, lavender lead card for the newest post, then compact title rows, so 4+ titles fit the phone first fold.
 - Blog posts end with an automatic «Sigue leyendo» (relatedPosts in blog-layout.tsx, same category first) and include inline Links to related posts/guides in the same language, for internal SEO linking.
 - Kiwi-style Bitcoin savings home (/ahorro-bitcoin, /en/bitcoin-savings) is a standalone SavingsHome (home-savings.tsx), outside HERO_VARIANTS rotation, so it can be tested by link without touching "/".
+- Bold money home (/gana-dinero, /en/make-money, theme "bold") shows BoldEarnings (home-bold.tsx): an illustrative 10%–30% annual table with a not-a-promise note, never live yields; kept out of the "/" rotation.

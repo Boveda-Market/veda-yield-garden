@@ -1,0 +1,34 @@
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, Timer, Bot, Unlock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n";
+
+/** Illustrative 10%–30% simple annual range; never a quote or live yield. */
+const LOW = 0.1, HIGH = 0.3;
+const AMOUNTS = [100, 500, 1000];
+const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
+
+const HOOKS = [
+  { icon: Timer, title: "Empiezas en 2 minutos", body: "Entras con Google, pones lo que tengas y tu bóveda queda lista." },
+  { icon: Bot, title: "Cero trabajo", body: "No compras, no vendes, no vigilas precios. El Piloto Automático trabaja por ti." },
+  { icon: Unlock, title: "Tu dinero no queda atrapado", body: "Sin plazos forzosos: retiras tus dólares y tus ganancias cuando quieras." },
+];
+
+export function BoldEarnings() {
+  const { t } = useI18n();
+  return <section aria-label={t("¿Cuánto te puedes ganar?")} className="mx-auto max-w-xl py-8">
+    <h2 className="text-center font-display text-3xl font-bold">{t("¿Cuánto te puedes ganar?")}</h2>
+    <p className="mt-2 text-center text-sm leading-5 text-muted-foreground">{t("Ejemplo con intereses anuales de entre 10% y 30%. Los intereses reales cambian cada día según la actividad del mercado.")}</p>
+    <div className="mt-5 overflow-hidden rounded-2xl border border-primary/30 bg-card">
+      <div className="grid grid-cols-3 bg-primary/10 px-4 py-2 text-xs font-bold uppercase tracking-wide text-primary"><span>{t("Si depositas")}</span><span className="text-right">{t("Al mes")}</span><span className="text-right">{t("Al año")}</span></div>
+      {AMOUNTS.map((a) => <div key={a} className="grid grid-cols-3 items-center border-t border-border px-4 py-3">
+        <span className="font-display text-xl font-bold">{usd(a)}</span>
+        <span className="text-right text-sm font-semibold">{usd(a * LOW / 12)}–{usd(a * HIGH / 12)}</span>
+        <span className="text-right font-display text-base font-bold text-primary">{usd(a * LOW)}–{usd(a * HIGH)}</span>
+      </div>)}
+    </div>
+    <ul className="mt-6 grid gap-3">{HOOKS.map(({ icon: Icon, title, body }) => <li key={title} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-2xl border border-border bg-card p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Icon size={18} aria-hidden="true" /></span><div className="min-w-0"><p className="font-display font-semibold">{t(title)}</p><p className="mt-1 text-sm leading-5 text-muted-foreground">{t(body)}</p></div></li>)}</ul>
+    <Button asChild className="welcome-sofia mt-6 h-13 w-full text-base font-bold"><Link to="/app">{t("Quiero empezar a ganar")}<ArrowRight size={18} /></Link></Button>
+    <p className="mt-2 text-center text-[11px] leading-4 text-muted-foreground">{t("Ejemplo ilustrativo, no es una promesa de ganancias. Los intereses son variables y puedes perder capital.")}</p>
+  </section>;
+}

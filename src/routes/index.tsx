@@ -27,6 +27,7 @@ import { PredictPromo } from "@/components/predict-promo";
 import { VerifySection } from "@/components/meteora-verify";
 import { BootSplash } from "@/components/boot-splash";
 import { ThemeSections } from "@/components/home-sections";
+import { BoldEarnings } from "@/components/home-bold";
 import { SmartSections } from "@/components/home-smart";
 import { CompoundSimulator, CompoundSections } from "@/components/home-compound";
 
@@ -143,6 +144,7 @@ export function Landing({ variant }: { variant?: number } = {}) {
     <main className="mx-auto max-w-5xl px-6">
       <WelcomeFold hero={hero} />
       {compoundHero && <div className="mx-auto max-w-xl py-8"><CompoundSimulator /></div>}
+      {hero.theme === "bold" && <BoldEarnings />}
 
       {compoundHero ? <><CompoundSections /><VerifySection /></> : btcHero ? <BitcoinSections /> : <>{smartHero && <><SmartSections /><VerifySection /></>}<ThemeSections theme={hero.theme} /></>}
 

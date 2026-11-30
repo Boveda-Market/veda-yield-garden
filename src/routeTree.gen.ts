@@ -23,6 +23,7 @@ import { Route as CuentaRouteImport } from './routes/cuenta'
 import { Route as DobleONadaRouteImport } from './routes/doble-o-nada'
 import { Route as EmpezarRouteImport } from './routes/empezar'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as GanaDineroRouteImport } from './routes/gana-dinero'
 import { Route as Gta6RouteImport } from './routes/gta6'
 import { Route as InteresCompuestoRouteImport } from './routes/interes-compuesto'
 import { Route as InteresesTuyosRouteImport } from './routes/intereses-tuyos'
@@ -98,6 +99,7 @@ import { Route as EnDobleONadaRouteImport } from './routes/en/doble-o-nada'
 import { Route as EnFaqRouteImport } from './routes/en/faq'
 import { Route as EnGetStartedRouteImport } from './routes/en/get-started'
 import { Route as EnGta6RouteImport } from './routes/en/gta6'
+import { Route as EnMakeMoneyRouteImport } from './routes/en/make-money'
 import { Route as EnPrivacyRouteImport } from './routes/en/privacy'
 import { Route as EnSignInRouteImport } from './routes/en/sign-in'
 import { Route as EnSinAnsiedadRouteImport } from './routes/en/sin-ansiedad'
@@ -289,6 +291,11 @@ const EmpezarRoute = EmpezarRouteImport.update({
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GanaDineroRoute = GanaDineroRouteImport.update({
+  id: '/gana-dinero',
+  path: '/gana-dinero',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Gta6Route = Gta6RouteImport.update({
@@ -703,6 +710,11 @@ const EnGetStartedRoute = EnGetStartedRouteImport.update({
 const EnGta6Route = EnGta6RouteImport.update({
   id: '/en/gta6',
   path: '/en/gta6',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnMakeMoneyRoute = EnMakeMoneyRouteImport.update({
+  id: '/en/make-money',
+  path: '/en/make-money',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnPrivacyRoute = EnPrivacyRouteImport.update({
@@ -1416,6 +1428,7 @@ export interface FileRoutesByFullPath {
   '/doble-o-nada': typeof DobleONadaRoute
   '/empezar': typeof EmpezarRoute
   '/faq': typeof FaqRoute
+  '/gana-dinero': typeof GanaDineroRoute
   '/gta6': typeof Gta6Route
   '/interes-compuesto': typeof InteresCompuestoRoute
   '/intereses-tuyos': typeof InteresesTuyosRoute
@@ -1489,6 +1502,7 @@ export interface FileRoutesByFullPath {
   '/en/faq': typeof EnFaqRoute
   '/en/get-started': typeof EnGetStartedRoute
   '/en/gta6': typeof EnGta6Route
+  '/en/make-money': typeof EnMakeMoneyRoute
   '/en/privacy': typeof EnPrivacyRoute
   '/en/sign-in': typeof EnSignInRoute
   '/en/sin-ansiedad': typeof EnSinAnsiedadRoute
@@ -1629,6 +1643,7 @@ export interface FileRoutesByTo {
   '/doble-o-nada': typeof DobleONadaRoute
   '/empezar': typeof EmpezarRoute
   '/faq': typeof FaqRoute
+  '/gana-dinero': typeof GanaDineroRoute
   '/gta6': typeof Gta6Route
   '/interes-compuesto': typeof InteresCompuestoRoute
   '/intereses-tuyos': typeof InteresesTuyosRoute
@@ -1702,6 +1717,7 @@ export interface FileRoutesByTo {
   '/en/faq': typeof EnFaqRoute
   '/en/get-started': typeof EnGetStartedRoute
   '/en/gta6': typeof EnGta6Route
+  '/en/make-money': typeof EnMakeMoneyRoute
   '/en/privacy': typeof EnPrivacyRoute
   '/en/sign-in': typeof EnSignInRoute
   '/en/sin-ansiedad': typeof EnSinAnsiedadRoute
@@ -1843,6 +1859,7 @@ export interface FileRoutesById {
   '/doble-o-nada': typeof DobleONadaRoute
   '/empezar': typeof EmpezarRoute
   '/faq': typeof FaqRoute
+  '/gana-dinero': typeof GanaDineroRoute
   '/gta6': typeof Gta6Route
   '/interes-compuesto': typeof InteresCompuestoRoute
   '/intereses-tuyos': typeof InteresesTuyosRoute
@@ -1916,6 +1933,7 @@ export interface FileRoutesById {
   '/en/faq': typeof EnFaqRoute
   '/en/get-started': typeof EnGetStartedRoute
   '/en/gta6': typeof EnGta6Route
+  '/en/make-money': typeof EnMakeMoneyRoute
   '/en/privacy': typeof EnPrivacyRoute
   '/en/sign-in': typeof EnSignInRoute
   '/en/sin-ansiedad': typeof EnSinAnsiedadRoute
@@ -2058,6 +2076,7 @@ export interface FileRouteTypes {
     | '/doble-o-nada'
     | '/empezar'
     | '/faq'
+    | '/gana-dinero'
     | '/gta6'
     | '/interes-compuesto'
     | '/intereses-tuyos'
@@ -2131,6 +2150,7 @@ export interface FileRouteTypes {
     | '/en/faq'
     | '/en/get-started'
     | '/en/gta6'
+    | '/en/make-money'
     | '/en/privacy'
     | '/en/sign-in'
     | '/en/sin-ansiedad'
@@ -2271,6 +2291,7 @@ export interface FileRouteTypes {
     | '/doble-o-nada'
     | '/empezar'
     | '/faq'
+    | '/gana-dinero'
     | '/gta6'
     | '/interes-compuesto'
     | '/intereses-tuyos'
@@ -2344,6 +2365,7 @@ export interface FileRouteTypes {
     | '/en/faq'
     | '/en/get-started'
     | '/en/gta6'
+    | '/en/make-money'
     | '/en/privacy'
     | '/en/sign-in'
     | '/en/sin-ansiedad'
@@ -2484,6 +2506,7 @@ export interface FileRouteTypes {
     | '/doble-o-nada'
     | '/empezar'
     | '/faq'
+    | '/gana-dinero'
     | '/gta6'
     | '/interes-compuesto'
     | '/intereses-tuyos'
@@ -2557,6 +2580,7 @@ export interface FileRouteTypes {
     | '/en/faq'
     | '/en/get-started'
     | '/en/gta6'
+    | '/en/make-money'
     | '/en/privacy'
     | '/en/sign-in'
     | '/en/sin-ansiedad'
@@ -2698,6 +2722,7 @@ export interface RootRouteChildren {
   DobleONadaRoute: typeof DobleONadaRoute
   EmpezarRoute: typeof EmpezarRoute
   FaqRoute: typeof FaqRoute
+  GanaDineroRoute: typeof GanaDineroRoute
   Gta6Route: typeof Gta6Route
   InteresCompuestoRoute: typeof InteresCompuestoRoute
   InteresesTuyosRoute: typeof InteresesTuyosRoute
@@ -2771,6 +2796,7 @@ export interface RootRouteChildren {
   EnFaqRoute: typeof EnFaqRoute
   EnGetStartedRoute: typeof EnGetStartedRoute
   EnGta6Route: typeof EnGta6Route
+  EnMakeMoneyRoute: typeof EnMakeMoneyRoute
   EnPrivacyRoute: typeof EnPrivacyRoute
   EnSignInRoute: typeof EnSignInRoute
   EnSinAnsiedadRoute: typeof EnSinAnsiedadRoute
@@ -2995,6 +3021,13 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gana-dinero': {
+      id: '/gana-dinero'
+      path: '/gana-dinero'
+      fullPath: '/gana-dinero'
+      preLoaderRoute: typeof GanaDineroRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gta6': {
@@ -3520,6 +3553,13 @@ declare module '@tanstack/react-router' {
       path: '/en/gta6'
       fullPath: '/en/gta6'
       preLoaderRoute: typeof EnGta6RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/make-money': {
+      id: '/en/make-money'
+      path: '/en/make-money'
+      fullPath: '/en/make-money'
+      preLoaderRoute: typeof EnMakeMoneyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/privacy': {
@@ -4394,6 +4434,7 @@ const rootRouteChildren: RootRouteChildren = {
   DobleONadaRoute: DobleONadaRoute,
   EmpezarRoute: EmpezarRoute,
   FaqRoute: FaqRoute,
+  GanaDineroRoute: GanaDineroRoute,
   Gta6Route: Gta6Route,
   InteresCompuestoRoute: InteresCompuestoRoute,
   InteresesTuyosRoute: InteresesTuyosRoute,
@@ -4488,6 +4529,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnFaqRoute: EnFaqRoute,
   EnGetStartedRoute: EnGetStartedRoute,
   EnGta6Route: EnGta6Route,
+  EnMakeMoneyRoute: EnMakeMoneyRoute,
   EnPrivacyRoute: EnPrivacyRoute,
   EnSignInRoute: EnSignInRoute,
   EnSinAnsiedadRoute: EnSinAnsiedadRoute,
