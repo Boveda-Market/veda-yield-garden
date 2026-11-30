@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/acciones-etf-o-cuenta-de-ahorro", toEn: "/en/blog/stocks-etfs-or-a-savings-account", date: "2026-11-30", minutes: 6, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "¿Acciones, ETF o cuenta de ahorro? Dónde poner el dinero que separas del cheque",
+    titleEn: "Stocks, ETFs, or a Savings Account? Where to Put the Money You Set Aside from Your Paycheck",
+    desc: "Qué compras realmente con una acción, qué trae un ETF y qué hace una cuenta de ahorro: diferencias de diversificación, protección e intereses, explicadas desde Puerto Rico.",
+    descEn: "What a stock really buys you, what an ETF brings and what a savings account does: differences in diversification, protection and interest, explained from Puerto Rico.",
+  },
+  {
     to: "/blog/app-seguro-depositos-puerto-rico", toEn: "/en/blog/app-deposit-insurance-puerto-rico", date: "2026-11-30", minutes: 6, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "¿Dinero fácil y seguro en una app? Cómo verificar si tu saldo tiene seguro de depósitos en Puerto Rico",

@@ -7,3 +7,5 @@
 - [x] Ajustar /gana-dinero y su versión inglesa hacia intereses en dólares sin trading, conservando tabla y rotación.
 
 - [x] Eliminar la rotación: portada principal fija de intereses en dólares y demás portadas disponibles en sus enlaces públicos.
+
+- [x] Publicar borrador aprobado: acciones, ETF o cuenta de ahorro (ES/EN, con portada y fuentes).

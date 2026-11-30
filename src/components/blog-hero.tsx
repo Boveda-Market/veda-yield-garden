@@ -49,10 +49,12 @@ import remitCoverAsset from "@/assets/blog/remittances-pr-family.jpg.asset.json"
 import appGoneCoverAsset from "@/assets/blog/app-gone-key.jpg.asset.json";
 
 import depositInsuranceAsset from "@/assets/blog/deposit-insurance-puerto-rico.jpg.asset.json";
+import stocksEtsCoverAsset from "@/assets/blog/stocks-etfs-savings-table.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/acciones-etf-o-cuenta-de-ahorro": "stocksetf",
   "/blog/app-seguro-depositos-puerto-rico": "depositinsurance",
   "/blog/app-dinero-facil-tareas-o-ahorros": "taskssavings",
   "/blog/cuanto-cuesta-empezar-app-para-ganar-dinero": "startcost",
@@ -105,6 +107,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  stocksetf: {
+    url: stocksEtsCoverAsset.url, width: 1536, height: 864,
+    altEs: "Ilustración en tinta y acuarela: una mujer en la mesa de su cocina en Puerto Rico reparte el dinero de su cheque en un frasco con un edificio pequeño con bandera, una cesta con muchas tarjetas de gastos y un sobre con un escudo verde.",
+    altEn: "Ink-and-watercolor illustration: a woman at her kitchen table in Puerto Rico dividing paycheck money into a jar with a small building and flag, a basket of many expense cards and an envelope with a green shield.",
+    capEs: "Escena ilustrativa: una pieza, una canasta o un depósito; cada uno hace un trabajo distinto.",
+    capEn: "Illustrative scene: one piece, a basket or a deposit; each does a different job.",
+  },
   depositinsurance: {
     url: depositInsuranceAsset.url, width: 1536, height: 1024,
     altEs: "Ilustración en tinta y acuarela de una mujer con un recibo y un celular en un estacionamiento en Bayamón, junto a símbolos de un banco, una cooperativa y dólares digitales.",
