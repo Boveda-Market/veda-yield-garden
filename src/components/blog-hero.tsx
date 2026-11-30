@@ -30,10 +30,12 @@ import colombiaCoverAsset from "@/assets/blog/colombia-pesos-to-dollars.jpg.asse
 import travelCoverAsset from "@/assets/blog/dominican-travel-savings.jpg.asset.json";
 
 import currencyCoverAsset from "@/assets/blog/dominican-pesos-dollars-goals.jpg.asset.json";
+import availableCoverAsset from "@/assets/blog/liquidity-money-available.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/que-es-liquidez-dolares-cuenta-app": "available",
   "/blog/ahorrar-pesos-o-dolares-republica-dominicana": "dominicangoals",
   "/blog/ahorrar-viaje-republica-dominicana-dolares-euros": "dominicantravel",
   "/blog/ahorrar-en-dolares-desde-colombia": "colombia",
@@ -68,6 +70,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  available: {
+    url: availableCoverAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: una mujer revisa un celular y un recibo en su cocina, junto a un frasco con dólares, un reloj de arena y un calendario; por la ventana se ven palmeras y apartamentos.",
+    altEn: "Ink-and-watercolor illustration: a woman checks a phone and receipt in her kitchen, beside a jar of dollars, an hourglass and a calendar; palm trees and apartments are visible through the window.",
+    capEs: "Escena ilustrativa: tener dinero a la vista y poder usarlo a tiempo son cosas distintas.",
+    capEn: "Illustrative scene: seeing your money and being able to use it on time are different things.",
+  },
   dominicangoals: {
     url: currencyCoverAsset.url, width: 1536, height: 1024,
     altEs: "Ilustración en tinta y acuarela: un hombre separa billetes y monedas en sobres sobre su mesa, junto a compras, facturas y un cuaderno; por la ventana se ve un colmado dominicano.",

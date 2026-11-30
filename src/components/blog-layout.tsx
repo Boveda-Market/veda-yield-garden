@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/que-es-liquidez-dolares-cuenta-app", toEn: "/en/blog/what-is-liquidity-bank-account-app", date: "2026-11-30", minutes: 7, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Tienes dólares en la cuenta y en una app: qué es la liquidez y cuándo puedes usarlos",
+    titleEn: "You Have Dollars in Your Bank Account and an App: What Liquidity Means and When You Can Use Them",
+    desc: "Saldo visible, fondos disponibles y dinero recibido no son lo mismo. Cómo revisar depósitos, retiros y riesgos con fuentes oficiales de Estados Unidos.",
+    descEn: "Visible balances, available funds and received money are not the same. Check deposits, withdrawals and risks using official U.S. sources.",
+  },
+  {
     to: "/blog/ahorrar-pesos-o-dolares-republica-dominicana", toEn: "/en/blog/save-pesos-or-dollars-dominican-republic", date: "2026-11-30", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Gastas en pesos dominicanos y quieres ahorrar: ¿pesos o dólares para cada meta?",

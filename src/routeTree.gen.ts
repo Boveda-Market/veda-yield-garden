@@ -67,6 +67,7 @@ import { Route as BlogPiscinaDeLiquidezExplicadaRouteImport } from './routes/blo
 import { Route as BlogPrestamoRapidoNoLoQuemesBitcoinRouteImport } from './routes/blog/prestamo-rapido-no-lo-quemes-bitcoin'
 import { Route as BlogPrivacidadBitcoin35CentavosRouteImport } from './routes/blog/privacidad-bitcoin-35-centavos'
 import { Route as BlogQueEsGta6CoinRouteImport } from './routes/blog/que-es-gta6-coin'
+import { Route as BlogQueEsLiquidezDolaresCuentaAppRouteImport } from './routes/blog/que-es-liquidez-dolares-cuenta-app'
 import { Route as BlogQueSignificaScamLikelyEstafasDefiRouteImport } from './routes/blog/que-significa-scam-likely-estafas-defi'
 import { Route as BlogSitiosSecretosDineroDolaresDigitalesRouteImport } from './routes/blog/sitios-secretos-dinero-dolares-digitales'
 import { Route as BlogTrumpOfrece5000DolaresRouteImport } from './routes/blog/trump-ofrece-5000-dolares'
@@ -146,6 +147,7 @@ import { Route as EnBlogSecretSitesMakeMoneyDigitalDollarsRouteImport } from './
 import { Route as EnBlogSmallBusinessAssistancePuertoRicoRouteImport } from './routes/en/blog/small-business-assistance-puerto-rico'
 import { Route as EnBlogTravelSavingsDominicanRepublicDollarsEurosRouteImport } from './routes/en/blog/travel-savings-dominican-republic-dollars-euros'
 import { Route as EnBlogWhatIsGta6CoinRouteImport } from './routes/en/blog/what-is-gta6-coin'
+import { Route as EnBlogWhatIsLiquidityBankAccountAppRouteImport } from './routes/en/blog/what-is-liquidity-bank-account-app'
 import { Route as EnBlogWhatIsScamLikelyCallsDefiSecurityRouteImport } from './routes/en/blog/what-is-scam-likely-calls-defi-security'
 import { Route as EnBlogWhatIsSelfCustodyCryptoRouteImport } from './routes/en/blog/what-is-self-custody-crypto'
 import { Route as EnGuidesIndexRouteImport } from './routes/en/guides/index'
@@ -497,6 +499,12 @@ const BlogQueEsGta6CoinRoute = BlogQueEsGta6CoinRouteImport.update({
   path: '/blog/que-es-gta6-coin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogQueEsLiquidezDolaresCuentaAppRoute =
+  BlogQueEsLiquidezDolaresCuentaAppRouteImport.update({
+    id: '/blog/que-es-liquidez-dolares-cuenta-app',
+    path: '/blog/que-es-liquidez-dolares-cuenta-app',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogQueSignificaScamLikelyEstafasDefiRoute =
   BlogQueSignificaScamLikelyEstafasDefiRouteImport.update({
     id: '/blog/que-significa-scam-likely-estafas-defi',
@@ -933,6 +941,12 @@ const EnBlogWhatIsGta6CoinRoute = EnBlogWhatIsGta6CoinRouteImport.update({
   path: '/en/blog/what-is-gta6-coin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnBlogWhatIsLiquidityBankAccountAppRoute =
+  EnBlogWhatIsLiquidityBankAccountAppRouteImport.update({
+    id: '/en/blog/what-is-liquidity-bank-account-app',
+    path: '/en/blog/what-is-liquidity-bank-account-app',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogWhatIsScamLikelyCallsDefiSecurityRoute =
   EnBlogWhatIsScamLikelyCallsDefiSecurityRouteImport.update({
     id: '/en/blog/what-is-scam-likely-calls-defi-security',
@@ -1222,6 +1236,7 @@ export interface FileRoutesByFullPath {
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
+  '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
@@ -1301,6 +1316,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
+  '/en/blog/what-is-liquidity-bank-account-app': typeof EnBlogWhatIsLiquidityBankAccountAppRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
@@ -1401,6 +1417,7 @@ export interface FileRoutesByTo {
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
+  '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
@@ -1480,6 +1497,7 @@ export interface FileRoutesByTo {
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
+  '/en/blog/what-is-liquidity-bank-account-app': typeof EnBlogWhatIsLiquidityBankAccountAppRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
@@ -1581,6 +1599,7 @@ export interface FileRoutesById {
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
+  '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
@@ -1660,6 +1679,7 @@ export interface FileRoutesById {
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
+  '/en/blog/what-is-liquidity-bank-account-app': typeof EnBlogWhatIsLiquidityBankAccountAppRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
@@ -1762,6 +1782,7 @@ export interface FileRouteTypes {
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/que-es-gta6-coin'
+    | '/blog/que-es-liquidez-dolares-cuenta-app'
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/trump-ofrece-5000-dolares'
@@ -1841,6 +1862,7 @@ export interface FileRouteTypes {
     | '/en/blog/small-business-assistance-puerto-rico'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/what-is-gta6-coin'
+    | '/en/blog/what-is-liquidity-bank-account-app'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
     | '/en/guides/add-dollars-with-coinbase'
@@ -1941,6 +1963,7 @@ export interface FileRouteTypes {
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/que-es-gta6-coin'
+    | '/blog/que-es-liquidez-dolares-cuenta-app'
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/trump-ofrece-5000-dolares'
@@ -2020,6 +2043,7 @@ export interface FileRouteTypes {
     | '/en/blog/small-business-assistance-puerto-rico'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/what-is-gta6-coin'
+    | '/en/blog/what-is-liquidity-bank-account-app'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
     | '/en/guides/add-dollars-with-coinbase'
@@ -2120,6 +2144,7 @@ export interface FileRouteTypes {
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/que-es-gta6-coin'
+    | '/blog/que-es-liquidez-dolares-cuenta-app'
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/trump-ofrece-5000-dolares'
@@ -2199,6 +2224,7 @@ export interface FileRouteTypes {
     | '/en/blog/small-business-assistance-puerto-rico'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/what-is-gta6-coin'
+    | '/en/blog/what-is-liquidity-bank-account-app'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
     | '/en/guides/add-dollars-with-coinbase'
@@ -2300,6 +2326,7 @@ export interface RootRouteChildren {
   BlogPrestamoRapidoNoLoQuemesBitcoinRoute: typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   BlogPrivacidadBitcoin35CentavosRoute: typeof BlogPrivacidadBitcoin35CentavosRoute
   BlogQueEsGta6CoinRoute: typeof BlogQueEsGta6CoinRoute
+  BlogQueEsLiquidezDolaresCuentaAppRoute: typeof BlogQueEsLiquidezDolaresCuentaAppRoute
   BlogQueSignificaScamLikelyEstafasDefiRoute: typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   BlogSitiosSecretosDineroDolaresDigitalesRoute: typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   BlogTrumpOfrece5000DolaresRoute: typeof BlogTrumpOfrece5000DolaresRoute
@@ -2379,6 +2406,7 @@ export interface RootRouteChildren {
   EnBlogSmallBusinessAssistancePuertoRicoRoute: typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute: typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   EnBlogWhatIsGta6CoinRoute: typeof EnBlogWhatIsGta6CoinRoute
+  EnBlogWhatIsLiquidityBankAccountAppRoute: typeof EnBlogWhatIsLiquidityBankAccountAppRoute
   EnBlogWhatIsScamLikelyCallsDefiSecurityRoute: typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   EnBlogWhatIsSelfCustodyCryptoRoute: typeof EnBlogWhatIsSelfCustodyCryptoRoute
   EnGuidesAddDollarsWithCoinbaseRoute: typeof EnGuidesAddDollarsWithCoinbaseRoute
@@ -2828,6 +2856,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/que-es-gta6-coin'
       fullPath: '/blog/que-es-gta6-coin'
       preLoaderRoute: typeof BlogQueEsGta6CoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/que-es-liquidez-dolares-cuenta-app': {
+      id: '/blog/que-es-liquidez-dolares-cuenta-app'
+      path: '/blog/que-es-liquidez-dolares-cuenta-app'
+      fullPath: '/blog/que-es-liquidez-dolares-cuenta-app'
+      preLoaderRoute: typeof BlogQueEsLiquidezDolaresCuentaAppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/que-significa-scam-likely-estafas-defi': {
@@ -3383,6 +3418,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogWhatIsGta6CoinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/what-is-liquidity-bank-account-app': {
+      id: '/en/blog/what-is-liquidity-bank-account-app'
+      path: '/en/blog/what-is-liquidity-bank-account-app'
+      fullPath: '/en/blog/what-is-liquidity-bank-account-app'
+      preLoaderRoute: typeof EnBlogWhatIsLiquidityBankAccountAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/what-is-scam-likely-calls-defi-security': {
       id: '/en/blog/what-is-scam-likely-calls-defi-security'
       path: '/en/blog/what-is-scam-likely-calls-defi-security'
@@ -3730,6 +3772,8 @@ const rootRouteChildren: RootRouteChildren = {
     BlogPrestamoRapidoNoLoQuemesBitcoinRoute,
   BlogPrivacidadBitcoin35CentavosRoute: BlogPrivacidadBitcoin35CentavosRoute,
   BlogQueEsGta6CoinRoute: BlogQueEsGta6CoinRoute,
+  BlogQueEsLiquidezDolaresCuentaAppRoute:
+    BlogQueEsLiquidezDolaresCuentaAppRoute,
   BlogQueSignificaScamLikelyEstafasDefiRoute:
     BlogQueSignificaScamLikelyEstafasDefiRoute,
   BlogSitiosSecretosDineroDolaresDigitalesRoute:
@@ -3824,6 +3868,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute:
     EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute,
   EnBlogWhatIsGta6CoinRoute: EnBlogWhatIsGta6CoinRoute,
+  EnBlogWhatIsLiquidityBankAccountAppRoute:
+    EnBlogWhatIsLiquidityBankAccountAppRoute,
   EnBlogWhatIsScamLikelyCallsDefiSecurityRoute:
     EnBlogWhatIsScamLikelyCallsDefiSecurityRoute,
   EnBlogWhatIsSelfCustodyCryptoRoute: EnBlogWhatIsSelfCustodyCryptoRoute,
