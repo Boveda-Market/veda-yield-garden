@@ -229,4 +229,4 @@
 # Borrador aprobado: liquidez en la cuenta y una app
 - [x] Verificar las fuentes oficiales CFPB, FDIC y NCUA; conservar el contenido aprobado y añadir portada, visuales y enlaces internos ES/EN.
 - [x] Comprobar páginas ES/EN, portada y enlaces en teléfono/escritorio; 15 pruebas correctas; tema escrito con borradores intactos.
-- [ ] Solicitar la publicación del artículo verificado.
+- [x] Publicación solicitada del artículo verificado; revisión básica de seguridad sin hallazgos.
