@@ -52,6 +52,7 @@ import { Route as BlogAhorrarPesosODolaresRepublicaDominicanaRouteImport } from 
 import { Route as BlogAhorrarViajeRepublicaDominicanaDolaresEurosRouteImport } from './routes/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
 import { Route as BlogAhorrarVsInvertirRouteImport } from './routes/blog/ahorrar-vs-invertir'
 import { Route as BlogAhorrarYRecibirAyudasRouteImport } from './routes/blog/ahorrar-y-recibir-ayudas'
+import { Route as BlogAppDineroFacilTareasOAhorrosRouteImport } from './routes/blog/app-dinero-facil-tareas-o-ahorros'
 import { Route as BlogAthMovilODolaresDigitalesRouteImport } from './routes/blog/ath-movil-o-dolares-digitales'
 import { Route as BlogAutocustodiaLlaveInteligenteRouteImport } from './routes/blog/autocustodia-llave-inteligente'
 import { Route as BlogAyudasPequenosNegociosRouteImport } from './routes/blog/ayudas-pequenos-negocios'
@@ -59,6 +60,7 @@ import { Route as BlogBitcoinAtmsFormaCaraRiesgosaRouteImport } from './routes/b
 import { Route as BlogCamarasPrivacidadGooglePrivyRouteImport } from './routes/blog/camaras-privacidad-google-privy'
 import { Route as BlogChatgptSepararDineroDelChequeSinCompartirDatosRouteImport } from './routes/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
 import { Route as BlogComprarCasaPuertoRicoRouteImport } from './routes/blog/comprar-casa-puerto-rico'
+import { Route as BlogCuantoCuestaEmpezarAppParaGanarDineroRouteImport } from './routes/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
 import { Route as BlogCuantoMinimoEmpezarBitcoinRouteImport } from './routes/blog/cuanto-minimo-empezar-bitcoin'
 import { Route as BlogCuantoPierdenTusAhorrosPorInflacionRouteImport } from './routes/blog/cuanto-pierden-tus-ahorros-por-inflacion'
 import { Route as BlogDeMicroprestamosAMicroahorroRouteImport } from './routes/blog/de-microprestamos-a-microahorro'
@@ -149,12 +151,14 @@ import { Route as EnBlogBitcoinPrivacy35CentsRouteImport } from './routes/en/blo
 import { Route as EnBlogCamerasPrivacyGooglePrivyRouteImport } from './routes/en/blog/cameras-privacy-google-privy'
 import { Route as EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRouteImport } from './routes/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
 import { Route as EnBlogConcentratedLiquidityRouteImport } from './routes/en/blog/concentrated-liquidity'
+import { Route as EnBlogCostToStartMoneyMakingAppRouteImport } from './routes/en/blog/cost-to-start-money-making-app'
 import { Route as EnBlogCryptoLiquidityPoolExplainedRouteImport } from './routes/en/blog/crypto-liquidity-pool-explained'
 import { Route as EnBlogDeepfakesNvidiaMassiveSwingsRouteImport } from './routes/en/blog/deepfakes-nvidia-massive-swings'
 import { Route as EnBlogDigitalDollarsOnYourPhoneRouteImport } from './routes/en/blog/digital-dollars-on-your-phone'
 import { Route as EnBlogDocumentsToApplyForPanPuertoRicoRouteImport } from './routes/en/blog/documents-to-apply-for-pan-puerto-rico'
 import { Route as EnBlogDollarsOnYourPhoneWithoutUsBankAccountRouteImport } from './routes/en/blog/dollars-on-your-phone-without-us-bank-account'
 import { Route as EnBlogDollarsOrFixedTermDepositRouteImport } from './routes/en/blog/dollars-or-fixed-term-deposit'
+import { Route as EnBlogEasyMoneyAppTasksOrSavingsRouteImport } from './routes/en/blog/easy-money-app-tasks-or-savings'
 import { Route as EnBlogFromMicroloansToMicroSavingsRouteImport } from './routes/en/blog/from-microloans-to-micro-savings'
 import { Route as EnBlogHomeBuyingAssistancePuertoRicoRouteImport } from './routes/en/blog/home-buying-assistance-puerto-rico'
 import { Route as EnBlogHowMuchSavingsLoseToInflationRouteImport } from './routes/en/blog/how-much-savings-lose-to-inflation'
@@ -445,6 +449,12 @@ const BlogAhorrarYRecibirAyudasRoute =
     path: '/blog/ahorrar-y-recibir-ayudas',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogAppDineroFacilTareasOAhorrosRoute =
+  BlogAppDineroFacilTareasOAhorrosRouteImport.update({
+    id: '/blog/app-dinero-facil-tareas-o-ahorros',
+    path: '/blog/app-dinero-facil-tareas-o-ahorros',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogAthMovilODolaresDigitalesRoute =
   BlogAthMovilODolaresDigitalesRouteImport.update({
     id: '/blog/ath-movil-o-dolares-digitales',
@@ -485,6 +495,12 @@ const BlogComprarCasaPuertoRicoRoute =
   BlogComprarCasaPuertoRicoRouteImport.update({
     id: '/blog/comprar-casa-puerto-rico',
     path: '/blog/comprar-casa-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogCuantoCuestaEmpezarAppParaGanarDineroRoute =
+  BlogCuantoCuestaEmpezarAppParaGanarDineroRouteImport.update({
+    id: '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero',
+    path: '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogCuantoMinimoEmpezarBitcoinRoute =
@@ -987,6 +1003,12 @@ const EnBlogConcentratedLiquidityRoute =
     path: '/en/blog/concentrated-liquidity',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogCostToStartMoneyMakingAppRoute =
+  EnBlogCostToStartMoneyMakingAppRouteImport.update({
+    id: '/en/blog/cost-to-start-money-making-app',
+    path: '/en/blog/cost-to-start-money-making-app',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogCryptoLiquidityPoolExplainedRoute =
   EnBlogCryptoLiquidityPoolExplainedRouteImport.update({
     id: '/en/blog/crypto-liquidity-pool-explained',
@@ -1021,6 +1043,12 @@ const EnBlogDollarsOrFixedTermDepositRoute =
   EnBlogDollarsOrFixedTermDepositRouteImport.update({
     id: '/en/blog/dollars-or-fixed-term-deposit',
     path: '/en/blog/dollars-or-fixed-term-deposit',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogEasyMoneyAppTasksOrSavingsRoute =
+  EnBlogEasyMoneyAppTasksOrSavingsRouteImport.update({
+    id: '/en/blog/easy-money-app-tasks-or-savings',
+    path: '/en/blog/easy-money-app-tasks-or-savings',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogFromMicroloansToMicroSavingsRoute =
@@ -1456,6 +1484,7 @@ export interface FileRoutesByFullPath {
   '/blog/ahorrar-viaje-republica-dominicana-dolares-euros': typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
+  '/blog/app-dinero-facil-tareas-o-ahorros': typeof BlogAppDineroFacilTareasOAhorrosRoute
   '/blog/ath-movil-o-dolares-digitales': typeof BlogAthMovilODolaresDigitalesRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
@@ -1463,6 +1492,7 @@ export interface FileRoutesByFullPath {
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
+  '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero': typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
   '/blog/cuanto-minimo-empezar-bitcoin': typeof BlogCuantoMinimoEmpezarBitcoinRoute
   '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
@@ -1553,12 +1583,14 @@ export interface FileRoutesByFullPath {
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
+  '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/documents-to-apply-for-pan-puerto-rico': typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
   '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
+  '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
@@ -1671,6 +1703,7 @@ export interface FileRoutesByTo {
   '/blog/ahorrar-viaje-republica-dominicana-dolares-euros': typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
+  '/blog/app-dinero-facil-tareas-o-ahorros': typeof BlogAppDineroFacilTareasOAhorrosRoute
   '/blog/ath-movil-o-dolares-digitales': typeof BlogAthMovilODolaresDigitalesRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
@@ -1678,6 +1711,7 @@ export interface FileRoutesByTo {
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
+  '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero': typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
   '/blog/cuanto-minimo-empezar-bitcoin': typeof BlogCuantoMinimoEmpezarBitcoinRoute
   '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
@@ -1768,12 +1802,14 @@ export interface FileRoutesByTo {
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
+  '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/documents-to-apply-for-pan-puerto-rico': typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
   '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
+  '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
@@ -1887,6 +1923,7 @@ export interface FileRoutesById {
   '/blog/ahorrar-viaje-republica-dominicana-dolares-euros': typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
+  '/blog/app-dinero-facil-tareas-o-ahorros': typeof BlogAppDineroFacilTareasOAhorrosRoute
   '/blog/ath-movil-o-dolares-digitales': typeof BlogAthMovilODolaresDigitalesRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
@@ -1894,6 +1931,7 @@ export interface FileRoutesById {
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
+  '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero': typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
   '/blog/cuanto-minimo-empezar-bitcoin': typeof BlogCuantoMinimoEmpezarBitcoinRoute
   '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
@@ -1984,12 +2022,14 @@ export interface FileRoutesById {
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
+  '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/documents-to-apply-for-pan-puerto-rico': typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
   '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
+  '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
@@ -2104,6 +2144,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
+    | '/blog/app-dinero-facil-tareas-o-ahorros'
     | '/blog/ath-movil-o-dolares-digitales'
     | '/blog/autocustodia-llave-inteligente'
     | '/blog/ayudas-pequenos-negocios'
@@ -2111,6 +2152,7 @@ export interface FileRouteTypes {
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
     | '/blog/comprar-casa-puerto-rico'
+    | '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
     | '/blog/cuanto-minimo-empezar-bitcoin'
     | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
     | '/blog/de-microprestamos-a-microahorro'
@@ -2201,12 +2243,14 @@ export interface FileRouteTypes {
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
     | '/en/blog/concentrated-liquidity'
+    | '/en/blog/cost-to-start-money-making-app'
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/documents-to-apply-for-pan-puerto-rico'
     | '/en/blog/dollars-on-your-phone-without-us-bank-account'
     | '/en/blog/dollars-or-fixed-term-deposit'
+    | '/en/blog/easy-money-app-tasks-or-savings'
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-much-savings-lose-to-inflation'
@@ -2319,6 +2363,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
+    | '/blog/app-dinero-facil-tareas-o-ahorros'
     | '/blog/ath-movil-o-dolares-digitales'
     | '/blog/autocustodia-llave-inteligente'
     | '/blog/ayudas-pequenos-negocios'
@@ -2326,6 +2371,7 @@ export interface FileRouteTypes {
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
     | '/blog/comprar-casa-puerto-rico'
+    | '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
     | '/blog/cuanto-minimo-empezar-bitcoin'
     | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
     | '/blog/de-microprestamos-a-microahorro'
@@ -2416,12 +2462,14 @@ export interface FileRouteTypes {
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
     | '/en/blog/concentrated-liquidity'
+    | '/en/blog/cost-to-start-money-making-app'
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/documents-to-apply-for-pan-puerto-rico'
     | '/en/blog/dollars-on-your-phone-without-us-bank-account'
     | '/en/blog/dollars-or-fixed-term-deposit'
+    | '/en/blog/easy-money-app-tasks-or-savings'
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-much-savings-lose-to-inflation'
@@ -2534,6 +2582,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
+    | '/blog/app-dinero-facil-tareas-o-ahorros'
     | '/blog/ath-movil-o-dolares-digitales'
     | '/blog/autocustodia-llave-inteligente'
     | '/blog/ayudas-pequenos-negocios'
@@ -2541,6 +2590,7 @@ export interface FileRouteTypes {
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
     | '/blog/comprar-casa-puerto-rico'
+    | '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
     | '/blog/cuanto-minimo-empezar-bitcoin'
     | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
     | '/blog/de-microprestamos-a-microahorro'
@@ -2631,12 +2681,14 @@ export interface FileRouteTypes {
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
     | '/en/blog/concentrated-liquidity'
+    | '/en/blog/cost-to-start-money-making-app'
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/documents-to-apply-for-pan-puerto-rico'
     | '/en/blog/dollars-on-your-phone-without-us-bank-account'
     | '/en/blog/dollars-or-fixed-term-deposit'
+    | '/en/blog/easy-money-app-tasks-or-savings'
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-much-savings-lose-to-inflation'
@@ -2750,6 +2802,7 @@ export interface RootRouteChildren {
   BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute: typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   BlogAhorrarVsInvertirRoute: typeof BlogAhorrarVsInvertirRoute
   BlogAhorrarYRecibirAyudasRoute: typeof BlogAhorrarYRecibirAyudasRoute
+  BlogAppDineroFacilTareasOAhorrosRoute: typeof BlogAppDineroFacilTareasOAhorrosRoute
   BlogAthMovilODolaresDigitalesRoute: typeof BlogAthMovilODolaresDigitalesRoute
   BlogAutocustodiaLlaveInteligenteRoute: typeof BlogAutocustodiaLlaveInteligenteRoute
   BlogAyudasPequenosNegociosRoute: typeof BlogAyudasPequenosNegociosRoute
@@ -2757,6 +2810,7 @@ export interface RootRouteChildren {
   BlogCamarasPrivacidadGooglePrivyRoute: typeof BlogCamarasPrivacidadGooglePrivyRoute
   BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute: typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
   BlogComprarCasaPuertoRicoRoute: typeof BlogComprarCasaPuertoRicoRoute
+  BlogCuantoCuestaEmpezarAppParaGanarDineroRoute: typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
   BlogCuantoMinimoEmpezarBitcoinRoute: typeof BlogCuantoMinimoEmpezarBitcoinRoute
   BlogCuantoPierdenTusAhorrosPorInflacionRoute: typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   BlogDeMicroprestamosAMicroahorroRoute: typeof BlogDeMicroprestamosAMicroahorroRoute
@@ -2847,12 +2901,14 @@ export interface RootRouteChildren {
   EnBlogCamerasPrivacyGooglePrivyRoute: typeof EnBlogCamerasPrivacyGooglePrivyRoute
   EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute: typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
   EnBlogConcentratedLiquidityRoute: typeof EnBlogConcentratedLiquidityRoute
+  EnBlogCostToStartMoneyMakingAppRoute: typeof EnBlogCostToStartMoneyMakingAppRoute
   EnBlogCryptoLiquidityPoolExplainedRoute: typeof EnBlogCryptoLiquidityPoolExplainedRoute
   EnBlogDeepfakesNvidiaMassiveSwingsRoute: typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   EnBlogDigitalDollarsOnYourPhoneRoute: typeof EnBlogDigitalDollarsOnYourPhoneRoute
   EnBlogDocumentsToApplyForPanPuertoRicoRoute: typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
   EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute: typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   EnBlogDollarsOrFixedTermDepositRoute: typeof EnBlogDollarsOrFixedTermDepositRoute
+  EnBlogEasyMoneyAppTasksOrSavingsRoute: typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   EnBlogFromMicroloansToMicroSavingsRoute: typeof EnBlogFromMicroloansToMicroSavingsRoute
   EnBlogHomeBuyingAssistancePuertoRicoRoute: typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   EnBlogHowMuchSavingsLoseToInflationRoute: typeof EnBlogHowMuchSavingsLoseToInflationRoute
@@ -3226,6 +3282,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogAhorrarYRecibirAyudasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/app-dinero-facil-tareas-o-ahorros': {
+      id: '/blog/app-dinero-facil-tareas-o-ahorros'
+      path: '/blog/app-dinero-facil-tareas-o-ahorros'
+      fullPath: '/blog/app-dinero-facil-tareas-o-ahorros'
+      preLoaderRoute: typeof BlogAppDineroFacilTareasOAhorrosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/ath-movil-o-dolares-digitales': {
       id: '/blog/ath-movil-o-dolares-digitales'
       path: '/blog/ath-movil-o-dolares-digitales'
@@ -3273,6 +3336,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/comprar-casa-puerto-rico'
       fullPath: '/blog/comprar-casa-puerto-rico'
       preLoaderRoute: typeof BlogComprarCasaPuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero': {
+      id: '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
+      path: '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
+      fullPath: '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
+      preLoaderRoute: typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/cuanto-minimo-empezar-bitcoin': {
@@ -3905,6 +3975,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogConcentratedLiquidityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/cost-to-start-money-making-app': {
+      id: '/en/blog/cost-to-start-money-making-app'
+      path: '/en/blog/cost-to-start-money-making-app'
+      fullPath: '/en/blog/cost-to-start-money-making-app'
+      preLoaderRoute: typeof EnBlogCostToStartMoneyMakingAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/crypto-liquidity-pool-explained': {
       id: '/en/blog/crypto-liquidity-pool-explained'
       path: '/en/blog/crypto-liquidity-pool-explained'
@@ -3945,6 +4022,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/dollars-or-fixed-term-deposit'
       fullPath: '/en/blog/dollars-or-fixed-term-deposit'
       preLoaderRoute: typeof EnBlogDollarsOrFixedTermDepositRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/easy-money-app-tasks-or-savings': {
+      id: '/en/blog/easy-money-app-tasks-or-savings'
+      path: '/en/blog/easy-money-app-tasks-or-savings'
+      fullPath: '/en/blog/easy-money-app-tasks-or-savings'
+      preLoaderRoute: typeof EnBlogEasyMoneyAppTasksOrSavingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/from-microloans-to-micro-savings': {
@@ -4467,6 +4551,7 @@ const rootRouteChildren: RootRouteChildren = {
     BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute,
   BlogAhorrarVsInvertirRoute: BlogAhorrarVsInvertirRoute,
   BlogAhorrarYRecibirAyudasRoute: BlogAhorrarYRecibirAyudasRoute,
+  BlogAppDineroFacilTareasOAhorrosRoute: BlogAppDineroFacilTareasOAhorrosRoute,
   BlogAthMovilODolaresDigitalesRoute: BlogAthMovilODolaresDigitalesRoute,
   BlogAutocustodiaLlaveInteligenteRoute: BlogAutocustodiaLlaveInteligenteRoute,
   BlogAyudasPequenosNegociosRoute: BlogAyudasPequenosNegociosRoute,
@@ -4475,6 +4560,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute:
     BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute,
   BlogComprarCasaPuertoRicoRoute: BlogComprarCasaPuertoRicoRoute,
+  BlogCuantoCuestaEmpezarAppParaGanarDineroRoute:
+    BlogCuantoCuestaEmpezarAppParaGanarDineroRoute,
   BlogCuantoMinimoEmpezarBitcoinRoute: BlogCuantoMinimoEmpezarBitcoinRoute,
   BlogCuantoPierdenTusAhorrosPorInflacionRoute:
     BlogCuantoPierdenTusAhorrosPorInflacionRoute,
@@ -4583,6 +4670,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute:
     EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute,
   EnBlogConcentratedLiquidityRoute: EnBlogConcentratedLiquidityRoute,
+  EnBlogCostToStartMoneyMakingAppRoute: EnBlogCostToStartMoneyMakingAppRoute,
   EnBlogCryptoLiquidityPoolExplainedRoute:
     EnBlogCryptoLiquidityPoolExplainedRoute,
   EnBlogDeepfakesNvidiaMassiveSwingsRoute:
@@ -4593,6 +4681,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute:
     EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute,
   EnBlogDollarsOrFixedTermDepositRoute: EnBlogDollarsOrFixedTermDepositRoute,
+  EnBlogEasyMoneyAppTasksOrSavingsRoute: EnBlogEasyMoneyAppTasksOrSavingsRoute,
   EnBlogFromMicroloansToMicroSavingsRoute:
     EnBlogFromMicroloansToMicroSavingsRoute,
   EnBlogHomeBuyingAssistancePuertoRicoRoute:

@@ -2160,7 +2160,7 @@ export const extra: Record<string, string> = {
   "Gana dinero todos los días con el mercado cripto. Así de fácil.": "Earn money every day from the crypto market. That easy.",
   "Sin aprender trading, sin mirar gráficas y sin comprar monedas a lo loco. Depositas desde tu celular, el sistema cobra comisiones de cada compra y venta del mercado y tus ganancias caen en dólares. Retiras cuando quieras.": "No trading to learn, no charts to watch and no random coins to buy. Deposit from your phone, the system collects fees from every market buy and sell, and your earnings land in dollars. Withdraw anytime.",
   "¿Cuánto te puedes ganar?": "How much can you earn?",
-  "Ejemplo con intereses anuales de entre 10% y 30%. Los intereses reales cambian cada día según la actividad del mercado.": "Example with annual interest between 10% and 30%. Real interest changes every day with market activity.",
+  "Ejemplo con intereses anuales de entre 50% y 120%. Los intereses reales cambian cada día según la actividad del mercado.": "Example with annual interest between 50% and 120%. Real interest changes every day with market activity.",
   "Si depositas": "If you deposit",
   "Al mes": "Per month",
   "Al año": "Per year",

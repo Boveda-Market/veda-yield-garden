@@ -19,6 +19,22 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/cuanto-cuesta-empezar-app-para-ganar-dinero", toEn: "/en/blog/cost-to-start-money-making-app", date: "2026-11-30", minutes: 6, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Vas a probar una app para ganar dinero: cuánto cuesta empezar y qué revisar antes de depositar",
+    titleEn: "Trying a Money-Making App: What It Costs to Start and What to Check Before Depositing",
+    desc: "Cómo separar lo que depositas de lo que pagas en comisiones, cuánto tarda en volver tu dinero y qué riesgos no desaparecen con una app sencilla.",
+    descEn: "How to separate what you deposit from what you pay in fees, how long your money takes to come back and which risks a simple app doesn't remove.",
+  },
+  {
+    to: "/blog/app-dinero-facil-tareas-o-ahorros", toEn: "/en/blog/easy-money-app-tasks-or-savings", date: "2026-11-30", minutes: 6, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Una app te ofrece dinero fácil: ¿te paga por hacer tareas o por poner tus ahorros?",
+    titleEn: "An App Offers Easy Money: Does It Pay You for Tasks or for Putting In Your Savings?",
+    desc: "La diferencia entre cobrar por tu tiempo, recibir recompensas por comprar y arriesgar tus ahorros por un rendimiento, explicada desde Puerto Rico.",
+    descEn: "The difference between getting paid for your time, earning shopping rewards and risking your savings for a return, explained from Puerto Rico.",
+  },
+  {
     to: "/blog/documentos-para-solicitar-pan-puerto-rico", toEn: "/en/blog/documents-to-apply-for-pan-puerto-rico", date: "2026-11-30", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Vas a solicitar asistencia nutricional en Puerto Rico: qué documentos preparar antes de empezar",

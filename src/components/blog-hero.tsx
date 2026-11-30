@@ -41,14 +41,18 @@ import quickLoanCoverAsset from "@/assets/blog/quick-loan-folder.jpg.asset.json"
 import loanScamCoverAsset from "@/assets/blog/loan-scam-pause.jpg.asset.json";
 import panCoverAsset from "@/assets/blog/pan-snap-kitchen.jpg.asset.json";
 import chatBudgetAsset from "@/assets/blog/chat-budget-envelopes.jpg.asset.json";
+import tasksSavingsAsset from "@/assets/blog/easy-money-tasks-savings.jpg.asset.json";
+import startCostAsset from "@/assets/blog/app-start-cost-receipt.jpg.asset.json";
 import panDocsAsset from "@/assets/blog/pan-documents-folders.jpg.asset.json";
 import panOnlineAsset from "@/assets/blog/pan-online-office.jpg.asset.json";
 import remitCoverAsset from "@/assets/blog/remittances-pr-family.jpg.asset.json";
 import appGoneCoverAsset from "@/assets/blog/app-gone-key.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/app-dinero-facil-tareas-o-ahorros": "taskssavings",
+  "/blog/cuanto-cuesta-empezar-app-para-ganar-dinero": "startcost",
   "/blog/que-es-el-pan-y-snap-puerto-rico": "pan",
   "/blog/solicitar-pan-en-linea-o-en-oficina": "panonline",
   "/blog/documentos-para-solicitar-pan-puerto-rico": "pandocs",
@@ -104,6 +108,20 @@ const COVERS: Record<Scene, Cover> = {
     altEn: "Ink-and-watercolor illustration: a young woman in her Bayamón apartment writes a budget in a notebook beside a calculator, a phone showing a chat and several paper envelopes on the table.",
     capEs: "Escena ilustrativa: el asistente ayuda a rotular los sobres; tú revisas las cuentas y decides.",
     capEn: "Illustrative scene: the assistant helps label the envelopes; you check the math and decide.",
+  },
+  taskssavings: {
+    url: tasksSavingsAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: un joven en el balcón de su casa en Carolina al atardecer mira el celular junto a una libreta con dos caminos: una lista de tareas con un reloj y un frasco de monedas con una señal de precaución.",
+    altEn: "Ink-and-watercolor illustration: a young man on his Carolina balcony at sunset looks at his phone beside a notebook showing two paths: a task list with a clock and a coin jar with a caution sign.",
+    capEs: "Escena ilustrativa: ¿pones tu tiempo o pones tus ahorros?",
+    capEn: "Illustrative scene: are you putting in your time or your savings?",
+  },
+  startcost: {
+    url: startCostAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: una mujer junto a su carro con la compra en el baúl, en el estacionamiento de un supermercado en Carolina, revisa el celular con un recibo y una nota de tres líneas en la mano.",
+    altEn: "Ink-and-watercolor illustration: a woman beside her car with groceries in the trunk, in a Carolina supermarket parking lot, checks her phone holding a receipt and a three-line note.",
+    capEs: "Escena ilustrativa: cuánto sale, cuánto queda y cómo vuelve.",
+    capEn: "Illustrative scene: what goes out, what stays and how it comes back.",
   },
   pandocs: {
     url: panDocsAsset.url, width: 1536, height: 1024,

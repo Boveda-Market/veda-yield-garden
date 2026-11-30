@@ -3,9 +3,9 @@ import { ArrowRight, Timer, Bot, Unlock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 
-/** Illustrative 10%–30% simple annual range; never a quote or live yield. */
-const LOW = 0.1, HIGH = 0.3;
-const AMOUNTS = [100, 500, 1000];
+/** Illustrative 50%–120% simple annual range; never a quote or live yield. */
+const LOW = 0.5, HIGH = 1.2;
+const AMOUNTS = [200, 1000, 2500];
 const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 
 const HOOKS = [
@@ -18,7 +18,7 @@ export function BoldEarnings() {
   const { t } = useI18n();
   return <section aria-label={t("¿Cuánto te puedes ganar?")} className="mx-auto max-w-xl py-8">
     <h2 className="text-center font-display text-3xl font-bold">{t("¿Cuánto te puedes ganar?")}</h2>
-    <p className="mt-2 text-center text-sm leading-5 text-muted-foreground">{t("Ejemplo con intereses anuales de entre 10% y 30%. Los intereses reales cambian cada día según la actividad del mercado.")}</p>
+    <p className="mt-2 text-center text-sm leading-5 text-muted-foreground">{t("Ejemplo con intereses anuales de entre 50% y 120%. Los intereses reales cambian cada día según la actividad del mercado.")}</p>
     <div className="mt-5 overflow-hidden rounded-2xl border border-primary/30 bg-card">
       <div className="grid grid-cols-3 bg-primary/10 px-4 py-2 text-xs font-bold uppercase tracking-wide text-primary"><span>{t("Si depositas")}</span><span className="text-right">{t("Al mes")}</span><span className="text-right">{t("Al año")}</span></div>
       {AMOUNTS.map((a) => <div key={a} className="grid grid-cols-3 items-center border-t border-border px-4 py-3">
