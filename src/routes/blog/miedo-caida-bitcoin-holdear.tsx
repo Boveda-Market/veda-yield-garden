@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PostLayout, postHead } from "@/components/blog-layout";
 import { BarChart, CompareTable, StatCards } from "@/components/blog-visuals";
 
@@ -39,6 +39,7 @@ const ES = <>
     { label: "Tomar ganancias", cells: ["Hay que vender Bitcoin", "Cosechas a dólares digitales con un toque"] },
   ]} />
   <section><h2>El consejo de Sofía</h2><p>No intentes adivinar el suelo: nadie puede. Usa solo dinero que puedas dejar con paciencia, cierra Yahoo cuando grite y no tomes decisiones por lo que busca la multitud en Google. Y, sobre todo, no dejes tu dinero durmiendo la siesta.</p></section>
+  <p>Si vas a empezar con poco, lee <Link to="/blog/cuanto-minimo-empezar-bitcoin">cuánto necesitas para empezar con Bitcoin</Link>. Para comparar opciones más estables, mira <Link to="/blog/ahorrar-en-bitcoin-o-dolares-digitales">ahorrar en Bitcoin o en dólares digitales</Link>, y si te preocupa perder el trabajo, <Link to="/blog/desempleo-ahorro-bitcoin-piloto-automatico">cómo ahorrar con incertidumbre en el empleo</Link>.</p>
 </>;
 
 const EN = <>
@@ -59,4 +60,5 @@ const EN = <>
     { label: "Taking profits", cells: ["You must sell Bitcoin", "Harvest to digital dollars in one tap"] },
   ]} />
   <section><h2>Sofía's advice</h2><p>Don't try to guess the bottom: nobody can. Use only money you can leave with patience, close Yahoo when it shouts and don't decide based on what the crowd searches on Google. Above all, don't let your money nap.</p></section>
+  <p>If you're starting small, read <Link to="/en/blog/minimum-to-start-bitcoin">how much you need to start with Bitcoin</Link>. To compare steadier options, see <Link to="/en/blog/save-in-bitcoin-or-digital-dollars">saving in Bitcoin or digital dollars</Link>, and if you're worried about your job, <Link to="/en/blog/job-uncertainty-saving-bitcoin-autopilot">how to save when your job feels uncertain</Link>.</p>
 </>;

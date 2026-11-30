@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PostLayout, postHead } from "@/components/blog-layout";
 import { Callout, Checklist, CompareTable, StatCards } from "@/components/blog-visuals";
 
@@ -31,6 +31,7 @@ const ES = <>
     { label: "Tu tiempo", cells: ["Pegado a la pantalla", "Revisas cuando quieras"] },
   ]} />
   <section><h2>El consejo de Sofía</h2><Checklist title="Antes de compartir o decidir, haz esta revisión" items={["Busca la noticia en la fuente original, no solo en el video", "Mira la fecha: muchos montajes reciclan escenas viejas", "Desconfía de lo que te urge a actuar «ahora mismo»", "Si el monto es importante, duerme una noche antes de moverlo"]} /><Callout>Los mercados se mueven por emociones, pero tu plan no tiene por qué hacerlo.</Callout></section>
+  <p>Si los sacudones te ponen nervioso, lee <Link to="/blog/miedo-caida-bitcoin-holdear">cómo manejar el miedo cuando Bitcoin cae</Link>. Para no caer en videos falsos que prometen dinero, mira <Link to="/blog/que-significa-scam-likely-estafas-defi">qué significa «Scam Likely»</Link> y <Link to="/blog/mito-hacerse-millonario-cripto-leyes">el mito de hacerse millonario de la noche a la mañana</Link>.</p>
 </>;
 
 const EN = <>
@@ -49,4 +50,5 @@ const EN = <>
     { label: "Your time", cells: ["Glued to the screen", "Check whenever you want"] },
   ]} />
   <section><h2>Sofía's advice</h2><Checklist title="Before you share or decide, run this check" items={["Look for the story in the original source, not just the video", "Check the date: many fakes recycle old footage", "Distrust anything urging you to act “right now”", "If the amount matters, sleep on it before moving it"]} /><Callout>Markets move on emotions, but your plan doesn't have to.</Callout></section>
+  <p>If the swings make you nervous, read <Link to="/en/blog/bitcoin-fear-and-holding">how to handle fear when Bitcoin drops</Link>. To avoid fake videos promising money, see <Link to="/en/blog/what-is-scam-likely-calls-defi-security">what "Scam Likely" means</Link> and <Link to="/en/blog/myth-getting-rich-overnight-crypto-laws">the myth of getting rich overnight</Link>.</p>
 </>;

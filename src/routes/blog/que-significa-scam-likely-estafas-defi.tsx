@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PostLayout, postHead } from "@/components/blog-layout";
 import { Callout, CompareTable, StatCards } from "@/components/blog-visuals";
 
@@ -33,6 +33,7 @@ const ES = <>
   ]} />
   <section><h2>Cómo saber si es estafa: la lista rápida</h2><ul><li>¿Te contactaron sin que tú lo pidieras? Sospecha.</li><li>¿Te meten prisa? Cuelga y respira.</li><li>¿Te piden un código, una contraseña o mover tu dinero? Es estafa.</li><li>¿Dudas? Abre tú mismo la app oficial y pregúntale a Sofía dentro de Bóveda.</li></ul></section>
   <section><h2>El consejo de Sofía</h2><p>El estafador más hábil del mundo no puede firmar por ti.</p><Callout>Si alguien te escribe primero diciendo que es de Bóveda, no es Bóveda. Nosotros no te buscamos: tú decides cuándo entrar, y solo tú firmas.</Callout></section>
+  <p>Para protegerte más: <Link to="/blog/senales-estafa-prestamo-puerto-rico">las señales de estafa en préstamos</Link>, <Link to="/blog/bitcoin-atms-forma-cara-riesgosa">por qué los cajeros de Bitcoin son caros y riesgosos</Link> y <Link to="/blog/trump-ofrece-5000-dolares">¿Trump ofrece 5,000 dólares?</Link>.</p>
 </>;
 
 const EN = <>
@@ -53,4 +54,5 @@ const EN = <>
   ]} />
   <section><h2>How to tell if it's a scam: the quick list</h2><ul><li>Did they contact you without you asking? Be suspicious.</li><li>Are they rushing you? Hang up and breathe.</li><li>Are they asking for a code, a password or to move your money? It's a scam.</li><li>Not sure? Open the official app yourself and ask Sofía inside Bóveda.</li></ul></section>
   <section><h2>Sofía's advice</h2><p>The most skilled scammer in the world can't sign for you.</p><Callout>If someone messages you first claiming to be Bóveda, it isn't Bóveda. We don't come looking for you: you decide when to come in, and only you sign.</Callout></section>
+  <p>To protect yourself further: <Link to="/en/blog/loan-scam-warning-signs-puerto-rico">the warning signs of loan scams</Link>, <Link to="/en/blog/bitcoin-atms-expensive-risky">why Bitcoin ATMs are expensive and risky</Link> and <Link to="/en/blog/is-trump-offering-5000-dollars">is Trump offering 5,000 dollars?</Link>.</p>
 </>;

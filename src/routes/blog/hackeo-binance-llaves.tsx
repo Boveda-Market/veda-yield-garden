@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PostLayout, postHead } from "@/components/blog-layout";
 import { BarChart, Callout, CompareTable, Donut, StatCards } from "@/components/blog-visuals";
 
@@ -33,6 +33,7 @@ const ES = <>
     { label: "Tus movimientos", cells: ["Guardados en sus registros", "Sin intermediario que los guarde"] },
   ]} />
   <section><h2>El consejo de Sofía</h2><p>Que una empresa sea grande no significa que tu dinero esté a salvo; a veces significa lo contrario.</p><Callout>La tranquilidad de verdad es saber que nadie, ni siquiera la app que usas, puede mover tu dinero sin ti.</Callout></section>
+  <p>Para entender cómo tener tu propia llave, lee <Link to="/blog/autocustodia-llave-inteligente">qué significa realmente la autocustodia</Link>; para saber qué pasa si una app deja de estar, <Link to="/blog/que-pasa-con-mi-dinero-si-boveda-desaparece">qué pasa con tu dinero si Bóveda desaparece</Link>; y para cuidar tu privacidad, <Link to="/blog/privacidad-bitcoin-35-centavos">la privacidad en Bitcoin por 35 centavos</Link>.</p>
 </>;
 
 const EN = <>
@@ -53,4 +54,5 @@ const EN = <>
     { label: "Your activity", cells: ["Stored in their records", "No middleman storing it"] },
   ]} />
   <section><h2>Sofía's advice</h2><p>A company being big doesn't mean your money is safe; sometimes it means the opposite.</p><Callout>Real peace of mind is knowing that nobody, not even the app you use, can move your money without you.</Callout></section>
+  <p>To understand holding your own key, read <Link to="/en/blog/what-is-self-custody-crypto">what self-custody really means</Link>; to know what happens if an app goes away, <Link to="/en/blog/what-happens-to-my-money-if-boveda-disappears">what happens to your money if Bóveda disappears</Link>; and to protect your privacy, <Link to="/en/blog/bitcoin-privacy-35-cents">Bitcoin privacy for 35 cents</Link>.</p>
 </>;

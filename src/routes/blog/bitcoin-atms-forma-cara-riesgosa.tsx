@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PostLayout, postHead } from "@/components/blog-layout";
 import { BarChart, Callout, CompareTable, ProsCons, StatCards } from "@/components/blog-visuals";
 
@@ -35,6 +35,7 @@ const ES = <>
     { label: "Qué hace tu Bitcoin después", cells: ["Se queda quieto", "Puede generar intereses"] },
   ]} />
   <section><h2>El consejo de Sofía</h2><Callout>Ningún banco, gobierno ni empresa te va a pedir que deposites efectivo en un Bitcoin ATM. Si alguien te lo pide con urgencia, cuelga.</Callout><p>Y si quieres holdear Bitcoin, hazlo con calma, desde tu casa y con tus propias llaves.</p></section>
+  <p>Antes de usar un cajero, lee <Link to="/blog/cuanto-minimo-empezar-bitcoin">cuánto necesitas para empezar con Bitcoin</Link> y <Link to="/blog/que-significa-scam-likely-estafas-defi">qué significa «Scam Likely»</Link>. Si te piden depositar dinero para «liberar» un préstamo, mira <Link to="/blog/senales-estafa-prestamo-puerto-rico">las señales de estafa en préstamos</Link>.</p>
 </>;
 
 const EN = <>
@@ -55,4 +56,5 @@ const EN = <>
     { label: "What your Bitcoin does next", cells: ["Sits idle", "Can earn interest"] },
   ]} />
   <section><h2>Sofía's advice</h2><Callout>No bank, government or company will ever ask you to deposit cash into a Bitcoin ATM. If someone urgently asks you to, hang up.</Callout><p>And if you want to hold Bitcoin, do it calmly, from home and with your own keys.</p></section>
+  <p>Before using an ATM, read <Link to="/en/blog/minimum-to-start-bitcoin">how much you need to start with Bitcoin</Link> and <Link to="/en/blog/what-is-scam-likely-calls-defi-security">what "Scam Likely" means</Link>. If you're asked to deposit money to "release" a loan, see <Link to="/en/blog/loan-scam-warning-signs-puerto-rico">the warning signs of loan scams</Link>.</p>
 </>;

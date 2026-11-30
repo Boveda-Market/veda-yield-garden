@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PostLayout, postHead } from "@/components/blog-layout";
 import { Callout, CompareTable, ProsCons, StatCards } from "@/components/blog-visuals";
 
@@ -30,6 +30,7 @@ const ES = <>
     { label: "Mantenimiento", cells: ["Parches, puertos y alertas", "Listo para usar en el teléfono"] },
   ]} />
   <section><h2>El consejo de Sofía</h2><p>Ahorrar en Bitcoin no debería sentirse como administrar un servidor.</p><Callout>Cuando Yahoo grite y Google se llene de dudas, recuerda: la seguridad que sirve es la que puedes usar todos los días, sin exponer tu casa y sin dejar tu dinero dormido.</Callout></section>
+  <p>Para cuidar tus llaves, lee <Link to="/blog/autocustodia-llave-inteligente">qué significa realmente la autocustodia</Link> y <Link to="/blog/hackeo-binance-llaves">lo que nos enseñó el hackeo de Binance</Link>. Y si alguien te pide datos por teléfono, mira <Link to="/blog/que-significa-scam-likely-estafas-defi">qué significa «Scam Likely»</Link>.</p>
 </>;
 
 const EN = <>
@@ -48,4 +49,5 @@ const EN = <>
     { label: "Maintenance", cells: ["Patches, ports and alerts", "Ready to use on your phone"] },
   ]} />
   <section><h2>Sofía's advice</h2><p>Saving in Bitcoin shouldn't feel like running a server.</p><Callout>When Yahoo shouts and Google fills with doubts, remember: the security that works is the one you can use every day, without exposing your home or letting your money sleep.</Callout></section>
+  <p>To protect your keys, read <Link to="/en/blog/what-is-self-custody-crypto">what self-custody really means</Link> and <Link to="/en/blog/binance-hack-keys">what the Binance hack taught us</Link>. And if someone asks for your details by phone, see <Link to="/en/blog/what-is-scam-likely-calls-defi-security">what "Scam Likely" means</Link>.</p>
 </>;

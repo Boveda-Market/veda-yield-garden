@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PostLayout, postHead } from "@/components/blog-layout";
 import { BarChart, CompareTable, Donut, Figure, StatCards } from "@/components/blog-visuals";
 import photo from "@/assets/blog-dolares-celular.jpg";
@@ -35,6 +35,7 @@ const ES = <>
   <BarChart unit="$" title="Lo que compran $1,000 guardados quietos" bars={IDLE.map((v, i) => ({ label: i ? `Año ${i}` : "Hoy", value: v }))} note="Ejemplo ilustrativo con una inflación supuesta del 3 % anual; no es una proyección." />
   <section><p>Aquí entran las <strong>bóvedas inteligentes</strong>. En vez de que tu dinero duerma la siesta, se conecta a los mercados donde la gente cambia monedas todo el día. Cada vez que alguien hace un cambio, paga una pequeña comisión, y una parte va para quienes ponen su dinero ahí. Tú no tienes que estar pegado a la pantalla ni aprender trading: el sistema lo hace en segundo plano.</p><p>Eso sí, hablemos claro: los intereses cambian todos los días, no están garantizados y existe riesgo de pérdida. Por eso conviene empezar con poco.</p></section>
   <section><h2>La regla de oro</h2><p>No necesitas miles de dólares ni ser experto. Puedes probar con lo que gastarías en una salida a cenar, ver cómo van entrando las ganancias y retirar tus dólares cuando tú decidas.</p><p>Al final del día, tu dinero debería trabajar para ti, no al revés.</p></section>
+  <p>Para seguir: mira <Link to="/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos">cómo tener dólares en el celular sin cuenta en Estados Unidos</Link>, <Link to="/blog/cuanto-pierden-tus-ahorros-por-inflacion">cuánto pierden tus ahorros por la inflación</Link> y <Link to="/blog/autocustodia-llave-inteligente">qué significa realmente la autocustodia</Link>.</p>
 </>;
 
 const EN = <>
@@ -56,4 +57,5 @@ const EN = <>
   <BarChart unit="$" title="What $1,000 kept idle can buy" bars={IDLE.map((v, i) => ({ label: i ? `Year ${i}` : "Today", value: v }))} note="Illustrative example assuming 3% yearly inflation; not a projection." />
   <section><p>That's where <strong>smart vaults</strong> come in. Instead of your money napping, it connects to the markets where people swap coins all day. Every swap pays a small fee, and part of it goes to those who put their money there. You don't have to watch screens or learn trading: the system does it in the background.</p><p>Let's be clear, though: earnings change every day, aren't guaranteed and there is a risk of loss. That's why it's smart to start small.</p></section>
   <section><h2>The golden rule</h2><p>You don't need thousands of dollars or to be an expert. Try with what you'd spend on a dinner out, watch the earnings come in and withdraw your dollars whenever you decide.</p><p>At the end of the day, your money should work for you, not the other way around.</p></section>
+  <p>Keep going: see <Link to="/en/blog/dollars-on-your-phone-without-us-bank-account">how to hold dollars on your phone without a US bank account</Link>, <Link to="/en/blog/how-much-savings-lose-to-inflation">how much your savings lose to inflation</Link> and <Link to="/en/blog/what-is-self-custody-crypto">what self-custody really means</Link>.</p>
 </>;

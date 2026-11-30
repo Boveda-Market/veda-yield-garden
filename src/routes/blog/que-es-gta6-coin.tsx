@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PostLayout, postHead } from "@/components/blog-layout";
 import { Callout, Checklist, CompareTable, ProsCons, StatCards } from "@/components/blog-visuals";
 
@@ -33,6 +33,7 @@ const ES = <>
     { label: "Quién guarda tu dinero", cells: ["Depende de dónde compres", "Solo tú, con tu firma"] },
   ]} />
   <section><h2>El consejo de Sofía</h2><Checklist title="Antes de comprar una moneda comunitaria" items={["Confirma que no estás comprando una imitación con un nombre parecido", "Nunca uses dinero que necesitas para el mes", "Desconfía de quien te promete que «va a explotar»", "Piensa si prefieres apostar al precio o cobrar comisiones"]} /><Callout>Las monedas comunitarias viven de la emoción. Tu plan no tiene por qué hacerlo.</Callout></section>
+  <p>Antes de entrar en una moneda de moda, lee <Link to="/blog/mito-hacerse-millonario-cripto-leyes">el mito de hacerse millonario de la noche a la mañana</Link> y <Link to="/blog/sitios-secretos-dinero-dolares-digitales">los «sitios secretos» para hacer dinero</Link>. Para entender de dónde salen las ganancias de una bóveda, mira <Link to="/blog/piscina-de-liquidez-explicada">la piscina de liquidez explicada</Link>.</p>
 </>;
 
 const EN = <>
@@ -52,4 +53,5 @@ const EN = <>
     { label: "Who holds your money", cells: ["Depends where you buy", "Only you, with your signature"] },
   ]} />
   <section><h2>Sofía's advice</h2><Checklist title="Before buying a community coin" items={["Make sure you're not buying a copycat with a similar name", "Never use money you need for the month", "Be wary of anyone promising it will \"explode\"", "Decide whether you'd rather bet on the price or earn fees"]} /><Callout>Community coins live on excitement. Your plan doesn't have to.</Callout></section>
+  <p>Before jumping into a trending coin, read <Link to="/en/blog/myth-getting-rich-overnight-crypto-laws">the myth of getting rich overnight</Link> and <Link to="/en/blog/secret-sites-make-money-digital-dollars">the "secret sites" to make money</Link>. To understand where a vault's earnings come from, see <Link to="/en/blog/crypto-liquidity-pool-explained">a liquidity pool explained</Link>.</p>
 </>;

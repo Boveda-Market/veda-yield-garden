@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PostLayout, postHead } from "@/components/blog-layout";
 import { BarChart, Callout, Checklist, CompareTable, ProsCons } from "@/components/blog-visuals";
 
@@ -33,6 +33,7 @@ const ES = <>
   <ProsCons prosTitle="Buscar suerte" consTitle="Lo que casi nadie cuenta" pros={["Puede salir bien una vez", "Es emocionante y rápido"]} cons={["Los bots y los creadores llegan primero", "Un mal minuto borra semanas", "Las pérdidas no se pueden deshacer", "Los videos virales solo muestran a los ganadores"]} />
   <Checklist title="Antes de meter un solo dólar digital, pregúntate" items={["¿Quién gana si yo pierdo?", "¿Tengo yo mis llaves o las tiene una empresa?", "¿Estoy apostando al precio o cobrando por un servicio?", "¿Puedo perder este dinero sin afectar mi renta o mi comida?"]} />
   <section><h2>El consejo de Sofía</h2><Callout>No hay sitios secretos, solo reglas que unos leen y otros no. Si vas a entrar a DeFi, que sea con tus llaves, con calma y con dinero que puedas perder.</Callout><p>Y si prefieres cobrar como la casa en lugar de apostar, en Bóveda Market abres tu bóveda desde el celular y el Piloto Automático hace el trabajo pesado.</p></section>
+  <p>Si quieres opciones con los pies en la tierra, lee <Link to="/blog/ahorrar-vs-invertir">ahorrar vs invertir</Link> y <Link to="/blog/mito-hacerse-millonario-cripto-leyes">el mito de hacerse millonario de la noche a la mañana</Link>. Y para entender de dónde salen las ganancias reales, mira <Link to="/blog/piscina-de-liquidez-explicada">la piscina de liquidez explicada</Link>.</p>
 </>;
 
 const EN = <>
@@ -53,4 +54,5 @@ const EN = <>
   <ProsCons prosTitle="Chasing luck" consTitle="What almost nobody tells you" pros={["It may work out once", "It's exciting and fast"]} cons={["Bots and creators get there first", "One bad minute erases weeks", "Losses can't be undone", "Viral videos only show the winners"]} />
   <Checklist title="Before putting in a single digital dollar, ask yourself" items={["Who wins if I lose?", "Do I hold my keys, or does a company?", "Am I betting on the price or earning from a service?", "Can I lose this money without affecting my rent or groceries?"]} />
   <section><h2>Sofía's advice</h2><Callout>There are no secret sites, only rules some people read and others don't. If you enter DeFi, do it with your own keys, calmly and with money you can afford to lose.</Callout><p>And if you'd rather earn like the house than bet, in Bóveda Market you open your vault from your phone and the Autopilot does the heavy lifting.</p></section>
+  <p>If you want down-to-earth options, read <Link to="/en/blog/saving-vs-investing">saving vs investing</Link> and <Link to="/en/blog/myth-getting-rich-overnight-crypto-laws">the myth of getting rich overnight</Link>. And to understand where real earnings come from, see <Link to="/en/blog/crypto-liquidity-pool-explained">a liquidity pool explained</Link>.</p>
 </>;
