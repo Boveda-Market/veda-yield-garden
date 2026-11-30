@@ -1,3 +1,4 @@
+import { isOperatorSession } from "@/lib/operators";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Lightbulb } from "lucide-react";
@@ -17,7 +18,7 @@ export function SuggestionsAdmin() {
   const [items, setItems] = useState<Suggestion[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
-  if (session.walletAddress !== AFFILIATE_PAYOUT_WALLET) return null;
+  if (!isOperatorSession(session)) return null;
   async function token() { const v = await session.getAccessToken?.(); if (!v) throw new Error(); return v; }
   async function load() {
     setBusy(true); setMsg("");

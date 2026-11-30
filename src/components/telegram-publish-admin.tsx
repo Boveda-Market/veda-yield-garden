@@ -1,3 +1,4 @@
+import { isOperatorSession } from "@/lib/operators";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Send } from "lucide-react";
@@ -17,7 +18,7 @@ export function TelegramPublishAdmin() {
   const [msg, setMsg] = useState<Record<string, string>>({});
   const [done, setDone] = useState<string[]>([]);
   useEffect(() => { const f = () => setDone(readPublished()); f(); window.addEventListener("boveda-published", f); return () => window.removeEventListener("boveda-published", f); }, []);
-  if (session.walletAddress !== AFFILIATE_PAYOUT_WALLET) return null;
+  if (!isOperatorSession(session)) return null;
   async function send(id: string) {
     if (!window.confirm(t("¿Publicar este aviso en el canal de Telegram?"))) return;
     setBusy(id);

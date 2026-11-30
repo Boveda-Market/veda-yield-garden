@@ -1,3 +1,4 @@
+import { isOperatorSession } from "@/lib/operators";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
@@ -19,7 +20,7 @@ export function WalletPolicyAdmin() {
   const autopilot = useQuery({ queryKey: ["autopilot-policy"], queryFn: () => getAutopilotPolicy(), staleTime: 30_000 });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  if (session.walletAddress !== AFFILIATE_PAYOUT_WALLET) return null;
+  if (!isOperatorSession(session)) return null;
   const on = policy.data?.blockExternal ?? false;
   async function toggle(v: boolean) {
     setBusy(true); setMsg(null);

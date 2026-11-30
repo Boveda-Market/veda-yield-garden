@@ -1,3 +1,4 @@
+import { isOperatorSession } from "@/lib/operators";
 import { AutopilotDefault } from "@/components/autopilot-toggle";
 import { IN_APP_FLAG, OPEN_MENU_EVENT, OPEN_MENU_FLAG } from "./back-button";
 import { Link } from "@tanstack/react-router";
@@ -57,7 +58,7 @@ export function ProfileMenu({ user, guest, onSelect, onLogout }: { user: string 
   const row = "flex min-h-11 w-full min-w-0 items-center justify-start gap-2 whitespace-normal rounded-md px-2 py-1.5 text-left text-[13px] font-normal leading-4 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:shrink-0";
   const go = (v: AppView) => { setOpen(false); onSelect(v); };
   const session = useContext(BovedaSessionContext);
-  const operator = session?.walletAddress === AFFILIATE_PAYOUT_WALLET;
+  const operator = isOperatorSession(session);
   const visitor = !user && !guest;
   useEffect(() => {
     if (guest || visitor) return;

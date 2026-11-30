@@ -1,3 +1,4 @@
+import { isOperatorSession } from "@/lib/operators";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Copy, FileText, PenLine, Search, Sparkles, X } from "lucide-react";
@@ -31,7 +32,7 @@ export function BlogIdeasAdmin() {
   const [res, setRes] = useState<{ groups: Record<Intent, string[]>; ideas: BlogIdea[]; seed: string; country: Country } | null>(null);
   const [saved, setSaved] = useState<SavedIdea[] | null>(null);
   const [done, setDone] = useState<Set<string>>(new Set());
-  if (session.walletAddress !== AFFILIATE_PAYOUT_WALLET) return null;
+  if (!isOperatorSession(session)) return null;
   async function token() { const v = await session.getAccessToken?.(); if (!v) throw new Error(); return v; }
   async function run() {
     setBusy(true); setMsg(""); setDone(new Set());

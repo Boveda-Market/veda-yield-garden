@@ -1,3 +1,4 @@
+import { isOperatorSession } from "@/lib/operators";
 import type { ReactNode } from "react";
 import { Suspense, useEffect, useState } from "react";
 import { ANNOUNCEMENTS, readPublished } from "@/lib/announcements";
@@ -54,7 +55,7 @@ export function AdminDashboard() {
     const url = new URL(window.location.href); url.searchParams.set("s", s); window.history.replaceState(window.history.state, "", url);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  const operator = session.ready && session.walletAddress === AFFILIATE_PAYOUT_WALLET;
+  const operator = session.ready && isOperatorSession(session);
   const latest = published ? ANNOUNCEMENTS.find((a) => !published.includes(a.id)) : undefined;
   if (!session.ready) return <p role="status" className="py-10 text-muted-foreground">{t("Cargando…")}</p>;
   if (!operator) return <section className="mx-auto max-w-lg rounded-2xl border border-border bg-card p-6 py-10 text-center"><ShieldCheck className="mx-auto text-primary" /><h1 className="mt-3 font-display text-xl font-semibold">{t("Acceso solo para el operador")}</h1><p className="mt-2 text-sm text-muted-foreground">{t("Conecta la wallet de tesorería para abrir el panel de control.")}</p><Link to="/wallet" className="mt-4 inline-block text-sm font-semibold text-primary underline">{t("Volver al inicio")}</Link></section>;

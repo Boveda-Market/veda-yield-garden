@@ -175,6 +175,8 @@ export const recordAffiliateFee = createServerFn({ method: "POST" })
 export async function payoutAdmin(token: string) {
   const { AFFILIATE_PAYOUT_WALLET } = await import("./affiliate");
   const ctx = await admin(token);
+  const { OPERATOR_PRIVY_IDS } = await import("./operators");
+  if (OPERATOR_PRIVY_IDS.includes(ctx.id)) return ctx;
   const { data } = await ctx.db.from("verified_wallets").select("privy_user_id").eq("wallet", AFFILIATE_PAYOUT_WALLET).maybeSingle();
   if (!data || data.privy_user_id !== ctx.id) throw new Error("forbidden");
   return ctx;

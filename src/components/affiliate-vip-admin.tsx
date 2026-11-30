@@ -1,3 +1,4 @@
+import { isOperatorSession } from "@/lib/operators";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Copy, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
@@ -32,7 +33,7 @@ export function AffiliateVipAdmin() {
   const [bps, setBps] = useState(8000);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  if (session.walletAddress !== AFFILIATE_PAYOUT_WALLET) return null;
+  if (!isOperatorSession(session)) return null;
 
   async function token() { const v = await session.getAccessToken?.(); if (!v) throw new Error(); return v; }
   async function load() {
