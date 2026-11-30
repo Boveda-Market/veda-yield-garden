@@ -3,8 +3,8 @@ import { langLinks } from "@/lib/seo-lang";
 import { shareMeta } from "@/lib/share-meta";
 import { Landing } from "../index";
 
-const TITLE = "Bóveda Market — Digital account to earn interest with digital currencies";
-const DESC = "Create a digital account with Google, add funds and earn interest with digital currencies in vaults like GTA6 Coin and Trump Coin. Secured by Privy, free deposits.";
+const TITLE = "Bóveda Market — Earn dollar interest without trading";
+const DESC = "Explore vaults to earn variable interest with digital dollars without trading. Bóveda Market does not hold your funds; you can lose capital.";
 export const Route = createFileRoute("/en/")({ staticData: { sitemap: true },
   head: () => ({ meta: [
     { title: TITLE }, { name: "description", content: DESC },

@@ -1,4 +1,4 @@
-/** Home headlines. "/" rotates them by weight; each one also has its own address (HERO_SLUGS) for campaigns. */
+/** Home headlines. The main page is fixed; each version also has its own address for search and campaigns. */
 export const HERO_VARIANTS: readonly { title: string; sub: string; theme?: "gta6" | "doble" | "trump" | "calm" | "bitcoin" | "smart" | "own" | "compound" | "btcsave" | "bold" }[] = [
   { title: "Gana en las subidas y en las bajadas, sin la ansiedad de holdear.", sub: "Deposita dólares en una bóveda y cobra intereses de cada compra y venta del mercado. Sin comprar monedas una por una ni vigilar gráficas: el Piloto Automático se encarga. $0 por depositar y retiras cuando quieras." },
   { title: "Hold GTA6 Coin, gana intereses", sub: "Abrimos una posición de liquidez concentrada. El Piloto Automático la mantiene en rango, rebalancea y hace auto-compound por ti.", theme: "gta6" },
@@ -36,9 +36,9 @@ export const GTA6_HERO_SHARE = 1 / 3;
 
 export const HERO_KEY = "boveda-hero-v";
 
-/** Bitcoin, Trump, GTA6 and Bitcoin savings rotate equally; other campaigns stay available at their own addresses. */
-const ROTATION = new Set(["bitcoin", "trump", "gta6", "btcsave"]);
-export const HERO_WEIGHTS: readonly number[] = HERO_VARIANTS.map((v) => v.theme && ROTATION.has(v.theme) ? 1 / ROTATION.size : 0);
+/** Main page uses only the dollar-interest version; dedicated campaign addresses remain unchanged. */
+export const DEFAULT_HERO = heroIndex("gana-dinero");
+export const HERO_WEIGHTS: readonly number[] = HERO_VARIANTS.map((_, i) => i === DEFAULT_HERO ? 1 : 0);
 
 /** Pick a variant for "/": forced value wins, then the saved one (if still in rotation), else weighted random. */
 export function pickHeroVariant(forced: string | null, saved: string | null, rand: number): number {
@@ -48,7 +48,7 @@ export function pickHeroVariant(forced: string | null, saved: string | null, ran
   if (ok(saved) && (HERO_WEIGHTS[Number(saved)] ?? 0) > 0) return Number(saved);
   let acc = 0;
   for (let i = 0; i < n; i++) { acc += HERO_WEIGHTS[i] ?? 0; if (rand < acc) return i; }
-  return heroIndex("bitcoin");
+  return DEFAULT_HERO;
 }
 
 /** Preview host or a forced link: show the full landing (no returning-user shortcut) so variants can be reviewed. */

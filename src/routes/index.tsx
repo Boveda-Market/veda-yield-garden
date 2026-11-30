@@ -4,7 +4,7 @@ import { langLinks } from "@/lib/seo-lang";
 import shareVideo from "@/assets/share/og-preview-bitcoin.mp4.asset.json";
 import { shareMeta } from "@/lib/share-meta";
 import dobleLogo from "@/assets/doble-o-nada-logo.png";
-import { HERO_VARIANTS, HERO_KEY, pickHeroVariant, isHeroReview, legacyHeroRedirect } from "@/lib/hero-variants";
+import { HERO_VARIANTS, DEFAULT_HERO, HERO_KEY, pickHeroVariant, isHeroReview, legacyHeroRedirect } from "@/lib/hero-variants";
 import { BitcoinSections } from "@/components/home-bitcoin";
 import { WelcomeFold } from "@/components/home-onboarding";
 import { Fingerprint, Landmark } from "lucide-react";
@@ -40,15 +40,15 @@ export const Route = createFileRoute("/")({ staticData: { sitemap: true },
   // Old campaign links (/?v=N) now live at their own address (/gta6, /bitcoin…).
   beforeLoad: ({ location }) => { const to = legacyHeroRedirect(location.searchStr); if (to) throw redirect({ href: to, statusCode: 301 }); },
   head: () => ({ meta: [
-    { title: "Bóveda Market — Cuenta digital para generar intereses con monedas digitales" },
-    { name: "description", content: "Crea una cuenta digital con Google, añade saldo y genera intereses con monedas digitales en bóvedas como GTA6 Coin y Trump Coin. Seguridad de Privy y depósitos gratis." },
-    { property: "og:title", content: "Bóveda Market — Cuenta digital para generar intereses con monedas digitales" },
-    { property: "og:description", content: "Crea una cuenta digital con Google, añade saldo y genera intereses con monedas digitales en bóvedas como GTA6 Coin y Trump Coin. Seguridad de Privy y depósitos gratis." },
+    { title: "Bóveda Market — Genera intereses en dólares sin trading" },
+    { name: "description", content: "Explora bóvedas para generar intereses variables con dólares digitales sin hacer trading. Bóveda Market no custodia tus fondos; puedes perder capital." },
+    { property: "og:title", content: "Bóveda Market — Genera intereses en dólares sin trading" },
+    { property: "og:description", content: "Explora bóvedas para generar intereses variables con dólares digitales sin hacer trading. Bóveda Market no custodia tus fondos; puedes perder capital." },
     { property: "og:locale", content: "es_ES" }, { property: "og:locale:alternate", content: "en_US" }, { property: "og:type", content: "website" },
     ...shareMeta("es"), { property: "og:video", content: `https://bovedamarket.app${shareVideo.url}` }, { property: "og:video:secure_url", content: `https://bovedamarket.app${shareVideo.url}` }, { property: "og:video:type", content: "video/mp4" }, { property: "og:video:width", content: "1200" }, { property: "og:video:height", content: "630" },
     { property: "og:url", content: "https://bovedamarket.app/" },
   ], links: langLinks("es", "/", "/en"),
-  scripts: [{ type: "application/ld+json", children: JSON.stringify({"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Bóveda Market","url":"https://bovedamarket.app/","logo":"https://bovedamarket.app/favicon.png","email":"admin@bovedamarket.app"},{"@type":"WebApplication","name":"Bóveda Market","url":"https://bovedamarket.app/","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"es","description":"Crea una cuenta digital con Google, añade saldo y genera intereses con monedas digitales en bóvedas como GTA6 Coin y Trump Coin. Seguridad de Privy y depósitos gratis.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"HowTo","name":"Cómo abrir tu bóveda en 4 pasos","inLanguage":"es","step":[{"@type":"HowToStep","position":1,"name":"Crea una cuenta digital","text":"Crea una cuenta digital con tu email de Google, protegida por Privy."},{"@type":"HowToStep","position":2,"name":"Añade saldo","text":"Añade saldo a tu cuenta digital en dólares digitales."},{"@type":"HowToStep","position":3,"name":"Abre tu bóveda en un solo toque","text":"Confirmas una vez y el sistema compra las monedas a precio de mercado, arma la bóveda y empieza a generar intereses."},{"@type":"HowToStep","position":4,"name":"Sigue tus ganancias en vivo","text":"Desde Mi Portafolio ves tu balance, tus ganancias y lo que tienes por cosechar."}]}]}) }] }), component: Landing,
+  scripts: [{ type: "application/ld+json", children: JSON.stringify({"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Bóveda Market","url":"https://bovedamarket.app/","logo":"https://bovedamarket.app/favicon.png","email":"admin@bovedamarket.app"},{"@type":"WebApplication","name":"Bóveda Market","url":"https://bovedamarket.app/","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"es","description":"Explora bóvedas para generar intereses variables con dólares digitales sin hacer trading. Bóveda Market no custodia tus fondos; puedes perder capital.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"HowTo","name":"Cómo abrir tu bóveda en 4 pasos","inLanguage":"es","step":[{"@type":"HowToStep","position":1,"name":"Crea una cuenta digital","text":"Crea una cuenta digital con tu email de Google, protegida por Privy."},{"@type":"HowToStep","position":2,"name":"Añade saldo","text":"Añade saldo a tu cuenta digital en dólares digitales."},{"@type":"HowToStep","position":3,"name":"Abre tu bóveda en un solo toque","text":"Confirmas una vez y el sistema compra las monedas a precio de mercado, arma la bóveda y empieza a generar intereses."},{"@type":"HowToStep","position":4,"name":"Sigue tus ganancias en vivo","text":"Desde Mi Portafolio ves tu balance, tus ganancias y lo que tienes por cosechar."}]}]}) }] }), component: Landing,
 });
 
 const FAQS = [
@@ -112,13 +112,13 @@ const TRUST = [
   { icon: Search, title: "Revisión antes de aprobar", body: "Cada operación se simula primero: entradas, salidas y cargo exactos a la vista." },
 ];
 
-/** Home page. `variant` pins one version (its own address, e.g. /bitcoin); without it "/" rotates them. */
+/** Home page. `variant` pins one version (its own address, e.g. /bitcoin); without it the main page uses the fixed dollar-interest version. */
 export function Landing({ variant }: { variant?: number } = {}) {
   const { t, lang } = useI18n();
   const [compact, setCompact] = useState(false);
   const [decided, setDecided] = useState(false);
   useEffect(() => { setCompact(variant === undefined && isReturning() && !isHeroReview()); setDecided(true); void import("@/components/privy-access").catch(() => {}); }, []);
-  const [heroIdx, setHeroIdx] = useState(variant ?? 0);
+  const [heroIdx, setHeroIdx] = useState(variant ?? DEFAULT_HERO);
   useEffect(() => {
     if (variant !== undefined) return;
     let saved: string | null = null;
