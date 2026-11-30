@@ -40,13 +40,23 @@ export async function fetchRangeCandles(pool: string, range: ChartRange, _signal
 
 const CACHE_KEY = (pool: string, range: string) => `boveda:candles:${range}:${pool}`;
 
+/** Device history survives visits; never reuse a series outside the requested time window. */
+export function cachedCandlesForRange(value: unknown, range: ChartRange, now = Date.now()): PoolCandle[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const start = now - RANGE_RES[range].ms;
+  const recent = value.filter((c): c is PoolCandle => c !== null && typeof c === "object"
+    && typeof c.t === "number" && Number.isFinite(c.t) && c.t >= start && c.t <= now
+    && typeof c.c === "number" && Number.isFinite(c.c) && c.c > 0
+    && typeof c.v === "number" && Number.isFinite(c.v) && c.v >= 0).sort((a, b) => a.t - b.t);
+  return recent.length > MIN_DENSE ? recent : undefined;
+}
+
 /** Last good series kept on the device so a refresh draws the full line instantly (client only; null on the server). */
 export function readCachedCandles(pool: string, range: ChartRange): PoolCandle[] | undefined {
   if (typeof window === "undefined") return undefined;
   try {
     const raw = localStorage.getItem(CACHE_KEY(pool, range));
-    const list = raw ? (JSON.parse(raw) as PoolCandle[]) : null;
-    return Array.isArray(list) && list.length > MIN_DENSE ? list : undefined;
+    return cachedCandlesForRange(raw ? JSON.parse(raw) : null, range);
   } catch { return undefined; }
 }
 
