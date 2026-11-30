@@ -39,12 +39,14 @@ import btcOrUsdCoverAsset from "@/assets/blog/bitcoin-or-dollars-jars.jpg.asset.
 import inflationCoverAsset from "@/assets/blog/inflation-basket.jpg.asset.json";
 import quickLoanCoverAsset from "@/assets/blog/quick-loan-folder.jpg.asset.json";
 import loanScamCoverAsset from "@/assets/blog/loan-scam-pause.jpg.asset.json";
+import panCoverAsset from "@/assets/blog/pan-snap-kitchen.jpg.asset.json";
 import remitCoverAsset from "@/assets/blog/remittances-pr-family.jpg.asset.json";
 import appGoneCoverAsset from "@/assets/blog/app-gone-key.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/que-es-el-pan-y-snap-puerto-rico": "pan",
   "/blog/senales-estafa-prestamo-puerto-rico": "loanscam",
   "/blog/que-piden-para-un-prestamo-rapido-puerto-rico": "quickloan",
   "/blog/que-pasa-con-mi-dinero-si-boveda-desaparece": "appgone",
@@ -90,6 +92,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  pan: {
+    url: panCoverAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: una mujer en su cocina en Carolina mira su lista de compra y su celular, junto a arroz, habichuelas, plátanos y dos sobres separados sobre el mostrador.",
+    altEn: "Ink-and-watercolor illustration: a woman in her kitchen in Carolina looks at her grocery list and phone, beside rice, beans, plantains and two separate envelopes on the counter.",
+    capEs: "Escena ilustrativa: la ayuda para comida y el ahorro propio, cada uno en su sobre.",
+    capEn: "Illustrative scene: food aid and your own savings, each in its own envelope.",
+  },
   loanscam: {
     url: loanScamCoverAsset.url, width: 1536, height: 1024,
     altEs: "Ilustración en tinta y acuarela: una mujer sentada en las escaleras de su casa en Carolina mira con cautela un mensaje con una alerta roja en su celular, junto a su carro con el bonete abierto y una factura del taller.",

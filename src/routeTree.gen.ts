@@ -75,6 +75,7 @@ import { Route as BlogMitoHacerseMillonarioCriptoLeyesRouteImport } from './rout
 import { Route as BlogPiscinaDeLiquidezExplicadaRouteImport } from './routes/blog/piscina-de-liquidez-explicada'
 import { Route as BlogPrestamoRapidoNoLoQuemesBitcoinRouteImport } from './routes/blog/prestamo-rapido-no-lo-quemes-bitcoin'
 import { Route as BlogPrivacidadBitcoin35CentavosRouteImport } from './routes/blog/privacidad-bitcoin-35-centavos'
+import { Route as BlogQueEsElPanYSnapPuertoRicoRouteImport } from './routes/blog/que-es-el-pan-y-snap-puerto-rico'
 import { Route as BlogQueEsGta6CoinRouteImport } from './routes/blog/que-es-gta6-coin'
 import { Route as BlogQueEsLiquidezDolaresCuentaAppRouteImport } from './routes/blog/que-es-liquidez-dolares-cuenta-app'
 import { Route as BlogQuePasaConMiDineroSiBovedaDesapareceRouteImport } from './routes/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
@@ -171,6 +172,7 @@ import { Route as EnBlogTravelSavingsDominicanRepublicDollarsEurosRouteImport } 
 import { Route as EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRouteImport } from './routes/en/blog/what-happens-to-my-money-if-boveda-disappears'
 import { Route as EnBlogWhatIsGta6CoinRouteImport } from './routes/en/blog/what-is-gta6-coin'
 import { Route as EnBlogWhatIsLiquidityBankAccountAppRouteImport } from './routes/en/blog/what-is-liquidity-bank-account-app'
+import { Route as EnBlogWhatIsPanVsSnapPuertoRicoRouteImport } from './routes/en/blog/what-is-pan-vs-snap-puerto-rico'
 import { Route as EnBlogWhatIsScamLikelyCallsDefiSecurityRouteImport } from './routes/en/blog/what-is-scam-likely-calls-defi-security'
 import { Route as EnBlogWhatIsSelfCustodyCryptoRouteImport } from './routes/en/blog/what-is-self-custody-crypto'
 import { Route as EnGuidesIndexRouteImport } from './routes/en/guides/index'
@@ -569,6 +571,12 @@ const BlogPrivacidadBitcoin35CentavosRoute =
   BlogPrivacidadBitcoin35CentavosRouteImport.update({
     id: '/blog/privacidad-bitcoin-35-centavos',
     path: '/blog/privacidad-bitcoin-35-centavos',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogQueEsElPanYSnapPuertoRicoRoute =
+  BlogQueEsElPanYSnapPuertoRicoRouteImport.update({
+    id: '/blog/que-es-el-pan-y-snap-puerto-rico',
+    path: '/blog/que-es-el-pan-y-snap-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogQueEsGta6CoinRoute = BlogQueEsGta6CoinRouteImport.update({
@@ -1108,6 +1116,12 @@ const EnBlogWhatIsLiquidityBankAccountAppRoute =
     path: '/en/blog/what-is-liquidity-bank-account-app',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogWhatIsPanVsSnapPuertoRicoRoute =
+  EnBlogWhatIsPanVsSnapPuertoRicoRouteImport.update({
+    id: '/en/blog/what-is-pan-vs-snap-puerto-rico',
+    path: '/en/blog/what-is-pan-vs-snap-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogWhatIsScamLikelyCallsDefiSecurityRoute =
   EnBlogWhatIsScamLikelyCallsDefiSecurityRouteImport.update({
     id: '/en/blog/what-is-scam-likely-calls-defi-security',
@@ -1411,6 +1425,7 @@ export interface FileRoutesByFullPath {
   '/blog/piscina-de-liquidez-explicada': typeof BlogPiscinaDeLiquidezExplicadaRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
+  '/blog/que-es-el-pan-y-snap-puerto-rico': typeof BlogQueEsElPanYSnapPuertoRicoRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
   '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
@@ -1507,6 +1522,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-liquidity-bank-account-app': typeof EnBlogWhatIsLiquidityBankAccountAppRoute
+  '/en/blog/what-is-pan-vs-snap-puerto-rico': typeof EnBlogWhatIsPanVsSnapPuertoRicoRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
@@ -1616,6 +1632,7 @@ export interface FileRoutesByTo {
   '/blog/piscina-de-liquidez-explicada': typeof BlogPiscinaDeLiquidezExplicadaRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
+  '/blog/que-es-el-pan-y-snap-puerto-rico': typeof BlogQueEsElPanYSnapPuertoRicoRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
   '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
@@ -1712,6 +1729,7 @@ export interface FileRoutesByTo {
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-liquidity-bank-account-app': typeof EnBlogWhatIsLiquidityBankAccountAppRoute
+  '/en/blog/what-is-pan-vs-snap-puerto-rico': typeof EnBlogWhatIsPanVsSnapPuertoRicoRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
@@ -1822,6 +1840,7 @@ export interface FileRoutesById {
   '/blog/piscina-de-liquidez-explicada': typeof BlogPiscinaDeLiquidezExplicadaRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
+  '/blog/que-es-el-pan-y-snap-puerto-rico': typeof BlogQueEsElPanYSnapPuertoRicoRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
   '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
@@ -1918,6 +1937,7 @@ export interface FileRoutesById {
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-liquidity-bank-account-app': typeof EnBlogWhatIsLiquidityBankAccountAppRoute
+  '/en/blog/what-is-pan-vs-snap-puerto-rico': typeof EnBlogWhatIsPanVsSnapPuertoRicoRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
@@ -2029,6 +2049,7 @@ export interface FileRouteTypes {
     | '/blog/piscina-de-liquidez-explicada'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
+    | '/blog/que-es-el-pan-y-snap-puerto-rico'
     | '/blog/que-es-gta6-coin'
     | '/blog/que-es-liquidez-dolares-cuenta-app'
     | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
@@ -2125,6 +2146,7 @@ export interface FileRouteTypes {
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-liquidity-bank-account-app'
+    | '/en/blog/what-is-pan-vs-snap-puerto-rico'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
     | '/en/guides/add-dollars-with-coinbase'
@@ -2234,6 +2256,7 @@ export interface FileRouteTypes {
     | '/blog/piscina-de-liquidez-explicada'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
+    | '/blog/que-es-el-pan-y-snap-puerto-rico'
     | '/blog/que-es-gta6-coin'
     | '/blog/que-es-liquidez-dolares-cuenta-app'
     | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
@@ -2330,6 +2353,7 @@ export interface FileRouteTypes {
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-liquidity-bank-account-app'
+    | '/en/blog/what-is-pan-vs-snap-puerto-rico'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
     | '/en/guides/add-dollars-with-coinbase'
@@ -2439,6 +2463,7 @@ export interface FileRouteTypes {
     | '/blog/piscina-de-liquidez-explicada'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
+    | '/blog/que-es-el-pan-y-snap-puerto-rico'
     | '/blog/que-es-gta6-coin'
     | '/blog/que-es-liquidez-dolares-cuenta-app'
     | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
@@ -2535,6 +2560,7 @@ export interface FileRouteTypes {
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-liquidity-bank-account-app'
+    | '/en/blog/what-is-pan-vs-snap-puerto-rico'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
     | '/en/guides/add-dollars-with-coinbase'
@@ -2645,6 +2671,7 @@ export interface RootRouteChildren {
   BlogPiscinaDeLiquidezExplicadaRoute: typeof BlogPiscinaDeLiquidezExplicadaRoute
   BlogPrestamoRapidoNoLoQuemesBitcoinRoute: typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   BlogPrivacidadBitcoin35CentavosRoute: typeof BlogPrivacidadBitcoin35CentavosRoute
+  BlogQueEsElPanYSnapPuertoRicoRoute: typeof BlogQueEsElPanYSnapPuertoRicoRoute
   BlogQueEsGta6CoinRoute: typeof BlogQueEsGta6CoinRoute
   BlogQueEsLiquidezDolaresCuentaAppRoute: typeof BlogQueEsLiquidezDolaresCuentaAppRoute
   BlogQuePasaConMiDineroSiBovedaDesapareceRoute: typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
@@ -2741,6 +2768,7 @@ export interface RootRouteChildren {
   EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute: typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   EnBlogWhatIsGta6CoinRoute: typeof EnBlogWhatIsGta6CoinRoute
   EnBlogWhatIsLiquidityBankAccountAppRoute: typeof EnBlogWhatIsLiquidityBankAccountAppRoute
+  EnBlogWhatIsPanVsSnapPuertoRicoRoute: typeof EnBlogWhatIsPanVsSnapPuertoRicoRoute
   EnBlogWhatIsScamLikelyCallsDefiSecurityRoute: typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   EnBlogWhatIsSelfCustodyCryptoRoute: typeof EnBlogWhatIsSelfCustodyCryptoRoute
   EnGuidesAddDollarsWithCoinbaseRoute: typeof EnGuidesAddDollarsWithCoinbaseRoute
@@ -3247,6 +3275,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/privacidad-bitcoin-35-centavos'
       fullPath: '/blog/privacidad-bitcoin-35-centavos'
       preLoaderRoute: typeof BlogPrivacidadBitcoin35CentavosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/que-es-el-pan-y-snap-puerto-rico': {
+      id: '/blog/que-es-el-pan-y-snap-puerto-rico'
+      path: '/blog/que-es-el-pan-y-snap-puerto-rico'
+      fullPath: '/blog/que-es-el-pan-y-snap-puerto-rico'
+      preLoaderRoute: typeof BlogQueEsElPanYSnapPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/que-es-gta6-coin': {
@@ -3921,6 +3956,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogWhatIsLiquidityBankAccountAppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/what-is-pan-vs-snap-puerto-rico': {
+      id: '/en/blog/what-is-pan-vs-snap-puerto-rico'
+      path: '/en/blog/what-is-pan-vs-snap-puerto-rico'
+      fullPath: '/en/blog/what-is-pan-vs-snap-puerto-rico'
+      preLoaderRoute: typeof EnBlogWhatIsPanVsSnapPuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/what-is-scam-likely-calls-defi-security': {
       id: '/en/blog/what-is-scam-likely-calls-defi-security'
       path: '/en/blog/what-is-scam-likely-calls-defi-security'
@@ -4289,6 +4331,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogPrestamoRapidoNoLoQuemesBitcoinRoute:
     BlogPrestamoRapidoNoLoQuemesBitcoinRoute,
   BlogPrivacidadBitcoin35CentavosRoute: BlogPrivacidadBitcoin35CentavosRoute,
+  BlogQueEsElPanYSnapPuertoRicoRoute: BlogQueEsElPanYSnapPuertoRicoRoute,
   BlogQueEsGta6CoinRoute: BlogQueEsGta6CoinRoute,
   BlogQueEsLiquidezDolaresCuentaAppRoute:
     BlogQueEsLiquidezDolaresCuentaAppRoute,
@@ -4413,6 +4456,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogWhatIsGta6CoinRoute: EnBlogWhatIsGta6CoinRoute,
   EnBlogWhatIsLiquidityBankAccountAppRoute:
     EnBlogWhatIsLiquidityBankAccountAppRoute,
+  EnBlogWhatIsPanVsSnapPuertoRicoRoute: EnBlogWhatIsPanVsSnapPuertoRicoRoute,
   EnBlogWhatIsScamLikelyCallsDefiSecurityRoute:
     EnBlogWhatIsScamLikelyCallsDefiSecurityRoute,
   EnBlogWhatIsSelfCustodyCryptoRoute: EnBlogWhatIsSelfCustodyCryptoRoute,

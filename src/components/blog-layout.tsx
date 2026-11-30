@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/que-es-el-pan-y-snap-puerto-rico", toEn: "/en/blog/what-is-pan-vs-snap-puerto-rico", date: "2026-11-30", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Buscas asistencia nutricional en Puerto Rico: qué es el PAN y por qué no es lo mismo que SNAP",
+    titleEn: "Looking for Nutrition Assistance in Puerto Rico: What PAN Is and Why It Is Not the Same as SNAP",
+    desc: "Qué es el PAN, en qué se diferencia de SNAP, cómo se solicita en ADSEF Digital y qué documentos pide, según fuentes oficiales.",
+    descEn: "What PAN is, how it differs from SNAP, how to apply through ADSEF Digital and which documents it asks for, per official sources.",
+  },
+  {
     to: "/blog/senales-estafa-prestamo-puerto-rico", toEn: "/en/blog/loan-scam-warning-signs-puerto-rico", date: "2026-11-30", minutes: 6, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "Te piden dinero antes de darte el préstamo: cómo detectar señales de estafa en Puerto Rico",
