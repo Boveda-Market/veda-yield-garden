@@ -78,6 +78,7 @@ import { Route as BlogPrivacidadBitcoin35CentavosRouteImport } from './routes/bl
 import { Route as BlogQueEsGta6CoinRouteImport } from './routes/blog/que-es-gta6-coin'
 import { Route as BlogQueEsLiquidezDolaresCuentaAppRouteImport } from './routes/blog/que-es-liquidez-dolares-cuenta-app'
 import { Route as BlogQuePasaConMiDineroSiBovedaDesapareceRouteImport } from './routes/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
+import { Route as BlogQuePidenParaUnPrestamoRapidoPuertoRicoRouteImport } from './routes/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
 import { Route as BlogQueSignificaScamLikelyEstafasDefiRouteImport } from './routes/blog/que-significa-scam-likely-estafas-defi'
 import { Route as BlogSitiosSecretosDineroDolaresDigitalesRouteImport } from './routes/blog/sitios-secretos-dinero-dolares-digitales'
 import { Route as BlogTrumpOfrece5000DolaresRouteImport } from './routes/blog/trump-ofrece-5000-dolares'
@@ -154,6 +155,7 @@ import { Route as EnBlogMeteoraHistoryAndHowItWorksRouteImport } from './routes/
 import { Route as EnBlogMinimumToStartBitcoinRouteImport } from './routes/en/blog/minimum-to-start-bitcoin'
 import { Route as EnBlogMythGettingRichOvernightCryptoLawsRouteImport } from './routes/en/blog/myth-getting-rich-overnight-crypto-laws'
 import { Route as EnBlogQuickLoanDontBurnItBitcoinRouteImport } from './routes/en/blog/quick-loan-dont-burn-it-bitcoin'
+import { Route as EnBlogQuickLoanRequirementsPuertoRicoRouteImport } from './routes/en/blog/quick-loan-requirements-puerto-rico'
 import { Route as EnBlogSaveInBitcoinOrDigitalDollarsRouteImport } from './routes/en/blog/save-in-bitcoin-or-digital-dollars'
 import { Route as EnBlogSaveOrPayOffDebtRouteImport } from './routes/en/blog/save-or-pay-off-debt'
 import { Route as EnBlogSavePesosOrDollarsDominicanRepublicRouteImport } from './routes/en/blog/save-pesos-or-dollars-dominican-republic'
@@ -584,6 +586,12 @@ const BlogQuePasaConMiDineroSiBovedaDesapareceRoute =
     path: '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute =
+  BlogQuePidenParaUnPrestamoRapidoPuertoRicoRouteImport.update({
+    id: '/blog/que-piden-para-un-prestamo-rapido-puerto-rico',
+    path: '/blog/que-piden-para-un-prestamo-rapido-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogQueSignificaScamLikelyEstafasDefiRoute =
   BlogQueSignificaScamLikelyEstafasDefiRouteImport.update({
     id: '/blog/que-significa-scam-likely-estafas-defi',
@@ -1005,6 +1013,12 @@ const EnBlogQuickLoanDontBurnItBitcoinRoute =
     path: '/en/blog/quick-loan-dont-burn-it-bitcoin',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogQuickLoanRequirementsPuertoRicoRoute =
+  EnBlogQuickLoanRequirementsPuertoRicoRouteImport.update({
+    id: '/en/blog/quick-loan-requirements-puerto-rico',
+    path: '/en/blog/quick-loan-requirements-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogSaveInBitcoinOrDigitalDollarsRoute =
   EnBlogSaveInBitcoinOrDigitalDollarsRouteImport.update({
     id: '/en/blog/save-in-bitcoin-or-digital-dollars',
@@ -1386,6 +1400,7 @@ export interface FileRoutesByFullPath {
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
   '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
+  '/blog/que-piden-para-un-prestamo-rapido-puerto-rico': typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
@@ -1462,6 +1477,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
+  '/en/blog/quick-loan-requirements-puerto-rico': typeof EnBlogQuickLoanRequirementsPuertoRicoRoute
   '/en/blog/save-in-bitcoin-or-digital-dollars': typeof EnBlogSaveInBitcoinOrDigitalDollarsRoute
   '/en/blog/save-or-pay-off-debt': typeof EnBlogSaveOrPayOffDebtRoute
   '/en/blog/save-pesos-or-dollars-dominican-republic': typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
@@ -1587,6 +1603,7 @@ export interface FileRoutesByTo {
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
   '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
+  '/blog/que-piden-para-un-prestamo-rapido-puerto-rico': typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
@@ -1663,6 +1680,7 @@ export interface FileRoutesByTo {
   '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
+  '/en/blog/quick-loan-requirements-puerto-rico': typeof EnBlogQuickLoanRequirementsPuertoRicoRoute
   '/en/blog/save-in-bitcoin-or-digital-dollars': typeof EnBlogSaveInBitcoinOrDigitalDollarsRoute
   '/en/blog/save-or-pay-off-debt': typeof EnBlogSaveOrPayOffDebtRoute
   '/en/blog/save-pesos-or-dollars-dominican-republic': typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
@@ -1789,6 +1807,7 @@ export interface FileRoutesById {
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
   '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
+  '/blog/que-piden-para-un-prestamo-rapido-puerto-rico': typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
@@ -1865,6 +1884,7 @@ export interface FileRoutesById {
   '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
+  '/en/blog/quick-loan-requirements-puerto-rico': typeof EnBlogQuickLoanRequirementsPuertoRicoRoute
   '/en/blog/save-in-bitcoin-or-digital-dollars': typeof EnBlogSaveInBitcoinOrDigitalDollarsRoute
   '/en/blog/save-or-pay-off-debt': typeof EnBlogSaveOrPayOffDebtRoute
   '/en/blog/save-pesos-or-dollars-dominican-republic': typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
@@ -1992,6 +2012,7 @@ export interface FileRouteTypes {
     | '/blog/que-es-gta6-coin'
     | '/blog/que-es-liquidez-dolares-cuenta-app'
     | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
+    | '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/trump-ofrece-5000-dolares'
@@ -2068,6 +2089,7 @@ export interface FileRouteTypes {
     | '/en/blog/minimum-to-start-bitcoin'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
+    | '/en/blog/quick-loan-requirements-puerto-rico'
     | '/en/blog/save-in-bitcoin-or-digital-dollars'
     | '/en/blog/save-or-pay-off-debt'
     | '/en/blog/save-pesos-or-dollars-dominican-republic'
@@ -2193,6 +2215,7 @@ export interface FileRouteTypes {
     | '/blog/que-es-gta6-coin'
     | '/blog/que-es-liquidez-dolares-cuenta-app'
     | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
+    | '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/trump-ofrece-5000-dolares'
@@ -2269,6 +2292,7 @@ export interface FileRouteTypes {
     | '/en/blog/minimum-to-start-bitcoin'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
+    | '/en/blog/quick-loan-requirements-puerto-rico'
     | '/en/blog/save-in-bitcoin-or-digital-dollars'
     | '/en/blog/save-or-pay-off-debt'
     | '/en/blog/save-pesos-or-dollars-dominican-republic'
@@ -2394,6 +2418,7 @@ export interface FileRouteTypes {
     | '/blog/que-es-gta6-coin'
     | '/blog/que-es-liquidez-dolares-cuenta-app'
     | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
+    | '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/trump-ofrece-5000-dolares'
@@ -2470,6 +2495,7 @@ export interface FileRouteTypes {
     | '/en/blog/minimum-to-start-bitcoin'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
+    | '/en/blog/quick-loan-requirements-puerto-rico'
     | '/en/blog/save-in-bitcoin-or-digital-dollars'
     | '/en/blog/save-or-pay-off-debt'
     | '/en/blog/save-pesos-or-dollars-dominican-republic'
@@ -2596,6 +2622,7 @@ export interface RootRouteChildren {
   BlogQueEsGta6CoinRoute: typeof BlogQueEsGta6CoinRoute
   BlogQueEsLiquidezDolaresCuentaAppRoute: typeof BlogQueEsLiquidezDolaresCuentaAppRoute
   BlogQuePasaConMiDineroSiBovedaDesapareceRoute: typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
+  BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute: typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   BlogQueSignificaScamLikelyEstafasDefiRoute: typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   BlogSitiosSecretosDineroDolaresDigitalesRoute: typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   BlogTrumpOfrece5000DolaresRoute: typeof BlogTrumpOfrece5000DolaresRoute
@@ -2672,6 +2699,7 @@ export interface RootRouteChildren {
   EnBlogMinimumToStartBitcoinRoute: typeof EnBlogMinimumToStartBitcoinRoute
   EnBlogMythGettingRichOvernightCryptoLawsRoute: typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   EnBlogQuickLoanDontBurnItBitcoinRoute: typeof EnBlogQuickLoanDontBurnItBitcoinRoute
+  EnBlogQuickLoanRequirementsPuertoRicoRoute: typeof EnBlogQuickLoanRequirementsPuertoRicoRoute
   EnBlogSaveInBitcoinOrDigitalDollarsRoute: typeof EnBlogSaveInBitcoinOrDigitalDollarsRoute
   EnBlogSaveOrPayOffDebtRoute: typeof EnBlogSaveOrPayOffDebtRoute
   EnBlogSavePesosOrDollarsDominicanRepublicRoute: typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
@@ -3214,6 +3242,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogQuePasaConMiDineroSiBovedaDesapareceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/que-piden-para-un-prestamo-rapido-puerto-rico': {
+      id: '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
+      path: '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
+      fullPath: '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
+      preLoaderRoute: typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/que-significa-scam-likely-estafas-defi': {
       id: '/blog/que-significa-scam-likely-estafas-defi'
       path: '/blog/que-significa-scam-likely-estafas-defi'
@@ -3746,6 +3781,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogQuickLoanDontBurnItBitcoinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/quick-loan-requirements-puerto-rico': {
+      id: '/en/blog/quick-loan-requirements-puerto-rico'
+      path: '/en/blog/quick-loan-requirements-puerto-rico'
+      fullPath: '/en/blog/quick-loan-requirements-puerto-rico'
+      preLoaderRoute: typeof EnBlogQuickLoanRequirementsPuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/save-in-bitcoin-or-digital-dollars': {
       id: '/en/blog/save-in-bitcoin-or-digital-dollars'
       path: '/en/blog/save-in-bitcoin-or-digital-dollars'
@@ -4210,6 +4252,8 @@ const rootRouteChildren: RootRouteChildren = {
     BlogQueEsLiquidezDolaresCuentaAppRoute,
   BlogQuePasaConMiDineroSiBovedaDesapareceRoute:
     BlogQuePasaConMiDineroSiBovedaDesapareceRoute,
+  BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute:
+    BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute,
   BlogQueSignificaScamLikelyEstafasDefiRoute:
     BlogQueSignificaScamLikelyEstafasDefiRoute,
   BlogSitiosSecretosDineroDolaresDigitalesRoute:
@@ -4299,6 +4343,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogMythGettingRichOvernightCryptoLawsRoute:
     EnBlogMythGettingRichOvernightCryptoLawsRoute,
   EnBlogQuickLoanDontBurnItBitcoinRoute: EnBlogQuickLoanDontBurnItBitcoinRoute,
+  EnBlogQuickLoanRequirementsPuertoRicoRoute:
+    EnBlogQuickLoanRequirementsPuertoRicoRoute,
   EnBlogSaveInBitcoinOrDigitalDollarsRoute:
     EnBlogSaveInBitcoinOrDigitalDollarsRoute,
   EnBlogSaveOrPayOffDebtRoute: EnBlogSaveOrPayOffDebtRoute,

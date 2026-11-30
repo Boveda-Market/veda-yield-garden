@@ -37,12 +37,14 @@ import usdPhoneCoverAsset from "@/assets/blog/dollars-phone-latam.jpg.asset.json
 import btcMinCoverAsset from "@/assets/blog/bitcoin-minimum-start.jpg.asset.json";
 import btcOrUsdCoverAsset from "@/assets/blog/bitcoin-or-dollars-jars.jpg.asset.json";
 import inflationCoverAsset from "@/assets/blog/inflation-basket.jpg.asset.json";
+import quickLoanCoverAsset from "@/assets/blog/quick-loan-folder.jpg.asset.json";
 import remitCoverAsset from "@/assets/blog/remittances-pr-family.jpg.asset.json";
 import appGoneCoverAsset from "@/assets/blog/app-gone-key.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/que-piden-para-un-prestamo-rapido-puerto-rico": "quickloan",
   "/blog/que-pasa-con-mi-dinero-si-boveda-desaparece": "appgone",
   "/blog/cuanto-minimo-empezar-bitcoin": "btcmin",
   "/blog/ahorrar-en-bitcoin-o-dolares-digitales": "btcorusd",
@@ -86,6 +88,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  quickloan: {
+    url: quickLoanCoverAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: un hombre en la marquesina de su casa en Bayamón organiza una carpeta de documentos y mira su celular junto a su carro con el bonete abierto.",
+    altEn: "Ink-and-watercolor illustration: a man in his Bayamón carport organizes a folder of documents and checks his phone beside his car with the hood open.",
+    capEs: "Escena ilustrativa: llegar con los papeles listos evita vueltas, pero no garantiza la aprobación.",
+    capEn: "Illustrative scene: having your papers ready saves trips, but doesn't guarantee approval.",
+  },
   appgone: {
     url: appGoneCoverAsset.url, width: 1536, height: 1024,
     altEs: "Ilustración en tinta y acuarela: un hombre en su cocina de Carolina mira con calma su celular mientras sostiene una llave pequeña, junto a una libreta y un café.",
