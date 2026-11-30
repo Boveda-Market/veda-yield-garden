@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/solicitar-pan-en-linea-o-en-oficina", toEn: "/en/blog/apply-for-pan-online-or-in-person", date: "2026-11-30", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Vas a solicitar el PAN en Puerto Rico: ¿qué puedes hacer en línea y qué requiere ir a una oficina?",
+    titleEn: "Applying for PAN in Puerto Rico: What Can You Do Online, and What Requires an Office Visit?",
+    desc: "Qué permite hacer ADSEF Digital para el PAN, cuándo toca ir a la oficina local y cómo cuidar tus datos, según la hoja oficial de requisitos.",
+    descEn: "What ADSEF Digital lets you do for PAN, when you need the local office and how to protect your data, per the official requirements sheet.",
+  },
+  {
     to: "/blog/que-es-el-pan-y-snap-puerto-rico", toEn: "/en/blog/what-is-pan-vs-snap-puerto-rico", date: "2026-11-30", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Buscas asistencia nutricional en Puerto Rico: qué es el PAN y por qué no es lo mismo que SNAP",

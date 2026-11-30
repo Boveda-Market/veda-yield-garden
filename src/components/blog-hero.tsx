@@ -40,13 +40,15 @@ import inflationCoverAsset from "@/assets/blog/inflation-basket.jpg.asset.json";
 import quickLoanCoverAsset from "@/assets/blog/quick-loan-folder.jpg.asset.json";
 import loanScamCoverAsset from "@/assets/blog/loan-scam-pause.jpg.asset.json";
 import panCoverAsset from "@/assets/blog/pan-snap-kitchen.jpg.asset.json";
+import panOnlineAsset from "@/assets/blog/pan-online-office.jpg.asset.json";
 import remitCoverAsset from "@/assets/blog/remittances-pr-family.jpg.asset.json";
 import appGoneCoverAsset from "@/assets/blog/app-gone-key.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
   "/blog/que-es-el-pan-y-snap-puerto-rico": "pan",
+  "/blog/solicitar-pan-en-linea-o-en-oficina": "panonline",
   "/blog/senales-estafa-prestamo-puerto-rico": "loanscam",
   "/blog/que-piden-para-un-prestamo-rapido-puerto-rico": "quickloan",
   "/blog/que-pasa-con-mi-dinero-si-boveda-desaparece": "appgone",
@@ -92,6 +94,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  panonline: {
+    url: panOnlineAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: un hombre en la mesa de su cocina en Ponce revisa un formulario en el celular junto a una carpeta de documentos y una hoja de cita; por la ventana pasa una guagua pública frente a una oficina.",
+    altEn: "Ink-and-watercolor illustration: a man at his kitchen table in Ponce reviews a form on his phone beside a document folder and an appointment slip; outside, a público van passes an office building.",
+    capEs: "Escena ilustrativa: hacer en línea lo que se pueda y saber cuándo toca ir a la oficina.",
+    capEn: "Illustrative scene: do online what you can, and know when an office visit is needed.",
+  },
   pan: {
     url: panCoverAsset.url, width: 1536, height: 1024,
     altEs: "Ilustración en tinta y acuarela: una mujer en su cocina en Carolina mira su lista de compra y su celular, junto a arroz, habichuelas, plátanos y dos sobres separados sobre el mostrador.",

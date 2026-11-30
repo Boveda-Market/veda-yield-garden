@@ -83,6 +83,7 @@ import { Route as BlogQuePidenParaUnPrestamoRapidoPuertoRicoRouteImport } from '
 import { Route as BlogQueSignificaScamLikelyEstafasDefiRouteImport } from './routes/blog/que-significa-scam-likely-estafas-defi'
 import { Route as BlogSenalesEstafaPrestamoPuertoRicoRouteImport } from './routes/blog/senales-estafa-prestamo-puerto-rico'
 import { Route as BlogSitiosSecretosDineroDolaresDigitalesRouteImport } from './routes/blog/sitios-secretos-dinero-dolares-digitales'
+import { Route as BlogSolicitarPanEnLineaOEnOficinaRouteImport } from './routes/blog/solicitar-pan-en-linea-o-en-oficina'
 import { Route as BlogTrumpOfrece5000DolaresRouteImport } from './routes/blog/trump-ofrece-5000-dolares'
 import { Route as EnIndexRouteImport } from './routes/en/index'
 import { Route as EnAboutRouteImport } from './routes/en/about'
@@ -134,6 +135,7 @@ import { Route as GuiasTransferirDesdeRobinhoodRouteImport } from './routes/guia
 import { Route as GuiasTransferirDesdeVenmoRouteImport } from './routes/guias/transferir-desde-venmo'
 import { Route as GuiasVerificarPosicionMeteoraRouteImport } from './routes/guias/verificar-posicion-meteora'
 import { Route as EnBlogIndexRouteImport } from './routes/en/blog/index'
+import { Route as EnBlogApplyForPanOnlineOrInPersonRouteImport } from './routes/en/blog/apply-for-pan-online-or-in-person'
 import { Route as EnBlogAthMovilOrDigitalDollarsRouteImport } from './routes/en/blog/ath-movil-or-digital-dollars'
 import { Route as EnBlogBestSavingsInterestPuertoRicoRouteImport } from './routes/en/blog/best-savings-interest-puerto-rico'
 import { Route as EnBlogBinanceHackKeysRouteImport } from './routes/en/blog/binance-hack-keys'
@@ -620,6 +622,12 @@ const BlogSitiosSecretosDineroDolaresDigitalesRoute =
     path: '/blog/sitios-secretos-dinero-dolares-digitales',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogSolicitarPanEnLineaOEnOficinaRoute =
+  BlogSolicitarPanEnLineaOEnOficinaRouteImport.update({
+    id: '/blog/solicitar-pan-en-linea-o-en-oficina',
+    path: '/blog/solicitar-pan-en-linea-o-en-oficina',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogTrumpOfrece5000DolaresRoute =
   BlogTrumpOfrece5000DolaresRouteImport.update({
     id: '/blog/trump-ofrece-5000-dolares',
@@ -892,6 +900,12 @@ const EnBlogIndexRoute = EnBlogIndexRouteImport.update({
   path: '/en/blog/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnBlogApplyForPanOnlineOrInPersonRoute =
+  EnBlogApplyForPanOnlineOrInPersonRouteImport.update({
+    id: '/en/blog/apply-for-pan-online-or-in-person',
+    path: '/en/blog/apply-for-pan-online-or-in-person',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogAthMovilOrDigitalDollarsRoute =
   EnBlogAthMovilOrDigitalDollarsRouteImport.update({
     id: '/en/blog/ath-movil-or-digital-dollars',
@@ -1433,6 +1447,7 @@ export interface FileRoutesByFullPath {
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
+  '/blog/solicitar-pan-en-linea-o-en-oficina': typeof BlogSolicitarPanEnLineaOEnOficinaRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
   '/en/about': typeof EnAboutRoute
   '/en/bitcoin': typeof EnBitcoinRoute
@@ -1484,6 +1499,7 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/en/': typeof EnIndexRoute
   '/guias/': typeof GuiasIndexRoute
+  '/en/blog/apply-for-pan-online-or-in-person': typeof EnBlogApplyForPanOnlineOrInPersonRoute
   '/en/blog/ath-movil-or-digital-dollars': typeof EnBlogAthMovilOrDigitalDollarsRoute
   '/en/blog/best-savings-interest-puerto-rico': typeof EnBlogBestSavingsInterestPuertoRicoRoute
   '/en/blog/binance-hack-keys': typeof EnBlogBinanceHackKeysRoute
@@ -1640,6 +1656,7 @@ export interface FileRoutesByTo {
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
+  '/blog/solicitar-pan-en-linea-o-en-oficina': typeof BlogSolicitarPanEnLineaOEnOficinaRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
   '/en/about': typeof EnAboutRoute
   '/en/bitcoin': typeof EnBitcoinRoute
@@ -1691,6 +1708,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/en': typeof EnIndexRoute
   '/guias': typeof GuiasIndexRoute
+  '/en/blog/apply-for-pan-online-or-in-person': typeof EnBlogApplyForPanOnlineOrInPersonRoute
   '/en/blog/ath-movil-or-digital-dollars': typeof EnBlogAthMovilOrDigitalDollarsRoute
   '/en/blog/best-savings-interest-puerto-rico': typeof EnBlogBestSavingsInterestPuertoRicoRoute
   '/en/blog/binance-hack-keys': typeof EnBlogBinanceHackKeysRoute
@@ -1848,6 +1866,7 @@ export interface FileRoutesById {
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
+  '/blog/solicitar-pan-en-linea-o-en-oficina': typeof BlogSolicitarPanEnLineaOEnOficinaRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
   '/en/about': typeof EnAboutRoute
   '/en/bitcoin': typeof EnBitcoinRoute
@@ -1899,6 +1918,7 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/en/': typeof EnIndexRoute
   '/guias/': typeof GuiasIndexRoute
+  '/en/blog/apply-for-pan-online-or-in-person': typeof EnBlogApplyForPanOnlineOrInPersonRoute
   '/en/blog/ath-movil-or-digital-dollars': typeof EnBlogAthMovilOrDigitalDollarsRoute
   '/en/blog/best-savings-interest-puerto-rico': typeof EnBlogBestSavingsInterestPuertoRicoRoute
   '/en/blog/binance-hack-keys': typeof EnBlogBinanceHackKeysRoute
@@ -2057,6 +2077,7 @@ export interface FileRouteTypes {
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
+    | '/blog/solicitar-pan-en-linea-o-en-oficina'
     | '/blog/trump-ofrece-5000-dolares'
     | '/en/about'
     | '/en/bitcoin'
@@ -2108,6 +2129,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/en/'
     | '/guias/'
+    | '/en/blog/apply-for-pan-online-or-in-person'
     | '/en/blog/ath-movil-or-digital-dollars'
     | '/en/blog/best-savings-interest-puerto-rico'
     | '/en/blog/binance-hack-keys'
@@ -2264,6 +2286,7 @@ export interface FileRouteTypes {
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
+    | '/blog/solicitar-pan-en-linea-o-en-oficina'
     | '/blog/trump-ofrece-5000-dolares'
     | '/en/about'
     | '/en/bitcoin'
@@ -2315,6 +2338,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/en'
     | '/guias'
+    | '/en/blog/apply-for-pan-online-or-in-person'
     | '/en/blog/ath-movil-or-digital-dollars'
     | '/en/blog/best-savings-interest-puerto-rico'
     | '/en/blog/binance-hack-keys'
@@ -2471,6 +2495,7 @@ export interface FileRouteTypes {
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
+    | '/blog/solicitar-pan-en-linea-o-en-oficina'
     | '/blog/trump-ofrece-5000-dolares'
     | '/en/about'
     | '/en/bitcoin'
@@ -2522,6 +2547,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/en/'
     | '/guias/'
+    | '/en/blog/apply-for-pan-online-or-in-person'
     | '/en/blog/ath-movil-or-digital-dollars'
     | '/en/blog/best-savings-interest-puerto-rico'
     | '/en/blog/binance-hack-keys'
@@ -2679,6 +2705,7 @@ export interface RootRouteChildren {
   BlogQueSignificaScamLikelyEstafasDefiRoute: typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   BlogSenalesEstafaPrestamoPuertoRicoRoute: typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   BlogSitiosSecretosDineroDolaresDigitalesRoute: typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
+  BlogSolicitarPanEnLineaOEnOficinaRoute: typeof BlogSolicitarPanEnLineaOEnOficinaRoute
   BlogTrumpOfrece5000DolaresRoute: typeof BlogTrumpOfrece5000DolaresRoute
   EnAboutRoute: typeof EnAboutRoute
   EnBitcoinRoute: typeof EnBitcoinRoute
@@ -2730,6 +2757,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   EnIndexRoute: typeof EnIndexRoute
   GuiasIndexRoute: typeof GuiasIndexRoute
+  EnBlogApplyForPanOnlineOrInPersonRoute: typeof EnBlogApplyForPanOnlineOrInPersonRoute
   EnBlogAthMovilOrDigitalDollarsRoute: typeof EnBlogAthMovilOrDigitalDollarsRoute
   EnBlogBestSavingsInterestPuertoRicoRoute: typeof EnBlogBestSavingsInterestPuertoRicoRoute
   EnBlogBinanceHackKeysRoute: typeof EnBlogBinanceHackKeysRoute
@@ -3333,6 +3361,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSitiosSecretosDineroDolaresDigitalesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/solicitar-pan-en-linea-o-en-oficina': {
+      id: '/blog/solicitar-pan-en-linea-o-en-oficina'
+      path: '/blog/solicitar-pan-en-linea-o-en-oficina'
+      fullPath: '/blog/solicitar-pan-en-linea-o-en-oficina'
+      preLoaderRoute: typeof BlogSolicitarPanEnLineaOEnOficinaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/trump-ofrece-5000-dolares': {
       id: '/blog/trump-ofrece-5000-dolares'
       path: '/blog/trump-ofrece-5000-dolares'
@@ -3688,6 +3723,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog'
       fullPath: '/en/blog/'
       preLoaderRoute: typeof EnBlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/apply-for-pan-online-or-in-person': {
+      id: '/en/blog/apply-for-pan-online-or-in-person'
+      path: '/en/blog/apply-for-pan-online-or-in-person'
+      fullPath: '/en/blog/apply-for-pan-online-or-in-person'
+      preLoaderRoute: typeof EnBlogApplyForPanOnlineOrInPersonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/ath-movil-or-digital-dollars': {
@@ -4345,6 +4387,8 @@ const rootRouteChildren: RootRouteChildren = {
     BlogSenalesEstafaPrestamoPuertoRicoRoute,
   BlogSitiosSecretosDineroDolaresDigitalesRoute:
     BlogSitiosSecretosDineroDolaresDigitalesRoute,
+  BlogSolicitarPanEnLineaOEnOficinaRoute:
+    BlogSolicitarPanEnLineaOEnOficinaRoute,
   BlogTrumpOfrece5000DolaresRoute: BlogTrumpOfrece5000DolaresRoute,
   EnAboutRoute: EnAboutRoute,
   EnBitcoinRoute: EnBitcoinRoute,
@@ -4396,6 +4440,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   EnIndexRoute: EnIndexRoute,
   GuiasIndexRoute: GuiasIndexRoute,
+  EnBlogApplyForPanOnlineOrInPersonRoute:
+    EnBlogApplyForPanOnlineOrInPersonRoute,
   EnBlogAthMovilOrDigitalDollarsRoute: EnBlogAthMovilOrDigitalDollarsRoute,
   EnBlogBestSavingsInterestPuertoRicoRoute:
     EnBlogBestSavingsInterestPuertoRicoRoute,
