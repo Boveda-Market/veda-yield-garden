@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/ahorrar-en-dolares-desde-colombia", toEn: "/en/blog/saving-dollars-from-colombia", date: "2026-11-30", minutes: 7, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Cobras en pesos y quieres separar dólares: cómo empezar a ahorrar desde Colombia",
+    titleEn: "You Earn Pesos and Want to Set Dollars Aside: How to Start Saving from Colombia",
+    desc: "De los pesos del sueldo a los dólares digitales: qué revisar en cada tramo, qué dice la Superintendencia Financiera, cómo funcionan Fogafín y Fogacoop, y por qué una bóveda no es un depósito.",
+    descEn: "From paycheck pesos to digital dollars: what to check on every leg, what the Superintendencia Financiera says, how Fogafín and Fogacoop work, and why a vault is not a deposit.",
+  },
+  {
     to: "/blog/comprar-casa-puerto-rico", toEn: "/en/blog/home-buying-assistance-puerto-rico", date: "2026-11-29", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Quieres comprar casa en Puerto Rico: qué ayudas buscar y cómo cuidar el ahorro del pronto",

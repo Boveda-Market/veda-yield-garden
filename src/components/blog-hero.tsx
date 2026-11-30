@@ -25,10 +25,12 @@ import bizCoverAsset from "@/assets/blog/small-business-boost.jpg.asset.json";
 import benefitsCoverAsset from "@/assets/blog/saving-with-benefits.jpg.asset.json";
 import thanksgivingCover from "@/assets/blog/thanksgiving-real-progress.jpg.asset.json";
 import homeBuyCoverAsset from "@/assets/blog/home-buying-assistance.jpg.asset.json";
+import colombiaCoverAsset from "@/assets/blog/colombia-pesos-to-dollars.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/ahorrar-en-dolares-desde-colombia": "colombia",
   "/blog/comprar-casa-puerto-rico": "homebuy",
   "/blog/ahorrar-y-recibir-ayudas": "benefits",
   "/blog/ayudas-pequenos-negocios": "smallbiz",
@@ -60,6 +62,14 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  colombia: {
+    url: colombiaCoverAsset.url,
+    width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: de noche, una mujer en su cocina mira el celular; sobre la mesa hay un sobre con billetes, monedas, una taza de café y una hoja dibujada que muestra el paso de una moneda a un billete y de ahí a una billetera; por la ventana se ve la ciudad en la ladera con una ermita iluminada arriba.",
+    altEn: "Ink-and-watercolor illustration: at night, a woman in her kitchen looks at her phone; on the table there is an envelope with bills, coins, a coffee mug and a drawn sheet showing a coin turning into a bill and then into a wallet; through the window, the city climbs a hill with a lit chapel on top.",
+    capEs: "Escena ilustrativa: antes de comprar dólares, conviene tener dibujado el recorrido completo, incluida la vuelta.",
+    capEn: "Illustrative scene: before buying dollars, it pays to have the whole route drawn, including the way back.",
+  },
   homebuy: {
     url: homeBuyCoverAsset.url,
     width: 1536, height: 1024,
