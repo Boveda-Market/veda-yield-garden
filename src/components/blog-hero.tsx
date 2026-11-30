@@ -29,9 +29,12 @@ import colombiaCoverAsset from "@/assets/blog/colombia-pesos-to-dollars.jpg.asse
 
 import travelCoverAsset from "@/assets/blog/dominican-travel-savings.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel";
+import currencyCoverAsset from "@/assets/blog/dominican-pesos-dollars-goals.jpg.asset.json";
+
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/ahorrar-pesos-o-dolares-republica-dominicana": "dominicangoals",
   "/blog/ahorrar-viaje-republica-dominicana-dolares-euros": "dominicantravel",
   "/blog/ahorrar-en-dolares-desde-colombia": "colombia",
   "/blog/comprar-casa-puerto-rico": "homebuy",
@@ -65,6 +68,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  dominicangoals: {
+    url: currencyCoverAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: un hombre separa billetes y monedas en sobres sobre su mesa, junto a compras, facturas y un cuaderno; por la ventana se ve un colmado dominicano.",
+    altEn: "Ink-and-watercolor illustration: a man sorts bills and coins into envelopes at his table, beside groceries, bills and a notebook; a Dominican neighborhood store is visible through the window.",
+    capEs: "Escena ilustrativa: los cuartos de la compra y los de una meta futura no tienen el mismo trabajo.",
+    capEn: "Illustrative scene: grocery money and savings for a future goal have different jobs.",
+  },
   dominicantravel: {
     url: travelCoverAsset.url, width: 1536, height: 1024,
     altEs: "Ilustración en tinta y acuarela: una mujer planifica su viaje en una mesa de cocina con sobres, monedas, un cuaderno, una postal de Madrid y una maleta; por la ventana se ve Santiago de los Caballeros.",

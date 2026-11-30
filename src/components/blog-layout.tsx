@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/ahorrar-pesos-o-dolares-republica-dominicana", toEn: "/en/blog/save-pesos-or-dollars-dominican-republic", date: "2026-11-30", minutes: 6, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Gastas en pesos dominicanos y quieres ahorrar: ¿pesos o dólares para cada meta?",
+    titleEn: "You Spend in Dominican Pesos and Want to Save: Pesos or Dollars for Each Goal?",
+    desc: "Pesos para los gastos cercanos, dólares para metas que los requieren: cómo comparar cambio, disponibilidad y riesgos con fuentes oficiales dominicanas.",
+    descEn: "Pesos for near-term expenses, dollars for goals that require them: compare exchange costs, access and risks using official Dominican sources.",
+  },
+  {
     to: "/blog/ahorrar-viaje-republica-dominicana-dolares-euros", toEn: "/en/blog/travel-savings-dominican-republic-dollars-euros", date: "2026-11-30", minutes: 7, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Ahorras para un viaje desde República Dominicana: ¿dólares o euros?",

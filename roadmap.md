@@ -220,3 +220,6 @@
 
 # Borrador aprobado: viaje desde República Dominicana
 - [x] Verificar fuentes oficiales, incorporar versiones ES/EN con portada y enlaces internos, conservar el borrador y marcarlo escrito; teléfono/escritorio y 12 pruebas correctas.
+
+# Borrador aprobado: pesos o dólares por meta
+- [x] Fuentes oficiales verificadas; artículo ES/EN y portada incorporados; blog, teléfono/escritorio y 12 pruebas correctos; borradores conservados.

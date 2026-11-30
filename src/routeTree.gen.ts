@@ -44,6 +44,7 @@ import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogAhorrarEnCooperativaRouteImport } from './routes/blog/ahorrar-en-cooperativa'
 import { Route as BlogAhorrarEnDolaresDesdeColombiaRouteImport } from './routes/blog/ahorrar-en-dolares-desde-colombia'
 import { Route as BlogAhorrarOPagarDeudasRouteImport } from './routes/blog/ahorrar-o-pagar-deudas'
+import { Route as BlogAhorrarPesosODolaresRepublicaDominicanaRouteImport } from './routes/blog/ahorrar-pesos-o-dolares-republica-dominicana'
 import { Route as BlogAhorrarViajeRepublicaDominicanaDolaresEurosRouteImport } from './routes/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
 import { Route as BlogAhorrarVsInvertirRouteImport } from './routes/blog/ahorrar-vs-invertir'
 import { Route as BlogAhorrarYRecibirAyudasRouteImport } from './routes/blog/ahorrar-y-recibir-ayudas'
@@ -137,6 +138,7 @@ import { Route as EnBlogMeteoraHistoryAndHowItWorksRouteImport } from './routes/
 import { Route as EnBlogMythGettingRichOvernightCryptoLawsRouteImport } from './routes/en/blog/myth-getting-rich-overnight-crypto-laws'
 import { Route as EnBlogQuickLoanDontBurnItBitcoinRouteImport } from './routes/en/blog/quick-loan-dont-burn-it-bitcoin'
 import { Route as EnBlogSaveOrPayOffDebtRouteImport } from './routes/en/blog/save-or-pay-off-debt'
+import { Route as EnBlogSavePesosOrDollarsDominicanRepublicRouteImport } from './routes/en/blog/save-pesos-or-dollars-dominican-republic'
 import { Route as EnBlogSavingDollarsFromColombiaRouteImport } from './routes/en/blog/saving-dollars-from-colombia'
 import { Route as EnBlogSavingVsInvestingRouteImport } from './routes/en/blog/saving-vs-investing'
 import { Route as EnBlogSavingWhileReceivingBenefitsRouteImport } from './routes/en/blog/saving-while-receiving-benefits'
@@ -362,6 +364,12 @@ const BlogAhorrarOPagarDeudasRoute = BlogAhorrarOPagarDeudasRouteImport.update({
   path: '/blog/ahorrar-o-pagar-deudas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogAhorrarPesosODolaresRepublicaDominicanaRoute =
+  BlogAhorrarPesosODolaresRepublicaDominicanaRouteImport.update({
+    id: '/blog/ahorrar-pesos-o-dolares-republica-dominicana',
+    path: '/blog/ahorrar-pesos-o-dolares-republica-dominicana',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute =
   BlogAhorrarViajeRepublicaDominicanaDolaresEurosRouteImport.update({
     id: '/blog/ahorrar-viaje-republica-dominicana-dolares-euros',
@@ -879,6 +887,12 @@ const EnBlogSaveOrPayOffDebtRoute = EnBlogSaveOrPayOffDebtRouteImport.update({
   path: '/en/blog/save-or-pay-off-debt',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnBlogSavePesosOrDollarsDominicanRepublicRoute =
+  EnBlogSavePesosOrDollarsDominicanRepublicRouteImport.update({
+    id: '/en/blog/save-pesos-or-dollars-dominican-republic',
+    path: '/en/blog/save-pesos-or-dollars-dominican-republic',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogSavingDollarsFromColombiaRoute =
   EnBlogSavingDollarsFromColombiaRouteImport.update({
     id: '/en/blog/saving-dollars-from-colombia',
@@ -1185,6 +1199,7 @@ export interface FileRoutesByFullPath {
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
   '/blog/ahorrar-o-pagar-deudas': typeof BlogAhorrarOPagarDeudasRoute
+  '/blog/ahorrar-pesos-o-dolares-republica-dominicana': typeof BlogAhorrarPesosODolaresRepublicaDominicanaRoute
   '/blog/ahorrar-viaje-republica-dominicana-dolares-euros': typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
@@ -1278,6 +1293,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   '/en/blog/save-or-pay-off-debt': typeof EnBlogSaveOrPayOffDebtRoute
+  '/en/blog/save-pesos-or-dollars-dominican-republic': typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
   '/en/blog/saving-dollars-from-colombia': typeof EnBlogSavingDollarsFromColombiaRoute
   '/en/blog/saving-vs-investing': typeof EnBlogSavingVsInvestingRoute
   '/en/blog/saving-while-receiving-benefits': typeof EnBlogSavingWhileReceivingBenefitsRoute
@@ -1362,6 +1378,7 @@ export interface FileRoutesByTo {
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
   '/blog/ahorrar-o-pagar-deudas': typeof BlogAhorrarOPagarDeudasRoute
+  '/blog/ahorrar-pesos-o-dolares-republica-dominicana': typeof BlogAhorrarPesosODolaresRepublicaDominicanaRoute
   '/blog/ahorrar-viaje-republica-dominicana-dolares-euros': typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
@@ -1455,6 +1472,7 @@ export interface FileRoutesByTo {
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   '/en/blog/save-or-pay-off-debt': typeof EnBlogSaveOrPayOffDebtRoute
+  '/en/blog/save-pesos-or-dollars-dominican-republic': typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
   '/en/blog/saving-dollars-from-colombia': typeof EnBlogSavingDollarsFromColombiaRoute
   '/en/blog/saving-vs-investing': typeof EnBlogSavingVsInvestingRoute
   '/en/blog/saving-while-receiving-benefits': typeof EnBlogSavingWhileReceivingBenefitsRoute
@@ -1540,6 +1558,7 @@ export interface FileRoutesById {
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
   '/blog/ahorrar-o-pagar-deudas': typeof BlogAhorrarOPagarDeudasRoute
+  '/blog/ahorrar-pesos-o-dolares-republica-dominicana': typeof BlogAhorrarPesosODolaresRepublicaDominicanaRoute
   '/blog/ahorrar-viaje-republica-dominicana-dolares-euros': typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
@@ -1633,6 +1652,7 @@ export interface FileRoutesById {
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   '/en/blog/save-or-pay-off-debt': typeof EnBlogSaveOrPayOffDebtRoute
+  '/en/blog/save-pesos-or-dollars-dominican-republic': typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
   '/en/blog/saving-dollars-from-colombia': typeof EnBlogSavingDollarsFromColombiaRoute
   '/en/blog/saving-vs-investing': typeof EnBlogSavingVsInvestingRoute
   '/en/blog/saving-while-receiving-benefits': typeof EnBlogSavingWhileReceivingBenefitsRoute
@@ -1719,6 +1739,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-en-dolares-desde-colombia'
     | '/blog/ahorrar-o-pagar-deudas'
+    | '/blog/ahorrar-pesos-o-dolares-republica-dominicana'
     | '/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
@@ -1812,6 +1833,7 @@ export interface FileRouteTypes {
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
     | '/en/blog/save-or-pay-off-debt'
+    | '/en/blog/save-pesos-or-dollars-dominican-republic'
     | '/en/blog/saving-dollars-from-colombia'
     | '/en/blog/saving-vs-investing'
     | '/en/blog/saving-while-receiving-benefits'
@@ -1896,6 +1918,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-en-dolares-desde-colombia'
     | '/blog/ahorrar-o-pagar-deudas'
+    | '/blog/ahorrar-pesos-o-dolares-republica-dominicana'
     | '/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
@@ -1989,6 +2012,7 @@ export interface FileRouteTypes {
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
     | '/en/blog/save-or-pay-off-debt'
+    | '/en/blog/save-pesos-or-dollars-dominican-republic'
     | '/en/blog/saving-dollars-from-colombia'
     | '/en/blog/saving-vs-investing'
     | '/en/blog/saving-while-receiving-benefits'
@@ -2073,6 +2097,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-en-dolares-desde-colombia'
     | '/blog/ahorrar-o-pagar-deudas'
+    | '/blog/ahorrar-pesos-o-dolares-republica-dominicana'
     | '/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
@@ -2166,6 +2191,7 @@ export interface FileRouteTypes {
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
     | '/en/blog/save-or-pay-off-debt'
+    | '/en/blog/save-pesos-or-dollars-dominican-republic'
     | '/en/blog/saving-dollars-from-colombia'
     | '/en/blog/saving-vs-investing'
     | '/en/blog/saving-while-receiving-benefits'
@@ -2251,6 +2277,7 @@ export interface RootRouteChildren {
   BlogAhorrarEnCooperativaRoute: typeof BlogAhorrarEnCooperativaRoute
   BlogAhorrarEnDolaresDesdeColombiaRoute: typeof BlogAhorrarEnDolaresDesdeColombiaRoute
   BlogAhorrarOPagarDeudasRoute: typeof BlogAhorrarOPagarDeudasRoute
+  BlogAhorrarPesosODolaresRepublicaDominicanaRoute: typeof BlogAhorrarPesosODolaresRepublicaDominicanaRoute
   BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute: typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   BlogAhorrarVsInvertirRoute: typeof BlogAhorrarVsInvertirRoute
   BlogAhorrarYRecibirAyudasRoute: typeof BlogAhorrarYRecibirAyudasRoute
@@ -2344,6 +2371,7 @@ export interface RootRouteChildren {
   EnBlogMythGettingRichOvernightCryptoLawsRoute: typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   EnBlogQuickLoanDontBurnItBitcoinRoute: typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   EnBlogSaveOrPayOffDebtRoute: typeof EnBlogSaveOrPayOffDebtRoute
+  EnBlogSavePesosOrDollarsDominicanRepublicRoute: typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
   EnBlogSavingDollarsFromColombiaRoute: typeof EnBlogSavingDollarsFromColombiaRoute
   EnBlogSavingVsInvestingRoute: typeof EnBlogSavingVsInvestingRoute
   EnBlogSavingWhileReceivingBenefitsRoute: typeof EnBlogSavingWhileReceivingBenefitsRoute
@@ -2639,6 +2667,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/ahorrar-o-pagar-deudas'
       fullPath: '/blog/ahorrar-o-pagar-deudas'
       preLoaderRoute: typeof BlogAhorrarOPagarDeudasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/ahorrar-pesos-o-dolares-republica-dominicana': {
+      id: '/blog/ahorrar-pesos-o-dolares-republica-dominicana'
+      path: '/blog/ahorrar-pesos-o-dolares-republica-dominicana'
+      fullPath: '/blog/ahorrar-pesos-o-dolares-republica-dominicana'
+      preLoaderRoute: typeof BlogAhorrarPesosODolaresRepublicaDominicanaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/ahorrar-viaje-republica-dominicana-dolares-euros': {
@@ -3292,6 +3327,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogSaveOrPayOffDebtRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/save-pesos-or-dollars-dominican-republic': {
+      id: '/en/blog/save-pesos-or-dollars-dominican-republic'
+      path: '/en/blog/save-pesos-or-dollars-dominican-republic'
+      fullPath: '/en/blog/save-pesos-or-dollars-dominican-republic'
+      preLoaderRoute: typeof EnBlogSavePesosOrDollarsDominicanRepublicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/saving-dollars-from-colombia': {
       id: '/en/blog/saving-dollars-from-colombia'
       path: '/en/blog/saving-dollars-from-colombia'
@@ -3660,6 +3702,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogAhorrarEnDolaresDesdeColombiaRoute:
     BlogAhorrarEnDolaresDesdeColombiaRoute,
   BlogAhorrarOPagarDeudasRoute: BlogAhorrarOPagarDeudasRoute,
+  BlogAhorrarPesosODolaresRepublicaDominicanaRoute:
+    BlogAhorrarPesosODolaresRepublicaDominicanaRoute,
   BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute:
     BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute,
   BlogAhorrarVsInvertirRoute: BlogAhorrarVsInvertirRoute,
@@ -3767,6 +3811,8 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogMythGettingRichOvernightCryptoLawsRoute,
   EnBlogQuickLoanDontBurnItBitcoinRoute: EnBlogQuickLoanDontBurnItBitcoinRoute,
   EnBlogSaveOrPayOffDebtRoute: EnBlogSaveOrPayOffDebtRoute,
+  EnBlogSavePesosOrDollarsDominicanRepublicRoute:
+    EnBlogSavePesosOrDollarsDominicanRepublicRoute,
   EnBlogSavingDollarsFromColombiaRoute: EnBlogSavingDollarsFromColombiaRoute,
   EnBlogSavingVsInvestingRoute: EnBlogSavingVsInvestingRoute,
   EnBlogSavingWhileReceivingBenefitsRoute:
