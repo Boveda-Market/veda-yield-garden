@@ -44,6 +44,7 @@ import { Route as TrumpRouteImport } from './routes/trump'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
+import { Route as BlogAccionesEtfOCuentaDeAhorroRouteImport } from './routes/blog/acciones-etf-o-cuenta-de-ahorro'
 import { Route as BlogAhorrarEnBitcoinODolaresDigitalesRouteImport } from './routes/blog/ahorrar-en-bitcoin-o-dolares-digitales'
 import { Route as BlogAhorrarEnCooperativaRouteImport } from './routes/blog/ahorrar-en-cooperativa'
 import { Route as BlogAhorrarEnDolaresDesdeColombiaRouteImport } from './routes/blog/ahorrar-en-dolares-desde-colombia'
@@ -182,6 +183,7 @@ import { Route as EnBlogSavingWhileReceivingBenefitsRouteImport } from './routes
 import { Route as EnBlogSecretSitesMakeMoneyDigitalDollarsRouteImport } from './routes/en/blog/secret-sites-make-money-digital-dollars'
 import { Route as EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRouteImport } from './routes/en/blog/send-money-puerto-rico-dominican-republic-colombia'
 import { Route as EnBlogSmallBusinessAssistancePuertoRicoRouteImport } from './routes/en/blog/small-business-assistance-puerto-rico'
+import { Route as EnBlogStocksEtfsOrASavingsAccountRouteImport } from './routes/en/blog/stocks-etfs-or-a-savings-account'
 import { Route as EnBlogTravelSavingsDominicanRepublicDollarsEurosRouteImport } from './routes/en/blog/travel-savings-dominican-republic-dollars-euros'
 import { Route as EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRouteImport } from './routes/en/blog/what-happens-to-my-money-if-boveda-disappears'
 import { Route as EnBlogWhatIsGta6CoinRouteImport } from './routes/en/blog/what-is-gta6-coin'
@@ -405,6 +407,12 @@ const BlogIndexRoute = BlogIndexRouteImport.update({
   path: '/blog/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogAccionesEtfOCuentaDeAhorroRoute =
+  BlogAccionesEtfOCuentaDeAhorroRouteImport.update({
+    id: '/blog/acciones-etf-o-cuenta-de-ahorro',
+    path: '/blog/acciones-etf-o-cuenta-de-ahorro',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogAhorrarEnBitcoinODolaresDigitalesRoute =
   BlogAhorrarEnBitcoinODolaresDigitalesRouteImport.update({
     id: '/blog/ahorrar-en-bitcoin-o-dolares-digitales',
@@ -1189,6 +1197,12 @@ const EnBlogSmallBusinessAssistancePuertoRicoRoute =
     path: '/en/blog/small-business-assistance-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogStocksEtfsOrASavingsAccountRoute =
+  EnBlogStocksEtfsOrASavingsAccountRouteImport.update({
+    id: '/en/blog/stocks-etfs-or-a-savings-account',
+    path: '/en/blog/stocks-etfs-or-a-savings-account',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute =
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRouteImport.update({
     id: '/en/blog/travel-savings-dominican-republic-dollars-euros',
@@ -1490,6 +1504,7 @@ export interface FileRoutesByFullPath {
   '/trump': typeof TrumpRoute
   '/wallet': typeof WalletRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/blog/acciones-etf-o-cuenta-de-ahorro': typeof BlogAccionesEtfOCuentaDeAhorroRoute
   '/blog/ahorrar-en-bitcoin-o-dolares-digitales': typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
@@ -1628,6 +1643,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/send-money-puerto-rico-dominican-republic-colombia': typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
+  '/en/blog/stocks-etfs-or-a-savings-account': typeof EnBlogStocksEtfsOrASavingsAccountRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
@@ -1711,6 +1727,7 @@ export interface FileRoutesByTo {
   '/trump': typeof TrumpRoute
   '/wallet': typeof WalletRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/blog/acciones-etf-o-cuenta-de-ahorro': typeof BlogAccionesEtfOCuentaDeAhorroRoute
   '/blog/ahorrar-en-bitcoin-o-dolares-digitales': typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
@@ -1849,6 +1866,7 @@ export interface FileRoutesByTo {
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/send-money-puerto-rico-dominican-republic-colombia': typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
+  '/en/blog/stocks-etfs-or-a-savings-account': typeof EnBlogStocksEtfsOrASavingsAccountRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
@@ -1933,6 +1951,7 @@ export interface FileRoutesById {
   '/trump': typeof TrumpRoute
   '/wallet': typeof WalletRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/blog/acciones-etf-o-cuenta-de-ahorro': typeof BlogAccionesEtfOCuentaDeAhorroRoute
   '/blog/ahorrar-en-bitcoin-o-dolares-digitales': typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
@@ -2071,6 +2090,7 @@ export interface FileRoutesById {
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/send-money-puerto-rico-dominican-republic-colombia': typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
+  '/en/blog/stocks-etfs-or-a-savings-account': typeof EnBlogStocksEtfsOrASavingsAccountRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
@@ -2156,6 +2176,7 @@ export interface FileRouteTypes {
     | '/trump'
     | '/wallet'
     | '/.well-known/oauth-protected-resource'
+    | '/blog/acciones-etf-o-cuenta-de-ahorro'
     | '/blog/ahorrar-en-bitcoin-o-dolares-digitales'
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-en-dolares-desde-colombia'
@@ -2294,6 +2315,7 @@ export interface FileRouteTypes {
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/send-money-puerto-rico-dominican-republic-colombia'
     | '/en/blog/small-business-assistance-puerto-rico'
+    | '/en/blog/stocks-etfs-or-a-savings-account'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
     | '/en/blog/what-is-gta6-coin'
@@ -2377,6 +2399,7 @@ export interface FileRouteTypes {
     | '/trump'
     | '/wallet'
     | '/.well-known/oauth-protected-resource'
+    | '/blog/acciones-etf-o-cuenta-de-ahorro'
     | '/blog/ahorrar-en-bitcoin-o-dolares-digitales'
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-en-dolares-desde-colombia'
@@ -2515,6 +2538,7 @@ export interface FileRouteTypes {
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/send-money-puerto-rico-dominican-republic-colombia'
     | '/en/blog/small-business-assistance-puerto-rico'
+    | '/en/blog/stocks-etfs-or-a-savings-account'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
     | '/en/blog/what-is-gta6-coin'
@@ -2598,6 +2622,7 @@ export interface FileRouteTypes {
     | '/trump'
     | '/wallet'
     | '/.well-known/oauth-protected-resource'
+    | '/blog/acciones-etf-o-cuenta-de-ahorro'
     | '/blog/ahorrar-en-bitcoin-o-dolares-digitales'
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-en-dolares-desde-colombia'
@@ -2736,6 +2761,7 @@ export interface FileRouteTypes {
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/send-money-puerto-rico-dominican-republic-colombia'
     | '/en/blog/small-business-assistance-puerto-rico'
+    | '/en/blog/stocks-etfs-or-a-savings-account'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
     | '/en/blog/what-is-gta6-coin'
@@ -2820,6 +2846,7 @@ export interface RootRouteChildren {
   TrumpRoute: typeof TrumpRoute
   WalletRoute: typeof WalletRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  BlogAccionesEtfOCuentaDeAhorroRoute: typeof BlogAccionesEtfOCuentaDeAhorroRoute
   BlogAhorrarEnBitcoinODolaresDigitalesRoute: typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   BlogAhorrarEnCooperativaRoute: typeof BlogAhorrarEnCooperativaRoute
   BlogAhorrarEnDolaresDesdeColombiaRoute: typeof BlogAhorrarEnDolaresDesdeColombiaRoute
@@ -2958,6 +2985,7 @@ export interface RootRouteChildren {
   EnBlogSecretSitesMakeMoneyDigitalDollarsRoute: typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute: typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   EnBlogSmallBusinessAssistancePuertoRicoRoute: typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
+  EnBlogStocksEtfsOrASavingsAccountRoute: typeof EnBlogStocksEtfsOrASavingsAccountRoute
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute: typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute: typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   EnBlogWhatIsGta6CoinRoute: typeof EnBlogWhatIsGta6CoinRoute
@@ -3252,6 +3280,13 @@ declare module '@tanstack/react-router' {
       path: '/blog'
       fullPath: '/blog/'
       preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/acciones-etf-o-cuenta-de-ahorro': {
+      id: '/blog/acciones-etf-o-cuenta-de-ahorro'
+      path: '/blog/acciones-etf-o-cuenta-de-ahorro'
+      fullPath: '/blog/acciones-etf-o-cuenta-de-ahorro'
+      preLoaderRoute: typeof BlogAccionesEtfOCuentaDeAhorroRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/ahorrar-en-bitcoin-o-dolares-digitales': {
@@ -4220,6 +4255,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogSmallBusinessAssistancePuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/stocks-etfs-or-a-savings-account': {
+      id: '/en/blog/stocks-etfs-or-a-savings-account'
+      path: '/en/blog/stocks-etfs-or-a-savings-account'
+      fullPath: '/en/blog/stocks-etfs-or-a-savings-account'
+      preLoaderRoute: typeof EnBlogStocksEtfsOrASavingsAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/travel-savings-dominican-republic-dollars-euros': {
       id: '/en/blog/travel-savings-dominican-republic-dollars-euros'
       path: '/en/blog/travel-savings-dominican-republic-dollars-euros'
@@ -4581,6 +4623,7 @@ const rootRouteChildren: RootRouteChildren = {
   WalletRoute: WalletRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
+  BlogAccionesEtfOCuentaDeAhorroRoute: BlogAccionesEtfOCuentaDeAhorroRoute,
   BlogAhorrarEnBitcoinODolaresDigitalesRoute:
     BlogAhorrarEnBitcoinODolaresDigitalesRoute,
   BlogAhorrarEnCooperativaRoute: BlogAhorrarEnCooperativaRoute,
@@ -4763,6 +4806,8 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute,
   EnBlogSmallBusinessAssistancePuertoRicoRoute:
     EnBlogSmallBusinessAssistancePuertoRicoRoute,
+  EnBlogStocksEtfsOrASavingsAccountRoute:
+    EnBlogStocksEtfsOrASavingsAccountRoute,
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute:
     EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute,
   EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute:
