@@ -103,9 +103,9 @@ export function ThemeSections({ theme }: { theme?: string | undefined }) {
       <h2 className="font-display text-2xl font-bold">{t(f.howTitle)}</h2>
       <ol className="mt-5 grid gap-3 sm:grid-cols-3">{f.how.map(([h, d], i) => <li key={h} className="rounded-2xl border border-border bg-card p-4"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary font-display text-sm font-bold text-primary-foreground">{i + 1}</span><h3 className="mt-3 font-display font-bold">{t(h)}</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">{t(d)}</p></li>)}</ol>
     </section>
-    <section aria-label={t(chart.title)} className="mb-4 py-8">
+    {theme !== "bold" && <section aria-label={t(chart.title)} className="mb-4 py-8">
       <h2 className="mb-4 font-display text-2xl font-bold">{t(chart.title)}</h2>
       <VisitorBtcChart coin={chart.coin} />
-    </section>
+    </section>}
   </>;
 }
