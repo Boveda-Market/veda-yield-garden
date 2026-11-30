@@ -173,12 +173,10 @@ export const recordAffiliateFee = createServerFn({ method: "POST" })
 
 /** Only the account that proved ownership of the dedicated payout wallet may manage payouts. */
 export async function payoutAdmin(token: string) {
-  const { AFFILIATE_PAYOUT_WALLET } = await import("./affiliate");
   const ctx = await admin(token);
   const { OPERATOR_PRIVY_IDS } = await import("./operators");
-  if (OPERATOR_PRIVY_IDS.includes(ctx.id)) return ctx;
-  const { data } = await ctx.db.from("verified_wallets").select("privy_user_id").eq("wallet", AFFILIATE_PAYOUT_WALLET).maybeSingle();
-  if (!data || data.privy_user_id !== ctx.id) throw new Error("forbidden");
+  // Fixed server-side allowlist only: database wallet mappings are never trusted for admin access.
+  if (!OPERATOR_PRIVY_IDS.includes(ctx.id)) throw new Error("forbidden");
   return ctx;
 }
 
