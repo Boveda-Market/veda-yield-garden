@@ -27,6 +27,7 @@ import { Route as Gta6RouteImport } from './routes/gta6'
 import { Route as InteresCompuestoRouteImport } from './routes/interes-compuesto'
 import { Route as InteresesTuyosRouteImport } from './routes/intereses-tuyos'
 import { Route as InvitaRouteImport } from './routes/invita'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MercadosRouteImport } from './routes/mercados'
 import { Route as NotificacionesRouteImport } from './routes/notificaciones'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
@@ -40,6 +41,7 @@ import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as TraeTusMonedasRouteImport } from './routes/trae-tus-monedas'
 import { Route as TrumpRouteImport } from './routes/trump'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogAhorrarEnBitcoinODolaresDigitalesRouteImport } from './routes/blog/ahorrar-en-bitcoin-o-dolares-digitales'
 import { Route as BlogAhorrarEnCooperativaRouteImport } from './routes/blog/ahorrar-en-cooperativa'
@@ -297,6 +299,11 @@ const InvitaRoute = InvitaRouteImport.update({
   path: '/invita',
   getParentRoute: () => rootRouteImport,
 } as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MercadosRoute = MercadosRouteImport.update({
   id: '/mercados',
   path: '/mercados',
@@ -362,6 +369,12 @@ const WalletRoute = WalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -1323,6 +1336,7 @@ export interface FileRoutesByFullPath {
   '/interes-compuesto': typeof InteresCompuestoRoute
   '/intereses-tuyos': typeof InteresesTuyosRoute
   '/invita': typeof InvitaRoute
+  '/mcp': typeof McpRoute
   '/mercados': typeof MercadosRoute
   '/notificaciones': typeof NotificacionesRoute
   '/portfolio': typeof PortfolioRoute
@@ -1336,6 +1350,7 @@ export interface FileRoutesByFullPath {
   '/trae-tus-monedas': typeof TraeTusMonedasRoute
   '/trump': typeof TrumpRoute
   '/wallet': typeof WalletRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/blog/ahorrar-en-bitcoin-o-dolares-digitales': typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
@@ -1522,6 +1537,7 @@ export interface FileRoutesByTo {
   '/interes-compuesto': typeof InteresCompuestoRoute
   '/intereses-tuyos': typeof InteresesTuyosRoute
   '/invita': typeof InvitaRoute
+  '/mcp': typeof McpRoute
   '/mercados': typeof MercadosRoute
   '/notificaciones': typeof NotificacionesRoute
   '/portfolio': typeof PortfolioRoute
@@ -1535,6 +1551,7 @@ export interface FileRoutesByTo {
   '/trae-tus-monedas': typeof TraeTusMonedasRoute
   '/trump': typeof TrumpRoute
   '/wallet': typeof WalletRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/blog/ahorrar-en-bitcoin-o-dolares-digitales': typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
@@ -1722,6 +1739,7 @@ export interface FileRoutesById {
   '/interes-compuesto': typeof InteresCompuestoRoute
   '/intereses-tuyos': typeof InteresesTuyosRoute
   '/invita': typeof InvitaRoute
+  '/mcp': typeof McpRoute
   '/mercados': typeof MercadosRoute
   '/notificaciones': typeof NotificacionesRoute
   '/portfolio': typeof PortfolioRoute
@@ -1735,6 +1753,7 @@ export interface FileRoutesById {
   '/trae-tus-monedas': typeof TraeTusMonedasRoute
   '/trump': typeof TrumpRoute
   '/wallet': typeof WalletRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/blog/ahorrar-en-bitcoin-o-dolares-digitales': typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
@@ -1923,6 +1942,7 @@ export interface FileRouteTypes {
     | '/interes-compuesto'
     | '/intereses-tuyos'
     | '/invita'
+    | '/mcp'
     | '/mercados'
     | '/notificaciones'
     | '/portfolio'
@@ -1936,6 +1956,7 @@ export interface FileRouteTypes {
     | '/trae-tus-monedas'
     | '/trump'
     | '/wallet'
+    | '/.well-known/oauth-protected-resource'
     | '/blog/ahorrar-en-bitcoin-o-dolares-digitales'
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-en-dolares-desde-colombia'
@@ -2122,6 +2143,7 @@ export interface FileRouteTypes {
     | '/interes-compuesto'
     | '/intereses-tuyos'
     | '/invita'
+    | '/mcp'
     | '/mercados'
     | '/notificaciones'
     | '/portfolio'
@@ -2135,6 +2157,7 @@ export interface FileRouteTypes {
     | '/trae-tus-monedas'
     | '/trump'
     | '/wallet'
+    | '/.well-known/oauth-protected-resource'
     | '/blog/ahorrar-en-bitcoin-o-dolares-digitales'
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-en-dolares-desde-colombia'
@@ -2321,6 +2344,7 @@ export interface FileRouteTypes {
     | '/interes-compuesto'
     | '/intereses-tuyos'
     | '/invita'
+    | '/mcp'
     | '/mercados'
     | '/notificaciones'
     | '/portfolio'
@@ -2334,6 +2358,7 @@ export interface FileRouteTypes {
     | '/trae-tus-monedas'
     | '/trump'
     | '/wallet'
+    | '/.well-known/oauth-protected-resource'
     | '/blog/ahorrar-en-bitcoin-o-dolares-digitales'
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-en-dolares-desde-colombia'
@@ -2521,6 +2546,7 @@ export interface RootRouteChildren {
   InteresCompuestoRoute: typeof InteresCompuestoRoute
   InteresesTuyosRoute: typeof InteresesTuyosRoute
   InvitaRoute: typeof InvitaRoute
+  McpRoute: typeof McpRoute
   MercadosRoute: typeof MercadosRoute
   NotificacionesRoute: typeof NotificacionesRoute
   PortfolioRoute: typeof PortfolioRoute
@@ -2534,6 +2560,7 @@ export interface RootRouteChildren {
   TraeTusMonedasRoute: typeof TraeTusMonedasRoute
   TrumpRoute: typeof TrumpRoute
   WalletRoute: typeof WalletRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   BlogAhorrarEnBitcoinODolaresDigitalesRoute: typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   BlogAhorrarEnCooperativaRoute: typeof BlogAhorrarEnCooperativaRoute
   BlogAhorrarEnDolaresDesdeColombiaRoute: typeof BlogAhorrarEnDolaresDesdeColombiaRoute
@@ -2830,6 +2857,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InvitaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mercados': {
       id: '/mercados'
       path: '/mercados'
@@ -2919,6 +2953,13 @@ declare module '@tanstack/react-router' {
       path: '/wallet'
       fullPath: '/wallet'
       preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/': {
@@ -4105,6 +4146,7 @@ const rootRouteChildren: RootRouteChildren = {
   InteresCompuestoRoute: InteresCompuestoRoute,
   InteresesTuyosRoute: InteresesTuyosRoute,
   InvitaRoute: InvitaRoute,
+  McpRoute: McpRoute,
   MercadosRoute: MercadosRoute,
   NotificacionesRoute: NotificacionesRoute,
   PortfolioRoute: PortfolioRoute,
@@ -4118,6 +4160,8 @@ const rootRouteChildren: RootRouteChildren = {
   TraeTusMonedasRoute: TraeTusMonedasRoute,
   TrumpRoute: TrumpRoute,
   WalletRoute: WalletRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   BlogAhorrarEnBitcoinODolaresDigitalesRoute:
     BlogAhorrarEnBitcoinODolaresDigitalesRoute,
   BlogAhorrarEnCooperativaRoute: BlogAhorrarEnCooperativaRoute,

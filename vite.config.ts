@@ -8,6 +8,7 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 
@@ -38,7 +39,7 @@ export default defineConfig({
     // re-optimization cannot load two React copies (null hook dispatcher).
     optimizeDeps: { include: ["buffer", "bs58", "@solana/kit", "@privy-io/react-auth", "@privy-io/react-auth/solana", "@privy-io/react-auth/ui"] },
     define: { "process.env.ANCHOR_BROWSER": "true" },
-    plugins: [{
+    plugins: [mcpPlugin(), {
       // Dev SSR only: the alias above points at a CommonJS file, which Vite's module runner would
       // evaluate as ESM ("exports is not defined"). Serve a tiny wrapper that lets Node require it.
       // Builds keep the alias so the Worker bundle includes the transformed CommonJS.
