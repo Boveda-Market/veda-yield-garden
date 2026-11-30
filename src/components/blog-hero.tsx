@@ -48,9 +48,12 @@ import panOnlineAsset from "@/assets/blog/pan-online-office.jpg.asset.json";
 import remitCoverAsset from "@/assets/blog/remittances-pr-family.jpg.asset.json";
 import appGoneCoverAsset from "@/assets/blog/app-gone-key.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost";
+import depositInsuranceAsset from "@/assets/blog/deposit-insurance-puerto-rico.jpg.asset.json";
+
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/app-seguro-depositos-puerto-rico": "depositinsurance",
   "/blog/app-dinero-facil-tareas-o-ahorros": "taskssavings",
   "/blog/cuanto-cuesta-empezar-app-para-ganar-dinero": "startcost",
   "/blog/que-es-el-pan-y-snap-puerto-rico": "pan",
@@ -102,6 +105,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  depositinsurance: {
+    url: depositInsuranceAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela de una mujer con un recibo y un celular en un estacionamiento en Bayamón, junto a símbolos de un banco, una cooperativa y dólares digitales.",
+    altEn: "Ink-and-watercolor illustration of a woman holding a receipt and phone in a Bayamón parking lot, beside symbols of a bank, a cooperative and digital dollars.",
+    capEs: "Escena conceptual: la app, el producto y su protección son cosas distintas; los símbolos no certifican cobertura.",
+    capEn: "Conceptual scene: the app, the product and its protection are different things; the symbols do not certify coverage.",
+  },
   chatbudget: {
     url: chatBudgetAsset.url, width: 1536, height: 1024,
     altEs: "Ilustración en tinta y acuarela: una joven en su apartamento en Bayamón anota un presupuesto en una libreta junto a una calculadora, un celular con una conversación y varios sobres de papel sobre la mesa.",

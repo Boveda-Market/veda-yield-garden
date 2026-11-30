@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/app-seguro-depositos-puerto-rico", toEn: "/en/blog/app-deposit-insurance-puerto-rico", date: "2026-11-30", minutes: 6, author: "sofia",
+    category: "Seguridad", categoryEn: "Security",
+    title: "¿Dinero fácil y seguro en una app? Cómo verificar si tu saldo tiene seguro de depósitos en Puerto Rico",
+    titleEn: "Easy, Safe Money in an App? How to Check Whether Your Balance Has Deposit Insurance in Puerto Rico",
+    desc: "Qué cubren FDIC y COSSEC, cómo comprobar la entidad y el producto, y por qué los dólares digitales no son depósitos asegurados.",
+    descEn: "What FDIC and COSSEC cover, how to check the institution and product, and why digital dollars are not insured deposits.",
+  },
+  {
     to: "/blog/cuanto-cuesta-empezar-app-para-ganar-dinero", toEn: "/en/blog/cost-to-start-money-making-app", date: "2026-11-30", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Vas a probar una app para ganar dinero: cuánto cuesta empezar y qué revisar antes de depositar",

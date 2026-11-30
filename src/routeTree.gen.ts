@@ -53,6 +53,7 @@ import { Route as BlogAhorrarViajeRepublicaDominicanaDolaresEurosRouteImport } f
 import { Route as BlogAhorrarVsInvertirRouteImport } from './routes/blog/ahorrar-vs-invertir'
 import { Route as BlogAhorrarYRecibirAyudasRouteImport } from './routes/blog/ahorrar-y-recibir-ayudas'
 import { Route as BlogAppDineroFacilTareasOAhorrosRouteImport } from './routes/blog/app-dinero-facil-tareas-o-ahorros'
+import { Route as BlogAppSeguroDepositosPuertoRicoRouteImport } from './routes/blog/app-seguro-depositos-puerto-rico'
 import { Route as BlogAthMovilODolaresDigitalesRouteImport } from './routes/blog/ath-movil-o-dolares-digitales'
 import { Route as BlogAutocustodiaLlaveInteligenteRouteImport } from './routes/blog/autocustodia-llave-inteligente'
 import { Route as BlogAyudasPequenosNegociosRouteImport } from './routes/blog/ayudas-pequenos-negocios'
@@ -141,6 +142,7 @@ import { Route as GuiasTransferirDesdeRobinhoodRouteImport } from './routes/guia
 import { Route as GuiasTransferirDesdeVenmoRouteImport } from './routes/guias/transferir-desde-venmo'
 import { Route as GuiasVerificarPosicionMeteoraRouteImport } from './routes/guias/verificar-posicion-meteora'
 import { Route as EnBlogIndexRouteImport } from './routes/en/blog/index'
+import { Route as EnBlogAppDepositInsurancePuertoRicoRouteImport } from './routes/en/blog/app-deposit-insurance-puerto-rico'
 import { Route as EnBlogApplyForPanOnlineOrInPersonRouteImport } from './routes/en/blog/apply-for-pan-online-or-in-person'
 import { Route as EnBlogAthMovilOrDigitalDollarsRouteImport } from './routes/en/blog/ath-movil-or-digital-dollars'
 import { Route as EnBlogBestSavingsInterestPuertoRicoRouteImport } from './routes/en/blog/best-savings-interest-puerto-rico'
@@ -453,6 +455,12 @@ const BlogAppDineroFacilTareasOAhorrosRoute =
   BlogAppDineroFacilTareasOAhorrosRouteImport.update({
     id: '/blog/app-dinero-facil-tareas-o-ahorros',
     path: '/blog/app-dinero-facil-tareas-o-ahorros',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogAppSeguroDepositosPuertoRicoRoute =
+  BlogAppSeguroDepositosPuertoRicoRouteImport.update({
+    id: '/blog/app-seguro-depositos-puerto-rico',
+    path: '/blog/app-seguro-depositos-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogAthMovilODolaresDigitalesRoute =
@@ -944,6 +952,12 @@ const EnBlogIndexRoute = EnBlogIndexRouteImport.update({
   path: '/en/blog/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnBlogAppDepositInsurancePuertoRicoRoute =
+  EnBlogAppDepositInsurancePuertoRicoRouteImport.update({
+    id: '/en/blog/app-deposit-insurance-puerto-rico',
+    path: '/en/blog/app-deposit-insurance-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogApplyForPanOnlineOrInPersonRoute =
   EnBlogApplyForPanOnlineOrInPersonRouteImport.update({
     id: '/en/blog/apply-for-pan-online-or-in-person',
@@ -1485,6 +1499,7 @@ export interface FileRoutesByFullPath {
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
   '/blog/app-dinero-facil-tareas-o-ahorros': typeof BlogAppDineroFacilTareasOAhorrosRoute
+  '/blog/app-seguro-depositos-puerto-rico': typeof BlogAppSeguroDepositosPuertoRicoRoute
   '/blog/ath-movil-o-dolares-digitales': typeof BlogAthMovilODolaresDigitalesRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
@@ -1573,6 +1588,7 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/en/': typeof EnIndexRoute
   '/guias/': typeof GuiasIndexRoute
+  '/en/blog/app-deposit-insurance-puerto-rico': typeof EnBlogAppDepositInsurancePuertoRicoRoute
   '/en/blog/apply-for-pan-online-or-in-person': typeof EnBlogApplyForPanOnlineOrInPersonRoute
   '/en/blog/ath-movil-or-digital-dollars': typeof EnBlogAthMovilOrDigitalDollarsRoute
   '/en/blog/best-savings-interest-puerto-rico': typeof EnBlogBestSavingsInterestPuertoRicoRoute
@@ -1704,6 +1720,7 @@ export interface FileRoutesByTo {
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
   '/blog/app-dinero-facil-tareas-o-ahorros': typeof BlogAppDineroFacilTareasOAhorrosRoute
+  '/blog/app-seguro-depositos-puerto-rico': typeof BlogAppSeguroDepositosPuertoRicoRoute
   '/blog/ath-movil-o-dolares-digitales': typeof BlogAthMovilODolaresDigitalesRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
@@ -1792,6 +1809,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/en': typeof EnIndexRoute
   '/guias': typeof GuiasIndexRoute
+  '/en/blog/app-deposit-insurance-puerto-rico': typeof EnBlogAppDepositInsurancePuertoRicoRoute
   '/en/blog/apply-for-pan-online-or-in-person': typeof EnBlogApplyForPanOnlineOrInPersonRoute
   '/en/blog/ath-movil-or-digital-dollars': typeof EnBlogAthMovilOrDigitalDollarsRoute
   '/en/blog/best-savings-interest-puerto-rico': typeof EnBlogBestSavingsInterestPuertoRicoRoute
@@ -1924,6 +1942,7 @@ export interface FileRoutesById {
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
   '/blog/app-dinero-facil-tareas-o-ahorros': typeof BlogAppDineroFacilTareasOAhorrosRoute
+  '/blog/app-seguro-depositos-puerto-rico': typeof BlogAppSeguroDepositosPuertoRicoRoute
   '/blog/ath-movil-o-dolares-digitales': typeof BlogAthMovilODolaresDigitalesRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
@@ -2012,6 +2031,7 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/en/': typeof EnIndexRoute
   '/guias/': typeof GuiasIndexRoute
+  '/en/blog/app-deposit-insurance-puerto-rico': typeof EnBlogAppDepositInsurancePuertoRicoRoute
   '/en/blog/apply-for-pan-online-or-in-person': typeof EnBlogApplyForPanOnlineOrInPersonRoute
   '/en/blog/ath-movil-or-digital-dollars': typeof EnBlogAthMovilOrDigitalDollarsRoute
   '/en/blog/best-savings-interest-puerto-rico': typeof EnBlogBestSavingsInterestPuertoRicoRoute
@@ -2145,6 +2165,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
     | '/blog/app-dinero-facil-tareas-o-ahorros'
+    | '/blog/app-seguro-depositos-puerto-rico'
     | '/blog/ath-movil-o-dolares-digitales'
     | '/blog/autocustodia-llave-inteligente'
     | '/blog/ayudas-pequenos-negocios'
@@ -2233,6 +2254,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/en/'
     | '/guias/'
+    | '/en/blog/app-deposit-insurance-puerto-rico'
     | '/en/blog/apply-for-pan-online-or-in-person'
     | '/en/blog/ath-movil-or-digital-dollars'
     | '/en/blog/best-savings-interest-puerto-rico'
@@ -2364,6 +2386,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
     | '/blog/app-dinero-facil-tareas-o-ahorros'
+    | '/blog/app-seguro-depositos-puerto-rico'
     | '/blog/ath-movil-o-dolares-digitales'
     | '/blog/autocustodia-llave-inteligente'
     | '/blog/ayudas-pequenos-negocios'
@@ -2452,6 +2475,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/en'
     | '/guias'
+    | '/en/blog/app-deposit-insurance-puerto-rico'
     | '/en/blog/apply-for-pan-online-or-in-person'
     | '/en/blog/ath-movil-or-digital-dollars'
     | '/en/blog/best-savings-interest-puerto-rico'
@@ -2583,6 +2607,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
     | '/blog/app-dinero-facil-tareas-o-ahorros'
+    | '/blog/app-seguro-depositos-puerto-rico'
     | '/blog/ath-movil-o-dolares-digitales'
     | '/blog/autocustodia-llave-inteligente'
     | '/blog/ayudas-pequenos-negocios'
@@ -2671,6 +2696,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/en/'
     | '/guias/'
+    | '/en/blog/app-deposit-insurance-puerto-rico'
     | '/en/blog/apply-for-pan-online-or-in-person'
     | '/en/blog/ath-movil-or-digital-dollars'
     | '/en/blog/best-savings-interest-puerto-rico'
@@ -2803,6 +2829,7 @@ export interface RootRouteChildren {
   BlogAhorrarVsInvertirRoute: typeof BlogAhorrarVsInvertirRoute
   BlogAhorrarYRecibirAyudasRoute: typeof BlogAhorrarYRecibirAyudasRoute
   BlogAppDineroFacilTareasOAhorrosRoute: typeof BlogAppDineroFacilTareasOAhorrosRoute
+  BlogAppSeguroDepositosPuertoRicoRoute: typeof BlogAppSeguroDepositosPuertoRicoRoute
   BlogAthMovilODolaresDigitalesRoute: typeof BlogAthMovilODolaresDigitalesRoute
   BlogAutocustodiaLlaveInteligenteRoute: typeof BlogAutocustodiaLlaveInteligenteRoute
   BlogAyudasPequenosNegociosRoute: typeof BlogAyudasPequenosNegociosRoute
@@ -2891,6 +2918,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   EnIndexRoute: typeof EnIndexRoute
   GuiasIndexRoute: typeof GuiasIndexRoute
+  EnBlogAppDepositInsurancePuertoRicoRoute: typeof EnBlogAppDepositInsurancePuertoRicoRoute
   EnBlogApplyForPanOnlineOrInPersonRoute: typeof EnBlogApplyForPanOnlineOrInPersonRoute
   EnBlogAthMovilOrDigitalDollarsRoute: typeof EnBlogAthMovilOrDigitalDollarsRoute
   EnBlogBestSavingsInterestPuertoRicoRoute: typeof EnBlogBestSavingsInterestPuertoRicoRoute
@@ -3287,6 +3315,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/app-dinero-facil-tareas-o-ahorros'
       fullPath: '/blog/app-dinero-facil-tareas-o-ahorros'
       preLoaderRoute: typeof BlogAppDineroFacilTareasOAhorrosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/app-seguro-depositos-puerto-rico': {
+      id: '/blog/app-seguro-depositos-puerto-rico'
+      path: '/blog/app-seguro-depositos-puerto-rico'
+      fullPath: '/blog/app-seguro-depositos-puerto-rico'
+      preLoaderRoute: typeof BlogAppSeguroDepositosPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/ath-movil-o-dolares-digitales': {
@@ -3903,6 +3938,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog'
       fullPath: '/en/blog/'
       preLoaderRoute: typeof EnBlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/app-deposit-insurance-puerto-rico': {
+      id: '/en/blog/app-deposit-insurance-puerto-rico'
+      path: '/en/blog/app-deposit-insurance-puerto-rico'
+      fullPath: '/en/blog/app-deposit-insurance-puerto-rico'
+      preLoaderRoute: typeof EnBlogAppDepositInsurancePuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/apply-for-pan-online-or-in-person': {
@@ -4552,6 +4594,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogAhorrarVsInvertirRoute: BlogAhorrarVsInvertirRoute,
   BlogAhorrarYRecibirAyudasRoute: BlogAhorrarYRecibirAyudasRoute,
   BlogAppDineroFacilTareasOAhorrosRoute: BlogAppDineroFacilTareasOAhorrosRoute,
+  BlogAppSeguroDepositosPuertoRicoRoute: BlogAppSeguroDepositosPuertoRicoRoute,
   BlogAthMovilODolaresDigitalesRoute: BlogAthMovilODolaresDigitalesRoute,
   BlogAutocustodiaLlaveInteligenteRoute: BlogAutocustodiaLlaveInteligenteRoute,
   BlogAyudasPequenosNegociosRoute: BlogAyudasPequenosNegociosRoute,
@@ -4657,6 +4700,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   EnIndexRoute: EnIndexRoute,
   GuiasIndexRoute: GuiasIndexRoute,
+  EnBlogAppDepositInsurancePuertoRicoRoute:
+    EnBlogAppDepositInsurancePuertoRicoRoute,
   EnBlogApplyForPanOnlineOrInPersonRoute:
     EnBlogApplyForPanOnlineOrInPersonRoute,
   EnBlogAthMovilOrDigitalDollarsRoute: EnBlogAthMovilOrDigitalDollarsRoute,
