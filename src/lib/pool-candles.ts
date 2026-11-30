@@ -1,6 +1,6 @@
 import { getPoolCandles } from "./pool-candles.functions";
 
-export type PoolCandle = { t: number; c: number; v: number };
+export type PoolCandle = { t: number; c: number; v: number; source?: "coinbase" };
 export type CandleRange = "1m" | "1h" | "4h" | "1d";
 /** Thinly traded (newer) vaults look flat over 5 h of 1-minute candles, so their charts show 7 days of 1-hour candles instead. */
 const WEEK_CHART_VAULTS = new Set<string>([]);
@@ -30,15 +30,15 @@ export function swingCandles(candles: PoolCandle[], now = Date.now()): PoolCandl
 /** Candles for an exact pool (oldest first) at the range's resolution, served through the shared server cache. */
 export async function fetchRangeCandles(pool: string, range: ChartRange, _signal?: AbortSignal): Promise<PoolCandle[]> {
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(pool)) return [];
-  const fresh = await getPoolCandles({ data: { pool, range } });
+  const fresh = await getPoolCandles({ data: { pool, range } }).catch(() => []);
   // Full series are kept on the device; a short busy-source fallback never replaces a good saved line.
   if (fresh.length > MIN_DENSE) { saveCachedCandles(pool, range, fresh); return fresh; }
   const old = readCachedCandles(pool, range); if (old) return old;
-  // Busy source: draw the few real checkpoints now instead of hanging on «Cargando»; the next refresh brings the full series.
-  return fresh;
+  // Never draw a misleading three-point substitute when actual candles are unavailable.
+  throw new Error("Gráfica no disponible por ahora");
 }
 
-const CACHE_KEY = (pool: string, range: string) => `boveda:candles:${range}:${pool}`;
+const CACHE_KEY = (pool: string, range: string) => `boveda:candles:v2:${range}:${pool}`;
 
 /** Device history survives visits; never reuse a series outside the requested time window. */
 export function cachedCandlesForRange(value: unknown, range: ChartRange, now = Date.now()): PoolCandle[] | undefined {

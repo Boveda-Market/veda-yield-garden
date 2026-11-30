@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { useQueries } from "@tanstack/react-query";
-import { useT } from "@/lib/i18n";
+import { useT, useLocale } from "@/lib/i18n";
 import { VAULTS } from "@/lib/vaults";
 import { fetchRangeCandles, SWING_RANGE, swingCandles } from "@/lib/pool-candles";
 import { STRATEGY_VAULTS, strategyMarketIndex } from "@/lib/strategies";
@@ -8,6 +8,7 @@ import { STRATEGY_VAULTS, strategyMarketIndex } from "@/lib/strategies";
 /** Market reference only: LP fees, ranges and cash flows do not enter this index. */
 export function StrategyMarket() {
   const t = useT();
+  const locale = useLocale();
   const gid = useId().replace(/:/g, "");
   const pools = STRATEGY_VAULTS.map((id) => VAULTS.find((v) => v.id === id)?.pool ?? "");
   const q = useQueries({ queries: pools.map((pool) => ({ queryKey: ["pool-range", pool, SWING_RANGE], queryFn: ({ signal }: { signal: AbortSignal }) => fetchRangeCandles(pool, SWING_RANGE, signal), enabled: !!pool, staleTime: 60_000, refetchInterval: 60_000, retry: 1 })) });
@@ -30,7 +31,7 @@ export function StrategyMarket() {
       <div className="relative mt-2 pl-9"><div className="absolute inset-y-0 left-0 flex w-8 flex-col justify-between py-1 text-[9px] tabular-nums text-muted-foreground"><span>{max.toFixed(2)}</span><span>{min.toFixed(2)}</span></div><svg viewBox="0 0 380 110" preserveAspectRatio="none" role="img" aria-label={t("Índice de mercado Bitcoin y TRUMP, no rendimiento personal")} className="h-24 w-full"><defs><linearGradient id={`strategy-${gid}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={color} stopOpacity="0.2" /><stop offset="100%" stopColor={color} stopOpacity="0" /></linearGradient></defs><path d="M0,10 H380 M0,100 H380" stroke="var(--border)" strokeDasharray="3 5" fill="none" /><path d={`${line} L375,110 L5,110 Z`} fill={`url(#strategy-${gid})`} /><path d={line} fill="none" stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" />{end && <><circle cx={end.x} cy={end.y} r="7" fill={color} opacity="0.2" className={live ? "animate-pulse motion-reduce:animate-none" : ""} /><circle cx={end.x} cy={end.y} r="3" fill={color} /></>}</svg></div>
       <div className="mb-1 flex justify-between pl-9 text-[9px] tabular-nums text-muted-foreground"><span>{first ? time(first.t) : ""}</span><span>{last ? time(last.t) : ""}</span></div>
     </> : <p role="status" className="flex h-24 items-center justify-center text-xs text-muted-foreground">{t(q.some((x) => x.isPending || x.isFetching) ? "Cargando gráfica…" : "No disponible por ahora")}</p>}
-    <p className="mb-1 text-[11px] font-medium">{"\n"}</p>
+    {q.some((r) => r.data?.some((c) => c.source === "coinbase")) && <p className="mb-1 text-[10px] text-muted-foreground">{locale.startsWith("en") ? "Bitcoin: Coinbase reference price" : "Bitcoin: precio de referencia de Coinbase"}</p>}
     <p className="text-[10px] leading-4 text-muted-foreground">{"\n"}</p>
   </div>;
 }

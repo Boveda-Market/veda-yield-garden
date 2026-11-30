@@ -2,7 +2,7 @@ import { useId } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useT, useLocale } from "@/lib/i18n";
 import { VAULTS } from "@/lib/vaults";
 import { fetchRangeCandles } from "@/lib/pool-candles";
 import { bitcoinStatsOptions } from "@/lib/bitcoin-stats";
@@ -15,6 +15,7 @@ export type ChartCoin = keyof typeof COINS;
 /** Mi Portafolio for visitors without an account: 7-day Bitcoin price (Bóveda Bitcoin pool, 1:1 with BTC) so the empty screen shows a live market. */
 export function VisitorBtcChart({ coin = "btc" }: { coin?: ChartCoin } = {}) {
   const t = useT();
+  const locale = useLocale();
   const BTC_POOL = VAULTS.find((v) => v.id === coin)?.pool ?? "";
   const { name, symbol } = COINS[coin];
   const gid = useId().replace(/:/g, "");
@@ -42,6 +43,7 @@ export function VisitorBtcChart({ coin = "btc" }: { coin?: ChartCoin } = {}) {
         {cap && <p className="text-[11px] text-muted-foreground">{t("Valor de mercado")}: {cap}</p>}
       </div>
     </div>
+    {pts.some((c) => c.source === "coinbase") && <p className="mt-1 text-[11px] text-muted-foreground">{locale.startsWith("en") ? "Coinbase reference price" : "Precio de referencia de Coinbase"}</p>}
     <p className="mt-2 flex items-center gap-2">
       <span className="font-display text-2xl font-extrabold tabular-nums">{live ? formatCoinPrice(last) : "…"}</span>
       {pct != null && <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${up ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive"}`}>{up ? "▲ +" : "▼ "}{pct.toFixed(1)}%</span>}
