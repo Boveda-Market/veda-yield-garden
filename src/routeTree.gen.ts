@@ -48,6 +48,7 @@ import { Route as BlogAhorrarPesosODolaresRepublicaDominicanaRouteImport } from 
 import { Route as BlogAhorrarViajeRepublicaDominicanaDolaresEurosRouteImport } from './routes/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
 import { Route as BlogAhorrarVsInvertirRouteImport } from './routes/blog/ahorrar-vs-invertir'
 import { Route as BlogAhorrarYRecibirAyudasRouteImport } from './routes/blog/ahorrar-y-recibir-ayudas'
+import { Route as BlogAthMovilODolaresDigitalesRouteImport } from './routes/blog/ath-movil-o-dolares-digitales'
 import { Route as BlogAutocustodiaLlaveInteligenteRouteImport } from './routes/blog/autocustodia-llave-inteligente'
 import { Route as BlogAyudasPequenosNegociosRouteImport } from './routes/blog/ayudas-pequenos-negocios'
 import { Route as BlogBitcoinAtmsFormaCaraRiesgosaRouteImport } from './routes/blog/bitcoin-atms-forma-cara-riesgosa'
@@ -61,6 +62,7 @@ import { Route as BlogDolaresOPlazoFijoRouteImport } from './routes/blog/dolares
 import { Route as BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRouteImport } from './routes/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
 import { Route as BlogHackeoBinanceLlavesRouteImport } from './routes/blog/hackeo-binance-llaves'
 import { Route as BlogLiquidezConcentradaRouteImport } from './routes/blog/liquidez-concentrada'
+import { Route as BlogMejoresInteresesAhorroPuertoRicoRouteImport } from './routes/blog/mejores-intereses-ahorro-puerto-rico'
 import { Route as BlogMeteoraHistoriaYComoFuncionaRouteImport } from './routes/blog/meteora-historia-y-como-funciona'
 import { Route as BlogMiedoCaidaBitcoinHoldearRouteImport } from './routes/blog/miedo-caida-bitcoin-holdear'
 import { Route as BlogMitoHacerseMillonarioCriptoLeyesRouteImport } from './routes/blog/mito-hacerse-millonario-cripto-leyes'
@@ -121,6 +123,8 @@ import { Route as GuiasTransferirDesdeRobinhoodRouteImport } from './routes/guia
 import { Route as GuiasTransferirDesdeVenmoRouteImport } from './routes/guias/transferir-desde-venmo'
 import { Route as GuiasVerificarPosicionMeteoraRouteImport } from './routes/guias/verificar-posicion-meteora'
 import { Route as EnBlogIndexRouteImport } from './routes/en/blog/index'
+import { Route as EnBlogAthMovilOrDigitalDollarsRouteImport } from './routes/en/blog/ath-movil-or-digital-dollars'
+import { Route as EnBlogBestSavingsInterestPuertoRicoRouteImport } from './routes/en/blog/best-savings-interest-puerto-rico'
 import { Route as EnBlogBinanceHackKeysRouteImport } from './routes/en/blog/binance-hack-keys'
 import { Route as EnBlogBitcoinAtmsExpensiveRiskyRouteImport } from './routes/en/blog/bitcoin-atms-expensive-risky'
 import { Route as EnBlogBitcoinFearAndHoldingRouteImport } from './routes/en/blog/bitcoin-fear-and-holding'
@@ -391,6 +395,12 @@ const BlogAhorrarYRecibirAyudasRoute =
     path: '/blog/ahorrar-y-recibir-ayudas',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogAthMovilODolaresDigitalesRoute =
+  BlogAthMovilODolaresDigitalesRouteImport.update({
+    id: '/blog/ath-movil-o-dolares-digitales',
+    path: '/blog/ath-movil-o-dolares-digitales',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogAutocustodiaLlaveInteligenteRoute =
   BlogAutocustodiaLlaveInteligenteRouteImport.update({
     id: '/blog/autocustodia-llave-inteligente',
@@ -466,6 +476,12 @@ const BlogLiquidezConcentradaRoute = BlogLiquidezConcentradaRouteImport.update({
   path: '/blog/liquidez-concentrada',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogMejoresInteresesAhorroPuertoRicoRoute =
+  BlogMejoresInteresesAhorroPuertoRicoRouteImport.update({
+    id: '/blog/mejores-intereses-ahorro-puerto-rico',
+    path: '/blog/mejores-intereses-ahorro-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogMeteoraHistoriaYComoFuncionaRoute =
   BlogMeteoraHistoriaYComoFuncionaRouteImport.update({
     id: '/blog/meteora-historia-y-como-funciona',
@@ -791,6 +807,18 @@ const EnBlogIndexRoute = EnBlogIndexRouteImport.update({
   path: '/en/blog/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnBlogAthMovilOrDigitalDollarsRoute =
+  EnBlogAthMovilOrDigitalDollarsRouteImport.update({
+    id: '/en/blog/ath-movil-or-digital-dollars',
+    path: '/en/blog/ath-movil-or-digital-dollars',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogBestSavingsInterestPuertoRicoRoute =
+  EnBlogBestSavingsInterestPuertoRicoRouteImport.update({
+    id: '/en/blog/best-savings-interest-puerto-rico',
+    path: '/en/blog/best-savings-interest-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogBinanceHackKeysRoute = EnBlogBinanceHackKeysRouteImport.update({
   id: '/en/blog/binance-hack-keys',
   path: '/en/blog/binance-hack-keys',
@@ -1231,6 +1259,7 @@ export interface FileRoutesByFullPath {
   '/blog/ahorrar-viaje-republica-dominicana-dolares-euros': typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
+  '/blog/ath-movil-o-dolares-digitales': typeof BlogAthMovilODolaresDigitalesRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
@@ -1244,6 +1273,7 @@ export interface FileRoutesByFullPath {
   '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
+  '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
@@ -1304,6 +1334,8 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/en/': typeof EnIndexRoute
   '/guias/': typeof GuiasIndexRoute
+  '/en/blog/ath-movil-or-digital-dollars': typeof EnBlogAthMovilOrDigitalDollarsRoute
+  '/en/blog/best-savings-interest-puerto-rico': typeof EnBlogBestSavingsInterestPuertoRicoRoute
   '/en/blog/binance-hack-keys': typeof EnBlogBinanceHackKeysRoute
   '/en/blog/bitcoin-atms-expensive-risky': typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
   '/en/blog/bitcoin-fear-and-holding': typeof EnBlogBitcoinFearAndHoldingRoute
@@ -1414,6 +1446,7 @@ export interface FileRoutesByTo {
   '/blog/ahorrar-viaje-republica-dominicana-dolares-euros': typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
+  '/blog/ath-movil-o-dolares-digitales': typeof BlogAthMovilODolaresDigitalesRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
@@ -1427,6 +1460,7 @@ export interface FileRoutesByTo {
   '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
+  '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
@@ -1487,6 +1521,8 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/en': typeof EnIndexRoute
   '/guias': typeof GuiasIndexRoute
+  '/en/blog/ath-movil-or-digital-dollars': typeof EnBlogAthMovilOrDigitalDollarsRoute
+  '/en/blog/best-savings-interest-puerto-rico': typeof EnBlogBestSavingsInterestPuertoRicoRoute
   '/en/blog/binance-hack-keys': typeof EnBlogBinanceHackKeysRoute
   '/en/blog/bitcoin-atms-expensive-risky': typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
   '/en/blog/bitcoin-fear-and-holding': typeof EnBlogBitcoinFearAndHoldingRoute
@@ -1598,6 +1634,7 @@ export interface FileRoutesById {
   '/blog/ahorrar-viaje-republica-dominicana-dolares-euros': typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
+  '/blog/ath-movil-o-dolares-digitales': typeof BlogAthMovilODolaresDigitalesRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
@@ -1611,6 +1648,7 @@ export interface FileRoutesById {
   '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
+  '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
@@ -1671,6 +1709,8 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/en/': typeof EnIndexRoute
   '/guias/': typeof GuiasIndexRoute
+  '/en/blog/ath-movil-or-digital-dollars': typeof EnBlogAthMovilOrDigitalDollarsRoute
+  '/en/blog/best-savings-interest-puerto-rico': typeof EnBlogBestSavingsInterestPuertoRicoRoute
   '/en/blog/binance-hack-keys': typeof EnBlogBinanceHackKeysRoute
   '/en/blog/bitcoin-atms-expensive-risky': typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
   '/en/blog/bitcoin-fear-and-holding': typeof EnBlogBitcoinFearAndHoldingRoute
@@ -1783,6 +1823,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
+    | '/blog/ath-movil-o-dolares-digitales'
     | '/blog/autocustodia-llave-inteligente'
     | '/blog/ayudas-pequenos-negocios'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
@@ -1796,6 +1837,7 @@ export interface FileRouteTypes {
     | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
     | '/blog/hackeo-binance-llaves'
     | '/blog/liquidez-concentrada'
+    | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
@@ -1856,6 +1898,8 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/en/'
     | '/guias/'
+    | '/en/blog/ath-movil-or-digital-dollars'
+    | '/en/blog/best-savings-interest-puerto-rico'
     | '/en/blog/binance-hack-keys'
     | '/en/blog/bitcoin-atms-expensive-risky'
     | '/en/blog/bitcoin-fear-and-holding'
@@ -1966,6 +2010,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
+    | '/blog/ath-movil-o-dolares-digitales'
     | '/blog/autocustodia-llave-inteligente'
     | '/blog/ayudas-pequenos-negocios'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
@@ -1979,6 +2024,7 @@ export interface FileRouteTypes {
     | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
     | '/blog/hackeo-binance-llaves'
     | '/blog/liquidez-concentrada'
+    | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
@@ -2039,6 +2085,8 @@ export interface FileRouteTypes {
     | '/blog'
     | '/en'
     | '/guias'
+    | '/en/blog/ath-movil-or-digital-dollars'
+    | '/en/blog/best-savings-interest-puerto-rico'
     | '/en/blog/binance-hack-keys'
     | '/en/blog/bitcoin-atms-expensive-risky'
     | '/en/blog/bitcoin-fear-and-holding'
@@ -2149,6 +2197,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
+    | '/blog/ath-movil-o-dolares-digitales'
     | '/blog/autocustodia-llave-inteligente'
     | '/blog/ayudas-pequenos-negocios'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
@@ -2162,6 +2211,7 @@ export interface FileRouteTypes {
     | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
     | '/blog/hackeo-binance-llaves'
     | '/blog/liquidez-concentrada'
+    | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
@@ -2222,6 +2272,8 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/en/'
     | '/guias/'
+    | '/en/blog/ath-movil-or-digital-dollars'
+    | '/en/blog/best-savings-interest-puerto-rico'
     | '/en/blog/binance-hack-keys'
     | '/en/blog/bitcoin-atms-expensive-risky'
     | '/en/blog/bitcoin-fear-and-holding'
@@ -2333,6 +2385,7 @@ export interface RootRouteChildren {
   BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute: typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   BlogAhorrarVsInvertirRoute: typeof BlogAhorrarVsInvertirRoute
   BlogAhorrarYRecibirAyudasRoute: typeof BlogAhorrarYRecibirAyudasRoute
+  BlogAthMovilODolaresDigitalesRoute: typeof BlogAthMovilODolaresDigitalesRoute
   BlogAutocustodiaLlaveInteligenteRoute: typeof BlogAutocustodiaLlaveInteligenteRoute
   BlogAyudasPequenosNegociosRoute: typeof BlogAyudasPequenosNegociosRoute
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
@@ -2346,6 +2399,7 @@ export interface RootRouteChildren {
   BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute: typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   BlogHackeoBinanceLlavesRoute: typeof BlogHackeoBinanceLlavesRoute
   BlogLiquidezConcentradaRoute: typeof BlogLiquidezConcentradaRoute
+  BlogMejoresInteresesAhorroPuertoRicoRoute: typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   BlogMeteoraHistoriaYComoFuncionaRoute: typeof BlogMeteoraHistoriaYComoFuncionaRoute
   BlogMiedoCaidaBitcoinHoldearRoute: typeof BlogMiedoCaidaBitcoinHoldearRoute
   BlogMitoHacerseMillonarioCriptoLeyesRoute: typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
@@ -2406,6 +2460,8 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   EnIndexRoute: typeof EnIndexRoute
   GuiasIndexRoute: typeof GuiasIndexRoute
+  EnBlogAthMovilOrDigitalDollarsRoute: typeof EnBlogAthMovilOrDigitalDollarsRoute
+  EnBlogBestSavingsInterestPuertoRicoRoute: typeof EnBlogBestSavingsInterestPuertoRicoRoute
   EnBlogBinanceHackKeysRoute: typeof EnBlogBinanceHackKeysRoute
   EnBlogBitcoinAtmsExpensiveRiskyRoute: typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
   EnBlogBitcoinFearAndHoldingRoute: typeof EnBlogBitcoinFearAndHoldingRoute
@@ -2753,6 +2809,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogAhorrarYRecibirAyudasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/ath-movil-o-dolares-digitales': {
+      id: '/blog/ath-movil-o-dolares-digitales'
+      path: '/blog/ath-movil-o-dolares-digitales'
+      fullPath: '/blog/ath-movil-o-dolares-digitales'
+      preLoaderRoute: typeof BlogAthMovilODolaresDigitalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/autocustodia-llave-inteligente': {
       id: '/blog/autocustodia-llave-inteligente'
       path: '/blog/autocustodia-llave-inteligente'
@@ -2842,6 +2905,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/liquidez-concentrada'
       fullPath: '/blog/liquidez-concentrada'
       preLoaderRoute: typeof BlogLiquidezConcentradaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/mejores-intereses-ahorro-puerto-rico': {
+      id: '/blog/mejores-intereses-ahorro-puerto-rico'
+      path: '/blog/mejores-intereses-ahorro-puerto-rico'
+      fullPath: '/blog/mejores-intereses-ahorro-puerto-rico'
+      preLoaderRoute: typeof BlogMejoresInteresesAhorroPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/meteora-historia-y-como-funciona': {
@@ -3262,6 +3332,20 @@ declare module '@tanstack/react-router' {
       path: '/en/blog'
       fullPath: '/en/blog/'
       preLoaderRoute: typeof EnBlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/ath-movil-or-digital-dollars': {
+      id: '/en/blog/ath-movil-or-digital-dollars'
+      path: '/en/blog/ath-movil-or-digital-dollars'
+      fullPath: '/en/blog/ath-movil-or-digital-dollars'
+      preLoaderRoute: typeof EnBlogAthMovilOrDigitalDollarsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/best-savings-interest-puerto-rico': {
+      id: '/en/blog/best-savings-interest-puerto-rico'
+      path: '/en/blog/best-savings-interest-puerto-rico'
+      fullPath: '/en/blog/best-savings-interest-puerto-rico'
+      preLoaderRoute: typeof EnBlogBestSavingsInterestPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/binance-hack-keys': {
@@ -3792,6 +3876,7 @@ const rootRouteChildren: RootRouteChildren = {
     BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute,
   BlogAhorrarVsInvertirRoute: BlogAhorrarVsInvertirRoute,
   BlogAhorrarYRecibirAyudasRoute: BlogAhorrarYRecibirAyudasRoute,
+  BlogAthMovilODolaresDigitalesRoute: BlogAthMovilODolaresDigitalesRoute,
   BlogAutocustodiaLlaveInteligenteRoute: BlogAutocustodiaLlaveInteligenteRoute,
   BlogAyudasPequenosNegociosRoute: BlogAyudasPequenosNegociosRoute,
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: BlogBitcoinAtmsFormaCaraRiesgosaRoute,
@@ -3807,6 +3892,8 @@ const rootRouteChildren: RootRouteChildren = {
     BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute,
   BlogHackeoBinanceLlavesRoute: BlogHackeoBinanceLlavesRoute,
   BlogLiquidezConcentradaRoute: BlogLiquidezConcentradaRoute,
+  BlogMejoresInteresesAhorroPuertoRicoRoute:
+    BlogMejoresInteresesAhorroPuertoRicoRoute,
   BlogMeteoraHistoriaYComoFuncionaRoute: BlogMeteoraHistoriaYComoFuncionaRoute,
   BlogMiedoCaidaBitcoinHoldearRoute: BlogMiedoCaidaBitcoinHoldearRoute,
   BlogMitoHacerseMillonarioCriptoLeyesRoute:
@@ -3872,6 +3959,9 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   EnIndexRoute: EnIndexRoute,
   GuiasIndexRoute: GuiasIndexRoute,
+  EnBlogAthMovilOrDigitalDollarsRoute: EnBlogAthMovilOrDigitalDollarsRoute,
+  EnBlogBestSavingsInterestPuertoRicoRoute:
+    EnBlogBestSavingsInterestPuertoRicoRoute,
   EnBlogBinanceHackKeysRoute: EnBlogBinanceHackKeysRoute,
   EnBlogBitcoinAtmsExpensiveRiskyRoute: EnBlogBitcoinAtmsExpensiveRiskyRoute,
   EnBlogBitcoinFearAndHoldingRoute: EnBlogBitcoinFearAndHoldingRoute,

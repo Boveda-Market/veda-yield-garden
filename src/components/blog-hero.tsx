@@ -31,11 +31,15 @@ import travelCoverAsset from "@/assets/blog/dominican-travel-savings.jpg.asset.j
 
 import currencyCoverAsset from "@/assets/blog/dominican-pesos-dollars-goals.jpg.asset.json";
 import availableCoverAsset from "@/assets/blog/liquidity-money-available.jpg.asset.json";
+import ratesCoverAsset from "@/assets/blog/savings-rates-pr.jpg.asset.json";
+import athCoverAsset from "@/assets/blog/phone-payments-pr.jpg.asset.json";
 import remitCoverAsset from "@/assets/blog/remittances-pr-family.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/ath-movil-o-dolares-digitales": "ath",
+  "/blog/mejores-intereses-ahorro-puerto-rico": "rates",
   "/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia": "remit",
   "/blog/que-es-liquidez-dolares-cuenta-app": "available",
   "/blog/ahorrar-pesos-o-dolares-republica-dominicana": "dominicangoals",
@@ -72,6 +76,20 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  rates: {
+    url: ratesCoverAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: un hombre compara dos folletos de ahorro en el mostrador de una cooperativa, junto a una alcancía y una calculadora; afuera se ve una plaza de pueblo.",
+    altEn: "Ink-and-watercolor illustration: a man compares two savings brochures at a cooperative counter, beside a piggy bank and a calculator; a town plaza is visible outside.",
+    capEs: "Escena ilustrativa: antes de elegir dónde ahorrar, compara el rendimiento real y los cargos.",
+    capEn: "Illustrative scene: before choosing where to save, compare the real yield and fees.",
+  },
+  ath: {
+    url: athCoverAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: un grupo de amigos divide la cuenta con sus celulares en un quiosco de playa, con un carrito de piraguas y un fuerte al fondo.",
+    altEn: "Ink-and-watercolor illustration: friends split the bill with their phones at a beach kiosk, with a piragua cart and a fort in the background.",
+    capEs: "Escena ilustrativa: cada herramienta tiene su momento, del pago entre panas al ahorro.",
+    capEn: "Illustrative scene: each tool has its moment, from splitting the bill to saving.",
+  },
   remit: {
     url: remitCoverAsset.url, width: 1536, height: 1024,
     altEs: "Ilustración en tinta y acuarela: una mujer en su cocina en San Juan envía dinero desde el celular, junto a un sobre con dólares, un recibo y la foto de su familia.",

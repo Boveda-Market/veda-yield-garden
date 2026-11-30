@@ -42,7 +42,7 @@ const ES = <>
     "Desconfía de quien te pida enviar «urgente» a alguien que no conoces.",
   ]} />
   <h2>Los dólares digitales: cuándo sí y cuándo no</h2>
-  <p>Mandar dólares digitales es rápido y barato, pero quien los recibe necesita una app y saber convertirlos si los quiere en efectivo; ese paso también tiene costos. Mira la <Link to="/guias/retirar-coinbase">guía de retiro</Link> para entender el recorrido completo.</p>
+  <p>Mandar dólares digitales es rápido y barato, pero quien los recibe necesita una app y saber convertirlos si los quiere en efectivo; ese paso también tiene costos. Mira la <Link to="/guias/retirar-coinbase">guía de retiro</Link> para entender el recorrido completo, y si dudas entre apps, compara <Link to="/blog/ath-movil-o-dolares-digitales">ATH Móvil o dólares digitales</Link>.</p>
   <Callout>Los dólares digitales no son un depósito asegurado por la FDIC y pueden perder su paridad con el dólar. Prueba primero con una cantidad pequeña.</Callout>
   <p>Funcionan mejor para familias que ya usan el celular para todo y quieren guardar una parte en dólares. Para quien necesita el efectivo hoy, una remesa tradicional bien comparada puede ser lo más práctico.</p>
   <p className="text-sm text-muted-foreground">Fuentes consultadas el 30 de noviembre de 2026: Banco Mundial, CFPB, IRS, Banco Central de la República Dominicana y Superintendencia Financiera de Colombia.</p>

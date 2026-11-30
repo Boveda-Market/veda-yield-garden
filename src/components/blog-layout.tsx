@@ -19,6 +19,22 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/ath-movil-o-dolares-digitales", toEn: "/en/blog/ath-movil-or-digital-dollars", date: "2026-11-30", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "ATH Móvil o dólares digitales: cuándo conviene cada uno y qué límites tienen",
+    titleEn: "ATH Móvil or Digital Dollars: When Each One Fits and What Limits They Have",
+    desc: "Límite diario, envíos fuera de la isla y ahorro: para qué sirve ATH Móvil, dónde se queda corto y cuándo tienen sentido los dólares digitales.",
+    descEn: "Daily limits, sending off the island and saving: what ATH Móvil is for, where it falls short and when digital dollars make sense.",
+  },
+  {
+    to: "/blog/mejores-intereses-ahorro-puerto-rico", toEn: "/en/blog/best-savings-interest-puerto-rico", date: "2026-11-30", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "¿Qué banco o cooperativa paga mejores intereses por tus ahorros en Puerto Rico?",
+    titleEn: "Which Bank or Cooperative Pays Better Interest on Your Savings in Puerto Rico?",
+    desc: "Tasa promedio oficial, seguro de la FDIC y de COSSEC, cargos y certificados: cómo comparar dónde ahorrar en Puerto Rico sin dejarte llevar por un anuncio.",
+    descEn: "Official average rate, FDIC and COSSEC insurance, fees and CDs: how to compare where to save in Puerto Rico without falling for an ad.",
+  },
+  {
     to: "/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia", toEn: "/en/blog/send-money-puerto-rico-dominican-republic-colombia", date: "2026-11-30", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Enviar dinero de Puerto Rico a República Dominicana o Colombia: comisiones reales y cómo no perder en el cambio",
