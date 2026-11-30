@@ -31,10 +31,12 @@ import travelCoverAsset from "@/assets/blog/dominican-travel-savings.jpg.asset.j
 
 import currencyCoverAsset from "@/assets/blog/dominican-pesos-dollars-goals.jpg.asset.json";
 import availableCoverAsset from "@/assets/blog/liquidity-money-available.jpg.asset.json";
+import remitCoverAsset from "@/assets/blog/remittances-pr-family.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia": "remit",
   "/blog/que-es-liquidez-dolares-cuenta-app": "available",
   "/blog/ahorrar-pesos-o-dolares-republica-dominicana": "dominicangoals",
   "/blog/ahorrar-viaje-republica-dominicana-dolares-euros": "dominicantravel",
@@ -70,6 +72,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  remit: {
+    url: remitCoverAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: una mujer en su cocina en San Juan envía dinero desde el celular, junto a un sobre con dólares, un recibo y la foto de su familia.",
+    altEn: "Ink-and-watercolor illustration: a woman in her San Juan kitchen sends money from her phone, beside an envelope of dollars, a receipt and a family photo.",
+    capEs: "Escena ilustrativa: antes de enviar, compara cuánto llega de verdad.",
+    capEn: "Illustrative scene: before sending, compare how much actually arrives.",
+  },
   available: {
     url: availableCoverAsset.url, width: 1536, height: 1024,
     altEs: "Ilustración en tinta y acuarela: una mujer revisa un celular y un recibo en su cocina, junto a un frasco con dólares, un reloj de arena y un calendario; por la ventana se ven palmeras y apartamentos.",

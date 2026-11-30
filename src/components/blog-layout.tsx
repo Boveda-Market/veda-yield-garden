@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia", toEn: "/en/blog/send-money-puerto-rico-dominican-republic-colombia", date: "2026-11-30", minutes: 6, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Enviar dinero de Puerto Rico a República Dominicana o Colombia: comisiones reales y cómo no perder en el cambio",
+    titleEn: "Sending Money from Puerto Rico to the Dominican Republic or Colombia: Real Fees and How Not to Lose on the Exchange Rate",
+    desc: "Cargo por envío y margen en la tasa de cambio: cuánto se queda en el camino, qué derechos te da la ley y cómo comparar antes de mandar dinero a tu familia.",
+    descEn: "Transfer fees and exchange-rate margins: how much gets lost, what rights the law gives you and how to compare before sending money to family.",
+  },
+  {
     to: "/blog/que-es-liquidez-dolares-cuenta-app", toEn: "/en/blog/what-is-liquidity-bank-account-app", date: "2026-11-30", minutes: 7, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Tienes dólares en la cuenta y en una app: qué es la liquidez y cuándo puedes usarlos",

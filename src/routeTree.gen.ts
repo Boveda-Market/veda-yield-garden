@@ -58,6 +58,7 @@ import { Route as BlogDeepfakesNvidiaSwingsMasivosRouteImport } from './routes/b
 import { Route as BlogDesempleoAhorroBitcoinPilotoAutomaticoRouteImport } from './routes/blog/desempleo-ahorro-bitcoin-piloto-automatico'
 import { Route as BlogDolaresDigitalesEnElCelularRouteImport } from './routes/blog/dolares-digitales-en-el-celular'
 import { Route as BlogDolaresOPlazoFijoRouteImport } from './routes/blog/dolares-o-plazo-fijo'
+import { Route as BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRouteImport } from './routes/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
 import { Route as BlogHackeoBinanceLlavesRouteImport } from './routes/blog/hackeo-binance-llaves'
 import { Route as BlogLiquidezConcentradaRouteImport } from './routes/blog/liquidez-concentrada'
 import { Route as BlogMeteoraHistoriaYComoFuncionaRouteImport } from './routes/blog/meteora-historia-y-como-funciona'
@@ -144,6 +145,7 @@ import { Route as EnBlogSavingDollarsFromColombiaRouteImport } from './routes/en
 import { Route as EnBlogSavingVsInvestingRouteImport } from './routes/en/blog/saving-vs-investing'
 import { Route as EnBlogSavingWhileReceivingBenefitsRouteImport } from './routes/en/blog/saving-while-receiving-benefits'
 import { Route as EnBlogSecretSitesMakeMoneyDigitalDollarsRouteImport } from './routes/en/blog/secret-sites-make-money-digital-dollars'
+import { Route as EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRouteImport } from './routes/en/blog/send-money-puerto-rico-dominican-republic-colombia'
 import { Route as EnBlogSmallBusinessAssistancePuertoRicoRouteImport } from './routes/en/blog/small-business-assistance-puerto-rico'
 import { Route as EnBlogTravelSavingsDominicanRepublicDollarsEurosRouteImport } from './routes/en/blog/travel-savings-dominican-republic-dollars-euros'
 import { Route as EnBlogWhatIsGta6CoinRouteImport } from './routes/en/blog/what-is-gta6-coin'
@@ -448,6 +450,12 @@ const BlogDolaresOPlazoFijoRoute = BlogDolaresOPlazoFijoRouteImport.update({
   path: '/blog/dolares-o-plazo-fijo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute =
+  BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRouteImport.update({
+    id: '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia',
+    path: '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogHackeoBinanceLlavesRoute = BlogHackeoBinanceLlavesRouteImport.update({
   id: '/blog/hackeo-binance-llaves',
   path: '/blog/hackeo-binance-llaves',
@@ -924,6 +932,12 @@ const EnBlogSecretSitesMakeMoneyDigitalDollarsRoute =
     path: '/en/blog/secret-sites-make-money-digital-dollars',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute =
+  EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRouteImport.update({
+    id: '/en/blog/send-money-puerto-rico-dominican-republic-colombia',
+    path: '/en/blog/send-money-puerto-rico-dominican-republic-colombia',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogSmallBusinessAssistancePuertoRicoRoute =
   EnBlogSmallBusinessAssistancePuertoRicoRouteImport.update({
     id: '/en/blog/small-business-assistance-puerto-rico',
@@ -1227,6 +1241,7 @@ export interface FileRoutesByFullPath {
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
+  '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -1313,6 +1328,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/saving-vs-investing': typeof EnBlogSavingVsInvestingRoute
   '/en/blog/saving-while-receiving-benefits': typeof EnBlogSavingWhileReceivingBenefitsRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
+  '/en/blog/send-money-puerto-rico-dominican-republic-colombia': typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
@@ -1408,6 +1424,7 @@ export interface FileRoutesByTo {
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
+  '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -1494,6 +1511,7 @@ export interface FileRoutesByTo {
   '/en/blog/saving-vs-investing': typeof EnBlogSavingVsInvestingRoute
   '/en/blog/saving-while-receiving-benefits': typeof EnBlogSavingWhileReceivingBenefitsRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
+  '/en/blog/send-money-puerto-rico-dominican-republic-colombia': typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
@@ -1590,6 +1608,7 @@ export interface FileRoutesById {
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
+  '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -1676,6 +1695,7 @@ export interface FileRoutesById {
   '/en/blog/saving-vs-investing': typeof EnBlogSavingVsInvestingRoute
   '/en/blog/saving-while-receiving-benefits': typeof EnBlogSavingWhileReceivingBenefitsRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
+  '/en/blog/send-money-puerto-rico-dominican-republic-colombia': typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
@@ -1773,6 +1793,7 @@ export interface FileRouteTypes {
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
     | '/blog/dolares-digitales-en-el-celular'
     | '/blog/dolares-o-plazo-fijo'
+    | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
     | '/blog/hackeo-binance-llaves'
     | '/blog/liquidez-concentrada'
     | '/blog/meteora-historia-y-como-funciona'
@@ -1859,6 +1880,7 @@ export interface FileRouteTypes {
     | '/en/blog/saving-vs-investing'
     | '/en/blog/saving-while-receiving-benefits'
     | '/en/blog/secret-sites-make-money-digital-dollars'
+    | '/en/blog/send-money-puerto-rico-dominican-republic-colombia'
     | '/en/blog/small-business-assistance-puerto-rico'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/what-is-gta6-coin'
@@ -1954,6 +1976,7 @@ export interface FileRouteTypes {
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
     | '/blog/dolares-digitales-en-el-celular'
     | '/blog/dolares-o-plazo-fijo'
+    | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
     | '/blog/hackeo-binance-llaves'
     | '/blog/liquidez-concentrada'
     | '/blog/meteora-historia-y-como-funciona'
@@ -2040,6 +2063,7 @@ export interface FileRouteTypes {
     | '/en/blog/saving-vs-investing'
     | '/en/blog/saving-while-receiving-benefits'
     | '/en/blog/secret-sites-make-money-digital-dollars'
+    | '/en/blog/send-money-puerto-rico-dominican-republic-colombia'
     | '/en/blog/small-business-assistance-puerto-rico'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/what-is-gta6-coin'
@@ -2135,6 +2159,7 @@ export interface FileRouteTypes {
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
     | '/blog/dolares-digitales-en-el-celular'
     | '/blog/dolares-o-plazo-fijo'
+    | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
     | '/blog/hackeo-binance-llaves'
     | '/blog/liquidez-concentrada'
     | '/blog/meteora-historia-y-como-funciona'
@@ -2221,6 +2246,7 @@ export interface FileRouteTypes {
     | '/en/blog/saving-vs-investing'
     | '/en/blog/saving-while-receiving-benefits'
     | '/en/blog/secret-sites-make-money-digital-dollars'
+    | '/en/blog/send-money-puerto-rico-dominican-republic-colombia'
     | '/en/blog/small-business-assistance-puerto-rico'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/what-is-gta6-coin'
@@ -2317,6 +2343,7 @@ export interface RootRouteChildren {
   BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute: typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   BlogDolaresDigitalesEnElCelularRoute: typeof BlogDolaresDigitalesEnElCelularRoute
   BlogDolaresOPlazoFijoRoute: typeof BlogDolaresOPlazoFijoRoute
+  BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute: typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   BlogHackeoBinanceLlavesRoute: typeof BlogHackeoBinanceLlavesRoute
   BlogLiquidezConcentradaRoute: typeof BlogLiquidezConcentradaRoute
   BlogMeteoraHistoriaYComoFuncionaRoute: typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -2403,6 +2430,7 @@ export interface RootRouteChildren {
   EnBlogSavingVsInvestingRoute: typeof EnBlogSavingVsInvestingRoute
   EnBlogSavingWhileReceivingBenefitsRoute: typeof EnBlogSavingWhileReceivingBenefitsRoute
   EnBlogSecretSitesMakeMoneyDigitalDollarsRoute: typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
+  EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute: typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   EnBlogSmallBusinessAssistancePuertoRicoRoute: typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute: typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   EnBlogWhatIsGta6CoinRoute: typeof EnBlogWhatIsGta6CoinRoute
@@ -2793,6 +2821,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/dolares-o-plazo-fijo'
       fullPath: '/blog/dolares-o-plazo-fijo'
       preLoaderRoute: typeof BlogDolaresOPlazoFijoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': {
+      id: '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
+      path: '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
+      fullPath: '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
+      preLoaderRoute: typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/hackeo-binance-llaves': {
@@ -3397,6 +3432,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/send-money-puerto-rico-dominican-republic-colombia': {
+      id: '/en/blog/send-money-puerto-rico-dominican-republic-colombia'
+      path: '/en/blog/send-money-puerto-rico-dominican-republic-colombia'
+      fullPath: '/en/blog/send-money-puerto-rico-dominican-republic-colombia'
+      preLoaderRoute: typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/small-business-assistance-puerto-rico': {
       id: '/en/blog/small-business-assistance-puerto-rico'
       path: '/en/blog/small-business-assistance-puerto-rico'
@@ -3761,6 +3803,8 @@ const rootRouteChildren: RootRouteChildren = {
     BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute,
   BlogDolaresDigitalesEnElCelularRoute: BlogDolaresDigitalesEnElCelularRoute,
   BlogDolaresOPlazoFijoRoute: BlogDolaresOPlazoFijoRoute,
+  BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute:
+    BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute,
   BlogHackeoBinanceLlavesRoute: BlogHackeoBinanceLlavesRoute,
   BlogLiquidezConcentradaRoute: BlogLiquidezConcentradaRoute,
   BlogMeteoraHistoriaYComoFuncionaRoute: BlogMeteoraHistoriaYComoFuncionaRoute,
@@ -3863,6 +3907,8 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogSavingWhileReceivingBenefitsRoute,
   EnBlogSecretSitesMakeMoneyDigitalDollarsRoute:
     EnBlogSecretSitesMakeMoneyDigitalDollarsRoute,
+  EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute:
+    EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute,
   EnBlogSmallBusinessAssistancePuertoRicoRoute:
     EnBlogSmallBusinessAssistancePuertoRicoRoute,
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute:
