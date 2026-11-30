@@ -40,15 +40,17 @@ import inflationCoverAsset from "@/assets/blog/inflation-basket.jpg.asset.json";
 import quickLoanCoverAsset from "@/assets/blog/quick-loan-folder.jpg.asset.json";
 import loanScamCoverAsset from "@/assets/blog/loan-scam-pause.jpg.asset.json";
 import panCoverAsset from "@/assets/blog/pan-snap-kitchen.jpg.asset.json";
+import chatBudgetAsset from "@/assets/blog/chat-budget-envelopes.jpg.asset.json";
 import panOnlineAsset from "@/assets/blog/pan-online-office.jpg.asset.json";
 import remitCoverAsset from "@/assets/blog/remittances-pr-family.jpg.asset.json";
 import appGoneCoverAsset from "@/assets/blog/app-gone-key.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
   "/blog/que-es-el-pan-y-snap-puerto-rico": "pan",
   "/blog/solicitar-pan-en-linea-o-en-oficina": "panonline",
+  "/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos": "chatbudget",
   "/blog/senales-estafa-prestamo-puerto-rico": "loanscam",
   "/blog/que-piden-para-un-prestamo-rapido-puerto-rico": "quickloan",
   "/blog/que-pasa-con-mi-dinero-si-boveda-desaparece": "appgone",
@@ -94,6 +96,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  chatbudget: {
+    url: chatBudgetAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: una joven en su apartamento en Bayamón anota un presupuesto en una libreta junto a una calculadora, un celular con una conversación y varios sobres de papel sobre la mesa.",
+    altEn: "Ink-and-watercolor illustration: a young woman in her Bayamón apartment writes a budget in a notebook beside a calculator, a phone showing a chat and several paper envelopes on the table.",
+    capEs: "Escena ilustrativa: el asistente ayuda a rotular los sobres; tú revisas las cuentas y decides.",
+    capEn: "Illustrative scene: the assistant helps label the envelopes; you check the math and decide.",
+  },
   panonline: {
     url: panOnlineAsset.url, width: 1536, height: 1024,
     altEs: "Ilustración en tinta y acuarela: un hombre en la mesa de su cocina en Ponce revisa un formulario en el celular junto a una carpeta de documentos y una hoja de cita; por la ventana pasa una guagua pública frente a una oficina.",

@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos", toEn: "/en/blog/chatgpt-set-aside-paycheck-without-sharing-account", date: "2026-11-30", minutes: 6, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Cómo usar ChatGPT para separar algo de tu cheque sin compartir datos de tu cuenta",
+    titleEn: "How to Use ChatGPT to Set Aside Part of Your Paycheck Without Sharing Account Details",
+    desc: "Un ejercicio con cifras inventadas para armar tu presupuesto con ChatGPT, revisar la aritmética y cuidar tu privacidad, según la ayuda oficial de OpenAI.",
+    descEn: "An exercise with made-up numbers to build your budget with ChatGPT, check the math and protect your privacy, per OpenAI's official help pages.",
+  },
+  {
     to: "/blog/solicitar-pan-en-linea-o-en-oficina", toEn: "/en/blog/apply-for-pan-online-or-in-person", date: "2026-11-30", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Vas a solicitar el PAN en Puerto Rico: ¿qué puedes hacer en línea y qué requiere ir a una oficina?",
