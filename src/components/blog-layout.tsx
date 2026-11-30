@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/ahorrar-viaje-republica-dominicana-dolares-euros", toEn: "/en/blog/travel-savings-dominican-republic-dollars-euros", date: "2026-11-30", minutes: 7, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Ahorras para un viaje desde República Dominicana: ¿dólares o euros?",
+    titleEn: "Saving for a Trip from the Dominican Republic: Dollars or Euros?",
+    desc: "Cómo separar el presupuesto por moneda, comparar el cambio y revisar bancos, pagos y dólares digitales antes de viajar, con fuentes oficiales dominicanas.",
+    descEn: "How to split your budget by currency, compare exchange costs and check banks, payments and digital dollars before traveling, using official Dominican sources.",
+  },
+  {
     to: "/blog/ahorrar-en-dolares-desde-colombia", toEn: "/en/blog/saving-dollars-from-colombia", date: "2026-11-30", minutes: 7, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Cobras en pesos y quieres separar dólares: cómo empezar a ahorrar desde Colombia",

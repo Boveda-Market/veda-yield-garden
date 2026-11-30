@@ -217,3 +217,6 @@
 # Resolución de las gráficas
 - [x] Coinbase para referencias Bitcoin/SOL; GeckoTerminal para las demás bóvedas, sin líneas de tres puntos.
 - [x] 17 pruebas; consultas reales Bitcoin/SOL de 1 minuto (~299 puntos) y gráfica pública en teléfono/escritorio. La tarjeta del titular requiere su sesión para revisión visual.
+
+# Borrador aprobado: viaje desde República Dominicana
+- [x] Verificar fuentes oficiales, incorporar versiones ES/EN con portada y enlaces internos, conservar el borrador y marcarlo escrito; teléfono/escritorio y 12 pruebas correctas.

@@ -27,9 +27,12 @@ import thanksgivingCover from "@/assets/blog/thanksgiving-real-progress.jpg.asse
 import homeBuyCoverAsset from "@/assets/blog/home-buying-assistance.jpg.asset.json";
 import colombiaCoverAsset from "@/assets/blog/colombia-pesos-to-dollars.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia";
+import travelCoverAsset from "@/assets/blog/dominican-travel-savings.jpg.asset.json";
+
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/ahorrar-viaje-republica-dominicana-dolares-euros": "dominicantravel",
   "/blog/ahorrar-en-dolares-desde-colombia": "colombia",
   "/blog/comprar-casa-puerto-rico": "homebuy",
   "/blog/ahorrar-y-recibir-ayudas": "benefits",
@@ -62,6 +65,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  dominicantravel: {
+    url: travelCoverAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: una mujer planifica su viaje en una mesa de cocina con sobres, monedas, un cuaderno, una postal de Madrid y una maleta; por la ventana se ve Santiago de los Caballeros.",
+    altEn: "Ink-and-watercolor illustration: a woman plans a trip at a kitchen table with envelopes, coins, a notebook, a Madrid postcard and a suitcase; Santiago de los Caballeros is visible through the window.",
+    capEs: "Escena ilustrativa: cada sobre tiene una moneda, una fecha y un destino.",
+    capEn: "Illustrative scene: each envelope has a currency, a date and a destination.",
+  },
   colombia: {
     url: colombiaCoverAsset.url,
     width: 1536, height: 1024,

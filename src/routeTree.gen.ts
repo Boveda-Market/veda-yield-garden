@@ -44,6 +44,7 @@ import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogAhorrarEnCooperativaRouteImport } from './routes/blog/ahorrar-en-cooperativa'
 import { Route as BlogAhorrarEnDolaresDesdeColombiaRouteImport } from './routes/blog/ahorrar-en-dolares-desde-colombia'
 import { Route as BlogAhorrarOPagarDeudasRouteImport } from './routes/blog/ahorrar-o-pagar-deudas'
+import { Route as BlogAhorrarViajeRepublicaDominicanaDolaresEurosRouteImport } from './routes/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
 import { Route as BlogAhorrarVsInvertirRouteImport } from './routes/blog/ahorrar-vs-invertir'
 import { Route as BlogAhorrarYRecibirAyudasRouteImport } from './routes/blog/ahorrar-y-recibir-ayudas'
 import { Route as BlogAutocustodiaLlaveInteligenteRouteImport } from './routes/blog/autocustodia-llave-inteligente'
@@ -141,6 +142,7 @@ import { Route as EnBlogSavingVsInvestingRouteImport } from './routes/en/blog/sa
 import { Route as EnBlogSavingWhileReceivingBenefitsRouteImport } from './routes/en/blog/saving-while-receiving-benefits'
 import { Route as EnBlogSecretSitesMakeMoneyDigitalDollarsRouteImport } from './routes/en/blog/secret-sites-make-money-digital-dollars'
 import { Route as EnBlogSmallBusinessAssistancePuertoRicoRouteImport } from './routes/en/blog/small-business-assistance-puerto-rico'
+import { Route as EnBlogTravelSavingsDominicanRepublicDollarsEurosRouteImport } from './routes/en/blog/travel-savings-dominican-republic-dollars-euros'
 import { Route as EnBlogWhatIsGta6CoinRouteImport } from './routes/en/blog/what-is-gta6-coin'
 import { Route as EnBlogWhatIsScamLikelyCallsDefiSecurityRouteImport } from './routes/en/blog/what-is-scam-likely-calls-defi-security'
 import { Route as EnBlogWhatIsSelfCustodyCryptoRouteImport } from './routes/en/blog/what-is-self-custody-crypto'
@@ -360,6 +362,12 @@ const BlogAhorrarOPagarDeudasRoute = BlogAhorrarOPagarDeudasRouteImport.update({
   path: '/blog/ahorrar-o-pagar-deudas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute =
+  BlogAhorrarViajeRepublicaDominicanaDolaresEurosRouteImport.update({
+    id: '/blog/ahorrar-viaje-republica-dominicana-dolares-euros',
+    path: '/blog/ahorrar-viaje-republica-dominicana-dolares-euros',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogAhorrarVsInvertirRoute = BlogAhorrarVsInvertirRouteImport.update({
   id: '/blog/ahorrar-vs-invertir',
   path: '/blog/ahorrar-vs-invertir',
@@ -900,6 +908,12 @@ const EnBlogSmallBusinessAssistancePuertoRicoRoute =
     path: '/en/blog/small-business-assistance-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute =
+  EnBlogTravelSavingsDominicanRepublicDollarsEurosRouteImport.update({
+    id: '/en/blog/travel-savings-dominican-republic-dollars-euros',
+    path: '/en/blog/travel-savings-dominican-republic-dollars-euros',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogWhatIsGta6CoinRoute = EnBlogWhatIsGta6CoinRouteImport.update({
   id: '/en/blog/what-is-gta6-coin',
   path: '/en/blog/what-is-gta6-coin',
@@ -1171,6 +1185,7 @@ export interface FileRoutesByFullPath {
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
   '/blog/ahorrar-o-pagar-deudas': typeof BlogAhorrarOPagarDeudasRoute
+  '/blog/ahorrar-viaje-republica-dominicana-dolares-euros': typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
@@ -1268,6 +1283,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/saving-while-receiving-benefits': typeof EnBlogSavingWhileReceivingBenefitsRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
+  '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
@@ -1346,6 +1362,7 @@ export interface FileRoutesByTo {
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
   '/blog/ahorrar-o-pagar-deudas': typeof BlogAhorrarOPagarDeudasRoute
+  '/blog/ahorrar-viaje-republica-dominicana-dolares-euros': typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
@@ -1443,6 +1460,7 @@ export interface FileRoutesByTo {
   '/en/blog/saving-while-receiving-benefits': typeof EnBlogSavingWhileReceivingBenefitsRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
+  '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
@@ -1522,6 +1540,7 @@ export interface FileRoutesById {
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
   '/blog/ahorrar-o-pagar-deudas': typeof BlogAhorrarOPagarDeudasRoute
+  '/blog/ahorrar-viaje-republica-dominicana-dolares-euros': typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
@@ -1619,6 +1638,7 @@ export interface FileRoutesById {
   '/en/blog/saving-while-receiving-benefits': typeof EnBlogSavingWhileReceivingBenefitsRoute
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
+  '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
@@ -1699,6 +1719,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-en-dolares-desde-colombia'
     | '/blog/ahorrar-o-pagar-deudas'
+    | '/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
     | '/blog/autocustodia-llave-inteligente'
@@ -1796,6 +1817,7 @@ export interface FileRouteTypes {
     | '/en/blog/saving-while-receiving-benefits'
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/small-business-assistance-puerto-rico'
+    | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
@@ -1874,6 +1896,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-en-dolares-desde-colombia'
     | '/blog/ahorrar-o-pagar-deudas'
+    | '/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
     | '/blog/autocustodia-llave-inteligente'
@@ -1971,6 +1994,7 @@ export interface FileRouteTypes {
     | '/en/blog/saving-while-receiving-benefits'
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/small-business-assistance-puerto-rico'
+    | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
@@ -2049,6 +2073,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-en-dolares-desde-colombia'
     | '/blog/ahorrar-o-pagar-deudas'
+    | '/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
     | '/blog/autocustodia-llave-inteligente'
@@ -2146,6 +2171,7 @@ export interface FileRouteTypes {
     | '/en/blog/saving-while-receiving-benefits'
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/small-business-assistance-puerto-rico'
+    | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
@@ -2225,6 +2251,7 @@ export interface RootRouteChildren {
   BlogAhorrarEnCooperativaRoute: typeof BlogAhorrarEnCooperativaRoute
   BlogAhorrarEnDolaresDesdeColombiaRoute: typeof BlogAhorrarEnDolaresDesdeColombiaRoute
   BlogAhorrarOPagarDeudasRoute: typeof BlogAhorrarOPagarDeudasRoute
+  BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute: typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   BlogAhorrarVsInvertirRoute: typeof BlogAhorrarVsInvertirRoute
   BlogAhorrarYRecibirAyudasRoute: typeof BlogAhorrarYRecibirAyudasRoute
   BlogAutocustodiaLlaveInteligenteRoute: typeof BlogAutocustodiaLlaveInteligenteRoute
@@ -2322,6 +2349,7 @@ export interface RootRouteChildren {
   EnBlogSavingWhileReceivingBenefitsRoute: typeof EnBlogSavingWhileReceivingBenefitsRoute
   EnBlogSecretSitesMakeMoneyDigitalDollarsRoute: typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   EnBlogSmallBusinessAssistancePuertoRicoRoute: typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
+  EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute: typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   EnBlogWhatIsGta6CoinRoute: typeof EnBlogWhatIsGta6CoinRoute
   EnBlogWhatIsScamLikelyCallsDefiSecurityRoute: typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   EnBlogWhatIsSelfCustodyCryptoRoute: typeof EnBlogWhatIsSelfCustodyCryptoRoute
@@ -2611,6 +2639,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/ahorrar-o-pagar-deudas'
       fullPath: '/blog/ahorrar-o-pagar-deudas'
       preLoaderRoute: typeof BlogAhorrarOPagarDeudasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/ahorrar-viaje-republica-dominicana-dolares-euros': {
+      id: '/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
+      path: '/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
+      fullPath: '/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
+      preLoaderRoute: typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/ahorrar-vs-invertir': {
@@ -3292,6 +3327,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogSmallBusinessAssistancePuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/travel-savings-dominican-republic-dollars-euros': {
+      id: '/en/blog/travel-savings-dominican-republic-dollars-euros'
+      path: '/en/blog/travel-savings-dominican-republic-dollars-euros'
+      fullPath: '/en/blog/travel-savings-dominican-republic-dollars-euros'
+      preLoaderRoute: typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/what-is-gta6-coin': {
       id: '/en/blog/what-is-gta6-coin'
       path: '/en/blog/what-is-gta6-coin'
@@ -3618,6 +3660,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogAhorrarEnDolaresDesdeColombiaRoute:
     BlogAhorrarEnDolaresDesdeColombiaRoute,
   BlogAhorrarOPagarDeudasRoute: BlogAhorrarOPagarDeudasRoute,
+  BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute:
+    BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute,
   BlogAhorrarVsInvertirRoute: BlogAhorrarVsInvertirRoute,
   BlogAhorrarYRecibirAyudasRoute: BlogAhorrarYRecibirAyudasRoute,
   BlogAutocustodiaLlaveInteligenteRoute: BlogAutocustodiaLlaveInteligenteRoute,
@@ -3731,6 +3775,8 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogSecretSitesMakeMoneyDigitalDollarsRoute,
   EnBlogSmallBusinessAssistancePuertoRicoRoute:
     EnBlogSmallBusinessAssistancePuertoRicoRoute,
+  EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute:
+    EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute,
   EnBlogWhatIsGta6CoinRoute: EnBlogWhatIsGta6CoinRoute,
   EnBlogWhatIsScamLikelyCallsDefiSecurityRoute:
     EnBlogWhatIsScamLikelyCallsDefiSecurityRoute,
