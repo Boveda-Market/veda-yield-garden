@@ -80,6 +80,7 @@ import { Route as BlogQueEsLiquidezDolaresCuentaAppRouteImport } from './routes/
 import { Route as BlogQuePasaConMiDineroSiBovedaDesapareceRouteImport } from './routes/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
 import { Route as BlogQuePidenParaUnPrestamoRapidoPuertoRicoRouteImport } from './routes/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
 import { Route as BlogQueSignificaScamLikelyEstafasDefiRouteImport } from './routes/blog/que-significa-scam-likely-estafas-defi'
+import { Route as BlogSenalesEstafaPrestamoPuertoRicoRouteImport } from './routes/blog/senales-estafa-prestamo-puerto-rico'
 import { Route as BlogSitiosSecretosDineroDolaresDigitalesRouteImport } from './routes/blog/sitios-secretos-dinero-dolares-digitales'
 import { Route as BlogTrumpOfrece5000DolaresRouteImport } from './routes/blog/trump-ofrece-5000-dolares'
 import { Route as EnIndexRouteImport } from './routes/en/index'
@@ -151,6 +152,7 @@ import { Route as EnBlogHowMuchSavingsLoseToInflationRouteImport } from './route
 import { Route as EnBlogHowSavingAtACreditUnionWorksRouteImport } from './routes/en/blog/how-saving-at-a-credit-union-works'
 import { Route as EnBlogIsTrumpOffering5000DollarsRouteImport } from './routes/en/blog/is-trump-offering-5000-dollars'
 import { Route as EnBlogJobUncertaintySavingBitcoinAutopilotRouteImport } from './routes/en/blog/job-uncertainty-saving-bitcoin-autopilot'
+import { Route as EnBlogLoanScamWarningSignsPuertoRicoRouteImport } from './routes/en/blog/loan-scam-warning-signs-puerto-rico'
 import { Route as EnBlogMeteoraHistoryAndHowItWorksRouteImport } from './routes/en/blog/meteora-history-and-how-it-works'
 import { Route as EnBlogMinimumToStartBitcoinRouteImport } from './routes/en/blog/minimum-to-start-bitcoin'
 import { Route as EnBlogMythGettingRichOvernightCryptoLawsRouteImport } from './routes/en/blog/myth-getting-rich-overnight-crypto-laws'
@@ -598,6 +600,12 @@ const BlogQueSignificaScamLikelyEstafasDefiRoute =
     path: '/blog/que-significa-scam-likely-estafas-defi',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogSenalesEstafaPrestamoPuertoRicoRoute =
+  BlogSenalesEstafaPrestamoPuertoRicoRouteImport.update({
+    id: '/blog/senales-estafa-prestamo-puerto-rico',
+    path: '/blog/senales-estafa-prestamo-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogSitiosSecretosDineroDolaresDigitalesRoute =
   BlogSitiosSecretosDineroDolaresDigitalesRouteImport.update({
     id: '/blog/sitios-secretos-dinero-dolares-digitales',
@@ -987,6 +995,12 @@ const EnBlogJobUncertaintySavingBitcoinAutopilotRoute =
   EnBlogJobUncertaintySavingBitcoinAutopilotRouteImport.update({
     id: '/en/blog/job-uncertainty-saving-bitcoin-autopilot',
     path: '/en/blog/job-uncertainty-saving-bitcoin-autopilot',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogLoanScamWarningSignsPuertoRicoRoute =
+  EnBlogLoanScamWarningSignsPuertoRicoRouteImport.update({
+    id: '/en/blog/loan-scam-warning-signs-puerto-rico',
+    path: '/en/blog/loan-scam-warning-signs-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogMeteoraHistoryAndHowItWorksRoute =
@@ -1402,6 +1416,7 @@ export interface FileRoutesByFullPath {
   '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   '/blog/que-piden-para-un-prestamo-rapido-puerto-rico': typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
+  '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
   '/en/about': typeof EnAboutRoute
@@ -1473,6 +1488,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
   '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
+  '/en/blog/loan-scam-warning-signs-puerto-rico': typeof EnBlogLoanScamWarningSignsPuertoRicoRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
@@ -1605,6 +1621,7 @@ export interface FileRoutesByTo {
   '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   '/blog/que-piden-para-un-prestamo-rapido-puerto-rico': typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
+  '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
   '/en/about': typeof EnAboutRoute
@@ -1676,6 +1693,7 @@ export interface FileRoutesByTo {
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
   '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
+  '/en/blog/loan-scam-warning-signs-puerto-rico': typeof EnBlogLoanScamWarningSignsPuertoRicoRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
@@ -1809,6 +1827,7 @@ export interface FileRoutesById {
   '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   '/blog/que-piden-para-un-prestamo-rapido-puerto-rico': typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
+  '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
   '/en/about': typeof EnAboutRoute
@@ -1880,6 +1899,7 @@ export interface FileRoutesById {
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
   '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
+  '/en/blog/loan-scam-warning-signs-puerto-rico': typeof EnBlogLoanScamWarningSignsPuertoRicoRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
@@ -2014,6 +2034,7 @@ export interface FileRouteTypes {
     | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
     | '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
     | '/blog/que-significa-scam-likely-estafas-defi'
+    | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/trump-ofrece-5000-dolares'
     | '/en/about'
@@ -2085,6 +2106,7 @@ export interface FileRouteTypes {
     | '/en/blog/how-saving-at-a-credit-union-works'
     | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
+    | '/en/blog/loan-scam-warning-signs-puerto-rico'
     | '/en/blog/meteora-history-and-how-it-works'
     | '/en/blog/minimum-to-start-bitcoin'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
@@ -2217,6 +2239,7 @@ export interface FileRouteTypes {
     | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
     | '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
     | '/blog/que-significa-scam-likely-estafas-defi'
+    | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/trump-ofrece-5000-dolares'
     | '/en/about'
@@ -2288,6 +2311,7 @@ export interface FileRouteTypes {
     | '/en/blog/how-saving-at-a-credit-union-works'
     | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
+    | '/en/blog/loan-scam-warning-signs-puerto-rico'
     | '/en/blog/meteora-history-and-how-it-works'
     | '/en/blog/minimum-to-start-bitcoin'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
@@ -2420,6 +2444,7 @@ export interface FileRouteTypes {
     | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
     | '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
     | '/blog/que-significa-scam-likely-estafas-defi'
+    | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/trump-ofrece-5000-dolares'
     | '/en/about'
@@ -2491,6 +2516,7 @@ export interface FileRouteTypes {
     | '/en/blog/how-saving-at-a-credit-union-works'
     | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
+    | '/en/blog/loan-scam-warning-signs-puerto-rico'
     | '/en/blog/meteora-history-and-how-it-works'
     | '/en/blog/minimum-to-start-bitcoin'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
@@ -2624,6 +2650,7 @@ export interface RootRouteChildren {
   BlogQuePasaConMiDineroSiBovedaDesapareceRoute: typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute: typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   BlogQueSignificaScamLikelyEstafasDefiRoute: typeof BlogQueSignificaScamLikelyEstafasDefiRoute
+  BlogSenalesEstafaPrestamoPuertoRicoRoute: typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   BlogSitiosSecretosDineroDolaresDigitalesRoute: typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   BlogTrumpOfrece5000DolaresRoute: typeof BlogTrumpOfrece5000DolaresRoute
   EnAboutRoute: typeof EnAboutRoute
@@ -2695,6 +2722,7 @@ export interface RootRouteChildren {
   EnBlogHowSavingAtACreditUnionWorksRoute: typeof EnBlogHowSavingAtACreditUnionWorksRoute
   EnBlogIsTrumpOffering5000DollarsRoute: typeof EnBlogIsTrumpOffering5000DollarsRoute
   EnBlogJobUncertaintySavingBitcoinAutopilotRoute: typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
+  EnBlogLoanScamWarningSignsPuertoRicoRoute: typeof EnBlogLoanScamWarningSignsPuertoRicoRoute
   EnBlogMeteoraHistoryAndHowItWorksRoute: typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   EnBlogMinimumToStartBitcoinRoute: typeof EnBlogMinimumToStartBitcoinRoute
   EnBlogMythGettingRichOvernightCryptoLawsRoute: typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
@@ -3256,6 +3284,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogQueSignificaScamLikelyEstafasDefiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/senales-estafa-prestamo-puerto-rico': {
+      id: '/blog/senales-estafa-prestamo-puerto-rico'
+      path: '/blog/senales-estafa-prestamo-puerto-rico'
+      fullPath: '/blog/senales-estafa-prestamo-puerto-rico'
+      preLoaderRoute: typeof BlogSenalesEstafaPrestamoPuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/sitios-secretos-dinero-dolares-digitales': {
       id: '/blog/sitios-secretos-dinero-dolares-digitales'
       path: '/blog/sitios-secretos-dinero-dolares-digitales'
@@ -3751,6 +3786,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
       fullPath: '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
       preLoaderRoute: typeof EnBlogJobUncertaintySavingBitcoinAutopilotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/loan-scam-warning-signs-puerto-rico': {
+      id: '/en/blog/loan-scam-warning-signs-puerto-rico'
+      path: '/en/blog/loan-scam-warning-signs-puerto-rico'
+      fullPath: '/en/blog/loan-scam-warning-signs-puerto-rico'
+      preLoaderRoute: typeof EnBlogLoanScamWarningSignsPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/meteora-history-and-how-it-works': {
@@ -4256,6 +4298,8 @@ const rootRouteChildren: RootRouteChildren = {
     BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute,
   BlogQueSignificaScamLikelyEstafasDefiRoute:
     BlogQueSignificaScamLikelyEstafasDefiRoute,
+  BlogSenalesEstafaPrestamoPuertoRicoRoute:
+    BlogSenalesEstafaPrestamoPuertoRicoRoute,
   BlogSitiosSecretosDineroDolaresDigitalesRoute:
     BlogSitiosSecretosDineroDolaresDigitalesRoute,
   BlogTrumpOfrece5000DolaresRoute: BlogTrumpOfrece5000DolaresRoute,
@@ -4337,6 +4381,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogIsTrumpOffering5000DollarsRoute: EnBlogIsTrumpOffering5000DollarsRoute,
   EnBlogJobUncertaintySavingBitcoinAutopilotRoute:
     EnBlogJobUncertaintySavingBitcoinAutopilotRoute,
+  EnBlogLoanScamWarningSignsPuertoRicoRoute:
+    EnBlogLoanScamWarningSignsPuertoRicoRoute,
   EnBlogMeteoraHistoryAndHowItWorksRoute:
     EnBlogMeteoraHistoryAndHowItWorksRoute,
   EnBlogMinimumToStartBitcoinRoute: EnBlogMinimumToStartBitcoinRoute,

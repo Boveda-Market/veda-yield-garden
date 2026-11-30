@@ -38,12 +38,14 @@ import btcMinCoverAsset from "@/assets/blog/bitcoin-minimum-start.jpg.asset.json
 import btcOrUsdCoverAsset from "@/assets/blog/bitcoin-or-dollars-jars.jpg.asset.json";
 import inflationCoverAsset from "@/assets/blog/inflation-basket.jpg.asset.json";
 import quickLoanCoverAsset from "@/assets/blog/quick-loan-folder.jpg.asset.json";
+import loanScamCoverAsset from "@/assets/blog/loan-scam-pause.jpg.asset.json";
 import remitCoverAsset from "@/assets/blog/remittances-pr-family.jpg.asset.json";
 import appGoneCoverAsset from "@/assets/blog/app-gone-key.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/senales-estafa-prestamo-puerto-rico": "loanscam",
   "/blog/que-piden-para-un-prestamo-rapido-puerto-rico": "quickloan",
   "/blog/que-pasa-con-mi-dinero-si-boveda-desaparece": "appgone",
   "/blog/cuanto-minimo-empezar-bitcoin": "btcmin",
@@ -88,6 +90,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  loanscam: {
+    url: loanScamCoverAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: una mujer sentada en las escaleras de su casa en Carolina mira con cautela un mensaje con una alerta roja en su celular, junto a su carro con el bonete abierto y una factura del taller.",
+    altEn: "Ink-and-watercolor illustration: a woman sitting on the steps of her home in Carolina cautiously looks at a message with a red alert on her phone, beside her car with the hood open and a repair bill.",
+    capEs: "Escena ilustrativa: si para recibir el préstamo te piden pagar primero, toca hacer una pausa.",
+    capEn: "Illustrative scene: if you're asked to pay before getting the loan, it's time to pause.",
+  },
   quickloan: {
     url: quickLoanCoverAsset.url, width: 1536, height: 1024,
     altEs: "Ilustración en tinta y acuarela: un hombre en la marquesina de su casa en Bayamón organiza una carpeta de documentos y mira su celular junto a su carro con el bonete abierto.",

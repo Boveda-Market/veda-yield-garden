@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/senales-estafa-prestamo-puerto-rico", toEn: "/en/blog/loan-scam-warning-signs-puerto-rico", date: "2026-11-30", minutes: 6, author: "sofia",
+    category: "Seguridad", categoryEn: "Security",
+    title: "Te piden dinero antes de darte el préstamo: cómo detectar señales de estafa en Puerto Rico",
+    titleEn: "Asked to Pay Before Getting a Loan? How to Spot Scam Warning Signs in Puerto Rico",
+    desc: "Por qué pagar para «liberar» un préstamo es una señal clásica de estafa, cómo verificar la licencia en OCIF y qué hacer si ya enviaste dinero.",
+    descEn: "Why paying to \"release\" a loan is a classic scam sign, how to check a license with OCIF and what to do if you already sent money.",
+  },
+  {
     to: "/blog/que-piden-para-un-prestamo-rapido-puerto-rico", toEn: "/en/blog/quick-loan-requirements-puerto-rico", date: "2026-11-30", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Necesitas cubrir un gasto en Puerto Rico: qué te piden para solicitar un préstamo rápido",
