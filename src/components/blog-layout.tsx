@@ -19,6 +19,22 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/ahorrar-en-bitcoin-o-dolares-digitales", toEn: "/en/blog/save-in-bitcoin-or-digital-dollars", date: "2026-11-30", minutes: 4, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "¿Ahorrar en Bitcoin o en dólares digitales? Diferencias claras para decidir",
+    titleEn: "Save in Bitcoin or Digital Dollars? Clear Differences to Help You Decide",
+    desc: "Comparamos estabilidad, riesgos y metas de cada opción, y cómo funciona repartir mitad y mitad sin promesas.",
+    descEn: "We compare stability, risks and goals for each option, and how a half-and-half split works, with no promises.",
+  },
+  {
+    to: "/blog/cuanto-minimo-empezar-bitcoin", toEn: "/en/blog/minimum-to-start-bitcoin", date: "2026-11-30", minutes: 4, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "¿Cuánto es lo mínimo para empezar con Bitcoin y qué pasa si el precio baja?",
+    titleEn: "What Is the Minimum to Start with Bitcoin, and What Happens If the Price Drops?",
+    desc: "No hace falta comprar un bitcoin entero. Te explicamos los mínimos, las comisiones a revisar y qué pasa con tu dinero si el precio cae.",
+    descEn: "You don't need to buy a whole bitcoin. We explain minimums, fees to check and what happens to your money if the price falls.",
+  },
+  {
     to: "/blog/cuanto-pierden-tus-ahorros-por-inflacion", toEn: "/en/blog/how-much-savings-lose-to-inflation", date: "2026-11-30", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Cuánto poder de compra pierden tus ahorros al año por la inflación? Ejemplos en pesos colombianos y dominicanos",

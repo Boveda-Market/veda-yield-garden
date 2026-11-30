@@ -41,6 +41,7 @@ import { Route as TraeTusMonedasRouteImport } from './routes/trae-tus-monedas'
 import { Route as TrumpRouteImport } from './routes/trump'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
+import { Route as BlogAhorrarEnBitcoinODolaresDigitalesRouteImport } from './routes/blog/ahorrar-en-bitcoin-o-dolares-digitales'
 import { Route as BlogAhorrarEnCooperativaRouteImport } from './routes/blog/ahorrar-en-cooperativa'
 import { Route as BlogAhorrarEnDolaresDesdeColombiaRouteImport } from './routes/blog/ahorrar-en-dolares-desde-colombia'
 import { Route as BlogAhorrarOPagarDeudasRouteImport } from './routes/blog/ahorrar-o-pagar-deudas'
@@ -54,6 +55,7 @@ import { Route as BlogAyudasPequenosNegociosRouteImport } from './routes/blog/ay
 import { Route as BlogBitcoinAtmsFormaCaraRiesgosaRouteImport } from './routes/blog/bitcoin-atms-forma-cara-riesgosa'
 import { Route as BlogCamarasPrivacidadGooglePrivyRouteImport } from './routes/blog/camaras-privacidad-google-privy'
 import { Route as BlogComprarCasaPuertoRicoRouteImport } from './routes/blog/comprar-casa-puerto-rico'
+import { Route as BlogCuantoMinimoEmpezarBitcoinRouteImport } from './routes/blog/cuanto-minimo-empezar-bitcoin'
 import { Route as BlogCuantoPierdenTusAhorrosPorInflacionRouteImport } from './routes/blog/cuanto-pierden-tus-ahorros-por-inflacion'
 import { Route as BlogDeMicroprestamosAMicroahorroRouteImport } from './routes/blog/de-microprestamos-a-microahorro'
 import { Route as BlogDeepfakesNvidiaSwingsMasivosRouteImport } from './routes/blog/deepfakes-nvidia-swings-masivos'
@@ -145,8 +147,10 @@ import { Route as EnBlogHowSavingAtACreditUnionWorksRouteImport } from './routes
 import { Route as EnBlogIsTrumpOffering5000DollarsRouteImport } from './routes/en/blog/is-trump-offering-5000-dollars'
 import { Route as EnBlogJobUncertaintySavingBitcoinAutopilotRouteImport } from './routes/en/blog/job-uncertainty-saving-bitcoin-autopilot'
 import { Route as EnBlogMeteoraHistoryAndHowItWorksRouteImport } from './routes/en/blog/meteora-history-and-how-it-works'
+import { Route as EnBlogMinimumToStartBitcoinRouteImport } from './routes/en/blog/minimum-to-start-bitcoin'
 import { Route as EnBlogMythGettingRichOvernightCryptoLawsRouteImport } from './routes/en/blog/myth-getting-rich-overnight-crypto-laws'
 import { Route as EnBlogQuickLoanDontBurnItBitcoinRouteImport } from './routes/en/blog/quick-loan-dont-burn-it-bitcoin'
+import { Route as EnBlogSaveInBitcoinOrDigitalDollarsRouteImport } from './routes/en/blog/save-in-bitcoin-or-digital-dollars'
 import { Route as EnBlogSaveOrPayOffDebtRouteImport } from './routes/en/blog/save-or-pay-off-debt'
 import { Route as EnBlogSavePesosOrDollarsDominicanRepublicRouteImport } from './routes/en/blog/save-pesos-or-dollars-dominican-republic'
 import { Route as EnBlogSavingDollarsFromColombiaRouteImport } from './routes/en/blog/saving-dollars-from-colombia'
@@ -359,6 +363,12 @@ const BlogIndexRoute = BlogIndexRouteImport.update({
   path: '/blog/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogAhorrarEnBitcoinODolaresDigitalesRoute =
+  BlogAhorrarEnBitcoinODolaresDigitalesRouteImport.update({
+    id: '/blog/ahorrar-en-bitcoin-o-dolares-digitales',
+    path: '/blog/ahorrar-en-bitcoin-o-dolares-digitales',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogAhorrarEnCooperativaRoute =
   BlogAhorrarEnCooperativaRouteImport.update({
     id: '/blog/ahorrar-en-cooperativa',
@@ -433,6 +443,12 @@ const BlogComprarCasaPuertoRicoRoute =
   BlogComprarCasaPuertoRicoRouteImport.update({
     id: '/blog/comprar-casa-puerto-rico',
     path: '/blog/comprar-casa-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogCuantoMinimoEmpezarBitcoinRoute =
+  BlogCuantoMinimoEmpezarBitcoinRouteImport.update({
+    id: '/blog/cuanto-minimo-empezar-bitcoin',
+    path: '/blog/cuanto-minimo-empezar-bitcoin',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogCuantoPierdenTusAhorrosPorInflacionRoute =
@@ -942,6 +958,12 @@ const EnBlogMeteoraHistoryAndHowItWorksRoute =
     path: '/en/blog/meteora-history-and-how-it-works',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogMinimumToStartBitcoinRoute =
+  EnBlogMinimumToStartBitcoinRouteImport.update({
+    id: '/en/blog/minimum-to-start-bitcoin',
+    path: '/en/blog/minimum-to-start-bitcoin',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogMythGettingRichOvernightCryptoLawsRoute =
   EnBlogMythGettingRichOvernightCryptoLawsRouteImport.update({
     id: '/en/blog/myth-getting-rich-overnight-crypto-laws',
@@ -952,6 +974,12 @@ const EnBlogQuickLoanDontBurnItBitcoinRoute =
   EnBlogQuickLoanDontBurnItBitcoinRouteImport.update({
     id: '/en/blog/quick-loan-dont-burn-it-bitcoin',
     path: '/en/blog/quick-loan-dont-burn-it-bitcoin',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogSaveInBitcoinOrDigitalDollarsRoute =
+  EnBlogSaveInBitcoinOrDigitalDollarsRouteImport.update({
+    id: '/en/blog/save-in-bitcoin-or-digital-dollars',
+    path: '/en/blog/save-in-bitcoin-or-digital-dollars',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogSaveOrPayOffDebtRoute = EnBlogSaveOrPayOffDebtRouteImport.update({
@@ -1280,6 +1308,7 @@ export interface FileRoutesByFullPath {
   '/trae-tus-monedas': typeof TraeTusMonedasRoute
   '/trump': typeof TrumpRoute
   '/wallet': typeof WalletRoute
+  '/blog/ahorrar-en-bitcoin-o-dolares-digitales': typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
   '/blog/ahorrar-o-pagar-deudas': typeof BlogAhorrarOPagarDeudasRoute
@@ -1293,6 +1322,7 @@ export interface FileRoutesByFullPath {
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
+  '/blog/cuanto-minimo-empezar-bitcoin': typeof BlogCuantoMinimoEmpezarBitcoinRoute
   '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
@@ -1384,8 +1414,10 @@ export interface FileRoutesByFullPath {
   '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
+  '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
+  '/en/blog/save-in-bitcoin-or-digital-dollars': typeof EnBlogSaveInBitcoinOrDigitalDollarsRoute
   '/en/blog/save-or-pay-off-debt': typeof EnBlogSaveOrPayOffDebtRoute
   '/en/blog/save-pesos-or-dollars-dominican-republic': typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
   '/en/blog/saving-dollars-from-colombia': typeof EnBlogSavingDollarsFromColombiaRoute
@@ -1471,6 +1503,7 @@ export interface FileRoutesByTo {
   '/trae-tus-monedas': typeof TraeTusMonedasRoute
   '/trump': typeof TrumpRoute
   '/wallet': typeof WalletRoute
+  '/blog/ahorrar-en-bitcoin-o-dolares-digitales': typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
   '/blog/ahorrar-o-pagar-deudas': typeof BlogAhorrarOPagarDeudasRoute
@@ -1484,6 +1517,7 @@ export interface FileRoutesByTo {
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
+  '/blog/cuanto-minimo-empezar-bitcoin': typeof BlogCuantoMinimoEmpezarBitcoinRoute
   '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
@@ -1575,8 +1609,10 @@ export interface FileRoutesByTo {
   '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
+  '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
+  '/en/blog/save-in-bitcoin-or-digital-dollars': typeof EnBlogSaveInBitcoinOrDigitalDollarsRoute
   '/en/blog/save-or-pay-off-debt': typeof EnBlogSaveOrPayOffDebtRoute
   '/en/blog/save-pesos-or-dollars-dominican-republic': typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
   '/en/blog/saving-dollars-from-colombia': typeof EnBlogSavingDollarsFromColombiaRoute
@@ -1663,6 +1699,7 @@ export interface FileRoutesById {
   '/trae-tus-monedas': typeof TraeTusMonedasRoute
   '/trump': typeof TrumpRoute
   '/wallet': typeof WalletRoute
+  '/blog/ahorrar-en-bitcoin-o-dolares-digitales': typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
   '/blog/ahorrar-o-pagar-deudas': typeof BlogAhorrarOPagarDeudasRoute
@@ -1676,6 +1713,7 @@ export interface FileRoutesById {
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
+  '/blog/cuanto-minimo-empezar-bitcoin': typeof BlogCuantoMinimoEmpezarBitcoinRoute
   '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
@@ -1767,8 +1805,10 @@ export interface FileRoutesById {
   '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
+  '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
+  '/en/blog/save-in-bitcoin-or-digital-dollars': typeof EnBlogSaveInBitcoinOrDigitalDollarsRoute
   '/en/blog/save-or-pay-off-debt': typeof EnBlogSaveOrPayOffDebtRoute
   '/en/blog/save-pesos-or-dollars-dominican-republic': typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
   '/en/blog/saving-dollars-from-colombia': typeof EnBlogSavingDollarsFromColombiaRoute
@@ -1856,6 +1896,7 @@ export interface FileRouteTypes {
     | '/trae-tus-monedas'
     | '/trump'
     | '/wallet'
+    | '/blog/ahorrar-en-bitcoin-o-dolares-digitales'
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-en-dolares-desde-colombia'
     | '/blog/ahorrar-o-pagar-deudas'
@@ -1869,6 +1910,7 @@ export interface FileRouteTypes {
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/comprar-casa-puerto-rico'
+    | '/blog/cuanto-minimo-empezar-bitcoin'
     | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/deepfakes-nvidia-swings-masivos'
@@ -1960,8 +2002,10 @@ export interface FileRouteTypes {
     | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/meteora-history-and-how-it-works'
+    | '/en/blog/minimum-to-start-bitcoin'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
+    | '/en/blog/save-in-bitcoin-or-digital-dollars'
     | '/en/blog/save-or-pay-off-debt'
     | '/en/blog/save-pesos-or-dollars-dominican-republic'
     | '/en/blog/saving-dollars-from-colombia'
@@ -2047,6 +2091,7 @@ export interface FileRouteTypes {
     | '/trae-tus-monedas'
     | '/trump'
     | '/wallet'
+    | '/blog/ahorrar-en-bitcoin-o-dolares-digitales'
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-en-dolares-desde-colombia'
     | '/blog/ahorrar-o-pagar-deudas'
@@ -2060,6 +2105,7 @@ export interface FileRouteTypes {
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/comprar-casa-puerto-rico'
+    | '/blog/cuanto-minimo-empezar-bitcoin'
     | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/deepfakes-nvidia-swings-masivos'
@@ -2151,8 +2197,10 @@ export interface FileRouteTypes {
     | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/meteora-history-and-how-it-works'
+    | '/en/blog/minimum-to-start-bitcoin'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
+    | '/en/blog/save-in-bitcoin-or-digital-dollars'
     | '/en/blog/save-or-pay-off-debt'
     | '/en/blog/save-pesos-or-dollars-dominican-republic'
     | '/en/blog/saving-dollars-from-colombia'
@@ -2238,6 +2286,7 @@ export interface FileRouteTypes {
     | '/trae-tus-monedas'
     | '/trump'
     | '/wallet'
+    | '/blog/ahorrar-en-bitcoin-o-dolares-digitales'
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-en-dolares-desde-colombia'
     | '/blog/ahorrar-o-pagar-deudas'
@@ -2251,6 +2300,7 @@ export interface FileRouteTypes {
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/comprar-casa-puerto-rico'
+    | '/blog/cuanto-minimo-empezar-bitcoin'
     | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/deepfakes-nvidia-swings-masivos'
@@ -2342,8 +2392,10 @@ export interface FileRouteTypes {
     | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/meteora-history-and-how-it-works'
+    | '/en/blog/minimum-to-start-bitcoin'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
+    | '/en/blog/save-in-bitcoin-or-digital-dollars'
     | '/en/blog/save-or-pay-off-debt'
     | '/en/blog/save-pesos-or-dollars-dominican-republic'
     | '/en/blog/saving-dollars-from-colombia'
@@ -2430,6 +2482,7 @@ export interface RootRouteChildren {
   TraeTusMonedasRoute: typeof TraeTusMonedasRoute
   TrumpRoute: typeof TrumpRoute
   WalletRoute: typeof WalletRoute
+  BlogAhorrarEnBitcoinODolaresDigitalesRoute: typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   BlogAhorrarEnCooperativaRoute: typeof BlogAhorrarEnCooperativaRoute
   BlogAhorrarEnDolaresDesdeColombiaRoute: typeof BlogAhorrarEnDolaresDesdeColombiaRoute
   BlogAhorrarOPagarDeudasRoute: typeof BlogAhorrarOPagarDeudasRoute
@@ -2443,6 +2496,7 @@ export interface RootRouteChildren {
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   BlogCamarasPrivacidadGooglePrivyRoute: typeof BlogCamarasPrivacidadGooglePrivyRoute
   BlogComprarCasaPuertoRicoRoute: typeof BlogComprarCasaPuertoRicoRoute
+  BlogCuantoMinimoEmpezarBitcoinRoute: typeof BlogCuantoMinimoEmpezarBitcoinRoute
   BlogCuantoPierdenTusAhorrosPorInflacionRoute: typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   BlogDeMicroprestamosAMicroahorroRoute: typeof BlogDeMicroprestamosAMicroahorroRoute
   BlogDeepfakesNvidiaSwingsMasivosRoute: typeof BlogDeepfakesNvidiaSwingsMasivosRoute
@@ -2534,8 +2588,10 @@ export interface RootRouteChildren {
   EnBlogIsTrumpOffering5000DollarsRoute: typeof EnBlogIsTrumpOffering5000DollarsRoute
   EnBlogJobUncertaintySavingBitcoinAutopilotRoute: typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   EnBlogMeteoraHistoryAndHowItWorksRoute: typeof EnBlogMeteoraHistoryAndHowItWorksRoute
+  EnBlogMinimumToStartBitcoinRoute: typeof EnBlogMinimumToStartBitcoinRoute
   EnBlogMythGettingRichOvernightCryptoLawsRoute: typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   EnBlogQuickLoanDontBurnItBitcoinRoute: typeof EnBlogQuickLoanDontBurnItBitcoinRoute
+  EnBlogSaveInBitcoinOrDigitalDollarsRoute: typeof EnBlogSaveInBitcoinOrDigitalDollarsRoute
   EnBlogSaveOrPayOffDebtRoute: typeof EnBlogSaveOrPayOffDebtRoute
   EnBlogSavePesosOrDollarsDominicanRepublicRoute: typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
   EnBlogSavingDollarsFromColombiaRoute: typeof EnBlogSavingDollarsFromColombiaRoute
@@ -2816,6 +2872,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/ahorrar-en-bitcoin-o-dolares-digitales': {
+      id: '/blog/ahorrar-en-bitcoin-o-dolares-digitales'
+      path: '/blog/ahorrar-en-bitcoin-o-dolares-digitales'
+      fullPath: '/blog/ahorrar-en-bitcoin-o-dolares-digitales'
+      preLoaderRoute: typeof BlogAhorrarEnBitcoinODolaresDigitalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/ahorrar-en-cooperativa': {
       id: '/blog/ahorrar-en-cooperativa'
       path: '/blog/ahorrar-en-cooperativa'
@@ -2905,6 +2968,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/comprar-casa-puerto-rico'
       fullPath: '/blog/comprar-casa-puerto-rico'
       preLoaderRoute: typeof BlogComprarCasaPuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/cuanto-minimo-empezar-bitcoin': {
+      id: '/blog/cuanto-minimo-empezar-bitcoin'
+      path: '/blog/cuanto-minimo-empezar-bitcoin'
+      fullPath: '/blog/cuanto-minimo-empezar-bitcoin'
+      preLoaderRoute: typeof BlogCuantoMinimoEmpezarBitcoinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/cuanto-pierden-tus-ahorros-por-inflacion': {
@@ -3544,6 +3614,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogMeteoraHistoryAndHowItWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/minimum-to-start-bitcoin': {
+      id: '/en/blog/minimum-to-start-bitcoin'
+      path: '/en/blog/minimum-to-start-bitcoin'
+      fullPath: '/en/blog/minimum-to-start-bitcoin'
+      preLoaderRoute: typeof EnBlogMinimumToStartBitcoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/myth-getting-rich-overnight-crypto-laws': {
       id: '/en/blog/myth-getting-rich-overnight-crypto-laws'
       path: '/en/blog/myth-getting-rich-overnight-crypto-laws'
@@ -3556,6 +3633,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/quick-loan-dont-burn-it-bitcoin'
       fullPath: '/en/blog/quick-loan-dont-burn-it-bitcoin'
       preLoaderRoute: typeof EnBlogQuickLoanDontBurnItBitcoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/save-in-bitcoin-or-digital-dollars': {
+      id: '/en/blog/save-in-bitcoin-or-digital-dollars'
+      path: '/en/blog/save-in-bitcoin-or-digital-dollars'
+      fullPath: '/en/blog/save-in-bitcoin-or-digital-dollars'
+      preLoaderRoute: typeof EnBlogSaveInBitcoinOrDigitalDollarsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/save-or-pay-off-debt': {
@@ -3950,6 +4034,8 @@ const rootRouteChildren: RootRouteChildren = {
   TraeTusMonedasRoute: TraeTusMonedasRoute,
   TrumpRoute: TrumpRoute,
   WalletRoute: WalletRoute,
+  BlogAhorrarEnBitcoinODolaresDigitalesRoute:
+    BlogAhorrarEnBitcoinODolaresDigitalesRoute,
   BlogAhorrarEnCooperativaRoute: BlogAhorrarEnCooperativaRoute,
   BlogAhorrarEnDolaresDesdeColombiaRoute:
     BlogAhorrarEnDolaresDesdeColombiaRoute,
@@ -3966,6 +4052,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: BlogBitcoinAtmsFormaCaraRiesgosaRoute,
   BlogCamarasPrivacidadGooglePrivyRoute: BlogCamarasPrivacidadGooglePrivyRoute,
   BlogComprarCasaPuertoRicoRoute: BlogComprarCasaPuertoRicoRoute,
+  BlogCuantoMinimoEmpezarBitcoinRoute: BlogCuantoMinimoEmpezarBitcoinRoute,
   BlogCuantoPierdenTusAhorrosPorInflacionRoute:
     BlogCuantoPierdenTusAhorrosPorInflacionRoute,
   BlogDeMicroprestamosAMicroahorroRoute: BlogDeMicroprestamosAMicroahorroRoute,
@@ -4077,9 +4164,12 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogJobUncertaintySavingBitcoinAutopilotRoute,
   EnBlogMeteoraHistoryAndHowItWorksRoute:
     EnBlogMeteoraHistoryAndHowItWorksRoute,
+  EnBlogMinimumToStartBitcoinRoute: EnBlogMinimumToStartBitcoinRoute,
   EnBlogMythGettingRichOvernightCryptoLawsRoute:
     EnBlogMythGettingRichOvernightCryptoLawsRoute,
   EnBlogQuickLoanDontBurnItBitcoinRoute: EnBlogQuickLoanDontBurnItBitcoinRoute,
+  EnBlogSaveInBitcoinOrDigitalDollarsRoute:
+    EnBlogSaveInBitcoinOrDigitalDollarsRoute,
   EnBlogSaveOrPayOffDebtRoute: EnBlogSaveOrPayOffDebtRoute,
   EnBlogSavePesosOrDollarsDominicanRepublicRoute:
     EnBlogSavePesosOrDollarsDominicanRepublicRoute,

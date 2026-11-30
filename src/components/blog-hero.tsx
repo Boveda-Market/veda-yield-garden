@@ -34,12 +34,16 @@ import availableCoverAsset from "@/assets/blog/liquidity-money-available.jpg.ass
 import ratesCoverAsset from "@/assets/blog/savings-rates-pr.jpg.asset.json";
 import athCoverAsset from "@/assets/blog/phone-payments-pr.jpg.asset.json";
 import usdPhoneCoverAsset from "@/assets/blog/dollars-phone-latam.jpg.asset.json";
+import btcMinCoverAsset from "@/assets/blog/bitcoin-minimum-start.jpg.asset.json";
+import btcOrUsdCoverAsset from "@/assets/blog/bitcoin-or-dollars-jars.jpg.asset.json";
 import inflationCoverAsset from "@/assets/blog/inflation-basket.jpg.asset.json";
 import remitCoverAsset from "@/assets/blog/remittances-pr-family.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/cuanto-minimo-empezar-bitcoin": "btcmin",
+  "/blog/ahorrar-en-bitcoin-o-dolares-digitales": "btcorusd",
   "/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos": "usdphone",
   "/blog/cuanto-pierden-tus-ahorros-por-inflacion": "inflation",
   "/blog/ath-movil-o-dolares-digitales": "ath",
@@ -86,6 +90,20 @@ const COVERS: Record<Scene, Cover> = {
     altEn: "Ink-and-watercolor illustration: a woman on a Bogotá balcony holds her phone beside a jar of coins and a notebook, with the mountains behind.",
     capEs: "Escena ilustrativa: guardar dólares desde casa también exige entender sus riesgos.",
     capEn: "Illustrative scene: keeping dollars from home also means understanding the risks.",
+  },
+  btcmin: {
+    url: btcMinCoverAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: una mujer en su cocina de Bayamón sostiene unas monedas y mira su celular junto a un frasco pequeño.",
+    altEn: "Ink-and-watercolor illustration: a woman in her Bayamón kitchen holds a few coins and looks at her phone beside a small jar.",
+    capEs: "Escena ilustrativa: se puede empezar con poco, pero el valor sube y baja.",
+    capEn: "Illustrative scene: you can start small, but the value goes up and down.",
+  },
+  btcorusd: {
+    url: btcOrUsdCoverAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: un hombre en un balcón de Ponce compara un frasco de billetes y otro de monedas doradas con una libreta dividida a la mitad.",
+    altEn: "Ink-and-watercolor illustration: a man on a Ponce balcony compares a jar of bills and a jar of gold coins with a notebook split in half.",
+    capEs: "Escena ilustrativa: cada ahorro necesita su propósito.",
+    capEn: "Illustrative scene: each savings pot needs its purpose.",
   },
   inflation: {
     url: inflationCoverAsset.url, width: 1536, height: 1024,
