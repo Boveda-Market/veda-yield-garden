@@ -54,10 +54,12 @@ import { Route as BlogAyudasPequenosNegociosRouteImport } from './routes/blog/ay
 import { Route as BlogBitcoinAtmsFormaCaraRiesgosaRouteImport } from './routes/blog/bitcoin-atms-forma-cara-riesgosa'
 import { Route as BlogCamarasPrivacidadGooglePrivyRouteImport } from './routes/blog/camaras-privacidad-google-privy'
 import { Route as BlogComprarCasaPuertoRicoRouteImport } from './routes/blog/comprar-casa-puerto-rico'
+import { Route as BlogCuantoPierdenTusAhorrosPorInflacionRouteImport } from './routes/blog/cuanto-pierden-tus-ahorros-por-inflacion'
 import { Route as BlogDeMicroprestamosAMicroahorroRouteImport } from './routes/blog/de-microprestamos-a-microahorro'
 import { Route as BlogDeepfakesNvidiaSwingsMasivosRouteImport } from './routes/blog/deepfakes-nvidia-swings-masivos'
 import { Route as BlogDesempleoAhorroBitcoinPilotoAutomaticoRouteImport } from './routes/blog/desempleo-ahorro-bitcoin-piloto-automatico'
 import { Route as BlogDolaresDigitalesEnElCelularRouteImport } from './routes/blog/dolares-digitales-en-el-celular'
+import { Route as BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRouteImport } from './routes/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
 import { Route as BlogDolaresOPlazoFijoRouteImport } from './routes/blog/dolares-o-plazo-fijo'
 import { Route as BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRouteImport } from './routes/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
 import { Route as BlogHackeoBinanceLlavesRouteImport } from './routes/blog/hackeo-binance-llaves'
@@ -134,9 +136,11 @@ import { Route as EnBlogConcentratedLiquidityRouteImport } from './routes/en/blo
 import { Route as EnBlogCryptoLiquidityPoolExplainedRouteImport } from './routes/en/blog/crypto-liquidity-pool-explained'
 import { Route as EnBlogDeepfakesNvidiaMassiveSwingsRouteImport } from './routes/en/blog/deepfakes-nvidia-massive-swings'
 import { Route as EnBlogDigitalDollarsOnYourPhoneRouteImport } from './routes/en/blog/digital-dollars-on-your-phone'
+import { Route as EnBlogDollarsOnYourPhoneWithoutUsBankAccountRouteImport } from './routes/en/blog/dollars-on-your-phone-without-us-bank-account'
 import { Route as EnBlogDollarsOrFixedTermDepositRouteImport } from './routes/en/blog/dollars-or-fixed-term-deposit'
 import { Route as EnBlogFromMicroloansToMicroSavingsRouteImport } from './routes/en/blog/from-microloans-to-micro-savings'
 import { Route as EnBlogHomeBuyingAssistancePuertoRicoRouteImport } from './routes/en/blog/home-buying-assistance-puerto-rico'
+import { Route as EnBlogHowMuchSavingsLoseToInflationRouteImport } from './routes/en/blog/how-much-savings-lose-to-inflation'
 import { Route as EnBlogHowSavingAtACreditUnionWorksRouteImport } from './routes/en/blog/how-saving-at-a-credit-union-works'
 import { Route as EnBlogIsTrumpOffering5000DollarsRouteImport } from './routes/en/blog/is-trump-offering-5000-dollars'
 import { Route as EnBlogJobUncertaintySavingBitcoinAutopilotRouteImport } from './routes/en/blog/job-uncertainty-saving-bitcoin-autopilot'
@@ -431,6 +435,12 @@ const BlogComprarCasaPuertoRicoRoute =
     path: '/blog/comprar-casa-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogCuantoPierdenTusAhorrosPorInflacionRoute =
+  BlogCuantoPierdenTusAhorrosPorInflacionRouteImport.update({
+    id: '/blog/cuanto-pierden-tus-ahorros-por-inflacion',
+    path: '/blog/cuanto-pierden-tus-ahorros-por-inflacion',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogDeMicroprestamosAMicroahorroRoute =
   BlogDeMicroprestamosAMicroahorroRouteImport.update({
     id: '/blog/de-microprestamos-a-microahorro',
@@ -453,6 +463,12 @@ const BlogDolaresDigitalesEnElCelularRoute =
   BlogDolaresDigitalesEnElCelularRouteImport.update({
     id: '/blog/dolares-digitales-en-el-celular',
     path: '/blog/dolares-digitales-en-el-celular',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute =
+  BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRouteImport.update({
+    id: '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos',
+    path: '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogDolaresOPlazoFijoRoute = BlogDolaresOPlazoFijoRouteImport.update({
@@ -872,6 +888,12 @@ const EnBlogDigitalDollarsOnYourPhoneRoute =
     path: '/en/blog/digital-dollars-on-your-phone',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute =
+  EnBlogDollarsOnYourPhoneWithoutUsBankAccountRouteImport.update({
+    id: '/en/blog/dollars-on-your-phone-without-us-bank-account',
+    path: '/en/blog/dollars-on-your-phone-without-us-bank-account',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogDollarsOrFixedTermDepositRoute =
   EnBlogDollarsOrFixedTermDepositRouteImport.update({
     id: '/en/blog/dollars-or-fixed-term-deposit',
@@ -888,6 +910,12 @@ const EnBlogHomeBuyingAssistancePuertoRicoRoute =
   EnBlogHomeBuyingAssistancePuertoRicoRouteImport.update({
     id: '/en/blog/home-buying-assistance-puerto-rico',
     path: '/en/blog/home-buying-assistance-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogHowMuchSavingsLoseToInflationRoute =
+  EnBlogHowMuchSavingsLoseToInflationRouteImport.update({
+    id: '/en/blog/how-much-savings-lose-to-inflation',
+    path: '/en/blog/how-much-savings-lose-to-inflation',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogHowSavingAtACreditUnionWorksRoute =
@@ -1265,10 +1293,12 @@ export interface FileRoutesByFullPath {
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
+  '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
+  '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos': typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
   '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
@@ -1345,9 +1375,11 @@ export interface FileRoutesByFullPath {
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
+  '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
+  '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
   '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
@@ -1452,10 +1484,12 @@ export interface FileRoutesByTo {
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
+  '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
+  '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos': typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
   '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
@@ -1532,9 +1566,11 @@ export interface FileRoutesByTo {
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
+  '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
+  '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
   '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
@@ -1640,10 +1676,12 @@ export interface FileRoutesById {
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
+  '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
+  '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos': typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
   '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
@@ -1720,9 +1758,11 @@ export interface FileRoutesById {
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
+  '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
+  '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
   '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
@@ -1829,10 +1869,12 @@ export interface FileRouteTypes {
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/comprar-casa-puerto-rico'
+    | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
     | '/blog/dolares-digitales-en-el-celular'
+    | '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
     | '/blog/dolares-o-plazo-fijo'
     | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
     | '/blog/hackeo-binance-llaves'
@@ -1909,9 +1951,11 @@ export interface FileRouteTypes {
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/digital-dollars-on-your-phone'
+    | '/en/blog/dollars-on-your-phone-without-us-bank-account'
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/home-buying-assistance-puerto-rico'
+    | '/en/blog/how-much-savings-lose-to-inflation'
     | '/en/blog/how-saving-at-a-credit-union-works'
     | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
@@ -2016,10 +2060,12 @@ export interface FileRouteTypes {
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/comprar-casa-puerto-rico'
+    | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
     | '/blog/dolares-digitales-en-el-celular'
+    | '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
     | '/blog/dolares-o-plazo-fijo'
     | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
     | '/blog/hackeo-binance-llaves'
@@ -2096,9 +2142,11 @@ export interface FileRouteTypes {
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/digital-dollars-on-your-phone'
+    | '/en/blog/dollars-on-your-phone-without-us-bank-account'
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/home-buying-assistance-puerto-rico'
+    | '/en/blog/how-much-savings-lose-to-inflation'
     | '/en/blog/how-saving-at-a-credit-union-works'
     | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
@@ -2203,10 +2251,12 @@ export interface FileRouteTypes {
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/comprar-casa-puerto-rico'
+    | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
     | '/blog/dolares-digitales-en-el-celular'
+    | '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
     | '/blog/dolares-o-plazo-fijo'
     | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
     | '/blog/hackeo-binance-llaves'
@@ -2283,9 +2333,11 @@ export interface FileRouteTypes {
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/digital-dollars-on-your-phone'
+    | '/en/blog/dollars-on-your-phone-without-us-bank-account'
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/home-buying-assistance-puerto-rico'
+    | '/en/blog/how-much-savings-lose-to-inflation'
     | '/en/blog/how-saving-at-a-credit-union-works'
     | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
@@ -2391,10 +2443,12 @@ export interface RootRouteChildren {
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   BlogCamarasPrivacidadGooglePrivyRoute: typeof BlogCamarasPrivacidadGooglePrivyRoute
   BlogComprarCasaPuertoRicoRoute: typeof BlogComprarCasaPuertoRicoRoute
+  BlogCuantoPierdenTusAhorrosPorInflacionRoute: typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   BlogDeMicroprestamosAMicroahorroRoute: typeof BlogDeMicroprestamosAMicroahorroRoute
   BlogDeepfakesNvidiaSwingsMasivosRoute: typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute: typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   BlogDolaresDigitalesEnElCelularRoute: typeof BlogDolaresDigitalesEnElCelularRoute
+  BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute: typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   BlogDolaresOPlazoFijoRoute: typeof BlogDolaresOPlazoFijoRoute
   BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute: typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   BlogHackeoBinanceLlavesRoute: typeof BlogHackeoBinanceLlavesRoute
@@ -2471,9 +2525,11 @@ export interface RootRouteChildren {
   EnBlogCryptoLiquidityPoolExplainedRoute: typeof EnBlogCryptoLiquidityPoolExplainedRoute
   EnBlogDeepfakesNvidiaMassiveSwingsRoute: typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   EnBlogDigitalDollarsOnYourPhoneRoute: typeof EnBlogDigitalDollarsOnYourPhoneRoute
+  EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute: typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   EnBlogDollarsOrFixedTermDepositRoute: typeof EnBlogDollarsOrFixedTermDepositRoute
   EnBlogFromMicroloansToMicroSavingsRoute: typeof EnBlogFromMicroloansToMicroSavingsRoute
   EnBlogHomeBuyingAssistancePuertoRicoRoute: typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
+  EnBlogHowMuchSavingsLoseToInflationRoute: typeof EnBlogHowMuchSavingsLoseToInflationRoute
   EnBlogHowSavingAtACreditUnionWorksRoute: typeof EnBlogHowSavingAtACreditUnionWorksRoute
   EnBlogIsTrumpOffering5000DollarsRoute: typeof EnBlogIsTrumpOffering5000DollarsRoute
   EnBlogJobUncertaintySavingBitcoinAutopilotRoute: typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
@@ -2851,6 +2907,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogComprarCasaPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/cuanto-pierden-tus-ahorros-por-inflacion': {
+      id: '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
+      path: '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
+      fullPath: '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
+      preLoaderRoute: typeof BlogCuantoPierdenTusAhorrosPorInflacionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/de-microprestamos-a-microahorro': {
       id: '/blog/de-microprestamos-a-microahorro'
       path: '/blog/de-microprestamos-a-microahorro'
@@ -2877,6 +2940,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/dolares-digitales-en-el-celular'
       fullPath: '/blog/dolares-digitales-en-el-celular'
       preLoaderRoute: typeof BlogDolaresDigitalesEnElCelularRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos': {
+      id: '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
+      path: '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
+      fullPath: '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
+      preLoaderRoute: typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/dolares-o-plazo-fijo': {
@@ -3411,6 +3481,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogDigitalDollarsOnYourPhoneRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/dollars-on-your-phone-without-us-bank-account': {
+      id: '/en/blog/dollars-on-your-phone-without-us-bank-account'
+      path: '/en/blog/dollars-on-your-phone-without-us-bank-account'
+      fullPath: '/en/blog/dollars-on-your-phone-without-us-bank-account'
+      preLoaderRoute: typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/dollars-or-fixed-term-deposit': {
       id: '/en/blog/dollars-or-fixed-term-deposit'
       path: '/en/blog/dollars-or-fixed-term-deposit'
@@ -3430,6 +3507,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/home-buying-assistance-puerto-rico'
       fullPath: '/en/blog/home-buying-assistance-puerto-rico'
       preLoaderRoute: typeof EnBlogHomeBuyingAssistancePuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/how-much-savings-lose-to-inflation': {
+      id: '/en/blog/how-much-savings-lose-to-inflation'
+      path: '/en/blog/how-much-savings-lose-to-inflation'
+      fullPath: '/en/blog/how-much-savings-lose-to-inflation'
+      preLoaderRoute: typeof EnBlogHowMuchSavingsLoseToInflationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/how-saving-at-a-credit-union-works': {
@@ -3882,11 +3966,15 @@ const rootRouteChildren: RootRouteChildren = {
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: BlogBitcoinAtmsFormaCaraRiesgosaRoute,
   BlogCamarasPrivacidadGooglePrivyRoute: BlogCamarasPrivacidadGooglePrivyRoute,
   BlogComprarCasaPuertoRicoRoute: BlogComprarCasaPuertoRicoRoute,
+  BlogCuantoPierdenTusAhorrosPorInflacionRoute:
+    BlogCuantoPierdenTusAhorrosPorInflacionRoute,
   BlogDeMicroprestamosAMicroahorroRoute: BlogDeMicroprestamosAMicroahorroRoute,
   BlogDeepfakesNvidiaSwingsMasivosRoute: BlogDeepfakesNvidiaSwingsMasivosRoute,
   BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute:
     BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute,
   BlogDolaresDigitalesEnElCelularRoute: BlogDolaresDigitalesEnElCelularRoute,
+  BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute:
+    BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute,
   BlogDolaresOPlazoFijoRoute: BlogDolaresOPlazoFijoRoute,
   BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute:
     BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute,
@@ -3973,11 +4061,15 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogDeepfakesNvidiaMassiveSwingsRoute:
     EnBlogDeepfakesNvidiaMassiveSwingsRoute,
   EnBlogDigitalDollarsOnYourPhoneRoute: EnBlogDigitalDollarsOnYourPhoneRoute,
+  EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute:
+    EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute,
   EnBlogDollarsOrFixedTermDepositRoute: EnBlogDollarsOrFixedTermDepositRoute,
   EnBlogFromMicroloansToMicroSavingsRoute:
     EnBlogFromMicroloansToMicroSavingsRoute,
   EnBlogHomeBuyingAssistancePuertoRicoRoute:
     EnBlogHomeBuyingAssistancePuertoRicoRoute,
+  EnBlogHowMuchSavingsLoseToInflationRoute:
+    EnBlogHowMuchSavingsLoseToInflationRoute,
   EnBlogHowSavingAtACreditUnionWorksRoute:
     EnBlogHowSavingAtACreditUnionWorksRoute,
   EnBlogIsTrumpOffering5000DollarsRoute: EnBlogIsTrumpOffering5000DollarsRoute,

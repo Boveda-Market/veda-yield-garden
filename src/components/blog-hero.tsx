@@ -33,11 +33,15 @@ import currencyCoverAsset from "@/assets/blog/dominican-pesos-dollars-goals.jpg.
 import availableCoverAsset from "@/assets/blog/liquidity-money-available.jpg.asset.json";
 import ratesCoverAsset from "@/assets/blog/savings-rates-pr.jpg.asset.json";
 import athCoverAsset from "@/assets/blog/phone-payments-pr.jpg.asset.json";
+import usdPhoneCoverAsset from "@/assets/blog/dollars-phone-latam.jpg.asset.json";
+import inflationCoverAsset from "@/assets/blog/inflation-basket.jpg.asset.json";
 import remitCoverAsset from "@/assets/blog/remittances-pr-family.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos": "usdphone",
+  "/blog/cuanto-pierden-tus-ahorros-por-inflacion": "inflation",
   "/blog/ath-movil-o-dolares-digitales": "ath",
   "/blog/mejores-intereses-ahorro-puerto-rico": "rates",
   "/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia": "remit",
@@ -76,6 +80,20 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  usdphone: {
+    url: usdPhoneCoverAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: una mujer en un balcón de Bogotá sostiene su celular junto a un frasco de monedas y una libreta, con los cerros al fondo.",
+    altEn: "Ink-and-watercolor illustration: a woman on a Bogotá balcony holds her phone beside a jar of coins and a notebook, with the mountains behind.",
+    capEs: "Escena ilustrativa: guardar dólares desde casa también exige entender sus riesgos.",
+    capEn: "Illustrative scene: keeping dollars from home also means understanding the risks.",
+  },
+  inflation: {
+    url: inflationCoverAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: una señora en un mercado de barrio revisa un recibo y unas monedas frente a una canasta con pocos productos.",
+    altEn: "Ink-and-watercolor illustration: an older woman at a neighborhood market checks a receipt and coins over a half-empty basket.",
+    capEs: "Escena ilustrativa: con inflación, el mismo dinero llena menos la canasta.",
+    capEn: "Illustrative scene: with inflation, the same money fills less of the basket.",
+  },
   rates: {
     url: ratesCoverAsset.url, width: 1536, height: 1024,
     altEs: "Ilustración en tinta y acuarela: un hombre compara dos folletos de ahorro en el mostrador de una cooperativa, junto a una alcancía y una calculadora; afuera se ve una plaza de pueblo.",

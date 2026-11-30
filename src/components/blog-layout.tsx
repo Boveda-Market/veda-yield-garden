@@ -19,6 +19,22 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/cuanto-pierden-tus-ahorros-por-inflacion", toEn: "/en/blog/how-much-savings-lose-to-inflation", date: "2026-11-30", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "¿Cuánto poder de compra pierden tus ahorros al año por la inflación? Ejemplos en pesos colombianos y dominicanos",
+    titleEn: "How Much Buying Power Do Your Savings Lose Each Year to Inflation? Examples in Colombian and Dominican Pesos",
+    desc: "Con la inflación oficial de Colombia y República Dominicana, calculamos cuánto pierde un ahorro sin intereses y cómo darle a cada peso su trabajo.",
+    descEn: "Using official inflation in Colombia and the Dominican Republic, we calculate what interest-free savings lose and how to give each peso a job.",
+  },
+  {
+    to: "/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos", toEn: "/en/blog/dollars-on-your-phone-without-us-bank-account", date: "2026-11-30", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Cómo tener dólares en el celular sin cuenta bancaria en Estados Unidos",
+    titleEn: "How to Hold Dollars on Your Phone Without a U.S. Bank Account",
+    desc: "Efectivo, cuenta local, cuenta en EE. UU. o dólares digitales: qué necesitas, cómo se empieza desde Latinoamérica y qué advierten las autoridades.",
+    descEn: "Cash, a local account, a U.S. account or digital dollars: what you need, how to start from Latin America and what authorities warn.",
+  },
+  {
     to: "/blog/ath-movil-o-dolares-digitales", toEn: "/en/blog/ath-movil-or-digital-dollars", date: "2026-11-30", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "ATH Móvil o dólares digitales: cuándo conviene cada uno y qué límites tienen",
