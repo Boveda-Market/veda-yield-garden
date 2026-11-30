@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { exploreInput, buildQueries, groupByIntent, parseSuggest, seedFor, WEEKLY_SEEDS } from "@/lib/blog-ideas";
+import { approveInput, ideaSchema, exploreInput, buildQueries, groupByIntent, parseSuggest, seedFor, WEEKLY_SEEDS } from "@/lib/blog-ideas";
 import { rankIdeas, draftArticle } from "@/lib/blog-ideas.server";
 
 const { generateResponse } = vi.hoisted(() => ({ generateResponse: vi.fn() }));
@@ -39,6 +39,29 @@ describe("blog ideas", () => {
     generateResponse.mockResolvedValueOnce(reply({ ideas: [idea, { ...idea, query: `${idea.query} en Puerto Rico` }] }));
     const result = await rankIdeas({ dudas: [idea.query], miedos: [], comparativas: [] }, [], "pr");
     expect(result.map((entry) => entry.query)).toEqual(["cómo ahorrar en una cooperativa"]);
+  });
+  it("keeps all three cluster ideas with longer justifications", async () => {
+    const ideas = (["dudas", "miedos", "comparativas"] as const).map((intent, index) => ({
+      titleEs: "Tema de ahorro", titleEn: "Savings topic", query: `bitcoin ${intent}`,
+      intent, why: "x".repeat(600 + index * 20), score: 8,
+    }));
+    generateResponse.mockResolvedValueOnce(reply({ ideas }));
+    const result = await rankIdeas({ dudas: ["bitcoin dudas"], miedos: ["bitcoin miedos"], comparativas: ["bitcoin comparativas"] }, []);
+    expect(result).toHaveLength(3);
+    expect(new Set(result.map((idea) => idea.intent)).size).toBe(3);
+    expect(result.map((idea) => idea.why.length)).toEqual([600, 620, 640]);
+  });
+  it("accepts 1000-character justifications for ranking and approval but rejects 1001", () => {
+    const idea = { titleEs: "Tema de ahorro", titleEn: "Savings topic", query: "bitcoin", intent: "dudas", why: "x".repeat(1000), score: 8 };
+    expect(ideaSchema.safeParse(idea).success).toBe(true);
+    expect(approveInput.safeParse({ token: "x".repeat(30), seed: "bitcoin", idea }).success).toBe(true);
+    expect(ideaSchema.safeParse({ ...idea, why: "x".repeat(1001) }).success).toBe(false);
+  });
+  it("matches accent and spacing variations while preserving the real query and rejecting invented ones", async () => {
+    const idea = { titleEs: "Tema de ahorro", titleEn: "Savings topic", query: "  COMO   ahorrar dólares  ", intent: "dudas", why: "x".repeat(600), score: 8 };
+    generateResponse.mockResolvedValueOnce(reply({ ideas: [idea, { ...idea, query: "cómo ahorrar dólares en Puerto Rico" }, { ...idea, query: "cómo ahorrar dólares" }] }));
+    const result = await rankIdeas({ dudas: ["cómo ahorrar dólares"], miedos: [], comparativas: [] }, []);
+    expect(result.map((entry) => entry.query)).toEqual(["cómo ahorrar dólares"]);
   });
   it("returns both draft languages without changing the publication workflow", async () => {
     const drafts = { draftEs: "Contenido de revisión. ".repeat(20), draftEn: "Review content. ".repeat(20) };

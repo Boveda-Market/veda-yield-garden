@@ -41,24 +41,25 @@ export function parseSuggest(json: unknown): string[] {
   return (json[1] as unknown[]).filter((s): s is string => typeof s === "string" && s.trim().length > 0);
 }
 
-const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+export const normalizeIdeaQuery = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
 
 /** Merges suggestions by intent, dropping accent/case duplicates (first seen wins) and the bare query itself. */
 export function groupByIntent(rows: { intent: Intent; q: string; list: string[] }[], perIntent = 25): Record<Intent, string[]> {
   const seen = new Set<string>();
   const out: Record<Intent, string[]> = { dudas: [], miedos: [], comparativas: [] };
   for (const r of rows) for (const s of r.list) {
-    const k = norm(s);
-    if (k === norm(r.q) || seen.has(k) || out[r.intent].length >= perIntent) continue;
+    const k = normalizeIdeaQuery(s);
+    if (k === normalizeIdeaQuery(r.q) || seen.has(k) || out[r.intent].length >= perIntent) continue;
     seen.add(k); out[r.intent].push(s.trim());
   }
   return out;
 }
 
+export const IDEA_WHY_MAX_LENGTH = 1000;
 export const ideaSchema = z.object({
   titleEs: z.string().min(5).max(200), titleEn: z.string().min(5).max(200),
   query: z.string().min(2).max(200), intent: z.enum(["dudas", "miedos", "comparativas"]),
-  why: z.string().min(5).max(400), score: z.number().int().min(1).max(10),
+  why: z.string().min(5).max(IDEA_WHY_MAX_LENGTH), score: z.number().int().min(1).max(10),
 });
 export type BlogIdea = z.infer<typeof ideaSchema>;
 

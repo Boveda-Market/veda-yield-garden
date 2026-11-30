@@ -1,5 +1,5 @@
 import { generateResponse } from "@lovable.dev/ai-gateway";
-import { buildQueries, COUNTRIES, groupByIntent, ideaSchema, parseSuggest, type BlogIdea, type Country, type IdeaLang, type Intent } from "./blog-ideas";
+import { buildQueries, COUNTRIES, groupByIntent, ideaSchema, IDEA_WHY_MAX_LENGTH, normalizeIdeaQuery, parseSuggest, type BlogIdea, type Country, type IdeaLang, type Intent } from "./blog-ideas";
 
 async function suggest(q: string, lang: IdeaLang, country: Country): Promise<string[]> {
   const g = `https://suggestqueries.google.com/complete/search?client=firefox&ie=utf-8&oe=utf-8&hl=${lang}&gl=${country}&q=${encodeURIComponent(q)}`;
@@ -23,7 +23,7 @@ Las 3 forman un mini grupo temático (cluster) sobre la búsqueda recibida para 
 - Las 3 se complementan y se pueden enlazar entre sí, sin repetir el mismo ángulo.
 - Cada una debe conectarse con al menos un artículo ya publicado de la lista para el enlazado interno; descarta temas aislados.
 - Titular concreto y cotidiano para el público del país indicado, respondible con una fuente oficial o dato verificable; nada vago ni especulativo.
-Para cada una: titleEs (titular atractivo en español con tildes correctas, estilo historia cotidiana + explicación clara), titleEn (gemelo en inglés), query (la pregunta exacta de la lista, sin cambiarla), intent (dudas|miedos|comparativas), why (2-3 frases: por qué puede traer visitas, cómo conecta con la app, qué fuente oficial o dato real la resolverá, y «Enlaza a:» con 1-2 títulos exactos de los artículos ya publicados), score (1-10, potencial de visitas).
+Para cada una: titleEs (titular atractivo en español con tildes correctas, estilo historia cotidiana + explicación clara), titleEn (gemelo en inglés), query (la pregunta exacta de la lista, sin cambiarla), intent (dudas|miedos|comparativas), why (2-3 frases, máximo ${IDEA_WHY_MAX_LENGTH} caracteres: por qué puede traer visitas, cómo conecta con la app, qué fuente oficial o dato real la resolverá, y «Enlaza a:» con 1-2 títulos exactos de los artículos ya publicados), score (1-10, potencial de visitas).
 Conecta el enfoque y el motivo con el contexto local del público indicado (Puerto Rico por defecto), sin añadir palabras a la consulta real ni inventar instituciones, datos locales o volumen de búsqueda. La puntuación es una estimación editorial, no una métrica SEO medida.
 Nunca menciones Solana ni Meteora; di "dólares digitales", no USDC. Sin promesas de ganancias.`;
 
@@ -31,13 +31,13 @@ const SCHEMA = {
   type: "object", additionalProperties: false, required: ["ideas"],
   properties: { ideas: { type: "array", items: { type: "object", additionalProperties: false, required: ["titleEs", "titleEn", "query", "intent", "why", "score"], properties: {
     titleEs: { type: "string" }, titleEn: { type: "string" }, query: { type: "string" },
-    intent: { type: "string", enum: ["dudas", "miedos", "comparativas"] }, why: { type: "string" }, score: { type: "integer" },
+    intent: { type: "string", enum: ["dudas", "miedos", "comparativas"] }, why: { type: "string", maxLength: IDEA_WHY_MAX_LENGTH }, score: { type: "integer" },
   } } } },
 } as const;
 
 /** Top 3 article ideas picked by AI from the real questions as one mini cluster (one per intent first, then best score); ideas whose query is not in the list are dropped. */
 export async function rankIdeas(groups: Record<Intent, string[]>, existing: string[], country: Country = "pr"): Promise<BlogIdea[]> {
-  const all = new Set(Object.values(groups).flat().map((s) => s.toLowerCase()));
+  const all = new Map(Object.values(groups).flat().map((s) => [normalizeIdeaQuery(s), s]));
   if (!all.size) return [];
   const list = (Object.keys(groups) as Intent[]).map((k) => `## ${k}\n${groups[k].map((s) => `- ${s}`).join("\n")}`).join("\n\n");
   const out = await generateResponse({
@@ -48,7 +48,12 @@ export async function rankIdeas(groups: Record<Intent, string[]>, existing: stri
   });
   const raw = (out.output ?? []).flatMap((o) => o.type === "message" ? o.content : []).map((c) => c.type === "output_text" ? c.text : "").join("");
   const d = JSON.parse(raw) as { ideas?: unknown[] };
-  return (d.ideas ?? []).flatMap((i) => { const p = ideaSchema.safeParse({ ...(i as object), score: Math.min(10, Math.max(1, Math.round(Number((i as { score?: unknown }).score) || 1))) }); return p.success && all.has(p.data.query.toLowerCase()) ? [p.data] : []; }).sort((a, b) => b.score - a.score).filter((x, _i, arr) => arr.findIndex((y) => y.query.toLowerCase() === x.query.toLowerCase()) === arr.indexOf(x)).reduce<BlogIdea[]>((acc, x, _i, arr) => { if (acc.length < 3 && !acc.some((y) => y.intent === x.intent)) acc.push(x); if (_i === arr.length - 1) for (const y of arr) if (acc.length < 3 && !acc.includes(y)) acc.push(y); return acc; }, []);
+  return (d.ideas ?? []).flatMap((i) => {
+    const p = ideaSchema.safeParse({ ...(i as object), score: Math.min(10, Math.max(1, Math.round(Number((i as { score?: unknown }).score) || 1))) });
+    if (!p.success) return [];
+    const query = all.get(normalizeIdeaQuery(p.data.query));
+    return query ? [{ ...p.data, query }] : [];
+  }).sort((a, b) => b.score - a.score).filter((x, _i, arr) => arr.findIndex((y) => normalizeIdeaQuery(y.query) === normalizeIdeaQuery(x.query)) === arr.indexOf(x)).reduce<BlogIdea[]>((acc, x, _i, arr) => { if (acc.length < 3 && !acc.some((y) => y.intent === x.intent)) acc.push(x); if (_i === arr.length - 1) for (const y of arr) if (acc.length < 3 && !acc.includes(y)) acc.push(y); return acc; }, []);
 }
 
 const DRAFT_PROMPT = `Eres Sofía Holdd, autora de «La columna de Sofía» en el blog de Bóveda Market: una app sin custodia para ahorrar en dólares digitales y Bitcoin y cobrar intereses con bóvedas inteligentes, con Piloto automático, cuenta con Google y retiros sencillos.
