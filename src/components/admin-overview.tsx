@@ -1,42 +1,36 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Activity, AlertTriangle, ChevronRight, Fuel, Inbox, Lightbulb, Users, Wallet } from "lucide-react";
+import { Activity, AlertTriangle, ChevronRight, Fuel, Lightbulb, Users, Wallet } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { getAdminOverview } from "@/lib/admin-users.functions";
 import { getSystemStatus } from "@/lib/system-status.functions";
-import { listMailbox } from "@/lib/mailbox.functions";
 import { AFFILIATE_PAYOUT_WALLET } from "@/lib/affiliate";
 import { readTokenBalance, SOL_MINT } from "@/lib/wallet-actions";
 import { TOPUP_TRIGGER_LAMPORTS } from "@/lib/treasury-topup";
 import type { AdminOverview as Overview } from "@/lib/admin-users";
 
-export type AdminCounts = { overview: Overview | null; unreadMail: number | null; mailMore: boolean; servicesDown: number | null; solLow: boolean | null };
+export type AdminCounts = { overview: Overview | null; servicesDown: number | null; solLow: boolean | null };
 
 /** Loads the Control Panel headline counters once a minute; shared by the summary cards and the menu badges. */
 export function useAdminCounts(): AdminCounts {
   const session = useBovedaSession();
   const overviewFn = useServerFn(getAdminOverview);
   const statusFn = useServerFn(getSystemStatus);
-  const mailFn = useServerFn(listMailbox);
-  const [c, setC] = useState<AdminCounts>({ overview: null, unreadMail: null, mailMore: false, servicesDown: null, solLow: null });
+  const [c, setC] = useState<AdminCounts>({ overview: null, servicesDown: null, solLow: null });
   useEffect(() => {
-    let on = true, n = 0, lastMail: Awaited<ReturnType<typeof mailFn>> | null = null;
+    let on = true;
     const run = async () => {
-      const withMail = n++ % 5 === 0;
       const token = await session.getAccessToken?.().catch(() => null);
-      const [o, s, m, sol] = await Promise.all([
+      const [o, s, sol] = await Promise.all([
         token ? overviewFn({ data: { token } }).catch(() => null) : null,
         statusFn().catch(() => null),
-        token && withMail ? mailFn({ data: { token, q: "in:inbox is:unread" } }).catch(() => null) : lastMail,
         readTokenBalance(AFFILIATE_PAYOUT_WALLET, SOL_MINT).catch(() => null),
       ]);
       if (!on) return;
-      lastMail = m;
       setC({
         overview: o?.success ? o.data : null,
-        unreadMail: m?.success ? m.items.length : null, mailMore: !!(m?.success && m.next),
         servicesDown: s ? s.services.filter((x) => x.state !== "up").length : null,
         solLow: sol === null ? null : sol < TOPUP_TRIGGER_LAMPORTS,
       });
@@ -74,7 +68,6 @@ export function AdminOverviewCards({ counts, go }: { counts: AdminCounts; go: (s
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Card icon={Wallet} label={t("Pagos a socios")} value={o ? usd(o.pendingPayoutRaw) : dash} hint={o ? t("{n} listos para pagar", { n: String(o.payoutsDue) }) : undefined} to="negocio" alert={!!o && o.payoutsDue > 0} />
         <Card icon={Fuel} label={t("Reserva de tesorería")} value={counts.solLow === null ? dash : counts.solLow ? t("Nivel bajo") : t("Nivel correcto")} to="negocio" alert={!!counts.solLow} />
-        <Card icon={Inbox} label={t("Correos sin leer")} value={counts.unreadMail === null ? dash : `${counts.unreadMail}${counts.mailMore ? "+" : ""}`} to="comunicaciones" alert={!!counts.unreadMail} />
         <Card icon={Lightbulb} label={t("Sugerencias nuevas")} value={o ? o.unreadSuggestions : dash} to="comunicaciones" alert={!!o && o.unreadSuggestions > 0} />
         <Card icon={counts.servicesDown ? AlertTriangle : Activity} label={t("Estado del sistema")} value={counts.servicesDown === null ? dash : counts.servicesDown ? t("{n} con fallas", { n: String(counts.servicesDown) }) : t("Todo bien")} to="seguridad" alert={!!counts.servicesDown} />
       </div>

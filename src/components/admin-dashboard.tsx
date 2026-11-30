@@ -13,7 +13,6 @@ import { AdminOverviewCards, useAdminCounts } from "./admin-overview";
 const AffiliatePayoutsAdmin = lazyWithReload(() => import("./affiliate-payouts-admin").then((m) => ({ default: m.AffiliatePayoutsAdmin })));
 const AffiliateVipAdmin = lazyWithReload(() => import("./affiliate-vip-admin").then((m) => ({ default: m.AffiliateVipAdmin })));
 const TelegramPublishAdmin = lazyWithReload(() => import("./telegram-publish-admin").then((m) => ({ default: m.TelegramPublishAdmin })));
-const MailboxAdmin = lazyWithReload(() => import("./mailbox-admin").then((m) => ({ default: m.MailboxAdmin })));
 const SuggestionsAdmin = lazyWithReload(() => import("./suggestions-admin").then((m) => ({ default: m.SuggestionsAdmin })));
 const BlogIdeasAdmin = lazyWithReload(() => import("./blog-ideas-admin").then((m) => ({ default: m.BlogIdeasAdmin })));
 const CardPreviewAdmin = lazyWithReload(() => import("./card-preview-admin").then((m) => ({ default: m.CardPreviewAdmin })));
@@ -70,7 +69,7 @@ function OperatorPanel({ section, go, latest }: { section: Section; go: (s: stri
   const badge: Partial<Record<Section, { n?: number; dot?: boolean; alert?: boolean }>> = {
     usuarios: o && o.onlineUsers > 0 ? { n: o.onlineUsers } : {},
     negocio: { ...(o && o.payoutsDue > 0 ? { n: o.payoutsDue, alert: true } : {}), ...(counts.solLow ? { dot: true, alert: true } : {}) },
-    comunicaciones: (() => { const n = (o?.unreadSuggestions ?? 0) + (counts.unreadMail ?? 0); return n > 0 ? { n } : latest ? { dot: true } : {}; })(),
+    comunicaciones: (() => { const n = (o?.unreadSuggestions ?? 0); return n > 0 ? { n } : latest ? { dot: true } : {}; })(),
     seguridad: counts.servicesDown ? { n: counts.servicesDown, alert: true } : {},
   };
   const Badge = ({ k }: { k: Section }) => { const b = badge[k]; if (!b || (!b.n && !b.dot)) return null; return b.n ? <span className={`ml-auto rounded-full px-1.5 text-[10px] font-bold tabular-nums ${b.alert ? "bg-destructive text-destructive-foreground" : "bg-primary text-primary-foreground"}`}>{b.n}</span> : <span aria-label={t("Nuevo")} className={`ml-auto h-2 w-2 rounded-full ${b.alert ? "bg-destructive" : "bg-primary"}`} />; };
@@ -102,7 +101,7 @@ function OperatorPanel({ section, go, latest }: { section: Section; go: (s: stri
           {section === "resumen" && <AdminOverviewCards counts={counts} go={go} />}
           {section === "usuarios" && <AdminUsers visitorsOnline={o?.onlineVisitors ?? null} />}
           {section === "negocio" && <div className={box}><Block title={t("Tesorería y pagos")}><AffiliatePayoutsAdmin /></Block><Block title={t("Códigos VIP y directorio")}><AffiliateVipAdmin /></Block></div>}
-          {section === "comunicaciones" && <div className={box}><Block title={t("Buzón oficial")}><MailboxAdmin /></Block><Block title={t("Sugerencias")}><SuggestionsAdmin /></Block><Block title={t("Canal de Telegram")}><TelegramPublishAdmin /></Block></div>}
+          {section === "comunicaciones" && <div className={box}><Block title={t("Sugerencias")}><SuggestionsAdmin /></Block><Block title={t("Canal de Telegram")}><TelegramPublishAdmin /></Block></div>}
           {section === "blog" && <div className={box}><BlogIdeasAdmin /></div>}
           {section === "seguridad" && <div className={box}><Block title={t("Control de acceso")}><WalletPolicyAdmin /></Block><Block title={t("Monitor del sistema")}><Link to="/status" className="flex items-center justify-between rounded-2xl border border-border bg-card p-5 hover:bg-secondary"><span className="flex items-center gap-2 font-medium"><Activity size={18} className="text-primary" />{t("Ver estado en vivo de los servicios")}</span><span aria-hidden>→</span></Link></Block></div>}
           {section === "vista" && <CardPreviewAdmin />}
