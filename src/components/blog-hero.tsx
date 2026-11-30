@@ -38,10 +38,12 @@ import btcMinCoverAsset from "@/assets/blog/bitcoin-minimum-start.jpg.asset.json
 import btcOrUsdCoverAsset from "@/assets/blog/bitcoin-or-dollars-jars.jpg.asset.json";
 import inflationCoverAsset from "@/assets/blog/inflation-basket.jpg.asset.json";
 import remitCoverAsset from "@/assets/blog/remittances-pr-family.jpg.asset.json";
+import appGoneCoverAsset from "@/assets/blog/app-gone-key.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/que-pasa-con-mi-dinero-si-boveda-desaparece": "appgone",
   "/blog/cuanto-minimo-empezar-bitcoin": "btcmin",
   "/blog/ahorrar-en-bitcoin-o-dolares-digitales": "btcorusd",
   "/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos": "usdphone",
@@ -84,6 +86,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  appgone: {
+    url: appGoneCoverAsset.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: un hombre en su cocina de Carolina mira con calma su celular mientras sostiene una llave pequeña, junto a una libreta y un café.",
+    altEn: "Ink-and-watercolor illustration: a man in his Carolina kitchen calmly looks at his phone while holding a small key, beside a notebook and a coffee.",
+    capEs: "Escena ilustrativa: si la llave es tuya, la salida no depende de una app.",
+    capEn: "Illustrative scene: if the key is yours, the way out doesn't depend on an app.",
+  },
   usdphone: {
     url: usdPhoneCoverAsset.url, width: 1536, height: 1024,
     altEs: "Ilustración en tinta y acuarela: una mujer en un balcón de Bogotá sostiene su celular junto a un frasco de monedas y una libreta, con los cerros al fondo.",

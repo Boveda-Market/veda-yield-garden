@@ -75,6 +75,7 @@ import { Route as BlogPrestamoRapidoNoLoQuemesBitcoinRouteImport } from './route
 import { Route as BlogPrivacidadBitcoin35CentavosRouteImport } from './routes/blog/privacidad-bitcoin-35-centavos'
 import { Route as BlogQueEsGta6CoinRouteImport } from './routes/blog/que-es-gta6-coin'
 import { Route as BlogQueEsLiquidezDolaresCuentaAppRouteImport } from './routes/blog/que-es-liquidez-dolares-cuenta-app'
+import { Route as BlogQuePasaConMiDineroSiBovedaDesapareceRouteImport } from './routes/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
 import { Route as BlogQueSignificaScamLikelyEstafasDefiRouteImport } from './routes/blog/que-significa-scam-likely-estafas-defi'
 import { Route as BlogSitiosSecretosDineroDolaresDigitalesRouteImport } from './routes/blog/sitios-secretos-dinero-dolares-digitales'
 import { Route as BlogTrumpOfrece5000DolaresRouteImport } from './routes/blog/trump-ofrece-5000-dolares'
@@ -105,6 +106,7 @@ import { Route as GuiasInvertirSinEstafasRouteImport } from './routes/guias/inve
 import { Route as GuiasMercadosDePrediccionRouteImport } from './routes/guias/mercados-de-prediccion'
 import { Route as GuiasQueEsUsdcRouteImport } from './routes/guias/que-es-usdc'
 import { Route as GuiasRecargarConCoinbaseRouteImport } from './routes/guias/recargar-con-coinbase'
+import { Route as GuiasRecuperarFondosSinLaAppRouteImport } from './routes/guias/recuperar-fondos-sin-la-app'
 import { Route as GuiasRetirarBilleteraRouteImport } from './routes/guias/retirar-billetera'
 import { Route as GuiasRetirarBinanceRouteImport } from './routes/guias/retirar-binance'
 import { Route as GuiasRetirarBitsoRouteImport } from './routes/guias/retirar-bitso'
@@ -160,6 +162,7 @@ import { Route as EnBlogSecretSitesMakeMoneyDigitalDollarsRouteImport } from './
 import { Route as EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRouteImport } from './routes/en/blog/send-money-puerto-rico-dominican-republic-colombia'
 import { Route as EnBlogSmallBusinessAssistancePuertoRicoRouteImport } from './routes/en/blog/small-business-assistance-puerto-rico'
 import { Route as EnBlogTravelSavingsDominicanRepublicDollarsEurosRouteImport } from './routes/en/blog/travel-savings-dominican-republic-dollars-euros'
+import { Route as EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRouteImport } from './routes/en/blog/what-happens-to-my-money-if-boveda-disappears'
 import { Route as EnBlogWhatIsGta6CoinRouteImport } from './routes/en/blog/what-is-gta6-coin'
 import { Route as EnBlogWhatIsLiquidityBankAccountAppRouteImport } from './routes/en/blog/what-is-liquidity-bank-account-app'
 import { Route as EnBlogWhatIsScamLikelyCallsDefiSecurityRouteImport } from './routes/en/blog/what-is-scam-likely-calls-defi-security'
@@ -172,6 +175,7 @@ import { Route as EnGuidesBringYourOwnCoinsRouteImport } from './routes/en/guide
 import { Route as EnGuidesEarnInterestOnBitcoinRouteImport } from './routes/en/guides/earn-interest-on-bitcoin'
 import { Route as EnGuidesHighYieldVaultsRouteImport } from './routes/en/guides/high-yield-vaults'
 import { Route as EnGuidesPredictionMarketsRouteImport } from './routes/en/guides/prediction-markets'
+import { Route as EnGuidesRecoverFundsWithoutTheAppRouteImport } from './routes/en/guides/recover-funds-without-the-app'
 import { Route as EnGuidesTransferFromBilleteraRouteImport } from './routes/en/guides/transfer-from-billetera'
 import { Route as EnGuidesTransferFromBinanceRouteImport } from './routes/en/guides/transfer-from-binance'
 import { Route as EnGuidesTransferFromBitsoRouteImport } from './routes/en/guides/transfer-from-bitso'
@@ -561,6 +565,12 @@ const BlogQueEsLiquidezDolaresCuentaAppRoute =
     path: '/blog/que-es-liquidez-dolares-cuenta-app',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogQuePasaConMiDineroSiBovedaDesapareceRoute =
+  BlogQuePasaConMiDineroSiBovedaDesapareceRouteImport.update({
+    id: '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece',
+    path: '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogQueSignificaScamLikelyEstafasDefiRoute =
   BlogQueSignificaScamLikelyEstafasDefiRouteImport.update({
     id: '/blog/que-significa-scam-likely-estafas-defi',
@@ -717,6 +727,12 @@ const GuiasRecargarConCoinbaseRoute =
   GuiasRecargarConCoinbaseRouteImport.update({
     id: '/guias/recargar-con-coinbase',
     path: '/guias/recargar-con-coinbase',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuiasRecuperarFondosSinLaAppRoute =
+  GuiasRecuperarFondosSinLaAppRouteImport.update({
+    id: '/guias/recuperar-fondos-sin-la-app',
+    path: '/guias/recuperar-fondos-sin-la-app',
     getParentRoute: () => rootRouteImport,
   } as any)
 const GuiasRetirarBilleteraRoute = GuiasRetirarBilleteraRouteImport.update({
@@ -1034,6 +1050,12 @@ const EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute =
     path: '/en/blog/travel-savings-dominican-republic-dollars-euros',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute =
+  EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRouteImport.update({
+    id: '/en/blog/what-happens-to-my-money-if-boveda-disappears',
+    path: '/en/blog/what-happens-to-my-money-if-boveda-disappears',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogWhatIsGta6CoinRoute = EnBlogWhatIsGta6CoinRouteImport.update({
   id: '/en/blog/what-is-gta6-coin',
   path: '/en/blog/what-is-gta6-coin',
@@ -1101,6 +1123,12 @@ const EnGuidesPredictionMarketsRoute =
   EnGuidesPredictionMarketsRouteImport.update({
     id: '/en/guides/prediction-markets',
     path: '/en/guides/prediction-markets',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnGuidesRecoverFundsWithoutTheAppRoute =
+  EnGuidesRecoverFundsWithoutTheAppRouteImport.update({
+    id: '/en/guides/recover-funds-without-the-app',
+    path: '/en/guides/recover-funds-without-the-app',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnGuidesTransferFromBilleteraRoute =
@@ -1342,6 +1370,7 @@ export interface FileRoutesByFullPath {
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
+  '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
@@ -1370,6 +1399,7 @@ export interface FileRoutesByFullPath {
   '/guias/mercados-de-prediccion': typeof GuiasMercadosDePrediccionRoute
   '/guias/que-es-usdc': typeof GuiasQueEsUsdcRoute
   '/guias/recargar-con-coinbase': typeof GuiasRecargarConCoinbaseRoute
+  '/guias/recuperar-fondos-sin-la-app': typeof GuiasRecuperarFondosSinLaAppRoute
   '/guias/retirar-billetera': typeof GuiasRetirarBilleteraRoute
   '/guias/retirar-binance': typeof GuiasRetirarBinanceRoute
   '/guias/retirar-bitso': typeof GuiasRetirarBitsoRoute
@@ -1427,6 +1457,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/send-money-puerto-rico-dominican-republic-colombia': typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
+  '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-liquidity-bank-account-app': typeof EnBlogWhatIsLiquidityBankAccountAppRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
@@ -1438,6 +1469,7 @@ export interface FileRoutesByFullPath {
   '/en/guides/earn-interest-on-bitcoin': typeof EnGuidesEarnInterestOnBitcoinRoute
   '/en/guides/high-yield-vaults': typeof EnGuidesHighYieldVaultsRoute
   '/en/guides/prediction-markets': typeof EnGuidesPredictionMarketsRoute
+  '/en/guides/recover-funds-without-the-app': typeof EnGuidesRecoverFundsWithoutTheAppRoute
   '/en/guides/transfer-from-billetera': typeof EnGuidesTransferFromBilleteraRoute
   '/en/guides/transfer-from-binance': typeof EnGuidesTransferFromBinanceRoute
   '/en/guides/transfer-from-bitso': typeof EnGuidesTransferFromBitsoRoute
@@ -1537,6 +1569,7 @@ export interface FileRoutesByTo {
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
+  '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
@@ -1565,6 +1598,7 @@ export interface FileRoutesByTo {
   '/guias/mercados-de-prediccion': typeof GuiasMercadosDePrediccionRoute
   '/guias/que-es-usdc': typeof GuiasQueEsUsdcRoute
   '/guias/recargar-con-coinbase': typeof GuiasRecargarConCoinbaseRoute
+  '/guias/recuperar-fondos-sin-la-app': typeof GuiasRecuperarFondosSinLaAppRoute
   '/guias/retirar-billetera': typeof GuiasRetirarBilleteraRoute
   '/guias/retirar-binance': typeof GuiasRetirarBinanceRoute
   '/guias/retirar-bitso': typeof GuiasRetirarBitsoRoute
@@ -1622,6 +1656,7 @@ export interface FileRoutesByTo {
   '/en/blog/send-money-puerto-rico-dominican-republic-colombia': typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
+  '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-liquidity-bank-account-app': typeof EnBlogWhatIsLiquidityBankAccountAppRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
@@ -1633,6 +1668,7 @@ export interface FileRoutesByTo {
   '/en/guides/earn-interest-on-bitcoin': typeof EnGuidesEarnInterestOnBitcoinRoute
   '/en/guides/high-yield-vaults': typeof EnGuidesHighYieldVaultsRoute
   '/en/guides/prediction-markets': typeof EnGuidesPredictionMarketsRoute
+  '/en/guides/recover-funds-without-the-app': typeof EnGuidesRecoverFundsWithoutTheAppRoute
   '/en/guides/transfer-from-billetera': typeof EnGuidesTransferFromBilleteraRoute
   '/en/guides/transfer-from-binance': typeof EnGuidesTransferFromBinanceRoute
   '/en/guides/transfer-from-bitso': typeof EnGuidesTransferFromBitsoRoute
@@ -1733,6 +1769,7 @@ export interface FileRoutesById {
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
+  '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
@@ -1761,6 +1798,7 @@ export interface FileRoutesById {
   '/guias/mercados-de-prediccion': typeof GuiasMercadosDePrediccionRoute
   '/guias/que-es-usdc': typeof GuiasQueEsUsdcRoute
   '/guias/recargar-con-coinbase': typeof GuiasRecargarConCoinbaseRoute
+  '/guias/recuperar-fondos-sin-la-app': typeof GuiasRecuperarFondosSinLaAppRoute
   '/guias/retirar-billetera': typeof GuiasRetirarBilleteraRoute
   '/guias/retirar-binance': typeof GuiasRetirarBinanceRoute
   '/guias/retirar-bitso': typeof GuiasRetirarBitsoRoute
@@ -1818,6 +1856,7 @@ export interface FileRoutesById {
   '/en/blog/send-money-puerto-rico-dominican-republic-colombia': typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
+  '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-liquidity-bank-account-app': typeof EnBlogWhatIsLiquidityBankAccountAppRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
@@ -1829,6 +1868,7 @@ export interface FileRoutesById {
   '/en/guides/earn-interest-on-bitcoin': typeof EnGuidesEarnInterestOnBitcoinRoute
   '/en/guides/high-yield-vaults': typeof EnGuidesHighYieldVaultsRoute
   '/en/guides/prediction-markets': typeof EnGuidesPredictionMarketsRoute
+  '/en/guides/recover-funds-without-the-app': typeof EnGuidesRecoverFundsWithoutTheAppRoute
   '/en/guides/transfer-from-billetera': typeof EnGuidesTransferFromBilleteraRoute
   '/en/guides/transfer-from-binance': typeof EnGuidesTransferFromBinanceRoute
   '/en/guides/transfer-from-bitso': typeof EnGuidesTransferFromBitsoRoute
@@ -1930,6 +1970,7 @@ export interface FileRouteTypes {
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/que-es-gta6-coin'
     | '/blog/que-es-liquidez-dolares-cuenta-app'
+    | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/trump-ofrece-5000-dolares'
@@ -1958,6 +1999,7 @@ export interface FileRouteTypes {
     | '/guias/mercados-de-prediccion'
     | '/guias/que-es-usdc'
     | '/guias/recargar-con-coinbase'
+    | '/guias/recuperar-fondos-sin-la-app'
     | '/guias/retirar-billetera'
     | '/guias/retirar-binance'
     | '/guias/retirar-bitso'
@@ -2015,6 +2057,7 @@ export interface FileRouteTypes {
     | '/en/blog/send-money-puerto-rico-dominican-republic-colombia'
     | '/en/blog/small-business-assistance-puerto-rico'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
+    | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-liquidity-bank-account-app'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
@@ -2026,6 +2069,7 @@ export interface FileRouteTypes {
     | '/en/guides/earn-interest-on-bitcoin'
     | '/en/guides/high-yield-vaults'
     | '/en/guides/prediction-markets'
+    | '/en/guides/recover-funds-without-the-app'
     | '/en/guides/transfer-from-billetera'
     | '/en/guides/transfer-from-binance'
     | '/en/guides/transfer-from-bitso'
@@ -2125,6 +2169,7 @@ export interface FileRouteTypes {
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/que-es-gta6-coin'
     | '/blog/que-es-liquidez-dolares-cuenta-app'
+    | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/trump-ofrece-5000-dolares'
@@ -2153,6 +2198,7 @@ export interface FileRouteTypes {
     | '/guias/mercados-de-prediccion'
     | '/guias/que-es-usdc'
     | '/guias/recargar-con-coinbase'
+    | '/guias/recuperar-fondos-sin-la-app'
     | '/guias/retirar-billetera'
     | '/guias/retirar-binance'
     | '/guias/retirar-bitso'
@@ -2210,6 +2256,7 @@ export interface FileRouteTypes {
     | '/en/blog/send-money-puerto-rico-dominican-republic-colombia'
     | '/en/blog/small-business-assistance-puerto-rico'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
+    | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-liquidity-bank-account-app'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
@@ -2221,6 +2268,7 @@ export interface FileRouteTypes {
     | '/en/guides/earn-interest-on-bitcoin'
     | '/en/guides/high-yield-vaults'
     | '/en/guides/prediction-markets'
+    | '/en/guides/recover-funds-without-the-app'
     | '/en/guides/transfer-from-billetera'
     | '/en/guides/transfer-from-binance'
     | '/en/guides/transfer-from-bitso'
@@ -2320,6 +2368,7 @@ export interface FileRouteTypes {
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/que-es-gta6-coin'
     | '/blog/que-es-liquidez-dolares-cuenta-app'
+    | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/trump-ofrece-5000-dolares'
@@ -2348,6 +2397,7 @@ export interface FileRouteTypes {
     | '/guias/mercados-de-prediccion'
     | '/guias/que-es-usdc'
     | '/guias/recargar-con-coinbase'
+    | '/guias/recuperar-fondos-sin-la-app'
     | '/guias/retirar-billetera'
     | '/guias/retirar-binance'
     | '/guias/retirar-bitso'
@@ -2405,6 +2455,7 @@ export interface FileRouteTypes {
     | '/en/blog/send-money-puerto-rico-dominican-republic-colombia'
     | '/en/blog/small-business-assistance-puerto-rico'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
+    | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-liquidity-bank-account-app'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
@@ -2416,6 +2467,7 @@ export interface FileRouteTypes {
     | '/en/guides/earn-interest-on-bitcoin'
     | '/en/guides/high-yield-vaults'
     | '/en/guides/prediction-markets'
+    | '/en/guides/recover-funds-without-the-app'
     | '/en/guides/transfer-from-billetera'
     | '/en/guides/transfer-from-binance'
     | '/en/guides/transfer-from-bitso'
@@ -2516,6 +2568,7 @@ export interface RootRouteChildren {
   BlogPrivacidadBitcoin35CentavosRoute: typeof BlogPrivacidadBitcoin35CentavosRoute
   BlogQueEsGta6CoinRoute: typeof BlogQueEsGta6CoinRoute
   BlogQueEsLiquidezDolaresCuentaAppRoute: typeof BlogQueEsLiquidezDolaresCuentaAppRoute
+  BlogQuePasaConMiDineroSiBovedaDesapareceRoute: typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   BlogQueSignificaScamLikelyEstafasDefiRoute: typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   BlogSitiosSecretosDineroDolaresDigitalesRoute: typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   BlogTrumpOfrece5000DolaresRoute: typeof BlogTrumpOfrece5000DolaresRoute
@@ -2544,6 +2597,7 @@ export interface RootRouteChildren {
   GuiasMercadosDePrediccionRoute: typeof GuiasMercadosDePrediccionRoute
   GuiasQueEsUsdcRoute: typeof GuiasQueEsUsdcRoute
   GuiasRecargarConCoinbaseRoute: typeof GuiasRecargarConCoinbaseRoute
+  GuiasRecuperarFondosSinLaAppRoute: typeof GuiasRecuperarFondosSinLaAppRoute
   GuiasRetirarBilleteraRoute: typeof GuiasRetirarBilleteraRoute
   GuiasRetirarBinanceRoute: typeof GuiasRetirarBinanceRoute
   GuiasRetirarBitsoRoute: typeof GuiasRetirarBitsoRoute
@@ -2601,6 +2655,7 @@ export interface RootRouteChildren {
   EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute: typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   EnBlogSmallBusinessAssistancePuertoRicoRoute: typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute: typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
+  EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute: typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   EnBlogWhatIsGta6CoinRoute: typeof EnBlogWhatIsGta6CoinRoute
   EnBlogWhatIsLiquidityBankAccountAppRoute: typeof EnBlogWhatIsLiquidityBankAccountAppRoute
   EnBlogWhatIsScamLikelyCallsDefiSecurityRoute: typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
@@ -2612,6 +2667,7 @@ export interface RootRouteChildren {
   EnGuidesEarnInterestOnBitcoinRoute: typeof EnGuidesEarnInterestOnBitcoinRoute
   EnGuidesHighYieldVaultsRoute: typeof EnGuidesHighYieldVaultsRoute
   EnGuidesPredictionMarketsRoute: typeof EnGuidesPredictionMarketsRoute
+  EnGuidesRecoverFundsWithoutTheAppRoute: typeof EnGuidesRecoverFundsWithoutTheAppRoute
   EnGuidesTransferFromBilleteraRoute: typeof EnGuidesTransferFromBilleteraRoute
   EnGuidesTransferFromBinanceRoute: typeof EnGuidesTransferFromBinanceRoute
   EnGuidesTransferFromBitsoRoute: typeof EnGuidesTransferFromBitsoRoute
@@ -3110,6 +3166,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogQueEsLiquidezDolaresCuentaAppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': {
+      id: '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
+      path: '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
+      fullPath: '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
+      preLoaderRoute: typeof BlogQuePasaConMiDineroSiBovedaDesapareceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/que-significa-scam-likely-estafas-defi': {
       id: '/blog/que-significa-scam-likely-estafas-defi'
       path: '/blog/que-significa-scam-likely-estafas-defi'
@@ -3318,6 +3381,13 @@ declare module '@tanstack/react-router' {
       path: '/guias/recargar-con-coinbase'
       fullPath: '/guias/recargar-con-coinbase'
       preLoaderRoute: typeof GuiasRecargarConCoinbaseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guias/recuperar-fondos-sin-la-app': {
+      id: '/guias/recuperar-fondos-sin-la-app'
+      path: '/guias/recuperar-fondos-sin-la-app'
+      fullPath: '/guias/recuperar-fondos-sin-la-app'
+      preLoaderRoute: typeof GuiasRecuperarFondosSinLaAppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/guias/retirar-billetera': {
@@ -3705,6 +3775,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/what-happens-to-my-money-if-boveda-disappears': {
+      id: '/en/blog/what-happens-to-my-money-if-boveda-disappears'
+      path: '/en/blog/what-happens-to-my-money-if-boveda-disappears'
+      fullPath: '/en/blog/what-happens-to-my-money-if-boveda-disappears'
+      preLoaderRoute: typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/what-is-gta6-coin': {
       id: '/en/blog/what-is-gta6-coin'
       path: '/en/blog/what-is-gta6-coin'
@@ -3787,6 +3864,13 @@ declare module '@tanstack/react-router' {
       path: '/en/guides/prediction-markets'
       fullPath: '/en/guides/prediction-markets'
       preLoaderRoute: typeof EnGuidesPredictionMarketsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/guides/recover-funds-without-the-app': {
+      id: '/en/guides/recover-funds-without-the-app'
+      path: '/en/guides/recover-funds-without-the-app'
+      fullPath: '/en/guides/recover-funds-without-the-app'
+      preLoaderRoute: typeof EnGuidesRecoverFundsWithoutTheAppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/guides/transfer-from-billetera': {
@@ -4080,6 +4164,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogQueEsGta6CoinRoute: BlogQueEsGta6CoinRoute,
   BlogQueEsLiquidezDolaresCuentaAppRoute:
     BlogQueEsLiquidezDolaresCuentaAppRoute,
+  BlogQuePasaConMiDineroSiBovedaDesapareceRoute:
+    BlogQuePasaConMiDineroSiBovedaDesapareceRoute,
   BlogQueSignificaScamLikelyEstafasDefiRoute:
     BlogQueSignificaScamLikelyEstafasDefiRoute,
   BlogSitiosSecretosDineroDolaresDigitalesRoute:
@@ -4110,6 +4196,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuiasMercadosDePrediccionRoute: GuiasMercadosDePrediccionRoute,
   GuiasQueEsUsdcRoute: GuiasQueEsUsdcRoute,
   GuiasRecargarConCoinbaseRoute: GuiasRecargarConCoinbaseRoute,
+  GuiasRecuperarFondosSinLaAppRoute: GuiasRecuperarFondosSinLaAppRoute,
   GuiasRetirarBilleteraRoute: GuiasRetirarBilleteraRoute,
   GuiasRetirarBinanceRoute: GuiasRetirarBinanceRoute,
   GuiasRetirarBitsoRoute: GuiasRetirarBitsoRoute,
@@ -4185,6 +4272,8 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogSmallBusinessAssistancePuertoRicoRoute,
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute:
     EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute,
+  EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute:
+    EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute,
   EnBlogWhatIsGta6CoinRoute: EnBlogWhatIsGta6CoinRoute,
   EnBlogWhatIsLiquidityBankAccountAppRoute:
     EnBlogWhatIsLiquidityBankAccountAppRoute,
@@ -4198,6 +4287,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnGuidesEarnInterestOnBitcoinRoute: EnGuidesEarnInterestOnBitcoinRoute,
   EnGuidesHighYieldVaultsRoute: EnGuidesHighYieldVaultsRoute,
   EnGuidesPredictionMarketsRoute: EnGuidesPredictionMarketsRoute,
+  EnGuidesRecoverFundsWithoutTheAppRoute:
+    EnGuidesRecoverFundsWithoutTheAppRoute,
   EnGuidesTransferFromBilleteraRoute: EnGuidesTransferFromBilleteraRoute,
   EnGuidesTransferFromBinanceRoute: EnGuidesTransferFromBinanceRoute,
   EnGuidesTransferFromBitsoRoute: EnGuidesTransferFromBitsoRoute,

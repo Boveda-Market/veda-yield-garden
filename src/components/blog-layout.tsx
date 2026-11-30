@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/que-pasa-con-mi-dinero-si-boveda-desaparece", toEn: "/en/blog/what-happens-to-my-money-if-boveda-disappears", date: "2026-11-30", minutes: 5, author: "sofia",
+    category: "Seguridad", categoryEn: "Security",
+    title: "¿Qué pasa con mi dinero si Bóveda desaparece?",
+    titleEn: "What Happens to My Money If Bóveda Disappears?",
+    desc: "Quién tiene la llave de tu cuenta, dónde está tu dinero de verdad y qué haces si la app no abre. Sin rodeos.",
+    descEn: "Who holds the key to your account, where your money really is, and what to do if the app won't open. Straight answers.",
+  },
+  {
     to: "/blog/ahorrar-en-bitcoin-o-dolares-digitales", toEn: "/en/blog/save-in-bitcoin-or-digital-dollars", date: "2026-11-30", minutes: 4, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Ahorrar en Bitcoin o en dólares digitales? Diferencias claras para decidir",
