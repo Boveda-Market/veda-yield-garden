@@ -59,6 +59,9 @@ export const trashMail = createServerFn({ method: "POST" })
     try { await guard(data.token); await gmail(`/messages/${data.id}/trash`, { method: "POST" }); return { success: true }; } catch (e) { return err(e); }
   });
 
+const NEW_MAIL_PER_HOUR = 10;
+const sentNew: number[] = [];
+
 export const sendMail = createServerFn({ method: "POST" })
   .inputValidator((i: unknown) => mailboxSendRequest.parse(i))
   .handler(async ({ data }): Promise<{ success: true } | Fail> => {
@@ -66,6 +69,17 @@ export const sendMail = createServerFn({ method: "POST" })
       await guard(data.token);
       const { sendAs } = await gmail("/settings/sendAs");
       if (!(sendAs ?? []).some((s: any) => s.sendAsEmail.toLowerCase() === data.from.toLowerCase())) return { success: false, error: "Ese remitente no está configurado en Gmail." };
+      if (data.threadId) {
+        // Replies must stay inside a real app-domain thread and go to someone already in it.
+        const t = await gmail(`/threads/${data.threadId}?format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Cc&metadataHeaders=Reply-To`);
+        const people = (t.messages ?? []).flatMap((m: any) => ["From", "To", "Cc", "Reply-To"].map((n) => h(m, n).toLowerCase())).join(" ");
+        if (!people.includes("bovedamarket.app") || !people.includes(data.to.toLowerCase())) return { success: false, error: "Ese destinatario no participa en esta conversación." };
+      } else {
+        const now = Date.now();
+        while (sentNew.length && now - sentNew[0]! > 3_600_000) sentNew.shift();
+        if (sentNew.length >= NEW_MAIL_PER_HOUR) return { success: false, error: "Límite de correos nuevos por hora alcanzado. Intenta más tarde." };
+        sentNew.push(now);
+      }
       await gmail("/messages/send", { method: "POST", body: JSON.stringify({ raw: rawEmail(data), ...(data.threadId ? { threadId: data.threadId } : {}) }) });
       return { success: true };
     } catch (e) { return err(e); }
