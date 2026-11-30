@@ -39,20 +39,21 @@ export async function fetchRangeCandles(pool: string, range: ChartRange, _signal
 }
 
 const CACHE_KEY = (pool: string, range: string) => `boveda:candles:v2:${range}:${pool}`;
+type CachedRange = ChartRange | "day";
 
 /** Device history survives visits; never reuse a series outside the requested time window. */
-export function cachedCandlesForRange(value: unknown, range: ChartRange, now = Date.now()): PoolCandle[] | undefined {
+export function cachedCandlesForRange(value: unknown, range: CachedRange, now = Date.now()): PoolCandle[] | undefined {
   if (!Array.isArray(value)) return undefined;
-  const start = now - RANGE_RES[range].ms;
+  const start = now - (range === "day" ? 90 * 86_400_000 : RANGE_RES[range].ms);
   const recent = value.filter((c): c is PoolCandle => c !== null && typeof c === "object"
     && typeof c.t === "number" && Number.isFinite(c.t) && c.t >= start && c.t <= now
     && typeof c.c === "number" && Number.isFinite(c.c) && c.c > 0
     && typeof c.v === "number" && Number.isFinite(c.v) && c.v >= 0).sort((a, b) => a.t - b.t);
-  return recent.length > MIN_DENSE ? recent : undefined;
+  return recent.length > (range === "day" ? 0 : MIN_DENSE) ? recent : undefined;
 }
 
 /** Last good series kept on the device so a refresh draws the full line instantly (client only; null on the server). */
-export function readCachedCandles(pool: string, range: ChartRange): PoolCandle[] | undefined {
+export function readCachedCandles(pool: string, range: CachedRange): PoolCandle[] | undefined {
   if (typeof window === "undefined") return undefined;
   try {
     const raw = localStorage.getItem(CACHE_KEY(pool, range));
@@ -60,7 +61,7 @@ export function readCachedCandles(pool: string, range: ChartRange): PoolCandle[]
   } catch { return undefined; }
 }
 
-function saveCachedCandles(pool: string, range: ChartRange, list: PoolCandle[]) {
+function saveCachedCandles(pool: string, range: CachedRange, list: PoolCandle[]) {
   if (typeof window === "undefined") return;
   try { localStorage.setItem(CACHE_KEY(pool, range), JSON.stringify(list)); } catch { /* storage full */ }
 }
@@ -94,10 +95,16 @@ export function cumulativeInterest(candles: PoolCandle[], feeRatio: number): num
   return candles.map((c) => (s += c.v * Math.max(0, feeRatio)));
 }
 
-/** Daily closes for the last `n` days (oldest first), from the same public GeckoTerminal pool candles. */
+/** Real daily closes with device fallback; unavailable history is never fabricated. */
 export async function fetchDailyCloses(pool: string, n: number, _signal?: AbortSignal): Promise<PoolCandle[]> {
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(pool)) return [];
-  const list = await getPoolCandles({ data: { pool, range: "day" } });
+  const fresh = await getPoolCandles({ data: { pool, range: "day" } }).catch(() => []);
+  const valid = cachedCandlesForRange(fresh, "day");
+  const saved = readCachedCandles(pool, "day");
+  // Merge real timestamps so a partial refresh cannot erase the historical cutoff.
+  const list = [...new Map([...(saved ?? []), ...(valid ?? [])].map((c) => [c.t, c])).values()].sort((a, b) => a.t - b.t);
+  if (!list.length) throw new Error("Historial no disponible por ahora");
+  saveCachedCandles(pool, "day", list);
   return list.slice(-Math.min(Math.max(n, 2), 90));
 }
 

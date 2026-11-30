@@ -215,6 +215,8 @@
 - [x] Publicar «Quieres comprar casa en Puerto Rico: qué ayudas buscar y cómo cuidar el ahorro del pronto» ES/EN: el panel lo marca publicado, pero no existe la página. Verificar datos oficiales (AFV Pronto Pa' Tu Casa, HBA cerrado, HOME, Vivienda Joven), portada en acuarela, rutas ES/EN y enlaces internos.
 
 # Resolución de las gráficas
+- [x] Recuperar los cambios de 7 d/30 d: consultas sin espera entre peticiones, respaldo local y tolerancia de cierres reales; 48 pruebas y consultas reales Bitcoin/TRUMP correctas.
+- [ ] Confirmar 7 d/30 d en la Billetera del titular tras publicar (requiere su sesión Privy; el acceso automático no está disponible).
 - [x] Coinbase para referencias Bitcoin/SOL; GeckoTerminal para las demás bóvedas, sin líneas de tres puntos.
 - [x] 17 pruebas; consultas reales Bitcoin/SOL de 1 minuto (~299 puntos) y gráfica pública en teléfono/escritorio. La tarjeta del titular requiere su sesión para revisión visual.
 

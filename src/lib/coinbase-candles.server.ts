@@ -13,7 +13,7 @@ export async function coinbaseCandles(product: "BTC-USD" | "SOL-USD", interval: 
   for (let cursor = end; cursor > start; cursor -= 300 * granularity) {
     const from = Math.max(start, cursor - 300 * granularity);
     const qs = new URLSearchParams({ granularity: String(granularity), start: new Date(from * 1000).toISOString(), end: new Date(cursor * 1000).toISOString() });
-    const res = await fetch(`https://api.exchange.coinbase.com/products/${product}/candles?${qs}`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(8000) });
+    const res = await fetch(`https://api.exchange.coinbase.com/products/${product}/candles?${qs}`, { headers: { accept: "application/json", "User-Agent": "BovedaMarket/1.0" }, signal: AbortSignal.timeout(8000) });
     if (!res.ok) throw new Error("Reference candles unavailable");
     const rows = rowsSchema.parse(await res.json());
     for (const [t, , , , c] of rows) {

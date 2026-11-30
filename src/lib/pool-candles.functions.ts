@@ -22,10 +22,7 @@ const WIDER: Partial<Record<keyof typeof SPEC, { from: keyof typeof SPEC; ms: nu
 
 type Entry = { at: number; data: RawCandle[] };
 const cache = new Map<string, Entry>();
-const inflight = new Map<string, Promise<RawCandle[]>>();
-// One upstream call at a time with a small gap, so several vaults opening together never trip the public rate limit.
-let queue: Promise<unknown> = Promise.resolve();
-const queued = <T>(fn: () => Promise<T>) => { const run = queue.then(fn, fn); queue = run.then(() => new Promise((r) => setTimeout(r, 2500)), () => new Promise((r) => setTimeout(r, 2500))); return run; };
+// Keep completed data only: a Worker cannot await another request's fetch or timer.
 
 function borrowed(pool: string, range: keyof typeof SPEC): RawCandle[] | null {
   const w = WIDER[range]; if (!w) return null;
@@ -44,31 +41,25 @@ export const getPoolCandles = createServerFn({ method: "GET" })
     const cutoff = Date.now() - spec.secs * 1000;
     const retained = stored?.data.filter((c) => c.t >= cutoff && c.t <= Date.now()) ?? [];
     const hit = stored ? { at: stored.at, data: retained } : undefined;
-    if (hit && Date.now() - hit.at < spec.ttl) return hit.data;
-    let p = inflight.get(key);
-    if (!p) {
+    const usable = (list: RawCandle[]) => data.range === "day" ? list.length > 0 : list.length > 10;
+    if (hit && usable(hit.data) && Date.now() - hit.at < spec.ttl) return hit.data;
+    try {
       const vaultId = VAULTS.find((v) => v.pool === data.pool)?.id;
       const load = async () => {
         const { coinbaseCandles, coinbaseProductFor } = await import("./coinbase-candles.server");
         const product = coinbaseProductFor(vaultId);
         // Exchange reference prices stay separate from exact-pool financial reads.
         if (product) return coinbaseCandles(product, spec.secs / spec.count, spec.count);
-        return queued(() => geckoCandles(data.pool, spec.tf, spec.agg, spec.count));
+        return geckoCandles(data.pool, spec.tf, spec.agg, spec.count);
       };
-      p = load().finally(() => inflight.delete(key));
-      inflight.set(key, p);
-    }
-    try {
-      const fresh = (await p).filter((c) => c.t >= cutoff && c.t <= Date.now());
+      const fresh = (await load()).filter((c) => c.t >= cutoff && c.t <= Date.now());
       // Sparse responses cannot overwrite a detailed in-window series.
-      const result = fresh.length > 10 ? fresh : retained.length > 10 ? retained : borrowed(data.pool, data.range) ?? [];
-      cache.set(key, { at: Date.now(), data: result });
+      const result = usable(fresh) ? fresh : usable(retained) ? retained : borrowed(data.pool, data.range) ?? [];
+      // Only successful upstream series earn the normal TTL; empty failures never block recovery.
+      if (usable(fresh)) cache.set(key, { at: Date.now(), data: fresh });
       if (cache.size > 200) { const oldest = cache.keys().next().value; if (oldest) cache.delete(oldest); }
       return result;
     } catch {
-      // Cache failures briefly as well, so each visitor does not hammer a busy source.
-      const result = retained.length > 10 ? retained : borrowed(data.pool, data.range) ?? [];
-      cache.set(key, { at: Date.now(), data: result });
-      return result;
+      return usable(retained) ? retained : borrowed(data.pool, data.range) ?? [];
     }
   });

@@ -27,7 +27,7 @@ export function changeSinceUsd(token: string | null, price: number | null, then:
 }
 
 /** Daily candle timestamps mark the opening, not the closing. Use only a
- * completed close at/before the requested cutoff, within one day's precision.
+ * completed close at/before the requested cutoff, no more than 48 hours older.
  * Never substitute a younger pool's first candle for missing 7/30-day history.
  * This reprices current holdings; it is not personal historical profit. */
 export function changeOverDaysUsd(
@@ -44,7 +44,7 @@ export function changeOverDaysUsd(
   for (const candle of candles ?? []) {
     const closedAt = candle.t + dayMs;
     if (!Number.isFinite(closedAt) || !Number.isFinite(candle.c) || candle.c <= 0) continue;
-    if (closedAt <= cutoff && cutoff - closedAt < dayMs && (!past || closedAt > past.closedAt)) {
+    if (closedAt <= cutoff && cutoff - closedAt <= 2 * dayMs && (!past || closedAt > past.closedAt)) {
       past = { closedAt, price: candle.c };
     }
   }
