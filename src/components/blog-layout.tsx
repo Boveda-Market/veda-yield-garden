@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/te-cobra-otra-compania-puerto-rico", toEn: "/en/blog/another-company-collecting-debt-puerto-rico", date: "2026-12-01", minutes: 6, author: "sofia",
+    category: "Seguridad", categoryEn: "Security",
+    title: "Te cobra otra compañía en Puerto Rico: ¿pueden vender tu deuda y cómo verificas el cobro?",
+    titleEn: "A Different Company Is Collecting in Puerto Rico: Can Your Debt Be Sold, and How Do You Verify It?",
+    desc: "Sí, una deuda puede venderse o cederse. Eso no prueba que el cobro sea correcto: qué exige la ley federal, cómo se verifica una agencia en Puerto Rico y qué pedir antes de pagar.",
+    descEn: "Yes, a debt can be sold or assigned. That does not prove the collection is valid: what federal law requires, how to check an agency in Puerto Rico and what to ask before paying.",
+  },
+  {
     to: "/blog/acciones-etf-o-cuenta-de-ahorro", toEn: "/en/blog/stocks-etfs-or-a-savings-account", date: "2026-11-30", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Acciones, ETF o cuenta de ahorro? Dónde poner el dinero que separas del cheque",

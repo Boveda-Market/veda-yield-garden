@@ -50,10 +50,12 @@ import appGoneCoverAsset from "@/assets/blog/app-gone-key.jpg.asset.json";
 
 import depositInsuranceAsset from "@/assets/blog/deposit-insurance-puerto-rico.jpg.asset.json";
 import stocksEtsCoverAsset from "@/assets/blog/stocks-etfs-savings-table.jpg.asset.json";
+import debtBuyerCoverAsset from "@/assets/blog/debt-buyer-letter.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/te-cobra-otra-compania-puerto-rico": "debtbuyer",
   "/blog/acciones-etf-o-cuenta-de-ahorro": "stocksetf",
   "/blog/app-seguro-depositos-puerto-rico": "depositinsurance",
   "/blog/app-dinero-facil-tareas-o-ahorros": "taskssavings",
@@ -107,6 +109,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  debtbuyer: {
+    url: debtBuyerCoverAsset.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una mujer sentada a una mesa redonda de madera sostiene un sobre que no reconoce, con una carpeta abierta llena de documentos, una calculadora y una taza de café; detrás, una ventana abierta con el mar y una garita.",
+    altEn: "Ink-and-watercolor illustration: a woman at a round wooden table holds an envelope she does not recognize, with an open folder full of documents, a calculator and a cup of coffee; behind her, an open window with the sea and a sentry box.",
+    capEs: "Escena ilustrativa: un sobre de una compañía desconocida no prueba por sí solo que el cobro sea correcto.",
+    capEn: "Illustrative scene: an envelope from an unfamiliar company does not by itself prove the collection is valid.",
+  },
   stocksetf: {
     url: stocksEtsCoverAsset.url, width: 1536, height: 864,
     altEs: "Ilustración en tinta y acuarela: una mujer en la mesa de su cocina en Puerto Rico reparte el dinero de su cheque en un frasco con un edificio pequeño con bandera, una cesta con muchas tarjetas de gastos y un sobre con un escudo verde.",

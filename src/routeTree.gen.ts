@@ -91,6 +91,7 @@ import { Route as BlogQueSignificaScamLikelyEstafasDefiRouteImport } from './rou
 import { Route as BlogSenalesEstafaPrestamoPuertoRicoRouteImport } from './routes/blog/senales-estafa-prestamo-puerto-rico'
 import { Route as BlogSitiosSecretosDineroDolaresDigitalesRouteImport } from './routes/blog/sitios-secretos-dinero-dolares-digitales'
 import { Route as BlogSolicitarPanEnLineaOEnOficinaRouteImport } from './routes/blog/solicitar-pan-en-linea-o-en-oficina'
+import { Route as BlogTeCobraOtraCompaniaPuertoRicoRouteImport } from './routes/blog/te-cobra-otra-compania-puerto-rico'
 import { Route as BlogTrumpOfrece5000DolaresRouteImport } from './routes/blog/trump-ofrece-5000-dolares'
 import { Route as EnIndexRouteImport } from './routes/en/index'
 import { Route as EnAboutRouteImport } from './routes/en/about'
@@ -143,6 +144,7 @@ import { Route as GuiasTransferirDesdeRobinhoodRouteImport } from './routes/guia
 import { Route as GuiasTransferirDesdeVenmoRouteImport } from './routes/guias/transferir-desde-venmo'
 import { Route as GuiasVerificarPosicionMeteoraRouteImport } from './routes/guias/verificar-posicion-meteora'
 import { Route as EnBlogIndexRouteImport } from './routes/en/blog/index'
+import { Route as EnBlogAnotherCompanyCollectingDebtPuertoRicoRouteImport } from './routes/en/blog/another-company-collecting-debt-puerto-rico'
 import { Route as EnBlogAppDepositInsurancePuertoRicoRouteImport } from './routes/en/blog/app-deposit-insurance-puerto-rico'
 import { Route as EnBlogApplyForPanOnlineOrInPersonRouteImport } from './routes/en/blog/apply-for-pan-online-or-in-person'
 import { Route as EnBlogAthMovilOrDigitalDollarsRouteImport } from './routes/en/blog/ath-movil-or-digital-dollars'
@@ -683,6 +685,12 @@ const BlogSolicitarPanEnLineaOEnOficinaRoute =
     path: '/blog/solicitar-pan-en-linea-o-en-oficina',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogTeCobraOtraCompaniaPuertoRicoRoute =
+  BlogTeCobraOtraCompaniaPuertoRicoRouteImport.update({
+    id: '/blog/te-cobra-otra-compania-puerto-rico',
+    path: '/blog/te-cobra-otra-compania-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogTrumpOfrece5000DolaresRoute =
   BlogTrumpOfrece5000DolaresRouteImport.update({
     id: '/blog/trump-ofrece-5000-dolares',
@@ -960,6 +968,12 @@ const EnBlogIndexRoute = EnBlogIndexRouteImport.update({
   path: '/en/blog/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnBlogAnotherCompanyCollectingDebtPuertoRicoRoute =
+  EnBlogAnotherCompanyCollectingDebtPuertoRicoRouteImport.update({
+    id: '/en/blog/another-company-collecting-debt-puerto-rico',
+    path: '/en/blog/another-company-collecting-debt-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogAppDepositInsurancePuertoRicoRoute =
   EnBlogAppDepositInsurancePuertoRicoRouteImport.update({
     id: '/en/blog/app-deposit-insurance-puerto-rico',
@@ -1551,6 +1565,7 @@ export interface FileRoutesByFullPath {
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/solicitar-pan-en-linea-o-en-oficina': typeof BlogSolicitarPanEnLineaOEnOficinaRoute
+  '/blog/te-cobra-otra-compania-puerto-rico': typeof BlogTeCobraOtraCompaniaPuertoRicoRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
   '/en/about': typeof EnAboutRoute
   '/en/bitcoin': typeof EnBitcoinRoute
@@ -1603,6 +1618,7 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/en/': typeof EnIndexRoute
   '/guias/': typeof GuiasIndexRoute
+  '/en/blog/another-company-collecting-debt-puerto-rico': typeof EnBlogAnotherCompanyCollectingDebtPuertoRicoRoute
   '/en/blog/app-deposit-insurance-puerto-rico': typeof EnBlogAppDepositInsurancePuertoRicoRoute
   '/en/blog/apply-for-pan-online-or-in-person': typeof EnBlogApplyForPanOnlineOrInPersonRoute
   '/en/blog/ath-movil-or-digital-dollars': typeof EnBlogAthMovilOrDigitalDollarsRoute
@@ -1774,6 +1790,7 @@ export interface FileRoutesByTo {
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/solicitar-pan-en-linea-o-en-oficina': typeof BlogSolicitarPanEnLineaOEnOficinaRoute
+  '/blog/te-cobra-otra-compania-puerto-rico': typeof BlogTeCobraOtraCompaniaPuertoRicoRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
   '/en/about': typeof EnAboutRoute
   '/en/bitcoin': typeof EnBitcoinRoute
@@ -1826,6 +1843,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/en': typeof EnIndexRoute
   '/guias': typeof GuiasIndexRoute
+  '/en/blog/another-company-collecting-debt-puerto-rico': typeof EnBlogAnotherCompanyCollectingDebtPuertoRicoRoute
   '/en/blog/app-deposit-insurance-puerto-rico': typeof EnBlogAppDepositInsurancePuertoRicoRoute
   '/en/blog/apply-for-pan-online-or-in-person': typeof EnBlogApplyForPanOnlineOrInPersonRoute
   '/en/blog/ath-movil-or-digital-dollars': typeof EnBlogAthMovilOrDigitalDollarsRoute
@@ -1998,6 +2016,7 @@ export interface FileRoutesById {
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/solicitar-pan-en-linea-o-en-oficina': typeof BlogSolicitarPanEnLineaOEnOficinaRoute
+  '/blog/te-cobra-otra-compania-puerto-rico': typeof BlogTeCobraOtraCompaniaPuertoRicoRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
   '/en/about': typeof EnAboutRoute
   '/en/bitcoin': typeof EnBitcoinRoute
@@ -2050,6 +2069,7 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/en/': typeof EnIndexRoute
   '/guias/': typeof GuiasIndexRoute
+  '/en/blog/another-company-collecting-debt-puerto-rico': typeof EnBlogAnotherCompanyCollectingDebtPuertoRicoRoute
   '/en/blog/app-deposit-insurance-puerto-rico': typeof EnBlogAppDepositInsurancePuertoRicoRoute
   '/en/blog/apply-for-pan-online-or-in-person': typeof EnBlogApplyForPanOnlineOrInPersonRoute
   '/en/blog/ath-movil-or-digital-dollars': typeof EnBlogAthMovilOrDigitalDollarsRoute
@@ -2223,6 +2243,7 @@ export interface FileRouteTypes {
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/solicitar-pan-en-linea-o-en-oficina'
+    | '/blog/te-cobra-otra-compania-puerto-rico'
     | '/blog/trump-ofrece-5000-dolares'
     | '/en/about'
     | '/en/bitcoin'
@@ -2275,6 +2296,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/en/'
     | '/guias/'
+    | '/en/blog/another-company-collecting-debt-puerto-rico'
     | '/en/blog/app-deposit-insurance-puerto-rico'
     | '/en/blog/apply-for-pan-online-or-in-person'
     | '/en/blog/ath-movil-or-digital-dollars'
@@ -2446,6 +2468,7 @@ export interface FileRouteTypes {
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/solicitar-pan-en-linea-o-en-oficina'
+    | '/blog/te-cobra-otra-compania-puerto-rico'
     | '/blog/trump-ofrece-5000-dolares'
     | '/en/about'
     | '/en/bitcoin'
@@ -2498,6 +2521,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/en'
     | '/guias'
+    | '/en/blog/another-company-collecting-debt-puerto-rico'
     | '/en/blog/app-deposit-insurance-puerto-rico'
     | '/en/blog/apply-for-pan-online-or-in-person'
     | '/en/blog/ath-movil-or-digital-dollars'
@@ -2669,6 +2693,7 @@ export interface FileRouteTypes {
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/solicitar-pan-en-linea-o-en-oficina'
+    | '/blog/te-cobra-otra-compania-puerto-rico'
     | '/blog/trump-ofrece-5000-dolares'
     | '/en/about'
     | '/en/bitcoin'
@@ -2721,6 +2746,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/en/'
     | '/guias/'
+    | '/en/blog/another-company-collecting-debt-puerto-rico'
     | '/en/blog/app-deposit-insurance-puerto-rico'
     | '/en/blog/apply-for-pan-online-or-in-person'
     | '/en/blog/ath-movil-or-digital-dollars'
@@ -2893,6 +2919,7 @@ export interface RootRouteChildren {
   BlogSenalesEstafaPrestamoPuertoRicoRoute: typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   BlogSitiosSecretosDineroDolaresDigitalesRoute: typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   BlogSolicitarPanEnLineaOEnOficinaRoute: typeof BlogSolicitarPanEnLineaOEnOficinaRoute
+  BlogTeCobraOtraCompaniaPuertoRicoRoute: typeof BlogTeCobraOtraCompaniaPuertoRicoRoute
   BlogTrumpOfrece5000DolaresRoute: typeof BlogTrumpOfrece5000DolaresRoute
   EnAboutRoute: typeof EnAboutRoute
   EnBitcoinRoute: typeof EnBitcoinRoute
@@ -2945,6 +2972,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   EnIndexRoute: typeof EnIndexRoute
   GuiasIndexRoute: typeof GuiasIndexRoute
+  EnBlogAnotherCompanyCollectingDebtPuertoRicoRoute: typeof EnBlogAnotherCompanyCollectingDebtPuertoRicoRoute
   EnBlogAppDepositInsurancePuertoRicoRoute: typeof EnBlogAppDepositInsurancePuertoRicoRoute
   EnBlogApplyForPanOnlineOrInPersonRoute: typeof EnBlogApplyForPanOnlineOrInPersonRoute
   EnBlogAthMovilOrDigitalDollarsRoute: typeof EnBlogAthMovilOrDigitalDollarsRoute
@@ -3611,6 +3639,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSolicitarPanEnLineaOEnOficinaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/te-cobra-otra-compania-puerto-rico': {
+      id: '/blog/te-cobra-otra-compania-puerto-rico'
+      path: '/blog/te-cobra-otra-compania-puerto-rico'
+      fullPath: '/blog/te-cobra-otra-compania-puerto-rico'
+      preLoaderRoute: typeof BlogTeCobraOtraCompaniaPuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/trump-ofrece-5000-dolares': {
       id: '/blog/trump-ofrece-5000-dolares'
       path: '/blog/trump-ofrece-5000-dolares'
@@ -3973,6 +4008,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog'
       fullPath: '/en/blog/'
       preLoaderRoute: typeof EnBlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/another-company-collecting-debt-puerto-rico': {
+      id: '/en/blog/another-company-collecting-debt-puerto-rico'
+      path: '/en/blog/another-company-collecting-debt-puerto-rico'
+      fullPath: '/en/blog/another-company-collecting-debt-puerto-rico'
+      preLoaderRoute: typeof EnBlogAnotherCompanyCollectingDebtPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/app-deposit-insurance-puerto-rico': {
@@ -4691,6 +4733,8 @@ const rootRouteChildren: RootRouteChildren = {
     BlogSitiosSecretosDineroDolaresDigitalesRoute,
   BlogSolicitarPanEnLineaOEnOficinaRoute:
     BlogSolicitarPanEnLineaOEnOficinaRoute,
+  BlogTeCobraOtraCompaniaPuertoRicoRoute:
+    BlogTeCobraOtraCompaniaPuertoRicoRoute,
   BlogTrumpOfrece5000DolaresRoute: BlogTrumpOfrece5000DolaresRoute,
   EnAboutRoute: EnAboutRoute,
   EnBitcoinRoute: EnBitcoinRoute,
@@ -4743,6 +4787,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   EnIndexRoute: EnIndexRoute,
   GuiasIndexRoute: GuiasIndexRoute,
+  EnBlogAnotherCompanyCollectingDebtPuertoRicoRoute:
+    EnBlogAnotherCompanyCollectingDebtPuertoRicoRoute,
   EnBlogAppDepositInsurancePuertoRicoRoute:
     EnBlogAppDepositInsurancePuertoRicoRoute,
   EnBlogApplyForPanOnlineOrInPersonRoute:
