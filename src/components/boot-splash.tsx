@@ -35,7 +35,7 @@ export function BootSplash() {
     const rescueId = setTimeout(() => { if (shouldAutoRescue()) window.location.reload(); }, 3500);
     return () => { clearInterval(id); clearTimeout(slowId); clearTimeout(rescueId); };
   }, []);
-  return <div role="status" aria-live="polite" className="fixed inset-0 z-[60] grid place-items-center bg-background px-6 text-foreground">
+  return <div role="status" aria-live="polite" className="dark fixed inset-0 z-[60] grid place-items-center bg-background px-6 text-foreground">
     <div className="flex max-w-xs flex-col items-center text-center">
       <span className="neon-pulse rounded-3xl p-1"><BrandLogo size="lg" /></span>
       <div className="mt-4 flex items-center gap-2" aria-hidden>

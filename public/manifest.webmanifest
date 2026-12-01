@@ -4,9 +4,20 @@
   "description": "BÓVEDA: guarda dólares, genera rendimiento y juega Doble o Nada desde tu propia billetera.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f8fafc",
+  "background_color": "#0b0d12",
   "theme_color": "#f8fafc",
   "icons": [
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "/__l5e/assets-v1/206c8c0d-1dba-4e82-9e12-1ecc13c641f7/icon-christmas-magic.png",
+      "sizes": "816x816",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
