@@ -2174,4 +2174,8 @@ export const extra: Record<string, string> = {
   "Tu depósito aporta liquidez para los intercambios de un mercado público. Esa actividad puede generar intereses variables: no es un salario ni una cuenta bancaria asegurada. Bóveda Market conecta y automatiza; tus fondos permanecen en tu propia billetera.": "Your deposit provides liquidity for trades in a public market. That activity can generate variable interest: it is not a salary or an insured bank account. Bóveda Market connects and automates; your funds stay in your own wallet.",
   "Explorar bóvedas con intereses": "Explore interest-earning vaults",
   "Ejemplo ilustrativo, no es una promesa de ganancias. Los intereses son variables y puedes perder capital.": "Illustrative example, not a promise of earnings. Interest is variable and you can lose capital.",
+  "Pulso Bitcoin + TRUMP": "Bitcoin + TRUMP pulse",
+  "movidos": "traded",
+  "intercambios": "trades",
+  "Más movimiento significa más comisiones para las bóvedas. Es una referencia del mercado, no tu rendimiento.": "More activity means more fees for the vaults. It's a market reference, not your return.",
 };

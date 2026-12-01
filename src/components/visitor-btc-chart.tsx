@@ -8,6 +8,7 @@ import { fetchRangeCandles } from "@/lib/pool-candles";
 import { bitcoinStatsOptions } from "@/lib/bitcoin-stats";
 import { formatCoinPrice } from "@/lib/format-price";
 import { TokenIcon } from "@/components/token-icon";
+import { MarketPulse } from "@/components/market-pulse";
 
 const COINS = { btc: { name: "Bitcoin", symbol: "BTC" }, trump: { name: "Trump Coin", symbol: "TRUMP" }, gta6: { name: "GTA6 Coin", symbol: "GTA6" } } as const;
 export type ChartCoin = keyof typeof COINS;
@@ -48,17 +49,7 @@ export function VisitorBtcChart({ coin = "btc" }: { coin?: ChartCoin } = {}) {
       <span className="font-display text-2xl font-extrabold tabular-nums">{live ? formatCoinPrice(last) : "…"}</span>
       {pct != null && <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${up ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive"}`}>{up ? "▲ +" : "▼ "}{pct.toFixed(1)}%</span>}
     </p>
-    <div className="relative mt-2">
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="h-36 w-full overflow-visible" role="img" aria-label={`${name} · ${t("últimos 7 días")}`}>
-        <defs><linearGradient id={`v${gid}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={color} stopOpacity="0.25" /><stop offset="100%" stopColor={color} stopOpacity="0" /></linearGradient></defs>
-        {live && end && <>
-          <path d={`${line} L${end.x.toFixed(1)},${B} L0,${B} Z`} fill={`url(#v${gid})`} />
-          <path d={line} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-        </>}
-      </svg>
-      {!live && <div role="status" className="absolute inset-0 flex items-center justify-center gap-2 text-xs text-muted-foreground">{candles.isPending || candles.isFetching ? <><Loader2 className="size-5 animate-spin text-primary" aria-hidden />{t("Cargando gráfica…")}</> : t("Gráfica no disponible por ahora")}</div>}
-    </div>
-    {live && <div className="mt-1 flex justify-between text-[11px] tabular-nums text-muted-foreground"><span>{t("Mín.")} {formatCoinPrice(min)}</span><span>{t("Máx.")} {formatCoinPrice(max)}</span></div>}
+    <MarketPulse vaults={[coin]} />
     <Link to="/app" hash={`open-${coin}`} className="mt-3 flex w-full items-center justify-center rounded-xl bg-primary px-3 py-2.5 text-sm font-bold text-primary-foreground transition active:scale-95">👉 {t("Oprime aquí para ver la bóveda")}</Link>
   </section>;
 }
