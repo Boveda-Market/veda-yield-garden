@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/como-reparar-credito-usando-chatgpt-puerto-rico", toEn: "/en/blog/repair-credit-using-chatgpt-puerto-rico", date: "2026-12-01", minutes: 6, author: "sofia",
+    category: "Seguridad", categoryEn: "Security",
+    title: "Cómo reparar tu crédito usando ChatGPT: qué sí hace la IA y qué errores evitar en Puerto Rico",
+    titleEn: "How to Repair Your Credit Using ChatGPT: What AI Can Do and Mistakes to Avoid in Puerto Rico",
+    desc: "ChatGPT te ayuda a entender tu informe y redactar cartas de disputa, pero no borra deudas: cómo usarlo sin compartir tus datos y qué verificar antes de enviar.",
+    descEn: "ChatGPT helps you understand your report and draft dispute letters, but it erases nothing: how to use it without sharing your data and what to check before sending.",
+  },
+  {
     to: "/blog/reparar-credito-gratis-puerto-rico", toEn: "/en/blog/repair-credit-free-puerto-rico", date: "2026-12-01", minutes: 6, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "¿Puedes reparar tu crédito gratis en Puerto Rico o necesitas pagarle a una compañía?",

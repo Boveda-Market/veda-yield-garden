@@ -35,7 +35,7 @@ const ES = <>
   <h3>2. Compáralos con tus papeles</h3>
   <p>Revisa nombre, dirección, cuentas, saldos y fechas de pago. Ten a mano estados de cuenta y recibos. Si el dato viene de tu banco o tu cooperativa, compáralo con sus documentos: el error puede haber nacido ahí y no en la agencia.</p>
   <h3>3. Disputa cada error, por escrito y con evidencia</h3>
-  <p>Identifica el dato, explica por qué es incorrecto y adjunta copias, nunca originales. Cuando disputas ante la agencia, en general esta debe investigar en un plazo de treinta días, según <a href={FCRA_DISPUTE}>15 U.S.C. § 1681i</a>. También puedes escribirle a la entidad que reportó el dato. Si una cuenta no es tuya, sigue la ruta de <a href={IDTHEFT}>robodeidentidad.gov</a>, que es distinta.</p>
+  <p>Identifica el dato, explica por qué es incorrecto y adjunta copias, nunca originales. Cuando disputas ante la agencia, en general esta debe investigar en un plazo de treinta días, según <a href={FCRA_DISPUTE}>15 U.S.C. § 1681i</a>. También puedes escribirle a la entidad que reportó el dato. Si una cuenta no es tuya, sigue la ruta de <a href={IDTHEFT}>robodeidentidad.gov</a>, que es distinta. Si te cuesta redactar la carta, mira <Link to="/blog/como-reparar-credito-usando-chatgpt-puerto-rico">cómo usar ChatGPT para tu carta de disputa</Link> sin compartir tus datos.</p>
   <Callout>No disputes cuentas verdaderas como si fueran ajenas ni presentes reportes falsos de robo de identidad. Además de ser ilegal, no funciona: la verificación vuelve a poner el dato.</Callout>
   <h3>4. Atiende lo que sí debes</h3>
   <p>Paga a tiempo desde hoy y baja los saldos de las tarjetas, sin dejar al descubierto comida, vivienda o luz. Pagar una deuda vieja no la borra de inmediato del informe, pero los pagos puntuales recientes pesan cada vez más.</p>
@@ -76,7 +76,7 @@ const EN = <>
   <h3>2. Compare them with your records</h3>
   <p>Check name, address, accounts, balances and payment dates. Keep statements and receipts at hand. If an item comes from your bank or credit union, compare it with their documents: the error may have started there, not at the bureau.</p>
   <h3>3. Dispute each error in writing, with evidence</h3>
-  <p>Identify the item, explain why it is wrong and attach copies, never originals. When you dispute with a bureau, it generally must investigate within thirty days, under <a href={FCRA_DISPUTE}>15 U.S.C. § 1681i</a>. You can also write to the company that reported it. If an account is not yours, follow the separate path at <a href={IDTHEFT}>IdentityTheft.gov</a>.</p>
+  <p>Identify the item, explain why it is wrong and attach copies, never originals. When you dispute with a bureau, it generally must investigate within thirty days, under <a href={FCRA_DISPUTE}>15 U.S.C. § 1681i</a>. You can also write to the company that reported it. If an account is not yours, follow the separate path at <a href={IDTHEFT}>IdentityTheft.gov</a>. If writing the letter is the hard part, see <Link to="/en/blog/repair-credit-using-chatgpt-puerto-rico">how to use ChatGPT for your dispute letter</Link> without sharing your data.</p>
   <Callout>Do not dispute real accounts as someone else’s or file false identity theft reports. Besides being illegal, it does not work: verification puts the item back.</Callout>
   <h3>4. Deal with what you do owe</h3>
   <p>Pay on time from today on and bring card balances down, without leaving food, housing or power uncovered. Paying an old debt does not remove it from the report right away, but recent on-time payments count more and more.</p>

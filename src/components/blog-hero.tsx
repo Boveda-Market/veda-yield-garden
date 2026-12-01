@@ -51,11 +51,13 @@ import appGoneCoverAsset from "@/assets/blog/app-gone-key.jpg.asset.json";
 import depositInsuranceAsset from "@/assets/blog/deposit-insurance-puerto-rico.jpg.asset.json";
 import stocksEtsCoverAsset from "@/assets/blog/stocks-etfs-savings-table.jpg.asset.json";
 import debtBuyerCoverAsset from "@/assets/blog/debt-buyer-letter.jpg.asset.json";
+import creditChatgptCoverAsset from "@/assets/blog/credit-chatgpt-redacted-report.jpg.asset.json";
 import creditRepairCoverAsset from "@/assets/blog/credit-report-car-review.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/como-reparar-credito-usando-chatgpt-puerto-rico": "creditchatgpt",
   "/blog/reparar-credito-gratis-puerto-rico": "creditrepair",
   "/blog/te-cobra-otra-compania-puerto-rico": "debtbuyer",
   "/blog/acciones-etf-o-cuenta-de-ahorro": "stocksetf",
@@ -111,6 +113,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  creditchatgpt: {
+    url: creditChatgptCoverAsset.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: de noche, un joven en su mesa en Puerto Rico tacha con marcador negro los datos personales de su informe de crédito antes de usar un chat en su laptop, junto a una taza de café, un sobre y una carta impresa; por la ventana, una palma y un poste de luz.",
+    altEn: "Ink-and-watercolor illustration: at night, a young man at his table in Puerto Rico blacks out the personal details on his credit report with a marker before using a chat on his laptop, next to a cup of coffee, an envelope and a printed letter; through the window, a palm tree and a streetlight.",
+    capEs: "Escena ilustrativa: tacha tus datos antes de pedirle ayuda a la IA.",
+    capEn: "Illustrative scene: black out your details before asking AI for help.",
+  },
   creditrepair: {
     url: creditRepairCoverAsset.url, width: 1672, height: 940,
     altEs: "Ilustración en tinta y acuarela: una mujer en la mesa de su cocina en Puerto Rico encierra con lápiz una línea de su informe de crédito, junto a un folleto de un carro, una calculadora, recibos de compra, gasolina y luz y una taza de café; por la ventana se ve su carro viejo y una palma.",

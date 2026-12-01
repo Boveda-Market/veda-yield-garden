@@ -61,6 +61,7 @@ import { Route as BlogAyudasPequenosNegociosRouteImport } from './routes/blog/ay
 import { Route as BlogBitcoinAtmsFormaCaraRiesgosaRouteImport } from './routes/blog/bitcoin-atms-forma-cara-riesgosa'
 import { Route as BlogCamarasPrivacidadGooglePrivyRouteImport } from './routes/blog/camaras-privacidad-google-privy'
 import { Route as BlogChatgptSepararDineroDelChequeSinCompartirDatosRouteImport } from './routes/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
+import { Route as BlogComoRepararCreditoUsandoChatgptPuertoRicoRouteImport } from './routes/blog/como-reparar-credito-usando-chatgpt-puerto-rico'
 import { Route as BlogComprarCasaPuertoRicoRouteImport } from './routes/blog/comprar-casa-puerto-rico'
 import { Route as BlogCuantoCuestaEmpezarAppParaGanarDineroRouteImport } from './routes/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
 import { Route as BlogCuantoMinimoEmpezarBitcoinRouteImport } from './routes/blog/cuanto-minimo-empezar-bitcoin'
@@ -178,6 +179,7 @@ import { Route as EnBlogMythGettingRichOvernightCryptoLawsRouteImport } from './
 import { Route as EnBlogQuickLoanDontBurnItBitcoinRouteImport } from './routes/en/blog/quick-loan-dont-burn-it-bitcoin'
 import { Route as EnBlogQuickLoanRequirementsPuertoRicoRouteImport } from './routes/en/blog/quick-loan-requirements-puerto-rico'
 import { Route as EnBlogRepairCreditFreePuertoRicoRouteImport } from './routes/en/blog/repair-credit-free-puerto-rico'
+import { Route as EnBlogRepairCreditUsingChatgptPuertoRicoRouteImport } from './routes/en/blog/repair-credit-using-chatgpt-puerto-rico'
 import { Route as EnBlogSaveInBitcoinOrDigitalDollarsRouteImport } from './routes/en/blog/save-in-bitcoin-or-digital-dollars'
 import { Route as EnBlogSaveOrPayOffDebtRouteImport } from './routes/en/blog/save-or-pay-off-debt'
 import { Route as EnBlogSavePesosOrDollarsDominicanRepublicRouteImport } from './routes/en/blog/save-pesos-or-dollars-dominican-republic'
@@ -509,6 +511,12 @@ const BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute =
   BlogChatgptSepararDineroDelChequeSinCompartirDatosRouteImport.update({
     id: '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos',
     path: '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute =
+  BlogComoRepararCreditoUsandoChatgptPuertoRicoRouteImport.update({
+    id: '/blog/como-reparar-credito-usando-chatgpt-puerto-rico',
+    path: '/blog/como-reparar-credito-usando-chatgpt-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogComprarCasaPuertoRicoRoute =
@@ -1173,6 +1181,12 @@ const EnBlogRepairCreditFreePuertoRicoRoute =
     path: '/en/blog/repair-credit-free-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogRepairCreditUsingChatgptPuertoRicoRoute =
+  EnBlogRepairCreditUsingChatgptPuertoRicoRouteImport.update({
+    id: '/en/blog/repair-credit-using-chatgpt-puerto-rico',
+    path: '/en/blog/repair-credit-using-chatgpt-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogSaveInBitcoinOrDigitalDollarsRoute =
   EnBlogSaveInBitcoinOrDigitalDollarsRouteImport.update({
     id: '/en/blog/save-in-bitcoin-or-digital-dollars',
@@ -1549,6 +1563,7 @@ export interface FileRoutesByFullPath {
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
+  '/blog/como-reparar-credito-usando-chatgpt-puerto-rico': typeof BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
   '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero': typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
   '/blog/cuanto-minimo-empezar-bitcoin': typeof BlogCuantoMinimoEmpezarBitcoinRoute
@@ -1666,6 +1681,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   '/en/blog/quick-loan-requirements-puerto-rico': typeof EnBlogQuickLoanRequirementsPuertoRicoRoute
   '/en/blog/repair-credit-free-puerto-rico': typeof EnBlogRepairCreditFreePuertoRicoRoute
+  '/en/blog/repair-credit-using-chatgpt-puerto-rico': typeof EnBlogRepairCreditUsingChatgptPuertoRicoRoute
   '/en/blog/save-in-bitcoin-or-digital-dollars': typeof EnBlogSaveInBitcoinOrDigitalDollarsRoute
   '/en/blog/save-or-pay-off-debt': typeof EnBlogSaveOrPayOffDebtRoute
   '/en/blog/save-pesos-or-dollars-dominican-republic': typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
@@ -1776,6 +1792,7 @@ export interface FileRoutesByTo {
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
+  '/blog/como-reparar-credito-usando-chatgpt-puerto-rico': typeof BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
   '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero': typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
   '/blog/cuanto-minimo-empezar-bitcoin': typeof BlogCuantoMinimoEmpezarBitcoinRoute
@@ -1893,6 +1910,7 @@ export interface FileRoutesByTo {
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   '/en/blog/quick-loan-requirements-puerto-rico': typeof EnBlogQuickLoanRequirementsPuertoRicoRoute
   '/en/blog/repair-credit-free-puerto-rico': typeof EnBlogRepairCreditFreePuertoRicoRoute
+  '/en/blog/repair-credit-using-chatgpt-puerto-rico': typeof EnBlogRepairCreditUsingChatgptPuertoRicoRoute
   '/en/blog/save-in-bitcoin-or-digital-dollars': typeof EnBlogSaveInBitcoinOrDigitalDollarsRoute
   '/en/blog/save-or-pay-off-debt': typeof EnBlogSaveOrPayOffDebtRoute
   '/en/blog/save-pesos-or-dollars-dominican-republic': typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
@@ -2004,6 +2022,7 @@ export interface FileRoutesById {
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
+  '/blog/como-reparar-credito-usando-chatgpt-puerto-rico': typeof BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
   '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero': typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
   '/blog/cuanto-minimo-empezar-bitcoin': typeof BlogCuantoMinimoEmpezarBitcoinRoute
@@ -2121,6 +2140,7 @@ export interface FileRoutesById {
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   '/en/blog/quick-loan-requirements-puerto-rico': typeof EnBlogQuickLoanRequirementsPuertoRicoRoute
   '/en/blog/repair-credit-free-puerto-rico': typeof EnBlogRepairCreditFreePuertoRicoRoute
+  '/en/blog/repair-credit-using-chatgpt-puerto-rico': typeof EnBlogRepairCreditUsingChatgptPuertoRicoRoute
   '/en/blog/save-in-bitcoin-or-digital-dollars': typeof EnBlogSaveInBitcoinOrDigitalDollarsRoute
   '/en/blog/save-or-pay-off-debt': typeof EnBlogSaveOrPayOffDebtRoute
   '/en/blog/save-pesos-or-dollars-dominican-republic': typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
@@ -2233,6 +2253,7 @@ export interface FileRouteTypes {
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
+    | '/blog/como-reparar-credito-usando-chatgpt-puerto-rico'
     | '/blog/comprar-casa-puerto-rico'
     | '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
     | '/blog/cuanto-minimo-empezar-bitcoin'
@@ -2350,6 +2371,7 @@ export interface FileRouteTypes {
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
     | '/en/blog/quick-loan-requirements-puerto-rico'
     | '/en/blog/repair-credit-free-puerto-rico'
+    | '/en/blog/repair-credit-using-chatgpt-puerto-rico'
     | '/en/blog/save-in-bitcoin-or-digital-dollars'
     | '/en/blog/save-or-pay-off-debt'
     | '/en/blog/save-pesos-or-dollars-dominican-republic'
@@ -2460,6 +2482,7 @@ export interface FileRouteTypes {
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
+    | '/blog/como-reparar-credito-usando-chatgpt-puerto-rico'
     | '/blog/comprar-casa-puerto-rico'
     | '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
     | '/blog/cuanto-minimo-empezar-bitcoin'
@@ -2577,6 +2600,7 @@ export interface FileRouteTypes {
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
     | '/en/blog/quick-loan-requirements-puerto-rico'
     | '/en/blog/repair-credit-free-puerto-rico'
+    | '/en/blog/repair-credit-using-chatgpt-puerto-rico'
     | '/en/blog/save-in-bitcoin-or-digital-dollars'
     | '/en/blog/save-or-pay-off-debt'
     | '/en/blog/save-pesos-or-dollars-dominican-republic'
@@ -2687,6 +2711,7 @@ export interface FileRouteTypes {
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
+    | '/blog/como-reparar-credito-usando-chatgpt-puerto-rico'
     | '/blog/comprar-casa-puerto-rico'
     | '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
     | '/blog/cuanto-minimo-empezar-bitcoin'
@@ -2804,6 +2829,7 @@ export interface FileRouteTypes {
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
     | '/en/blog/quick-loan-requirements-puerto-rico'
     | '/en/blog/repair-credit-free-puerto-rico'
+    | '/en/blog/repair-credit-using-chatgpt-puerto-rico'
     | '/en/blog/save-in-bitcoin-or-digital-dollars'
     | '/en/blog/save-or-pay-off-debt'
     | '/en/blog/save-pesos-or-dollars-dominican-republic'
@@ -2915,6 +2941,7 @@ export interface RootRouteChildren {
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   BlogCamarasPrivacidadGooglePrivyRoute: typeof BlogCamarasPrivacidadGooglePrivyRoute
   BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute: typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
+  BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute: typeof BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute
   BlogComprarCasaPuertoRicoRoute: typeof BlogComprarCasaPuertoRicoRoute
   BlogCuantoCuestaEmpezarAppParaGanarDineroRoute: typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
   BlogCuantoMinimoEmpezarBitcoinRoute: typeof BlogCuantoMinimoEmpezarBitcoinRoute
@@ -3032,6 +3059,7 @@ export interface RootRouteChildren {
   EnBlogQuickLoanDontBurnItBitcoinRoute: typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   EnBlogQuickLoanRequirementsPuertoRicoRoute: typeof EnBlogQuickLoanRequirementsPuertoRicoRoute
   EnBlogRepairCreditFreePuertoRicoRoute: typeof EnBlogRepairCreditFreePuertoRicoRoute
+  EnBlogRepairCreditUsingChatgptPuertoRicoRoute: typeof EnBlogRepairCreditUsingChatgptPuertoRicoRoute
   EnBlogSaveInBitcoinOrDigitalDollarsRoute: typeof EnBlogSaveInBitcoinOrDigitalDollarsRoute
   EnBlogSaveOrPayOffDebtRoute: typeof EnBlogSaveOrPayOffDebtRoute
   EnBlogSavePesosOrDollarsDominicanRepublicRoute: typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
@@ -3455,6 +3483,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
       fullPath: '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
       preLoaderRoute: typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/como-reparar-credito-usando-chatgpt-puerto-rico': {
+      id: '/blog/como-reparar-credito-usando-chatgpt-puerto-rico'
+      path: '/blog/como-reparar-credito-usando-chatgpt-puerto-rico'
+      fullPath: '/blog/como-reparar-credito-usando-chatgpt-puerto-rico'
+      preLoaderRoute: typeof BlogComoRepararCreditoUsandoChatgptPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/comprar-casa-puerto-rico': {
@@ -4276,6 +4311,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogRepairCreditFreePuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/repair-credit-using-chatgpt-puerto-rico': {
+      id: '/en/blog/repair-credit-using-chatgpt-puerto-rico'
+      path: '/en/blog/repair-credit-using-chatgpt-puerto-rico'
+      fullPath: '/en/blog/repair-credit-using-chatgpt-puerto-rico'
+      preLoaderRoute: typeof EnBlogRepairCreditUsingChatgptPuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/save-in-bitcoin-or-digital-dollars': {
       id: '/en/blog/save-in-bitcoin-or-digital-dollars'
       path: '/en/blog/save-in-bitcoin-or-digital-dollars'
@@ -4729,6 +4771,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogCamarasPrivacidadGooglePrivyRoute: BlogCamarasPrivacidadGooglePrivyRoute,
   BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute:
     BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute,
+  BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute:
+    BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute,
   BlogComprarCasaPuertoRicoRoute: BlogComprarCasaPuertoRicoRoute,
   BlogCuantoCuestaEmpezarAppParaGanarDineroRoute:
     BlogCuantoCuestaEmpezarAppParaGanarDineroRoute,
@@ -4882,6 +4926,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogQuickLoanRequirementsPuertoRicoRoute:
     EnBlogQuickLoanRequirementsPuertoRicoRoute,
   EnBlogRepairCreditFreePuertoRicoRoute: EnBlogRepairCreditFreePuertoRicoRoute,
+  EnBlogRepairCreditUsingChatgptPuertoRicoRoute:
+    EnBlogRepairCreditUsingChatgptPuertoRicoRoute,
   EnBlogSaveInBitcoinOrDigitalDollarsRoute:
     EnBlogSaveInBitcoinOrDigitalDollarsRoute,
   EnBlogSaveOrPayOffDebtRoute: EnBlogSaveOrPayOffDebtRoute,
