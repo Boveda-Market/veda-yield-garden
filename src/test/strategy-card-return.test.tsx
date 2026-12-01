@@ -70,3 +70,10 @@ it("returns to the strategy pop-up after closing a single vault opened from it",
   fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
   expect(card()).not.toBeNull();
 });
+
+it("opens the same strategy card from the Bóvedas pill when the strategy is active", () => {
+  render(<RealOverview walletAddress="wallet-1" onDetails={vi.fn()} />);
+  expect(card()).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /Estrategia Bitcoin \+ TRUMP/ }));
+  expect(card()).not.toBeNull();
+});
