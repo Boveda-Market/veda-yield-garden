@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/reparar-credito-gratis-puerto-rico", toEn: "/en/blog/repair-credit-free-puerto-rico", date: "2026-12-01", minutes: 6, author: "sofia",
+    category: "Seguridad", categoryEn: "Security",
+    title: "¿Puedes reparar tu crédito gratis en Puerto Rico o necesitas pagarle a una compañía?",
+    titleEn: "Can You Repair Your Credit for Free in Puerto Rico, or Do You Need to Pay a Company?",
+    desc: "Lo que una compañía de reparación de crédito hace legalmente, tú lo puedes hacer gratis: cómo pedir tus informes, disputar errores y detectar promesas que no se pueden cumplir.",
+    descEn: "Whatever a credit repair company can legally do, you can do for free: how to get your reports, dispute errors and spot promises nobody can keep.",
+  },
+  {
     to: "/blog/te-cobra-otra-compania-puerto-rico", toEn: "/en/blog/another-company-collecting-debt-puerto-rico", date: "2026-12-01", minutes: 6, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "Te cobra otra compañía en Puerto Rico: ¿pueden vender tu deuda y cómo verificas el cobro?",

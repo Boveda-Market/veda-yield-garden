@@ -51,10 +51,12 @@ import appGoneCoverAsset from "@/assets/blog/app-gone-key.jpg.asset.json";
 import depositInsuranceAsset from "@/assets/blog/deposit-insurance-puerto-rico.jpg.asset.json";
 import stocksEtsCoverAsset from "@/assets/blog/stocks-etfs-savings-table.jpg.asset.json";
 import debtBuyerCoverAsset from "@/assets/blog/debt-buyer-letter.jpg.asset.json";
+import creditRepairCoverAsset from "@/assets/blog/credit-report-car-review.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer";
+type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/reparar-credito-gratis-puerto-rico": "creditrepair",
   "/blog/te-cobra-otra-compania-puerto-rico": "debtbuyer",
   "/blog/acciones-etf-o-cuenta-de-ahorro": "stocksetf",
   "/blog/app-seguro-depositos-puerto-rico": "depositinsurance",
@@ -109,6 +111,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  creditrepair: {
+    url: creditRepairCoverAsset.url, width: 1672, height: 940,
+    altEs: "Ilustración en tinta y acuarela: una mujer en la mesa de su cocina en Puerto Rico encierra con lápiz una línea de su informe de crédito, junto a un folleto de un carro, una calculadora, recibos de compra, gasolina y luz y una taza de café; por la ventana se ve su carro viejo y una palma.",
+    altEn: "Ink-and-watercolor illustration: a woman at her kitchen table in Puerto Rico circles a line on her credit report with a pencil, next to a car brochure, a calculator, grocery, gas and power receipts and a cup of coffee; through the window, her old car and a palm tree.",
+    capEs: "Escena ilustrativa: antes de pedir el financiamiento del carro, revisar tu informe es gratis.",
+    capEn: "Illustrative scene: before applying for a car loan, checking your report is free.",
+  },
   debtbuyer: {
     url: debtBuyerCoverAsset.url, width: 1792, height: 1008,
     altEs: "Ilustración en tinta y acuarela: una mujer sentada a una mesa redonda de madera sostiene un sobre que no reconoce, con una carpeta abierta llena de documentos, una calculadora y una taza de café; detrás, una ventana abierta con el mar y una garita.",
