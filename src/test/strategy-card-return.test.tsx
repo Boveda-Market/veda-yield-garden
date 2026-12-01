@@ -77,3 +77,12 @@ it("opens the same strategy card from the Bóvedas pill when the strategy is act
   fireEvent.click(screen.getByRole("button", { name: /Estrategia Bitcoin \+ TRUMP/ }));
   expect(card()).not.toBeNull();
 });
+
+it("from Bóvedas, a coin box opens its own card and closing returns to the strategy card", () => {
+  render(<RealOverview walletAddress="wallet-1" onDetails={vi.fn()} />);
+  fireEvent.click(screen.getByRole("button", { name: /Estrategia Bitcoin \+ TRUMP/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Ver rendimiento de Bitcoin" }));
+  expect(card()).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+  expect(card()).not.toBeNull();
+});

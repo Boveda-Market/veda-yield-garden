@@ -80,15 +80,18 @@ export function WalletPanel() {
   const dailyQ = useQueries({ queries: vaultRows.map((r) => ({ queryKey: ["pool-daily", r.pool, 34], queryFn: ({ signal }: { signal: AbortSignal }) => fetchDailyCloses(r.pool ?? "", 34, signal), enabled: movePeriod > 1 && Boolean(r.pool), staleTime: 10 * 60_000, retry: 1 })) });
   const changeN = movePeriod === 1 ? change24h : (() => {
     const now = Date.now();
-    let sum = 0;
+    let sum = 0, counted = 0;
     for (let i = 0; i < vaultRows.length; i++) {
       const row = vaultRows[i];
-      if (!row) return null;
-      const v = changeOverDaysUsd(row.p.tokenAmount, row.price, dailyQ[i]?.data, movePeriod, now);
-      if (v === null) return null;
-      sum += v;
+      const q = dailyQ[i];
+      if (!row || !row.pool) continue;
+      // Still loading: wait. Settled without enough history (younger vault, busy source): that vault is left out instead of blanking the whole total.
+      if (q?.isPending) return null;
+      const v = changeOverDaysUsd(row.p.tokenAmount, row.price, q?.data, movePeriod, now);
+      if (v === null) continue;
+      sum += v; counted++;
     }
-    return sum;
+    return counted > 0 ? sum : null;
   })();
   const liveRate = vaultRows.reduce((s, r) => s + (r.p.locked || r.p.outOfRange ? 0 : earningRatePerMs(r.value, r.apr)), 0);
   // Accumulated vault earnings count in the total (they are the person's money); won-but-unclaimed prizes stay apart.

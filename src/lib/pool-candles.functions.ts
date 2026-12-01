@@ -50,7 +50,14 @@ export const getPoolCandles = createServerFn({ method: "GET" })
         const product = coinbaseProductFor(vaultId);
         // Exchange reference prices stay separate from exact-pool financial reads.
         if (product) return coinbaseCandles(product, spec.secs / spec.count, spec.count);
-        return geckoCandles(data.pool, spec.tf, spec.agg, spec.count);
+        const backup = async () => {
+          if (data.range !== "1m" && data.range !== "day") return [];
+          const { meteoraCandles } = await import("./meteora-candles.server");
+          return (await meteoraCandles(data.pool, data.range === "1m" ? "5m" : "24h", spec.secs)) ?? [];
+        };
+        // GeckoTerminal first (1-minute detail); the official Meteora series fills in when it is busy or sparse.
+        const g = await geckoCandles(data.pool, spec.tf, spec.agg, spec.count).catch(() => [] as RawCandle[]);
+        return usable(g.filter((c) => c.t >= cutoff)) ? g : await backup();
       };
       const fresh = (await load()).filter((c) => c.t >= cutoff && c.t <= Date.now());
       // Sparse responses cannot overwrite a detailed in-window series.
