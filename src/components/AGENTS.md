@@ -65,3 +65,4 @@
 - Strategy opening shows StrategyProgress (strategy-progress.tsx) while busy: gradient shimmer bar plus pulsing Bitcoin/TRUMP cards driven only by journal step states, so a leg is never shown done before its check confirms it.
 - Polymarket blue (--poly-blue: text-poly/bg-poly/border-poly) only in Doble o Nada selectors/live chip; «Powered by» badge names stay plain text-foreground (user rejected colored names).
 - Strategy-paired positions never count as "own" in the Bóvedas grid (Live chip, Depositar más, active card): tapping Bitcoin or TRUMP there opens a separate individual vault, so the pair stays untouched. The pop-up uses the .strategy-duo frame and --duo-* banner tokens.
+- BrandLogo temporarily uses the Christmas icon (assets/icon-christmas-magic.png.asset.json, BRAND_ICON in brand-logo.tsx); favicon/app icon unchanged. Revert to /icon-512.png after the holidays.
