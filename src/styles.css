@@ -116,6 +116,11 @@
   --color-whatsapp: var(--whatsapp);
   --color-telegram: var(--telegram);
   --color-brand-foreground: var(--brand-foreground);
+  --color-brand-snow: var(--brand-snow);
+  --color-brand-frost: var(--brand-frost);
+  --color-brand-gold: var(--brand-gold);
+  --color-brand-holly: var(--brand-holly);
+  --color-brand-pine: var(--brand-pine);
   --color-invite-2: var(--invite-2);
   --color-invite-surface: var(--invite-surface);
   --color-invite-foreground: var(--invite-foreground);
@@ -166,6 +171,16 @@
   --whatsapp: #25d366;
   --telegram: #229ed9;
   --brand-foreground: #ffffff;
+  /* Christmas season wordmark: frost, holly and gold pulled from the festive icon.
+     Night values are the default; :root.light below re-declares deeper tones for Día. */
+  --brand-snow: oklch(0.97 0.015 235);
+  --brand-frost: oklch(0.88 0.07 225);
+  --brand-gold: oklch(0.85 0.15 85);
+  --brand-holly: oklch(0.55 0.21 25);
+  --brand-pine: oklch(0.86 0.17 155);
+  --brand-word-fill: linear-gradient(96deg, var(--brand-frost) 0%, var(--brand-pine) 34%, var(--brand-gold) 66%, var(--brand-frost) 100%);
+  --brand-word-sheen: color-mix(in oklab, var(--brand-snow) 78%, transparent);
+  --brand-word-glow: color-mix(in oklab, var(--brand-gold) 45%, transparent);
   --invite: oklch(0.82 0.19 155);
   --invite-2: oklch(0.86 0.16 85);
   --invite-surface: oklch(0.19 0.04 200);
@@ -268,6 +283,15 @@
   --google: #ffffff;
   --google-foreground: #1f1f1f;
   --google-border: #747775;
+  /* Christmas wordmark on a light page: the same frost/pine/gold read, deepened so the
+     letters keep contrast against white instead of washing out. */
+  --brand-snow: oklch(0.99 0.004 235);
+  --brand-frost: oklch(0.46 0.09 225);
+  --brand-pine: oklch(0.44 0.14 155);
+  --brand-gold: oklch(0.5 0.12 72);
+  --brand-holly: oklch(0.48 0.19 25);
+  --brand-word-sheen: color-mix(in oklab, var(--brand-snow) 55%, transparent);
+  --brand-word-glow: color-mix(in oklab, var(--brand-gold) 22%, transparent);
   color-scheme: light;
 }
 :root.light .bg-card { box-shadow: 0 1px 2px oklch(0.21 0.04 266 / 6%), 0 4px 14px oklch(0.21 0.04 266 / 5%); }
@@ -413,6 +437,31 @@ html.boveda-returning .boveda-returning-cover { display: contents; }
 .brand-seal::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, color-mix(in oklab, white 45%, transparent) 50%, transparent 70%); transform: translateX(-120%); animation: brand-shimmer 3.5s ease-in-out infinite; pointer-events: none; }
 @keyframes brand-shimmer { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) { .brand-seal::after { animation: none; } }
+
+/* ---- Christmas season wordmark: the letters wear the festive icon's frost → pine → gold
+   gradient with a slow sheen drifting across them and a soft gold glow. Theme-aware: the
+   --brand-* tokens are re-declared in :root.light so the same treatment stays readable on white. */
+.brand-word {
+  background-image:
+    linear-gradient(100deg, transparent 42%, var(--brand-word-sheen) 50%, transparent 58%),
+    var(--brand-word-fill);
+  background-size: 220% 100%, 100% 100%;
+  background-position: -130% 0, 0 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 5px var(--brand-word-glow));
+  animation: brand-word-sheen 5.5s ease-in-out infinite;
+}
+@keyframes brand-word-sheen { 0%, 52% { background-position: -130% 0, 0 0; } 84%, 100% { background-position: 230% 0, 0 0; } }
+/* Holly edge on the MARKET seal: a thin red outline, no layout shift, follows the rounded corners. */
+.brand-seal { outline: 1px solid color-mix(in oklab, var(--brand-holly) 72%, transparent); outline-offset: 1px; }
+/* Snow resting on the top edge of the seal (large lockups only, where there is room for it). */
+.brand-seal--snow::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 34%; background: linear-gradient(180deg, color-mix(in oklab, var(--brand-snow) 72%, transparent), transparent); pointer-events: none; }
+@keyframes brand-twinkle { 0%, 100% { opacity: 0.35; transform: scale(0.75) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(18deg); } }
+.brand-sparkle { animation: brand-twinkle 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .brand-word, .brand-sparkle { animation: none; } }
 
 .reinvest-attn { animation: reinvest-pulse 3.5s ease-in-out infinite; }
 .reinvest-attn::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--primary) 35%, transparent), transparent); animation: cta-shimmer 3.5s ease-in-out infinite; pointer-events: none; }
