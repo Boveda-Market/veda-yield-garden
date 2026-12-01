@@ -9,3 +9,5 @@
 - [x] Eliminar la rotación: portada principal fija de intereses en dólares y demás portadas disponibles en sus enlaces públicos.
 
 - [x] Publicar borrador aprobado: acciones, ETF o cuenta de ahorro (ES/EN, con portada y fuentes).
+
+- [x] Wordmark navideño en BÓVEDA/MARKET y quitar el cuadro y el círculo que encierran el logo (ícono transparente, sin anillo ni caja pulsante).

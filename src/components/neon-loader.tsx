@@ -9,7 +9,7 @@ export function NeonLoader({ label, delay = 250, minHeight = "min-h-[50vh]" }: {
   useEffect(() => { if (delay === 0) return; const id = setTimeout(() => setShow(true), delay); return () => clearTimeout(id); }, [delay]);
   return <div role="status" aria-live="polite" className={`grid place-items-center ${minHeight}`}>
     {show && <div className="neon-loader-in flex w-56 flex-col items-center gap-5">
-      <span className="neon-pulse rounded-3xl p-1"><BrandLogo size="lg" /></span>
+      <BrandLogo size="lg" />
       <div className="h-2 w-full overflow-hidden rounded-full bg-muted"><div className="neon-fill h-full rounded-full" /></div>
       <p className="text-xs font-medium text-muted-foreground">{label ?? t("Sincronizando con la red…")}</p>
     </div>}

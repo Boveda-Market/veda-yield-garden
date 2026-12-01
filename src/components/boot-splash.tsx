@@ -37,7 +37,7 @@ export function BootSplash() {
   }, []);
   return <div role="status" aria-live="polite" className="dark fixed inset-0 z-[60] grid place-items-center bg-background px-6 text-foreground">
     <div className="flex max-w-xs flex-col items-center text-center">
-      <span className="neon-pulse rounded-3xl p-1"><BrandLogo size="lg" /></span>
+      <BrandLogo size="lg" />
       <div className="mt-4 flex items-center gap-2" aria-hidden>
         {STEPS.map((_, i) => <span key={i} className={`h-1.5 rounded-full transition-all duration-500 ${i <= step ? "w-8 bg-primary" : "w-3 bg-muted"}`} />)}
       </div>

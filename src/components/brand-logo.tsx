@@ -1,26 +1,28 @@
-import christmasIcon from "@/assets/icon-christmas-magic.png.asset.json";
+import christmasIcon from "@/assets/icon-christmas-magic-alpha.png.asset.json";
 
-// Temporary Christmas season icon; restore "/icon-512.png" after the holidays.
+// Temporary Christmas season icon (transparent background, no tile); restore "/icon-512.png" after the holidays.
 const BRAND_ICON = christmasIcon.url;
 
 /**
- * Official BÓVEDA MARKET lockup: festive icon + frost-to-gold wordmark + shimmering neon
- * MARKET seal with a holly edge + live 24/7 line. The wordmark treatment is temporary for the
- * holiday season (see .brand-word / .brand-seal--snow in src/styles.css).
+ * Official BÓVEDA MARKET lockup: festive vault on a transparent background (no box, no ring) +
+ * frost-to-gold wordmark + shimmering neon MARKET seal with a holly edge + live 24/7 line.
+ * The wordmark treatment is temporary for the holiday season (see .brand-word in src/styles.css).
  */
 export function BrandLogo({ size = "md", live = true }: { size?: "sm" | "md" | "lg"; live?: boolean }) {
-  const icon = size === "lg" ? "h-16 w-16 rounded-2xl" : size === "sm" ? "h-8 w-8 rounded-lg" : "h-9 w-9 rounded-xl";
+  // No frame anymore, so the artwork itself can carry the size.
+  const icon = size === "lg" ? "h-24 w-24" : size === "sm" ? "h-10 w-10" : "h-12 w-12";
   const word = size === "lg" ? "text-2xl" : size === "sm" ? "text-base" : "text-lg";
   const seal = size === "lg" ? "text-sm px-2 py-1" : size === "sm" ? "text-[11px] px-1.5 py-0.5" : "text-xs px-1.5 py-0.5";
+  const glow = size === "lg" ? "drop-shadow-[0_0_18px_color-mix(in_oklab,var(--color-primary)_45%,transparent)]" : "drop-shadow-[0_0_10px_color-mix(in_oklab,var(--color-primary)_35%,transparent)]";
   // Sparkles only where the lockup is big enough to carry them without crowding the phone header.
   const spark = size === "lg"
-    ? <><span aria-hidden className="brand-sparkle pointer-events-none absolute -left-1 -top-3 leading-none text-brand-gold text-base">✦</span><span aria-hidden className="brand-sparkle pointer-events-none absolute -right-2 top-2 leading-none text-brand-frost text-sm [animation-delay:1.4s]">❄</span></>
+    ? <><span aria-hidden className="brand-sparkle pointer-events-none absolute -left-2 -top-4 leading-none text-brand-gold text-lg">✦</span><span aria-hidden className="brand-sparkle pointer-events-none absolute -right-3 top-3 leading-none text-brand-frost text-base [animation-delay:1.4s]">❄</span></>
     : size === "md"
-      ? <span aria-hidden className="brand-sparkle pointer-events-none absolute -top-1.5 left-1/2 -translate-x-1/2 leading-none text-brand-gold text-xs">✦</span>
+      ? <span aria-hidden className="brand-sparkle pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 leading-none text-brand-gold text-xs">✦</span>
       : null;
-  return <span className={`relative inline-flex items-center gap-2.5 ${size === "lg" ? "flex-col" : ""}`}>
+  return <span className={`relative inline-flex items-center gap-3 ${size === "lg" ? "flex-col gap-1" : ""}`}>
     {spark}
-    <img src={BRAND_ICON} alt="" className={`${icon} shrink-0 shadow-[0_0_12px_color-mix(in_oklab,var(--color-primary)_35%,transparent)] ring-1 ring-primary/40`} />
+    <img src={BRAND_ICON} alt="" className={`${icon} ${glow} shrink-0 object-contain`} />
     <span className={`flex flex-col leading-none ${size === "lg" ? "items-center" : ""}`}>
       <span className="flex items-center gap-1.5">
         <span className={`brand-word font-display font-bold tracking-wide ${word}`}>BÓVEDA</span>
