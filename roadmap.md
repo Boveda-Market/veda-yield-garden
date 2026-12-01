@@ -11,3 +11,5 @@
 - [x] Publicar borrador aprobado: acciones, ETF o cuenta de ahorro (ES/EN, con portada y fuentes).
 
 - [x] Wordmark navideño en BÓVEDA/MARKET y quitar el cuadro y el círculo que encierran el logo (ícono transparente, sin anillo ni caja pulsante).
+
+- [x] Quitar «Live 24/7» del logo y poner bajada «Liquidity Provider» (ES/EN).

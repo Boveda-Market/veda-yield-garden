@@ -72,7 +72,7 @@ export function EmailLoginSheet({ open, onOpenChange, sendCode, loginWithCode }:
 
   return <Dialog open={open} onOpenChange={onOpenChange}>
     <ActionSheetContent className="sm:max-w-md" closeLabel={t("Cerrar")}>
-      <div className="pr-10"><BrandLogo size="sm" live={false} /></div>
+      <div className="pr-10"><BrandLogo size="sm" tagline={false} /></div>
       <div className="space-y-3 pt-1">
         {sentTo && <Button type="button" variant="ghost" size="sm" className="-ml-2" disabled={busy || verified} onClick={() => { setSentTo(null); setCode(""); setError(null); }}><ArrowLeft size={16} />{t("Cambiar correo")}</Button>}
         <div className="grid size-12 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary">{sentTo ? <ShieldCheck size={24} /> : <Mail size={24} />}</div>

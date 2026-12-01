@@ -1,14 +1,16 @@
 import christmasIcon from "@/assets/icon-christmas-magic-alpha.png.asset.json";
+import { useT } from "@/lib/i18n";
 
 // Temporary Christmas season icon (transparent background, no tile); restore "/icon-512.png" after the holidays.
 const BRAND_ICON = christmasIcon.url;
 
 /**
  * Official BÓVEDA MARKET lockup: festive vault on a transparent background (no box, no ring) +
- * frost-to-gold wordmark + shimmering neon MARKET seal with a holly edge + live 24/7 line.
+ * frost-to-gold wordmark + shimmering neon MARKET seal with a holly edge + tagline line.
  * The wordmark treatment is temporary for the holiday season (see .brand-word in src/styles.css).
  */
-export function BrandLogo({ size = "md", live = true }: { size?: "sm" | "md" | "lg"; live?: boolean }) {
+export function BrandLogo({ size = "md", tagline = true }: { size?: "sm" | "md" | "lg"; tagline?: boolean }) {
+  const t = useT();
   // No frame anymore, so the artwork itself can carry the size.
   const icon = size === "lg" ? "h-24 w-24" : size === "sm" ? "h-10 w-10" : "h-12 w-12";
   const word = size === "lg" ? "text-2xl" : size === "sm" ? "text-base" : "text-lg";
@@ -28,8 +30,8 @@ export function BrandLogo({ size = "md", live = true }: { size?: "sm" | "md" | "
         <span className={`brand-word font-display font-bold tracking-wide ${word}`}>BÓVEDA</span>
         <span className={`brand-seal relative -rotate-2 overflow-hidden rounded-md bg-primary font-extrabold leading-none tracking-[0.12em] text-primary-foreground shadow-[0_0_10px_color-mix(in_oklab,var(--color-primary)_45%,transparent)] ${size === "lg" ? "brand-seal--snow" : ""} ${seal}`}>MARKET</span>
       </span>
-      {live && <span className="mt-1 flex items-center gap-1 font-mono text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-        <span className="relative flex h-1.5 w-1.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" /><span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" /></span>LIVE · 24/7
+      {tagline && <span className="mt-1 flex items-center gap-1 font-mono text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+        <span className="inline-flex h-1.5 w-1.5 rounded-full bg-primary" />{t("Liquidity Provider")}
       </span>}
     </span>
   </span>;

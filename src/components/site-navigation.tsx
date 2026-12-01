@@ -18,7 +18,7 @@ export function SiteNavigation({ lang, section, onArticle = false }: { lang: Lan
   const indexLabel = section === "blog" ? (en ? "All articles" : "Todos los artículos") : (en ? "All guides" : "Todas las guías");
   return <header className="border-b border-border pb-4 pt-8">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <Link to={home} aria-label={en ? "Bóveda Market — Home" : "Bóveda Market — Inicio"} className="inline-flex min-h-11 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><BrandLogo size="sm" live={false} /></Link>
+      <Link to={home} aria-label={en ? "Bóveda Market — Home" : "Bóveda Market — Inicio"} className="inline-flex min-h-11 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><BrandLogo size="sm" tagline={false} /></Link>
     </div>
     <nav aria-label={en ? (section === "blog" ? "Blog navigation" : "Guides navigation") : (section === "blog" ? "Navegación del blog" : "Navegación de las guías")} className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
       <BackButton fallback={onArticle ? index : home} className="min-h-11" />
