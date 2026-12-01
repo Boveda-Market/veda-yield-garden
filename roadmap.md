@@ -11,5 +11,6 @@
 - [x] Publicar borrador aprobado: acciones, ETF o cuenta de ahorro (ES/EN, con portada y fuentes).
 
 - [x] Wordmark navideño en BÓVEDA/MARKET y quitar el cuadro y el círculo que encierran el logo (ícono transparente, sin anillo ni caja pulsante).
+- [x] Ícono navideño también en la app instalada: public/icon-512.png, /icon-192.png, /favicon.png y manifest con fondo negro; el hero de portada conserva el bóveda clásica (public/vault-classic.png).
 
 - [x] Quitar «Live 24/7» del logo y poner bajada «Liquidity Provider» (ES/EN).
