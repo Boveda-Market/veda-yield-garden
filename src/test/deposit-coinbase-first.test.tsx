@@ -65,26 +65,28 @@ describe("deposit dollars sheet", () => {
     expect(track).toHaveBeenCalledExactlyOnceWith("project.deposit_method_selected", { method, list: "methods" });
     await screen.findByRole("alert");
   });
-  it("keeps the Coinbase menu to the guide and the purchase, with no duplicate Coinbase card", () => {
+  it("keeps the Coinbase menu to the purchase, the guide and the transfer, with no duplicate Coinbase card", () => {
     render(<BuyUsdc />);
     fireEvent.click(screen.getByRole("button", { name: /Depositar dólares/ }));
     fireEvent.click(screen.getByRole("button", { name: /^Coinbase.*Recomendado/ }));
     expect(screen.getByRole("button", { name: /^Comprar dólares/ })).toBeEnabled();
     expect(screen.getByRole("button", { name: /Traes cbBTC o TRUMP/ })).toBeEnabled();
-    expect(screen.queryByRole("button", { name: /Enviar dólares desde mi Coinbase/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /Enviar dólares desde mi Coinbase/ })).toBeEnabled();
     expect(screen.queryByText("Elige cómo traer tu dinero")).toBeNull();
   });
-  it("puts the cbBTC/TRUMP guide first and the Coinbase purchase second, with the logo on the purchase", () => {
+  it("puts the purchase first, the cbBTC/TRUMP guide second and the transfer third, with the logo on the purchase", () => {
     render(<BuyUsdc />);
     fireEvent.click(screen.getByRole("button", { name: /Depositar dólares/ }));
     fireEvent.click(screen.getByRole("button", { name: /^Coinbase.*Recomendado/ }));
     const grid = screen.getByRole("button", { name: /Traes cbBTC o TRUMP/ }).closest("div.grid");
     const cards = Array.from(grid?.children ?? []).map((el) => el.textContent ?? "").filter((t) => t.trim().length > 0);
-    const coins = cards.findIndex((t) => t.includes("Traes cbBTC o TRUMP"));
     const buy = cards.findIndex((t) => t.startsWith("Comprar dólares"));
-    expect(coins).toBe(0);
-    expect(buy).toBe(1);
-    expect(cards).toHaveLength(2);
+    const coins = cards.findIndex((t) => t.includes("Traes cbBTC o TRUMP"));
+    const send = cards.findIndex((t) => t.includes("Enviar dólares desde mi Coinbase"));
+    expect(buy).toBe(0);
+    expect(coins).toBe(1);
+    expect(send).toBe(2);
+    expect(cards).toHaveLength(3);
     const logo = screen.getByRole("button", { name: /^Comprar dólares/ }).querySelector("img");
     expect(logo?.getAttribute("src")).toBe("/brands/coinbase.svg");
     expect(screen.getByRole("button", { name: /Cambiar método de depósito/ })).toBeEnabled();

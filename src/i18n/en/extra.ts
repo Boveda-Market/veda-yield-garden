@@ -905,6 +905,7 @@ export const extra: Record<string, string> = {
   "Enviar dólares desde mi Coinbase": "Send dollars from my Coinbase",
   "Ya tienes dólares en Coinbase: te damos tu dirección para enviarlos.": "Already have dollars on Coinbase? We give you your address to send them.",
   "Compra dólares o trae cbBTC y TRUMP desde Coinbase.": "Buy dollars or bring cbBTC and TRUMP from Coinbase.",
+  "Compra dólares, envíalos desde tu Coinbase o trae cbBTC y TRUMP.": "Buy dollars, send them from your Coinbase, or bring cbBTC and TRUMP.",
   "Sofía · Llegó desde Coinbase": "Sofía · Arrived from Coinbase",
   "Recibimos {n} {c}": "We received {n} {c}",
   "Está lista para tu bóveda. Yo me encargo de la activación con tu misma moneda.": "It's ready for your vault. I'll handle the activation with your own coin.",

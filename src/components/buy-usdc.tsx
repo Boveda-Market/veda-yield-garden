@@ -6,7 +6,7 @@ import { CARD_MIN_USD } from "@/lib/onboarding";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, CheckCircle2, CreditCard, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRightLeft, CheckCircle2, CreditCard, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ActionSheetContent } from "@/components/ui/action-sheet";
@@ -34,6 +34,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [cbMenu, setCbMenu] = useState(false);
+  const [cbTransfer, setCbTransfer] = useState(false);
   const cbBuy = useServerFn(startCoinbaseBuy);
   const cbStatus = useServerFn(coinbaseOnrampStatus);
   const cbRecord = useServerFn(recordCoinbaseOnramp);
@@ -49,13 +50,13 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
     if (!r.success) throw new Error(r.error);
     return { sol: decimalToUnits(r.data.sol, 9) ?? 0n, usdc: decimalToUnits(r.data.usdc, 6) ?? 0n };
   }
-  function add() { setError(null); setReceipt(null); setTransferring(false); setCbMenu(false); setChoosing(true); }
+  function add() { setError(null); setReceipt(null); setTransferring(false); setCbMenu(false); setCbTransfer(false); setChoosing(true); }
   async function rememberTransfer() {
     const before = await balances();
     if (resume) saveResumeDeposit({ ...resume, baseline: before.usdc.toString() });
     if (resumePlay) saveResumePlay({ ...resumePlay, baseline: before.usdc.toString() });
   }
-  function finishTransfer() { setChoosing(false); setTransferring(false); setCbMenu(false); void queryClient.invalidateQueries(); if (resume || resumePlay) void navigate({ to: "/wallet" }); }
+  function finishTransfer() { setChoosing(false); setTransferring(false); setCbTransfer(false); setCbMenu(false); void queryClient.invalidateQueries(); if (resume || resumePlay) void navigate({ to: "/wallet" }); }
   async function pay(provider: "coinbase" | "card", method: "coinbase" | "card" | "apple_pay" | "paypal" = provider) {
     setChoosing(false); setError(null);
     window.__lovableEvents?.track?.("project.deposit_method_selected", { method, list: "methods" });
@@ -96,14 +97,15 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
     </div>}
     <Dialog open={choosing} onOpenChange={(v) => { if (!incomingBusy) setChoosing(v); }}><ActionSheetContent closeLabel={t("Cerrar")}>
       <DialogHeader><div className="flex items-center gap-1">{cbMenu && <Button size="icon" variant="ghost" aria-label={t("Cambiar método de depósito")} className="-ml-2 size-8 shrink-0" onClick={() => setCbMenu(false)}><ArrowLeft size={18} /></Button>}<DialogTitle>{t("Depositar dólares")}</DialogTitle></div><DialogDescription>{t("Compra dólares o transfiérelos desde otra app.")}</DialogDescription></DialogHeader>
-      {transferring ? <IncomingFunds onClose={finishTransfer} onStart={rememberTransfer} onBusy={setIncomingBusy} onBackToOptions={() => { setIncomingBusy(false); setTransferring(false); }} {...(resume || resumePlay ? { onContinue: finishTransfer } : {})} {...(needMicro ? { initialAmount: (Number(needMicro) / 1e6).toFixed(2) } : {})} /> : cbMenu ? <div className="grid gap-3">
-        <CoinbaseCoinsOption wallet={address} />
+      {transferring ? <IncomingFunds {...(cbTransfer ? { initialSource: "coinbase" as const } : {})} onClose={finishTransfer} onStart={rememberTransfer} onBusy={setIncomingBusy} onBackToOptions={() => { setIncomingBusy(false); setTransferring(false); setCbTransfer(false); }} {...(resume || resumePlay ? { onContinue: finishTransfer } : {})} {...(needMicro ? { initialAmount: (Number(needMicro) / 1e6).toFixed(2) } : {})} /> : cbMenu ? <div className="grid gap-3">
         <button type="button" onClick={() => void pay("coinbase")} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border p-3 text-left text-sm transition-colors hover:bg-muted"><img src="/brands/coinbase.svg" alt="" width={32} height={32} className="size-8 shrink-0 rounded-md" /><span className="min-w-0"><span className="block font-semibold">{t("Comprar dólares")}</span><span className="block text-xs text-muted-foreground">{t("Compra directa de USDC (1 USDC ≈ $1). El monto se escribe en dólares.")}</span></span></button>
+        <CoinbaseCoinsOption wallet={address} />
+        <button type="button" onClick={() => { setCbTransfer(true); setTransferring(true); window.__lovableEvents?.track?.("project.deposit_method_selected", { method: "coinbase_transfer", list: "coinbase" }); }} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border p-3 text-left text-sm transition-colors hover:bg-muted"><ArrowRightLeft size={20} className="text-primary" /><span className="min-w-0"><span className="block font-semibold">{t("Enviar dólares desde mi Coinbase")}</span><span className="block text-xs text-muted-foreground">{t("Ya tienes dólares en Coinbase: te damos tu dirección para enviarlos.")}</span></span></button>
       </div> : <div className="grid gap-3">
         <button type="button" onClick={() => setCbMenu(true)} className="flex items-start gap-3 rounded-xl border-2 border-primary bg-primary/10 p-4 text-left transition-colors hover:bg-primary/20">
           <img src="/brands/coinbase.svg" alt="" width={32} height={32} className="h-8 w-8 rounded-md" />
           <span className="min-w-0"><span className="flex flex-wrap items-center gap-2"><span className="block font-semibold">Coinbase</span><span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">{t("Recomendado")}</span></span>
-          <span className="text-xs text-muted-foreground">{t("Compra dólares o trae cbBTC y TRUMP desde Coinbase.")}</span></span>
+          <span className="text-xs text-muted-foreground">{t("Compra dólares, envíalos desde tu Coinbase o trae cbBTC y TRUMP.")}</span></span>
         </button>
         <Button variant="outline" className="h-auto justify-start gap-3 rounded-lg p-4 text-left" onClick={() => { setTransferring(true); window.__lovableEvents?.track?.("project.deposit_method_selected", { method: "transfer", list: "methods" }); }}><img src="/brands/venmo.svg" alt="" className="size-8 rounded-md" /><span className="min-w-0 whitespace-normal"><span className="block font-semibold">{t("Transferir desde otra app")}</span><span className="text-xs text-muted-foreground">Venmo, PayPal, Coinbase…</span></span></Button>
         {session.buyUsdc && <>
