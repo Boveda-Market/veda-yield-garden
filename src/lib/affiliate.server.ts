@@ -92,3 +92,34 @@ export async function buildGasRefill(apiKey: string, secret: string, treasury: s
   onExpiry?.(lastValidBlockHeight);
   return Buffer.from(tx.serialize()).toString("base64");
 }
+
+/**
+ * Network-reserve refill paid in a validated vault coin (cbBTC/TRUMP arrivals from Coinbase with no SOL and no dollars):
+ * the treasury pays the fee, creates its own coin account if missing and sends SOL; the user co-signs the coin transfer.
+ */
+export async function buildCoinGasRefill(apiKey: string, secret: string, treasury: string, user: string, lamports: bigint, coinMint: string, decimals: number, coinCharge: bigint, onExpiry?: (height: number) => void) {
+  const { PublicKey, SystemProgram, TransactionMessage, VersionedTransaction } = await import("@solana/web3.js");
+  const { createTransferCheckedInstruction, createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync } = await import("@solana/spl-token");
+  const { heliusConnection } = await import("@/lib/solana-read.server");
+  const kp = await payoutSigner(secret, treasury);
+  const conn = heliusConnection(apiKey);
+  const owner = new PublicKey(user);
+  const mint = new PublicKey(coinMint);
+  const fromAta = getAssociatedTokenAddressSync(mint, owner, true);
+  const toAta = getAssociatedTokenAddressSync(mint, kp.publicKey);
+  const exists = !!(await conn.getAccountInfo(toAta, "confirmed"));
+  const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
+  const { smallTxBudgetIxs } = await import("@/lib/compute-budget");
+  const message = new TransactionMessage({ payerKey: kp.publicKey, recentBlockhash: blockhash, instructions: [
+    ...smallTxBudgetIxs(exists ? 20_000 : 45_000),
+    ...(exists ? [] : [createAssociatedTokenAccountIdempotentInstruction(kp.publicKey, toAta, kp.publicKey, mint)]),
+    createTransferCheckedInstruction(fromAta, mint, toAta, owner, coinCharge, decimals),
+    SystemProgram.transfer({ fromPubkey: kp.publicKey, toPubkey: owner, lamports: Number(lamports) }),
+  ] }).compileToV0Message();
+  const tx = new VersionedTransaction(message);
+  tx.sign([kp]);
+  const sim = await conn.simulateTransaction(tx, { sigVerify: false, replaceRecentBlockhash: true });
+  if (sim.value.err) throw new Error("simulation failed");
+  onExpiry?.(lastValidBlockHeight);
+  return Buffer.from(tx.serialize()).toString("base64");
+}

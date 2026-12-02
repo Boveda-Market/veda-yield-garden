@@ -1,3 +1,4 @@
+import { VAULT_ONLY_COINS } from "@/lib/coin-arrival";
 import { FundsKeptCard } from "@/components/funds-kept-card";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { ActivityView } from "@/components/activity-view";
@@ -211,7 +212,8 @@ export function WalletPanel() {
   // A recent refunded Sube/Baja order is named as such so the user knows their money came back.
   const refundReady = (refunds.data ?? []).length > 0;
   // «Balance total» counts everything the account owns: dollars, vaults, the network reserve and every other held coin.
-  const held = walletExtrasUsd(balances.data?.sol, extraTokens.map((x) => ({ symbol: x.symbol, decimals: x.decimals, raw: extra.data?.[x.symbol] })), prices.data ?? {});
+  // cbBTC/TRUMP stay out of Mi Billetera (user rule): they show only on their vault cards.
+  const held = walletExtrasUsd(balances.data?.sol, extraTokens.filter((x) => !VAULT_ONLY_COINS.includes(x.symbol)).map((x) => ({ symbol: x.symbol, decimals: x.decimals, raw: extra.data?.[x.symbol] })), prices.data ?? {});
   const fmt = (v: number, d = 2) => v.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: d });
   const openSwap = (from: string, amount = "") => { setTab("swap"); setSent(null); setMessage(null); setSwapFrom((v) => ({ key: v.key + 1, from, amount })); setSheet(true); };
   const openSend = (a: WalletAsset) => { setTab("send"); setSent(null); setMessage(null); setAsset(a); setSheet(true); };
