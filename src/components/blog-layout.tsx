@@ -36,6 +36,14 @@ export const POSTS = [
     descEn: "If your bank charges you for having little money: which condition you missed, what to ask and when to switch without losing ATH Móvil.",
   },
   {
+    to: "/blog/que-hacer-despues-de-ganar-en-un-casino", toEn: "/en/blog/what-to-do-after-winning-at-a-casino", date: "2026-12-02", minutes: 4, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "¿Qué hacer luego de ganarse un premio grande en un casino?",
+    titleEn: "What to Do After Winning Big at an Online Casino",
+    desc: "Comprar Bitcoin y holdear no genera nada por sí solo. Cómo retirar, proteger y poner a trabajar tu premio en 3 pasos, sabiendo cómo salir.",
+    descEn: "Buying and holding Bitcoin earns nothing on its own. How to withdraw, protect and put your win to work in 3 steps, knowing your way out.",
+  },
+  {
     to: "/blog/ahorrar-sin-perder-ath-movil-puerto-rico", toEn: "/en/blog/save-without-losing-ath-movil-puerto-rico", date: "2026-12-02", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Cómo ahorrar sin perder ATH Móvil en Puerto Rico",

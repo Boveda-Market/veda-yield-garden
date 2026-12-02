@@ -57,12 +57,14 @@ import creditRepairCoverAsset from "@/assets/blog/credit-report-car-review.jpg.a
 import minBalanceCover from "@/assets/blog/min-balance-cover.jpg.asset.json";
 import cashappCover from "@/assets/blog/cashapp-transfer-cover.jpg.asset.json";
 import athSavingsCover from "@/assets/blog/ath-savings-cover.jpg.asset.json";
+import casinoCover from "@/assets/blog/casino-win-vault-cover.jpg.asset.json";
 
-type Scene = "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
   "/blog/comision-transferir-cash-app-al-banco": "cashapp",
   "/blog/cargo-balance-minimo-banco-puerto-rico": "minbalance",
+  "/blog/que-hacer-despues-de-ganar-en-un-casino": "casino",
   "/blog/ahorrar-sin-perder-ath-movil-puerto-rico": "athsavings",
   "/blog/como-reparar-credito-usando-chatgpt-puerto-rico": "creditchatgpt",
   "/blog/reparar-credito-gratis-puerto-rico": "creditrepair",
@@ -133,6 +135,13 @@ const COVERS: Record<Scene, Cover> = {
     altEn: "Ink-and-watercolor illustration: a woman on an Old San Juan balcony looks at two options on her phone, a lightning bolt and a calendar, beside a stack of coins with a slice cut out; colorful houses, the sea and a palm tree in the background.",
     capEs: "Escena ilustrativa: la prisa tiene precio; esperar unos días puede ser gratis.",
     capEn: "Illustrative scene: speed has a price; waiting a few days can be free.",
+  },
+  casino: {
+    url: casinoCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: un hombre en el sofá de su casa mira en el celular un premio con confeti y guarda una pila de monedas doradas en una bóveda con el símbolo de Bitcoin; por la ventana se ven una palma, el mar y la luna.",
+    altEn: "Ink-and-watercolor illustration: a man on his couch looks at a prize with confetti on his phone and places a stack of gold coins into a vault marked with the Bitcoin symbol; a palm tree, the sea and the moon appear through the window.",
+    capEs: "Escena ilustrativa: el premio rinde más cuando sale del casino y tiene un plan.",
+    capEn: "Illustrative scene: a win goes further once it leaves the casino and has a plan.",
   },
   athsavings: {
     url: athSavingsCover.url, width: 1200, height: 675,

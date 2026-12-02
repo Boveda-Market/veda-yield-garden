@@ -89,6 +89,7 @@ import { Route as BlogPrivacidadBitcoin35CentavosRouteImport } from './routes/bl
 import { Route as BlogQueEsElPanYSnapPuertoRicoRouteImport } from './routes/blog/que-es-el-pan-y-snap-puerto-rico'
 import { Route as BlogQueEsGta6CoinRouteImport } from './routes/blog/que-es-gta6-coin'
 import { Route as BlogQueEsLiquidezDolaresCuentaAppRouteImport } from './routes/blog/que-es-liquidez-dolares-cuenta-app'
+import { Route as BlogQueHacerDespuesDeGanarEnUnCasinoRouteImport } from './routes/blog/que-hacer-despues-de-ganar-en-un-casino'
 import { Route as BlogQuePasaConMiDineroSiBovedaDesapareceRouteImport } from './routes/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
 import { Route as BlogQuePidenParaUnPrestamoRapidoPuertoRicoRouteImport } from './routes/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
 import { Route as BlogQueSignificaScamLikelyEstafasDefiRouteImport } from './routes/blog/que-significa-scam-likely-estafas-defi'
@@ -205,6 +206,7 @@ import { Route as EnBlogWhatIsLiquidityBankAccountAppRouteImport } from './route
 import { Route as EnBlogWhatIsPanVsSnapPuertoRicoRouteImport } from './routes/en/blog/what-is-pan-vs-snap-puerto-rico'
 import { Route as EnBlogWhatIsScamLikelyCallsDefiSecurityRouteImport } from './routes/en/blog/what-is-scam-likely-calls-defi-security'
 import { Route as EnBlogWhatIsSelfCustodyCryptoRouteImport } from './routes/en/blog/what-is-self-custody-crypto'
+import { Route as EnBlogWhatToDoAfterWinningAtACasinoRouteImport } from './routes/en/blog/what-to-do-after-winning-at-a-casino'
 import { Route as EnGuidesIndexRouteImport } from './routes/en/guides/index'
 import { Route as EnGuidesAddDollarsWithCoinbaseRouteImport } from './routes/en/guides/add-dollars-with-coinbase'
 import { Route as EnGuidesAvoidInvestmentScamsRouteImport } from './routes/en/guides/avoid-investment-scams'
@@ -685,6 +687,12 @@ const BlogQueEsLiquidezDolaresCuentaAppRoute =
   BlogQueEsLiquidezDolaresCuentaAppRouteImport.update({
     id: '/blog/que-es-liquidez-dolares-cuenta-app',
     path: '/blog/que-es-liquidez-dolares-cuenta-app',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogQueHacerDespuesDeGanarEnUnCasinoRoute =
+  BlogQueHacerDespuesDeGanarEnUnCasinoRouteImport.update({
+    id: '/blog/que-hacer-despues-de-ganar-en-un-casino',
+    path: '/blog/que-hacer-despues-de-ganar-en-un-casino',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogQuePasaConMiDineroSiBovedaDesapareceRoute =
@@ -1343,6 +1351,12 @@ const EnBlogWhatIsSelfCustodyCryptoRoute =
     path: '/en/blog/what-is-self-custody-crypto',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogWhatToDoAfterWinningAtACasinoRoute =
+  EnBlogWhatToDoAfterWinningAtACasinoRouteImport.update({
+    id: '/en/blog/what-to-do-after-winning-at-a-casino',
+    path: '/en/blog/what-to-do-after-winning-at-a-casino',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnGuidesIndexRoute = EnGuidesIndexRouteImport.update({
   id: '/en/guides/',
   path: '/en/guides/',
@@ -1659,6 +1673,7 @@ export interface FileRoutesByFullPath {
   '/blog/que-es-el-pan-y-snap-puerto-rico': typeof BlogQueEsElPanYSnapPuertoRicoRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
+  '/blog/que-hacer-despues-de-ganar-en-un-casino': typeof BlogQueHacerDespuesDeGanarEnUnCasinoRoute
   '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   '/blog/que-piden-para-un-prestamo-rapido-puerto-rico': typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
@@ -1775,6 +1790,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/what-is-pan-vs-snap-puerto-rico': typeof EnBlogWhatIsPanVsSnapPuertoRicoRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
+  '/en/blog/what-to-do-after-winning-at-a-casino': typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -1898,6 +1914,7 @@ export interface FileRoutesByTo {
   '/blog/que-es-el-pan-y-snap-puerto-rico': typeof BlogQueEsElPanYSnapPuertoRicoRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
+  '/blog/que-hacer-despues-de-ganar-en-un-casino': typeof BlogQueHacerDespuesDeGanarEnUnCasinoRoute
   '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   '/blog/que-piden-para-un-prestamo-rapido-puerto-rico': typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
@@ -2014,6 +2031,7 @@ export interface FileRoutesByTo {
   '/en/blog/what-is-pan-vs-snap-puerto-rico': typeof EnBlogWhatIsPanVsSnapPuertoRicoRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
+  '/en/blog/what-to-do-after-winning-at-a-casino': typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -2138,6 +2156,7 @@ export interface FileRoutesById {
   '/blog/que-es-el-pan-y-snap-puerto-rico': typeof BlogQueEsElPanYSnapPuertoRicoRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
+  '/blog/que-hacer-despues-de-ganar-en-un-casino': typeof BlogQueHacerDespuesDeGanarEnUnCasinoRoute
   '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   '/blog/que-piden-para-un-prestamo-rapido-puerto-rico': typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
@@ -2254,6 +2273,7 @@ export interface FileRoutesById {
   '/en/blog/what-is-pan-vs-snap-puerto-rico': typeof EnBlogWhatIsPanVsSnapPuertoRicoRoute
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
+  '/en/blog/what-to-do-after-winning-at-a-casino': typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -2379,6 +2399,7 @@ export interface FileRouteTypes {
     | '/blog/que-es-el-pan-y-snap-puerto-rico'
     | '/blog/que-es-gta6-coin'
     | '/blog/que-es-liquidez-dolares-cuenta-app'
+    | '/blog/que-hacer-despues-de-ganar-en-un-casino'
     | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
     | '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
     | '/blog/que-significa-scam-likely-estafas-defi'
@@ -2495,6 +2516,7 @@ export interface FileRouteTypes {
     | '/en/blog/what-is-pan-vs-snap-puerto-rico'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
+    | '/en/blog/what-to-do-after-winning-at-a-casino'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
     | '/en/guides/bitcoin-coinbase-cash-app'
@@ -2618,6 +2640,7 @@ export interface FileRouteTypes {
     | '/blog/que-es-el-pan-y-snap-puerto-rico'
     | '/blog/que-es-gta6-coin'
     | '/blog/que-es-liquidez-dolares-cuenta-app'
+    | '/blog/que-hacer-despues-de-ganar-en-un-casino'
     | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
     | '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
     | '/blog/que-significa-scam-likely-estafas-defi'
@@ -2734,6 +2757,7 @@ export interface FileRouteTypes {
     | '/en/blog/what-is-pan-vs-snap-puerto-rico'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
+    | '/en/blog/what-to-do-after-winning-at-a-casino'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
     | '/en/guides/bitcoin-coinbase-cash-app'
@@ -2857,6 +2881,7 @@ export interface FileRouteTypes {
     | '/blog/que-es-el-pan-y-snap-puerto-rico'
     | '/blog/que-es-gta6-coin'
     | '/blog/que-es-liquidez-dolares-cuenta-app'
+    | '/blog/que-hacer-despues-de-ganar-en-un-casino'
     | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
     | '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
     | '/blog/que-significa-scam-likely-estafas-defi'
@@ -2973,6 +2998,7 @@ export interface FileRouteTypes {
     | '/en/blog/what-is-pan-vs-snap-puerto-rico'
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
+    | '/en/blog/what-to-do-after-winning-at-a-casino'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
     | '/en/guides/bitcoin-coinbase-cash-app'
@@ -3097,6 +3123,7 @@ export interface RootRouteChildren {
   BlogQueEsElPanYSnapPuertoRicoRoute: typeof BlogQueEsElPanYSnapPuertoRicoRoute
   BlogQueEsGta6CoinRoute: typeof BlogQueEsGta6CoinRoute
   BlogQueEsLiquidezDolaresCuentaAppRoute: typeof BlogQueEsLiquidezDolaresCuentaAppRoute
+  BlogQueHacerDespuesDeGanarEnUnCasinoRoute: typeof BlogQueHacerDespuesDeGanarEnUnCasinoRoute
   BlogQuePasaConMiDineroSiBovedaDesapareceRoute: typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute: typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   BlogQueSignificaScamLikelyEstafasDefiRoute: typeof BlogQueSignificaScamLikelyEstafasDefiRoute
@@ -3213,6 +3240,7 @@ export interface RootRouteChildren {
   EnBlogWhatIsPanVsSnapPuertoRicoRoute: typeof EnBlogWhatIsPanVsSnapPuertoRicoRoute
   EnBlogWhatIsScamLikelyCallsDefiSecurityRoute: typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   EnBlogWhatIsSelfCustodyCryptoRoute: typeof EnBlogWhatIsSelfCustodyCryptoRoute
+  EnBlogWhatToDoAfterWinningAtACasinoRoute: typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
   EnGuidesAddDollarsWithCoinbaseRoute: typeof EnGuidesAddDollarsWithCoinbaseRoute
   EnGuidesAvoidInvestmentScamsRoute: typeof EnGuidesAvoidInvestmentScamsRoute
   EnGuidesBitcoinCoinbaseCashAppRoute: typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -3817,6 +3845,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/que-es-liquidez-dolares-cuenta-app'
       fullPath: '/blog/que-es-liquidez-dolares-cuenta-app'
       preLoaderRoute: typeof BlogQueEsLiquidezDolaresCuentaAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/que-hacer-despues-de-ganar-en-un-casino': {
+      id: '/blog/que-hacer-despues-de-ganar-en-un-casino'
+      path: '/blog/que-hacer-despues-de-ganar-en-un-casino'
+      fullPath: '/blog/que-hacer-despues-de-ganar-en-un-casino'
+      preLoaderRoute: typeof BlogQueHacerDespuesDeGanarEnUnCasinoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': {
@@ -4631,6 +4666,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogWhatIsSelfCustodyCryptoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/what-to-do-after-winning-at-a-casino': {
+      id: '/en/blog/what-to-do-after-winning-at-a-casino'
+      path: '/en/blog/what-to-do-after-winning-at-a-casino'
+      fullPath: '/en/blog/what-to-do-after-winning-at-a-casino'
+      preLoaderRoute: typeof EnBlogWhatToDoAfterWinningAtACasinoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/guides/': {
       id: '/en/guides/'
       path: '/en/guides'
@@ -5021,6 +5063,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogQueEsGta6CoinRoute: BlogQueEsGta6CoinRoute,
   BlogQueEsLiquidezDolaresCuentaAppRoute:
     BlogQueEsLiquidezDolaresCuentaAppRoute,
+  BlogQueHacerDespuesDeGanarEnUnCasinoRoute:
+    BlogQueHacerDespuesDeGanarEnUnCasinoRoute,
   BlogQuePasaConMiDineroSiBovedaDesapareceRoute:
     BlogQuePasaConMiDineroSiBovedaDesapareceRoute,
   BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute:
@@ -5177,6 +5221,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogWhatIsScamLikelyCallsDefiSecurityRoute:
     EnBlogWhatIsScamLikelyCallsDefiSecurityRoute,
   EnBlogWhatIsSelfCustodyCryptoRoute: EnBlogWhatIsSelfCustodyCryptoRoute,
+  EnBlogWhatToDoAfterWinningAtACasinoRoute:
+    EnBlogWhatToDoAfterWinningAtACasinoRoute,
   EnGuidesAddDollarsWithCoinbaseRoute: EnGuidesAddDollarsWithCoinbaseRoute,
   EnGuidesAvoidInvestmentScamsRoute: EnGuidesAvoidInvestmentScamsRoute,
   EnGuidesBitcoinCoinbaseCashAppRoute: EnGuidesBitcoinCoinbaseCashAppRoute,
