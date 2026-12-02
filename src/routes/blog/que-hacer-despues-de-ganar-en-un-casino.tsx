@@ -10,7 +10,7 @@ export const Route = createFileRoute("/blog/que-hacer-despues-de-ganar-en-un-cas
 export function Page() { return <PostLayout path={P} es={ES} enBody={EN} />; }
 
 const ES = <>
-  <p><strong>Comprando Bitcoin y holdeando.</strong> Pero eso nada más no genera nada: las monedas se quedan quietas esperando que el precio suba. Si holdeas en la <strong>Bóveda Bitcoin</strong>, holdeas el dinero que te ganaste y además puedes generar comisiones con la actividad del mercado de Bitcoin.</p>
+  <p><strong>Compar Bitcoin y holdear siempre es una buena idea.</strong> Pero eso nada más no genera nada: las monedas se quedan quietas esperando que el precio suba. Si holdeas en la <strong>Bóveda Bitcoin</strong>, holdeas el dinero que te ganaste y además puedes generar comisiones con la actividad del mercado de Bitcoin.</p>
   <h2>El premio llega rápido; también puede irse rápido</h2>
   <p>Un amigo se ganó hace poco varios miles de dólares jugando Bombs en Bovada, el conocido casino online. La emoción de ver cómo una jugada multiplica el saldo en la pantalla es enorme.</p>
   <p>El problema viene después. Una parte se va en compras impulsivas y la otra en la tentación más peligrosa: dejar el saldo dentro del casino (Bovada, Stake o cualquier otro) y seguir jugando hasta devolvérselo a la casa.</p>
