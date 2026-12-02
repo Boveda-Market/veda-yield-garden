@@ -56,7 +56,7 @@ export async function coinbasePendingSell(privyUserId: string) {
 }
 
 /** Coinbase Onramp: buy USDC or native SOL straight into the user's own wallet. */
-export async function coinbaseBuyUrl(wallet: string, asset: "USDC", clientIp: string | undefined, redirectUrl: string, amountUsd?: number) {
+export async function coinbaseBuyUrl(wallet: string, asset: "USDC" | "BTC" | "TRUMP", clientIp: string | undefined, redirectUrl: string, amountUsd?: number) {
   const r = await cdp("POST", "/onramp/v1/token", { addresses: [{ address: wallet, blockchains: ["solana"] }], assets: [asset], ...(clientIp ? { clientIp } : {}) });
   const token = r.token ?? r.data?.token;
   if (typeof token !== "string") throw new Error("Coinbase no respondió. Inténtalo de nuevo.");

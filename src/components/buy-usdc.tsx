@@ -15,6 +15,8 @@ import { getRealWallet } from "@/lib/solana.functions";
 import { decimalToUnits } from "@/lib/onboarding";
 import { saveResumeDeposit, saveResumePlay, type ResumeDeposit, type ResumePlay } from "@/lib/resume-deposit";
 import { holdSessionForExternalFlow } from "@/components/idle-logout";
+import { startIntent } from "@/lib/coin-arrival";
+import { TokenIcon } from "@/components/token-icon";
 import { coinbaseOnrampStatus, recordCoinbaseOnramp, startCoinbaseBuy } from "@/lib/coinbase-offramp.functions";
 
 type Receipt = { added: bigint; total: bigint };
@@ -57,6 +59,24 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
     if (resumePlay) saveResumePlay({ ...resumePlay, baseline: before.usdc.toString() });
   }
   function finishTransfer() { setChoosing(false); setTransferring(false); setCbTransfer(false); setCbMenu(false); void queryClient.invalidateQueries(); if (resume || resumePlay) void navigate({ to: "/wallet" }); }
+  /** Buy cbBTC or TRUMP on Coinbase straight into the user's wallet; Sofía's vault card picks it up when it lands. */
+  async function buyCoin(asset: "BTC" | "TRUMP") {
+    if (!address) return;
+    setError(null);
+    window.__lovableEvents?.track?.("project.deposit_method_selected", { method: `coinbase_${asset.toLowerCase()}`, list: "coinbase" });
+    const tab = window.open("", "_blank");
+    const release = holdSessionForExternalFlow();
+    try {
+      const r = await cbBuy({ data: { wallet: address, asset, origin: window.location.origin } });
+      if (!r.success) throw new Error(r.error);
+      startIntent(address);
+      if (tab) tab.location.href = r.url; else window.location.href = r.url;
+      setChoosing(false); setCbMenu(false);
+    } catch (e) {
+      tab?.close();
+      setError(t("No se pudo abrir la compra: {message}", { message: t(e instanceof Error ? e.message : String(e)) }));
+    } finally { release(); }
+  }
   async function pay(provider: "coinbase" | "card", method: "coinbase" | "card" | "apple_pay" | "paypal" = provider) {
     setChoosing(false); setError(null);
     window.__lovableEvents?.track?.("project.deposit_method_selected", { method, list: "methods" });
@@ -99,6 +119,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
       <DialogHeader><div className="flex items-center gap-1">{cbMenu && <Button size="icon" variant="ghost" aria-label={t("Cambiar método de depósito")} className="-ml-2 size-8 shrink-0" onClick={() => setCbMenu(false)}><ArrowLeft size={18} /></Button>}<DialogTitle>{t("Depositar dólares")}</DialogTitle></div><DialogDescription>{t("Compra dólares o transfiérelos desde otra app.")}</DialogDescription></DialogHeader>
       {transferring ? <IncomingFunds {...(cbTransfer ? { initialSource: "coinbase" as const } : {})} onClose={finishTransfer} onStart={rememberTransfer} onBusy={setIncomingBusy} onBackToOptions={() => { setIncomingBusy(false); setTransferring(false); setCbTransfer(false); }} {...(resume || resumePlay ? { onContinue: finishTransfer } : {})} {...(needMicro ? { initialAmount: (Number(needMicro) / 1e6).toFixed(2) } : {})} /> : cbMenu ? <div className="grid gap-3">
         <button type="button" onClick={() => void pay("coinbase")} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border p-3 text-left text-sm transition-colors hover:bg-muted"><img src="/brands/coinbase.svg" alt="" width={32} height={32} className="size-8 shrink-0 rounded-md" /><span className="min-w-0"><span className="block font-semibold">{t("Comprar dólares")}</span><span className="block text-xs text-muted-foreground">{t("Compra directa de USDC (1 USDC ≈ $1). El monto se escribe en dólares.")}</span></span></button>
+        {([["BTC", "Comprar Bitcoin (cbBTC)", "Llega directo a tu cuenta y Sofía te ayuda a depositarlo en la Bóveda Bitcoin."], ["TRUMP", "Comprar TRUMP", "Llega directo a tu cuenta y Sofía te ayuda a depositarlo en la Bóveda TRUMP."]] as const).map(([asset, title, desc]) => <button key={asset} type="button" data-testid={`coinbase-buy-${asset.toLowerCase()}`} onClick={() => void buyCoin(asset)} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border p-3 text-left text-sm transition-colors hover:bg-muted"><TokenIcon symbol={asset} size={32} /><span className="min-w-0"><span className="block font-semibold">{t(title)}</span><span className="block text-xs text-muted-foreground">{t(desc)}</span></span></button>)}
         <CoinbaseCoinsOption wallet={address} />
         <button type="button" onClick={() => { setCbTransfer(true); setTransferring(true); window.__lovableEvents?.track?.("project.deposit_method_selected", { method: "coinbase_transfer", list: "coinbase" }); }} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border p-3 text-left text-sm transition-colors hover:bg-muted"><ArrowRightLeft size={20} className="text-primary" /><span className="min-w-0"><span className="block font-semibold">{t("Enviar dólares desde mi Coinbase")}</span><span className="block text-xs text-muted-foreground">{t("Ya tienes dólares en Coinbase: te damos tu dirección para enviarlos.")}</span></span></button>
       </div> : <div className="grid gap-3">
