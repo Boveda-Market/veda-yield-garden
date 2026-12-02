@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Enlazar los cinco grupos de guías y blogs relacionados: 40 páginas ES/EN, navegación y legibilidad verificadas en web/celular.
+
 - [x] Artículos ES/EN sobre cargo por balance mínimo y comisión de Cash App al banco, con portadas y enlaces.
 
 - [x] Artículo aprobado sobre ahorrar sin perder ATH Móvil: ES/EN, portada, fuentes y revisión web/celular; listo para solicitar la publicación del sitio.

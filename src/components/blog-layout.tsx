@@ -7,6 +7,7 @@ import { useI18n, type Lang } from "@/lib/i18n";
 import { SITE_URL, langLinks } from "@/lib/seo-lang";
 import { BlogHero, heroCover } from "@/components/blog-hero";
 import { BlogAudio } from "@/components/blog-audio";
+import { EditorialLinks } from "@/components/editorial-links";
 
 /** Two editorial voices: technical research and everyday/news. */
 export const AUTHORS = {
@@ -559,7 +560,7 @@ export function PostLayout({ path, es, enBody }: { path: PostPath; es: ReactNode
     <AuthorLine id={p.author} date={fmt(p.date, lang)} minutes={p.minutes} en={en} />
     <BlogAudio key={`${path}-${lang}`} en={en} getText={() => `${en ? p.titleEn : p.title}. ${article.current?.innerText ?? ""} ${en ? "Educational content, not financial advice. Vaults can lose capital and there are no guaranteed earnings." : "Contenido educativo, no es asesoría financiera. Las bóvedas pueden perder capital y no hay ganancias garantizadas."}`} />
     <BlogHero path={p.to} en={en} />
-    <article ref={article} className="mt-8 space-y-6 text-base leading-8 text-foreground/90 [&_h2]:mb-2 [&_h2]:mt-2 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-foreground [&_strong]:text-foreground [&_a]:text-primary [&_a]:underline">{en ? enBody : es}</article>
+    <article ref={article} className="mt-8 space-y-6 text-base leading-8 text-foreground/90 [&_h2]:mb-2 [&_h2]:mt-2 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-foreground [&_strong]:text-foreground [&_a]:text-primary [&_a]:underline">{en ? enBody : es}<EditorialLinks path={path} en={en} /></article>
     <RelatedPosts path={p.to} en={en} />
     <section className="mt-10 border-t border-border pt-6">
       <h2 className="font-display text-lg font-semibold">{en ? "Try it at your own pace" : "Pruébalo a tu ritmo"}</h2>

@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, Copy, Headset, QrCode, Send } from "lucide-react";
 import { SiteNavigation } from "@/components/site-navigation";
 import { useI18n } from "@/lib/i18n";
+import { EditorialLinks } from "@/components/editorial-links";
 
 const COPY = {
   es: {
@@ -101,5 +102,6 @@ export function BringBitcoinGuide() {
       <Link to={lang === "en" ? "/en/guides/get-bitcoin-back" : "/guias/salir-y-recuperar-bitcoin"} className="mt-3 block rounded-xl bg-sofia/10 px-3 py-2 text-center text-xs font-semibold text-sofia-text underline">{c.exit} →</Link>
       <Link to={lang === "en" ? "/en/guides/add-dollars-with-coinbase" : "/guias/recargar-con-coinbase"} className="mt-3 block text-center text-xs text-primary underline">{c.other}</Link>
     </section>
+    <EditorialLinks path="/guias/como-traer-bitcoin" en={lang === "en"} />
   </main>;
 }
