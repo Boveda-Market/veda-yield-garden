@@ -58,10 +58,12 @@ import minBalanceCover from "@/assets/blog/min-balance-cover.jpg.asset.json";
 import cashappCover from "@/assets/blog/cashapp-transfer-cover.jpg.asset.json";
 import athSavingsCover from "@/assets/blog/ath-savings-cover.jpg.asset.json";
 import casinoCover from "@/assets/blog/casino-win-vault-cover.jpg.asset.json";
+import casinoCashappCover from "@/assets/blog/casino-cashapp-plan.jpg.asset.json";
 
-type Scene = "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/bitcoin-casino-cash-app": "casinocashapp",
   "/blog/comision-transferir-cash-app-al-banco": "cashapp",
   "/blog/cargo-balance-minimo-banco-puerto-rico": "minbalance",
   "/blog/que-hacer-despues-de-ganar-en-un-casino": "casino",
@@ -122,6 +124,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  casinocashapp: {
+    url: casinoCashappCover.url, width: 1672, height: 941,
+    altEs: "Ilustración en tinta y acuarela: una persona separa dinero en tres sobres junto a un celular con un premio, una calculadora y comprobantes.",
+    altEn: "Ink-and-watercolor illustration: a person separates money into three envelopes beside a phone showing a prize, a calculator and receipts.",
+    capEs: "Escena ilustrativa: separar un premio es una decisión distinta de arriesgarlo en una inversión.",
+    capEn: "Illustrative scene: setting aside winnings is a different decision from risking them in an investment.",
+  },
   minbalance: {
     url: minBalanceCover.url, width: 1200, height: 675,
     altEs: "Ilustración en tinta y acuarela: un joven preocupado en una cocina de Bayamón revisa un estado de cuenta con una línea marcada en lápiz, junto a un celular, un frasco con pocas monedas y un café; por la ventana se ven una palma y una casa de cemento.",

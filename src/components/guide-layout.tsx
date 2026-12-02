@@ -11,6 +11,7 @@ import { EditorialLinks } from "@/components/editorial-links";
 export type GuideEn = { title: string; intro: string; body: ReactNode };
 
 export const GUIDES = [
+  { to: "/guias/bitcoin-cash-app-boveda", toEn: "/en/guides/cash-app-bitcoin-to-vault", title: "Cómo pasar Bitcoin de Cash App a Bóveda Market en 3 etapas", titleEn: "How to move Bitcoin from Cash App to Bóveda Market in 3 stages", descEn: "Yes, but not directly: check eligible transfers, receive Bitcoin in Coinbase, convert to digital dollars and review a Bitcoin Vault deposit. Know your exit and risks." },
   { to: "/guias/como-traer-bitcoin", toEn: "/en/guides/how-to-bring-bitcoin", title: "Cómo traer Bitcoin a Bóveda Market en 3 pasos", titleEn: "How to bring Bitcoin to Bóveda Market in 3 steps", descEn: "Yes, but on the right network: copy your address, send from Coinbase or another app and put it to work in the Bitcoin Vault." },
   { to: "/guias/salir-y-recuperar-bitcoin", toEn: "/en/guides/get-bitcoin-back", title: "¿Bóveda Market te devuelve Bitcoin? Cómo salir y recuperarlo en 3 pasos", titleEn: "Does Bóveda Market give you Bitcoin back? How to exit and get it back in 3 steps", descEn: "No, it pays out in digital dollars to protect your investment. Close the vault, send the dollars to Coinbase and swap them back to Bitcoin." },
   ...INCOMING_GUIDES,

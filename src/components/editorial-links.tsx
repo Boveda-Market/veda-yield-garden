@@ -8,6 +8,8 @@ export const EDITORIAL_GROUPS = [
     introEs: "Antes de decidir, revisa cómo empezar, qué riesgos considerar y cómo recuperar tu dinero.",
     introEn: "Before deciding, review how to start, which risks to consider and how to get your money back.",
     pages: [
+      { es: "/guias/bitcoin-cash-app-boveda", en: "/en/guides/cash-app-bitcoin-to-vault", labelEs: "De Cash App a la Bóveda Bitcoin", labelEn: "From Cash App to the Bitcoin Vault" },
+      { es: "/blog/bitcoin-casino-cash-app", en: "/en/blog/casino-bitcoin-cash-app", labelEs: "Premios de casino, Bitcoin y reglas de Cash App", labelEn: "Casino winnings, Bitcoin and Cash App rules" },
       { es: "/guias/como-traer-bitcoin", en: "/en/guides/how-to-bring-bitcoin", labelEs: "Traer Bitcoin en 3 pasos", labelEn: "Bring Bitcoin in 3 steps" },
       { es: "/guias/salir-y-recuperar-bitcoin", en: "/en/guides/get-bitcoin-back", labelEs: "Salir y volver a comprar Bitcoin", labelEn: "Exit and buy Bitcoin again" },
       { es: "/guias/bitcoin-coinbase-cash-app", en: "/en/guides/bitcoin-coinbase-cash-app", labelEs: "El recorrido con Coinbase y Cash App", labelEn: "The journey with Coinbase and Cash App" },

@@ -60,6 +60,7 @@ import { Route as BlogAthMovilODolaresDigitalesRouteImport } from './routes/blog
 import { Route as BlogAutocustodiaLlaveInteligenteRouteImport } from './routes/blog/autocustodia-llave-inteligente'
 import { Route as BlogAyudasPequenosNegociosRouteImport } from './routes/blog/ayudas-pequenos-negocios'
 import { Route as BlogBitcoinAtmsFormaCaraRiesgosaRouteImport } from './routes/blog/bitcoin-atms-forma-cara-riesgosa'
+import { Route as BlogBitcoinCasinoCashAppRouteImport } from './routes/blog/bitcoin-casino-cash-app'
 import { Route as BlogCamarasPrivacidadGooglePrivyRouteImport } from './routes/blog/camaras-privacidad-google-privy'
 import { Route as BlogCargoBalanceMinimoBancoPuertoRicoRouteImport } from './routes/blog/cargo-balance-minimo-banco-puerto-rico'
 import { Route as BlogChatgptSepararDineroDelChequeSinCompartirDatosRouteImport } from './routes/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
@@ -120,6 +121,7 @@ import { Route as EnTermsRouteImport } from './routes/en/terms'
 import { Route as EnTrumpRouteImport } from './routes/en/trump'
 import { Route as EnYourInterestRouteImport } from './routes/en/your-interest'
 import { Route as GuiasIndexRouteImport } from './routes/guias/index'
+import { Route as GuiasBitcoinCashAppBovedaRouteImport } from './routes/guias/bitcoin-cash-app-boveda'
 import { Route as GuiasBitcoinCoinbaseCashAppRouteImport } from './routes/guias/bitcoin-coinbase-cash-app'
 import { Route as GuiasBovedasAltoRendimientoRouteImport } from './routes/guias/bovedas-alto-rendimiento'
 import { Route as GuiasComoTraerBitcoinRouteImport } from './routes/guias/como-traer-bitcoin'
@@ -163,6 +165,7 @@ import { Route as EnBlogBitcoinFearAndHoldingRouteImport } from './routes/en/blo
 import { Route as EnBlogBitcoinPrivacy35CentsRouteImport } from './routes/en/blog/bitcoin-privacy-35-cents'
 import { Route as EnBlogCamerasPrivacyGooglePrivyRouteImport } from './routes/en/blog/cameras-privacy-google-privy'
 import { Route as EnBlogCashAppTransferFeeToBankRouteImport } from './routes/en/blog/cash-app-transfer-fee-to-bank'
+import { Route as EnBlogCasinoBitcoinCashAppRouteImport } from './routes/en/blog/casino-bitcoin-cash-app'
 import { Route as EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRouteImport } from './routes/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
 import { Route as EnBlogConcentratedLiquidityRouteImport } from './routes/en/blog/concentrated-liquidity'
 import { Route as EnBlogCostToStartMoneyMakingAppRouteImport } from './routes/en/blog/cost-to-start-money-making-app'
@@ -212,6 +215,7 @@ import { Route as EnGuidesAddDollarsWithCoinbaseRouteImport } from './routes/en/
 import { Route as EnGuidesAvoidInvestmentScamsRouteImport } from './routes/en/guides/avoid-investment-scams'
 import { Route as EnGuidesBitcoinCoinbaseCashAppRouteImport } from './routes/en/guides/bitcoin-coinbase-cash-app'
 import { Route as EnGuidesBringYourOwnCoinsRouteImport } from './routes/en/guides/bring-your-own-coins'
+import { Route as EnGuidesCashAppBitcoinToVaultRouteImport } from './routes/en/guides/cash-app-bitcoin-to-vault'
 import { Route as EnGuidesEarnInterestOnBitcoinRouteImport } from './routes/en/guides/earn-interest-on-bitcoin'
 import { Route as EnGuidesGetBitcoinBackRouteImport } from './routes/en/guides/get-bitcoin-back'
 import { Route as EnGuidesHighYieldVaultsRouteImport } from './routes/en/guides/high-yield-vaults'
@@ -517,6 +521,12 @@ const BlogBitcoinAtmsFormaCaraRiesgosaRoute =
   BlogBitcoinAtmsFormaCaraRiesgosaRouteImport.update({
     id: '/blog/bitcoin-atms-forma-cara-riesgosa',
     path: '/blog/bitcoin-atms-forma-cara-riesgosa',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogBitcoinCasinoCashAppRoute =
+  BlogBitcoinCasinoCashAppRouteImport.update({
+    id: '/blog/bitcoin-casino-cash-app',
+    path: '/blog/bitcoin-casino-cash-app',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogCamarasPrivacidadGooglePrivyRoute =
@@ -854,6 +864,12 @@ const GuiasIndexRoute = GuiasIndexRouteImport.update({
   path: '/guias/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuiasBitcoinCashAppBovedaRoute =
+  GuiasBitcoinCashAppBovedaRouteImport.update({
+    id: '/guias/bitcoin-cash-app-boveda',
+    path: '/guias/bitcoin-cash-app-boveda',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const GuiasBitcoinCoinbaseCashAppRoute =
   GuiasBitcoinCoinbaseCashAppRouteImport.update({
     id: '/guias/bitcoin-coinbase-cash-app',
@@ -1094,6 +1110,12 @@ const EnBlogCashAppTransferFeeToBankRoute =
   EnBlogCashAppTransferFeeToBankRouteImport.update({
     id: '/en/blog/cash-app-transfer-fee-to-bank',
     path: '/en/blog/cash-app-transfer-fee-to-bank',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogCasinoBitcoinCashAppRoute =
+  EnBlogCasinoBitcoinCashAppRouteImport.update({
+    id: '/en/blog/casino-bitcoin-cash-app',
+    path: '/en/blog/casino-bitcoin-cash-app',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute =
@@ -1386,6 +1408,12 @@ const EnGuidesBringYourOwnCoinsRoute =
     path: '/en/guides/bring-your-own-coins',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnGuidesCashAppBitcoinToVaultRoute =
+  EnGuidesCashAppBitcoinToVaultRouteImport.update({
+    id: '/en/guides/cash-app-bitcoin-to-vault',
+    path: '/en/guides/cash-app-bitcoin-to-vault',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnGuidesEarnInterestOnBitcoinRoute =
   EnGuidesEarnInterestOnBitcoinRouteImport.update({
     id: '/en/guides/earn-interest-on-bitcoin',
@@ -1644,6 +1672,7 @@ export interface FileRoutesByFullPath {
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
+  '/blog/bitcoin-casino-cash-app': typeof BlogBitcoinCasinoCashAppRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
@@ -1702,6 +1731,7 @@ export interface FileRoutesByFullPath {
   '/en/terms': typeof EnTermsRoute
   '/en/trump': typeof EnTrumpRoute
   '/en/your-interest': typeof EnYourInterestRoute
+  '/guias/bitcoin-cash-app-boveda': typeof GuiasBitcoinCashAppBovedaRoute
   '/guias/bitcoin-coinbase-cash-app': typeof GuiasBitcoinCoinbaseCashAppRoute
   '/guias/bovedas-alto-rendimiento': typeof GuiasBovedasAltoRendimientoRoute
   '/guias/como-traer-bitcoin': typeof GuiasComoTraerBitcoinRoute
@@ -1747,6 +1777,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
+  '/en/blog/casino-bitcoin-cash-app': typeof EnBlogCasinoBitcoinCashAppRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
@@ -1795,6 +1826,7 @@ export interface FileRoutesByFullPath {
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
   '/en/guides/bring-your-own-coins': typeof EnGuidesBringYourOwnCoinsRoute
+  '/en/guides/cash-app-bitcoin-to-vault': typeof EnGuidesCashAppBitcoinToVaultRoute
   '/en/guides/earn-interest-on-bitcoin': typeof EnGuidesEarnInterestOnBitcoinRoute
   '/en/guides/get-bitcoin-back': typeof EnGuidesGetBitcoinBackRoute
   '/en/guides/high-yield-vaults': typeof EnGuidesHighYieldVaultsRoute
@@ -1885,6 +1917,7 @@ export interface FileRoutesByTo {
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
+  '/blog/bitcoin-casino-cash-app': typeof BlogBitcoinCasinoCashAppRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
@@ -1943,6 +1976,7 @@ export interface FileRoutesByTo {
   '/en/terms': typeof EnTermsRoute
   '/en/trump': typeof EnTrumpRoute
   '/en/your-interest': typeof EnYourInterestRoute
+  '/guias/bitcoin-cash-app-boveda': typeof GuiasBitcoinCashAppBovedaRoute
   '/guias/bitcoin-coinbase-cash-app': typeof GuiasBitcoinCoinbaseCashAppRoute
   '/guias/bovedas-alto-rendimiento': typeof GuiasBovedasAltoRendimientoRoute
   '/guias/como-traer-bitcoin': typeof GuiasComoTraerBitcoinRoute
@@ -1988,6 +2022,7 @@ export interface FileRoutesByTo {
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
+  '/en/blog/casino-bitcoin-cash-app': typeof EnBlogCasinoBitcoinCashAppRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
@@ -2036,6 +2071,7 @@ export interface FileRoutesByTo {
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
   '/en/guides/bring-your-own-coins': typeof EnGuidesBringYourOwnCoinsRoute
+  '/en/guides/cash-app-bitcoin-to-vault': typeof EnGuidesCashAppBitcoinToVaultRoute
   '/en/guides/earn-interest-on-bitcoin': typeof EnGuidesEarnInterestOnBitcoinRoute
   '/en/guides/get-bitcoin-back': typeof EnGuidesGetBitcoinBackRoute
   '/en/guides/high-yield-vaults': typeof EnGuidesHighYieldVaultsRoute
@@ -2127,6 +2163,7 @@ export interface FileRoutesById {
   '/blog/autocustodia-llave-inteligente': typeof BlogAutocustodiaLlaveInteligenteRoute
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
+  '/blog/bitcoin-casino-cash-app': typeof BlogBitcoinCasinoCashAppRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
@@ -2185,6 +2222,7 @@ export interface FileRoutesById {
   '/en/terms': typeof EnTermsRoute
   '/en/trump': typeof EnTrumpRoute
   '/en/your-interest': typeof EnYourInterestRoute
+  '/guias/bitcoin-cash-app-boveda': typeof GuiasBitcoinCashAppBovedaRoute
   '/guias/bitcoin-coinbase-cash-app': typeof GuiasBitcoinCoinbaseCashAppRoute
   '/guias/bovedas-alto-rendimiento': typeof GuiasBovedasAltoRendimientoRoute
   '/guias/como-traer-bitcoin': typeof GuiasComoTraerBitcoinRoute
@@ -2230,6 +2268,7 @@ export interface FileRoutesById {
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
+  '/en/blog/casino-bitcoin-cash-app': typeof EnBlogCasinoBitcoinCashAppRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
@@ -2278,6 +2317,7 @@ export interface FileRoutesById {
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
   '/en/guides/bring-your-own-coins': typeof EnGuidesBringYourOwnCoinsRoute
+  '/en/guides/cash-app-bitcoin-to-vault': typeof EnGuidesCashAppBitcoinToVaultRoute
   '/en/guides/earn-interest-on-bitcoin': typeof EnGuidesEarnInterestOnBitcoinRoute
   '/en/guides/get-bitcoin-back': typeof EnGuidesGetBitcoinBackRoute
   '/en/guides/high-yield-vaults': typeof EnGuidesHighYieldVaultsRoute
@@ -2370,6 +2410,7 @@ export interface FileRouteTypes {
     | '/blog/autocustodia-llave-inteligente'
     | '/blog/ayudas-pequenos-negocios'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
+    | '/blog/bitcoin-casino-cash-app'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/cargo-balance-minimo-banco-puerto-rico'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
@@ -2428,6 +2469,7 @@ export interface FileRouteTypes {
     | '/en/terms'
     | '/en/trump'
     | '/en/your-interest'
+    | '/guias/bitcoin-cash-app-boveda'
     | '/guias/bitcoin-coinbase-cash-app'
     | '/guias/bovedas-alto-rendimiento'
     | '/guias/como-traer-bitcoin'
@@ -2473,6 +2515,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-privacy-35-cents'
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/cash-app-transfer-fee-to-bank'
+    | '/en/blog/casino-bitcoin-cash-app'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/cost-to-start-money-making-app'
@@ -2521,6 +2564,7 @@ export interface FileRouteTypes {
     | '/en/guides/avoid-investment-scams'
     | '/en/guides/bitcoin-coinbase-cash-app'
     | '/en/guides/bring-your-own-coins'
+    | '/en/guides/cash-app-bitcoin-to-vault'
     | '/en/guides/earn-interest-on-bitcoin'
     | '/en/guides/get-bitcoin-back'
     | '/en/guides/high-yield-vaults'
@@ -2611,6 +2655,7 @@ export interface FileRouteTypes {
     | '/blog/autocustodia-llave-inteligente'
     | '/blog/ayudas-pequenos-negocios'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
+    | '/blog/bitcoin-casino-cash-app'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/cargo-balance-minimo-banco-puerto-rico'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
@@ -2669,6 +2714,7 @@ export interface FileRouteTypes {
     | '/en/terms'
     | '/en/trump'
     | '/en/your-interest'
+    | '/guias/bitcoin-cash-app-boveda'
     | '/guias/bitcoin-coinbase-cash-app'
     | '/guias/bovedas-alto-rendimiento'
     | '/guias/como-traer-bitcoin'
@@ -2714,6 +2760,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-privacy-35-cents'
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/cash-app-transfer-fee-to-bank'
+    | '/en/blog/casino-bitcoin-cash-app'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/cost-to-start-money-making-app'
@@ -2762,6 +2809,7 @@ export interface FileRouteTypes {
     | '/en/guides/avoid-investment-scams'
     | '/en/guides/bitcoin-coinbase-cash-app'
     | '/en/guides/bring-your-own-coins'
+    | '/en/guides/cash-app-bitcoin-to-vault'
     | '/en/guides/earn-interest-on-bitcoin'
     | '/en/guides/get-bitcoin-back'
     | '/en/guides/high-yield-vaults'
@@ -2852,6 +2900,7 @@ export interface FileRouteTypes {
     | '/blog/autocustodia-llave-inteligente'
     | '/blog/ayudas-pequenos-negocios'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
+    | '/blog/bitcoin-casino-cash-app'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/cargo-balance-minimo-banco-puerto-rico'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
@@ -2910,6 +2959,7 @@ export interface FileRouteTypes {
     | '/en/terms'
     | '/en/trump'
     | '/en/your-interest'
+    | '/guias/bitcoin-cash-app-boveda'
     | '/guias/bitcoin-coinbase-cash-app'
     | '/guias/bovedas-alto-rendimiento'
     | '/guias/como-traer-bitcoin'
@@ -2955,6 +3005,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-privacy-35-cents'
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/cash-app-transfer-fee-to-bank'
+    | '/en/blog/casino-bitcoin-cash-app'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/cost-to-start-money-making-app'
@@ -3003,6 +3054,7 @@ export interface FileRouteTypes {
     | '/en/guides/avoid-investment-scams'
     | '/en/guides/bitcoin-coinbase-cash-app'
     | '/en/guides/bring-your-own-coins'
+    | '/en/guides/cash-app-bitcoin-to-vault'
     | '/en/guides/earn-interest-on-bitcoin'
     | '/en/guides/get-bitcoin-back'
     | '/en/guides/high-yield-vaults'
@@ -3094,6 +3146,7 @@ export interface RootRouteChildren {
   BlogAutocustodiaLlaveInteligenteRoute: typeof BlogAutocustodiaLlaveInteligenteRoute
   BlogAyudasPequenosNegociosRoute: typeof BlogAyudasPequenosNegociosRoute
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
+  BlogBitcoinCasinoCashAppRoute: typeof BlogBitcoinCasinoCashAppRoute
   BlogCamarasPrivacidadGooglePrivyRoute: typeof BlogCamarasPrivacidadGooglePrivyRoute
   BlogCargoBalanceMinimoBancoPuertoRicoRoute: typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute: typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
@@ -3152,6 +3205,7 @@ export interface RootRouteChildren {
   EnTermsRoute: typeof EnTermsRoute
   EnTrumpRoute: typeof EnTrumpRoute
   EnYourInterestRoute: typeof EnYourInterestRoute
+  GuiasBitcoinCashAppBovedaRoute: typeof GuiasBitcoinCashAppBovedaRoute
   GuiasBitcoinCoinbaseCashAppRoute: typeof GuiasBitcoinCoinbaseCashAppRoute
   GuiasBovedasAltoRendimientoRoute: typeof GuiasBovedasAltoRendimientoRoute
   GuiasComoTraerBitcoinRoute: typeof GuiasComoTraerBitcoinRoute
@@ -3197,6 +3251,7 @@ export interface RootRouteChildren {
   EnBlogBitcoinPrivacy35CentsRoute: typeof EnBlogBitcoinPrivacy35CentsRoute
   EnBlogCamerasPrivacyGooglePrivyRoute: typeof EnBlogCamerasPrivacyGooglePrivyRoute
   EnBlogCashAppTransferFeeToBankRoute: typeof EnBlogCashAppTransferFeeToBankRoute
+  EnBlogCasinoBitcoinCashAppRoute: typeof EnBlogCasinoBitcoinCashAppRoute
   EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute: typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
   EnBlogConcentratedLiquidityRoute: typeof EnBlogConcentratedLiquidityRoute
   EnBlogCostToStartMoneyMakingAppRoute: typeof EnBlogCostToStartMoneyMakingAppRoute
@@ -3245,6 +3300,7 @@ export interface RootRouteChildren {
   EnGuidesAvoidInvestmentScamsRoute: typeof EnGuidesAvoidInvestmentScamsRoute
   EnGuidesBitcoinCoinbaseCashAppRoute: typeof EnGuidesBitcoinCoinbaseCashAppRoute
   EnGuidesBringYourOwnCoinsRoute: typeof EnGuidesBringYourOwnCoinsRoute
+  EnGuidesCashAppBitcoinToVaultRoute: typeof EnGuidesCashAppBitcoinToVaultRoute
   EnGuidesEarnInterestOnBitcoinRoute: typeof EnGuidesEarnInterestOnBitcoinRoute
   EnGuidesGetBitcoinBackRoute: typeof EnGuidesGetBitcoinBackRoute
   EnGuidesHighYieldVaultsRoute: typeof EnGuidesHighYieldVaultsRoute
@@ -3642,6 +3698,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/bitcoin-atms-forma-cara-riesgosa'
       fullPath: '/blog/bitcoin-atms-forma-cara-riesgosa'
       preLoaderRoute: typeof BlogBitcoinAtmsFormaCaraRiesgosaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/bitcoin-casino-cash-app': {
+      id: '/blog/bitcoin-casino-cash-app'
+      path: '/blog/bitcoin-casino-cash-app'
+      fullPath: '/blog/bitcoin-casino-cash-app'
+      preLoaderRoute: typeof BlogBitcoinCasinoCashAppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/camaras-privacidad-google-privy': {
@@ -4064,6 +4127,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuiasIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guias/bitcoin-cash-app-boveda': {
+      id: '/guias/bitcoin-cash-app-boveda'
+      path: '/guias/bitcoin-cash-app-boveda'
+      fullPath: '/guias/bitcoin-cash-app-boveda'
+      preLoaderRoute: typeof GuiasBitcoinCashAppBovedaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guias/bitcoin-coinbase-cash-app': {
       id: '/guias/bitcoin-coinbase-cash-app'
       path: '/guias/bitcoin-coinbase-cash-app'
@@ -4363,6 +4433,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/cash-app-transfer-fee-to-bank'
       fullPath: '/en/blog/cash-app-transfer-fee-to-bank'
       preLoaderRoute: typeof EnBlogCashAppTransferFeeToBankRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/casino-bitcoin-cash-app': {
+      id: '/en/blog/casino-bitcoin-cash-app'
+      path: '/en/blog/casino-bitcoin-cash-app'
+      fullPath: '/en/blog/casino-bitcoin-cash-app'
+      preLoaderRoute: typeof EnBlogCasinoBitcoinCashAppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': {
@@ -4708,6 +4785,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnGuidesBringYourOwnCoinsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/guides/cash-app-bitcoin-to-vault': {
+      id: '/en/guides/cash-app-bitcoin-to-vault'
+      path: '/en/guides/cash-app-bitcoin-to-vault'
+      fullPath: '/en/guides/cash-app-bitcoin-to-vault'
+      preLoaderRoute: typeof EnGuidesCashAppBitcoinToVaultRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/guides/earn-interest-on-bitcoin': {
       id: '/en/guides/earn-interest-on-bitcoin'
       path: '/en/guides/earn-interest-on-bitcoin'
@@ -5020,6 +5104,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogAutocustodiaLlaveInteligenteRoute: BlogAutocustodiaLlaveInteligenteRoute,
   BlogAyudasPequenosNegociosRoute: BlogAyudasPequenosNegociosRoute,
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: BlogBitcoinAtmsFormaCaraRiesgosaRoute,
+  BlogBitcoinCasinoCashAppRoute: BlogBitcoinCasinoCashAppRoute,
   BlogCamarasPrivacidadGooglePrivyRoute: BlogCamarasPrivacidadGooglePrivyRoute,
   BlogCargoBalanceMinimoBancoPuertoRicoRoute:
     BlogCargoBalanceMinimoBancoPuertoRicoRoute,
@@ -5101,6 +5186,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnTermsRoute: EnTermsRoute,
   EnTrumpRoute: EnTrumpRoute,
   EnYourInterestRoute: EnYourInterestRoute,
+  GuiasBitcoinCashAppBovedaRoute: GuiasBitcoinCashAppBovedaRoute,
   GuiasBitcoinCoinbaseCashAppRoute: GuiasBitcoinCoinbaseCashAppRoute,
   GuiasBovedasAltoRendimientoRoute: GuiasBovedasAltoRendimientoRoute,
   GuiasComoTraerBitcoinRoute: GuiasComoTraerBitcoinRoute,
@@ -5150,6 +5236,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogBitcoinPrivacy35CentsRoute: EnBlogBitcoinPrivacy35CentsRoute,
   EnBlogCamerasPrivacyGooglePrivyRoute: EnBlogCamerasPrivacyGooglePrivyRoute,
   EnBlogCashAppTransferFeeToBankRoute: EnBlogCashAppTransferFeeToBankRoute,
+  EnBlogCasinoBitcoinCashAppRoute: EnBlogCasinoBitcoinCashAppRoute,
   EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute:
     EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute,
   EnBlogConcentratedLiquidityRoute: EnBlogConcentratedLiquidityRoute,
@@ -5227,6 +5314,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnGuidesAvoidInvestmentScamsRoute: EnGuidesAvoidInvestmentScamsRoute,
   EnGuidesBitcoinCoinbaseCashAppRoute: EnGuidesBitcoinCoinbaseCashAppRoute,
   EnGuidesBringYourOwnCoinsRoute: EnGuidesBringYourOwnCoinsRoute,
+  EnGuidesCashAppBitcoinToVaultRoute: EnGuidesCashAppBitcoinToVaultRoute,
   EnGuidesEarnInterestOnBitcoinRoute: EnGuidesEarnInterestOnBitcoinRoute,
   EnGuidesGetBitcoinBackRoute: EnGuidesGetBitcoinBackRoute,
   EnGuidesHighYieldVaultsRoute: EnGuidesHighYieldVaultsRoute,

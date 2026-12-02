@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Preparar artículo Cash App/casinos y guía Cash App → Bóveda Bitcoin, ES/EN, con fuentes, portadas, entrada/salida enlazadas y navegación verificada en web/celular; sitio sin publicar.
+
 - [x] Enlazar los cinco grupos de guías y blogs relacionados: 40 páginas ES/EN, navegación y legibilidad verificadas en web/celular.
 
 - [x] Artículos ES/EN sobre cargo por balance mínimo y comisión de Cash App al banco, con portadas y enlaces.

@@ -20,6 +20,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/bitcoin-casino-cash-app", toEn: "/en/blog/casino-bitcoin-cash-app", date: "2026-12-02", minutes: 4, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "¿Puedes cobrar Bitcoin de un casino en Cash App? Cómo separar tu premio",
+    titleEn: "Can You Cash Out Casino Bitcoin to Cash App? How to Set Aside Your Winnings",
+    desc: "No asumas que Cash App acepta premios de casino: revisa sus reglas, separa gastos e impuestos y compara una inversión opcional en liquidez con sus riesgos.",
+    descEn: "Do not assume Cash App accepts casino winnings: check its rules, set aside bills and taxes, and compare optional liquidity investing and its risks.",
+  },
+  {
     to: "/blog/que-hacer-despues-de-ganar-en-un-casino", toEn: "/en/blog/what-to-do-after-winning-at-a-casino", date: "2026-12-02", minutes: 4, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Qué hacer luego de ganarse un premio grande en un casino online?",
