@@ -50,6 +50,7 @@ import { Route as BlogAhorrarEnCooperativaRouteImport } from './routes/blog/ahor
 import { Route as BlogAhorrarEnDolaresDesdeColombiaRouteImport } from './routes/blog/ahorrar-en-dolares-desde-colombia'
 import { Route as BlogAhorrarOPagarDeudasRouteImport } from './routes/blog/ahorrar-o-pagar-deudas'
 import { Route as BlogAhorrarPesosODolaresRepublicaDominicanaRouteImport } from './routes/blog/ahorrar-pesos-o-dolares-republica-dominicana'
+import { Route as BlogAhorrarSinPerderAthMovilPuertoRicoRouteImport } from './routes/blog/ahorrar-sin-perder-ath-movil-puerto-rico'
 import { Route as BlogAhorrarViajeRepublicaDominicanaDolaresEurosRouteImport } from './routes/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
 import { Route as BlogAhorrarVsInvertirRouteImport } from './routes/blog/ahorrar-vs-invertir'
 import { Route as BlogAhorrarYRecibirAyudasRouteImport } from './routes/blog/ahorrar-y-recibir-ayudas'
@@ -183,6 +184,7 @@ import { Route as EnBlogRepairCreditUsingChatgptPuertoRicoRouteImport } from './
 import { Route as EnBlogSaveInBitcoinOrDigitalDollarsRouteImport } from './routes/en/blog/save-in-bitcoin-or-digital-dollars'
 import { Route as EnBlogSaveOrPayOffDebtRouteImport } from './routes/en/blog/save-or-pay-off-debt'
 import { Route as EnBlogSavePesosOrDollarsDominicanRepublicRouteImport } from './routes/en/blog/save-pesos-or-dollars-dominican-republic'
+import { Route as EnBlogSaveWithoutLosingAthMovilPuertoRicoRouteImport } from './routes/en/blog/save-without-losing-ath-movil-puerto-rico'
 import { Route as EnBlogSavingDollarsFromColombiaRouteImport } from './routes/en/blog/saving-dollars-from-colombia'
 import { Route as EnBlogSavingVsInvestingRouteImport } from './routes/en/blog/saving-vs-investing'
 import { Route as EnBlogSavingWhileReceivingBenefitsRouteImport } from './routes/en/blog/saving-while-receiving-benefits'
@@ -446,6 +448,12 @@ const BlogAhorrarPesosODolaresRepublicaDominicanaRoute =
   BlogAhorrarPesosODolaresRepublicaDominicanaRouteImport.update({
     id: '/blog/ahorrar-pesos-o-dolares-republica-dominicana',
     path: '/blog/ahorrar-pesos-o-dolares-republica-dominicana',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogAhorrarSinPerderAthMovilPuertoRicoRoute =
+  BlogAhorrarSinPerderAthMovilPuertoRicoRouteImport.update({
+    id: '/blog/ahorrar-sin-perder-ath-movil-puerto-rico',
+    path: '/blog/ahorrar-sin-perder-ath-movil-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute =
@@ -1204,6 +1212,12 @@ const EnBlogSavePesosOrDollarsDominicanRepublicRoute =
     path: '/en/blog/save-pesos-or-dollars-dominican-republic',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogSaveWithoutLosingAthMovilPuertoRicoRoute =
+  EnBlogSaveWithoutLosingAthMovilPuertoRicoRouteImport.update({
+    id: '/en/blog/save-without-losing-ath-movil-puerto-rico',
+    path: '/en/blog/save-without-losing-ath-movil-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogSavingDollarsFromColombiaRoute =
   EnBlogSavingDollarsFromColombiaRouteImport.update({
     id: '/en/blog/saving-dollars-from-colombia',
@@ -1552,6 +1566,7 @@ export interface FileRoutesByFullPath {
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
   '/blog/ahorrar-o-pagar-deudas': typeof BlogAhorrarOPagarDeudasRoute
   '/blog/ahorrar-pesos-o-dolares-republica-dominicana': typeof BlogAhorrarPesosODolaresRepublicaDominicanaRoute
+  '/blog/ahorrar-sin-perder-ath-movil-puerto-rico': typeof BlogAhorrarSinPerderAthMovilPuertoRicoRoute
   '/blog/ahorrar-viaje-republica-dominicana-dolares-euros': typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
@@ -1685,6 +1700,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/save-in-bitcoin-or-digital-dollars': typeof EnBlogSaveInBitcoinOrDigitalDollarsRoute
   '/en/blog/save-or-pay-off-debt': typeof EnBlogSaveOrPayOffDebtRoute
   '/en/blog/save-pesos-or-dollars-dominican-republic': typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
+  '/en/blog/save-without-losing-ath-movil-puerto-rico': typeof EnBlogSaveWithoutLosingAthMovilPuertoRicoRoute
   '/en/blog/saving-dollars-from-colombia': typeof EnBlogSavingDollarsFromColombiaRoute
   '/en/blog/saving-vs-investing': typeof EnBlogSavingVsInvestingRoute
   '/en/blog/saving-while-receiving-benefits': typeof EnBlogSavingWhileReceivingBenefitsRoute
@@ -1781,6 +1797,7 @@ export interface FileRoutesByTo {
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
   '/blog/ahorrar-o-pagar-deudas': typeof BlogAhorrarOPagarDeudasRoute
   '/blog/ahorrar-pesos-o-dolares-republica-dominicana': typeof BlogAhorrarPesosODolaresRepublicaDominicanaRoute
+  '/blog/ahorrar-sin-perder-ath-movil-puerto-rico': typeof BlogAhorrarSinPerderAthMovilPuertoRicoRoute
   '/blog/ahorrar-viaje-republica-dominicana-dolares-euros': typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
@@ -1914,6 +1931,7 @@ export interface FileRoutesByTo {
   '/en/blog/save-in-bitcoin-or-digital-dollars': typeof EnBlogSaveInBitcoinOrDigitalDollarsRoute
   '/en/blog/save-or-pay-off-debt': typeof EnBlogSaveOrPayOffDebtRoute
   '/en/blog/save-pesos-or-dollars-dominican-republic': typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
+  '/en/blog/save-without-losing-ath-movil-puerto-rico': typeof EnBlogSaveWithoutLosingAthMovilPuertoRicoRoute
   '/en/blog/saving-dollars-from-colombia': typeof EnBlogSavingDollarsFromColombiaRoute
   '/en/blog/saving-vs-investing': typeof EnBlogSavingVsInvestingRoute
   '/en/blog/saving-while-receiving-benefits': typeof EnBlogSavingWhileReceivingBenefitsRoute
@@ -2011,6 +2029,7 @@ export interface FileRoutesById {
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
   '/blog/ahorrar-o-pagar-deudas': typeof BlogAhorrarOPagarDeudasRoute
   '/blog/ahorrar-pesos-o-dolares-republica-dominicana': typeof BlogAhorrarPesosODolaresRepublicaDominicanaRoute
+  '/blog/ahorrar-sin-perder-ath-movil-puerto-rico': typeof BlogAhorrarSinPerderAthMovilPuertoRicoRoute
   '/blog/ahorrar-viaje-republica-dominicana-dolares-euros': typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   '/blog/ahorrar-vs-invertir': typeof BlogAhorrarVsInvertirRoute
   '/blog/ahorrar-y-recibir-ayudas': typeof BlogAhorrarYRecibirAyudasRoute
@@ -2144,6 +2163,7 @@ export interface FileRoutesById {
   '/en/blog/save-in-bitcoin-or-digital-dollars': typeof EnBlogSaveInBitcoinOrDigitalDollarsRoute
   '/en/blog/save-or-pay-off-debt': typeof EnBlogSaveOrPayOffDebtRoute
   '/en/blog/save-pesos-or-dollars-dominican-republic': typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
+  '/en/blog/save-without-losing-ath-movil-puerto-rico': typeof EnBlogSaveWithoutLosingAthMovilPuertoRicoRoute
   '/en/blog/saving-dollars-from-colombia': typeof EnBlogSavingDollarsFromColombiaRoute
   '/en/blog/saving-vs-investing': typeof EnBlogSavingVsInvestingRoute
   '/en/blog/saving-while-receiving-benefits': typeof EnBlogSavingWhileReceivingBenefitsRoute
@@ -2242,6 +2262,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-en-dolares-desde-colombia'
     | '/blog/ahorrar-o-pagar-deudas'
     | '/blog/ahorrar-pesos-o-dolares-republica-dominicana'
+    | '/blog/ahorrar-sin-perder-ath-movil-puerto-rico'
     | '/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
@@ -2375,6 +2396,7 @@ export interface FileRouteTypes {
     | '/en/blog/save-in-bitcoin-or-digital-dollars'
     | '/en/blog/save-or-pay-off-debt'
     | '/en/blog/save-pesos-or-dollars-dominican-republic'
+    | '/en/blog/save-without-losing-ath-movil-puerto-rico'
     | '/en/blog/saving-dollars-from-colombia'
     | '/en/blog/saving-vs-investing'
     | '/en/blog/saving-while-receiving-benefits'
@@ -2471,6 +2493,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-en-dolares-desde-colombia'
     | '/blog/ahorrar-o-pagar-deudas'
     | '/blog/ahorrar-pesos-o-dolares-republica-dominicana'
+    | '/blog/ahorrar-sin-perder-ath-movil-puerto-rico'
     | '/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
@@ -2604,6 +2627,7 @@ export interface FileRouteTypes {
     | '/en/blog/save-in-bitcoin-or-digital-dollars'
     | '/en/blog/save-or-pay-off-debt'
     | '/en/blog/save-pesos-or-dollars-dominican-republic'
+    | '/en/blog/save-without-losing-ath-movil-puerto-rico'
     | '/en/blog/saving-dollars-from-colombia'
     | '/en/blog/saving-vs-investing'
     | '/en/blog/saving-while-receiving-benefits'
@@ -2700,6 +2724,7 @@ export interface FileRouteTypes {
     | '/blog/ahorrar-en-dolares-desde-colombia'
     | '/blog/ahorrar-o-pagar-deudas'
     | '/blog/ahorrar-pesos-o-dolares-republica-dominicana'
+    | '/blog/ahorrar-sin-perder-ath-movil-puerto-rico'
     | '/blog/ahorrar-viaje-republica-dominicana-dolares-euros'
     | '/blog/ahorrar-vs-invertir'
     | '/blog/ahorrar-y-recibir-ayudas'
@@ -2833,6 +2858,7 @@ export interface FileRouteTypes {
     | '/en/blog/save-in-bitcoin-or-digital-dollars'
     | '/en/blog/save-or-pay-off-debt'
     | '/en/blog/save-pesos-or-dollars-dominican-republic'
+    | '/en/blog/save-without-losing-ath-movil-puerto-rico'
     | '/en/blog/saving-dollars-from-colombia'
     | '/en/blog/saving-vs-investing'
     | '/en/blog/saving-while-receiving-benefits'
@@ -2930,6 +2956,7 @@ export interface RootRouteChildren {
   BlogAhorrarEnDolaresDesdeColombiaRoute: typeof BlogAhorrarEnDolaresDesdeColombiaRoute
   BlogAhorrarOPagarDeudasRoute: typeof BlogAhorrarOPagarDeudasRoute
   BlogAhorrarPesosODolaresRepublicaDominicanaRoute: typeof BlogAhorrarPesosODolaresRepublicaDominicanaRoute
+  BlogAhorrarSinPerderAthMovilPuertoRicoRoute: typeof BlogAhorrarSinPerderAthMovilPuertoRicoRoute
   BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute: typeof BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute
   BlogAhorrarVsInvertirRoute: typeof BlogAhorrarVsInvertirRoute
   BlogAhorrarYRecibirAyudasRoute: typeof BlogAhorrarYRecibirAyudasRoute
@@ -3063,6 +3090,7 @@ export interface RootRouteChildren {
   EnBlogSaveInBitcoinOrDigitalDollarsRoute: typeof EnBlogSaveInBitcoinOrDigitalDollarsRoute
   EnBlogSaveOrPayOffDebtRoute: typeof EnBlogSaveOrPayOffDebtRoute
   EnBlogSavePesosOrDollarsDominicanRepublicRoute: typeof EnBlogSavePesosOrDollarsDominicanRepublicRoute
+  EnBlogSaveWithoutLosingAthMovilPuertoRicoRoute: typeof EnBlogSaveWithoutLosingAthMovilPuertoRicoRoute
   EnBlogSavingDollarsFromColombiaRoute: typeof EnBlogSavingDollarsFromColombiaRoute
   EnBlogSavingVsInvestingRoute: typeof EnBlogSavingVsInvestingRoute
   EnBlogSavingWhileReceivingBenefitsRoute: typeof EnBlogSavingWhileReceivingBenefitsRoute
@@ -3406,6 +3434,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/ahorrar-pesos-o-dolares-republica-dominicana'
       fullPath: '/blog/ahorrar-pesos-o-dolares-republica-dominicana'
       preLoaderRoute: typeof BlogAhorrarPesosODolaresRepublicaDominicanaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/ahorrar-sin-perder-ath-movil-puerto-rico': {
+      id: '/blog/ahorrar-sin-perder-ath-movil-puerto-rico'
+      path: '/blog/ahorrar-sin-perder-ath-movil-puerto-rico'
+      fullPath: '/blog/ahorrar-sin-perder-ath-movil-puerto-rico'
+      preLoaderRoute: typeof BlogAhorrarSinPerderAthMovilPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/ahorrar-viaje-republica-dominicana-dolares-euros': {
@@ -4339,6 +4374,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogSavePesosOrDollarsDominicanRepublicRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/save-without-losing-ath-movil-puerto-rico': {
+      id: '/en/blog/save-without-losing-ath-movil-puerto-rico'
+      path: '/en/blog/save-without-losing-ath-movil-puerto-rico'
+      fullPath: '/en/blog/save-without-losing-ath-movil-puerto-rico'
+      preLoaderRoute: typeof EnBlogSaveWithoutLosingAthMovilPuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/saving-dollars-from-colombia': {
       id: '/en/blog/saving-dollars-from-colombia'
       path: '/en/blog/saving-dollars-from-colombia'
@@ -4758,6 +4800,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogAhorrarOPagarDeudasRoute: BlogAhorrarOPagarDeudasRoute,
   BlogAhorrarPesosODolaresRepublicaDominicanaRoute:
     BlogAhorrarPesosODolaresRepublicaDominicanaRoute,
+  BlogAhorrarSinPerderAthMovilPuertoRicoRoute:
+    BlogAhorrarSinPerderAthMovilPuertoRicoRoute,
   BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute:
     BlogAhorrarViajeRepublicaDominicanaDolaresEurosRoute,
   BlogAhorrarVsInvertirRoute: BlogAhorrarVsInvertirRoute,
@@ -4933,6 +4977,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogSaveOrPayOffDebtRoute: EnBlogSaveOrPayOffDebtRoute,
   EnBlogSavePesosOrDollarsDominicanRepublicRoute:
     EnBlogSavePesosOrDollarsDominicanRepublicRoute,
+  EnBlogSaveWithoutLosingAthMovilPuertoRicoRoute:
+    EnBlogSaveWithoutLosingAthMovilPuertoRicoRoute,
   EnBlogSavingDollarsFromColombiaRoute: EnBlogSavingDollarsFromColombiaRoute,
   EnBlogSavingVsInvestingRoute: EnBlogSavingVsInvestingRoute,
   EnBlogSavingWhileReceivingBenefitsRoute:

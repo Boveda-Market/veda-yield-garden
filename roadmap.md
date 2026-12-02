@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Artículo aprobado sobre ahorrar sin perder ATH Móvil: ES/EN, portada, fuentes y revisión web/celular; listo para solicitar la publicación del sitio.
+
 - [x] Ampliar «Foros y opiniones» con Quora, quejas y experiencias en búsquedas y contexto de borradores ES/EN.
 
 - [x] Etiqueta «Proveedor de liquidez» y subtítulo aprobado en la portada principal, ES/EN; verificados web y celular.

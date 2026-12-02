@@ -54,9 +54,12 @@ import debtBuyerCoverAsset from "@/assets/blog/debt-buyer-letter.jpg.asset.json"
 import creditChatgptCoverAsset from "@/assets/blog/credit-chatgpt-redacted-report.jpg.asset.json";
 import creditRepairCoverAsset from "@/assets/blog/credit-report-car-review.jpg.asset.json";
 
-type Scene = "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+import athSavingsCover from "@/assets/blog/ath-savings-cover.jpg.asset.json";
+
+type Scene = "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/ahorrar-sin-perder-ath-movil-puerto-rico": "athsavings",
   "/blog/como-reparar-credito-usando-chatgpt-puerto-rico": "creditchatgpt",
   "/blog/reparar-credito-gratis-puerto-rico": "creditrepair",
   "/blog/te-cobra-otra-compania-puerto-rico": "debtbuyer",
@@ -113,6 +116,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  athsavings: {
+    url: athSavingsCover.url, width: 1200, height: 675,
+    altEs: "Ilustración en tinta y acuarela: una mujer en una cocina de Caguas revisa un pago en el celular y organiza recibos en dos sobres, junto a una calculadora y café; por la ventana se ven una palma y casas de colores.",
+    altEn: "Ink-and-watercolor illustration: a woman in a Caguas kitchen checks a payment on her phone and sorts receipts into two envelopes beside a calculator and coffee; a palm tree and colorful houses appear through the window.",
+    capEs: "Escena ilustrativa: pagar con comodidad y guardar tus ahorros pueden ser trabajos de cuentas distintas.",
+    capEn: "Illustrative scene: convenient payments and saving can be jobs for different accounts.",
+  },
   creditchatgpt: {
     url: creditChatgptCoverAsset.url, width: 1792, height: 1008,
     altEs: "Ilustración en tinta y acuarela: de noche, un joven en su mesa en Puerto Rico tacha con marcador negro los datos personales de su informe de crédito antes de usar un chat en su laptop, junto a una taza de café, un sobre y una carta impresa; por la ventana, una palma y un poste de luz.",

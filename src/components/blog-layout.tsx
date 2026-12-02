@@ -19,6 +19,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/ahorrar-sin-perder-ath-movil-puerto-rico", toEn: "/en/blog/save-without-losing-ath-movil-puerto-rico", date: "2026-12-02", minutes: 6, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Cómo ahorrar sin perder ATH Móvil en Puerto Rico",
+    titleEn: "How to Save Without Losing ATH Móvil in Puerto Rico",
+    desc: "Conserva la comodidad de ATH Móvil y compara dónde guardar tus ahorros: separación de gastos, intereses netos, transferencias y protección de depósitos.",
+    descEn: "Keep the convenience of ATH Móvil while comparing where to save: separate spending, compare net interest, test transfers and check deposit protection.",
+  },
+  {
     to: "/blog/como-reparar-credito-usando-chatgpt-puerto-rico", toEn: "/en/blog/repair-credit-using-chatgpt-puerto-rico", date: "2026-12-01", minutes: 6, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "Cómo reparar tu crédito usando ChatGPT: qué sí hace la IA y qué errores evitar en Puerto Rico",
