@@ -73,6 +73,19 @@ describe("deposit dollars sheet", () => {
     expect(screen.getByRole("button", { name: /Enviar dólares desde mi Coinbase/ })).toBeEnabled();
     expect(screen.getByRole("button", { name: /Traes cbBTC o TRUMP/ })).toBeEnabled();
   });
+  it("puts the cbBTC/TRUMP guide second, right under the Coinbase card", () => {
+    render(<BuyUsdc />);
+    fireEvent.click(screen.getByRole("button", { name: /Depositar dólares/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Coinbase.*Recomendado/ }));
+    const grid = screen.getByText("Elige cómo traer tu dinero").closest("div.grid");
+    const cards = Array.from(grid?.children ?? []).map((el) => el.textContent ?? "");
+    const coinbase = cards.findIndex((t) => t.includes("Elige cómo traer tu dinero"));
+    const coins = cards.findIndex((t) => t.includes("Traes cbBTC o TRUMP"));
+    const buy = cards.findIndex((t) => t.startsWith("Comprar dólares"));
+    expect(coinbase).toBeGreaterThanOrEqual(0);
+    expect(coins).toBe(coinbase + 1);
+    expect(buy).toBe(coins + 1);
+  });
   it("puts Coinbase first and marked recommended, with the transfer option below", () => {
     render(<BuyUsdc />);
     fireEvent.click(screen.getByRole("button", { name: /Depositar dólares/ }));
