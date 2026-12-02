@@ -85,7 +85,7 @@ export function GuideLayout({ title, intro, minutes, current, children, en }: { 
     <h1 className="mt-3 font-display text-3xl font-bold leading-tight">{title}</h1>
     <p className="mt-2 text-xs text-muted-foreground">{t("Lectura de {n} min · Guía de Bóveda Market", { n: minutes })}</p>
     <p className="mt-5 text-base leading-7 text-foreground/90">{intro}</p>
-    <article className="mt-8 space-y-8 text-sm leading-7 text-muted-foreground [&_h2]:mb-2 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-foreground [&_li]:ml-5 [&_ol]:list-decimal [&_ul]:list-disc [&_strong]:text-foreground">{isEn ? en.body : children}</article>
+    <article className="mt-8 space-y-8 text-sm leading-7 text-muted-foreground [&_h2]:mb-2 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-foreground [&_li]:ml-5 [&_ol]:list-decimal [&_ul]:list-disc [&_strong]:text-foreground [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4">{isEn ? en.body : children}</article>
     <section className="mt-10 rounded-2xl border border-primary/30 bg-primary/10 p-6">
       <h2 className="font-display text-lg font-semibold">{t("Empieza a tu ritmo")}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{t("Abre tu billetera en dólares en un minuto con Google y empieza con poco. Retiras cuando quieras.")}</p>
