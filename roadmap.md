@@ -30,3 +30,5 @@
 - [x] Quitar la gráfica pendiente de Portafolio con saldo; pruebas 21/21 y pulso público verificado en web/celular (cuenta privada no disponible).
 
 - [x] Depósito guiado cbBTC/TRUMP desde Coinbase con Sofía (activación con la misma moneda, cambio y depósito con progreso); pendiente probar con una cuenta real que reciba las monedas.
+
+- [ ] Menú «Depositar dólares»: dejarlo de solo tres opciones (pendiente: cuál quitar).
