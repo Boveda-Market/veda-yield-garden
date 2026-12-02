@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PostLayout, postHead } from "@/components/blog-layout";
-import { Callout, Checklist } from "@/components/blog-visuals";
+import { Callout, Checklist, SofiaTip } from "@/components/blog-visuals";
 
 const P = "/blog/que-hacer-despues-de-ganar-en-un-casino";
 
@@ -11,6 +11,9 @@ export function Page() { return <PostLayout path={P} es={ES} enBody={EN} />; }
 
 const ES = <>
   <p><strong>Una buena idea puede ser comprar Bitcoin en Coinbase y guardarlo.</strong> Pero eso nada más no genera nada: las monedas se quedan quietas esperando que el precio suba. Si holdeas en la <strong>Bóveda Bitcoin</strong>, holdeas el dinero que te ganaste y además puedes generar comisiones con la actividad del mercado de Bitcoin.</p>
+  <SofiaTip kicker="Consejo de Sofía">
+    <strong>Sofía:</strong> Si ya tienes Bitcoin o vas a comprarlo, mira la <Link to="/guias/como-traer-bitcoin">guía de 3 pasos para ponerlo a trabajar →</Link>
+  </SofiaTip>
   <h2>El premio llega rápido; también puede irse rápido</h2>
   <p>Un amigo se ganó hace poco varios miles de dólares jugando Bombs en Bovada, el conocido casino online. La emoción de ver cómo una jugada multiplica el saldo en la pantalla es enorme.</p>
   <p>El problema viene después. Una parte se va en compras impulsivas y la otra en la tentación más peligrosa: dejar el saldo dentro del casino (Bovada, Stake o cualquier otro) y seguir jugando hasta devolvérselo a la casa.</p>
@@ -32,7 +35,10 @@ const ES = <>
 </>;
 
 const EN = <>
-  <p><strong>Buy Bitcoin and hold it.</strong> But holding alone earns nothing: the coins sit still waiting for the price to rise. If you hold in the <strong>Bitcoin Vault</strong>, you keep the money you won and can also earn fees from Bitcoin market activity.</p>
+  <p><strong>Una buena idea puede ser comprar Bitcoin en Coinbase y guardarlo.</strong> But holding alone earns nothing: the coins sit still waiting for the price to rise. If you hold in the <strong>Bitcoin Vault</strong>, you keep the money you won and can also earn fees from Bitcoin market activity.</p>
+  <SofiaTip kicker="Sofía's tip">
+    <strong>Sofía:</strong> If you already have Bitcoin or plan to buy some, see the <Link to="/en/guides/how-to-bring-bitcoin">3-step guide to put it to work →</Link>
+  </SofiaTip>
   <h2>The win arrives fast; it can leave just as fast</h2>
   <p>A friend recently won several thousand dollars playing Bombs on Bovada, the well-known online casino. Watching one play multiply the balance on your screen is a rush.</p>
   <p>The trouble comes next. Part goes to impulse purchases and the rest to the most dangerous temptation: leaving the balance in the casino (Bovada, Stake or any other) and playing until the house gets it back.</p>

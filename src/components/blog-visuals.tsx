@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Check, X } from "lucide-react";
+import { Check, Headset, X } from "lucide-react";
 
 /** Reusable, theme-token visuals for blog posts: photo, stat cards, bar chart, donut and comparison table. */
 export function Figure({ src, alt, caption }: { src: string; alt: string; caption?: ReactNode }) {
@@ -94,6 +94,17 @@ export function ProsCons({ prosTitle, consTitle, pros, cons }: { prosTitle: stri
 /** A short highlighted line for the one thing the reader must not forget. */
 export function Callout({ children }: { children: ReactNode }) {
   return <p className="rounded-2xl border border-primary/30 bg-primary/10 p-4 text-sm font-medium leading-6 text-foreground">{children}</p>;
+}
+
+/** Sofía's highlighted tip card: her lavender headset disc plus one actionable line. */
+export function SofiaTip({ kicker, children }: { kicker: string; children: ReactNode }) {
+  return <div className="not-prose my-2 flex items-start gap-3 rounded-2xl border border-sofia/30 bg-sofia/10 p-4">
+    <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-sofia-disc text-sofia shadow-sofia ring-2 ring-sofia/40"><Headset className="size-5" /></span>
+    <div className="min-w-0">
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-sofia-text">{kicker}</p>
+      <p className="mt-1 text-sm leading-6 text-foreground [&_a]:font-medium [&_a]:text-sofia-text [&_a]:underline [&_a]:underline-offset-4">{children}</p>
+    </div>
+  </div>;
 }
 
 /** A short numbered list the reader can run through in seconds. */
