@@ -31,4 +31,4 @@
 
 - [x] Depósito guiado cbBTC/TRUMP desde Coinbase con Sofía (activación con la misma moneda, cambio y depósito con progreso); pendiente probar con una cuenta real que reciba las monedas.
 
-- [ ] Menú «Depositar dólares»: dejarlo de solo tres opciones (pendiente: cuál quitar).
+- [x] Menú «Depositar dólares»: quitar «Enviar dólares desde mi Coinbase» (ya está en «Transferir desde otra app») y la tarjeta de texto «Coinbase · Elige cómo traer tu dinero»; el logo pasa a la fila «Comprar dólares» y el botón de volver sube a la cabecera.
