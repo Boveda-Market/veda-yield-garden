@@ -39,7 +39,7 @@ describe("blog ideas", () => {
   it("keeps the actual query even when a local variant is suggested by the model", async () => {
     const idea = { titleEs: "Ahorro local", titleEn: "Local savings", query: "cómo ahorrar en una cooperativa", intent: "dudas", why: "Ahorro", score: 8 };
     generateResponse.mockResolvedValueOnce(reply({ ideas: [idea, { ...idea, query: `${idea.query} en Puerto Rico` }] }));
-    const result = await rankIdeas({ dudas: [idea.query], miedos: [], comparativas: [] }, [], "pr");
+    const result = await rankIdeas({ dudas: [idea.query], miedos: [], comparativas: [], foros: [] }, [], "pr");
     expect(result.map((entry) => entry.query)).toEqual(["cómo ahorrar en una cooperativa"]);
   });
   it("keeps all three cluster ideas with longer justifications", async () => {
@@ -48,7 +48,7 @@ describe("blog ideas", () => {
       intent, why: "x".repeat(600 + index * 20), score: 8,
     }));
     generateResponse.mockResolvedValueOnce(reply({ ideas }));
-    const result = await rankIdeas({ dudas: ["bitcoin dudas"], miedos: ["bitcoin miedos"], comparativas: ["bitcoin comparativas"] }, []);
+    const result = await rankIdeas({ dudas: ["bitcoin dudas"], miedos: ["bitcoin miedos"], comparativas: ["bitcoin comparativas"], foros: [] }, []);
     expect(result).toHaveLength(3);
     expect(new Set(result.map((idea) => idea.intent)).size).toBe(3);
     expect(result.map((idea) => idea.why.length)).toEqual([600, 620, 640]);
@@ -62,7 +62,7 @@ describe("blog ideas", () => {
   it("matches accent and spacing variations while preserving the real query and rejecting invented ones", async () => {
     const idea = { titleEs: "Tema de ahorro", titleEn: "Savings topic", query: "  COMO   ahorrar dólares  ", intent: "dudas", why: "x".repeat(600), score: 8 };
     generateResponse.mockResolvedValueOnce(reply({ ideas: [idea, { ...idea, query: "cómo ahorrar dólares en Puerto Rico" }, { ...idea, query: "cómo ahorrar dólares" }] }));
-    const result = await rankIdeas({ dudas: ["cómo ahorrar dólares"], miedos: [], comparativas: [] }, []);
+    const result = await rankIdeas({ dudas: ["cómo ahorrar dólares"], miedos: [], comparativas: [], foros: [] }, []);
     expect(result.map((entry) => entry.query)).toEqual(["cómo ahorrar dólares"]);
   });
   it("returns both draft languages without changing the publication workflow", async () => {
@@ -76,7 +76,7 @@ describe("forum experiences", () => {
   it("passes forum phrases to ranking without letting them replace the real query", async () => {
     const idea = { titleEs: "Ahorro local", titleEn: "Local savings", query: "cuenta de ahorro", intent: "dudas", why: "Ahorro", score: 8 };
     generateResponse.mockResolvedValueOnce(reply({ ideas: [idea, { ...idea, query: "cuenta de ahorro reddit" }] }));
-    const result = await rankIdeas({ dudas: ["cuenta de ahorro"], miedos: [], comparativas: [] }, [], "pr", ["cuenta de ahorro reddit"]);
+    const result = await rankIdeas({ dudas: ["cuenta de ahorro"], miedos: [], comparativas: [], foros: [] }, [], "pr", ["cuenta de ahorro reddit"]);
     expect(String(generateResponse.mock.calls.at(-1)?.[0]?.input)).toContain("cuenta de ahorro reddit");
     expect(result.map((r) => r.query)).toEqual(["cuenta de ahorro"]);
   });
