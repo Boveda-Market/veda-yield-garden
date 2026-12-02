@@ -10,7 +10,7 @@ export const HERO_VARIANTS: readonly { title: string; sub: string; theme?: "gta6
   { title: "¿Tus monedas están paradas en tu billetera? Pon el Piloto Automático a trabajar.", sub: "Trae tu propio SOL, dólares o monedas desde cualquier billetera o exchange. Bóveda Market las conecta con la liquidez de bóvedas públicas y el Piloto Automático rebalancea y cobra comisiones por ti 24/7.", theme: "own" },
   { title: "Haz que tus intereses generen más intereses.", sub: "Los intereses nacen de los intercambios en pools públicos. Bóveda Market es solo la interfaz que te conecta y automatiza la reinversión con el Piloto Automático.", theme: "compound" },
   { title: "Ahorra Bitcoin y los intereses son tuyos.", sub: "Tu Bóveda Bitcoin cobra comisiones de cada compra y venta del mercado y los intereses van directo a tu propia billetera. Empiezas con dólares digitales y retiras cuando quieras.", theme: "btcsave" },
-  { title: "Genera intereses en dólares sin hacer trading.", sub: "Pon tus dólares digitales a trabajar en el mercado cripto desde tu celular. Bóveda Market conecta tu depósito con bóvedas públicas y automatiza su gestión, sin que tengas que comprar y vender a mano. Los intereses dependen de la actividad del mercado.", theme: "bold" },
+  { title: "Genera intereses en dólares sin hacer trading.", sub: "Conviértete en proveedor de liquidez con un solo clic. Genera comisiones en cada intercambio y acumula valor con el mercado.", theme: "bold" },
 ];
 
 /** Own address of each home version (same order as HERO_VARIANTS). */

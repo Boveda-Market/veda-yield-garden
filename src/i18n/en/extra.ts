@@ -2158,7 +2158,7 @@ export const extra: Record<string, string> = {
   "Recibirás {n} dólares disponibles.": "You will receive {n} available dollars.",
   "Escribe el monto en {app}. Al llegar, se convierte a dólares disponibles al cambio de ese momento.": "Type the amount in {app}. When it arrives, it converts to available dollars at that moment's rate.",
   "Genera intereses en dólares sin hacer trading.": "Earn interest in dollars without trading.",
-  "Pon tus dólares digitales a trabajar en el mercado cripto desde tu celular. Bóveda Market conecta tu depósito con bóvedas públicas y automatiza su gestión, sin que tengas que comprar y vender a mano. Los intereses dependen de la actividad del mercado.": "Put your digital dollars to work in the crypto market from your phone. Bóveda Market connects your deposit to public vaults and automates their management, without you having to buy and sell manually. Interest depends on market activity.",
+  "Conviértete en proveedor de liquidez con un solo clic. Genera comisiones en cada intercambio y acumula valor con el mercado.": "Become a liquidity provider with a single click. Earn fees from each trade and build value with the market.",
   "¿Cuánto podrías generar en intereses?": "How much interest could you earn?",
   "Ejemplo con intereses anuales de entre 50% y 120%. Los intereses reales cambian cada día según la actividad del mercado.": "Example with annual interest between 50% and 120%. Real interest changes every day with market activity.",
   "Si depositas": "If you deposit",
