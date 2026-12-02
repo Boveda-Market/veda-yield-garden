@@ -60,15 +60,24 @@ describe("deposit dollars sheet", () => {
   ])("measures selection of %s independently of checkout success", async (label, method) => {
     render(<BuyUsdc />);
     fireEvent.click(screen.getByRole("button", { name: /Depositar dólares/ }));
-    fireEvent.click(screen.getByRole("button", { name: method === "coinbase" ? /^Coinbase.*Recomendado/ : label }));
+    if (method === "coinbase") { fireEvent.click(screen.getByRole("button", { name: /^Coinbase.*Recomendado/ })); expect(track).not.toHaveBeenCalled(); fireEvent.click(screen.getByRole("button", { name: /^Comprar dólares/ })); }
+    else fireEvent.click(screen.getByRole("button", { name: label }));
     expect(track).toHaveBeenCalledExactlyOnceWith("project.deposit_method_selected", { method, list: "methods" });
     await screen.findByRole("alert");
+  });
+  it("groups every Coinbase option behind the recommended card", () => {
+    render(<BuyUsdc />);
+    fireEvent.click(screen.getByRole("button", { name: /Depositar dólares/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Coinbase.*Recomendado/ }));
+    expect(screen.getByRole("button", { name: /^Comprar dólares/ })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /Enviar dólares desde mi Coinbase/ })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /Traes cbBTC o TRUMP/ })).toBeEnabled();
   });
   it("puts Coinbase first and marked recommended, with the transfer option below", () => {
     render(<BuyUsdc />);
     fireEvent.click(screen.getByRole("button", { name: /Depositar dólares/ }));
     const cards = screen.getAllByRole("button").map((el) => el.textContent ?? "").filter((t) => t.trim().length > 0);
-    const coinbase = cards.findIndex((t) => t.includes("Coinbase") && t.includes("USDC"));
+    const coinbase = cards.findIndex((t) => t.includes("Coinbase") && t.includes("Recomendado"));
     const transfer = cards.findIndex((t) => t.includes("Transferir desde otra app"));
     expect(coinbase).toBeGreaterThanOrEqual(0);
     expect(transfer).toBeGreaterThanOrEqual(0);
