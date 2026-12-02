@@ -23,5 +23,5 @@ describe("coin arrival card", () => {
 describe("coin charge", () => {
   it("adds a 1.5% buffer rounded up", () => { expect(coinChargeWithBuffer(10_000n)).toBe(10_150n); expect(coinChargeWithBuffer(1n)).toBe(2n); });
   it("takes the charge from the same coin", () => { expect(coinAfterCharge(100n, 30n)).toBe(70n); expect(coinAfterCharge(20n, 30n)).toBe(0n); });
-  it("cbBTC and TRUMP stay out of Mi Billetera", () => { expect(VAULT_ONLY_COINS).toEqual(["cbBTC", "TRUMP"]); });
+  it("cbBTC and TRUMP are the guided coins: they count in the total but never get their own balance button", () => { expect(VAULT_ONLY_COINS).toEqual(["cbBTC", "TRUMP"]); });
 });
