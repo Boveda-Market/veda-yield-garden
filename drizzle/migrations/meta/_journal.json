@@ -211,6 +211,13 @@
       "when": 1796044582900,
       "tag": "0029_lock_wallets_presence",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796177889254,
+      "tag": "0030_blog_ideas_foros_intent",
+      "breakpoints": true
     }
   ]
 }

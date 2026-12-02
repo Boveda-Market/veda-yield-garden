@@ -1,0 +1,2 @@
+ALTER TABLE public.blog_topic_ideas DROP CONSTRAINT IF EXISTS blog_topic_ideas_intent_check;
+ALTER TABLE public.blog_topic_ideas ADD CONSTRAINT blog_topic_ideas_intent_check CHECK (intent IN ('dudas','miedos','comparativas','foros'));

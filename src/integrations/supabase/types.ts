@@ -23,6 +23,7 @@ export type Database = {
           privy_user_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar?: string
           created_at?: string
@@ -50,6 +51,7 @@ export type Database = {
           privy_user_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           audience?: string
           channel: string
@@ -83,6 +85,7 @@ export type Database = {
           signature: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           affiliate_privy_id: string
           commission_raw: number
@@ -122,6 +125,7 @@ export type Database = {
           share_bps: number
           times_used: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -146,6 +150,7 @@ export type Database = {
           privy_user_id: string
           redeemed_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           privy_user_id: string
@@ -167,6 +172,7 @@ export type Database = {
           share_bps: number
           tier: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -193,6 +199,7 @@ export type Database = {
           privy_user_id: string | null
           screen: string
         }
+        ComputedFields: never
         Insert: {
           first_seen?: string
           id: string
@@ -223,6 +230,7 @@ export type Database = {
           wallet: string
           wallet_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           enabled?: boolean
@@ -268,6 +276,7 @@ export type Database = {
           title_es: string
           why: string
         }
+        ComputedFields: never
         Insert: {
           country?: string
           created_at?: string
@@ -313,6 +322,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           btc: string
           created_at?: string
@@ -340,6 +350,7 @@ export type Database = {
           first_at: string
           privy_user_id: string
         }
+        ComputedFields: never
         Insert: {
           first_at?: string
           privy_user_id: string
@@ -358,6 +369,7 @@ export type Database = {
           email: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           consent_version: string
           consented_at?: string
@@ -398,6 +410,7 @@ export type Database = {
           updated_at: string
           wallet: string
         }
+        ComputedFields: never
         Insert: {
           baseline_micro?: string | null
           closed?: boolean
@@ -453,6 +466,7 @@ export type Database = {
           privy_user_id: string
           sent_at: string
         }
+        ComputedFields: never
         Insert: {
           outcome: string
           position: string
@@ -474,6 +488,7 @@ export type Database = {
           referred_privy_id: string
           wallet: string | null
         }
+        ComputedFields: never
         Insert: {
           affiliate_privy_id: string
           created_at?: string
@@ -507,6 +522,7 @@ export type Database = {
           updated_at: string
           wallet: string
         }
+        ComputedFields: never
         Insert: {
           completed_notified?: boolean
           created_at?: string
@@ -553,6 +569,7 @@ export type Database = {
           trump_position: string
           wallet: string
         }
+        ComputedFields: never
         Insert: {
           btc_position: string
           created_at?: string
@@ -577,6 +594,7 @@ export type Database = {
           service: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           first_down_at?: string | null
           operator_alerted?: boolean
@@ -606,6 +624,7 @@ export type Database = {
           username: string | null
           wallet: string | null
         }
+        ComputedFields: never
         Insert: {
           alerts_enabled?: boolean
           chat_id?: number | null
@@ -642,6 +661,7 @@ export type Database = {
           status: string
           wallet: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -667,15 +687,16 @@ export type Database = {
           created_at: string
           decoder: number
           flow: Json | null
-          records: Json
+          records: NonNullable<Json>
           signature: string
           wallet: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           decoder: number
           flow?: Json | null
-          records: Json
+          records: NonNullable<Json>
           signature: string
           wallet: string
         }
@@ -683,7 +704,7 @@ export type Database = {
           created_at?: string
           decoder?: number
           flow?: Json | null
-          records?: Json
+          records?: NonNullable<Json>
           signature?: string
           wallet?: string
         }
@@ -695,6 +716,7 @@ export type Database = {
           verified_at: string
           wallet: string
         }
+        ComputedFields: never
         Insert: {
           privy_user_id: string
           verified_at?: string

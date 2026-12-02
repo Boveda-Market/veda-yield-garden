@@ -14,6 +14,8 @@ describe("blog ideas", () => {
     const q = buildQueries("bitcoin", "es");
     expect(q).toContainEqual({ intent: "dudas", q: "qué es bitcoin" });
     expect(q).toContainEqual({ intent: "comparativas", q: "bitcoin vs" });
+    expect(q).toContainEqual({ intent: "foros", q: "bitcoin reddit" });
+    expect(q).toContainEqual({ intent: "foros", q: "bitcoin vale la pena" });
   });
   it("reads suggestion JSON and ignores bad shapes", () => {
     expect(parseSuggest(["x", ["a", "", 3, "b"]])).toEqual(["a", "b"]);

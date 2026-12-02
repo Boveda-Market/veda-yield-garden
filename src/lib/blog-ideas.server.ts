@@ -27,11 +27,11 @@ export async function collectQuestions(seed: string, lang: IdeaLang, country: Co
 const PROMPT = `Eres la editora SEO del blog de Bóveda Market (columna de Sofía Holdd), una app para personas que saben poco de cripto y quieren ahorrar en dólares digitales y cobrar intereses con bóvedas.
 Te paso preguntas REALES que la gente escribe en Google, agrupadas por intención. Elige las 3 mejores para un artículo que traiga visitas: alta intención de búsqueda, relacionadas con lo que ofrece la app (ahorro en dólares digitales, Bitcoin, intereses, seguridad, retiros), y que no repitan los artículos ya publicados.
 Las 3 forman un mini grupo temático (cluster) sobre la búsqueda recibida para que Google vea autoridad, no temas al azar:
-- Exactamente 1 de cada intención: 1 "comparativas" (frente a bancos, cooperativas, remesadoras, efectivo o apps locales), 1 "dudas" (barrera de entrada práctica: cómo empezar, cuánto es lo mínimo, cómo funciona) y 1 "miedos" (inflación, comisiones, seguridad, qué pasa si baja). Si una intención no tiene preguntas en la lista, elige otra pregunta distinta de otra intención.
+- Exactamente 1 de cada intención: 1 "comparativas" (frente a bancos, cooperativas, remesadoras, efectivo o apps locales), 1 "dudas" (barrera de entrada práctica: cómo empezar, cuánto es lo mínimo, cómo funciona) y 1 "miedos" (inflación, comisiones, seguridad, qué pasa si baja). Si una intención no tiene preguntas en la lista, elige otra pregunta distinta de otra intención. Si «foros» (búsquedas con reddit, opiniones o vale la pena) trae un dolor real y concreto, puede ocupar el lugar de la intención más débil.
 - Las 3 se complementan y se pueden enlazar entre sí, sin repetir el mismo ángulo.
 - Cada una debe conectarse con al menos un artículo ya publicado de la lista para el enlazado interno; descarta temas aislados.
 - Titular concreto y cotidiano para el público del país indicado, respondible con una fuente oficial o dato verificable; nada vago ni especulativo.
-Para cada una: titleEs (titular atractivo en español con tildes correctas, estilo historia cotidiana + explicación clara), titleEn (gemelo en inglés), query (la pregunta exacta de la lista, sin cambiarla), intent (dudas|miedos|comparativas), why (2-3 frases, máximo ${IDEA_WHY_MAX_LENGTH} caracteres: por qué puede traer visitas, cómo conecta con la app, qué fuente oficial o dato real la resolverá, y «Enlaza a:» con 1-2 títulos exactos de los artículos ya publicados), score (1-10, potencial de visitas).
+Para cada una: titleEs (titular atractivo en español con tildes correctas, estilo historia cotidiana + explicación clara), titleEn (gemelo en inglés), query (la pregunta exacta de la lista, sin cambiarla), intent (dudas|miedos|comparativas|foros), why (2-3 frases, máximo ${IDEA_WHY_MAX_LENGTH} caracteres: por qué puede traer visitas, cómo conecta con la app, qué fuente oficial o dato real la resolverá, y «Enlaza a:» con 1-2 títulos exactos de los artículos ya publicados), score (1-10, potencial de visitas).
 Conecta el enfoque y el motivo con el contexto local del público indicado (Puerto Rico por defecto), sin añadir palabras a la consulta real ni inventar instituciones, datos locales o volumen de búsqueda. La puntuación es una estimación editorial, no una métrica SEO medida.
 Si recibes «Experiencias de foros», úsalas para preferir temas donde la gente cuenta problemas reales (Reddit, testimonios) y menciónalo en why; nunca cambies la consulta real por una de esas frases.
 Nunca menciones Solana ni Meteora; di "dólares digitales", no USDC. Sin promesas de ganancias.`;
@@ -40,7 +40,7 @@ const SCHEMA = {
   type: "object", additionalProperties: false, required: ["ideas"],
   properties: { ideas: { type: "array", items: { type: "object", additionalProperties: false, required: ["titleEs", "titleEn", "query", "intent", "why", "score"], properties: {
     titleEs: { type: "string" }, titleEn: { type: "string" }, query: { type: "string" },
-    intent: { type: "string", enum: ["dudas", "miedos", "comparativas"] }, why: { type: "string", maxLength: IDEA_WHY_MAX_LENGTH }, score: { type: "integer" },
+    intent: { type: "string", enum: ["dudas", "miedos", "comparativas", "foros"] }, why: { type: "string", maxLength: IDEA_WHY_MAX_LENGTH }, score: { type: "integer" },
   } } } },
 } as const;
 

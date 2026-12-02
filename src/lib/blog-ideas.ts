@@ -5,7 +5,10 @@ export const INTENTS = {
   dudas: { label: "Dudas y conceptos", es: ["qué es", "cómo funciona", "cómo", "para qué sirve"], en: ["what is", "how does", "how to", "why"] },
   miedos: { label: "Miedos y objeciones", es: ["es seguro", "se puede perder", "es legal", "es estafa"], en: ["is it safe", "can you lose", "is it legal", "is it a scam"] },
   comparativas: { label: "Comparativas", es: ["vs", "o", "mejor que", "diferencia entre"], en: ["vs", "or", "better than", "difference between"] },
+  foros: { label: "Foros y opiniones", es: ["reddit", "opiniones", "vale la pena"], en: ["reddit", "reviews", "worth it"] },
 } as const;
+/** Intents whose words go after the topic ("bitcoin vs", "cash app reddit"). */
+const SUFFIX_INTENTS: readonly Intent[] = ["comparativas", "foros"];
 export type Intent = keyof typeof INTENTS;
 export type IdeaLang = "es" | "en";
 
@@ -32,7 +35,7 @@ export const seedFor = (now: number) => WEEKLY_SEEDS[Math.floor(now / (7 * 86_40
 /** Search phrases to ask the suggestion engine for one topic. */
 export function buildQueries(seed: string, lang: IdeaLang): { intent: Intent; q: string }[] {
   return (Object.keys(INTENTS) as Intent[]).flatMap((intent) =>
-    INTENTS[intent][lang].map((w) => ({ intent, q: intent === "comparativas" ? `${seed} ${w}` : `${w} ${seed}` })));
+    INTENTS[intent][lang].map((w) => ({ intent, q: SUFFIX_INTENTS.includes(intent) ? `${seed} ${w}` : `${w} ${seed}` })));
 }
 
 /** Reads Google/Bing OpenSearch JSON: [query, [suggestions...], ...]. */
@@ -46,7 +49,7 @@ export const normalizeIdeaQuery = (s: string) => s.toLowerCase().normalize("NFD"
 /** Merges suggestions by intent, dropping accent/case duplicates (first seen wins) and the bare query itself. */
 export function groupByIntent(rows: { intent: Intent; q: string; list: string[] }[], perIntent = 25): Record<Intent, string[]> {
   const seen = new Set<string>();
-  const out: Record<Intent, string[]> = { dudas: [], miedos: [], comparativas: [] };
+  const out: Record<Intent, string[]> = { dudas: [], miedos: [], comparativas: [], foros: [] };
   for (const r of rows) for (const s of r.list) {
     const k = normalizeIdeaQuery(s);
     if (k === normalizeIdeaQuery(r.q) || seen.has(k) || out[r.intent].length >= perIntent) continue;
@@ -58,7 +61,7 @@ export function groupByIntent(rows: { intent: Intent; q: string; list: string[] 
 export const IDEA_WHY_MAX_LENGTH = 1000;
 export const ideaSchema = z.object({
   titleEs: z.string().min(5).max(200), titleEn: z.string().min(5).max(200),
-  query: z.string().min(2).max(200), intent: z.enum(["dudas", "miedos", "comparativas"]),
+  query: z.string().min(2).max(200), intent: z.enum(["dudas", "miedos", "comparativas", "foros"]),
   why: z.string().min(5).max(IDEA_WHY_MAX_LENGTH), score: z.number().int().min(1).max(10),
 });
 export type BlogIdea = z.infer<typeof ideaSchema>;

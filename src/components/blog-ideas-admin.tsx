@@ -90,7 +90,7 @@ export function BlogIdeasAdmin() {
       <Button size="sm" className="mt-3" disabled={done.has(i.query)} onClick={() => void pick(i)}><Check size={15} aria-hidden />{done.has(i.query) ? t("Aprobado") : t("Aprobar tema")}</Button>
     </li>)}</ol>}
     {res && <details className="mt-4 rounded-xl border border-border p-3"><summary className="cursor-pointer text-sm font-semibold">{t("Todas las preguntas encontradas")} ({Object.values(res.groups).flat().length})</summary>
-      <div className="mt-3 grid gap-4 sm:grid-cols-3">{(Object.keys(res.groups) as Intent[]).map((k) => <div key={k}><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t(INTENTS[k].label)}</p><ul className="mt-1 space-y-1 text-sm">{res.groups[k].length ? res.groups[k].map((q) => <li key={q} className="break-words">{q}</li>) : <li className="text-muted-foreground">—</li>}</ul></div>)}</div>
+      <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{(Object.keys(res.groups) as Intent[]).map((k) => <div key={k}><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t(INTENTS[k].label)}</p><ul className="mt-1 space-y-1 text-sm">{res.groups[k].length ? res.groups[k].map((q) => <li key={q} className="break-words">{q}</li>) : <li className="text-muted-foreground">—</li>}</ul></div>)}</div>
     </details>}
     <div className="mt-5 flex items-center justify-between gap-3"><h3 className="text-sm font-semibold">{t("Temas aprobados")}</h3><Button size="sm" variant="secondary" onClick={() => void loadSaved()}>{saved ? t("Actualizar") : t("Ver temas")}</Button></div>
     {saved && (saved.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">{t("Aún no hay temas aprobados.")}</p> :
