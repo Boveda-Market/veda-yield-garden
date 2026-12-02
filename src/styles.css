@@ -694,3 +694,15 @@ html.boveda-returning .boveda-returning-cover { display: contents; }
   background-size: 14px 14px, 100% 100%, 100% 100%, 100% 100%;
   text-shadow: 0 2px 0 rgb(0 0 0 / 0.4);
 }
+
+/* Bring-Bitcoin guide: Sofía glides to the button, taps, and the result appears. 4.8s loop, off with reduced motion. */
+@keyframes sofia-glide { 0%,8% { transform: translate(0,0) scale(1); } 38%,62% { transform: translate(var(--gx),var(--gy)) scale(.92); } 92%,100% { transform: translate(0,0) scale(1); } }
+@keyframes sofia-tap { 0%,40% { opacity: 0; transform: scale(.4); } 46% { opacity: .7; } 60%,100% { opacity: 0; transform: scale(1.8); } }
+@keyframes guide-reveal { 0%,44% { opacity: 0; transform: translateY(4px); } 52%,86% { opacity: 1; transform: none; } 96%,100% { opacity: 0; } }
+@keyframes guide-type { 0%,20% { clip-path: inset(0 100% 0 0); } 40%,100% { clip-path: inset(0 0 0 0); } }
+@keyframes guide-coin { 0%,60% { opacity: 0; transform: translate(0,0); } 66% { opacity: 1; } 90% { opacity: 1; transform: translate(0,-64px) scale(.7); } 100% { opacity: 0; transform: translate(0,-64px) scale(.7); } }
+@utility animate-sofia-glide { animation: sofia-glide 4.8s ease-in-out infinite; }
+@utility animate-sofia-tap { animation: sofia-tap 4.8s ease-out infinite; }
+@utility animate-guide-reveal { animation: guide-reveal 4.8s ease-out infinite; }
+@utility animate-guide-type { animation: guide-type 4.8s steps(18) infinite; }
+@utility animate-guide-coin { animation: guide-coin 4.8s ease-in-out infinite; }

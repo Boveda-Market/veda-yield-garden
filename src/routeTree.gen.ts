@@ -121,6 +121,7 @@ import { Route as EnYourInterestRouteImport } from './routes/en/your-interest'
 import { Route as GuiasIndexRouteImport } from './routes/guias/index'
 import { Route as GuiasBitcoinCoinbaseCashAppRouteImport } from './routes/guias/bitcoin-coinbase-cash-app'
 import { Route as GuiasBovedasAltoRendimientoRouteImport } from './routes/guias/bovedas-alto-rendimiento'
+import { Route as GuiasComoTraerBitcoinRouteImport } from './routes/guias/como-traer-bitcoin'
 import { Route as GuiasGanarInteresesBitcoinRouteImport } from './routes/guias/ganar-intereses-bitcoin'
 import { Route as GuiasInvertirSinEstafasRouteImport } from './routes/guias/invertir-sin-estafas'
 import { Route as GuiasMercadosDePrediccionRouteImport } from './routes/guias/mercados-de-prediccion'
@@ -210,6 +211,7 @@ import { Route as EnGuidesBitcoinCoinbaseCashAppRouteImport } from './routes/en/
 import { Route as EnGuidesBringYourOwnCoinsRouteImport } from './routes/en/guides/bring-your-own-coins'
 import { Route as EnGuidesEarnInterestOnBitcoinRouteImport } from './routes/en/guides/earn-interest-on-bitcoin'
 import { Route as EnGuidesHighYieldVaultsRouteImport } from './routes/en/guides/high-yield-vaults'
+import { Route as EnGuidesHowToBringBitcoinRouteImport } from './routes/en/guides/how-to-bring-bitcoin'
 import { Route as EnGuidesPredictionMarketsRouteImport } from './routes/en/guides/prediction-markets'
 import { Route as EnGuidesRecoverFundsWithoutTheAppRouteImport } from './routes/en/guides/recover-funds-without-the-app'
 import { Route as EnGuidesTransferFromBilleteraRouteImport } from './routes/en/guides/transfer-from-billetera'
@@ -854,6 +856,11 @@ const GuiasBovedasAltoRendimientoRoute =
     path: '/guias/bovedas-alto-rendimiento',
     getParentRoute: () => rootRouteImport,
   } as any)
+const GuiasComoTraerBitcoinRoute = GuiasComoTraerBitcoinRouteImport.update({
+  id: '/guias/como-traer-bitcoin',
+  path: '/guias/como-traer-bitcoin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuiasGanarInteresesBitcoinRoute =
   GuiasGanarInteresesBitcoinRouteImport.update({
     id: '/guias/ganar-intereses-bitcoin',
@@ -1368,6 +1375,12 @@ const EnGuidesHighYieldVaultsRoute = EnGuidesHighYieldVaultsRouteImport.update({
   path: '/en/guides/high-yield-vaults',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnGuidesHowToBringBitcoinRoute =
+  EnGuidesHowToBringBitcoinRouteImport.update({
+    id: '/en/guides/how-to-bring-bitcoin',
+    path: '/en/guides/how-to-bring-bitcoin',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnGuidesPredictionMarketsRoute =
   EnGuidesPredictionMarketsRouteImport.update({
     id: '/en/guides/prediction-markets',
@@ -1663,6 +1676,7 @@ export interface FileRoutesByFullPath {
   '/en/your-interest': typeof EnYourInterestRoute
   '/guias/bitcoin-coinbase-cash-app': typeof GuiasBitcoinCoinbaseCashAppRoute
   '/guias/bovedas-alto-rendimiento': typeof GuiasBovedasAltoRendimientoRoute
+  '/guias/como-traer-bitcoin': typeof GuiasComoTraerBitcoinRoute
   '/guias/ganar-intereses-bitcoin': typeof GuiasGanarInteresesBitcoinRoute
   '/guias/invertir-sin-estafas': typeof GuiasInvertirSinEstafasRoute
   '/guias/mercados-de-prediccion': typeof GuiasMercadosDePrediccionRoute
@@ -1753,6 +1767,7 @@ export interface FileRoutesByFullPath {
   '/en/guides/bring-your-own-coins': typeof EnGuidesBringYourOwnCoinsRoute
   '/en/guides/earn-interest-on-bitcoin': typeof EnGuidesEarnInterestOnBitcoinRoute
   '/en/guides/high-yield-vaults': typeof EnGuidesHighYieldVaultsRoute
+  '/en/guides/how-to-bring-bitcoin': typeof EnGuidesHowToBringBitcoinRoute
   '/en/guides/prediction-markets': typeof EnGuidesPredictionMarketsRoute
   '/en/guides/recover-funds-without-the-app': typeof EnGuidesRecoverFundsWithoutTheAppRoute
   '/en/guides/transfer-from-billetera': typeof EnGuidesTransferFromBilleteraRoute
@@ -1898,6 +1913,7 @@ export interface FileRoutesByTo {
   '/en/your-interest': typeof EnYourInterestRoute
   '/guias/bitcoin-coinbase-cash-app': typeof GuiasBitcoinCoinbaseCashAppRoute
   '/guias/bovedas-alto-rendimiento': typeof GuiasBovedasAltoRendimientoRoute
+  '/guias/como-traer-bitcoin': typeof GuiasComoTraerBitcoinRoute
   '/guias/ganar-intereses-bitcoin': typeof GuiasGanarInteresesBitcoinRoute
   '/guias/invertir-sin-estafas': typeof GuiasInvertirSinEstafasRoute
   '/guias/mercados-de-prediccion': typeof GuiasMercadosDePrediccionRoute
@@ -1988,6 +2004,7 @@ export interface FileRoutesByTo {
   '/en/guides/bring-your-own-coins': typeof EnGuidesBringYourOwnCoinsRoute
   '/en/guides/earn-interest-on-bitcoin': typeof EnGuidesEarnInterestOnBitcoinRoute
   '/en/guides/high-yield-vaults': typeof EnGuidesHighYieldVaultsRoute
+  '/en/guides/how-to-bring-bitcoin': typeof EnGuidesHowToBringBitcoinRoute
   '/en/guides/prediction-markets': typeof EnGuidesPredictionMarketsRoute
   '/en/guides/recover-funds-without-the-app': typeof EnGuidesRecoverFundsWithoutTheAppRoute
   '/en/guides/transfer-from-billetera': typeof EnGuidesTransferFromBilleteraRoute
@@ -2134,6 +2151,7 @@ export interface FileRoutesById {
   '/en/your-interest': typeof EnYourInterestRoute
   '/guias/bitcoin-coinbase-cash-app': typeof GuiasBitcoinCoinbaseCashAppRoute
   '/guias/bovedas-alto-rendimiento': typeof GuiasBovedasAltoRendimientoRoute
+  '/guias/como-traer-bitcoin': typeof GuiasComoTraerBitcoinRoute
   '/guias/ganar-intereses-bitcoin': typeof GuiasGanarInteresesBitcoinRoute
   '/guias/invertir-sin-estafas': typeof GuiasInvertirSinEstafasRoute
   '/guias/mercados-de-prediccion': typeof GuiasMercadosDePrediccionRoute
@@ -2224,6 +2242,7 @@ export interface FileRoutesById {
   '/en/guides/bring-your-own-coins': typeof EnGuidesBringYourOwnCoinsRoute
   '/en/guides/earn-interest-on-bitcoin': typeof EnGuidesEarnInterestOnBitcoinRoute
   '/en/guides/high-yield-vaults': typeof EnGuidesHighYieldVaultsRoute
+  '/en/guides/how-to-bring-bitcoin': typeof EnGuidesHowToBringBitcoinRoute
   '/en/guides/prediction-markets': typeof EnGuidesPredictionMarketsRoute
   '/en/guides/recover-funds-without-the-app': typeof EnGuidesRecoverFundsWithoutTheAppRoute
   '/en/guides/transfer-from-billetera': typeof EnGuidesTransferFromBilleteraRoute
@@ -2371,6 +2390,7 @@ export interface FileRouteTypes {
     | '/en/your-interest'
     | '/guias/bitcoin-coinbase-cash-app'
     | '/guias/bovedas-alto-rendimiento'
+    | '/guias/como-traer-bitcoin'
     | '/guias/ganar-intereses-bitcoin'
     | '/guias/invertir-sin-estafas'
     | '/guias/mercados-de-prediccion'
@@ -2461,6 +2481,7 @@ export interface FileRouteTypes {
     | '/en/guides/bring-your-own-coins'
     | '/en/guides/earn-interest-on-bitcoin'
     | '/en/guides/high-yield-vaults'
+    | '/en/guides/how-to-bring-bitcoin'
     | '/en/guides/prediction-markets'
     | '/en/guides/recover-funds-without-the-app'
     | '/en/guides/transfer-from-billetera'
@@ -2606,6 +2627,7 @@ export interface FileRouteTypes {
     | '/en/your-interest'
     | '/guias/bitcoin-coinbase-cash-app'
     | '/guias/bovedas-alto-rendimiento'
+    | '/guias/como-traer-bitcoin'
     | '/guias/ganar-intereses-bitcoin'
     | '/guias/invertir-sin-estafas'
     | '/guias/mercados-de-prediccion'
@@ -2696,6 +2718,7 @@ export interface FileRouteTypes {
     | '/en/guides/bring-your-own-coins'
     | '/en/guides/earn-interest-on-bitcoin'
     | '/en/guides/high-yield-vaults'
+    | '/en/guides/how-to-bring-bitcoin'
     | '/en/guides/prediction-markets'
     | '/en/guides/recover-funds-without-the-app'
     | '/en/guides/transfer-from-billetera'
@@ -2841,6 +2864,7 @@ export interface FileRouteTypes {
     | '/en/your-interest'
     | '/guias/bitcoin-coinbase-cash-app'
     | '/guias/bovedas-alto-rendimiento'
+    | '/guias/como-traer-bitcoin'
     | '/guias/ganar-intereses-bitcoin'
     | '/guias/invertir-sin-estafas'
     | '/guias/mercados-de-prediccion'
@@ -2931,6 +2955,7 @@ export interface FileRouteTypes {
     | '/en/guides/bring-your-own-coins'
     | '/en/guides/earn-interest-on-bitcoin'
     | '/en/guides/high-yield-vaults'
+    | '/en/guides/how-to-bring-bitcoin'
     | '/en/guides/prediction-markets'
     | '/en/guides/recover-funds-without-the-app'
     | '/en/guides/transfer-from-billetera'
@@ -3077,6 +3102,7 @@ export interface RootRouteChildren {
   EnYourInterestRoute: typeof EnYourInterestRoute
   GuiasBitcoinCoinbaseCashAppRoute: typeof GuiasBitcoinCoinbaseCashAppRoute
   GuiasBovedasAltoRendimientoRoute: typeof GuiasBovedasAltoRendimientoRoute
+  GuiasComoTraerBitcoinRoute: typeof GuiasComoTraerBitcoinRoute
   GuiasGanarInteresesBitcoinRoute: typeof GuiasGanarInteresesBitcoinRoute
   GuiasInvertirSinEstafasRoute: typeof GuiasInvertirSinEstafasRoute
   GuiasMercadosDePrediccionRoute: typeof GuiasMercadosDePrediccionRoute
@@ -3167,6 +3193,7 @@ export interface RootRouteChildren {
   EnGuidesBringYourOwnCoinsRoute: typeof EnGuidesBringYourOwnCoinsRoute
   EnGuidesEarnInterestOnBitcoinRoute: typeof EnGuidesEarnInterestOnBitcoinRoute
   EnGuidesHighYieldVaultsRoute: typeof EnGuidesHighYieldVaultsRoute
+  EnGuidesHowToBringBitcoinRoute: typeof EnGuidesHowToBringBitcoinRoute
   EnGuidesPredictionMarketsRoute: typeof EnGuidesPredictionMarketsRoute
   EnGuidesRecoverFundsWithoutTheAppRoute: typeof EnGuidesRecoverFundsWithoutTheAppRoute
   EnGuidesTransferFromBilleteraRoute: typeof EnGuidesTransferFromBilleteraRoute
@@ -3989,6 +4016,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuiasBovedasAltoRendimientoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guias/como-traer-bitcoin': {
+      id: '/guias/como-traer-bitcoin'
+      path: '/guias/como-traer-bitcoin'
+      fullPath: '/guias/como-traer-bitcoin'
+      preLoaderRoute: typeof GuiasComoTraerBitcoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guias/ganar-intereses-bitcoin': {
       id: '/guias/ganar-intereses-bitcoin'
       path: '/guias/ganar-intereses-bitcoin'
@@ -4612,6 +4646,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnGuidesHighYieldVaultsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/guides/how-to-bring-bitcoin': {
+      id: '/en/guides/how-to-bring-bitcoin'
+      path: '/en/guides/how-to-bring-bitcoin'
+      fullPath: '/en/guides/how-to-bring-bitcoin'
+      preLoaderRoute: typeof EnGuidesHowToBringBitcoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/guides/prediction-markets': {
       id: '/en/guides/prediction-markets'
       path: '/en/guides/prediction-markets'
@@ -4977,6 +5018,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnYourInterestRoute: EnYourInterestRoute,
   GuiasBitcoinCoinbaseCashAppRoute: GuiasBitcoinCoinbaseCashAppRoute,
   GuiasBovedasAltoRendimientoRoute: GuiasBovedasAltoRendimientoRoute,
+  GuiasComoTraerBitcoinRoute: GuiasComoTraerBitcoinRoute,
   GuiasGanarInteresesBitcoinRoute: GuiasGanarInteresesBitcoinRoute,
   GuiasInvertirSinEstafasRoute: GuiasInvertirSinEstafasRoute,
   GuiasMercadosDePrediccionRoute: GuiasMercadosDePrediccionRoute,
@@ -5099,6 +5141,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnGuidesBringYourOwnCoinsRoute: EnGuidesBringYourOwnCoinsRoute,
   EnGuidesEarnInterestOnBitcoinRoute: EnGuidesEarnInterestOnBitcoinRoute,
   EnGuidesHighYieldVaultsRoute: EnGuidesHighYieldVaultsRoute,
+  EnGuidesHowToBringBitcoinRoute: EnGuidesHowToBringBitcoinRoute,
   EnGuidesPredictionMarketsRoute: EnGuidesPredictionMarketsRoute,
   EnGuidesRecoverFundsWithoutTheAppRoute:
     EnGuidesRecoverFundsWithoutTheAppRoute,
