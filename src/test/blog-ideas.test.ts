@@ -69,3 +69,13 @@ describe("blog ideas", () => {
     expect(await draftArticle({ titleEs: "Ahorro", titleEn: "Savings", query: "ahorrar", why: "Ahorro local", country: "pr" }, [])).toEqual(drafts);
   });
 });
+
+describe("forum experiences", () => {
+  it("passes forum phrases to ranking without letting them replace the real query", async () => {
+    const idea = { titleEs: "Ahorro local", titleEn: "Local savings", query: "cuenta de ahorro", intent: "dudas", why: "Ahorro", score: 8 };
+    generateResponse.mockResolvedValueOnce(reply({ ideas: [idea, { ...idea, query: "cuenta de ahorro reddit" }] }));
+    const result = await rankIdeas({ dudas: ["cuenta de ahorro"], miedos: [], comparativas: [] }, [], "pr", ["cuenta de ahorro reddit"]);
+    expect(String(generateResponse.mock.calls.at(-1)?.[0]?.input)).toContain("cuenta de ahorro reddit");
+    expect(result.map((r) => r.query)).toEqual(["cuenta de ahorro"]);
+  });
+});

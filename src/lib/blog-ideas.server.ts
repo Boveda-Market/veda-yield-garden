@@ -9,6 +9,14 @@ async function suggest(q: string, lang: IdeaLang, country: Country): Promise<str
   return [...(x.status === "fulfilled" ? x.value : []), ...(y.status === "fulfilled" ? y.value : [])];
 }
 
+/** Real phrases people search about forum experiences (Reddit, testimonios) for a topic; Reddit itself blocks server reads, so this uses the same public autocomplete. */
+export async function communityPhrases(topic: string, lang: IdeaLang, country: Country = "pr"): Promise<string[]> {
+  const tails = lang === "es" ? ["reddit", "experiencia", "me pasó"] : ["reddit", "experience", "happened to me"];
+  const lists = await Promise.all(tails.map((t) => suggest(`${topic} ${t}`, lang, country).catch(() => [])));
+  const seen = new Set<string>();
+  return lists.flat().map((x) => x.trim()).filter((x) => { const k = normalizeIdeaQuery(x); if (seen.has(k) || k === normalizeIdeaQuery(topic)) return false; seen.add(k); return true; }).slice(0, 15);
+}
+
 /** Real search questions for a topic, grouped by intent. */
 export async function collectQuestions(seed: string, lang: IdeaLang, country: Country = "pr"): Promise<Record<Intent, string[]>> {
   const qs = buildQueries(seed, lang);
@@ -25,6 +33,7 @@ Las 3 forman un mini grupo temático (cluster) sobre la búsqueda recibida para 
 - Titular concreto y cotidiano para el público del país indicado, respondible con una fuente oficial o dato verificable; nada vago ni especulativo.
 Para cada una: titleEs (titular atractivo en español con tildes correctas, estilo historia cotidiana + explicación clara), titleEn (gemelo en inglés), query (la pregunta exacta de la lista, sin cambiarla), intent (dudas|miedos|comparativas), why (2-3 frases, máximo ${IDEA_WHY_MAX_LENGTH} caracteres: por qué puede traer visitas, cómo conecta con la app, qué fuente oficial o dato real la resolverá, y «Enlaza a:» con 1-2 títulos exactos de los artículos ya publicados), score (1-10, potencial de visitas).
 Conecta el enfoque y el motivo con el contexto local del público indicado (Puerto Rico por defecto), sin añadir palabras a la consulta real ni inventar instituciones, datos locales o volumen de búsqueda. La puntuación es una estimación editorial, no una métrica SEO medida.
+Si recibes «Experiencias de foros», úsalas para preferir temas donde la gente cuenta problemas reales (Reddit, testimonios) y menciónalo en why; nunca cambies la consulta real por una de esas frases.
 Nunca menciones Solana ni Meteora; di "dólares digitales", no USDC. Sin promesas de ganancias.`;
 
 const SCHEMA = {
@@ -36,14 +45,14 @@ const SCHEMA = {
 } as const;
 
 /** Top 3 article ideas picked by AI from the real questions as one mini cluster (one per intent first, then best score); ideas whose query is not in the list are dropped. */
-export async function rankIdeas(groups: Record<Intent, string[]>, existing: string[], country: Country = "pr"): Promise<BlogIdea[]> {
+export async function rankIdeas(groups: Record<Intent, string[]>, existing: string[], country: Country = "pr", voices: string[] = []): Promise<BlogIdea[]> {
   const all = new Map(Object.values(groups).flat().map((s) => [normalizeIdeaQuery(s), s]));
   if (!all.size) return [];
   const list = (Object.keys(groups) as Intent[]).map((k) => `## ${k}\n${groups[k].map((s) => `- ${s}`).join("\n")}`).join("\n\n");
   const out = await generateResponse({
     model: "openai/gpt-6-astra",
     instructions: PROMPT,
-    input: `Público: lectores de ${COUNTRIES[country].label}.\n\nArtículos ya publicados:\n${existing.map((t) => `- ${t}`).join("\n") || "- (ninguno)"}\n\nPreguntas reales:\n${list}`,
+    input: `Público: lectores de ${COUNTRIES[country].label}.\n\nArtículos ya publicados:\n${existing.map((t) => `- ${t}`).join("\n") || "- (ninguno)"}\n\nPreguntas reales:\n${list}${voices.length ? `\n\nExperiencias de foros (búsquedas reales sobre Reddit y testimonios):\n${voices.map((v) => `- ${v}`).join("\n")}` : ""}`,
     text: { format: { type: "json_schema", name: "blog_ideas", schema: SCHEMA, strict: true } },
   });
   const raw = (out.output ?? []).flatMap((o) => o.type === "message" ? o.content : []).map((c) => c.type === "output_text" ? c.text : "").join("");
@@ -58,7 +67,7 @@ export async function rankIdeas(groups: Record<Intent, string[]>, existing: stri
 
 const DRAFT_PROMPT = `Eres Sofía Holdd, autora de «La columna de Sofía» en el blog de Bóveda Market: una app sin custodia para ahorrar en dólares digitales y Bitcoin y cobrar intereses con bóvedas inteligentes, con Piloto automático, cuenta con Google y retiros sencillos.
 Escribe un BORRADOR de artículo para revisión humana, en Markdown, con esta estructura:
-1. Abre con una historia cotidiana breve y realista que muestre el problema del lector e incluya siempre contexto local del país indicado (Puerto Rico por defecto). Puedes nombrar pueblos, barrios y lugares reales; presenta la escena como ilustrativa, no como un testimonio o noticia real. No atribuyas sucesos, declaraciones o malas prácticas inventadas a negocios o personas reales.
+1. Si recibes «Experiencias de foros», inspira la historia en esos problemas reales que la gente cuenta en Reddit y foros (situación, frustración, duda), sin copiar citas, usuarios ni detalles identificables y sin afirmar que es un caso real. Abre con una historia cotidiana breve y realista que muestre el problema del lector e incluya siempre contexto local del país indicado (Puerto Rico por defecto). Puedes nombrar pueblos, barrios y lugares reales; presenta la escena como ilustrativa, no como un testimonio o noticia real. No atribuyas sucesos, declaraciones o malas prácticas inventadas a negocios o personas reales.
 2. Usa una fórmula híbrida de contraste según el tema, sin forzar las mismas fuentes en todos los artículos:
    - Bitcoin o mercados globales: titulares de Yahoo Finanzas o CNBC frente a preguntas reales de Google/Bing; usa Google Trends solo con datos comprobados.
    - Ahorro, bancos y cooperativas: información oficial de las entidades o prensa local (El Nuevo Día, Primera Hora, NotiCel, según corresponda) frente a dudas cotidianas de búsqueda. Para tasas, seguros y regulaciones, prioriza la fuente oficial competente sobre la prensa.
@@ -77,10 +86,11 @@ const DRAFT_SCHEMA = { type: "object", additionalProperties: false, required: ["
 
 /** AI first draft (ES + EN Markdown) of an approved idea, for the operator to review before publishing. */
 export async function draftArticle(idea: { titleEs: string; titleEn: string; query: string; why: string; country: Country }, posts: string[]): Promise<{ draftEs: string; draftEn: string }> {
+  const voices = await communityPhrases(idea.query, "es", idea.country).catch(() => []);
   const out = await generateResponse({
     model: "openai/gpt-6-astra",
     instructions: DRAFT_PROMPT,
-    input: `Título propuesto: ${idea.titleEs}\nEnglish title: ${idea.titleEn}\nBúsqueda real que responde: «${idea.query}»\nContexto local obligatorio y público: lectores de ${COUNTRIES[idea.country].label}. Nombra el país y conecta la historia y la explicación con su realidad local.\nPor qué: ${idea.why}\n\nArtículos publicados (título — ruta ES — ruta EN):\n${posts.map((p) => `- ${p}`).join("\n") || "- (ninguno)"}`,
+    input: `Título propuesto: ${idea.titleEs}\nEnglish title: ${idea.titleEn}\nBúsqueda real que responde: «${idea.query}»\nContexto local obligatorio y público: lectores de ${COUNTRIES[idea.country].label}. Nombra el país y conecta la historia y la explicación con su realidad local.\nPor qué: ${idea.why}${voices.length ? `\n\nExperiencias de foros (búsquedas reales sobre Reddit y testimonios):\n${voices.map((v) => `- ${v}`).join("\n")}` : ""}\n\nArtículos publicados (título — ruta ES — ruta EN):\n${posts.map((p) => `- ${p}`).join("\n") || "- (ninguno)"}`,
     text: { format: { type: "json_schema", name: "blog_draft", schema: DRAFT_SCHEMA, strict: true } },
   });
   const raw = (out.output ?? []).flatMap((o) => o.type === "message" ? o.content : []).map((c) => c.type === "output_text" ? c.text : "").join("");

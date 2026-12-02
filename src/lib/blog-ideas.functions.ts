@@ -14,7 +14,7 @@ export const exploreBlogIdeas = createServerFn({ method: "POST" })
       const groups = await s.collectQuestions(data.seed, data.lang, data.country);
       if (!Object.values(groups).some((g) => g.length)) return { success: false, error: "No encontramos preguntas para ese tema. Prueba otra palabra." };
       let ideas: BlogIdea[] = [];
-      try { ideas = await s.rankIdeas(groups, data.existing, data.country); } catch (e) { console.error("blog ideas AI failed:", e); }
+      try { const voices = await s.communityPhrases(data.seed, data.lang, data.country).catch(() => []); ideas = await s.rankIdeas(groups, data.existing, data.country, voices); } catch (e) { console.error("blog ideas AI failed:", e); }
       return { success: true, groups, ideas };
     } catch (e) { console.error("blog ideas failed:", e); return { success: false, error: "No se pudieron buscar las preguntas. Inténtalo de nuevo." }; }
   });

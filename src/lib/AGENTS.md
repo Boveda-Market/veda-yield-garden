@@ -90,3 +90,4 @@
 - MCP server (src/lib/mcp) is public read-only: blog list, vault catalog and DexScreener market stats only; accounts use Privy, so no OAuth tools and never account/Cloud data.
 - Admin access (payoutAdmin) uses only the fixed OPERATOR_PRIVY_IDS allowlist; never trust verified_wallets rows for privileges.
 - Pool candles: non-reference pools try GeckoTerminal first and fall back to the official Meteora OHLCV (5m for the 5 h swing, 24h for daily closes, start/end window) when it is busy or sparse, so the TRUMP chart never sits loading. Billetera 7/30 d change sums the vaults that have enough history and leaves out the rest instead of blanking the total.
+- Blog ideas and drafts also receive "community phrases" (communityPhrases: public autocomplete for topic + reddit/experiencia), because Reddit blocks server reads (403); drafts may be inspired by them but never quote users or claim real cases, and ranking never swaps the real query for one.
