@@ -11,6 +11,7 @@ export function Page() { return <PostLayout path={P} es={ES} enBody={EN} />; }
 
 const ES = <>
   <p><strong>Con esta estrategia se puede ganar el doble. Una buena idea puede ser comprar Bitcoin en Coinbase y guardarlo.</strong> Pero eso nada más no genera nada: las monedas se quedan quietas esperando que el precio suba. Si holdeas en tu propia <strong>Bóveda Bitcoin</strong>, puedes mantener el dinero que te ganaste y además puedes generar comisiones con la actividad del mercado de Bitcoin.</p>
+  <p className="text-sm text-muted-foreground"><strong>Nota de riesgo:</strong> «ganar el doble» se refiere a que tu Bitcoin puede cambiar de precio y, a la vez, la bóveda puede recibir comisiones; no es una promesa de duplicar tu dinero. El precio de Bitcoin es muy volátil y puedes perder parte de tu capital (<a href="https://bitcoin.org/es/debes-saber" className="text-primary underline" target="_blank" rel="noopener noreferrer">Bitcoin.org</a>; <a href="https://www.investor.gov/additional-resources/spotlight/crypto-assets" className="text-primary underline" target="_blank" rel="noopener noreferrer">Investor.gov, SEC</a>).</p>
   <SofiaTip kicker="Consejo de Sofía">
     <strong>Sofía:</strong> Si ya tienes Bitcoin o vas a comprarlo, mira la <Link to="/guias/como-traer-bitcoin">guía de 3 pasos para ponerlo a trabajar →</Link>
   </SofiaTip>
@@ -32,10 +33,12 @@ const ES = <>
   <h2>3. Conoce tu salida antes de depositar</h2>
   <p>Toda buena estrategia empieza sabiendo cómo volver a tener tu dinero. Como explicamos en <Link to="/guias/invertir-sin-estafas">cómo invertir sin estafas</Link>, aquí conservas el control de tus llaves.</p>
   <p>Cuando quieras salir, sigue la <Link to="/guias/salir-y-recuperar-bitcoin">guía para salir y recuperar tu Bitcoin</Link>: al cerrar la bóveda todo se convierte en dólares, los envías a Coinbase y, si quieres, los vuelves a cambiar por Bitcoin.</p>
+  <p className="text-sm text-muted-foreground">Fuentes consultadas el 2 de diciembre de 2026: <a href="https://bitcoin.org/es/debes-saber" className="text-primary underline" target="_blank" rel="noopener noreferrer">Bitcoin.org, «Algunas cosas que debes saber»</a> (volatilidad del precio), <a href="https://www.investor.gov/additional-resources/spotlight/crypto-assets" className="text-primary underline" target="_blank" rel="noopener noreferrer">Investor.gov de la SEC sobre criptoactivos</a> (riesgos de inversión) e <a href="https://www.irs.gov/taxtopics/tc419" className="text-primary underline" target="_blank" rel="noopener noreferrer">IRS, tema 419: ganancias de juegos de azar</a> (impuestos). Las comisiones de la bóveda dependen de la actividad del mercado y no están garantizadas. Contenido educativo; no es asesoría financiera ni tributaria.</p>
 </>;
 
 const EN = <>
   <p><strong>With this strategy, you can win double. A good idea may be to buy Bitcoin on Coinbase and hold it.</strong> But holding alone earns nothing: the coins sit still waiting for the price to rise. If you hold in the <strong>Bitcoin Vault</strong>, you keep the money you won and can also earn fees from Bitcoin market activity.</p>
+  <p className="text-sm text-muted-foreground"><strong>Risk note:</strong> “win double” means your Bitcoin can change in price while the vault may also earn fees; it is not a promise to double your money. Bitcoin’s price is highly volatile and you can lose part of your capital (<a href="https://bitcoin.org/en/you-need-to-know" className="text-primary underline" target="_blank" rel="noopener noreferrer">Bitcoin.org</a>; <a href="https://www.investor.gov/additional-resources/spotlight/crypto-assets" className="text-primary underline" target="_blank" rel="noopener noreferrer">Investor.gov, SEC</a>).</p>
   <SofiaTip kicker="Sofía's tip">
     <strong>Sofía:</strong> If you already have Bitcoin or plan to buy some, see the <Link to="/en/guides/how-to-bring-bitcoin">3-step guide to put it to work →</Link>
   </SofiaTip>
@@ -57,4 +60,5 @@ const EN = <>
   <h2>3. Know your exit before you deposit</h2>
   <p>Every good strategy starts with knowing how to get your money back. As we explain in <Link to="/en/guides/avoid-investment-scams">how to invest without scams</Link>, you keep control of your keys here.</p>
   <p>When you want out, follow the <Link to="/en/guides/get-bitcoin-back">guide to exit and get your Bitcoin back</Link>: closing the vault converts everything to dollars, you send them to Coinbase and, if you want, swap them back into Bitcoin.</p>
+  <p className="text-sm text-muted-foreground">Sources checked on December 2, 2026: <a href="https://bitcoin.org/en/you-need-to-know" className="text-primary underline" target="_blank" rel="noopener noreferrer">Bitcoin.org, “Some things you need to know”</a> (price volatility), <a href="https://www.investor.gov/additional-resources/spotlight/crypto-assets" className="text-primary underline" target="_blank" rel="noopener noreferrer">the SEC’s Investor.gov on crypto assets</a> (investment risks) and <a href="https://www.irs.gov/taxtopics/tc419" className="text-primary underline" target="_blank" rel="noopener noreferrer">IRS Topic 419: Gambling income and losses</a> (taxes). Vault fees depend on market activity and are not guaranteed. Educational content; not financial or tax advice.</p>
 </>;
