@@ -10,7 +10,7 @@ export const Route = createFileRoute("/blog/que-hacer-despues-de-ganar-en-un-cas
 export function Page() { return <PostLayout path={P} es={ES} enBody={EN} />; }
 
 const ES = <>
-  <p><strong>Una buena idea puede ser comprar Bitcoin en Coinbase y guardarlo.</strong> Pero eso nada más no genera nada: las monedas se quedan quietas esperando que el precio suba. Si holdeas en tu propia <strong>Bóveda Bitcoin</strong>, puedes mantener el dinero que te ganaste y además puedes generar comisiones con la actividad del mercado de Bitcoin.</p>
+  <p><strong>Con esta estrategia se puede ganar el doble. Una buena idea puede ser comprar Bitcoin en Coinbase y guardarlo.</strong> Pero eso nada más no genera nada: las monedas se quedan quietas esperando que el precio suba. Si holdeas en tu propia <strong>Bóveda Bitcoin</strong>, puedes mantener el dinero que te ganaste y además puedes generar comisiones con la actividad del mercado de Bitcoin.</p>
   <SofiaTip kicker="Consejo de Sofía">
     <strong>Sofía:</strong> Si ya tienes Bitcoin o vas a comprarlo, mira la <Link to="/guias/como-traer-bitcoin">guía de 3 pasos para ponerlo a trabajar →</Link>
   </SofiaTip>
@@ -35,7 +35,7 @@ const ES = <>
 </>;
 
 const EN = <>
-  <p><strong>Una buena idea puede ser comprar Bitcoin en Coinbase y guardarlo.</strong> But holding alone earns nothing: the coins sit still waiting for the price to rise. If you hold in the <strong>Bitcoin Vault</strong>, you keep the money you won and can also earn fees from Bitcoin market activity.</p>
+  <p><strong>With this strategy, you can win double. A good idea may be to buy Bitcoin on Coinbase and hold it.</strong> But holding alone earns nothing: the coins sit still waiting for the price to rise. If you hold in the <strong>Bitcoin Vault</strong>, you keep the money you won and can also earn fees from Bitcoin market activity.</p>
   <SofiaTip kicker="Sofía's tip">
     <strong>Sofía:</strong> If you already have Bitcoin or plan to buy some, see the <Link to="/en/guides/how-to-bring-bitcoin">3-step guide to put it to work →</Link>
   </SofiaTip>
