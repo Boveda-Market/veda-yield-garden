@@ -20,7 +20,7 @@ const ES = <>
   <p><em>La historia es ilustrativa. No es una recomendación para apostar: los juegos de casino están diseñados para que, con el tiempo, la casa gane.</em></p>
   <p>Si ya cobraste, el reto es que ese golpe de suerte no se quede estacionado donde te coman los <Link to="/blog/cargo-balance-minimo-banco-puerto-rico">cargos por balance mínimo</Link>, ni se esfume. La ruta tiene 3 pasos.</p>
   <h2>1. Retira del casino y separa lo tuyo</h2>
-  <p>Retira el saldo de la plataforma cuanto antes. Luego separa lo que necesitas para tus compromisos en tu cuenta de siempre, para seguir usando <Link to="/blog/ahorrar-sin-perder-ath-movil-puerto-rico">ATH Móvil en tus gastos diarios</Link>.</p>
+  <p>Luego de ganar el premio, retira el saldo de la plataforma cuanto antes. Luego separa lo que necesitas para tus compromisos en tu cuenta de siempre, para seguir usando <Link to="/blog/ahorrar-sin-perder-ath-movil-puerto-rico">ATH Móvil en tus gastos diarios</Link>.</p>
   <Checklist title="Antes de invertir un centavo" items={["Paga deudas caras y gastos que ya tienen fecha.", "Aparta un fondo de emergencia en una cuenta protegida.", "Guarda los comprobantes del premio: las ganancias de juego pueden tributar; consulta a un contador.", "Decide una cantidad que podrías permitirte perder."]} />
   <h2>2. Ponlo a trabajar en la Bóveda Bitcoin</h2>
   <p>Guardar Bitcoin en una billetera solo depende de que el precio suba, como explicamos al comparar <Link to="/blog/ahorrar-en-bitcoin-o-dolares-digitales">ahorrar en Bitcoin o en dólares digitales</Link>. En la Bóveda Bitcoin te conviertes en proveedor de liquidez: cuando otras personas compran o venden, la bóveda puede recibir comisiones.</p>
