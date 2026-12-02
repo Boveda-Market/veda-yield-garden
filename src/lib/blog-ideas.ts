@@ -5,7 +5,7 @@ export const INTENTS = {
   dudas: { label: "Dudas y conceptos", es: ["qué es", "cómo funciona", "cómo", "para qué sirve"], en: ["what is", "how does", "how to", "why"] },
   miedos: { label: "Miedos y objeciones", es: ["es seguro", "se puede perder", "es legal", "es estafa"], en: ["is it safe", "can you lose", "is it legal", "is it a scam"] },
   comparativas: { label: "Comparativas", es: ["vs", "o", "mejor que", "diferencia entre"], en: ["vs", "or", "better than", "difference between"] },
-  foros: { label: "Foros y opiniones", es: ["reddit", "opiniones", "vale la pena"], en: ["reddit", "reviews", "worth it"] },
+  foros: { label: "Foros y opiniones", es: ["reddit", "quora", "opiniones", "quejas", "experiencias", "vale la pena"], en: ["reddit", "quora", "reviews", "complaints", "experiences", "worth it"] },
 } as const;
 /** Intents whose words go after the topic ("bitcoin vs", "cash app reddit"). */
 const SUFFIX_INTENTS: readonly Intent[] = ["comparativas", "foros"];

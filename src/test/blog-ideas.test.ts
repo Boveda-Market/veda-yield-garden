@@ -1,9 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { approveInput, ideaSchema, exploreInput, buildQueries, groupByIntent, parseSuggest, seedFor, WEEKLY_SEEDS } from "@/lib/blog-ideas";
-import { rankIdeas, draftArticle } from "@/lib/blog-ideas.server";
+import { collectQuestions, communityPhrases, rankIdeas, draftArticle } from "@/lib/blog-ideas.server";
 
 const { generateResponse } = vi.hoisted(() => ({ generateResponse: vi.fn() }));
 vi.mock("@lovable.dev/ai-gateway", () => ({ generateResponse }));
+afterEach(() => vi.unstubAllGlobals());
 
 function reply(value: unknown) {
   return { output: [{ type: "message", content: [{ type: "output_text", text: JSON.stringify(value) }] }] };
@@ -66,6 +67,7 @@ describe("blog ideas", () => {
     expect(result.map((entry) => entry.query)).toEqual(["cómo ahorrar dólares"]);
   });
   it("returns both draft languages without changing the publication workflow", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("[]")));
     const drafts = { draftEs: "Contenido de revisión. ".repeat(20), draftEn: "Review content. ".repeat(20) };
     generateResponse.mockResolvedValueOnce(reply(drafts));
     expect(await draftArticle({ titleEs: "Ahorro", titleEn: "Savings", query: "ahorrar", why: "Ahorro local", country: "pr" }, [])).toEqual(drafts);
@@ -73,6 +75,24 @@ describe("blog ideas", () => {
 });
 
 describe("forum experiences", () => {
+  it.each([
+    ["es", "quora"], ["es", "quejas"], ["es", "experiencias"],
+    ["en", "quora"], ["en", "complaints"], ["en", "experiences"],
+  ] as const)("searches %s forum suffix %s in both idea collection and draft context", async (lang, suffix) => {
+    const requests: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      const u = new URL(url);
+      const query = u.searchParams.get("q") ?? u.searchParams.get("query") ?? "";
+      requests.push(query);
+      return new Response(JSON.stringify([query, query === `cash app ${suffix}` ? [`cash app ${suffix} cuenta bloqueada`] : []]));
+    }));
+    const groups = await collectQuestions("cash app", lang);
+    expect(groups.foros).toContain(`cash app ${suffix} cuenta bloqueada`);
+    requests.length = 0;
+    const voices = await communityPhrases("cash app", lang);
+    expect(requests).toContain(`cash app ${suffix}`);
+    expect(voices).toContain(`cash app ${suffix} cuenta bloqueada`);
+  });
   it("passes forum phrases to ranking without letting them replace the real query", async () => {
     const idea = { titleEs: "Ahorro local", titleEn: "Local savings", query: "cuenta de ahorro", intent: "dudas", why: "Ahorro", score: 8 };
     generateResponse.mockResolvedValueOnce(reply({ ideas: [idea, { ...idea, query: "cuenta de ahorro reddit" }] }));

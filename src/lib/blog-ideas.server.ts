@@ -1,5 +1,5 @@
 import { generateResponse } from "@lovable.dev/ai-gateway";
-import { buildQueries, COUNTRIES, groupByIntent, ideaSchema, IDEA_WHY_MAX_LENGTH, normalizeIdeaQuery, parseSuggest, type BlogIdea, type Country, type IdeaLang, type Intent } from "./blog-ideas";
+import { buildQueries, COUNTRIES, groupByIntent, ideaSchema, IDEA_WHY_MAX_LENGTH, INTENTS, normalizeIdeaQuery, parseSuggest, type BlogIdea, type Country, type IdeaLang, type Intent } from "./blog-ideas";
 
 async function suggest(q: string, lang: IdeaLang, country: Country): Promise<string[]> {
   const g = `https://suggestqueries.google.com/complete/search?client=firefox&ie=utf-8&oe=utf-8&hl=${lang}&gl=${country}&q=${encodeURIComponent(q)}`;
@@ -9,9 +9,9 @@ async function suggest(q: string, lang: IdeaLang, country: Country): Promise<str
   return [...(x.status === "fulfilled" ? x.value : []), ...(y.status === "fulfilled" ? y.value : [])];
 }
 
-/** Real phrases people search about forum experiences (Reddit, testimonios) for a topic; Reddit itself blocks server reads, so this uses the same public autocomplete. */
+/** Autocomplete about forums and reviews, not fetched posts or verified testimonials. */
 export async function communityPhrases(topic: string, lang: IdeaLang, country: Country = "pr"): Promise<string[]> {
-  const tails = lang === "es" ? ["reddit", "experiencia", "me pasó"] : ["reddit", "experience", "happened to me"];
+  const tails = [...INTENTS.foros[lang], ...(lang === "es" ? ["experiencia", "me pasó"] : ["experience", "happened to me"])];
   const lists = await Promise.all(tails.map((t) => suggest(`${topic} ${t}`, lang, country).catch(() => [])));
   const seen = new Set<string>();
   return lists.flat().map((x) => x.trim()).filter((x) => { const k = normalizeIdeaQuery(x); if (seen.has(k) || k === normalizeIdeaQuery(topic)) return false; seen.add(k); return true; }).slice(0, 15);
@@ -33,7 +33,7 @@ Las 3 forman un mini grupo temático (cluster) sobre la búsqueda recibida para 
 - Titular concreto y cotidiano para el público del país indicado, respondible con una fuente oficial o dato verificable; nada vago ni especulativo.
 Para cada una: titleEs (titular atractivo en español con tildes correctas, estilo historia cotidiana + explicación clara), titleEn (gemelo en inglés), query (la pregunta exacta de la lista, sin cambiarla), intent (dudas|miedos|comparativas|foros), why (2-3 frases, máximo ${IDEA_WHY_MAX_LENGTH} caracteres: por qué puede traer visitas, cómo conecta con la app, qué fuente oficial o dato real la resolverá, y «Enlaza a:» con 1-2 títulos exactos de los artículos ya publicados), score (1-10, potencial de visitas).
 Conecta el enfoque y el motivo con el contexto local del público indicado (Puerto Rico por defecto), sin añadir palabras a la consulta real ni inventar instituciones, datos locales o volumen de búsqueda. La puntuación es una estimación editorial, no una métrica SEO medida.
-Si recibes «Experiencias de foros», úsalas para preferir temas donde la gente cuenta problemas reales (Reddit, testimonios) y menciónalo en why; nunca cambies la consulta real por una de esas frases.
+Si recibes «Experiencias de foros», son sugerencias de búsqueda sobre Reddit, Quora, opiniones, quejas y experiencias, no publicaciones leídas ni testimonios verificados. Úsalas como pistas de dudas para investigar; nunca afirmes que consultaste esos foros ni cambies la consulta real por una de esas frases.
 Nunca menciones Solana ni Meteora; di "dólares digitales", no USDC. Sin promesas de ganancias.`;
 
 const SCHEMA = {
@@ -67,7 +67,7 @@ export async function rankIdeas(groups: Record<Intent, string[]>, existing: stri
 
 const DRAFT_PROMPT = `Eres Sofía Holdd, autora de «La columna de Sofía» en el blog de Bóveda Market: una app sin custodia para ahorrar en dólares digitales y Bitcoin y cobrar intereses con bóvedas inteligentes, con Piloto automático, cuenta con Google y retiros sencillos.
 Escribe un BORRADOR de artículo para revisión humana, en Markdown, con esta estructura:
-1. Si recibes «Experiencias de foros», inspira la historia en esos problemas reales que la gente cuenta en Reddit y foros (situación, frustración, duda), sin copiar citas, usuarios ni detalles identificables y sin afirmar que es un caso real. Abre con una historia cotidiana breve y realista que muestre el problema del lector e incluya siempre contexto local del país indicado (Puerto Rico por defecto). Puedes nombrar pueblos, barrios y lugares reales; presenta la escena como ilustrativa, no como un testimonio o noticia real. No atribuyas sucesos, declaraciones o malas prácticas inventadas a negocios o personas reales.
+1. Si recibes «Experiencias de foros», son sugerencias de búsqueda sobre Reddit, Quora, opiniones, quejas y experiencias, no publicaciones leídas ni testimonios verificados. Inspira la historia en las dudas que sugieren, sin copiar citas, usuarios ni detalles identificables, ni afirmar que consultaste esos foros o que es un caso real. Abre con una historia cotidiana breve y realista que muestre el problema del lector e incluya siempre contexto local del país indicado (Puerto Rico por defecto). Puedes nombrar pueblos, barrios y lugares reales; presenta la escena como ilustrativa, no como un testimonio o noticia real. No atribuyas sucesos, declaraciones o malas prácticas inventadas a negocios o personas reales.
 2. Usa una fórmula híbrida de contraste según el tema, sin forzar las mismas fuentes en todos los artículos:
    - Bitcoin o mercados globales: titulares de Yahoo Finanzas o CNBC frente a preguntas reales de Google/Bing; usa Google Trends solo con datos comprobados.
    - Ahorro, bancos y cooperativas: información oficial de las entidades o prensa local (El Nuevo Día, Primera Hora, NotiCel, según corresponda) frente a dudas cotidianas de búsqueda. Para tasas, seguros y regulaciones, prioriza la fuente oficial competente sobre la prensa.

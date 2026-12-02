@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Ampliar «Foros y opiniones» con Quora, quejas y experiencias en búsquedas y contexto de borradores ES/EN.
+
 - [x] Etiqueta «Proveedor de liquidez» y subtítulo aprobado en la portada principal, ES/EN; verificados web y celular.
 
 - [x] Tabla /gana-dinero: montos $200/$1,000/$2,500 con 50%–120% anual (opciones 2+3)
