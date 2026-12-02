@@ -22,7 +22,7 @@ export const POSTS = [
   {
     to: "/blog/que-hacer-despues-de-ganar-en-un-casino", toEn: "/en/blog/what-to-do-after-winning-at-a-casino", date: "2026-12-02", minutes: 4, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
-    title: "¿Qué hacer luego de ganarse un premio grande en un casino?",
+    title: "¿Qué hacer luego de ganarse un premio grande en un casino online?",
     titleEn: "What to Do After Winning Big at an Online Casino",
     desc: "Comprar Bitcoin y holdear no genera nada por sí solo. Cómo retirar, proteger y poner a trabajar tu premio en 3 pasos, sabiendo cómo salir.",
     descEn: "Buying and holding Bitcoin earns nothing on its own. How to withdraw, protect and put your win to work in 3 steps, knowing your way out.",
