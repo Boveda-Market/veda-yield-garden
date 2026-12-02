@@ -19,6 +19,22 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/comision-transferir-cash-app-al-banco", toEn: "/en/blog/cash-app-transfer-fee-to-bank", date: "2026-12-02", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "¿Cuánto cobra Cash App por transferir a tu banco? Cómo evitar la comisión",
+    titleEn: "How Much Does Cash App Charge to Transfer to Your Bank? How to Avoid the Fee",
+    desc: "Transferencia estándar gratis o instantánea con comisión: cuánto se va en un envío típico y hábitos para no pagar de más.",
+    descEn: "Free standard transfer or instant with a fee: how much a typical transfer costs and habits to avoid overpaying.",
+  },
+  {
+    to: "/blog/cargo-balance-minimo-banco-puerto-rico", toEn: "/en/blog/minimum-balance-fee-bank-puerto-rico", date: "2026-12-02", minutes: 6, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Cargo por balance mínimo en Puerto Rico: por qué te cobran y cómo evitarlo",
+    titleEn: "Minimum Balance Fees in Puerto Rico: Why You Are Charged and How to Avoid Them",
+    desc: "Si tu banco te cobra por tener poco dinero: qué condición incumpliste, qué preguntar y cuándo cambiarte sin perder ATH Móvil.",
+    descEn: "If your bank charges you for having little money: which condition you missed, what to ask and when to switch without losing ATH Móvil.",
+  },
+  {
     to: "/blog/ahorrar-sin-perder-ath-movil-puerto-rico", toEn: "/en/blog/save-without-losing-ath-movil-puerto-rico", date: "2026-12-02", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Cómo ahorrar sin perder ATH Móvil en Puerto Rico",

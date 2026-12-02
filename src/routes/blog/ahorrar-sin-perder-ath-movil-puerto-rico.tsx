@@ -58,6 +58,7 @@ const ES = <>
   <p>Los resultados dependen de la actividad del pool y de los precios de sus activos. <strong>Puedes perder capital</strong>, y también existen riesgos técnicos y costos que debes comprender antes de participar. Que una inversión no tenga custodia de terceros no elimina esos riesgos.</p>
   <Callout>Mover el dinero de la luz a una bóveda inteligente porque una cifra de intereses parece atractiva no resuelve el problema original: lo cambia por otro más arriesgado.</Callout>
   <p>Si todavía estás decidiendo qué tipo de producto necesitas, consulta <Link to="/blog/acciones-etf-o-cuenta-de-ahorro">acciones, ETF o cuenta de ahorro: dónde poner el dinero que separas del cheque</Link>.</p>
+  <p>Si tu cuenta te cobra por bajar de cierto balance, lee <Link to="/blog/cargo-balance-minimo-banco-puerto-rico">cómo evitar el cargo por balance mínimo en Puerto Rico</Link>.</p>
   <h2>Empieza por tu último estado de cuenta</h2>
   <p>Hoy no necesitas abrir cinco cuentas ni cambiar de banco. Empieza anotando tres cosas: <strong>cuánto recibiste en intereses, cuánto pagaste en cargos y cuánto necesitas hasta el próximo cheque</strong>.</p>
   <p>Después podrás decidir qué dinero debe quedarse disponible y qué dinero puedes guardar en otro lugar con condiciones que te convengan. No se trata de renunciar a ATH Móvil. Se trata de que la comodidad para pagar no decida, por sí sola, dónde guardas todos tus chavitos.</p>
@@ -107,6 +108,7 @@ const EN = <>
   <p>Results depend on pool activity and asset prices. <strong>You can lose principal</strong>, and there are technical risks and costs to understand before participating. The absence of third-party custody does not remove those risks.</p>
   <Callout>Moving your electricity-bill money to a smart vault because an interest figure looks attractive does not solve the original problem: it replaces it with a riskier one.</Callout>
   <p>If you are still choosing the kind of product you need, read <Link to="/en/blog/stocks-etfs-or-a-savings-account">stocks, ETFs or a savings account: where to put money from your paycheck</Link>.</p>
+  <p>If your account charges you for dropping below a balance, read <Link to="/en/blog/minimum-balance-fee-bank-puerto-rico">how to avoid minimum balance fees in Puerto Rico</Link>.</p>
   <h2>Start with your latest statement</h2>
   <p>You do not need to open five accounts or switch banks today. Start with three numbers: <strong>interest received, fees paid and what you need until your next paycheck</strong>.</p>
   <p>Then decide what must stay available and what you can save elsewhere under terms that suit you. This is not about giving up ATH Móvil. It is about not letting payment convenience alone decide where you keep all your hard-earned money.</p>

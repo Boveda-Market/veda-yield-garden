@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Artículos ES/EN sobre cargo por balance mínimo y comisión de Cash App al banco, con portadas y enlaces.
+
 - [x] Artículo aprobado sobre ahorrar sin perder ATH Móvil: ES/EN, portada, fuentes y revisión web/celular; listo para solicitar la publicación del sitio.
 
 - [x] Ampliar «Foros y opiniones» con Quora, quejas y experiencias en búsquedas y contexto de borradores ES/EN.

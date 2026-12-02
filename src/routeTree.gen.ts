@@ -61,7 +61,9 @@ import { Route as BlogAutocustodiaLlaveInteligenteRouteImport } from './routes/b
 import { Route as BlogAyudasPequenosNegociosRouteImport } from './routes/blog/ayudas-pequenos-negocios'
 import { Route as BlogBitcoinAtmsFormaCaraRiesgosaRouteImport } from './routes/blog/bitcoin-atms-forma-cara-riesgosa'
 import { Route as BlogCamarasPrivacidadGooglePrivyRouteImport } from './routes/blog/camaras-privacidad-google-privy'
+import { Route as BlogCargoBalanceMinimoBancoPuertoRicoRouteImport } from './routes/blog/cargo-balance-minimo-banco-puerto-rico'
 import { Route as BlogChatgptSepararDineroDelChequeSinCompartirDatosRouteImport } from './routes/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
+import { Route as BlogComisionTransferirCashAppAlBancoRouteImport } from './routes/blog/comision-transferir-cash-app-al-banco'
 import { Route as BlogComoRepararCreditoUsandoChatgptPuertoRicoRouteImport } from './routes/blog/como-reparar-credito-usando-chatgpt-puerto-rico'
 import { Route as BlogComprarCasaPuertoRicoRouteImport } from './routes/blog/comprar-casa-puerto-rico'
 import { Route as BlogCuantoCuestaEmpezarAppParaGanarDineroRouteImport } from './routes/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
@@ -157,6 +159,7 @@ import { Route as EnBlogBitcoinAtmsExpensiveRiskyRouteImport } from './routes/en
 import { Route as EnBlogBitcoinFearAndHoldingRouteImport } from './routes/en/blog/bitcoin-fear-and-holding'
 import { Route as EnBlogBitcoinPrivacy35CentsRouteImport } from './routes/en/blog/bitcoin-privacy-35-cents'
 import { Route as EnBlogCamerasPrivacyGooglePrivyRouteImport } from './routes/en/blog/cameras-privacy-google-privy'
+import { Route as EnBlogCashAppTransferFeeToBankRouteImport } from './routes/en/blog/cash-app-transfer-fee-to-bank'
 import { Route as EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRouteImport } from './routes/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
 import { Route as EnBlogConcentratedLiquidityRouteImport } from './routes/en/blog/concentrated-liquidity'
 import { Route as EnBlogCostToStartMoneyMakingAppRouteImport } from './routes/en/blog/cost-to-start-money-making-app'
@@ -175,6 +178,7 @@ import { Route as EnBlogIsTrumpOffering5000DollarsRouteImport } from './routes/e
 import { Route as EnBlogJobUncertaintySavingBitcoinAutopilotRouteImport } from './routes/en/blog/job-uncertainty-saving-bitcoin-autopilot'
 import { Route as EnBlogLoanScamWarningSignsPuertoRicoRouteImport } from './routes/en/blog/loan-scam-warning-signs-puerto-rico'
 import { Route as EnBlogMeteoraHistoryAndHowItWorksRouteImport } from './routes/en/blog/meteora-history-and-how-it-works'
+import { Route as EnBlogMinimumBalanceFeeBankPuertoRicoRouteImport } from './routes/en/blog/minimum-balance-fee-bank-puerto-rico'
 import { Route as EnBlogMinimumToStartBitcoinRouteImport } from './routes/en/blog/minimum-to-start-bitcoin'
 import { Route as EnBlogMythGettingRichOvernightCryptoLawsRouteImport } from './routes/en/blog/myth-getting-rich-overnight-crypto-laws'
 import { Route as EnBlogQuickLoanDontBurnItBitcoinRouteImport } from './routes/en/blog/quick-loan-dont-burn-it-bitcoin'
@@ -515,10 +519,22 @@ const BlogCamarasPrivacidadGooglePrivyRoute =
     path: '/blog/camaras-privacidad-google-privy',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogCargoBalanceMinimoBancoPuertoRicoRoute =
+  BlogCargoBalanceMinimoBancoPuertoRicoRouteImport.update({
+    id: '/blog/cargo-balance-minimo-banco-puerto-rico',
+    path: '/blog/cargo-balance-minimo-banco-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute =
   BlogChatgptSepararDineroDelChequeSinCompartirDatosRouteImport.update({
     id: '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos',
     path: '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogComisionTransferirCashAppAlBancoRoute =
+  BlogComisionTransferirCashAppAlBancoRouteImport.update({
+    id: '/blog/comision-transferir-cash-app-al-banco',
+    path: '/blog/comision-transferir-cash-app-al-banco',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute =
@@ -1051,6 +1067,12 @@ const EnBlogCamerasPrivacyGooglePrivyRoute =
     path: '/en/blog/cameras-privacy-google-privy',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogCashAppTransferFeeToBankRoute =
+  EnBlogCashAppTransferFeeToBankRouteImport.update({
+    id: '/en/blog/cash-app-transfer-fee-to-bank',
+    path: '/en/blog/cash-app-transfer-fee-to-bank',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute =
   EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRouteImport.update({
     id: '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account',
@@ -1157,6 +1179,12 @@ const EnBlogMeteoraHistoryAndHowItWorksRoute =
   EnBlogMeteoraHistoryAndHowItWorksRouteImport.update({
     id: '/en/blog/meteora-history-and-how-it-works',
     path: '/en/blog/meteora-history-and-how-it-works',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogMinimumBalanceFeeBankPuertoRicoRoute =
+  EnBlogMinimumBalanceFeeBankPuertoRicoRouteImport.update({
+    id: '/en/blog/minimum-balance-fee-bank-puerto-rico',
+    path: '/en/blog/minimum-balance-fee-bank-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogMinimumToStartBitcoinRoute =
@@ -1577,7 +1605,9 @@ export interface FileRoutesByFullPath {
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
+  '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
+  '/blog/comision-transferir-cash-app-al-banco': typeof BlogComisionTransferirCashAppAlBancoRoute
   '/blog/como-reparar-credito-usando-chatgpt-puerto-rico': typeof BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
   '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero': typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
@@ -1673,6 +1703,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/bitcoin-fear-and-holding': typeof EnBlogBitcoinFearAndHoldingRoute
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
+  '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
@@ -1691,6 +1722,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/loan-scam-warning-signs-puerto-rico': typeof EnBlogLoanScamWarningSignsPuertoRicoRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
+  '/en/blog/minimum-balance-fee-bank-puerto-rico': typeof EnBlogMinimumBalanceFeeBankPuertoRicoRoute
   '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
@@ -1808,7 +1840,9 @@ export interface FileRoutesByTo {
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
+  '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
+  '/blog/comision-transferir-cash-app-al-banco': typeof BlogComisionTransferirCashAppAlBancoRoute
   '/blog/como-reparar-credito-usando-chatgpt-puerto-rico': typeof BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
   '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero': typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
@@ -1904,6 +1938,7 @@ export interface FileRoutesByTo {
   '/en/blog/bitcoin-fear-and-holding': typeof EnBlogBitcoinFearAndHoldingRoute
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
+  '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
@@ -1922,6 +1957,7 @@ export interface FileRoutesByTo {
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/loan-scam-warning-signs-puerto-rico': typeof EnBlogLoanScamWarningSignsPuertoRicoRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
+  '/en/blog/minimum-balance-fee-bank-puerto-rico': typeof EnBlogMinimumBalanceFeeBankPuertoRicoRoute
   '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
@@ -2040,7 +2076,9 @@ export interface FileRoutesById {
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
+  '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
+  '/blog/comision-transferir-cash-app-al-banco': typeof BlogComisionTransferirCashAppAlBancoRoute
   '/blog/como-reparar-credito-usando-chatgpt-puerto-rico': typeof BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
   '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero': typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
@@ -2136,6 +2174,7 @@ export interface FileRoutesById {
   '/en/blog/bitcoin-fear-and-holding': typeof EnBlogBitcoinFearAndHoldingRoute
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
+  '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
@@ -2154,6 +2193,7 @@ export interface FileRoutesById {
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/loan-scam-warning-signs-puerto-rico': typeof EnBlogLoanScamWarningSignsPuertoRicoRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
+  '/en/blog/minimum-balance-fee-bank-puerto-rico': typeof EnBlogMinimumBalanceFeeBankPuertoRicoRoute
   '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
@@ -2273,7 +2313,9 @@ export interface FileRouteTypes {
     | '/blog/ayudas-pequenos-negocios'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
+    | '/blog/cargo-balance-minimo-banco-puerto-rico'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
+    | '/blog/comision-transferir-cash-app-al-banco'
     | '/blog/como-reparar-credito-usando-chatgpt-puerto-rico'
     | '/blog/comprar-casa-puerto-rico'
     | '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
@@ -2369,6 +2411,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-fear-and-holding'
     | '/en/blog/bitcoin-privacy-35-cents'
     | '/en/blog/cameras-privacy-google-privy'
+    | '/en/blog/cash-app-transfer-fee-to-bank'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/cost-to-start-money-making-app'
@@ -2387,6 +2430,7 @@ export interface FileRouteTypes {
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/loan-scam-warning-signs-puerto-rico'
     | '/en/blog/meteora-history-and-how-it-works'
+    | '/en/blog/minimum-balance-fee-bank-puerto-rico'
     | '/en/blog/minimum-to-start-bitcoin'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
@@ -2504,7 +2548,9 @@ export interface FileRouteTypes {
     | '/blog/ayudas-pequenos-negocios'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
+    | '/blog/cargo-balance-minimo-banco-puerto-rico'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
+    | '/blog/comision-transferir-cash-app-al-banco'
     | '/blog/como-reparar-credito-usando-chatgpt-puerto-rico'
     | '/blog/comprar-casa-puerto-rico'
     | '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
@@ -2600,6 +2646,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-fear-and-holding'
     | '/en/blog/bitcoin-privacy-35-cents'
     | '/en/blog/cameras-privacy-google-privy'
+    | '/en/blog/cash-app-transfer-fee-to-bank'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/cost-to-start-money-making-app'
@@ -2618,6 +2665,7 @@ export interface FileRouteTypes {
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/loan-scam-warning-signs-puerto-rico'
     | '/en/blog/meteora-history-and-how-it-works'
+    | '/en/blog/minimum-balance-fee-bank-puerto-rico'
     | '/en/blog/minimum-to-start-bitcoin'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
@@ -2735,7 +2783,9 @@ export interface FileRouteTypes {
     | '/blog/ayudas-pequenos-negocios'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/camaras-privacidad-google-privy'
+    | '/blog/cargo-balance-minimo-banco-puerto-rico'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
+    | '/blog/comision-transferir-cash-app-al-banco'
     | '/blog/como-reparar-credito-usando-chatgpt-puerto-rico'
     | '/blog/comprar-casa-puerto-rico'
     | '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
@@ -2831,6 +2881,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-fear-and-holding'
     | '/en/blog/bitcoin-privacy-35-cents'
     | '/en/blog/cameras-privacy-google-privy'
+    | '/en/blog/cash-app-transfer-fee-to-bank'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/cost-to-start-money-making-app'
@@ -2849,6 +2900,7 @@ export interface FileRouteTypes {
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/loan-scam-warning-signs-puerto-rico'
     | '/en/blog/meteora-history-and-how-it-works'
+    | '/en/blog/minimum-balance-fee-bank-puerto-rico'
     | '/en/blog/minimum-to-start-bitcoin'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
@@ -2967,7 +3019,9 @@ export interface RootRouteChildren {
   BlogAyudasPequenosNegociosRoute: typeof BlogAyudasPequenosNegociosRoute
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   BlogCamarasPrivacidadGooglePrivyRoute: typeof BlogCamarasPrivacidadGooglePrivyRoute
+  BlogCargoBalanceMinimoBancoPuertoRicoRoute: typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute: typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
+  BlogComisionTransferirCashAppAlBancoRoute: typeof BlogComisionTransferirCashAppAlBancoRoute
   BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute: typeof BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute
   BlogComprarCasaPuertoRicoRoute: typeof BlogComprarCasaPuertoRicoRoute
   BlogCuantoCuestaEmpezarAppParaGanarDineroRoute: typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
@@ -3063,6 +3117,7 @@ export interface RootRouteChildren {
   EnBlogBitcoinFearAndHoldingRoute: typeof EnBlogBitcoinFearAndHoldingRoute
   EnBlogBitcoinPrivacy35CentsRoute: typeof EnBlogBitcoinPrivacy35CentsRoute
   EnBlogCamerasPrivacyGooglePrivyRoute: typeof EnBlogCamerasPrivacyGooglePrivyRoute
+  EnBlogCashAppTransferFeeToBankRoute: typeof EnBlogCashAppTransferFeeToBankRoute
   EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute: typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
   EnBlogConcentratedLiquidityRoute: typeof EnBlogConcentratedLiquidityRoute
   EnBlogCostToStartMoneyMakingAppRoute: typeof EnBlogCostToStartMoneyMakingAppRoute
@@ -3081,6 +3136,7 @@ export interface RootRouteChildren {
   EnBlogJobUncertaintySavingBitcoinAutopilotRoute: typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   EnBlogLoanScamWarningSignsPuertoRicoRoute: typeof EnBlogLoanScamWarningSignsPuertoRicoRoute
   EnBlogMeteoraHistoryAndHowItWorksRoute: typeof EnBlogMeteoraHistoryAndHowItWorksRoute
+  EnBlogMinimumBalanceFeeBankPuertoRicoRoute: typeof EnBlogMinimumBalanceFeeBankPuertoRicoRoute
   EnBlogMinimumToStartBitcoinRoute: typeof EnBlogMinimumToStartBitcoinRoute
   EnBlogMythGettingRichOvernightCryptoLawsRoute: typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
   EnBlogQuickLoanDontBurnItBitcoinRoute: typeof EnBlogQuickLoanDontBurnItBitcoinRoute
@@ -3513,11 +3569,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogCamarasPrivacidadGooglePrivyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/cargo-balance-minimo-banco-puerto-rico': {
+      id: '/blog/cargo-balance-minimo-banco-puerto-rico'
+      path: '/blog/cargo-balance-minimo-banco-puerto-rico'
+      fullPath: '/blog/cargo-balance-minimo-banco-puerto-rico'
+      preLoaderRoute: typeof BlogCargoBalanceMinimoBancoPuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': {
       id: '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
       path: '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
       fullPath: '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
       preLoaderRoute: typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/comision-transferir-cash-app-al-banco': {
+      id: '/blog/comision-transferir-cash-app-al-banco'
+      path: '/blog/comision-transferir-cash-app-al-banco'
+      fullPath: '/blog/comision-transferir-cash-app-al-banco'
+      preLoaderRoute: typeof BlogComisionTransferirCashAppAlBancoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/como-reparar-credito-usando-chatgpt-puerto-rico': {
@@ -4185,6 +4255,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogCamerasPrivacyGooglePrivyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/cash-app-transfer-fee-to-bank': {
+      id: '/en/blog/cash-app-transfer-fee-to-bank'
+      path: '/en/blog/cash-app-transfer-fee-to-bank'
+      fullPath: '/en/blog/cash-app-transfer-fee-to-bank'
+      preLoaderRoute: typeof EnBlogCashAppTransferFeeToBankRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': {
       id: '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
       path: '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
@@ -4309,6 +4386,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/meteora-history-and-how-it-works'
       fullPath: '/en/blog/meteora-history-and-how-it-works'
       preLoaderRoute: typeof EnBlogMeteoraHistoryAndHowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/minimum-balance-fee-bank-puerto-rico': {
+      id: '/en/blog/minimum-balance-fee-bank-puerto-rico'
+      path: '/en/blog/minimum-balance-fee-bank-puerto-rico'
+      fullPath: '/en/blog/minimum-balance-fee-bank-puerto-rico'
+      preLoaderRoute: typeof EnBlogMinimumBalanceFeeBankPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/minimum-to-start-bitcoin': {
@@ -4813,8 +4897,12 @@ const rootRouteChildren: RootRouteChildren = {
   BlogAyudasPequenosNegociosRoute: BlogAyudasPequenosNegociosRoute,
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: BlogBitcoinAtmsFormaCaraRiesgosaRoute,
   BlogCamarasPrivacidadGooglePrivyRoute: BlogCamarasPrivacidadGooglePrivyRoute,
+  BlogCargoBalanceMinimoBancoPuertoRicoRoute:
+    BlogCargoBalanceMinimoBancoPuertoRicoRoute,
   BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute:
     BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute,
+  BlogComisionTransferirCashAppAlBancoRoute:
+    BlogComisionTransferirCashAppAlBancoRoute,
   BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute:
     BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute,
   BlogComprarCasaPuertoRicoRoute: BlogComprarCasaPuertoRicoRoute,
@@ -4933,6 +5021,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogBitcoinFearAndHoldingRoute: EnBlogBitcoinFearAndHoldingRoute,
   EnBlogBitcoinPrivacy35CentsRoute: EnBlogBitcoinPrivacy35CentsRoute,
   EnBlogCamerasPrivacyGooglePrivyRoute: EnBlogCamerasPrivacyGooglePrivyRoute,
+  EnBlogCashAppTransferFeeToBankRoute: EnBlogCashAppTransferFeeToBankRoute,
   EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute:
     EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute,
   EnBlogConcentratedLiquidityRoute: EnBlogConcentratedLiquidityRoute,
@@ -4963,6 +5052,8 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogLoanScamWarningSignsPuertoRicoRoute,
   EnBlogMeteoraHistoryAndHowItWorksRoute:
     EnBlogMeteoraHistoryAndHowItWorksRoute,
+  EnBlogMinimumBalanceFeeBankPuertoRicoRoute:
+    EnBlogMinimumBalanceFeeBankPuertoRicoRoute,
   EnBlogMinimumToStartBitcoinRoute: EnBlogMinimumToStartBitcoinRoute,
   EnBlogMythGettingRichOvernightCryptoLawsRoute:
     EnBlogMythGettingRichOvernightCryptoLawsRoute,

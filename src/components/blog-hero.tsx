@@ -54,11 +54,15 @@ import debtBuyerCoverAsset from "@/assets/blog/debt-buyer-letter.jpg.asset.json"
 import creditChatgptCoverAsset from "@/assets/blog/credit-chatgpt-redacted-report.jpg.asset.json";
 import creditRepairCoverAsset from "@/assets/blog/credit-report-car-review.jpg.asset.json";
 
+import minBalanceCover from "@/assets/blog/min-balance-cover.jpg.asset.json";
+import cashappCover from "@/assets/blog/cashapp-transfer-cover.jpg.asset.json";
 import athSavingsCover from "@/assets/blog/ath-savings-cover.jpg.asset.json";
 
-type Scene = "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/comision-transferir-cash-app-al-banco": "cashapp",
+  "/blog/cargo-balance-minimo-banco-puerto-rico": "minbalance",
   "/blog/ahorrar-sin-perder-ath-movil-puerto-rico": "athsavings",
   "/blog/como-reparar-credito-usando-chatgpt-puerto-rico": "creditchatgpt",
   "/blog/reparar-credito-gratis-puerto-rico": "creditrepair",
@@ -116,6 +120,20 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  minbalance: {
+    url: minBalanceCover.url, width: 1200, height: 675,
+    altEs: "Ilustración en tinta y acuarela: un joven preocupado en una cocina de Bayamón revisa un estado de cuenta con una línea marcada en lápiz, junto a un celular, un frasco con pocas monedas y un café; por la ventana se ven una palma y una casa de cemento.",
+    altEn: "Ink-and-watercolor illustration: a worried young man in a Bayamón kitchen reviews a bank statement with one line circled in pencil, beside a phone, a jar with a few coins and a coffee; a palm tree and a concrete house appear through the window.",
+    capEs: "Escena ilustrativa: un cargo pequeño cada mes puede costar más que los intereses de la cuenta.",
+    capEn: "Illustrative scene: a small monthly fee can cost more than the account’s interest.",
+  },
+  cashapp: {
+    url: cashappCover.url, width: 1200, height: 675,
+    altEs: "Ilustración en tinta y acuarela: una mujer en un balcón del Viejo San Juan mira en su celular dos opciones, un rayo y un calendario, junto a una pila de monedas con una porción cortada; al fondo, casas de colores, el mar y una palma.",
+    altEn: "Ink-and-watercolor illustration: a woman on an Old San Juan balcony looks at two options on her phone, a lightning bolt and a calendar, beside a stack of coins with a slice cut out; colorful houses, the sea and a palm tree in the background.",
+    capEs: "Escena ilustrativa: la prisa tiene precio; esperar unos días puede ser gratis.",
+    capEn: "Illustrative scene: speed has a price; waiting a few days can be free.",
+  },
   athsavings: {
     url: athSavingsCover.url, width: 1200, height: 675,
     altEs: "Ilustración en tinta y acuarela: una mujer en una cocina de Caguas revisa un pago en el celular y organiza recibos en dos sobres, junto a una calculadora y café; por la ventana se ven una palma y casas de colores.",
