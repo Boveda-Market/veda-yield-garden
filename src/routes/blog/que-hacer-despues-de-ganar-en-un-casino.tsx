@@ -18,7 +18,7 @@ const ES = <>
   <p>Un amigo se ganó hace poco varios miles de dólares jugando Bombs en Bovada, el conocido casino online. La emoción de ver cómo una jugada multiplica el saldo en la pantalla es enorme.</p>
   <p>El problema viene después. Una parte se va en compras impulsivas y la otra en la tentación más peligrosa: dejar el saldo dentro del casino (Bovada, Stake o cualquier otro) y seguir jugando hasta devolvérselo a la casa.</p>
   <p><em>La historia es ilustrativa. No es una recomendación para apostar: los juegos de casino están diseñados para que, con el tiempo, la casa gane.</em></p>
-  <p>Si ya cobraste, el reto es que ese golpe de suerte no se quede estacionado donde te coman los <Link to="/blog/cargo-balance-minimo-banco-puerto-rico">cargos por balance mínimo</Link>, ni se esfume. La ruta en Puerto Rico tiene 3 pasos.</p>
+  <p>Si ya cobraste, el reto es que ese golpe de suerte no se quede estacionado donde te coman los <Link to="/blog/cargo-balance-minimo-banco-puerto-rico">cargos por balance mínimo</Link>, ni se esfume. La ruta tiene 3 pasos.</p>
   <h2>1. Retira del casino y separa lo tuyo</h2>
   <p>Retira el saldo de la plataforma cuanto antes. Luego separa lo que necesitas para tus compromisos en tu cuenta de siempre, para seguir usando <Link to="/blog/ahorrar-sin-perder-ath-movil-puerto-rico">ATH Móvil en tus gastos diarios</Link>.</p>
   <Checklist title="Antes de invertir un centavo" items={["Paga deudas caras y gastos que ya tienen fecha.", "Aparta un fondo de emergencia en una cuenta protegida.", "Guarda los comprobantes del premio: las ganancias de juego pueden tributar; consulta a un contador.", "Decide una cantidad que podrías permitirte perder."]} />
@@ -43,7 +43,7 @@ const EN = <>
   <p>A friend recently won several thousand dollars playing Bombs on Bovada, the well-known online casino. Watching one play multiply the balance on your screen is a rush.</p>
   <p>The trouble comes next. Part goes to impulse purchases and the rest to the most dangerous temptation: leaving the balance in the casino (Bovada, Stake or any other) and playing until the house gets it back.</p>
   <p><em>The story is illustrative. This is not a recommendation to gamble: casino games are designed so the house wins over time.</em></p>
-  <p>If you already cashed out, the goal is to keep that luck from sitting where <Link to="/en/blog/minimum-balance-fee-bank-puerto-rico">minimum balance fees</Link> eat it, or from vanishing. In Puerto Rico the route takes 3 steps.</p>
+  <p>If you already cashed out, the goal is to keep that luck from sitting where <Link to="/en/blog/minimum-balance-fee-bank-puerto-rico">minimum balance fees</Link> eat it, or from vanishing. The route takes 3 steps.</p>
   <h2>1. Withdraw from the casino and set aside what you need</h2>
   <p>Withdraw the balance from the platform as soon as possible. Then keep what you need for upcoming bills in your usual account so you can keep using <Link to="/en/blog/save-without-losing-ath-movil-puerto-rico">ATH Móvil for daily spending</Link>.</p>
   <Checklist title="Before you invest a cent" items={["Pay expensive debts and bills that already have a due date.", "Set aside an emergency fund in a protected account.", "Keep records of the win: gambling winnings may be taxable; ask an accountant.", "Choose an amount you could afford to lose."]} />
