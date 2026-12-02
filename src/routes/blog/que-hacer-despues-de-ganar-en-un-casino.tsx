@@ -10,7 +10,7 @@ export const Route = createFileRoute("/blog/que-hacer-despues-de-ganar-en-un-cas
 export function Page() { return <PostLayout path={P} es={ES} enBody={EN} />; }
 
 const ES = <>
-  <p><strong>Una buena idea puede ser comprar Bitcoin en Coinbase y guardarlo.</strong> Pero eso nada más no genera nada: las monedas se quedan quietas esperando que el precio suba. Si holdeas en la <strong>Bóveda Bitcoin</strong>, holdeas el dinero que te ganaste y además puedes generar comisiones con la actividad del mercado de Bitcoin.</p>
+  <p><strong>Una buena idea puede ser comprar Bitcoin en Coinbase y guardarlo.</strong> Pero eso nada más no genera nada: las monedas se quedan quietas esperando que el precio suba. Si holdeas en tu propia <strong>Bóveda Bitcoin</strong>, puedes mantener el dinero que te ganaste y además puedes generar comisiones con la actividad del mercado de Bitcoin.</p>
   <SofiaTip kicker="Consejo de Sofía">
     <strong>Sofía:</strong> Si ya tienes Bitcoin o vas a comprarlo, mira la <Link to="/guias/como-traer-bitcoin">guía de 3 pasos para ponerlo a trabajar →</Link>
   </SofiaTip>
