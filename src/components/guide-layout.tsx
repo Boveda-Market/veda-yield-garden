@@ -10,7 +10,8 @@ import { WITHDRAWAL_GUIDES } from "@/lib/withdrawal-destinations";
 export type GuideEn = { title: string; intro: string; body: ReactNode };
 
 export const GUIDES = [
-  { to: "/guias/como-traer-bitcoin", toEn: "/en/guides/how-to-bring-bitcoin", title: "Cómo traer Bitcoin a Bóveda Market en 2 pasos", titleEn: "How to bring Bitcoin to Bóveda Market in 2 steps", descEn: "A quick guide with Sofía: copy your address and send from Coinbase or another app on the right network, without losing your coins." },
+  { to: "/guias/como-traer-bitcoin", toEn: "/en/guides/how-to-bring-bitcoin", title: "Cómo traer Bitcoin a Bóveda Market en 3 pasos", titleEn: "How to bring Bitcoin to Bóveda Market in 3 steps", descEn: "Yes, but on the right network: copy your address, send from Coinbase or another app and put it to work in the Bitcoin Vault." },
+  { to: "/guias/salir-y-recuperar-bitcoin", toEn: "/en/guides/get-bitcoin-back", title: "¿Bóveda Market te devuelve Bitcoin? Cómo salir y recuperarlo en 3 pasos", titleEn: "Does Bóveda Market give you Bitcoin back? How to exit and get it back in 3 steps", descEn: "No, it pays out in digital dollars to protect your investment. Close the vault, send the dollars to Coinbase and swap them back to Bitcoin." },
   ...INCOMING_GUIDES,
   ...WITHDRAWAL_GUIDES,
   { to: "/guias/recuperar-fondos-sin-la-app", toEn: "/en/guides/recover-funds-without-the-app", title: "Guía de emergencia: cómo recuperar tu dinero si la app no está disponible", titleEn: "Emergency guide: how to recover your money if the app is unavailable", descEn: "Step by step: back up your private key, open the same wallet in Phantom or Solflare and withdraw money working in a vault, without depending on Bóveda." },

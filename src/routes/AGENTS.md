@@ -14,3 +14,4 @@
 - Blog posts end with an automatic «Sigue leyendo» (relatedPosts in blog-layout.tsx, same category first) and include inline Links to related posts/guides in the same language, for internal SEO linking.
 - Kiwi-style Bitcoin savings home (/ahorro-bitcoin, /en/bitcoin-savings) is a standalone SavingsHome (home-savings.tsx), outside HERO_VARIANTS rotation, so it can be tested by link without touching "/".
 - Bold money home (/gana-dinero, /en/make-money, theme "bold") shows BoldEarnings (home-bold.tsx): an illustrative annual-range table (fixed example rate, currently 50%–120%) with a not-a-promise note, never live yields; also supplies the fixed main homepage.
+- Guides and Q&A blog posts open with a direct «Sí / No / Sí, pero…» answer, use a short route (ideally 3 steps) and link the matching way in and way out (e.g. como-traer-bitcoin ↔ salir-y-recuperar-bitcoin), because readers come with a yes/no question.

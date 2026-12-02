@@ -139,6 +139,7 @@ import { Route as GuiasRetirarRevolutRouteImport } from './routes/guias/retirar-
 import { Route as GuiasRetirarRobinhoodRouteImport } from './routes/guias/retirar-robinhood'
 import { Route as GuiasRetirarStrikeRouteImport } from './routes/guias/retirar-strike'
 import { Route as GuiasRetirarVenmoRouteImport } from './routes/guias/retirar-venmo'
+import { Route as GuiasSalirYRecuperarBitcoinRouteImport } from './routes/guias/salir-y-recuperar-bitcoin'
 import { Route as GuiasTraeTusMonedasRouteImport } from './routes/guias/trae-tus-monedas'
 import { Route as GuiasTransferirDesdeBilleteraRouteImport } from './routes/guias/transferir-desde-billetera'
 import { Route as GuiasTransferirDesdeBinanceRouteImport } from './routes/guias/transferir-desde-binance'
@@ -210,6 +211,7 @@ import { Route as EnGuidesAvoidInvestmentScamsRouteImport } from './routes/en/gu
 import { Route as EnGuidesBitcoinCoinbaseCashAppRouteImport } from './routes/en/guides/bitcoin-coinbase-cash-app'
 import { Route as EnGuidesBringYourOwnCoinsRouteImport } from './routes/en/guides/bring-your-own-coins'
 import { Route as EnGuidesEarnInterestOnBitcoinRouteImport } from './routes/en/guides/earn-interest-on-bitcoin'
+import { Route as EnGuidesGetBitcoinBackRouteImport } from './routes/en/guides/get-bitcoin-back'
 import { Route as EnGuidesHighYieldVaultsRouteImport } from './routes/en/guides/high-yield-vaults'
 import { Route as EnGuidesHowToBringBitcoinRouteImport } from './routes/en/guides/how-to-bring-bitcoin'
 import { Route as EnGuidesPredictionMarketsRouteImport } from './routes/en/guides/prediction-markets'
@@ -951,6 +953,12 @@ const GuiasRetirarVenmoRoute = GuiasRetirarVenmoRouteImport.update({
   path: '/guias/retirar-venmo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuiasSalirYRecuperarBitcoinRoute =
+  GuiasSalirYRecuperarBitcoinRouteImport.update({
+    id: '/guias/salir-y-recuperar-bitcoin',
+    path: '/guias/salir-y-recuperar-bitcoin',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const GuiasTraeTusMonedasRoute = GuiasTraeTusMonedasRouteImport.update({
   id: '/guias/trae-tus-monedas',
   path: '/guias/trae-tus-monedas',
@@ -1370,6 +1378,11 @@ const EnGuidesEarnInterestOnBitcoinRoute =
     path: '/en/guides/earn-interest-on-bitcoin',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnGuidesGetBitcoinBackRoute = EnGuidesGetBitcoinBackRouteImport.update({
+  id: '/en/guides/get-bitcoin-back',
+  path: '/en/guides/get-bitcoin-back',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EnGuidesHighYieldVaultsRoute = EnGuidesHighYieldVaultsRouteImport.update({
   id: '/en/guides/high-yield-vaults',
   path: '/en/guides/high-yield-vaults',
@@ -1694,6 +1707,7 @@ export interface FileRoutesByFullPath {
   '/guias/retirar-robinhood': typeof GuiasRetirarRobinhoodRoute
   '/guias/retirar-strike': typeof GuiasRetirarStrikeRoute
   '/guias/retirar-venmo': typeof GuiasRetirarVenmoRoute
+  '/guias/salir-y-recuperar-bitcoin': typeof GuiasSalirYRecuperarBitcoinRoute
   '/guias/trae-tus-monedas': typeof GuiasTraeTusMonedasRoute
   '/guias/transferir-desde-billetera': typeof GuiasTransferirDesdeBilleteraRoute
   '/guias/transferir-desde-binance': typeof GuiasTransferirDesdeBinanceRoute
@@ -1766,6 +1780,7 @@ export interface FileRoutesByFullPath {
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
   '/en/guides/bring-your-own-coins': typeof EnGuidesBringYourOwnCoinsRoute
   '/en/guides/earn-interest-on-bitcoin': typeof EnGuidesEarnInterestOnBitcoinRoute
+  '/en/guides/get-bitcoin-back': typeof EnGuidesGetBitcoinBackRoute
   '/en/guides/high-yield-vaults': typeof EnGuidesHighYieldVaultsRoute
   '/en/guides/how-to-bring-bitcoin': typeof EnGuidesHowToBringBitcoinRoute
   '/en/guides/prediction-markets': typeof EnGuidesPredictionMarketsRoute
@@ -1931,6 +1946,7 @@ export interface FileRoutesByTo {
   '/guias/retirar-robinhood': typeof GuiasRetirarRobinhoodRoute
   '/guias/retirar-strike': typeof GuiasRetirarStrikeRoute
   '/guias/retirar-venmo': typeof GuiasRetirarVenmoRoute
+  '/guias/salir-y-recuperar-bitcoin': typeof GuiasSalirYRecuperarBitcoinRoute
   '/guias/trae-tus-monedas': typeof GuiasTraeTusMonedasRoute
   '/guias/transferir-desde-billetera': typeof GuiasTransferirDesdeBilleteraRoute
   '/guias/transferir-desde-binance': typeof GuiasTransferirDesdeBinanceRoute
@@ -2003,6 +2019,7 @@ export interface FileRoutesByTo {
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
   '/en/guides/bring-your-own-coins': typeof EnGuidesBringYourOwnCoinsRoute
   '/en/guides/earn-interest-on-bitcoin': typeof EnGuidesEarnInterestOnBitcoinRoute
+  '/en/guides/get-bitcoin-back': typeof EnGuidesGetBitcoinBackRoute
   '/en/guides/high-yield-vaults': typeof EnGuidesHighYieldVaultsRoute
   '/en/guides/how-to-bring-bitcoin': typeof EnGuidesHowToBringBitcoinRoute
   '/en/guides/prediction-markets': typeof EnGuidesPredictionMarketsRoute
@@ -2169,6 +2186,7 @@ export interface FileRoutesById {
   '/guias/retirar-robinhood': typeof GuiasRetirarRobinhoodRoute
   '/guias/retirar-strike': typeof GuiasRetirarStrikeRoute
   '/guias/retirar-venmo': typeof GuiasRetirarVenmoRoute
+  '/guias/salir-y-recuperar-bitcoin': typeof GuiasSalirYRecuperarBitcoinRoute
   '/guias/trae-tus-monedas': typeof GuiasTraeTusMonedasRoute
   '/guias/transferir-desde-billetera': typeof GuiasTransferirDesdeBilleteraRoute
   '/guias/transferir-desde-binance': typeof GuiasTransferirDesdeBinanceRoute
@@ -2241,6 +2259,7 @@ export interface FileRoutesById {
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
   '/en/guides/bring-your-own-coins': typeof EnGuidesBringYourOwnCoinsRoute
   '/en/guides/earn-interest-on-bitcoin': typeof EnGuidesEarnInterestOnBitcoinRoute
+  '/en/guides/get-bitcoin-back': typeof EnGuidesGetBitcoinBackRoute
   '/en/guides/high-yield-vaults': typeof EnGuidesHighYieldVaultsRoute
   '/en/guides/how-to-bring-bitcoin': typeof EnGuidesHowToBringBitcoinRoute
   '/en/guides/prediction-markets': typeof EnGuidesPredictionMarketsRoute
@@ -2408,6 +2427,7 @@ export interface FileRouteTypes {
     | '/guias/retirar-robinhood'
     | '/guias/retirar-strike'
     | '/guias/retirar-venmo'
+    | '/guias/salir-y-recuperar-bitcoin'
     | '/guias/trae-tus-monedas'
     | '/guias/transferir-desde-billetera'
     | '/guias/transferir-desde-binance'
@@ -2480,6 +2500,7 @@ export interface FileRouteTypes {
     | '/en/guides/bitcoin-coinbase-cash-app'
     | '/en/guides/bring-your-own-coins'
     | '/en/guides/earn-interest-on-bitcoin'
+    | '/en/guides/get-bitcoin-back'
     | '/en/guides/high-yield-vaults'
     | '/en/guides/how-to-bring-bitcoin'
     | '/en/guides/prediction-markets'
@@ -2645,6 +2666,7 @@ export interface FileRouteTypes {
     | '/guias/retirar-robinhood'
     | '/guias/retirar-strike'
     | '/guias/retirar-venmo'
+    | '/guias/salir-y-recuperar-bitcoin'
     | '/guias/trae-tus-monedas'
     | '/guias/transferir-desde-billetera'
     | '/guias/transferir-desde-binance'
@@ -2717,6 +2739,7 @@ export interface FileRouteTypes {
     | '/en/guides/bitcoin-coinbase-cash-app'
     | '/en/guides/bring-your-own-coins'
     | '/en/guides/earn-interest-on-bitcoin'
+    | '/en/guides/get-bitcoin-back'
     | '/en/guides/high-yield-vaults'
     | '/en/guides/how-to-bring-bitcoin'
     | '/en/guides/prediction-markets'
@@ -2882,6 +2905,7 @@ export interface FileRouteTypes {
     | '/guias/retirar-robinhood'
     | '/guias/retirar-strike'
     | '/guias/retirar-venmo'
+    | '/guias/salir-y-recuperar-bitcoin'
     | '/guias/trae-tus-monedas'
     | '/guias/transferir-desde-billetera'
     | '/guias/transferir-desde-binance'
@@ -2954,6 +2978,7 @@ export interface FileRouteTypes {
     | '/en/guides/bitcoin-coinbase-cash-app'
     | '/en/guides/bring-your-own-coins'
     | '/en/guides/earn-interest-on-bitcoin'
+    | '/en/guides/get-bitcoin-back'
     | '/en/guides/high-yield-vaults'
     | '/en/guides/how-to-bring-bitcoin'
     | '/en/guides/prediction-markets'
@@ -3120,6 +3145,7 @@ export interface RootRouteChildren {
   GuiasRetirarRobinhoodRoute: typeof GuiasRetirarRobinhoodRoute
   GuiasRetirarStrikeRoute: typeof GuiasRetirarStrikeRoute
   GuiasRetirarVenmoRoute: typeof GuiasRetirarVenmoRoute
+  GuiasSalirYRecuperarBitcoinRoute: typeof GuiasSalirYRecuperarBitcoinRoute
   GuiasTraeTusMonedasRoute: typeof GuiasTraeTusMonedasRoute
   GuiasTransferirDesdeBilleteraRoute: typeof GuiasTransferirDesdeBilleteraRoute
   GuiasTransferirDesdeBinanceRoute: typeof GuiasTransferirDesdeBinanceRoute
@@ -3192,6 +3218,7 @@ export interface RootRouteChildren {
   EnGuidesBitcoinCoinbaseCashAppRoute: typeof EnGuidesBitcoinCoinbaseCashAppRoute
   EnGuidesBringYourOwnCoinsRoute: typeof EnGuidesBringYourOwnCoinsRoute
   EnGuidesEarnInterestOnBitcoinRoute: typeof EnGuidesEarnInterestOnBitcoinRoute
+  EnGuidesGetBitcoinBackRoute: typeof EnGuidesGetBitcoinBackRoute
   EnGuidesHighYieldVaultsRoute: typeof EnGuidesHighYieldVaultsRoute
   EnGuidesHowToBringBitcoinRoute: typeof EnGuidesHowToBringBitcoinRoute
   EnGuidesPredictionMarketsRoute: typeof EnGuidesPredictionMarketsRoute
@@ -4142,6 +4169,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuiasRetirarVenmoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guias/salir-y-recuperar-bitcoin': {
+      id: '/guias/salir-y-recuperar-bitcoin'
+      path: '/guias/salir-y-recuperar-bitcoin'
+      fullPath: '/guias/salir-y-recuperar-bitcoin'
+      preLoaderRoute: typeof GuiasSalirYRecuperarBitcoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guias/trae-tus-monedas': {
       id: '/guias/trae-tus-monedas'
       path: '/guias/trae-tus-monedas'
@@ -4639,6 +4673,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnGuidesEarnInterestOnBitcoinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/guides/get-bitcoin-back': {
+      id: '/en/guides/get-bitcoin-back'
+      path: '/en/guides/get-bitcoin-back'
+      fullPath: '/en/guides/get-bitcoin-back'
+      preLoaderRoute: typeof EnGuidesGetBitcoinBackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/guides/high-yield-vaults': {
       id: '/en/guides/high-yield-vaults'
       path: '/en/guides/high-yield-vaults'
@@ -5036,6 +5077,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuiasRetirarRobinhoodRoute: GuiasRetirarRobinhoodRoute,
   GuiasRetirarStrikeRoute: GuiasRetirarStrikeRoute,
   GuiasRetirarVenmoRoute: GuiasRetirarVenmoRoute,
+  GuiasSalirYRecuperarBitcoinRoute: GuiasSalirYRecuperarBitcoinRoute,
   GuiasTraeTusMonedasRoute: GuiasTraeTusMonedasRoute,
   GuiasTransferirDesdeBilleteraRoute: GuiasTransferirDesdeBilleteraRoute,
   GuiasTransferirDesdeBinanceRoute: GuiasTransferirDesdeBinanceRoute,
@@ -5140,6 +5182,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnGuidesBitcoinCoinbaseCashAppRoute: EnGuidesBitcoinCoinbaseCashAppRoute,
   EnGuidesBringYourOwnCoinsRoute: EnGuidesBringYourOwnCoinsRoute,
   EnGuidesEarnInterestOnBitcoinRoute: EnGuidesEarnInterestOnBitcoinRoute,
+  EnGuidesGetBitcoinBackRoute: EnGuidesGetBitcoinBackRoute,
   EnGuidesHighYieldVaultsRoute: EnGuidesHighYieldVaultsRoute,
   EnGuidesHowToBringBitcoinRoute: EnGuidesHowToBringBitcoinRoute,
   EnGuidesPredictionMarketsRoute: EnGuidesPredictionMarketsRoute,
