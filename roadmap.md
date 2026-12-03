@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Artículo comparativo Bitcoin regular vs. cbBTC frente a computadoras cuánticas: ES/EN, portada, fuentes, enlaces internos y revisión web/celular (10 pruebas pasan), sin publicar el sitio.
+
 - [x] Preparar dos artículos ES/EN: riesgo cuántico de Bitcoin/cbBTC y relato ilustrativo de Tito Cripto con 1,400 Bitcoin; fuentes, portadas, enlaces y revisión web/celular (10 pruebas pasan y navegación comprobada), sin publicar el sitio.
 
 - [x] Preparar artículo Cash App/casinos y guía Cash App → Bóveda Bitcoin, ES/EN, con fuentes, portadas, entrada/salida enlazadas y navegación verificada en web/celular; sitio sin publicar.

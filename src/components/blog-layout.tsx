@@ -20,6 +20,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/bitcoin-vs-cbbtc-seguridad-cuantica", toEn: "/en/blog/bitcoin-vs-cbbtc-quantum-security", date: "2026-12-03", minutes: 5, author: "research",
+    category: "Seguridad", categoryEn: "Security",
+    title: "¿Bitcoin regular o cbBTC? Cuál resiste mejor a las computadoras cuánticas",
+    titleEn: "Regular Bitcoin or cbBTC? Which Holds Up Better Against Quantum Computers",
+    desc: "Ninguno es inmune: comparamos custodia, exposición criptográfica y actualizaciones poscuánticas sin confundir una respuesta más coordinada con una garantía.",
+    descEn: "Neither is immune: we compare custody, cryptographic exposure and post-quantum upgrades without mistaking coordinated response for a guarantee.",
+  },
+  {
     to: "/blog/bitcoin-seguro-computadoras-cuanticas", toEn: "/en/blog/bitcoin-quantum-computer-safety", date: "2026-12-03", minutes: 4, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "¿Es seguro el Bitcoin en Bóveda Market frente a las computadoras cuánticas?",
