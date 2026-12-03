@@ -28,10 +28,10 @@ export const POSTS = [
     descEn: "There is no guarantee of quantum immunity: what the risk means for Bitcoin, cbBTC and your account, and how to prepare without panic.",
   },
   {
-    to: "/blog/historia-1400-bitcoin-tito-cripto-noticias", toEn: "/en/blog/story-1400-bitcoin-tito-crypto-news", date: "2026-12-03", minutes: 4, author: "sofia",
+    to: "/blog/historia-1400-bitcoin-influencer-radio", toEn: "/en/blog/story-1400-bitcoin-radio-influencer", date: "2026-12-03", minutes: 4, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
-    title: "Tenía 1,400 Bitcoin y los vendió por miedo: Tito Cripto en la radio mañanera",
-    titleEn: "He Had 1,400 Bitcoin and Sold Out of Fear: Tito Cripto on Morning Radio",
+    title: "Tenía 1,400 Bitcoin y los vendió por miedo: la confesión de un influencer en la radio mañanera",
+    titleEn: "He Had 1,400 Bitcoin and Sold Out of Fear: A Radio Influencer's Morning Confession",
     desc: "Un relato ilustrativo desde Puerto Rico sobre noticias, rumores y decisiones de dinero: verifica la fuente, protege lo necesario y decide con un plan.",
     descEn: "An illustrative story set in Puerto Rico about headlines, rumors and money decisions: verify the source, protect essentials and make a plan.",
   },

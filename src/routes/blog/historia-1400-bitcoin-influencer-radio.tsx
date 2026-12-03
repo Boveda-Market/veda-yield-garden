@@ -2,8 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PostLayout, postHead } from "@/components/blog-layout";
 import { Callout, Checklist, SofiaTip } from "@/components/blog-visuals";
 
-const P = "/blog/historia-1400-bitcoin-tito-cripto-noticias";
-export const Route = createFileRoute("/blog/historia-1400-bitcoin-tito-cripto-noticias")({ staticData: { sitemap: true }, head: () => postHead("es", P), component: Page });
+const P = "/blog/historia-1400-bitcoin-influencer-radio";
+export const Route = createFileRoute("/blog/historia-1400-bitcoin-influencer-radio")({ staticData: { sitemap: true }, head: () => postHead("es", P), component: Page });
 export function Page() { return <PostLayout path={P} es={<Body en={false} />} enBody={<Body en />} />; }
 
 function Body({ en }: { en: boolean }) { return <>
