@@ -20,6 +20,22 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/bitcoin-seguro-computadoras-cuanticas", toEn: "/en/blog/bitcoin-quantum-computer-safety", date: "2026-12-03", minutes: 4, author: "sofia",
+    category: "Seguridad", categoryEn: "Security",
+    title: "¿Es seguro el Bitcoin en Bóveda Market frente a las computadoras cuánticas?",
+    titleEn: "Is Bitcoin in Bóveda Market Safe from Quantum Computers?",
+    desc: "No existe una garantía de inmunidad cuántica: qué significa el riesgo para Bitcoin, cbBTC y tu cuenta, y cómo prepararte sin caer en el pánico.",
+    descEn: "There is no guarantee of quantum immunity: what the risk means for Bitcoin, cbBTC and your account, and how to prepare without panic.",
+  },
+  {
+    to: "/blog/historia-1400-bitcoin-tito-cripto-noticias", toEn: "/en/blog/story-1400-bitcoin-tito-crypto-news", date: "2026-12-03", minutes: 4, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Tenía 1,400 Bitcoin y los vendió por miedo: Tito Cripto en la radio mañanera",
+    titleEn: "He Had 1,400 Bitcoin and Sold Out of Fear: Tito Cripto on Morning Radio",
+    desc: "Un relato ilustrativo desde Puerto Rico sobre noticias, rumores y decisiones de dinero: verifica la fuente, protege lo necesario y decide con un plan.",
+    descEn: "An illustrative story set in Puerto Rico about headlines, rumors and money decisions: verify the source, protect essentials and make a plan.",
+  },
+  {
     to: "/blog/bitcoin-casino-cash-app", toEn: "/en/blog/casino-bitcoin-cash-app", date: "2026-12-02", minutes: 4, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Puedes cobrar Bitcoin de un casino en Cash App? Cómo separar tu premio",

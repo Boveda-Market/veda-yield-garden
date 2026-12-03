@@ -61,6 +61,7 @@ import { Route as BlogAutocustodiaLlaveInteligenteRouteImport } from './routes/b
 import { Route as BlogAyudasPequenosNegociosRouteImport } from './routes/blog/ayudas-pequenos-negocios'
 import { Route as BlogBitcoinAtmsFormaCaraRiesgosaRouteImport } from './routes/blog/bitcoin-atms-forma-cara-riesgosa'
 import { Route as BlogBitcoinCasinoCashAppRouteImport } from './routes/blog/bitcoin-casino-cash-app'
+import { Route as BlogBitcoinSeguroComputadorasCuanticasRouteImport } from './routes/blog/bitcoin-seguro-computadoras-cuanticas'
 import { Route as BlogCamarasPrivacidadGooglePrivyRouteImport } from './routes/blog/camaras-privacidad-google-privy'
 import { Route as BlogCargoBalanceMinimoBancoPuertoRicoRouteImport } from './routes/blog/cargo-balance-minimo-banco-puerto-rico'
 import { Route as BlogChatgptSepararDineroDelChequeSinCompartirDatosRouteImport } from './routes/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
@@ -79,6 +80,7 @@ import { Route as BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRouteImport } fr
 import { Route as BlogDolaresOPlazoFijoRouteImport } from './routes/blog/dolares-o-plazo-fijo'
 import { Route as BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRouteImport } from './routes/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
 import { Route as BlogHackeoBinanceLlavesRouteImport } from './routes/blog/hackeo-binance-llaves'
+import { Route as BlogHistoria1400BitcoinTitoCriptoNoticiasRouteImport } from './routes/blog/historia-1400-bitcoin-tito-cripto-noticias'
 import { Route as BlogLiquidezConcentradaRouteImport } from './routes/blog/liquidez-concentrada'
 import { Route as BlogMejoresInteresesAhorroPuertoRicoRouteImport } from './routes/blog/mejores-intereses-ahorro-puerto-rico'
 import { Route as BlogMeteoraHistoriaYComoFuncionaRouteImport } from './routes/blog/meteora-historia-y-como-funciona'
@@ -163,6 +165,7 @@ import { Route as EnBlogBinanceHackKeysRouteImport } from './routes/en/blog/bina
 import { Route as EnBlogBitcoinAtmsExpensiveRiskyRouteImport } from './routes/en/blog/bitcoin-atms-expensive-risky'
 import { Route as EnBlogBitcoinFearAndHoldingRouteImport } from './routes/en/blog/bitcoin-fear-and-holding'
 import { Route as EnBlogBitcoinPrivacy35CentsRouteImport } from './routes/en/blog/bitcoin-privacy-35-cents'
+import { Route as EnBlogBitcoinQuantumComputerSafetyRouteImport } from './routes/en/blog/bitcoin-quantum-computer-safety'
 import { Route as EnBlogCamerasPrivacyGooglePrivyRouteImport } from './routes/en/blog/cameras-privacy-google-privy'
 import { Route as EnBlogCashAppTransferFeeToBankRouteImport } from './routes/en/blog/cash-app-transfer-fee-to-bank'
 import { Route as EnBlogCasinoBitcoinCashAppRouteImport } from './routes/en/blog/casino-bitcoin-cash-app'
@@ -202,6 +205,7 @@ import { Route as EnBlogSecretSitesMakeMoneyDigitalDollarsRouteImport } from './
 import { Route as EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRouteImport } from './routes/en/blog/send-money-puerto-rico-dominican-republic-colombia'
 import { Route as EnBlogSmallBusinessAssistancePuertoRicoRouteImport } from './routes/en/blog/small-business-assistance-puerto-rico'
 import { Route as EnBlogStocksEtfsOrASavingsAccountRouteImport } from './routes/en/blog/stocks-etfs-or-a-savings-account'
+import { Route as EnBlogStory1400BitcoinTitoCryptoNewsRouteImport } from './routes/en/blog/story-1400-bitcoin-tito-crypto-news'
 import { Route as EnBlogTravelSavingsDominicanRepublicDollarsEurosRouteImport } from './routes/en/blog/travel-savings-dominican-republic-dollars-euros'
 import { Route as EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRouteImport } from './routes/en/blog/what-happens-to-my-money-if-boveda-disappears'
 import { Route as EnBlogWhatIsGta6CoinRouteImport } from './routes/en/blog/what-is-gta6-coin'
@@ -529,6 +533,12 @@ const BlogBitcoinCasinoCashAppRoute =
     path: '/blog/bitcoin-casino-cash-app',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogBitcoinSeguroComputadorasCuanticasRoute =
+  BlogBitcoinSeguroComputadorasCuanticasRouteImport.update({
+    id: '/blog/bitcoin-seguro-computadoras-cuanticas',
+    path: '/blog/bitcoin-seguro-computadoras-cuanticas',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogCamarasPrivacidadGooglePrivyRoute =
   BlogCamarasPrivacidadGooglePrivyRouteImport.update({
     id: '/blog/camaras-privacidad-google-privy',
@@ -635,6 +645,12 @@ const BlogHackeoBinanceLlavesRoute = BlogHackeoBinanceLlavesRouteImport.update({
   path: '/blog/hackeo-binance-llaves',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogHistoria1400BitcoinTitoCriptoNoticiasRoute =
+  BlogHistoria1400BitcoinTitoCriptoNoticiasRouteImport.update({
+    id: '/blog/historia-1400-bitcoin-tito-cripto-noticias',
+    path: '/blog/historia-1400-bitcoin-tito-cripto-noticias',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogLiquidezConcentradaRoute = BlogLiquidezConcentradaRouteImport.update({
   id: '/blog/liquidez-concentrada',
   path: '/blog/liquidez-concentrada',
@@ -1100,6 +1116,12 @@ const EnBlogBitcoinPrivacy35CentsRoute =
     path: '/en/blog/bitcoin-privacy-35-cents',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogBitcoinQuantumComputerSafetyRoute =
+  EnBlogBitcoinQuantumComputerSafetyRouteImport.update({
+    id: '/en/blog/bitcoin-quantum-computer-safety',
+    path: '/en/blog/bitcoin-quantum-computer-safety',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogCamerasPrivacyGooglePrivyRoute =
   EnBlogCamerasPrivacyGooglePrivyRouteImport.update({
     id: '/en/blog/cameras-privacy-google-privy',
@@ -1330,6 +1352,12 @@ const EnBlogStocksEtfsOrASavingsAccountRoute =
   EnBlogStocksEtfsOrASavingsAccountRouteImport.update({
     id: '/en/blog/stocks-etfs-or-a-savings-account',
     path: '/en/blog/stocks-etfs-or-a-savings-account',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogStory1400BitcoinTitoCryptoNewsRoute =
+  EnBlogStory1400BitcoinTitoCryptoNewsRouteImport.update({
+    id: '/en/blog/story-1400-bitcoin-tito-crypto-news',
+    path: '/en/blog/story-1400-bitcoin-tito-crypto-news',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute =
@@ -1673,6 +1701,7 @@ export interface FileRoutesByFullPath {
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/bitcoin-casino-cash-app': typeof BlogBitcoinCasinoCashAppRoute
+  '/blog/bitcoin-seguro-computadoras-cuanticas': typeof BlogBitcoinSeguroComputadorasCuanticasRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
@@ -1691,6 +1720,7 @@ export interface FileRoutesByFullPath {
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
   '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
+  '/blog/historia-1400-bitcoin-tito-cripto-noticias': typeof BlogHistoria1400BitcoinTitoCriptoNoticiasRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -1775,6 +1805,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/bitcoin-atms-expensive-risky': typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
   '/en/blog/bitcoin-fear-and-holding': typeof EnBlogBitcoinFearAndHoldingRoute
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
+  '/en/blog/bitcoin-quantum-computer-safety': typeof EnBlogBitcoinQuantumComputerSafetyRoute
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
   '/en/blog/casino-bitcoin-cash-app': typeof EnBlogCasinoBitcoinCashAppRoute
@@ -1814,6 +1845,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/send-money-puerto-rico-dominican-republic-colombia': typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   '/en/blog/stocks-etfs-or-a-savings-account': typeof EnBlogStocksEtfsOrASavingsAccountRoute
+  '/en/blog/story-1400-bitcoin-tito-crypto-news': typeof EnBlogStory1400BitcoinTitoCryptoNewsRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
@@ -1918,6 +1950,7 @@ export interface FileRoutesByTo {
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/bitcoin-casino-cash-app': typeof BlogBitcoinCasinoCashAppRoute
+  '/blog/bitcoin-seguro-computadoras-cuanticas': typeof BlogBitcoinSeguroComputadorasCuanticasRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
@@ -1936,6 +1969,7 @@ export interface FileRoutesByTo {
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
   '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
+  '/blog/historia-1400-bitcoin-tito-cripto-noticias': typeof BlogHistoria1400BitcoinTitoCriptoNoticiasRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -2020,6 +2054,7 @@ export interface FileRoutesByTo {
   '/en/blog/bitcoin-atms-expensive-risky': typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
   '/en/blog/bitcoin-fear-and-holding': typeof EnBlogBitcoinFearAndHoldingRoute
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
+  '/en/blog/bitcoin-quantum-computer-safety': typeof EnBlogBitcoinQuantumComputerSafetyRoute
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
   '/en/blog/casino-bitcoin-cash-app': typeof EnBlogCasinoBitcoinCashAppRoute
@@ -2059,6 +2094,7 @@ export interface FileRoutesByTo {
   '/en/blog/send-money-puerto-rico-dominican-republic-colombia': typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   '/en/blog/stocks-etfs-or-a-savings-account': typeof EnBlogStocksEtfsOrASavingsAccountRoute
+  '/en/blog/story-1400-bitcoin-tito-crypto-news': typeof EnBlogStory1400BitcoinTitoCryptoNewsRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
@@ -2164,6 +2200,7 @@ export interface FileRoutesById {
   '/blog/ayudas-pequenos-negocios': typeof BlogAyudasPequenosNegociosRoute
   '/blog/bitcoin-atms-forma-cara-riesgosa': typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   '/blog/bitcoin-casino-cash-app': typeof BlogBitcoinCasinoCashAppRoute
+  '/blog/bitcoin-seguro-computadoras-cuanticas': typeof BlogBitcoinSeguroComputadorasCuanticasRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
@@ -2182,6 +2219,7 @@ export interface FileRoutesById {
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
   '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
+  '/blog/historia-1400-bitcoin-tito-cripto-noticias': typeof BlogHistoria1400BitcoinTitoCriptoNoticiasRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -2266,6 +2304,7 @@ export interface FileRoutesById {
   '/en/blog/bitcoin-atms-expensive-risky': typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
   '/en/blog/bitcoin-fear-and-holding': typeof EnBlogBitcoinFearAndHoldingRoute
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
+  '/en/blog/bitcoin-quantum-computer-safety': typeof EnBlogBitcoinQuantumComputerSafetyRoute
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
   '/en/blog/casino-bitcoin-cash-app': typeof EnBlogCasinoBitcoinCashAppRoute
@@ -2305,6 +2344,7 @@ export interface FileRoutesById {
   '/en/blog/send-money-puerto-rico-dominican-republic-colombia': typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   '/en/blog/stocks-etfs-or-a-savings-account': typeof EnBlogStocksEtfsOrASavingsAccountRoute
+  '/en/blog/story-1400-bitcoin-tito-crypto-news': typeof EnBlogStory1400BitcoinTitoCryptoNewsRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
@@ -2411,6 +2451,7 @@ export interface FileRouteTypes {
     | '/blog/ayudas-pequenos-negocios'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/bitcoin-casino-cash-app'
+    | '/blog/bitcoin-seguro-computadoras-cuanticas'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/cargo-balance-minimo-banco-puerto-rico'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
@@ -2429,6 +2470,7 @@ export interface FileRouteTypes {
     | '/blog/dolares-o-plazo-fijo'
     | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
     | '/blog/hackeo-binance-llaves'
+    | '/blog/historia-1400-bitcoin-tito-cripto-noticias'
     | '/blog/liquidez-concentrada'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/meteora-historia-y-como-funciona'
@@ -2513,6 +2555,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-atms-expensive-risky'
     | '/en/blog/bitcoin-fear-and-holding'
     | '/en/blog/bitcoin-privacy-35-cents'
+    | '/en/blog/bitcoin-quantum-computer-safety'
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/cash-app-transfer-fee-to-bank'
     | '/en/blog/casino-bitcoin-cash-app'
@@ -2552,6 +2595,7 @@ export interface FileRouteTypes {
     | '/en/blog/send-money-puerto-rico-dominican-republic-colombia'
     | '/en/blog/small-business-assistance-puerto-rico'
     | '/en/blog/stocks-etfs-or-a-savings-account'
+    | '/en/blog/story-1400-bitcoin-tito-crypto-news'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
     | '/en/blog/what-is-gta6-coin'
@@ -2656,6 +2700,7 @@ export interface FileRouteTypes {
     | '/blog/ayudas-pequenos-negocios'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/bitcoin-casino-cash-app'
+    | '/blog/bitcoin-seguro-computadoras-cuanticas'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/cargo-balance-minimo-banco-puerto-rico'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
@@ -2674,6 +2719,7 @@ export interface FileRouteTypes {
     | '/blog/dolares-o-plazo-fijo'
     | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
     | '/blog/hackeo-binance-llaves'
+    | '/blog/historia-1400-bitcoin-tito-cripto-noticias'
     | '/blog/liquidez-concentrada'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/meteora-historia-y-como-funciona'
@@ -2758,6 +2804,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-atms-expensive-risky'
     | '/en/blog/bitcoin-fear-and-holding'
     | '/en/blog/bitcoin-privacy-35-cents'
+    | '/en/blog/bitcoin-quantum-computer-safety'
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/cash-app-transfer-fee-to-bank'
     | '/en/blog/casino-bitcoin-cash-app'
@@ -2797,6 +2844,7 @@ export interface FileRouteTypes {
     | '/en/blog/send-money-puerto-rico-dominican-republic-colombia'
     | '/en/blog/small-business-assistance-puerto-rico'
     | '/en/blog/stocks-etfs-or-a-savings-account'
+    | '/en/blog/story-1400-bitcoin-tito-crypto-news'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
     | '/en/blog/what-is-gta6-coin'
@@ -2901,6 +2949,7 @@ export interface FileRouteTypes {
     | '/blog/ayudas-pequenos-negocios'
     | '/blog/bitcoin-atms-forma-cara-riesgosa'
     | '/blog/bitcoin-casino-cash-app'
+    | '/blog/bitcoin-seguro-computadoras-cuanticas'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/cargo-balance-minimo-banco-puerto-rico'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
@@ -2919,6 +2968,7 @@ export interface FileRouteTypes {
     | '/blog/dolares-o-plazo-fijo'
     | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
     | '/blog/hackeo-binance-llaves'
+    | '/blog/historia-1400-bitcoin-tito-cripto-noticias'
     | '/blog/liquidez-concentrada'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/meteora-historia-y-como-funciona'
@@ -3003,6 +3053,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-atms-expensive-risky'
     | '/en/blog/bitcoin-fear-and-holding'
     | '/en/blog/bitcoin-privacy-35-cents'
+    | '/en/blog/bitcoin-quantum-computer-safety'
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/cash-app-transfer-fee-to-bank'
     | '/en/blog/casino-bitcoin-cash-app'
@@ -3042,6 +3093,7 @@ export interface FileRouteTypes {
     | '/en/blog/send-money-puerto-rico-dominican-republic-colombia'
     | '/en/blog/small-business-assistance-puerto-rico'
     | '/en/blog/stocks-etfs-or-a-savings-account'
+    | '/en/blog/story-1400-bitcoin-tito-crypto-news'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
     | '/en/blog/what-is-gta6-coin'
@@ -3147,6 +3199,7 @@ export interface RootRouteChildren {
   BlogAyudasPequenosNegociosRoute: typeof BlogAyudasPequenosNegociosRoute
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: typeof BlogBitcoinAtmsFormaCaraRiesgosaRoute
   BlogBitcoinCasinoCashAppRoute: typeof BlogBitcoinCasinoCashAppRoute
+  BlogBitcoinSeguroComputadorasCuanticasRoute: typeof BlogBitcoinSeguroComputadorasCuanticasRoute
   BlogCamarasPrivacidadGooglePrivyRoute: typeof BlogCamarasPrivacidadGooglePrivyRoute
   BlogCargoBalanceMinimoBancoPuertoRicoRoute: typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute: typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
@@ -3165,6 +3218,7 @@ export interface RootRouteChildren {
   BlogDolaresOPlazoFijoRoute: typeof BlogDolaresOPlazoFijoRoute
   BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute: typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   BlogHackeoBinanceLlavesRoute: typeof BlogHackeoBinanceLlavesRoute
+  BlogHistoria1400BitcoinTitoCriptoNoticiasRoute: typeof BlogHistoria1400BitcoinTitoCriptoNoticiasRoute
   BlogLiquidezConcentradaRoute: typeof BlogLiquidezConcentradaRoute
   BlogMejoresInteresesAhorroPuertoRicoRoute: typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   BlogMeteoraHistoriaYComoFuncionaRoute: typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -3249,6 +3303,7 @@ export interface RootRouteChildren {
   EnBlogBitcoinAtmsExpensiveRiskyRoute: typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
   EnBlogBitcoinFearAndHoldingRoute: typeof EnBlogBitcoinFearAndHoldingRoute
   EnBlogBitcoinPrivacy35CentsRoute: typeof EnBlogBitcoinPrivacy35CentsRoute
+  EnBlogBitcoinQuantumComputerSafetyRoute: typeof EnBlogBitcoinQuantumComputerSafetyRoute
   EnBlogCamerasPrivacyGooglePrivyRoute: typeof EnBlogCamerasPrivacyGooglePrivyRoute
   EnBlogCashAppTransferFeeToBankRoute: typeof EnBlogCashAppTransferFeeToBankRoute
   EnBlogCasinoBitcoinCashAppRoute: typeof EnBlogCasinoBitcoinCashAppRoute
@@ -3288,6 +3343,7 @@ export interface RootRouteChildren {
   EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute: typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   EnBlogSmallBusinessAssistancePuertoRicoRoute: typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
   EnBlogStocksEtfsOrASavingsAccountRoute: typeof EnBlogStocksEtfsOrASavingsAccountRoute
+  EnBlogStory1400BitcoinTitoCryptoNewsRoute: typeof EnBlogStory1400BitcoinTitoCryptoNewsRoute
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute: typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute: typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   EnBlogWhatIsGta6CoinRoute: typeof EnBlogWhatIsGta6CoinRoute
@@ -3707,6 +3763,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogBitcoinCasinoCashAppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/bitcoin-seguro-computadoras-cuanticas': {
+      id: '/blog/bitcoin-seguro-computadoras-cuanticas'
+      path: '/blog/bitcoin-seguro-computadoras-cuanticas'
+      fullPath: '/blog/bitcoin-seguro-computadoras-cuanticas'
+      preLoaderRoute: typeof BlogBitcoinSeguroComputadorasCuanticasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/camaras-privacidad-google-privy': {
       id: '/blog/camaras-privacidad-google-privy'
       path: '/blog/camaras-privacidad-google-privy'
@@ -3831,6 +3894,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/hackeo-binance-llaves'
       fullPath: '/blog/hackeo-binance-llaves'
       preLoaderRoute: typeof BlogHackeoBinanceLlavesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/historia-1400-bitcoin-tito-cripto-noticias': {
+      id: '/blog/historia-1400-bitcoin-tito-cripto-noticias'
+      path: '/blog/historia-1400-bitcoin-tito-cripto-noticias'
+      fullPath: '/blog/historia-1400-bitcoin-tito-cripto-noticias'
+      preLoaderRoute: typeof BlogHistoria1400BitcoinTitoCriptoNoticiasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/liquidez-concentrada': {
@@ -4421,6 +4491,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogBitcoinPrivacy35CentsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/bitcoin-quantum-computer-safety': {
+      id: '/en/blog/bitcoin-quantum-computer-safety'
+      path: '/en/blog/bitcoin-quantum-computer-safety'
+      fullPath: '/en/blog/bitcoin-quantum-computer-safety'
+      preLoaderRoute: typeof EnBlogBitcoinQuantumComputerSafetyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/cameras-privacy-google-privy': {
       id: '/en/blog/cameras-privacy-google-privy'
       path: '/en/blog/cameras-privacy-google-privy'
@@ -4692,6 +4769,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/stocks-etfs-or-a-savings-account'
       fullPath: '/en/blog/stocks-etfs-or-a-savings-account'
       preLoaderRoute: typeof EnBlogStocksEtfsOrASavingsAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/story-1400-bitcoin-tito-crypto-news': {
+      id: '/en/blog/story-1400-bitcoin-tito-crypto-news'
+      path: '/en/blog/story-1400-bitcoin-tito-crypto-news'
+      fullPath: '/en/blog/story-1400-bitcoin-tito-crypto-news'
+      preLoaderRoute: typeof EnBlogStory1400BitcoinTitoCryptoNewsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/travel-savings-dominican-republic-dollars-euros': {
@@ -5105,6 +5189,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogAyudasPequenosNegociosRoute: BlogAyudasPequenosNegociosRoute,
   BlogBitcoinAtmsFormaCaraRiesgosaRoute: BlogBitcoinAtmsFormaCaraRiesgosaRoute,
   BlogBitcoinCasinoCashAppRoute: BlogBitcoinCasinoCashAppRoute,
+  BlogBitcoinSeguroComputadorasCuanticasRoute:
+    BlogBitcoinSeguroComputadorasCuanticasRoute,
   BlogCamarasPrivacidadGooglePrivyRoute: BlogCamarasPrivacidadGooglePrivyRoute,
   BlogCargoBalanceMinimoBancoPuertoRicoRoute:
     BlogCargoBalanceMinimoBancoPuertoRicoRoute,
@@ -5133,6 +5219,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute:
     BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute,
   BlogHackeoBinanceLlavesRoute: BlogHackeoBinanceLlavesRoute,
+  BlogHistoria1400BitcoinTitoCriptoNoticiasRoute:
+    BlogHistoria1400BitcoinTitoCriptoNoticiasRoute,
   BlogLiquidezConcentradaRoute: BlogLiquidezConcentradaRoute,
   BlogMejoresInteresesAhorroPuertoRicoRoute:
     BlogMejoresInteresesAhorroPuertoRicoRoute,
@@ -5234,6 +5322,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogBitcoinAtmsExpensiveRiskyRoute: EnBlogBitcoinAtmsExpensiveRiskyRoute,
   EnBlogBitcoinFearAndHoldingRoute: EnBlogBitcoinFearAndHoldingRoute,
   EnBlogBitcoinPrivacy35CentsRoute: EnBlogBitcoinPrivacy35CentsRoute,
+  EnBlogBitcoinQuantumComputerSafetyRoute:
+    EnBlogBitcoinQuantumComputerSafetyRoute,
   EnBlogCamerasPrivacyGooglePrivyRoute: EnBlogCamerasPrivacyGooglePrivyRoute,
   EnBlogCashAppTransferFeeToBankRoute: EnBlogCashAppTransferFeeToBankRoute,
   EnBlogCasinoBitcoinCashAppRoute: EnBlogCasinoBitcoinCashAppRoute,
@@ -5297,6 +5387,8 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogSmallBusinessAssistancePuertoRicoRoute,
   EnBlogStocksEtfsOrASavingsAccountRoute:
     EnBlogStocksEtfsOrASavingsAccountRoute,
+  EnBlogStory1400BitcoinTitoCryptoNewsRoute:
+    EnBlogStory1400BitcoinTitoCryptoNewsRoute,
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute:
     EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute,
   EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute:

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Preparar dos artículos ES/EN: riesgo cuántico de Bitcoin/cbBTC y relato ilustrativo de Tito Cripto con 1,400 Bitcoin; fuentes, portadas, enlaces y revisión web/celular (10 pruebas pasan y navegación comprobada), sin publicar el sitio.
+
 - [x] Preparar artículo Cash App/casinos y guía Cash App → Bóveda Bitcoin, ES/EN, con fuentes, portadas, entrada/salida enlazadas y navegación verificada en web/celular; sitio sin publicar.
 
 - [x] Enlazar los cinco grupos de guías y blogs relacionados: 40 páginas ES/EN, navegación y legibilidad verificadas en web/celular.

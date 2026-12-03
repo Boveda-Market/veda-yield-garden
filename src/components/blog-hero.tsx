@@ -59,10 +59,14 @@ import cashappCover from "@/assets/blog/cashapp-transfer-cover.jpg.asset.json";
 import athSavingsCover from "@/assets/blog/ath-savings-cover.jpg.asset.json";
 import casinoCover from "@/assets/blog/casino-win-vault-cover.jpg.asset.json";
 import casinoCashappCover from "@/assets/blog/casino-cashapp-plan.jpg.asset.json";
+import quantumCover from "@/assets/blog/bitcoin-quantum-cover.jpg.asset.json";
+import radioCover from "@/assets/blog/tito-radio-cover.jpg.asset.json";
 
-type Scene = "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/bitcoin-seguro-computadoras-cuanticas": "quantum",
+  "/blog/historia-1400-bitcoin-tito-cripto-noticias": "radio",
   "/blog/bitcoin-casino-cash-app": "casinocashapp",
   "/blog/comision-transferir-cash-app-al-banco": "cashapp",
   "/blog/cargo-balance-minimo-banco-puerto-rico": "minbalance",
@@ -124,6 +128,20 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  quantum: {
+    url: quantumCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una mujer compara una moneda de Bitcoin, una llave y una libreta junto a una computadora cuántica conceptual.",
+    altEn: "Ink-and-watercolor illustration: a woman compares a Bitcoin coin, a key and a notebook beside a conceptual quantum computer.",
+    capEs: "Escena conceptual: entender el riesgo no significa prometer inmunidad.",
+    capEn: "Conceptual scene: understanding risk does not mean promising immunity.",
+  },
+  radio: {
+    url: radioCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una conductora escucha la radio en el tapón de la mañana; una escena superpuesta muestra a un invitado ficticio con micrófono y audífonos.",
+    altEn: "Ink-and-watercolor illustration: a driver listens to the radio in morning traffic; an inset shows a fictional guest with a microphone and headphones.",
+    capEs: "Relato ilustrativo: Tito Cripto y la entrevista no son un testimonio verificado.",
+    capEn: "Illustrative story: Tito Cripto and the interview are not a verified testimonial.",
+  },
   casinocashapp: {
     url: casinoCashappCover.url, width: 1672, height: 941,
     altEs: "Ilustración en tinta y acuarela: una persona separa dinero en tres sobres junto a un celular con un premio, una calculadora y comprobantes.",
