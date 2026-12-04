@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Artículo de reserva personal Bitcoin desde $20: ES/EN, fuentes oficiales, portada 1200×630, enlaces y navegación blog → artículo → bóvedas verificados web/celular; 8 pruebas pasan, sitio sin republicar.
+
 - [x] Consultas públicas de bóvedas con APR simple verificado, datos ausentes en null y refresco acotado compartido con MCP; consultas reales verificadas en preview.
 - [x] OpenAPI, documentación y adaptador independiente de lectura para Solana Agent Kit v2; composición sigue protegida, 41 pruebas pasan.
 - [x] MCP existente ampliado a 4 herramientas, extracción correcta y consulta real verificada; ficha de registro validada contra esquema oficial, portada revisada web/celular.

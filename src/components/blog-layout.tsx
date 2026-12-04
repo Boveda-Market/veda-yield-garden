@@ -20,6 +20,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/reserva-estrategica-bitcoin-desde-20-dolares", toEn: "/en/blog/strategic-bitcoin-reserve-start-from-20", date: "2026-12-04", minutes: 6, author: "sofia",
+    category: "Bitcoin", categoryEn: "Bitcoin",
+    title: "American Bitcoin Reserve: crea tu propia reserva estratégica desde $20",
+    titleEn: "American Bitcoin Reserve: Start Your Own Strategic Reserve from $20",
+    desc: "De la reserva estadounidense a tu plan personal: Bitcoin es público, guardar no paga intereses y aportar liquidez añade oportunidades y riesgos.",
+    descEn: "From the U.S. reserve to your personal plan: Bitcoin is public, holding pays no interest, and providing liquidity adds opportunities and risks.",
+  },
+  {
     to: "/blog/retirar-bitcoin-a-cash-app", toEn: "/en/blog/withdraw-bitcoin-to-cash-app", date: "2026-12-04", minutes: 4, author: "sofia",
     category: "Retiros", categoryEn: "Withdrawals",
     title: "Cómo retirar Bitcoin directo a tu Cash App en minutos, sin comisiones sorpresa",

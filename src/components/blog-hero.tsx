@@ -65,10 +65,12 @@ import radioCover from "@/assets/blog/radio-influencer-cover.jpg.asset.json";
 import cashappWithdrawCover from "@/assets/blog/blog-cashapp-2026-cover.jpg.asset.json";
 import highYieldCover from "@/assets/blog/blog-savings-2026-cover.jpg.asset.json";
 import btcInterestCover from "@/assets/blog/blog-btc-2026-cover.jpg.asset.json";
+import personalReserveCover from "@/assets/blog/personal-bitcoin-reserve.jpg.asset.json";
 
-type Scene = "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/reserva-estrategica-bitcoin-desde-20-dolares": "personalreserve",
   "/blog/retirar-bitcoin-a-cash-app": "cashappwithdraw",
   "/blog/cuentas-alto-rendimiento-puerto-rico": "highyield",
   "/blog/generar-intereses-con-bitcoin": "btcinterest",
@@ -136,6 +138,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  personalreserve: {
+    url: personalReserveCover.url, width: 1200, height: 630,
+    altEs: "Ilustración en tinta y acuarela: una persona en Puerto Rico guarda una moneda de Bitcoin en un frasco personal junto a un celular, con una reserva institucional conceptual al fondo.",
+    altEn: "Ink-and-watercolor illustration: a person in Puerto Rico places a Bitcoin coin in a personal jar beside a phone, with a conceptual institutional reserve in the background.",
+    capEs: "Escena conceptual: una reserva personal no tiene respaldo del gobierno ni garantiza intereses.",
+    capEn: "Conceptual scene: a personal reserve has no government backing or guaranteed interest.",
+  },
   cashappwithdraw: {
     url: cashappWithdrawCover.url, width: 1792, height: 1008,
     altEs: "Ilustración en tinta y acuarela: una mujer en un balcón del Viejo San Juan envía monedas de Bitcoin desde su celular a otra app de dinero, con un recibo de confirmación.",
