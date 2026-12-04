@@ -59,7 +59,7 @@ export function AffiliateVipAdmin() {
         <button role="tab" aria-selected={tab === "dir"} className={tabCls(tab === "dir")} onClick={() => setTab("dir")}>{t("Directorio de afiliados")}</button>
       </div>
       {tab === "codes" ? <>
-        <form className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto_auto]" onSubmit={(e) => { e.preventDefault(); const c = code.trim().toUpperCase(); if (!/^[A-Z0-9]{4,16}$/.test(c)) { setMsg(t("Usa de 4 a 16 letras o números, sin espacios.")); return; } void run(async () => create({ data: { token: await token(), code: c, shareBps: bps } }), "Código VIP creado.").then(() => setCode("")); }}>
+        <form className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto_auto]" onSubmit={(e) => { e.preventDefault(); const c = code.trim().toUpperCase(); if (!/^(?=.*[A-Z])(?=.*[0-9])[A-Z0-9]{12,16}$/.test(c)) { setMsg(t("Usa de 12 a 16 letras y números, sin espacios.")); return; } void run(async () => create({ data: { token: await token(), code: c, shareBps: bps } }), "Código VIP creado.").then(() => setCode("")); }}>
           <input aria-label={t("Nuevo código")} placeholder="PARTNER80" value={code} maxLength={16} onChange={(e) => setCode(e.target.value.toUpperCase())} className="rounded-lg border border-input bg-background px-3 py-2 font-mono text-sm" />
           <select aria-label={t("Ganancias")} value={bps} onChange={(e) => setBps(Number(e.target.value))} className="rounded-lg border border-input bg-background px-3 py-2 text-sm">{RATES.map((r) => <option key={r} value={r}>{r / 100}%</option>)}</select>
           <Button type="submit" disabled={busy}><Plus size={14} />{t("Crear código")}</Button>
@@ -70,7 +70,7 @@ export function AffiliateVipAdmin() {
             {edit?.code === c.code ? <>
               <input aria-label={t("Código")} value={edit.newCode} maxLength={16} onChange={(e) => setEdit({ ...edit, newCode: e.target.value.toUpperCase() })} className="min-w-0 flex-1 rounded-lg border border-input bg-background px-2 py-1 font-mono text-sm" />
               <select aria-label={t("Ganancias")} value={edit.bps} onChange={(e) => setEdit({ ...edit, bps: Number(e.target.value) })} className="rounded-lg border border-input bg-background px-2 py-1 text-sm">{RATES.map((r) => <option key={r} value={r}>{r / 100}%</option>)}</select>
-              <Button size="sm" disabled={busy} aria-label={t("Guardar")} onClick={() => { const n = edit.newCode.trim(); if (!/^[A-Z0-9]{4,16}$/.test(n)) { setMsg(t("Usa de 4 a 16 letras o números, sin espacios.")); return; } void run(async () => update({ data: { token: await token(), code: c.code, newCode: n, shareBps: edit.bps } }), "Código actualizado.").then(() => setEdit(null)); }}><Check size={14} /></Button>
+              <Button size="sm" disabled={busy} aria-label={t("Guardar")} onClick={() => { const n = edit.newCode.trim(); if (!/^(?=.*[A-Z])(?=.*[0-9])[A-Z0-9]{12,16}$/.test(n)) { setMsg(t("Usa de 12 a 16 letras y números, sin espacios.")); return; } void run(async () => update({ data: { token: await token(), code: c.code, newCode: n, shareBps: edit.bps } }), "Código actualizado.").then(() => setEdit(null)); }}><Check size={14} /></Button>
               <Button size="sm" variant="ghost" aria-label={t("Cancelar")} onClick={() => setEdit(null)}><X size={14} /></Button>
             </> : <>
             <div className="min-w-0 flex-1"><p className="font-mono font-semibold">{c.code} · {c.shareBps / 100}%</p>

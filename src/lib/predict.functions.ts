@@ -52,8 +52,11 @@ export const getPredictRefunds = createServerFn({ method: "POST" })
 /** Fill state of the caller's just-submitted order so the app never claims an entry that was refunded. */
 export const getPredictOrderStatus = createServerFn({ method: "POST" })
   .middleware([requirePrivyAuth])
-  .inputValidator((i: unknown) => z.object({ order: solanaAddressSchema }).strict().parse(i))
-  .handler(async ({ data }) => {
+  .inputValidator((i: unknown) => z.object({ order: solanaAddressSchema, ticket: z.string().min(20).max(64) }).strict().parse(i))
+  .handler(async ({ data, context }) => {
+    // Only orders this server prepared for the caller (signed ticket) can be looked up.
+    const { ticketValid } = await import("@/lib/issued-ticket.server");
+    if (!(await ticketValid("predict-order", context.privyUserId, data.order, data.ticket))) return { success: false as const, state: "pending" as const };
     try { const { orderStatus } = await import("@/lib/predict.server"); return { success: true as const, state: await orderStatus(data.order) }; }
     catch { return { success: false as const, state: "pending" as const }; }
   });
@@ -69,7 +72,12 @@ export const preparePredictBuy = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     { const { assertTradingWallet } = await import("@/lib/trade-guard.server"); await assertTradingWallet(context.privyUserId, data.wallet); }
     const k = helius(); if (!k) return { success: false as const, error: FAIL };
-    try { const { buildBuy } = await import("@/lib/predict.server"); return { success: true as const, ...(await buildBuy(k, data)) }; }
+    try {
+      const { buildBuy } = await import("@/lib/predict.server");
+      const built = await buildBuy(k, data);
+      const { issueTicket } = await import("@/lib/issued-ticket.server");
+      return { success: true as const, ...built, orderTicket: built.orderPubkey ? await issueTicket("predict-order", context.privyUserId, built.orderPubkey) : null };
+    }
     catch (e) {
       console.error("[predict] buy", e instanceof Error ? e.message : e);
       // The venue also needs a little network reserve to open the position: offer the one-tap refill instead of a dead end.

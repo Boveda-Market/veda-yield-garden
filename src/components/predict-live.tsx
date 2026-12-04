@@ -50,7 +50,7 @@ export function PredictLive({ round, chart }: { round: LiveRound | null; chart?:
   const [amount, setAmount] = useState("5");
   // Visitors browse freely; acting asks for sign-in right here without leaving the round.
   const [askLogin, setAskLogin] = useState(false);
-  const [review, setReview] = useState<{ side: PredictSide; round: LiveRound; quote: PredictQuote; tx: string; context: string; order: string | null } | null>(null);
+  const [review, setReview] = useState<{ side: PredictSide; round: LiveRound; quote: PredictQuote; tx: string; context: string; order: string | null; ticket: string | null } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   // After "Confirmar" the entry continues in its own window: progress while the round accepts it, then the receipt.
   const [placed, setPlaced] = useState<{ phase: "confirming" | "active" | "refunded" | "slow"; side: PredictSide; cost: string; payout: string; sig: string } | null>(null);
@@ -159,7 +159,7 @@ export function PredictLive({ round, chart }: { round: LiveRound | null; chart?:
         if (id !== seq.current) return;
         if (!r.success) { setNeedsReserve("reserve" in r && r.reserve === true); throw new Error(r.error); }
         setNeedsReserve(false);
-        setReview({ side, round, quote: r.quote, tx: r.transaction, context: r.context, order: r.orderPubkey ?? null }); setQuoteErr(null);
+        setReview({ side, round, quote: r.quote, tx: r.transaction, context: r.context, order: r.orderPubkey ?? null, ticket: r.orderTicket ?? null }); setQuoteErr(null);
       } catch (e) { if (id === seq.current) { setReview(null); setQuoteErr(e instanceof Error ? e.message : String(e)); } }
       finally { if (id === seq.current) setQuoting(false); }
     };
@@ -179,16 +179,16 @@ export function PredictLive({ round, chart }: { round: LiveRound | null; chart?:
       setBalance((b) => b === null ? b : b > spent ? b - spent : 0n);
       sync();
       const base = { side: review.side, cost: usdc(review.quote.costMicro), payout: usdc(review.quote.contractsMicro), sig };
-      if (review.order) { setPlaced({ ...base, phase: "confirming" }); void followOrder(review.order, sig, review.quote.costMicro); }
+      if (review.order && review.ticket) { setPlaced({ ...base, phase: "confirming" }); void followOrder(review.order, review.ticket, sig, review.quote.costMicro); }
       else { setPlaced({ ...base, phase: "active" }); notify("round", t("Predicción enviada"), t("Te avisamos al cerrar la ronda")); }
     } catch (e) { setMsg({ ok: false, text: e instanceof Error ? e.message : String(e) }); } finally { setBusy(null); }
   };
   // The signature only creates the order; the market fills it seconds later or refunds it. Tell the user which one happened.
-  const followOrder = async (order: string, sig: string, costMicro: string) => {
+  const followOrder = async (order: string, ticket: string, sig: string, costMicro: string) => {
     const started = Date.now();
     while (Date.now() - started < 45_000) {
       await new Promise((r) => setTimeout(r, 2500));
-      const r = await getPredictOrderStatus({ data: { order } }).catch(() => null);
+      const r = await getPredictOrderStatus({ data: { order, ticket } }).catch(() => null);
       if (r?.state === "filled") {
         setPlaced((x) => x && x.sig === sig ? { ...x, phase: "active" } : x);
         notify("round", t("Predicción activa"), t("Te avisamos al cerrar la ronda"));

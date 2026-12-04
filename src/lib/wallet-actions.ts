@@ -64,7 +64,7 @@ export async function buildTransfer(input: z.infer<typeof sendInput>): Promise<U
     instructions.push(token.getTransferCheckedInstruction({ source, mint, destination: target, authority, amount, decimals: 6 }));
     if (fee && fee > 0n) instructions.push(token.getTransferCheckedInstruction({ source, mint, destination: address(FEE_USDC_ACCOUNT), authority, amount: fee, decimals: 6 }));
   }
-  const { blockhash } = await txContext([]);
+  const { blockhash } = await txContext(from, []);
   const message = pipe(
     createTransactionMessage({ version: 0 }),
     (m) => setTransactionMessageFeePayer(owner, m),
@@ -162,9 +162,9 @@ export async function readTokenBalance(owner: string, mint: string): Promise<big
 }
 
 /** Recent blockhash and lookup tables, read server-side because the public RPC rejects browsers. */
-async function txContext(lookupTables: string[]) {
+async function txContext(wallet: string, lookupTables: string[]) {
   const { getTxContext } = await import("@/lib/wallet-chain.functions");
-  const r = await getTxContext({ data: { lookupTables } });
+  const r = await getTxContext({ data: { wallet, lookupTables } });
   if (!r.success) throw new Error(r.error);
   return r.data;
 }
@@ -198,7 +198,7 @@ export async function buildSwap(wallet: string, quote: SwapQuote): Promise<Uint8
   instructions.push(ix(j.swapInstruction));
   if (feeIx && quote.to === "USDC") instructions.push(feeIx);
   if (j.cleanupInstruction) instructions.push(ix(j.cleanupInstruction));
-  const ctx = await txContext(j.addressLookupTableAddresses);
+  const ctx = await txContext(wallet, j.addressLookupTableAddresses);
   const tables = Object.fromEntries(ctx.tables.map((x) => [address(x.key), x.addresses.map((k) => address(k))]));
   const message = pipe(
     createTransactionMessage({ version: 0 }),

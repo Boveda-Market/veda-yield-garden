@@ -128,6 +128,7 @@ export const account: Record<string, string> = {
   "Tu comisión": "Your commission",
   "Personaliza tu enlace": "Customize your link",
   "Usa de 4 a 16 letras o números, sin espacios.": "Use 4 to 16 letters or numbers, without spaces.",
+  "Usa de 12 a 16 letras y números, sin espacios.": "Use 12 to 16 letters and numbers, without spaces.",
   "Tus invitados actuales se mantienen. Al cambiar el código, comparte el nuevo enlace: el anterior deja de funcionar.": "Your existing referrals are kept. When you change your code, share the new link: the old one stops working.",
   "Guardar enlace": "Save link",
   "Tu enlace se actualizó.": "Your link has been updated.",

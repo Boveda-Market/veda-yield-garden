@@ -218,6 +218,13 @@
       "when": 1796177889254,
       "tag": "0030_blog_ideas_foros_intent",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796393947486,
+      "tag": "0031_vip_code_min_length",
+      "breakpoints": true
     }
   ]
 }

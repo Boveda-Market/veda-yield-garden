@@ -17,7 +17,7 @@ export const preparePilotDeposit = createServerFn({ method: "POST" })
 export const pilotDepositStatus = createServerFn({ method: "POST" })
   .middleware([requirePrivyAuth])
   .inputValidator((input: unknown) => signatureInput.parse(input))
-  .handler(async ({ data }): Promise<{ status: PilotStatus }> => {
+  .handler(async ({ data, context }): Promise<{ status: PilotStatus }> => {
     const key = process.env["HELIUS_API_KEY"];
     if (!key) throw new Error("La conexión de Solana no está configurada.");
     const { heliusConnection } = await import("@/lib/solana-read.server");
@@ -25,6 +25,12 @@ export const pilotDepositStatus = createServerFn({ method: "POST" })
       const { value } = await heliusConnection(key).getSignatureStatuses([data.signature], { searchTransactionHistory: true });
       const status = value[0];
       if (!status) return { status: "pending" };
+      // Only report on transactions paid by one of the caller's own wallets.
+      const tx = await heliusConnection(key).getTransaction(data.signature, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
+      if (!tx) return { status: "pending" };
+      const payer = tx.transaction.message.staticAccountKeys[0]?.toBase58();
+      const { assertReadableWallet } = await import("@/lib/trade-guard.server");
+      try { if (!payer) throw new Error("no payer"); await assertReadableWallet(context.privyUserId, payer); } catch { return { status: "pending" }; }
       if (status.err) return { status: "failed" };
       return { status: status.confirmationStatus === "finalized" ? "finalized" : status.confirmationStatus === "confirmed" ? "confirmed" : "pending" };
     } catch {

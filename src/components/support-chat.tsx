@@ -102,7 +102,7 @@ export function SupportChat() {
       const r = await askSofia({ data: { lang: lang === "en" ? "en" : "es", messages: next } });
       if (r.ok) setMsgs([...next, { role: "assistant", text: r.text }]);
       else setNotice(r.wait > 0 ? c.wait.replace("{s}", String(Math.ceil(r.wait / 1000))) : c.err);
-    } catch { setNotice(c.err); }
+    } catch (e) { setNotice(e instanceof Error && /Inicia sesión/.test(e.message) ? (lang === "en" ? "Sign in to chat with Sofía. The popular questions above work without signing in." : "Inicia sesión para hablar con Sofía. Las preguntas populares de arriba funcionan sin iniciar sesión.") : c.err); }
     finally { setBusy(false); }
   };
 

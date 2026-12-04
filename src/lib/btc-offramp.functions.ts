@@ -26,9 +26,9 @@ export const createBtcWithdraw = createServerFn({ method: "POST" })
 export const btcWithdrawStatus = createServerFn({ method: "POST" })
   .middleware([requirePrivyAuth])
   .inputValidator((d) => z.object({ shiftId: z.string().min(4).max(64).regex(/^[\w-]+$/) }).parse(d))
-  .handler(async ({ data }) => {
-    const { sideshiftStatus } = await import("@/lib/btc-offramp.server");
-    return sideshiftStatus(data.shiftId);
+  .handler(async ({ data, context }) => {
+    const { ownedShiftStatus } = await import("@/lib/btc-offramp.server");
+    return ownedShiftStatus(context.privyUserId, data.shiftId);
   });
 
 /** After the user signs, remember the withdrawal so Telegram announces delivery even if the app is closed; sends the "en camino" alert now. */
@@ -40,9 +40,9 @@ export const trackBtcWithdraw = createServerFn({ method: "POST" })
     const { data: link } = await supabaseAdmin.from("telegram_links").select("chat_id, alerts_enabled").eq("privy_user_id", context.privyUserId).maybeSingle();
     const linked = !!link?.chat_id && link.alerts_enabled !== false;
     try {
-      // The shift must exist at the provider; this also stops made-up ids from being tracked.
-      const { sideshiftStatus } = await import("@/lib/btc-offramp.server");
-      const s = await sideshiftStatus(data.shiftId);
+      // The shift must exist at the provider and refund to the caller's own wallet; others' shifts are never tracked.
+      const { ownedShiftStatus } = await import("@/lib/btc-offramp.server");
+      const s = await ownedShiftStatus(context.privyUserId, data.shiftId);
       const { error } = await supabaseAdmin.from("cashapp_withdraw_alerts").insert({ shift_id: data.shiftId, privy_user_id: context.privyUserId, signature: data.signature, btc: data.btc, status: s.status });
       if (!error && linked) {
         const tg = await import("@/lib/telegram.server");

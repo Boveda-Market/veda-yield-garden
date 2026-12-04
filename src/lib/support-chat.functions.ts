@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requirePrivyAuth } from "@/lib/privy-auth.middleware";
 import { CHAT_MAX_CHARS, CHAT_MAX_TURNS, ESCALATE_TAG, chatWait, escalateAllowed, escalationTopic, looksLikeSecret, splitEscalation } from "./support-chat";
 import { SOFIA_FUNDING_GUIDE } from "./sofia-funding";
 import { BTC_OFFRAMP_MIN_USDC } from "./btc-offramp";
@@ -69,6 +70,8 @@ ESTRATEGIAS DE AHORRO:
 - Secciones: Mi Portafolio, Bóvedas, Doble o Nada, Billetera, Guías, Blog, Invita y gana (programa de referidos).`;
 
 export const askSofia = createServerFn({ method: "POST" })
+  // Free-text answers spend the metered AI budget, so they need a verified session; popular questions stay answered in the browser.
+  .middleware([requirePrivyAuth])
   .inputValidator((d: Input) => {
     const lang = d?.lang === "en" ? "en" : "es";
     const messages = (Array.isArray(d?.messages) ? d.messages : []).slice(-CHAT_MAX_TURNS)
@@ -77,10 +80,9 @@ export const askSofia = createServerFn({ method: "POST" })
     if (!messages.length || messages.at(-1)?.role !== "user") throw new Error("bad input");
     return { lang, messages } as Input;
   })
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const en = data.lang === "en";
-    const { getRequestHeader } = await import("@tanstack/react-start/server");
-    const ip = getRequestHeader("cf-connecting-ip") ?? getRequestHeader("x-forwarded-for")?.split(",")[0]?.trim() ?? "anon";
+    const ip = `u:${context.privyUserId}`;
     const now = Date.now();
     const stamps = (hits.get(ip) ?? []).filter((s) => now - s < 60_000);
     const wait = chatWait(stamps, now);

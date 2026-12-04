@@ -50,3 +50,13 @@ export async function sideshiftStatus(shiftId: string) {
   const s = await call<{ status: string; settleHash?: string }>(`/shifts/${encodeURIComponent(shiftId)}`);
   return { status: s.status, settleHash: s.settleHash ?? null };
 }
+
+/** Owner-scoped status: the shift's refund wallet (set from the caller's own wallet at creation) must belong to the caller. */
+export async function ownedShiftStatus(privyUserId: string, shiftId: string) {
+  const s = await call<{ status: string; settleHash?: string; refundAddress?: string; depositCoin?: string; depositNetwork?: string }>(`/shifts/${encodeURIComponent(shiftId)}`);
+  const denied = new Error("No encontramos ese retiro en tu cuenta.");
+  if (typeof s.refundAddress !== "string" || s.depositNetwork !== "solana") throw denied;
+  const { assertReadableWallet } = await import("@/lib/trade-guard.server");
+  try { await assertReadableWallet(privyUserId, s.refundAddress); } catch { throw denied; }
+  return { status: s.status, settleHash: s.settleHash ?? null };
+}

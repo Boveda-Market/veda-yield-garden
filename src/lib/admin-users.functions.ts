@@ -13,10 +13,13 @@ export const presencePing = createServerFn({ method: "POST" })
       const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
       let privy: string | null = null;
       if (data.token) { try { const { verifiedPrivyId } = await import("./account-profile.server"); privy = await verifiedPrivyId(data.token); } catch { privy = null; } }
-      const id = privy ? `u:${privy}` : `v:${data.visitorId}`;
+      // Visitor rows use a server-keyed hash of the browser id, so stored ids can't be replayed to overwrite someone else's row.
+      const { visitorKey } = await import("./issued-ticket.server");
+      const vkey = `v:${await visitorKey(data.visitorId)}`;
+      const id = privy ? `u:${privy}` : vkey;
       const now = new Date().toISOString();
       const { error } = await db.from("app_presence").upsert({ id, privy_user_id: privy, screen: data.screen, last_seen: now }, { onConflict: "id", ignoreDuplicates: false });
-      if (privy) await db.from("app_presence").delete().eq("id", `v:${data.visitorId}`);
+      if (privy) await db.from("app_presence").delete().in("id", [vkey, `v:${data.visitorId}`]);
       if (Math.random() < 0.02) await db.from("app_presence").delete().is("privy_user_id", null).lt("last_seen", new Date(Date.now() - 86_400_000).toISOString());
       return { ok: !error };
     } catch { return { ok: false }; }
