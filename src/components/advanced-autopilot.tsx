@@ -9,7 +9,7 @@ import { autopilotStatus, enableAutopilot } from "@/lib/autopilot.functions";
 import { autopilotReminderDue } from "@/lib/advanced-wallet";
 import { useAutopilot } from "@/components/autopilot-toggle";
 import { Input } from "@/components/ui/input";
-import { validateImportKey } from "@/lib/wallet-import";
+import { prepareImportKey } from "@/lib/wallet-import";
 
 /** Only server-confirmed permission enables the receipt; import itself is not authorization. */
 export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boolean; onOpen?: () => void }) {
@@ -55,7 +55,9 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
     let key = input.value.trim();
     input.value = "";
     setShowKey(false);
-    const valid = validateImportKey(key, wallet);
+    const prepared = prepareImportKey(key, wallet);
+    key = "";
+    const valid = prepared.status;
     if (valid !== "valid") {
       key = "";
       setError(valid === "different_wallet" ? (en ? "This key belongs to a different wallet. Use the key for the connected wallet." : "Esta llave pertenece a otra billetera. Usa la llave de la billetera conectada.") : (en ? "The key is not valid. Copy the private key exported by your wallet, not a recovery phrase." : "La llave no es válida. Copia la llave privada exportada por tu billetera, no una frase de recuperación."));
@@ -63,8 +65,9 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
     }
     inFlight.current = true; setBusy(true); setError(null);
     try {
-      const pending = importWallet(key);
-      key = "";
+      if (prepared.status !== "valid") return;
+      const pending = importWallet(prepared.privateKey);
+      prepared.privateKey = "";
       await pending;
       await enable({ data: { wallet } });
       const verified = await verify({ data: { wallet } });
@@ -74,7 +77,7 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
       setFormOpen(false);
     } catch {
       setError(en ? "Import or authorization could not be completed. Privy requires TEE execution enabled. No funds were moved; you can continue manually." : "No se pudo completar la importación o el permiso. Privy requiere la ejecución TEE habilitada. No se movieron fondos; puedes continuar manualmente.");
-    } finally { key = ""; inFlight.current = false; setBusy(false); }
+    } finally { key = ""; if (prepared.status === "valid") prepared.privateKey = ""; inFlight.current = false; setBusy(false); }
   };
   return <div className="relative space-y-3 rounded-lg border border-primary/30 bg-primary/5 p-4" role={active ? "status" : undefined}>
     {reminder && <Button variant="ghost" size="icon" className="absolute right-1 top-1 size-11" aria-label={en ? "Dismiss" : "Cerrar"} onClick={() => setDismissed(true)}><X size={16} /></Button>}
@@ -93,6 +96,7 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
           {showKey ? <EyeOff size={18} /> : <Eye size={18} />}
         </Button>
       </div>
+      <p className="text-xs leading-4 text-muted-foreground">{en ? "Base58 or Base64: the format is detected automatically." : "Base58 o Base64: el formato se detecta automáticamente."}</p>
       <p className="text-xs leading-4 text-muted-foreground">{en ? "The key passes temporarily through this page to Privy's SDK. We do not save it or send it to Bóveda's server. An unsafe browser can expose it." : "La llave pasa temporalmente por esta página al SDK de Privy. No la guardamos ni la enviamos al servidor de Bóveda. Un navegador inseguro puede exponerla."}</p>
       <Button type="submit" className="min-h-11 w-full" disabled={busy}>{busy && <Loader2 size={16} className="animate-spin motion-reduce:animate-none" />}{busy ? (en ? "Importing and verifying…" : "Importando y verificando…") : (en ? "Import and authorize Autopilot" : "Importar y autorizar piloto automático")}</Button>
       {!busy && <Button type="button" variant="ghost" className="min-h-11 w-full" onClick={() => { if (keyInput.current) keyInput.current.value = ""; setShowKey(false); setFormOpen(false); setError(null); }}>{en ? "Cancel" : "Cancelar"}</Button>}

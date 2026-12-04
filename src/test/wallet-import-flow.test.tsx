@@ -26,6 +26,19 @@ function mount(wallet: string, importWallet = vi.fn().mockResolvedValue(undefine
   return { importWallet, queryClient };
 }
 describe("import and authorize flow", () => {
+  it("imports a Base64 export as Base58 without storing it or sending it to server functions", async () => {
+    const wallet = Keypair.generate();
+    const { importWallet } = mount(wallet.publicKey.toBase58());
+    fireEvent.change(screen.getByLabelText("Llave privada de la billetera conectada"), { target: { value: btoa(String.fromCharCode(...wallet.secretKey)) } });
+    fireEvent.click(screen.getByRole("button", { name: "Importar y autorizar piloto automático" }));
+    expect(screen.getByLabelText("Llave privada de la billetera conectada")).toHaveValue("");
+    await waitFor(() => expect(api.verify).toHaveBeenCalledOnce());
+    expect(importWallet).toHaveBeenCalledOnce();
+    expect(importWallet.mock.calls[0]?.[0] === bs58.encode(wallet.secretKey)).toBe(true);
+    expect(api.enable).toHaveBeenCalledWith({ data: { wallet: wallet.publicKey.toBase58() } });
+    expect(api.verify).toHaveBeenCalledWith({ data: { wallet: wallet.publicKey.toBase58() } });
+    expect(localStorage.length).toBe(0); expect(sessionStorage.length).toBe(0);
+  });
   it("masks the key by default, allows revealing it without importing, and masks it again after reopening", () => {
     const wallet = Keypair.generate();
     const { importWallet } = mount(wallet.publicKey.toBase58());
