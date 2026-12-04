@@ -1,0 +1,10 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "app.bovedamarket/veda-yield-garden",
+  "title": "Veda Yield Garden",
+  "description": "Public Bóveda vault market data, estimated simple APR and educational articles. Read-only.",
+  "version": "0.2.0",
+  "websiteUrl": "https://bovedamarket.app/agents/README.md",
+  "icons": [{ "src": "https://bovedamarket.app/favicon.png", "mimeType": "image/png" }],
+  "remotes": [{ "type": "streamable-http", "url": "https://bovedamarket.app/mcp" }]
+}

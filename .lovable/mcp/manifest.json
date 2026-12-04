@@ -8,7 +8,7 @@
   "mcp": {
     "server": {
       "name": "veda-yield-garden",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "title": "Veda Yield Garden"
     },
     "tools": [
@@ -71,7 +71,7 @@
       {
         "name": "get_vault_stats",
         "title": "Get vault market statistics",
-        "description": "Get current public market statistics (price, 24h volume, liquidity in USD) for one vault. Not a quote, yield promise or account balance.",
+        "description": "Get exact-pool public market statistics and estimated simple APR for one vault. Missing data is null. Not APY, a quote, a yield promise or account balance.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -90,6 +90,23 @@
           "required": [
             "vault_id"
           ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_vault_markets",
+        "title": "Compare public vault markets",
+        "description": "Compare current exact-pool market liquidity, volume and estimated simple APR for all vaults. Public data only; null means unavailable, never a guaranteed yield or account balance.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
           "additionalProperties": false
         },
         "outputSchema": null

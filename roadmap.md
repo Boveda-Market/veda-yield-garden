@@ -1,5 +1,11 @@
 # Roadmap
 
+- [x] Consultas públicas de bóvedas con APR simple verificado, datos ausentes en null y refresco acotado compartido con MCP; consultas reales verificadas en preview.
+- [x] OpenAPI, documentación y adaptador independiente de lectura para Solana Agent Kit v2; composición sigue protegida, 41 pruebas pasan.
+- [x] MCP existente ampliado a 4 herramientas, extracción correcta y consulta real verificada; ficha de registro validada contra esquema oficial, portada revisada web/celular.
+- [ ] Republicar la nueva integración: requiere confirmación de publicación; la revisión publicada anterior no cambia con el catálogo generado.
+- [ ] Inscribir en registro MCP y solicitar incorporación oficial a SendAI: requiere autorización del publicador para acreditar el dominio y revisión externa; ficha y adaptador listos, sin inscripción ni afiliación oficial.
+
 - [x] Restaurar desconexión sin cierre de sesión: pausa, revocación y verificación conservadas; 36 pruebas pasan sin logout ni navegación, confirmación/cancelación verificadas en web y celular con tarjeta aislada.
 
 - [x] Añadir «Desconectar llave» en Avanzado: pausa propia, revocación en Privy, verificación de ausencia del firmante y no reactivación automática; 42 pruebas finales pasan y confirmación/cancelación revisadas en web/celular con una tarjeta aislada.

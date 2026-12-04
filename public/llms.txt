@@ -8,6 +8,13 @@ Los agentes pueden preparar depósitos mediante una sesión Privy verificada par
 
 ## Páginas
 
+- [Datos públicos para agentes](https://bovedamarket.app/api/public/agent/vaults): Bóvedas, liquidez, volumen y APR simple estimado; datos ausentes en null, no promesas ni saldos personales.
+- [OpenAPI 3.1](https://bovedamarket.app/api/public/agent/openapi.json): Consultas públicas y preparación protegida de depósitos; no firma ni envía.
+- [Servidor MCP](https://bovedamarket.app/mcp): Herramientas públicas de lectura de bóvedas, mercados y artículos; sin información privada.
+- [Guía de integración](https://bovedamarket.app/agents/README.md): Ejemplos, fuentes, límites y revisión antes de firmar.
+- [Adaptador Agent Kit](https://bovedamarket.app/agents/boveda-agent-kit.mjs): Complemento de consulta pública, sin acceso a llaves ni ejecución automática.
+- [Manifiesto de agentes](https://bovedamarket.app/api/public/agent/manifest.json): Capacidades y restricciones.
+
 - [Inicio](/): Presentación de Bóveda Market y acceso.
 - [Guías](/guias): Guías públicas de entrada, salida y seguridad.
 - [Blog](/blog): Artículos educativos.

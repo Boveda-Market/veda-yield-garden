@@ -251,6 +251,8 @@ import { Route as EnGuidesWithdrawToStrikeRouteImport } from './routes/en/guides
 import { Route as EnGuidesWithdrawToVenmoRouteImport } from './routes/en/guides/withdraw-to-venmo'
 import { Route as ApiPublicAgentComposeRouteImport } from './routes/api/public/agent/compose'
 import { Route as ApiPublicAgentManifestDotjsonRouteImport } from './routes/api/public/agent/manifest[.]json'
+import { Route as ApiPublicAgentOpenapiDotjsonRouteImport } from './routes/api/public/agent/openapi[.]json'
+import { Route as ApiPublicAgentVaultsRouteImport } from './routes/api/public/agent/vaults'
 import { Route as ApiPublicJobsBlogIdeasRouteImport } from './routes/api/public/jobs/blog-ideas'
 import { Route as ApiPublicJobsCheckSystemStatusRouteImport } from './routes/api/public/jobs/check-system-status'
 import { Route as ApiPublicJobsIndexnowRouteImport } from './routes/api/public/jobs/indexnow'
@@ -1626,6 +1628,17 @@ const ApiPublicAgentManifestDotjsonRoute =
     path: '/api/public/agent/manifest.json',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicAgentOpenapiDotjsonRoute =
+  ApiPublicAgentOpenapiDotjsonRouteImport.update({
+    id: '/api/public/agent/openapi.json',
+    path: '/api/public/agent/openapi.json',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicAgentVaultsRoute = ApiPublicAgentVaultsRouteImport.update({
+  id: '/api/public/agent/vaults',
+  path: '/api/public/agent/vaults',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJobsBlogIdeasRoute = ApiPublicJobsBlogIdeasRouteImport.update({
   id: '/api/public/jobs/blog-ideas',
   path: '/api/public/jobs/blog-ideas',
@@ -1919,6 +1932,8 @@ export interface FileRoutesByFullPath {
   '/en/guides/': typeof EnGuidesIndexRoute
   '/api/public/agent/compose': typeof ApiPublicAgentComposeRoute
   '/api/public/agent/manifest.json': typeof ApiPublicAgentManifestDotjsonRoute
+  '/api/public/agent/openapi.json': typeof ApiPublicAgentOpenapiDotjsonRoute
+  '/api/public/agent/vaults': typeof ApiPublicAgentVaultsRoute
   '/api/public/jobs/blog-ideas': typeof ApiPublicJobsBlogIdeasRoute
   '/api/public/jobs/check-system-status': typeof ApiPublicJobsCheckSystemStatusRoute
   '/api/public/jobs/indexnow': typeof ApiPublicJobsIndexnowRoute
@@ -2172,6 +2187,8 @@ export interface FileRoutesByTo {
   '/en/guides': typeof EnGuidesIndexRoute
   '/api/public/agent/compose': typeof ApiPublicAgentComposeRoute
   '/api/public/agent/manifest.json': typeof ApiPublicAgentManifestDotjsonRoute
+  '/api/public/agent/openapi.json': typeof ApiPublicAgentOpenapiDotjsonRoute
+  '/api/public/agent/vaults': typeof ApiPublicAgentVaultsRoute
   '/api/public/jobs/blog-ideas': typeof ApiPublicJobsBlogIdeasRoute
   '/api/public/jobs/check-system-status': typeof ApiPublicJobsCheckSystemStatusRoute
   '/api/public/jobs/indexnow': typeof ApiPublicJobsIndexnowRoute
@@ -2426,6 +2443,8 @@ export interface FileRoutesById {
   '/en/guides/': typeof EnGuidesIndexRoute
   '/api/public/agent/compose': typeof ApiPublicAgentComposeRoute
   '/api/public/agent/manifest.json': typeof ApiPublicAgentManifestDotjsonRoute
+  '/api/public/agent/openapi.json': typeof ApiPublicAgentOpenapiDotjsonRoute
+  '/api/public/agent/vaults': typeof ApiPublicAgentVaultsRoute
   '/api/public/jobs/blog-ideas': typeof ApiPublicJobsBlogIdeasRoute
   '/api/public/jobs/check-system-status': typeof ApiPublicJobsCheckSystemStatusRoute
   '/api/public/jobs/indexnow': typeof ApiPublicJobsIndexnowRoute
@@ -2681,6 +2700,8 @@ export interface FileRouteTypes {
     | '/en/guides/'
     | '/api/public/agent/compose'
     | '/api/public/agent/manifest.json'
+    | '/api/public/agent/openapi.json'
+    | '/api/public/agent/vaults'
     | '/api/public/jobs/blog-ideas'
     | '/api/public/jobs/check-system-status'
     | '/api/public/jobs/indexnow'
@@ -2934,6 +2955,8 @@ export interface FileRouteTypes {
     | '/en/guides'
     | '/api/public/agent/compose'
     | '/api/public/agent/manifest.json'
+    | '/api/public/agent/openapi.json'
+    | '/api/public/agent/vaults'
     | '/api/public/jobs/blog-ideas'
     | '/api/public/jobs/check-system-status'
     | '/api/public/jobs/indexnow'
@@ -3187,6 +3210,8 @@ export interface FileRouteTypes {
     | '/en/guides/'
     | '/api/public/agent/compose'
     | '/api/public/agent/manifest.json'
+    | '/api/public/agent/openapi.json'
+    | '/api/public/agent/vaults'
     | '/api/public/jobs/blog-ideas'
     | '/api/public/jobs/check-system-status'
     | '/api/public/jobs/indexnow'
@@ -3441,6 +3466,8 @@ export interface RootRouteChildren {
   EnGuidesIndexRoute: typeof EnGuidesIndexRoute
   ApiPublicAgentComposeRoute: typeof ApiPublicAgentComposeRoute
   ApiPublicAgentManifestDotjsonRoute: typeof ApiPublicAgentManifestDotjsonRoute
+  ApiPublicAgentOpenapiDotjsonRoute: typeof ApiPublicAgentOpenapiDotjsonRoute
+  ApiPublicAgentVaultsRoute: typeof ApiPublicAgentVaultsRoute
   ApiPublicJobsBlogIdeasRoute: typeof ApiPublicJobsBlogIdeasRoute
   ApiPublicJobsCheckSystemStatusRoute: typeof ApiPublicJobsCheckSystemStatusRoute
   ApiPublicJobsIndexnowRoute: typeof ApiPublicJobsIndexnowRoute
@@ -5148,6 +5175,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAgentManifestDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/agent/openapi.json': {
+      id: '/api/public/agent/openapi.json'
+      path: '/api/public/agent/openapi.json'
+      fullPath: '/api/public/agent/openapi.json'
+      preLoaderRoute: typeof ApiPublicAgentOpenapiDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/agent/vaults': {
+      id: '/api/public/agent/vaults'
+      path: '/api/public/agent/vaults'
+      fullPath: '/api/public/agent/vaults'
+      preLoaderRoute: typeof ApiPublicAgentVaultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/blog-ideas': {
       id: '/api/public/jobs/blog-ideas'
       path: '/api/public/jobs/blog-ideas'
@@ -5526,6 +5567,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnGuidesIndexRoute: EnGuidesIndexRoute,
   ApiPublicAgentComposeRoute: ApiPublicAgentComposeRoute,
   ApiPublicAgentManifestDotjsonRoute: ApiPublicAgentManifestDotjsonRoute,
+  ApiPublicAgentOpenapiDotjsonRoute: ApiPublicAgentOpenapiDotjsonRoute,
+  ApiPublicAgentVaultsRoute: ApiPublicAgentVaultsRoute,
   ApiPublicJobsBlogIdeasRoute: ApiPublicJobsBlogIdeasRoute,
   ApiPublicJobsCheckSystemStatusRoute: ApiPublicJobsCheckSystemStatusRoute,
   ApiPublicJobsIndexnowRoute: ApiPublicJobsIndexnowRoute,
