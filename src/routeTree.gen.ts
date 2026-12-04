@@ -79,6 +79,7 @@ import { Route as BlogDeReservaDeOroAReservaDeBitcoinRouteImport } from './route
 import { Route as BlogDeepfakesNvidiaSwingsMasivosRouteImport } from './routes/blog/deepfakes-nvidia-swings-masivos'
 import { Route as BlogDesempleoAhorroBitcoinPilotoAutomaticoRouteImport } from './routes/blog/desempleo-ahorro-bitcoin-piloto-automatico'
 import { Route as BlogDocumentosParaSolicitarPanPuertoRicoRouteImport } from './routes/blog/documentos-para-solicitar-pan-puerto-rico'
+import { Route as BlogDolarAPesoColombianoRouteImport } from './routes/blog/dolar-a-peso-colombiano'
 import { Route as BlogDolaresDigitalesEnElCelularRouteImport } from './routes/blog/dolares-digitales-en-el-celular'
 import { Route as BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRouteImport } from './routes/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
 import { Route as BlogDolaresOPlazoFijoRouteImport } from './routes/blog/dolares-o-plazo-fijo'
@@ -220,6 +221,7 @@ import { Route as EnBlogStocksEtfsOrASavingsAccountRouteImport } from './routes/
 import { Route as EnBlogStory1400BitcoinRadioInfluencerRouteImport } from './routes/en/blog/story-1400-bitcoin-radio-influencer'
 import { Route as EnBlogStrategicBitcoinReserveStartFrom20RouteImport } from './routes/en/blog/strategic-bitcoin-reserve-start-from-20'
 import { Route as EnBlogTravelSavingsDominicanRepublicDollarsEurosRouteImport } from './routes/en/blog/travel-savings-dominican-republic-dollars-euros'
+import { Route as EnBlogUsDollarToColombianPesoRouteImport } from './routes/en/blog/us-dollar-to-colombian-peso'
 import { Route as EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRouteImport } from './routes/en/blog/what-happens-to-my-money-if-boveda-disappears'
 import { Route as EnBlogWhatIsGta6CoinRouteImport } from './routes/en/blog/what-is-gta6-coin'
 import { Route as EnBlogWhatIsLiquidityBankAccountAppRouteImport } from './routes/en/blog/what-is-liquidity-bank-account-app'
@@ -657,6 +659,12 @@ const BlogDocumentosParaSolicitarPanPuertoRicoRoute =
   BlogDocumentosParaSolicitarPanPuertoRicoRouteImport.update({
     id: '/blog/documentos-para-solicitar-pan-puerto-rico',
     path: '/blog/documentos-para-solicitar-pan-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogDolarAPesoColombianoRoute =
+  BlogDolarAPesoColombianoRouteImport.update({
+    id: '/blog/dolar-a-peso-colombiano',
+    path: '/blog/dolar-a-peso-colombiano',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogDolaresDigitalesEnElCelularRoute =
@@ -1462,6 +1470,12 @@ const EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute =
     path: '/en/blog/travel-savings-dominican-republic-dollars-euros',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogUsDollarToColombianPesoRoute =
+  EnBlogUsDollarToColombianPesoRouteImport.update({
+    id: '/en/blog/us-dollar-to-colombian-peso',
+    path: '/en/blog/us-dollar-to-colombian-peso',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute =
   EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRouteImport.update({
     id: '/en/blog/what-happens-to-my-money-if-boveda-disappears',
@@ -1843,6 +1857,7 @@ export interface FileRoutesByFullPath {
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   '/blog/documentos-para-solicitar-pan-puerto-rico': typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
+  '/blog/dolar-a-peso-colombiano': typeof BlogDolarAPesoColombianoRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
   '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos': typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
@@ -1984,6 +1999,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/story-1400-bitcoin-radio-influencer': typeof EnBlogStory1400BitcoinRadioInfluencerRoute
   '/en/blog/strategic-bitcoin-reserve-start-from-20': typeof EnBlogStrategicBitcoinReserveStartFrom20Route
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
+  '/en/blog/us-dollar-to-colombian-peso': typeof EnBlogUsDollarToColombianPesoRoute
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-liquidity-bank-account-app': typeof EnBlogWhatIsLiquidityBankAccountAppRoute
@@ -2110,6 +2126,7 @@ export interface FileRoutesByTo {
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   '/blog/documentos-para-solicitar-pan-puerto-rico': typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
+  '/blog/dolar-a-peso-colombiano': typeof BlogDolarAPesoColombianoRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
   '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos': typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
@@ -2251,6 +2268,7 @@ export interface FileRoutesByTo {
   '/en/blog/story-1400-bitcoin-radio-influencer': typeof EnBlogStory1400BitcoinRadioInfluencerRoute
   '/en/blog/strategic-bitcoin-reserve-start-from-20': typeof EnBlogStrategicBitcoinReserveStartFrom20Route
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
+  '/en/blog/us-dollar-to-colombian-peso': typeof EnBlogUsDollarToColombianPesoRoute
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-liquidity-bank-account-app': typeof EnBlogWhatIsLiquidityBankAccountAppRoute
@@ -2378,6 +2396,7 @@ export interface FileRoutesById {
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   '/blog/documentos-para-solicitar-pan-puerto-rico': typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
+  '/blog/dolar-a-peso-colombiano': typeof BlogDolarAPesoColombianoRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
   '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos': typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
@@ -2519,6 +2538,7 @@ export interface FileRoutesById {
   '/en/blog/story-1400-bitcoin-radio-influencer': typeof EnBlogStory1400BitcoinRadioInfluencerRoute
   '/en/blog/strategic-bitcoin-reserve-start-from-20': typeof EnBlogStrategicBitcoinReserveStartFrom20Route
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
+  '/en/blog/us-dollar-to-colombian-peso': typeof EnBlogUsDollarToColombianPesoRoute
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-liquidity-bank-account-app': typeof EnBlogWhatIsLiquidityBankAccountAppRoute
@@ -2647,6 +2667,7 @@ export interface FileRouteTypes {
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
     | '/blog/documentos-para-solicitar-pan-puerto-rico'
+    | '/blog/dolar-a-peso-colombiano'
     | '/blog/dolares-digitales-en-el-celular'
     | '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
     | '/blog/dolares-o-plazo-fijo'
@@ -2788,6 +2809,7 @@ export interface FileRouteTypes {
     | '/en/blog/story-1400-bitcoin-radio-influencer'
     | '/en/blog/strategic-bitcoin-reserve-start-from-20'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
+    | '/en/blog/us-dollar-to-colombian-peso'
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-liquidity-bank-account-app'
@@ -2914,6 +2936,7 @@ export interface FileRouteTypes {
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
     | '/blog/documentos-para-solicitar-pan-puerto-rico'
+    | '/blog/dolar-a-peso-colombiano'
     | '/blog/dolares-digitales-en-el-celular'
     | '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
     | '/blog/dolares-o-plazo-fijo'
@@ -3055,6 +3078,7 @@ export interface FileRouteTypes {
     | '/en/blog/story-1400-bitcoin-radio-influencer'
     | '/en/blog/strategic-bitcoin-reserve-start-from-20'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
+    | '/en/blog/us-dollar-to-colombian-peso'
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-liquidity-bank-account-app'
@@ -3181,6 +3205,7 @@ export interface FileRouteTypes {
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
     | '/blog/documentos-para-solicitar-pan-puerto-rico'
+    | '/blog/dolar-a-peso-colombiano'
     | '/blog/dolares-digitales-en-el-celular'
     | '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
     | '/blog/dolares-o-plazo-fijo'
@@ -3322,6 +3347,7 @@ export interface FileRouteTypes {
     | '/en/blog/story-1400-bitcoin-radio-influencer'
     | '/en/blog/strategic-bitcoin-reserve-start-from-20'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
+    | '/en/blog/us-dollar-to-colombian-peso'
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-liquidity-bank-account-app'
@@ -3449,6 +3475,7 @@ export interface RootRouteChildren {
   BlogDeepfakesNvidiaSwingsMasivosRoute: typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute: typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   BlogDocumentosParaSolicitarPanPuertoRicoRoute: typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
+  BlogDolarAPesoColombianoRoute: typeof BlogDolarAPesoColombianoRoute
   BlogDolaresDigitalesEnElCelularRoute: typeof BlogDolaresDigitalesEnElCelularRoute
   BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute: typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   BlogDolaresOPlazoFijoRoute: typeof BlogDolaresOPlazoFijoRoute
@@ -3590,6 +3617,7 @@ export interface RootRouteChildren {
   EnBlogStory1400BitcoinRadioInfluencerRoute: typeof EnBlogStory1400BitcoinRadioInfluencerRoute
   EnBlogStrategicBitcoinReserveStartFrom20Route: typeof EnBlogStrategicBitcoinReserveStartFrom20Route
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute: typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
+  EnBlogUsDollarToColombianPesoRoute: typeof EnBlogUsDollarToColombianPesoRoute
   EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute: typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
   EnBlogWhatIsGta6CoinRoute: typeof EnBlogWhatIsGta6CoinRoute
   EnBlogWhatIsLiquidityBankAccountAppRoute: typeof EnBlogWhatIsLiquidityBankAccountAppRoute
@@ -4137,6 +4165,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/documentos-para-solicitar-pan-puerto-rico'
       fullPath: '/blog/documentos-para-solicitar-pan-puerto-rico'
       preLoaderRoute: typeof BlogDocumentosParaSolicitarPanPuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/dolar-a-peso-colombiano': {
+      id: '/blog/dolar-a-peso-colombiano'
+      path: '/blog/dolar-a-peso-colombiano'
+      fullPath: '/blog/dolar-a-peso-colombiano'
+      preLoaderRoute: typeof BlogDolarAPesoColombianoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/dolares-digitales-en-el-celular': {
@@ -5126,6 +5161,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/us-dollar-to-colombian-peso': {
+      id: '/en/blog/us-dollar-to-colombian-peso'
+      path: '/en/blog/us-dollar-to-colombian-peso'
+      fullPath: '/en/blog/us-dollar-to-colombian-peso'
+      preLoaderRoute: typeof EnBlogUsDollarToColombianPesoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/what-happens-to-my-money-if-boveda-disappears': {
       id: '/en/blog/what-happens-to-my-money-if-boveda-disappears'
       path: '/en/blog/what-happens-to-my-money-if-boveda-disappears'
@@ -5595,6 +5637,7 @@ const rootRouteChildren: RootRouteChildren = {
     BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute,
   BlogDocumentosParaSolicitarPanPuertoRicoRoute:
     BlogDocumentosParaSolicitarPanPuertoRicoRoute,
+  BlogDolarAPesoColombianoRoute: BlogDolarAPesoColombianoRoute,
   BlogDolaresDigitalesEnElCelularRoute: BlogDolaresDigitalesEnElCelularRoute,
   BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute:
     BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute,
@@ -5787,6 +5830,7 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogStrategicBitcoinReserveStartFrom20Route,
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute:
     EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute,
+  EnBlogUsDollarToColombianPesoRoute: EnBlogUsDollarToColombianPesoRoute,
   EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute:
     EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute,
   EnBlogWhatIsGta6CoinRoute: EnBlogWhatIsGta6CoinRoute,

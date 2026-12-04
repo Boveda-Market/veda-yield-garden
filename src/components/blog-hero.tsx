@@ -65,13 +65,15 @@ import radioCover from "@/assets/blog/radio-influencer-cover.jpg.asset.json";
 import cashappWithdrawCover from "@/assets/blog/blog-cashapp-2026-cover.jpg.asset.json";
 import highYieldCover from "@/assets/blog/blog-savings-2026-cover.jpg.asset.json";
 import btcInterestCover from "@/assets/blog/blog-btc-2026-cover.jpg.asset.json";
+import copCover from "@/assets/blog/dolar-peso-colombiano.jpg.asset.json";
 import btcUsdCover from "@/assets/blog/cambio-bitcoin-a-dolar.jpg.asset.json";
 import goldReserveCover from "@/assets/blog/gold-to-bitcoin-reserve.jpg.asset.json";
 import personalReserveCover from "@/assets/blog/personal-bitcoin-reserve.jpg.asset.json";
 
-type Scene = "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/dolar-a-peso-colombiano": "usdcop",
   "/blog/cambio-de-bitcoin-a-dolar": "btcusd",
   "/blog/de-reserva-de-oro-a-reserva-de-bitcoin": "goldreserve",
   "/blog/reserva-estrategica-bitcoin-desde-20-dolares": "personalreserve",
@@ -142,6 +144,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  usdcop: {
+    url: copCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una mujer en una casa de San Juan mira en su celular cómo un dólar se convierte en pesos colombianos, mientras un sobre vuela hacia las montañas cafeteras de Colombia y unas tijeras recortan la comisión de un recibo.",
+    altEn: "Ink-and-watercolor illustration: a woman in a San Juan home watches a dollar turn into Colombian pesos on her phone while an envelope flies toward Colombia's coffee mountains and scissors trim the fee on a receipt.",
+    capEs: "Escena conceptual: lo que llega a Colombia depende de la tasa y las comisiones.",
+    capEn: "Conceptual scene: what reaches Colombia depends on the rate and the fees.",
+  },
   btcusd: {
     url: btcUsdCover.url, width: 1672, height: 941,
     altEs: "Ilustración en tinta y acuarela: un hombre en una cocina del Viejo San Juan mira en su celular cómo una moneda de Bitcoin se convierte en dólar, junto a un recibo cuya comisión recortan unas tijeras.",

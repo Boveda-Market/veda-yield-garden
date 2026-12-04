@@ -20,6 +20,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/dolar-a-peso-colombiano", toEn: "/en/blog/us-dollar-to-colombian-peso", date: "2026-12-04", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Dólar a peso colombiano hoy: tasa real, remesas desde Puerto Rico y cómo no perder dinero en el cambio",
+    titleEn: "US Dollar to Colombian Peso: Real Exchange Rates, Remittances and Low-Fee Transfers from Puerto Rico",
+    desc: "La diferencia entre la TRM y la tasa que te dan, cuánto se pierde al enviar desde Puerto Rico y cómo poner a trabajar el dinero mientras llega el día del envío.",
+    descEn: "The gap between the TRM and the rate you get, how much is lost sending from Puerto Rico, and how to keep the money working until the day you send.",
+  },
+  {
     to: "/blog/cambio-de-bitcoin-a-dolar", toEn: "/en/blog/bitcoin-to-us-dollar-exchange", date: "2026-12-04", minutes: 5, author: "sofia",
     category: "Bitcoin", categoryEn: "Bitcoin",
     title: "Cambio de Bitcoin a dólar hoy: comisiones reales, cálculo rápido y cómo cambiar sin perder dinero",
