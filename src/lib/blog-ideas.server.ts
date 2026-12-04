@@ -98,3 +98,11 @@ export async function draftArticle(idea: { titleEs: string; titleEn: string; que
   if (typeof d.draftEs !== "string" || typeof d.draftEn !== "string" || d.draftEs.length < 200 || d.draftEn.length < 200) throw new Error("empty draft");
   return { draftEs: d.draftEs.slice(0, 40_000), draftEn: d.draftEn.slice(0, 40_000) };
 }
+
+/** Today's trending searches from Google Trends' public RSS for one country. */
+export async function dailyTrends(country: Country = "pr") {
+  const { parseTrendsRss, trendsGeo } = await import("./blog-ideas");
+  const r = await fetch(`https://trends.google.com/trending/rss?geo=${trendsGeo(country)}`, { headers: { "user-agent": "Mozilla/5.0 (BovedaMarket ideas)" } });
+  if (!r.ok) throw new Error(`trends ${r.status}`);
+  return parseTrendsRss(await r.text());
+}

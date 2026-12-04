@@ -1,14 +1,14 @@
 import { isOperatorSession } from "@/lib/operators";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Copy, FileText, PenLine, Search, Sparkles, X } from "lucide-react";
+import { Check, Copy, ExternalLink, FileText, Flame, PenLine, Search, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { AFFILIATE_PAYOUT_WALLET } from "@/lib/affiliate";
 import { POSTS } from "./blog-layout";
-import { COUNTRIES, DEFAULT_COUNTRY, INTENTS, WEEKLY_SEEDS, seedFor, type BlogIdea, type Country, type IdeaLang, type Intent, type SavedIdea } from "@/lib/blog-ideas";
-import { approveBlogIdea, draftBlogIdea, exploreBlogIdeas, listBlogIdeas, saveBlogDraft, setBlogIdeaStatus } from "@/lib/blog-ideas.functions";
+import { COUNTRIES, DEFAULT_COUNTRY, INTENTS, WEEKLY_SEEDS, seedFor, trendsUrl, type BlogIdea, type DailyTrend, type Country, type IdeaLang, type Intent, type SavedIdea } from "@/lib/blog-ideas";
+import { approveBlogIdea, dailyBlogTrends, draftBlogIdea, exploreBlogIdeas, listBlogIdeas, saveBlogDraft, setBlogIdeaStatus } from "@/lib/blog-ideas.functions";
 
 const STATUS_LABEL: Record<SavedIdea["status"], string> = { approved: "Pendiente de redactar", drafted: "Borrador listo para revisar", ready: "Aprobado para publicar", written: "Publicado", dismissed: "Descartado" };
 
@@ -22,6 +22,9 @@ export function BlogIdeasAdmin() {
   const mark = useServerFn(setBlogIdeaStatus);
   const draft = useServerFn(draftBlogIdea);
   const saveDraft = useServerFn(saveBlogDraft);
+  const trendsFn = useServerFn(dailyBlogTrends);
+  const [trends, setTrends] = useState<{ country: Country; items: DailyTrend[] } | null>(null);
+  const [trendsBusy, setTrendsBusy] = useState(false);
   const [country, setCountry] = useState<Country>(DEFAULT_COUNTRY);
   const [drafting, setDrafting] = useState<string | null>(null);
   const [open, setOpen] = useState<{ id: string; lang: IdeaLang; es: string; en: string; dirty: boolean } | null>(null);
@@ -41,6 +44,11 @@ export function BlogIdeasAdmin() {
       if (r.success) { setRes({ groups: r.groups, ideas: r.ideas, seed: seed.trim(), country }); if (!r.ideas.length) setMsg(t("Encontramos preguntas, pero no se pudieron elegir las mejores. Inténtalo de nuevo.")); }
       else setMsg(t(r.error));
     } catch { setMsg(t("No se pudieron buscar las preguntas. Inténtalo de nuevo.")); } finally { setBusy(false); }
+  }
+  async function loadTrends() {
+    setTrendsBusy(true); setMsg("");
+    try { const r = await trendsFn({ data: { token: await token(), country } }); if (r.success) setTrends({ country, items: r.items }); else setMsg(t(r.error)); }
+    catch { setMsg(t("No se pudieron cargar las tendencias de hoy. Inténtalo de nuevo.")); } finally { setTrendsBusy(false); }
   }
   async function loadSaved() {
     try { const r = await list({ data: { token: await token() } }); if (r.success) setSaved(r.items); else setMsg(t(r.error)); } catch { setMsg(t("No se pudieron cargar los temas.")); }
@@ -80,6 +88,15 @@ export function BlogIdeasAdmin() {
         <label className="sr-only" htmlFor="blog-country">{t("País")}</label>
         <select id="blog-country" value={country} onChange={(e) => setCountry(e.target.value as Country)} className="ml-auto h-7 rounded-full border border-border bg-background px-2 text-xs font-semibold">{(Object.keys(COUNTRIES) as Country[]).map((c) => <option key={c} value={c}>{COUNTRIES[c].label}</option>)}</select></div>
     </form>
+    <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><p className="min-w-0 text-xs text-muted-foreground">{t("Lo más buscado hoy en Google en")} {COUNTRIES[country].label}</p><Button size="sm" variant="secondary" disabled={trendsBusy} onClick={() => void loadTrends()}><Flame size={14} aria-hidden />{trendsBusy ? t("Cargando…") : trends ? t("Actualizar") : t("Tendencias de hoy")}</Button></div>
+    {trends && <div className="mt-2 rounded-xl border border-border p-3">
+      <p className="text-xs text-muted-foreground">{t("Fuente: Google Trends")} · {COUNTRIES[trends.country].label}. {t("Toca un tema para explorar sus preguntas.")}</p>
+      {trends.items.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">{t("Google no muestra tendencias para este país ahora.")}</p> :
+      <ul className="mt-2 space-y-1">{trends.items.map((x) => <li key={x.title} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm">
+        <button type="button" onClick={() => { setSeed(x.title.slice(0, 60)); setCountry(trends.country); }} className="min-h-9 min-w-0 text-left"><span className="font-semibold">{x.title}</span>{x.traffic && <span className="ml-1 text-xs text-muted-foreground">· {x.traffic} {t("búsquedas")}</span>}{x.news && <span className="block truncate text-xs text-muted-foreground">{x.news.source}: {x.news.title}</span>}</button>
+        <a href={trendsUrl(x.title, trends.country, lang)} target="_blank" rel="noopener noreferrer" aria-label={`${t("Ver en Google Trends")}: ${x.title}`} className="inline-flex size-9 items-center justify-center rounded-md text-primary"><ExternalLink size={15} aria-hidden /></a>
+      </li>)}</ul>}
+    </div>}
     {msg && <p role="status" className="mt-3 text-sm text-muted-foreground">{msg}</p>}
     {res && res.ideas.length > 0 && <ol className="mt-4 space-y-3">{res.ideas.map((i, n) => <li key={i.query} className="rounded-xl border border-primary/30 bg-primary/5 p-4">
       <p className="text-xs font-semibold text-primary">#{n + 1} · {t(INTENTS[i.intent].label)} · {t("Potencial")} {i.score}/10</p>
@@ -88,6 +105,7 @@ export function BlogIdeasAdmin() {
       <p className="mt-2 text-sm"><span className="text-muted-foreground">{t("Búsqueda real:")}</span> «{i.query}»</p>
       <p className="mt-1 text-sm text-muted-foreground">{i.why}</p>
       <Button size="sm" className="mt-3" disabled={done.has(i.query)} onClick={() => void pick(i)}><Check size={15} aria-hidden />{done.has(i.query) ? t("Aprobado") : t("Aprobar tema")}</Button>
+      <span className="ml-1"><a href={trendsUrl(i.query, res.country, lang)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-md px-2 text-xs font-semibold text-primary underline-offset-2 hover:underline"><ExternalLink size={13} aria-hidden />{t("Ver en Google Trends")}</a></span>
     </li>)}</ol>}
     {res && <details className="mt-4 rounded-xl border border-border p-3"><summary className="cursor-pointer text-sm font-semibold">{t("Todas las preguntas encontradas")} ({Object.values(res.groups).flat().length})</summary>
       <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{(Object.keys(res.groups) as Intent[]).map((k) => <div key={k}><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t(INTENTS[k].label)}</p><ul className="mt-1 space-y-1 text-sm">{res.groups[k].length ? res.groups[k].map((q) => <li key={q} className="break-words">{q}</li>) : <li className="text-muted-foreground">—</li>}</ul></div>)}</div>
@@ -97,7 +115,7 @@ export function BlogIdeasAdmin() {
       <><ul className="mt-2 space-y-2">{saved.filter((s) => s.status !== "dismissed").map((s) => <li key={s.id} className={`rounded-xl border p-3 ${s.status !== "written" ? "border-primary/40" : "border-border opacity-70"}`}>
         <p className="text-xs text-muted-foreground">{new Date(s.createdAt).toLocaleDateString()} · {COUNTRIES[s.country]?.label ?? s.country} · {t(STATUS_LABEL[s.status])} · {s.score}/10</p>
         <p className="mt-1 text-sm font-semibold">{s.titleEs}</p>
-        <p className="text-xs text-muted-foreground">«{s.query}»</p>
+        <p className="text-xs text-muted-foreground">«{s.query}» <a href={trendsUrl(s.query, s.country, lang)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-md px-2 text-xs font-semibold text-primary underline-offset-2 hover:underline"><ExternalLink size={13} aria-hidden />{t("Ver en Google Trends")}</a></p>
         <div className="mt-2 flex flex-wrap gap-1">
           {s.status !== "written" && <Button size="sm" variant={s.draftEs ? "secondary" : "default"} disabled={drafting !== null} onClick={() => { if (s.draftEs && !window.confirm(t("¿Rehacer el borrador? Se reemplaza el actual con uno nuevo."))) return; void write(s); }}><PenLine size={14} aria-hidden />{drafting === s.id ? t("Redactando… (1-2 min)") : s.draftEs ? t("Rehacer borrador") : t("Redactar borrador")}</Button>}
           {s.draftEs && s.draftEn && <Button size="sm" variant="secondary" onClick={() => setOpen(open?.id === s.id ? null : { id: s.id, lang: "es", es: s.draftEs!, en: s.draftEn!, dirty: false })}><FileText size={14} aria-hidden />{open?.id === s.id ? t("Ocultar borrador") : t("Revisar borrador")}</Button>}

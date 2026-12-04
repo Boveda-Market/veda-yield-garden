@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { approveInput, draftInput, exploreInput, listInput, saveDraftInput, setStatusInput, type BlogIdea, type Country, type Intent, type SavedIdea } from "./blog-ideas";
+import { approveInput, trendsInput, type DailyTrend, draftInput, exploreInput, listInput, saveDraftInput, setStatusInput, type BlogIdea, type Country, type Intent, type SavedIdea } from "./blog-ideas";
 
 type Fail = { success: false; error: string };
 const DENIED = "Solo la wallet de tesorería verificada puede usar las ideas del blog.";
@@ -80,4 +80,13 @@ export const saveBlogDraft = createServerFn({ method: "POST" })
       const { error } = await db.from("blog_topic_ideas").update({ draft_es: data.draftEs, draft_en: data.draftEn }).eq("id", data.id);
       return error ? { success: false, error: "No se pudo guardar el borrador." } : { success: true };
     } catch { return { success: false, error: DENIED }; }
+  });
+
+/** Operator-only: today's Google Trends daily searches for a country. */
+export const dailyBlogTrends = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => trendsInput.parse(d))
+  .handler(async ({ data }): Promise<{ success: true; items: DailyTrend[] } | Fail> => {
+    try { const { payoutAdmin } = await import("./affiliate.functions"); await payoutAdmin(data.token); } catch { return { success: false, error: DENIED }; }
+    try { const s = await import("./blog-ideas.server"); return { success: true, items: await s.dailyTrends(data.country) }; }
+    catch (e) { console.error("blog trends failed:", e); return { success: false, error: "No se pudieron cargar las tendencias de hoy. Inténtalo de nuevo." }; }
   });

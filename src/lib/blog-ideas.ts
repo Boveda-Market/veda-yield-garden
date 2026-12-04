@@ -82,3 +82,32 @@ export const saveDraftInput = z.object({ token: z.string().min(20).max(4000), id
 
 export type IdeaStatus = "approved" | "drafted" | "ready" | "written" | "dismissed";
 export type SavedIdea = BlogIdea & { id: string; seed: string; country: Country; status: IdeaStatus; createdAt: string; draftEs: string | null; draftEn: string | null; draftedAt: string | null };
+
+/** Google Trends region code for each supported country. */
+export const trendsGeo = (c: Country) => c.toUpperCase();
+
+/** Official Google Trends chart for one query in a country (past 12 months). */
+export function trendsUrl(query: string, country: Country, lang: IdeaLang = "es"): string {
+  const p = new URLSearchParams({ q: query.trim(), geo: trendsGeo(country), date: "today 12-m", hl: lang === "en" ? "en-US" : "es-419" });
+  return `https://trends.google.com/trends/explore?${p.toString()}`;
+}
+
+export type DailyTrend = { title: string; traffic: string; news: { title: string; url: string; source: string } | null };
+
+const decodeXml = (s: string) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").trim();
+const tag = (xml: string, name: string) => { const m = xml.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`)); return m ? decodeXml(m[1]!) : ""; };
+
+/** Parses Google Trends' public daily RSS; keeps only https news links. */
+export function parseTrendsRss(xml: string, max = 20): DailyTrend[] {
+  const out: DailyTrend[] = [];
+  for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+    const item = m[1]!; const title = tag(item, "title").slice(0, 120);
+    if (!title) continue;
+    const n = item.match(/<ht:news_item>([\s\S]*?)<\/ht:news_item>/)?.[1];
+    const url = n ? tag(n, "ht:news_item_url") : "";
+    out.push({ title, traffic: tag(item, "ht:approx_traffic").slice(0, 12), news: n && /^https:\/\//.test(url) ? { title: tag(n, "ht:news_item_title").slice(0, 200), url, source: tag(n, "ht:news_item_source").slice(0, 60) } : null });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+export const trendsInput = z.object({ token: z.string().min(20).max(4000), country: countryEnum.default(DEFAULT_COUNTRY) }).strict();
