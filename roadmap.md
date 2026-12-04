@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Revisar error de importación: configuración pública de Privy confirma TEE; separar fallos de importación y autorización con referencias sanitizadas (12 pruebas pasan).
+- [ ] Identificar el rechazo real de la importación del usuario: el aviso anterior ocultaba la causa; requiere reintento en la versión actualizada y referencia de error, nunca la llave.
+
 - [x] Restaurar acceso avanzado en el login; billeteras propias mantienen las operaciones existentes (el bloqueo externo está desactivado), sin guías automáticas de Google.
 - [x] Formulario de importación mediante SDK de Privy en Billetera, autorización verificada, confirmación, Telegram, instalación y recordatorio cada 10 accesos por dispositivo.
 - [x] Acceso de agentes con composición autenticada de depósitos, firma propia y deslizamiento automático; rechazo de llaves, destinos y permisos arbitrarios.

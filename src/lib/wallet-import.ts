@@ -35,3 +35,26 @@ export function prepareImportKey(privateKey: string, expectedAddress: string): I
 export function validateImportKey(privateKey: string, expectedAddress: string): "valid" | "invalid" | "different_wallet" {
   return prepareImportKey(privateKey, expectedAddress).status;
 }
+
+/** Classify locally, never display/log the provider error (it may contain secret input). */
+export function walletImportFailure(error: unknown, stage: "import" | "enable" | "verify", en: boolean): string {
+  const message = error instanceof Error ? error.message : "";
+  if (stage !== "import") return en
+    ? "The wallet was imported, but Autopilot authorization could not be verified. Try Authorize Autopilot again. No funds were moved. Reference: AUTH."
+    : "La billetera se importó, pero no se pudo verificar la autorización del piloto automático. Vuelve a intentar Autorizar piloto automático. No se movieron fondos. Referencia: AUTH.";
+  if (/only supported for TEE execution|imports require TEE wallet execution mode/i.test(message)) return en
+    ? "Privy reports that this session is not using TEE. Close the app, reopen it and sign in again. Reference: TEE."
+    : "Privy indica que esta sesión no está usando TEE. Cierra la app, vuelve a abrirla e inicia sesión de nuevo. Referencia: TEE.";
+  if (/must be authenticated|missing access token/i.test(message)) return en
+    ? "Your secure session expired. Sign in again before importing. Reference: SESSION."
+    : "Tu sesión segura venció. Inicia sesión de nuevo antes de importar. Referencia: SESSION.";
+  if (/timeout|timed out|failed to fetch|network error/i.test(message)) return en
+    ? "Privy did not respond in time. Check your connection and reopen the app to check the wallet before retrying. Reference: CONNECTION."
+    : "Privy no respondió a tiempo. Revisa tu conexión y vuelve a abrir la app para comprobar la billetera antes de reintentar. Referencia: CONNECTION.";
+  if (/user exited|user rejected|cancelled|canceled/i.test(message)) return en
+    ? "The import was cancelled. Autopilot was not activated. Reference: CANCELLED."
+    : "Se canceló la importación. El piloto automático no se activó. Referencia: CANCELLED.";
+  return en
+    ? "The import could not be confirmed. Reopen the app to check the wallet before retrying. No funds were moved. Share only this reference with support, never your key: IMPORT."
+    : "No se pudo confirmar la importación. Vuelve a abrir la app para comprobar la billetera antes de reintentar. No se movieron fondos. Comparte solo esta referencia con soporte, nunca tu llave: IMPORT.";
+}

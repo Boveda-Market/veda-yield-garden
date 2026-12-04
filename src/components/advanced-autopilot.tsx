@@ -9,7 +9,7 @@ import { autopilotStatus, enableAutopilot } from "@/lib/autopilot.functions";
 import { autopilotReminderDue } from "@/lib/advanced-wallet";
 import { useAutopilot } from "@/components/autopilot-toggle";
 import { Input } from "@/components/ui/input";
-import { prepareImportKey } from "@/lib/wallet-import";
+import { prepareImportKey, walletImportFailure } from "@/lib/wallet-import";
 
 /** Only server-confirmed permission enables the receipt; import itself is not authorization. */
 export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boolean; onOpen?: () => void }) {
@@ -64,19 +64,22 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
       return;
     }
     inFlight.current = true; setBusy(true); setError(null);
+    let stage: "import" | "enable" | "verify" = "import";
     try {
       if (prepared.status !== "valid") return;
       const pending = importWallet(prepared.privateKey);
       prepared.privateKey = "";
       await pending;
+      stage = "enable";
       await enable({ data: { wallet } });
+      stage = "verify";
       const verified = await verify({ data: { wallet } });
       if (!verified.enabled) throw new Error("permission-not-active");
       queryClient.setQueryData(["autopilot", wallet], verified);
       await queryClient.invalidateQueries({ queryKey: ["autopilot", wallet] });
       setFormOpen(false);
-    } catch {
-      setError(en ? "Import or authorization could not be completed. Privy requires TEE execution enabled. No funds were moved; you can continue manually." : "No se pudo completar la importación o el permiso. Privy requiere la ejecución TEE habilitada. No se movieron fondos; puedes continuar manualmente.");
+    } catch (failure) {
+      setError(walletImportFailure(failure, stage, en));
     } finally { key = ""; if (prepared.status === "valid") prepared.privateKey = ""; inFlight.current = false; setBusy(false); }
   };
   return <div className="relative space-y-3 rounded-lg border border-primary/30 bg-primary/5 p-4" role={active ? "status" : undefined}>

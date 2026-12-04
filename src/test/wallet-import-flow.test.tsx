@@ -26,6 +26,31 @@ function mount(wallet: string, importWallet = vi.fn().mockResolvedValue(undefine
   return { importWallet, queryClient };
 }
 describe("import and authorize flow", () => {
+  it("keeps unknown provider errors private and does not enroll after a failed import", async () => {
+    const wallet = Keypair.generate();
+    const importWallet = vi.fn().mockRejectedValue(new Error("provider failure visual-test-only"));
+    mount(wallet.publicKey.toBase58(), importWallet);
+    fireEvent.change(screen.getByLabelText("Llave privada de la billetera conectada"), { target: { value: bs58.encode(wallet.secretKey) } });
+    fireEvent.click(screen.getByRole("button", { name: "Importar y autorizar piloto automático" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
+    expect(screen.getByRole("alert")).not.toHaveTextContent("provider failure");
+    expect(screen.getByRole("alert")).not.toHaveTextContent("TEE");
+    expect(api.enable).not.toHaveBeenCalled();
+    expect(api.verify).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Llave privada de la billetera conectada")).toHaveValue("");
+  });
+  it("distinguishes successful import from failed authorization without importing twice", async () => {
+    api.enable.mockRejectedValue(new Error("permission unavailable"));
+    const wallet = Keypair.generate();
+    const { importWallet } = mount(wallet.publicKey.toBase58());
+    fireEvent.change(screen.getByLabelText("Llave privada de la billetera conectada"), { target: { value: bs58.encode(wallet.secretKey) } });
+    fireEvent.click(screen.getByRole("button", { name: "Importar y autorizar piloto automático" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
+    expect(screen.getByRole("alert")).toHaveTextContent("Referencia: AUTH");
+    expect(importWallet).toHaveBeenCalledOnce();
+    expect(api.verify).not.toHaveBeenCalled();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
   it("imports a Base64 export as Base58 without storing it or sending it to server functions", async () => {
     const wallet = Keypair.generate();
     const { importWallet } = mount(wallet.publicKey.toBase58());
