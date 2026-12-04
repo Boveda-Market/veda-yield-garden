@@ -5,7 +5,8 @@ let cache: { v: boolean; at: number } | null = null;
 export async function autopilotGlobalOn(): Promise<boolean> {
   if (cache && Date.now() - cache.at < 30_000) return cache.v;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data } = await supabaseAdmin.from("system_service_status").select("operator_alerted").eq("service", KEY).maybeSingle();
+  const { data, error } = await supabaseAdmin.from("system_service_status").select("operator_alerted").eq("service", KEY).maybeSingle();
+  if (error) throw new Error("No se pudo verificar el estado del piloto automático.");
   const v = !data?.operator_alerted;
   cache = { v, at: Date.now() };
   return v;

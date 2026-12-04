@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { BovedaSessionContext } from "@/hooks/use-boveda-session";
 import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, Compass, Headset, X } from "lucide-react";
 import { Button } from "./ui/button";
@@ -17,6 +18,8 @@ const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(mi
 /** Guidance stays inside the existing sheet. It never clicks an action or edits an input. */
 export function SofiaGuide({ children, steps, stage, blocked = false, className = "space-y-3", reserveClose = false }: { reserveClose?: boolean; className?: string; children: ReactNode; steps: GuideStep[]; stage: string; blocked?: boolean }) {
   const { lang } = useI18n();
+  const session = useContext(BovedaSessionContext);
+  const automaticOffers = !session?.authenticated || session.beginnerGuides === true;
   const navigate = useNavigate();
   const en = lang === "en";
   const [hidden] = useHideSofia();
@@ -81,7 +84,7 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
     return () => { window.dispatchEvent(new CustomEvent(SOFIA_TOUR_ACTIVE, { detail: false })); };
   }, [active, disabled]);
   useEffect(() => {
-    if (active || disabled || hidden) return;
+    if (active || disabled || hidden || !automaticOffers) return;
     let offered = false;
     try { offered = sessionStorage.getItem(SOFIA_GUIDE_OFFER_KEY) === "1"; } catch { /* markOnce provides a memory fallback. */ }
     const timer = setInterval(() => {
@@ -93,7 +96,7 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
       if (markOnce(SOFIA_GUIDE_OFFER_KEY, sessionStorage)) { setOffer(true); offered = true; }
     }, 1000);
     return () => clearInterval(timer);
-  }, [active, disabled, hidden, available.length]);
+  }, [active, disabled, hidden, available.length, automaticOffers]);
   useEffect(() => { if (!offer) return; const timer = setTimeout(() => setOffer(false), GUIDE_OFFER_MS); return () => clearTimeout(timer); }, [offer]);
   useEffect(() => {
     if (!active) return;

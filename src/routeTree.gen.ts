@@ -249,6 +249,8 @@ import { Route as EnGuidesWithdrawToRevolutRouteImport } from './routes/en/guide
 import { Route as EnGuidesWithdrawToRobinhoodRouteImport } from './routes/en/guides/withdraw-to-robinhood'
 import { Route as EnGuidesWithdrawToStrikeRouteImport } from './routes/en/guides/withdraw-to-strike'
 import { Route as EnGuidesWithdrawToVenmoRouteImport } from './routes/en/guides/withdraw-to-venmo'
+import { Route as ApiPublicAgentComposeRouteImport } from './routes/api/public/agent/compose'
+import { Route as ApiPublicAgentManifestDotjsonRouteImport } from './routes/api/public/agent/manifest[.]json'
 import { Route as ApiPublicJobsBlogIdeasRouteImport } from './routes/api/public/jobs/blog-ideas'
 import { Route as ApiPublicJobsCheckSystemStatusRouteImport } from './routes/api/public/jobs/check-system-status'
 import { Route as ApiPublicJobsIndexnowRouteImport } from './routes/api/public/jobs/indexnow'
@@ -1613,6 +1615,17 @@ const EnGuidesWithdrawToVenmoRoute = EnGuidesWithdrawToVenmoRouteImport.update({
   path: '/en/guides/withdraw-to-venmo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAgentComposeRoute = ApiPublicAgentComposeRouteImport.update({
+  id: '/api/public/agent/compose',
+  path: '/api/public/agent/compose',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAgentManifestDotjsonRoute =
+  ApiPublicAgentManifestDotjsonRouteImport.update({
+    id: '/api/public/agent/manifest.json',
+    path: '/api/public/agent/manifest.json',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicJobsBlogIdeasRoute = ApiPublicJobsBlogIdeasRouteImport.update({
   id: '/api/public/jobs/blog-ideas',
   path: '/api/public/jobs/blog-ideas',
@@ -1904,6 +1917,8 @@ export interface FileRoutesByFullPath {
   '/en/guides/withdraw-to-venmo': typeof EnGuidesWithdrawToVenmoRoute
   '/en/blog/': typeof EnBlogIndexRoute
   '/en/guides/': typeof EnGuidesIndexRoute
+  '/api/public/agent/compose': typeof ApiPublicAgentComposeRoute
+  '/api/public/agent/manifest.json': typeof ApiPublicAgentManifestDotjsonRoute
   '/api/public/jobs/blog-ideas': typeof ApiPublicJobsBlogIdeasRoute
   '/api/public/jobs/check-system-status': typeof ApiPublicJobsCheckSystemStatusRoute
   '/api/public/jobs/indexnow': typeof ApiPublicJobsIndexnowRoute
@@ -2155,6 +2170,8 @@ export interface FileRoutesByTo {
   '/en/guides/withdraw-to-venmo': typeof EnGuidesWithdrawToVenmoRoute
   '/en/blog': typeof EnBlogIndexRoute
   '/en/guides': typeof EnGuidesIndexRoute
+  '/api/public/agent/compose': typeof ApiPublicAgentComposeRoute
+  '/api/public/agent/manifest.json': typeof ApiPublicAgentManifestDotjsonRoute
   '/api/public/jobs/blog-ideas': typeof ApiPublicJobsBlogIdeasRoute
   '/api/public/jobs/check-system-status': typeof ApiPublicJobsCheckSystemStatusRoute
   '/api/public/jobs/indexnow': typeof ApiPublicJobsIndexnowRoute
@@ -2407,6 +2424,8 @@ export interface FileRoutesById {
   '/en/guides/withdraw-to-venmo': typeof EnGuidesWithdrawToVenmoRoute
   '/en/blog/': typeof EnBlogIndexRoute
   '/en/guides/': typeof EnGuidesIndexRoute
+  '/api/public/agent/compose': typeof ApiPublicAgentComposeRoute
+  '/api/public/agent/manifest.json': typeof ApiPublicAgentManifestDotjsonRoute
   '/api/public/jobs/blog-ideas': typeof ApiPublicJobsBlogIdeasRoute
   '/api/public/jobs/check-system-status': typeof ApiPublicJobsCheckSystemStatusRoute
   '/api/public/jobs/indexnow': typeof ApiPublicJobsIndexnowRoute
@@ -2660,6 +2679,8 @@ export interface FileRouteTypes {
     | '/en/guides/withdraw-to-venmo'
     | '/en/blog/'
     | '/en/guides/'
+    | '/api/public/agent/compose'
+    | '/api/public/agent/manifest.json'
     | '/api/public/jobs/blog-ideas'
     | '/api/public/jobs/check-system-status'
     | '/api/public/jobs/indexnow'
@@ -2911,6 +2932,8 @@ export interface FileRouteTypes {
     | '/en/guides/withdraw-to-venmo'
     | '/en/blog'
     | '/en/guides'
+    | '/api/public/agent/compose'
+    | '/api/public/agent/manifest.json'
     | '/api/public/jobs/blog-ideas'
     | '/api/public/jobs/check-system-status'
     | '/api/public/jobs/indexnow'
@@ -3162,6 +3185,8 @@ export interface FileRouteTypes {
     | '/en/guides/withdraw-to-venmo'
     | '/en/blog/'
     | '/en/guides/'
+    | '/api/public/agent/compose'
+    | '/api/public/agent/manifest.json'
     | '/api/public/jobs/blog-ideas'
     | '/api/public/jobs/check-system-status'
     | '/api/public/jobs/indexnow'
@@ -3414,6 +3439,8 @@ export interface RootRouteChildren {
   EnGuidesWithdrawToVenmoRoute: typeof EnGuidesWithdrawToVenmoRoute
   EnBlogIndexRoute: typeof EnBlogIndexRoute
   EnGuidesIndexRoute: typeof EnGuidesIndexRoute
+  ApiPublicAgentComposeRoute: typeof ApiPublicAgentComposeRoute
+  ApiPublicAgentManifestDotjsonRoute: typeof ApiPublicAgentManifestDotjsonRoute
   ApiPublicJobsBlogIdeasRoute: typeof ApiPublicJobsBlogIdeasRoute
   ApiPublicJobsCheckSystemStatusRoute: typeof ApiPublicJobsCheckSystemStatusRoute
   ApiPublicJobsIndexnowRoute: typeof ApiPublicJobsIndexnowRoute
@@ -5107,6 +5134,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnGuidesWithdrawToVenmoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/agent/compose': {
+      id: '/api/public/agent/compose'
+      path: '/api/public/agent/compose'
+      fullPath: '/api/public/agent/compose'
+      preLoaderRoute: typeof ApiPublicAgentComposeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/agent/manifest.json': {
+      id: '/api/public/agent/manifest.json'
+      path: '/api/public/agent/manifest.json'
+      fullPath: '/api/public/agent/manifest.json'
+      preLoaderRoute: typeof ApiPublicAgentManifestDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/blog-ideas': {
       id: '/api/public/jobs/blog-ideas'
       path: '/api/public/jobs/blog-ideas'
@@ -5483,6 +5524,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnGuidesWithdrawToVenmoRoute: EnGuidesWithdrawToVenmoRoute,
   EnBlogIndexRoute: EnBlogIndexRoute,
   EnGuidesIndexRoute: EnGuidesIndexRoute,
+  ApiPublicAgentComposeRoute: ApiPublicAgentComposeRoute,
+  ApiPublicAgentManifestDotjsonRoute: ApiPublicAgentManifestDotjsonRoute,
   ApiPublicJobsBlogIdeasRoute: ApiPublicJobsBlogIdeasRoute,
   ApiPublicJobsCheckSystemStatusRoute: ApiPublicJobsCheckSystemStatusRoute,
   ApiPublicJobsIndexnowRoute: ApiPublicJobsIndexnowRoute,

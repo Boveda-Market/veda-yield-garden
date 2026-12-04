@@ -23,6 +23,11 @@ export type BovedaSession = {
   userId: string | null;
   label: string;
   walletAddress: string | null;
+  /** Derived from verified Privy accounts and the selected wallet, never browser flags. */
+  beginnerGuides?: boolean;
+  externalWallet?: boolean;
+  /** Display-only login cadence; never an authorization. */
+  loginCount?: number;
   error: string | null;
   /** Hides the current sign-in message. */
   clearError?: () => void;
@@ -46,6 +51,8 @@ export type BovedaSession = {
   security?: AccountSecurity;
   /** Opens Privy's secure private-key export; only for Privy-created wallets. */
   exportWallet?: (() => Promise<void>) | undefined;
+  /** Client-only Privy SDK import. Never call a server function with the private key. */
+  importWallet?: ((privateKey: string) => Promise<void>) | undefined;
   /** Autopilot permission on the embedded wallet (rebalance-only delegated signer); absent for external wallets. */
   autopilot?: { grant: () => Promise<void>; revoke: () => Promise<void> } | undefined;
 };

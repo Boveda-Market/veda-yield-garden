@@ -1,0 +1,2 @@
+- Agent routes verify a Privy session and linked-wallet ownership before reusing the shared deposit simulation; they never import keys, invoke delegated signers, broadcast, accept program/destination/slippage overrides or access private account records, so autonomy does not widen wallet permissions.
+- Keep responses no-store and failures sanitized; per-Worker limits bound resource use but are not a distributed rate-limit guarantee.

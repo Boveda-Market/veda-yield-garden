@@ -14,8 +14,8 @@ export function useAutopilot() {
   const wallet = session.walletAddress ?? "";
   const read = useServerFn(autopilotStatus);
   const available = !!session.autopilot && !!wallet;
-  const query = useQuery({ queryKey: ["autopilot", wallet], queryFn: () => read({ data: { wallet } }), enabled: available, staleTime: 60_000, retry: 1 });
-  return { available, wallet, status: query.data ?? null, session };
+  const query = useQuery({ queryKey: ["autopilot", wallet], queryFn: () => read({ data: { wallet } }), enabled: available, staleTime: 60_000, refetchInterval: 60_000, retry: 1 });
+  return { available, wallet, status: query.isError ? null : query.data ?? null, session };
 }
 
 /**
@@ -37,7 +37,9 @@ export function AutopilotDefault() {
     tried.current = true;
     void (async () => {
       try {
-        try { await session.autopilot!.grant(); } catch (e) { if (!/already|exist/i.test(e instanceof Error ? e.message : "")) return; }
+        const permission = session.autopilot;
+        if (!permission) return;
+        try { await permission.grant(); } catch (e) { if (!/already|exist/i.test(e instanceof Error ? e.message : "")) return; }
         queryClient.setQueryData(["autopilot", wallet], await enable({ data: { wallet, auto: true } }));
       } catch { /* the manual switch and range alerts remain available */ }
     })();

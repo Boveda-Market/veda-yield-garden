@@ -1,5 +1,12 @@
 # Roadmap
 
+- [x] Restaurar acceso avanzado en el login; billeteras propias mantienen las operaciones existentes (el bloqueo externo está desactivado), sin guías automáticas de Google.
+- [x] Formulario de importación mediante SDK de Privy en Billetera, autorización verificada, confirmación, Telegram, instalación y recordatorio cada 10 accesos por dispositivo.
+- [x] Acceso de agentes con composición autenticada de depósitos, firma propia y deslizamiento automático; rechazo de llaves, destinos y permisos arbitrarios.
+- [x] 80 pruebas pasan; acceso a selector de billeteras comprobado web/celular, formulario vacío revisado en una prueba visual aislada y ruta pública rechaza composición anónima.
+- [ ] Validar importación y operación real hasta confirmación: requiere billetera Privy de prueba, ejecución TEE habilitada y fondos de prueba autorizados; no se importaron llaves reales ni se firmó dinero. Verificación de producción bajo Worker pendiente: no hay artefacto de producción disponible en este entorno.
+- [x] Explicar el formulario de importación y su exposición temporal de la llave; usuario aceptó habilitarlo.
+
 - [x] Artículo comparativo Bitcoin regular vs. cbBTC frente a computadoras cuánticas: ES/EN, portada, fuentes, enlaces internos y revisión web/celular (10 pruebas pasan), sin publicar el sitio.
 
 - [x] Preparar dos artículos ES/EN: riesgo cuántico de Bitcoin/cbBTC y relato ilustrativo de Tito Cripto con 1,400 Bitcoin; fuentes, portadas, enlaces y revisión web/celular (10 pruebas pasan y navegación comprobada), sin publicar el sitio.

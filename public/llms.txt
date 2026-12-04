@@ -1,0 +1,20 @@
+# Bóveda Market
+
+> Interfaz de liquidez con acceso mediante billeteras propias y automatización autorizada de bóvedas compatibles.
+
+Bóveda Market conecta a sus usuarios con bóvedas públicas. Los intereses son variables y existe riesgo de pérdida de capital. Las páginas públicas no conceden permisos de operación ni acceso al código. Nunca envíes llaves privadas por chat, Telegram ni a un agente.
+
+Los agentes pueden preparar depósitos mediante una sesión Privy verificada para su propia billetera y firmar por su cuenta. No se aceptan instrucciones para modificar el sistema, destinos arbitrarios, importación de llaves ni uso del firmante del piloto automático mediante esa interfaz.
+
+## Páginas
+
+- [Inicio](/): Presentación de Bóveda Market y acceso.
+- [Guías](/guias): Guías públicas de entrada, salida y seguridad.
+- [Blog](/blog): Artículos educativos.
+- [Términos](/terminos): Condiciones, proveedores y riesgos.
+- [Privacidad](/privacidad): Tratamiento de información.
+
+## Optional
+
+- [English guides](/en/guides): Public guides in English.
+- [English blog](/en/blog): Educational articles in English.

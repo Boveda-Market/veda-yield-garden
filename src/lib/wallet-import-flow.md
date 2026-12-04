@@ -1,0 +1,7 @@
+# Wallet import safety and verification
+
+- The user accepted a Bóveda-owned password input, not a Privy-hosted isolated form. The React Solana `useImportWallet` SDK requires `privateKey` and TEE execution; do not claim MPC import or immunity to browser compromise.
+- The input is uncontrolled, never persisted, cleared before submission/cancellation, and validated locally against the connected wallet. No server function receives the key. JavaScript strings cannot be guaranteed to be zeroed; avoid logs, analytics, screenshots and support collection of key values.
+- Import attaches only the fixed Autopilot signer and policy, then existing `enableAutopilot` rechecks the Privy owner and signer. The receipt requires a fresh status read that also verifies the global policy. The agent HTTP API cannot invoke this signer.
+- Automated tests cover key/address mismatch, malformed key, form clearing, failure without false receipt, strict HTTP input, authentication, ownership, rate bounds and automatic slippage. Browser checks cover the real login wallet chooser and an explicitly isolated empty-form layout on phone/desktop; they are not evidence of a live import or transaction.
+- Live import, provider TEE configuration, external-wallet signing through confirmation and production Worker execution remain unverified without an authorized test wallet/funds and production artifacts. Do not mark these flows as verified or promise 100% operation.

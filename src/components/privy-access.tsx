@@ -5,11 +5,13 @@ import { installPrivyApiFallback } from "@/lib/privy-api-fallback";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { setPrivyTokenGetter } from "@/lib/privy-token";
 import { sessionWalletAddress } from "@/lib/session-wallet";
+import { showBeginnerGuides } from "@/lib/advanced-wallet";
 import { PrivyProvider, useAddFunds, useLinkAccount, useLogin, useLoginWithEmail, useLoginWithOAuth, useLoginWithPasskey, useMfaEnrollment, usePrivy, useSigners } from "@privy-io/react-auth";
 import { EmailLoginSheet } from "@/components/email-login-sheet";
 import { AUTOPILOT_POLICY_ID, AUTOPILOT_SIGNER_ID } from "@/lib/autopilot";
 import { useUpdateEmail } from "@privy-io/react-auth/ui";
-import { toSolanaWalletConnectors, useExportWallet, useFundWallet, useSignMessage, useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
+import { toSolanaWalletConnectors, useExportWallet, useImportWallet, useFundWallet, useSignMessage, useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
+import { validateImportKey } from "@/lib/wallet-import";
 import bs58 from "bs58";
 import { createSolanaRpc, createSolanaRpcSubscriptions, type Base64EncodedWireTransaction } from "@solana/kit";
 import { useQueryClient } from "@tanstack/react-query";
@@ -48,6 +50,7 @@ function SessionBridge({ children }: { children: ReactNode }) {
   const { signMessage: signWalletMessage } = useSignMessage();
   const { addFunds } = useAddFunds();
   const { exportWallet } = useExportWallet();
+  const { importWallet } = useImportWallet();
   const { fundWallet } = useFundWallet();
   const { addSigners, removeSigners } = useSigners();
   const [error, setError] = useState<string | null>(null);
@@ -75,6 +78,17 @@ function SessionBridge({ children }: { children: ReactNode }) {
   }, [initOAuth, loginWithPasskey, login]);
   const walletAddress = sessionWalletAddress(wallets, authenticated, user?.linkedAccounts as Parameters<typeof sessionWalletAddress>[2]);
   const embedded = !!walletAddress && !!user?.linkedAccounts.some(a => a.type === "wallet" && a.address === walletAddress && (a.walletClientType === "privy" || a.walletClientType === "privy-v2"));
+  const [loginCount, setLoginCount] = useState(0);
+  useEffect(() => {
+    if (!authenticated || !user?.id) { setLoginCount(0); return; }
+    const key = `boveda:advanced-logins:${user.id}`;
+    try {
+      let count = Number(localStorage.getItem(key) || 0);
+      if (!Number.isSafeInteger(count) || count < 0) count = 0;
+      if (!sessionStorage.getItem(key)) { count++; localStorage.setItem(key, String(count)); sessionStorage.setItem(key, "1"); }
+      setLoginCount(count);
+    } catch { setLoginCount(0); }
+  }, [authenticated, user?.id]);
   const policy = useQuery({ queryKey: ["wallet-policy"], queryFn: () => getWalletPolicy().catch(() => ({ blockExternal: false })), staleTime: 30_000, refetchInterval: 60_000 });
   const blockExternal = policy.data?.blockExternal ?? false;
   const tradeBlock: "external" | "treasury" | null = !walletAddress ? null : walletAddress === FEE_WALLET ? "treasury" : embedded || !blockExternal ? null : "external";
@@ -110,7 +124,7 @@ function SessionBridge({ children }: { children: ReactNode }) {
     return () => { clearTimeout(id); document.removeEventListener("visibilitychange", onVis); window.removeEventListener("pageshow", onVis); };
   }, [authenticated, queryClient]);
   const sendRaw = async (transaction: Uint8Array): Promise<string> => {
-      const wallet = wallets[0];
+      const wallet = wallets.find((candidate) => candidate.address === walletAddress);
       if (!authenticated || !wallet) throw new Error(t("Conecta una wallet de Solana"));
       // Sign first, then broadcast from the browser, so each stage fails with its own clear message.
       let signed: Uint8Array;
@@ -146,13 +160,19 @@ function SessionBridge({ children }: { children: ReactNode }) {
     if (tradeBlock === "treasury") throw new Error(t("Modo operador: la wallet de tesorería no puede operar en Bóveda Market."));
     if (tradeBlock === "external") throw new Error(t("Modo solo consulta: para operar, entra con Google, email o passkey y usa tu billetera protegida de Bóveda Market."));
   };
-  const doLogout = useCallback(async () => { try { await queryClient.cancelQueries(); queryClient.clear(); await logout(); setError(null); } catch { setError(t("No se pudo cerrar sesión. Inténtalo de nuevo.")); } }, [queryClient, logout]);
+  const doLogout = useCallback(async () => { try { await queryClient.cancelQueries(); queryClient.clear(); await logout(); if (user?.id) { try { sessionStorage.removeItem(`boveda:advanced-logins:${user.id}`); } catch { /* display preference only */ } } setError(null); } catch { setError(t("No se pudo cerrar sesión. Inténtalo de nuevo.")); } }, [queryClient, logout, user?.id, t]);
   const value: BovedaSession = {
     ready: ready || stalled, sessionKnown: ready || stalled, authenticated, userId: authenticated ? user?.id ?? null : null,
     label: user?.email?.address ?? user?.google?.email ?? (walletAddress ? `${walletAddress.slice(0, 4)}…${walletAddress.slice(-4)}` : t("Mi cuenta")),
     walletAddress, error: error ?? (pendingMethod && !ready ? t("Conectando el acceso seguro…") : stalled && !ready && !isOfficialHost() ? t("Para entrar, abre bovedamarket.app. En esta vista previa el acceso seguro no está disponible.") : null), getAccessToken,
     clearError: () => setError(null),
-    exportWallet: user?.linkedAccounts.some(account => account.type === "wallet" && account.address === walletAddress && (account.walletClientType === "privy" || account.walletClientType === "privy-v2")) ? async () => { await exportWallet({ address: walletAddress! }); } : undefined,
+    exportWallet: embedded && walletAddress ? async () => { await exportWallet({ address: walletAddress }); } : undefined,
+    importWallet: authenticated && walletAddress && !embedded && tradeBlock === null ? async (privateKey) => {
+      if (validateImportKey(privateKey, walletAddress) !== "valid") throw new Error("invalid-key");
+      const imported = await importWallet({ privateKey, additionalSigners: [{ signerId: AUTOPILOT_SIGNER_ID, policyIds: [AUTOPILOT_POLICY_ID] }] });
+      if (imported.address !== walletAddress) throw new Error("wallet-mismatch");
+      await queryClient.invalidateQueries({ queryKey: ["autopilot", walletAddress] });
+    } : undefined,
     security: {
       email: user?.email?.address ?? user?.google?.email ?? null,
       passkeyCount: user?.linkedAccounts.filter(account => account.type === "passkey").length ?? 0,
@@ -187,7 +207,7 @@ function SessionBridge({ children }: { children: ReactNode }) {
     },
     signOnly: async (transaction, opts) => {
       guard();
-      const wallet = wallets[0];
+       const wallet = wallets.find((candidate) => candidate.address === walletAddress);
       if (!authenticated || !wallet) throw new Error(t("Conecta una wallet de Solana"));
       try { return (await signTransaction({ transaction, wallet, chain: "solana:mainnet", options: { uiOptions: { showWalletUIs: false } } })).signedTransaction; }
       catch (e) {
@@ -196,7 +216,7 @@ function SessionBridge({ children }: { children: ReactNode }) {
       }
     },
     signMessage: async (message) => {
-      const wallet = wallets[0];
+      const wallet = wallets.find((candidate) => candidate.address === walletAddress);
       if (!authenticated || !wallet) throw new Error(t("Conecta una wallet de Solana"));
       installBufferPolyfill();
       const { signature } = await signWalletMessage({ message: new TextEncoder().encode(message), wallet });
@@ -213,9 +233,12 @@ function SessionBridge({ children }: { children: ReactNode }) {
       await fundWallet({ address: walletAddress, options: { chain: "solana:mainnet", asset: "native-currency", amount: solAmount ?? GAS_TOP_UP_SOL, defaultFundingMethod: "card", card: { preferredProvider: "moonpay" } } });
     },
     // Autopilot: one Privy permission lets Bóveda Market's signer sign only range rebalances (Privy policy), revocable at any time.
-    autopilot: embedded && tradeBlock === null ? {
-      grant: async () => { await addSigners({ address: walletAddress!, signers: [{ signerId: AUTOPILOT_SIGNER_ID, policyIds: [AUTOPILOT_POLICY_ID] }] }); },
-      revoke: async () => { await removeSigners({ address: walletAddress! }); },
+    beginnerGuides: authenticated && showBeginnerGuides(embedded, user?.linkedAccounts ?? []),
+    externalWallet: authenticated && !!walletAddress && !embedded,
+    loginCount,
+    autopilot: embedded && walletAddress && tradeBlock === null ? {
+      grant: async () => { await addSigners({ address: walletAddress, signers: [{ signerId: AUTOPILOT_SIGNER_ID, policyIds: [AUTOPILOT_POLICY_ID] }] }); },
+      revoke: async () => { await removeSigners({ address: walletAddress }); },
     } : undefined,
     logout: doLogout,
   };

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { SofiaGuide } from "@/components/sofia-guide";
+import { BovedaSessionContext, type BovedaSession } from "@/hooks/use-boveda-session";
 import { GUIDE_IDLE_MS, GUIDE_OFFER_MS, SOFIA_GUIDE_OFFER_KEY, SOFIA_GUIDE_START, shouldOfferGuide, type GuideStep } from "@/lib/sofia-guide";
 vi.mock("@/lib/i18n", () => ({ useI18n: () => ({ lang: "es" }) }));
 vi.mock("@/lib/back-close", () => ({ BackToClose: () => null }));
@@ -12,6 +13,12 @@ beforeEach(() => { vi.useFakeTimers(); sessionStorage.clear(); localStorage.clea
 afterEach(async () => { await act(async () => { cleanup(); }); vi.useRealTimers(); });
 const advance = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 describe("contextual Sofía assistance", () => {
+  it("never automatically offers beginner guidance to an external-wallet account", () => {
+    const session: BovedaSession = { ready: true, authenticated: true, userId: "did:privy:test", label: "Test", walletAddress: "test", error: null, login: vi.fn(), logout: vi.fn(), signAndSend: vi.fn(), externalWallet: true, beginnerGuides: false };
+    render(<BovedaSessionContext.Provider value={session}><SofiaGuide steps={steps} stage="deposit"><input data-sofia="amount" /></SofiaGuide></BovedaSessionContext.Provider>);
+    advance(50_000);
+    expect(sessionStorage.getItem(SOFIA_GUIDE_OFFER_KEY)).toBeNull();
+  });
   it("offers once after 40 seconds, expires after 8 seconds and does not repeat after remount", () => {
     const view = render(<SofiaGuide steps={steps} stage="withdraw"><input data-sofia="amount" /></SofiaGuide>);
     advance(GUIDE_IDLE_MS - 1); expect(sessionStorage.getItem(SOFIA_GUIDE_OFFER_KEY)).toBeNull();

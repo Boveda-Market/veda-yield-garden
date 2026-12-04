@@ -62,6 +62,7 @@ export function LoginSheet({ open, onOpenChange, title, body }: { open: boolean;
       <div className="mt-4 grid gap-2">
         <GoogleButton className="h-12 w-full" onClick={() => { close(); session.login("google"); }}>{t("Continuar con Google")}</GoogleButton>
         <Button variant="secondary" className="h-11 w-full" onClick={() => { close(); session.login("email"); }}>{t("Entrar con email")}</Button>
+        <Button variant="outline" className="h-11 w-full" onClick={() => { close(); session.login("wallet"); }}>{t("Avanzado")}</Button>
         <Button variant="ghost" className="w-full" onClick={close}>{t("Seguir mirando")}</Button>
       </div>
     </ActionSheetContent>

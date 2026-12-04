@@ -1,4 +1,6 @@
 import { FundsKeptCard } from "@/components/funds-kept-card";
+import { AdvancedAutopilot } from "@/components/advanced-autopilot";
+import { TelegramAlerts } from "@/components/telegram-alerts";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { ActivityView } from "@/components/activity-view";
 import { AnimatedMoney } from "@/components/ui/animated-money";
@@ -114,7 +116,7 @@ export function WalletPanel() {
   const extraTokens = EXTRA_TOKENS;
   const extra = useWalletTokens(address);
   // Wallets that brought their own SOL or coins skip the new-user layout and use the app right away.
-  const exploring = isExploringAccount(balances.data?.usdc, vaultPositions.length, vaults.isLoading) && !hasOwnFunds(balances.data?.sol, extra.data ?? {});
+  const exploring = session.beginnerGuides === true && isExploringAccount(balances.data?.usdc, vaultPositions.length, vaults.isLoading) && !hasOwnFunds(balances.data?.sol, extra.data ?? {});
   const swapBalances: Record<string, bigint | undefined> = { SOL: balances.data?.sol, USDC: balances.data?.usdc, ...(extra.data ?? {}) };
   const [swapFrom, setSwapFrom] = useState({ key: 0, from: "USDC", amount: "" });
   const [tab, setTab] = useState<"send" | "swap">("swap");
@@ -246,7 +248,9 @@ export function WalletPanel() {
     <PendingClaims />
     <WalletRangeBanner wallet={address} />
 
-    <StartGuide />
+    {session.beginnerGuides === true && <StartGuide />}
+    <AdvancedAutopilot reminder onOpen={() => { const panel = document.getElementById("wallet-advanced"); if (panel instanceof HTMLDetailsElement) { panel.open = true; panel.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); } }} />
+    {session.beginnerGuides !== true && <TelegramAlerts />}
     {exploring && <PasskeyInvite />}
     <section className="rounded-3xl border border-border bg-card p-6">
       <div className="flex items-center justify-between"><p className="text-sm text-muted-foreground">{vaultPositions.length > 0 || held.total >= 0.01 ? t("Balance total") : t("Balance en USDC")}</p><Button variant="ghost" size="sm" onClick={() => { void balances.refetch(); void extra.refetch(); void prices.refetch(); void queryClient.invalidateQueries({ queryKey: ["real-solana", address] }); void queryClient.invalidateQueries({ queryKey: ["predict-positions", address] }); }} aria-label={t("Actualizar")}><RefreshCw size={16} /></Button></div>
@@ -337,8 +341,9 @@ export function WalletPanel() {
 
     <ActivityView trial={false} wallet={address} rows={[]} heading="Actividad de mi billetera" level={2} collapsed />
 
-    <details className="group rounded-2xl border border-border bg-card p-5">
+    <details id="wallet-advanced" className="group rounded-2xl border border-border bg-card p-5">
       <summary className="flex cursor-pointer list-none items-center justify-between font-display text-lg"><span className="flex items-center gap-2"><ShieldAlert size={18} />{t("Avanzado")}</span><ChevronDown size={18} className="transition-transform group-open:rotate-180" /></summary>
+      <div className="mt-3"><AdvancedAutopilot /></div>
       <h4 className="mt-4 flex items-center gap-2 font-medium"><KeyRound size={16} />{t("Tu llave privada")}</h4>
       {session.exportWallet ? <>
         <p className="mt-2 text-sm text-muted-foreground">{t("Puedes ver y copiar tu llave privada para usar esta wallet en otra app. Quien tenga esta llave controla tus fondos: nunca la compartas.")}</p>

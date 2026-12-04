@@ -1,4 +1,5 @@
 import type { Connection } from "@solana/web3.js";
+import { exactAutopilotPermission } from "@/lib/advanced-wallet";
 import type { MonitorRow } from "@/lib/status-monitor";
 import { AUTOPILOT_POLICY_ID, AUTOPILOT_PROGRAMS, AUTOPILOT_SIGNER_ID, PRIVY_APP_ID, privyWalletRpc } from "@/lib/privy-signer";
 import { AUTOPILOT_MEMO, AUTOPILOT_FEE_ATA, AUTOPILOT_MAX_IMPACT_PCT, AUTOPILOT_MAX_PER_RUN, autopilotAttemptKey, autopilotPositionDecision, autopilotDoneText, vaultTag, vaultFromResult, gainsDestinationFromResult, onlyAllowedPrograms, privyLimitError, PRIVY_LIMIT_ALERT_MS, withFailure, type AutopilotRow } from "@/lib/autopilot";
@@ -22,7 +23,7 @@ export async function hasAutopilotSigner(walletId: string, secret: string): Prom
   const res = await fetch(`https://api.privy.io/v1/wallets/${encodeURIComponent(walletId)}`, { headers: basic(secret), signal: AbortSignal.timeout(8000) });
   if (!res.ok) return false;
   const body = (await res.json()) as { additional_signers?: Array<{ signer_id?: string; override_policy_ids?: string[] }> };
-  return (body.additional_signers ?? []).some((s) => s.signer_id === AUTOPILOT_SIGNER_ID && (s.override_policy_ids ?? []).includes(AUTOPILOT_POLICY_ID));
+  return exactAutopilotPermission(body.additional_signers ?? [], AUTOPILOT_SIGNER_ID, AUTOPILOT_POLICY_ID);
 }
 
 /**

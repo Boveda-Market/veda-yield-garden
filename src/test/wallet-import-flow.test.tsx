@@ -1,0 +1,58 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { Keypair } from "@solana/web3.js";
+import bs58 from "bs58";
+import { BovedaSessionContext, type BovedaSession } from "@/hooks/use-boveda-session";
+import { AdvancedAutopilot } from "@/components/advanced-autopilot";
+const api = vi.hoisted(() => ({ enable: vi.fn(), verify: vi.fn() }));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/lib/autopilot.functions", () => ({ enableAutopilot: api.enable, autopilotStatus: api.verify }));
+vi.mock("@/lib/i18n", () => ({ useI18n: () => ({ lang: "es" }) }));
+vi.mock("@/components/autopilot-toggle", () => ({ useAutopilot: () => {
+  const q = useQuery({ queryKey: ["autopilot", currentWallet], queryFn: api.verify, enabled: false });
+  return { status: q.data ?? null };
+} }));
+let currentWallet = "";
+const inactive = { enabled: false, enrolled: false, enabledAt: null, lastRebalanceAt: null, lastSignature: null };
+beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); sessionStorage.clear(); api.enable.mockResolvedValue({ ...inactive, enabled: true }); api.verify.mockResolvedValue({ ...inactive, enabled: true }); });
+afterEach(cleanup);
+function mount(wallet: string, importWallet = vi.fn().mockResolvedValue(undefined)) {
+  currentWallet = wallet;
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const session: BovedaSession = { ready: true, authenticated: true, userId: "did:privy:test", label: "Test", walletAddress: wallet, error: null, login: vi.fn(), logout: vi.fn(), signAndSend: vi.fn(), externalWallet: true, beginnerGuides: false, importWallet };
+  render(<QueryClientProvider client={queryClient}><BovedaSessionContext.Provider value={session}><AdvancedAutopilot /></BovedaSessionContext.Provider></QueryClientProvider>);
+  fireEvent.click(screen.getByRole("button", { name: "Importar mi billetera" }));
+  return { importWallet, queryClient };
+}
+describe("import and authorize flow", () => {
+  it("clears the field before import and confirms only after server permission verification", async () => {
+    const wallet = Keypair.generate();
+    const { importWallet } = mount(wallet.publicKey.toBase58());
+    fireEvent.change(screen.getByLabelText("Llave privada de la billetera conectada"), { target: { value: bs58.encode(wallet.secretKey) } });
+    fireEvent.click(screen.getByRole("button", { name: "Importar y autorizar piloto automático" }));
+    expect(screen.getByLabelText("Llave privada de la billetera conectada")).toHaveValue("");
+    await waitFor(() => expect(screen.getByRole("status")).toBeInTheDocument());
+    expect(importWallet).toHaveBeenCalledOnce();
+    expect(api.enable).toHaveBeenCalledWith({ data: { wallet: wallet.publicKey.toBase58() } });
+    expect(api.verify).toHaveBeenCalledOnce();
+    expect(localStorage.length).toBe(0); expect(sessionStorage.length).toBe(0);
+  });
+  it("never imports a different wallet's key", () => {
+    const wallet = Keypair.generate();
+    const other = Keypair.generate();
+    const { importWallet } = mount(wallet.publicKey.toBase58());
+    fireEvent.change(screen.getByLabelText("Llave privada de la billetera conectada"), { target: { value: bs58.encode(other.secretKey) } });
+    fireEvent.click(screen.getByRole("button", { name: "Importar y autorizar piloto automático" }));
+    expect(importWallet).not.toHaveBeenCalled(); expect(api.enable).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Llave privada de la billetera conectada")).toHaveValue("");
+  });
+  it("does not show authorization when enrollment succeeds but live permission is absent", async () => {
+    api.verify.mockResolvedValue(inactive);
+    const wallet = Keypair.generate(); mount(wallet.publicKey.toBase58());
+    fireEvent.change(screen.getByLabelText("Llave privada de la billetera conectada"), { target: { value: bs58.encode(wallet.secretKey) } });
+    fireEvent.click(screen.getByRole("button", { name: "Importar y autorizar piloto automático" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+});

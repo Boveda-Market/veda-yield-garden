@@ -3,7 +3,7 @@ import { useT } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { HostedSession } from "./session-host";
 import { ClientOnly, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Fingerprint } from "lucide-react";
+import { ArrowRight, Fingerprint, Wallet } from "lucide-react";
 import { isReturning, markReturning, useHomePath } from "@/lib/preferences";
 import { isHeroReview } from "@/lib/hero-variants";
 import { Button } from "./ui/button";
@@ -61,7 +61,7 @@ function EntryButtons() {
     try { sessionStorage.setItem("boveda:auth-pending", String(Date.now())); } catch { /* ignore */ }
     const go = (to: string) => {
       if (cancelled) return;
-      if (shouldOfferInstall({ standalone: isStandalone(), seen: installOfferSeen(), returning: !!wasReturning.current })) { setInstallTo(to); return; }
+      if (!session.externalWallet && shouldOfferInstall({ standalone: isStandalone(), seen: installOfferSeen(), returning: !!wasReturning.current })) { setInstallTo(to); return; }
       void navigate({ to, replace: true });
       // Safety net: if the screen hasn't changed shortly after, do a clean full load of the target (what "Reintentar" did).
       id = setTimeout(() => { if (window.location.pathname === "/") window.location.replace(to); }, 2500);
@@ -92,6 +92,7 @@ function EntryButtons() {
     {bio && !signup && <div className="rounded-xl border border-primary/50 bg-primary/10 p-2"><Button disabled={!session.ready} className="h-14 w-full text-base" onClick={() => session.login("passkey")}><Fingerprint size={22} />{t("Entrar con huella o Face ID")}</Button></div>}
     <div className="relative rounded-xl border border-primary/40 bg-primary/5 p-2 pt-4"><span className="absolute -top-2.5 left-3 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">{bio && !signup ? t("¿Otra cuenta?") : t("Recomendado · Mayor seguridad")}</span><GoogleButton disabled={!session.ready} arrow className="h-14 w-full text-base" onClick={() => session.login("google")}>{bio && !signup ? t("Cambiar de cuenta con Google") : t("Continuar con Google")}</GoogleButton><p className="mt-2 text-center text-[11px] leading-4 text-muted-foreground">{t("Protegido por la verificación en 2 pasos de tu cuenta de Google. Sin contraseñas que puedan robarte.")}</p><CoinbaseNote compact className="mt-2 text-center text-[11px] leading-4 text-muted-foreground" /></div>
     <Button disabled={!session.ready} variant="secondary" className="h-12 w-full" onClick={() => session.login("email")}>{signup ? t("Registrarme con email") : t("Entrar con email")}</Button>
+    <Button disabled={!session.ready} variant="ghost" className="h-11 w-full" onClick={() => session.login("wallet")}><Wallet size={16} />{t("Avanzado")}</Button>
     {signup && <p className="text-xs leading-5 text-muted-foreground">{t("Tu primer acceso crea tu cuenta con Privy. Después puedes elegir tu nombre y avatar.")}</p>}
     {session.error && <LoginAlert message={session.error} onDismiss={() => session.clearError?.()} />}
     <p className="pt-2 text-xs leading-5 text-muted-foreground">{t("Al continuar, aceptas los")}{" "}<Link className="underline" to="/terminos">{t("términos")}</Link> {t("y conoces la")}{" "}<Link className="underline" to="/privacidad">{t("política de privacidad")}</Link>.</p>
