@@ -30,10 +30,10 @@ export const POSTS = [
   {
     to: "/blog/reserva-estrategica-bitcoin-desde-20-dolares", toEn: "/en/blog/strategic-bitcoin-reserve-start-from-20", date: "2026-12-04", minutes: 6, author: "sofia",
     category: "Bitcoin", categoryEn: "Bitcoin",
-    title: "American Bitcoin Reserve: crea tu propia reserva estratégica desde $20",
-    titleEn: "American Bitcoin Reserve: Start Your Own Strategic Reserve from $20",
-    desc: "De la reserva estadounidense a tu plan personal: Bitcoin es público, guardar no paga intereses y aportar liquidez añade oportunidades y riesgos.",
-    descEn: "From the U.S. reserve to your personal plan: Bitcoin is public, holding pays no interest, and providing liquidity adds opportunities and risks.",
+    title: "Qué es la Reserva Estratégica de Bitcoin de EE. UU. y qué significa para tus ahorros en Puerto Rico",
+    titleEn: "What the U.S. Strategic Bitcoin Reserve Means for Everyday Savers",
+    desc: "Washington habla de un millón de bitcoins; tu familia, de proteger la quincena. Qué es la reserva, qué no es y cómo crear la tuya desde $20.",
+    descEn: "Washington talks about a million bitcoins; your family talks about protecting the paycheck. What the reserve is, what it is not, and how to start your own from $20.",
   },
   {
     to: "/blog/retirar-bitcoin-a-cash-app", toEn: "/en/blog/withdraw-bitcoin-to-cash-app", date: "2026-12-04", minutes: 4, author: "sofia",
