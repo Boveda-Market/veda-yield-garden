@@ -62,13 +62,16 @@ import casinoCashappCover from "@/assets/blog/casino-cashapp-plan.jpg.asset.json
 import quantumCover from "@/assets/blog/bitcoin-quantum-cover.jpg.asset.json";
 import cbbtcQuantumCover from "@/assets/blog/bitcoin-cbbtc-quantum-cover.jpg.asset.json";
 import radioCover from "@/assets/blog/radio-influencer-cover.jpg.asset.json";
+import cashappWithdrawCover from "@/assets/blog/blog-cashapp-2026-cover.jpg.asset.json";
+import highYieldCover from "@/assets/blog/blog-savings-2026-cover.jpg.asset.json";
+import btcInterestCover from "@/assets/blog/blog-btc-2026-cover.jpg.asset.json";
 
-type Scene = "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
-  "/blog/retirar-bitcoin-a-cash-app": "casinocashapp",
-  "/blog/cuentas-alto-rendimiento-puerto-rico": "rates",
-  "/blog/generar-intereses-con-bitcoin": "btcorusd",
+  "/blog/retirar-bitcoin-a-cash-app": "cashappwithdraw",
+  "/blog/cuentas-alto-rendimiento-puerto-rico": "highyield",
+  "/blog/generar-intereses-con-bitcoin": "btcinterest",
   "/blog/bitcoin-vs-cbbtc-seguridad-cuantica": "cbbtcquantum",
   "/blog/bitcoin-seguro-computadoras-cuanticas": "quantum",
   "/blog/historia-1400-bitcoin-influencer-radio": "radio",
@@ -133,6 +136,27 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  cashappwithdraw: {
+    url: cashappWithdrawCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una mujer en un balcón del Viejo San Juan envía monedas de Bitcoin desde su celular a otra app de dinero, con un recibo de confirmación.",
+    altEn: "Ink-and-watercolor illustration: a woman on an Old San Juan balcony sends Bitcoin coins from her phone to another money app, with a confirmation receipt.",
+    capEs: "Escena ilustrativa: revisas cada cargo antes de aprobar el envío.",
+    capEn: "Illustrative scene: you review every charge before approving the transfer.",
+  },
+  highyield: {
+    url: highYieldCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: un hombre en su cocina compara una libreta de banco vieja y una alcancía vacía con un celular que muestra una planta de monedas de dólar.",
+    altEn: "Ink-and-watercolor illustration: a man in his kitchen compares an old bank passbook and an empty piggy bank with a phone showing a plant of dollar coins.",
+    capEs: "Escena ilustrativa: las ganancias de una bóveda son variables, no una tasa fija.",
+    capEn: "Illustrative scene: vault earnings are variable, not a fixed rate.",
+  },
+  btcinterest: {
+    url: btcInterestCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una mujer abre un cofre con telarañas lleno de Bitcoin y las monedas fluyen en un círculo de intercambio con dólares.",
+    altEn: "Ink-and-watercolor illustration: a woman opens a cobwebbed chest of Bitcoin and the coins flow in an exchange circle with dollars.",
+    capEs: "Escena conceptual: tu mezcla de Bitcoin y dólares cambia con el precio.",
+    capEn: "Conceptual scene: your mix of Bitcoin and dollars changes with the price.",
+  },
   cbbtcquantum: {
     url: cbbtcQuantumCover.url, width: 1672, height: 941,
     altEs: "Ilustración en tinta y acuarela: una persona compara una llave personal con una reserva institucional, ambas vinculadas a Bitcoin, frente a una computadora cuántica conceptual.",
