@@ -1,7 +1,6 @@
 # Roadmap
 
-- [x] Opción A: retirar el permiso verificado y cerrar sesión del dispositivo; conservar cuenta/billetera en Privy y permitir reintentar si falla el cierre. 36 pruebas pasan; confirmación/cancelación revisadas en web y celular con tarjeta aislada.
-- [ ] Comprobar cierre de sesión tras desconexión real: requiere una sesión Privy del usuario con billetera autorizada, no disponible en esta vista previa.
+- [x] Restaurar desconexión sin cierre de sesión: pausa, revocación y verificación conservadas; 36 pruebas pasan sin logout ni navegación, confirmación/cancelación verificadas en web y celular con tarjeta aislada.
 
 - [x] Añadir «Desconectar llave» en Avanzado: pausa propia, revocación en Privy, verificación de ausencia del firmante y no reactivación automática; 42 pruebas finales pasan y confirmación/cancelación revisadas en web/celular con una tarjeta aislada.
 - [x] Usuario confirmó que la desconexión funciona en su billetera; quitar el aviso persistente de permiso retirado sin cambiar la revocación.

@@ -130,7 +130,7 @@ function mountAuthorized(enabled = true) {
 describe("disconnect Autopilot permission", () => {
   it("cancelling confirmation leaves permission and enrollment untouched", () => {
     const { revoke, logout } = mountAuthorized();
-    fireEvent.click(screen.getByRole("button", { name: "Desconectar y cerrar sesión" }));
+    fireEvent.click(screen.getByRole("button", { name: "Desconectar llave" }));
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(revoke).not.toHaveBeenCalled();
     expect(api.disable).not.toHaveBeenCalled();
@@ -143,26 +143,27 @@ describe("disconnect Autopilot permission", () => {
     api.disable.mockImplementation(async () => { order.push("pause"); return { ...inactive, enrolled: true }; });
     revoke.mockImplementation(async () => { order.push("revoke"); });
     api.verify.mockImplementation(async () => { order.push("verify"); return { ...inactive, enrolled: true, permissionGranted: false }; });
-    fireEvent.click(screen.getByRole("button", { name: "Desconectar y cerrar sesión" }));
+    fireEvent.click(screen.getByRole("button", { name: "Desconectar llave" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar desconexión" }));
     await waitFor(() => expect(queryClient.getQueryData(["autopilot", currentWallet])).toMatchObject({ enabled: false, enrolled: true, permissionGranted: false }));
-    await waitFor(() => expect(api.navigate).toHaveBeenCalledWith({ to: "/", replace: true }));
-    expect(order).toEqual(["pause", "revoke", "verify", "logout"]);
-    expect(logout).toHaveBeenCalledWith({ throwOnError: true });
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Confirmar desconexión" })).not.toBeInTheDocument());
+    expect(order).toEqual(["pause", "revoke", "verify"]);
+    expect(logout).not.toHaveBeenCalled();
+    expect(api.navigate).not.toHaveBeenCalled();
     expect(api.disable).toHaveBeenCalledWith({ data: { wallet: currentWallet } });
     expect(api.enable).not.toHaveBeenCalled();
   });
   it("allows revocation while the operator has paused Autopilot", async () => {
     const { revoke } = mountAuthorized(false);
     api.verify.mockResolvedValue({ ...inactive, enrolled: true, permissionGranted: false });
-    fireEvent.click(screen.getByRole("button", { name: "Desconectar y cerrar sesión" }));
+    fireEvent.click(screen.getByRole("button", { name: "Desconectar llave" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar desconexión" }));
     await waitFor(() => expect(revoke).toHaveBeenCalledOnce());
   });
   it("does not revoke when pausing fails and keeps a retry available", async () => {
     const { revoke } = mountAuthorized();
     api.disable.mockRejectedValue(new Error("private provider error"));
-    fireEvent.click(screen.getByRole("button", { name: "Desconectar y cerrar sesión" }));
+    fireEvent.click(screen.getByRole("button", { name: "Desconectar llave" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar desconexión" }));
     await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
     expect(revoke).not.toHaveBeenCalled();
@@ -171,7 +172,7 @@ describe("disconnect Autopilot permission", () => {
   it("keeps enrollment off but never claims success when Privy revocation fails", async () => {
     const { revoke, queryClient } = mountAuthorized();
     revoke.mockRejectedValue(new Error("private provider error"));
-    fireEvent.click(screen.getByRole("button", { name: "Desconectar y cerrar sesión" }));
+    fireEvent.click(screen.getByRole("button", { name: "Desconectar llave" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar desconexión" }));
     await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
     expect(queryClient.getQueryData(["autopilot", currentWallet])).toMatchObject({ enabled: false, enrolled: true, permissionGranted: true });
@@ -180,7 +181,7 @@ describe("disconnect Autopilot permission", () => {
   it("never treats an inactive service as proof the signer was removed", async () => {
     const { queryClient, logout } = mountAuthorized();
     api.verify.mockResolvedValue({ ...inactive, enrolled: true, permissionGranted: true });
-    fireEvent.click(screen.getByRole("button", { name: "Desconectar y cerrar sesión" }));
+    fireEvent.click(screen.getByRole("button", { name: "Desconectar llave" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar desconexión" }));
     await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
     expect(queryClient.getQueryData(["autopilot", currentWallet])).toMatchObject({ permissionGranted: true });
@@ -189,21 +190,20 @@ describe("disconnect Autopilot permission", () => {
   });
 });
 
-describe("disconnect sign-out recovery", () => {
-  it("retries only sign-out after verified revocation without granting permission again", async () => {
+describe("disconnect verification recovery", () => {
+  it("retries a failed verification without signing out or granting permission again", async () => {
     const { revoke, logout } = mountAuthorized();
-    api.verify.mockResolvedValue({ ...inactive, enrolled: true, permissionGranted: false });
-    logout.mockRejectedValueOnce(new Error("sign-out unavailable"));
-    fireEvent.click(screen.getByRole("button", { name: "Desconectar y cerrar sesión" }));
+    api.verify.mockRejectedValueOnce(new Error("verification unavailable")).mockResolvedValue({ ...inactive, enrolled: true, permissionGranted: false });
+    fireEvent.click(screen.getByRole("button", { name: "Desconectar llave" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar desconexión" }));
     await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
-    expect(api.navigate).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Confirmar desconexión" }));
-    await waitFor(() => expect(logout).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect(api.navigate).toHaveBeenCalledWith({ to: "/", replace: true }));
-    expect(api.disable).toHaveBeenCalledOnce();
-    expect(revoke).toHaveBeenCalledOnce();
-    expect(api.verify).toHaveBeenCalledOnce();
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Confirmar desconexión" })).not.toBeInTheDocument());
+    expect(api.disable).toHaveBeenCalledTimes(2);
+    expect(revoke).toHaveBeenCalledTimes(2);
+    expect(api.verify).toHaveBeenCalledTimes(2);
+    expect(logout).not.toHaveBeenCalled();
+    expect(api.navigate).not.toHaveBeenCalled();
     expect(api.enable).not.toHaveBeenCalled();
   });
 });

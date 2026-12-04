@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { CheckCircle2, Eye, EyeOff, Headset, Loader2, ShieldCheck, Unplug, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
@@ -22,7 +21,6 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
   const verify = useServerFn(autopilotStatus);
   const disable = useServerFn(disableAutopilot);
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState(false);
@@ -31,9 +29,8 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
   const [disconnectOpen, setDisconnectOpen] = useState(false);
   const keyInput = useRef<HTMLInputElement>(null);
   const inFlight = useRef(false);
-  const revokedWallet = useRef<string | null>(null);
   useEffect(() => () => { if (keyInput.current) keyInput.current.value = ""; }, []);
-  useEffect(() => { revokedWallet.current = null; setDismissed(false); setError(null); setFormOpen(false); setShowKey(false); setDisconnectOpen(false); if (keyInput.current) keyInput.current.value = ""; }, [session.walletAddress, session.loginCount]);
+  useEffect(() => { setDismissed(false); setError(null); setFormOpen(false); setShowKey(false); setDisconnectOpen(false); if (keyInput.current) keyInput.current.value = ""; }, [session.walletAddress, session.loginCount]);
   const active = status?.enabled === true;
   const canDisconnect = !!session.autopilot && (status?.permissionGranted === true || active);
   if (reminder && (!session.externalWallet || dismissed || !autopilotReminderDue(session.loginCount ?? 0, active))) return null;
@@ -59,7 +56,6 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
     if (!permission || !wallet || inFlight.current) return;
     inFlight.current = true; setBusy(true); setError(null);
     try {
-      if (revokedWallet.current !== wallet) {
       await disable({ data: { wallet } });
       await queryClient.cancelQueries({ queryKey: ["autopilot", wallet] });
       queryClient.setQueryData(["autopilot", wallet], (old: typeof status) => old ? { ...old, enabled: false, enrolled: true } : old);
@@ -68,13 +64,9 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
       if (verified.permissionGranted !== false || verified.enabled || !verified.enrolled) throw new Error("permission-not-revoked");
       queryClient.setQueryData(["autopilot", wallet], verified);
       await queryClient.invalidateQueries({ queryKey: ["strategy-pilot", wallet] });
-      revokedWallet.current = wallet;
-      }
-      await session.logout({ throwOnError: true });
-      await navigate({ to: en ? "/en" : "/", replace: true });
       setDisconnectOpen(false);
     } catch {
-      setError(revokedWallet.current === wallet ? (en ? "Autopilot's permission was removed, but sign-out could not be completed. Try again to sign out." : "El permiso del piloto se retiró, pero no se pudo cerrar la sesión. Inténtalo de nuevo para salir.") : (en ? "Disconnection could not be verified. Try again; this action does not move funds." : "No se pudo verificar la desconexión. Inténtalo de nuevo; esta acción no mueve fondos."));
+      setError(en ? "Disconnection could not be verified. Try again; this action does not move funds." : "No se pudo verificar la desconexión. Inténtalo de nuevo; esta acción no mueve fondos.");
     } finally { inFlight.current = false; setBusy(false); }
   };
   const importAndAuthorize = async () => {
@@ -122,10 +114,10 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
     </div>
     <p className="flex items-start gap-2 text-xs leading-4 text-muted-foreground"><ShieldCheck size={14} className="shrink-0 text-primary" />{en ? "Limited to eligible rebalances. This permission does not allow withdrawals or transfers; losses remain possible." : "Limitado al recentrado de bóvedas compatibles. Este permiso no permite retiros ni envíos; puedes perder capital."}</p>
     {!reminder && (canDisconnect || disconnectOpen) && (disconnectOpen ? <div className="space-y-2">
-      <p className="text-sm leading-5 text-muted-foreground">{en ? "Remove Autopilot's permission and sign out on this device? No funds move and your vaults stay open." : "¿Retirar el permiso del piloto y cerrar sesión en este dispositivo? No se mueven fondos y tus bóvedas permanecen abiertas."}</p>
+      <p className="text-sm leading-5 text-muted-foreground">{en ? "Remove Autopilot's permission? You stay signed in. No funds move and your vaults stay open." : "¿Retirar el permiso del piloto? Tu sesión permanece abierta. No se mueven fondos y tus bóvedas permanecen abiertas."}</p>
       <Button variant="destructive" className="min-h-11 w-full" disabled={busy} onClick={() => void disconnect()}>{busy ? <Loader2 size={16} className="animate-spin motion-reduce:animate-none" /> : <Unplug size={16} />}{busy ? (en ? "Disconnecting and verifying…" : "Desconectando y verificando…") : (en ? "Confirm disconnection" : "Confirmar desconexión")}</Button>
       <Button variant="ghost" className="min-h-11 w-full" disabled={busy} onClick={() => { setDisconnectOpen(false); setError(null); }}>{en ? "Cancel" : "Cancelar"}</Button>
-    </div> : <Button variant="outline" className="min-h-11 w-full" disabled={busy} onClick={() => { setDisconnectOpen(true); setError(null); }}><Unplug size={16} />{en ? "Disconnect and sign out" : "Desconectar y cerrar sesión"}</Button>)}
+    </div> : <Button variant="outline" className="min-h-11 w-full" disabled={busy} onClick={() => { setDisconnectOpen(true); setError(null); }}><Unplug size={16} />{en ? "Disconnect key" : "Desconectar llave"}</Button>)}
     {!active && !disconnectOpen && (reminder ? <Button className="min-h-11 w-full" onClick={onOpen}>{en ? "View advanced options" : "Ver opciones avanzadas"}</Button> : session.autopilot ? <Button className="min-h-11 w-full" disabled={busy || !status} onClick={() => void activate()}>{busy && <Loader2 size={16} className="animate-spin motion-reduce:animate-none" />}{busy ? (en ? "Verifying authorization…" : "Verificando autorización…") : (en ? "Authorize Autopilot" : "Autorizar piloto automático")}</Button> : session.importWallet ? formOpen ? <form className="space-y-2" onSubmit={(event) => { event.preventDefault(); void importAndAuthorize(); }}>
       <label className="block text-xs font-medium" htmlFor="autopilot-private-key">{en ? "Connected wallet's private key" : "Llave privada de la billetera conectada"}</label>
       <div className="relative">
