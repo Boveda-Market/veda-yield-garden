@@ -85,8 +85,8 @@ export const vaultFromResult = (r: string | null | undefined) => /·v=([a-z0-9]+
 export const gainsDestinationFromResult = (r: string | null | undefined): "wallet" | "vault" => /·g=wallet\b/.test(r ?? "") ? "wallet" : "vault";
 
 /** Range vaults (GTA6) run on Autopilot by default: turn it on only for wallets that never had a choice recorded; a wallet that switched it off stays off. */
-export function shouldAutoEnableAutopilot(opts: { hasRangePosition: boolean; enabled: boolean | null }) {
-  return opts.hasRangePosition && opts.enabled === false;
+export function shouldAutoEnableAutopilot(opts: { hasRangePosition: boolean; enabled: boolean | null; enrolled?: boolean }) {
+  return opts.hasRangePosition && opts.enabled === false && opts.enrolled !== true;
 }
 
 /** Informational bell/Telegram notice: the newest Autopilot event worth telling (rebalance first, then activation) within 7 days. */

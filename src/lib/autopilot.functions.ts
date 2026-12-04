@@ -5,7 +5,7 @@ import { requirePrivyAuth } from "@/lib/privy-auth.middleware";
 const walletInput = z.object({ wallet: z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/) }).strict();
 const enableInput = z.object({ wallet: z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/), auto: z.boolean().optional() }).strict();
 /** `enrolled` = a choice was ever recorded for this wallet (on or off), so the default never overrides a user who switched it off. */
-export type AutopilotStatus = { enabled: boolean; enrolled: boolean; enabledAt: string | null; lastRebalanceAt: string | null; lastSignature: string | null; lastGainsUsd?: number | null; failures?: number; lastVaultId?: string | null; lastGainsDestination?: "wallet" | "vault" };
+export type AutopilotStatus = { enabled: boolean; enrolled: boolean; permissionGranted?: boolean; enabledAt: string | null; lastRebalanceAt: string | null; lastSignature: string | null; lastGainsUsd?: number | null; failures?: number; lastVaultId?: string | null; lastGainsDestination?: "wallet" | "vault" };
 
 const adminDb = async () => { const { supabaseAdmin } = await import("@/integrations/supabase/client.server"); return supabaseAdmin as unknown as { from: (t: string) => any }; };
 
@@ -20,14 +20,20 @@ export const autopilotStatus = createServerFn({ method: "POST" })
     const r = row as { enabled: boolean; updated_at: string; last_rebalance_at: string | null; last_signature: string | null; last_gains_usd: number | string | null; last_result: string | null } | null;
     const { autopilotFailures, vaultFromResult, gainsDestinationFromResult } = await import("@/lib/autopilot");
     let authorized = false;
+    let permissionGranted = false;
     const secret = process.env["PRIVY_APP_SECRET"];
-    if (r?.enabled && secret && process.env["PRIVY_AUTOPILOT_KEY_SEED"]) {
-      const { embeddedWalletId, hasAutopilotSigner } = await import("@/lib/autopilot.server");
+    if (secret) {
+      const { embeddedWalletId, readAutopilotPermission } = await import("@/lib/autopilot.server");
       const { autopilotGlobalOn } = await import("@/lib/autopilot-policy.server");
       const id = await embeddedWalletId(context.privyUserId, data.wallet, secret);
-      authorized = !!id && await hasAutopilotSigner(id, secret) && await autopilotGlobalOn();
+      if (id) {
+        const permission = await readAutopilotPermission(id, secret);
+        permissionGranted = permission.present;
+        authorized = !!r?.enabled && permission.granted && !!process.env["PRIVY_AUTOPILOT_KEY_SEED"] && await autopilotGlobalOn();
+      }
     }
-    return { enabled: authorized, enrolled: !!r, enabledAt: authorized ? r?.updated_at ?? null : null, lastRebalanceAt: r?.last_rebalance_at ?? null, lastSignature: r?.last_signature ?? null, lastGainsUsd: r?.last_gains_usd != null ? Number(r.last_gains_usd) : null, failures: autopilotFailures(r?.last_result), lastVaultId: vaultFromResult(r?.last_result), lastGainsDestination: gainsDestinationFromResult(r?.last_result) };
+    if (r && !secret) throw new Error("No se pudo verificar el permiso del piloto automático.");
+    return { enabled: authorized, permissionGranted, enrolled: !!r, enabledAt: authorized ? r?.updated_at ?? null : null, lastRebalanceAt: r?.last_rebalance_at ?? null, lastSignature: r?.last_signature ?? null, lastGainsUsd: r?.last_gains_usd != null ? Number(r.last_gains_usd) : null, failures: autopilotFailures(r?.last_result), lastVaultId: vaultFromResult(r?.last_result), lastGainsDestination: gainsDestinationFromResult(r?.last_result) };
   });
 
 /** Turns Autopilot on after the client attached the signer: verifies the caller's own embedded wallet and the signer at Privy. `auto` marks the range-vault default. */
@@ -46,7 +52,7 @@ export const enableAutopilot = createServerFn({ method: "POST" })
     const now = new Date().toISOString();
     const { data: before } = await db.from("autopilot_enrollments").select("enabled").eq("wallet", data.wallet).maybeSingle();
     // A wallet that switched Autopilot off never gets it back from the default; only its own switch can.
-    if (data.auto && before?.enabled) throw new Error("El piloto automático ya está activo en esta billetera.");
+    if (data.auto && before) throw new Error("Esta billetera ya registró su elección de piloto automático.");
     const { error } = await db.from("autopilot_enrollments").upsert({ wallet: data.wallet, privy_user_id: context.privyUserId, wallet_id: walletId, enabled: true, last_result: null, updated_at: now }, { onConflict: "wallet" });
     if (error) throw new Error("No se pudo activar el piloto automático. Inténtalo de nuevo.");
     // Information-only Telegram card (the bell shows the same notice from this status).
@@ -55,10 +61,19 @@ export const enableAutopilot = createServerFn({ method: "POST" })
     return { enabled: true, enrolled: true, enabledAt: now, lastRebalanceAt: row?.last_rebalance_at ?? null, lastSignature: row?.last_signature ?? null, lastGainsUsd: row?.last_gains_usd != null ? Number(row.last_gains_usd) : null };
   });
 
-/** Users can no longer turn Autopilot off: only the operator pauses it (autopilot-policy, payoutAdmin-gated). Kept as a refusing stub for old clients. */
+/** Pause only the caller's verified wallet before removing its delegated signer in Privy's client SDK. */
 export const disableAutopilot = createServerFn({ method: "POST" })
   .middleware([requirePrivyAuth])
   .inputValidator((input: unknown) => walletInput.parse(input))
-  .handler(async (): Promise<AutopilotStatus> => {
-    throw new Error("Solo el administrador puede apagar el piloto automático.");
+  .handler(async ({ data, context }): Promise<AutopilotStatus> => {
+    const secret = process.env["PRIVY_APP_SECRET"];
+    if (!secret) throw new Error("No se pudo verificar tu billetera.");
+    const { embeddedWalletId } = await import("@/lib/autopilot.server");
+    const walletId = await embeddedWalletId(context.privyUserId, data.wallet, secret);
+    if (!walletId) throw new Error("No se pudo verificar tu billetera.");
+    const db = await adminDb();
+    const { error } = await db.from("autopilot_enrollments").upsert({ wallet: data.wallet, privy_user_id: context.privyUserId, wallet_id: walletId, enabled: false, updated_at: new Date().toISOString() }, { onConflict: "wallet" });
+    if (error) throw new Error("No se pudo detener el piloto automático. Inténtalo de nuevo.");
+    // Not a revocation receipt: the client must still remove and freshly verify the signer.
+    return { enabled: false, enrolled: true, enabledAt: null, lastRebalanceAt: null, lastSignature: null };
   });

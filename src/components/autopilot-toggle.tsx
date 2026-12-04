@@ -31,7 +31,7 @@ export function AutopilotDefault() {
   const hasRange = (real.data?.success ? real.data.data.positions : []).some((p) => isDlmmVault(p.vaultId) && !p.locked);
   const tried = useRef(false);
   useEffect(() => {
-    if (tried.current || !available || !status || !shouldAutoEnableAutopilot({ hasRangePosition: hasRange, enabled: status.enabled })) return;
+    if (tried.current || !available || !status || !shouldAutoEnableAutopilot({ hasRangePosition: hasRange, enabled: status.enabled, enrolled: status.enrolled })) return;
     const key = `boveda:autopilot-default:${wallet}`;
     try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch { return; }
     tried.current = true;

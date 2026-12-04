@@ -1,7 +1,10 @@
 # Roadmap
 
+- [x] Añadir «Desconectar llave» en Avanzado: pausa propia, revocación en Privy, verificación de ausencia del firmante y no reactivación automática; 42 pruebas finales pasan y confirmación/cancelación revisadas en web/celular con una tarjeta aislada.
+- [ ] Comprobar desconexión real en Privy: requiere sesión de billetera importada de prueba y autorización para retirar su permiso; la sesión disponible de Lovable no corresponde al acceso Privy de esta app.
+
 - [x] Revisar error de importación: configuración pública de Privy confirma TEE; separar fallos de importación y autorización con referencias sanitizadas (12 pruebas pasan).
-- [ ] Identificar el rechazo real de la importación del usuario: el aviso anterior ocultaba la causa; requiere reintento en la versión actualizada y referencia de error, nunca la llave.
+- [x] Usuario confirmó que la importación ya funciona.
 
 - [x] Restaurar acceso avanzado en el login; billeteras propias mantienen las operaciones existentes (el bloqueo externo está desactivado), sin guías automáticas de Google.
 - [x] Formulario de importación mediante SDK de Privy en Billetera, autorización verificada, confirmación, Telegram, instalación y recordatorio cada 10 accesos por dispositivo.

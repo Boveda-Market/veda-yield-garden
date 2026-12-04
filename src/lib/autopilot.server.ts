@@ -19,11 +19,17 @@ export async function embeddedWalletId(privyUserId: string, address: string, sec
 }
 
 /** True when the Autopilot signer (with its rebalance-only policy) is attached to this Privy wallet. */
-export async function hasAutopilotSigner(walletId: string, secret: string): Promise<boolean> {
+export async function readAutopilotPermission(walletId: string, secret: string): Promise<{ granted: boolean; present: boolean }> {
   const res = await fetch(`https://api.privy.io/v1/wallets/${encodeURIComponent(walletId)}`, { headers: basic(secret), signal: AbortSignal.timeout(8000) });
-  if (!res.ok) return false;
+  if (!res.ok) throw new Error("No se pudo verificar el permiso del piloto automático.");
   const body = (await res.json()) as { additional_signers?: Array<{ signer_id?: string; override_policy_ids?: string[] }> };
-  return exactAutopilotPermission(body.additional_signers ?? [], AUTOPILOT_SIGNER_ID, AUTOPILOT_POLICY_ID);
+  if (!Array.isArray(body.additional_signers)) throw new Error("No se pudo verificar el permiso del piloto automático.");
+  return { granted: exactAutopilotPermission(body.additional_signers, AUTOPILOT_SIGNER_ID, AUTOPILOT_POLICY_ID), present: body.additional_signers.some(s => s.signer_id === AUTOPILOT_SIGNER_ID) };
+}
+
+export async function hasAutopilotSigner(walletId: string, secret: string): Promise<boolean> {
+  try { return (await readAutopilotPermission(walletId, secret)).granted; }
+  catch { return false; }
 }
 
 /**

@@ -40,6 +40,10 @@ describe("Privy request signing", () => {
 describe("Autopilot default for range vaults", () => {
   it("turns on by default for a range position with no recorded choice", () => expect(shouldAutoEnableAutopilot({ hasRangePosition: true, enabled: false })).toBe(true));
   it("leaves an already-active wallet alone", () => expect(shouldAutoEnableAutopilot({ hasRangePosition: true, enabled: true })).toBe(false));
+  it("never reauthorizes a wallet after its user disconnects the permission", () => {
+    expect(shouldAutoEnableAutopilot({ hasRangePosition: true, enabled: false, enrolled: true })).toBe(false);
+    expect(shouldAutoEnableAutopilot({ hasRangePosition: true, enabled: false, enrolled: false })).toBe(true);
+  });
   it("does nothing without a range position or before the status loads", () => {
     expect(shouldAutoEnableAutopilot({ hasRangePosition: false, enabled: false })).toBe(false);
     expect(shouldAutoEnableAutopilot({ hasRangePosition: true, enabled: null })).toBe(false);
