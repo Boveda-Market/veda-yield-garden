@@ -27,11 +27,10 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
   const [formOpen, setFormOpen] = useState(false);
   const [showKey, setShowKey] = useState(false);
   const [disconnectOpen, setDisconnectOpen] = useState(false);
-  const [disconnected, setDisconnected] = useState(false);
   const keyInput = useRef<HTMLInputElement>(null);
   const inFlight = useRef(false);
   useEffect(() => () => { if (keyInput.current) keyInput.current.value = ""; }, []);
-  useEffect(() => { setDismissed(false); setError(null); setFormOpen(false); setShowKey(false); setDisconnectOpen(false); setDisconnected(false); if (keyInput.current) keyInput.current.value = ""; }, [session.walletAddress, session.loginCount]);
+  useEffect(() => { setDismissed(false); setError(null); setFormOpen(false); setShowKey(false); setDisconnectOpen(false); if (keyInput.current) keyInput.current.value = ""; }, [session.walletAddress, session.loginCount]);
   const active = status?.enabled === true;
   const canDisconnect = !!session.autopilot && (status?.permissionGranted === true || active);
   if (reminder && (!session.externalWallet || dismissed || !autopilotReminderDue(session.loginCount ?? 0, active))) return null;
@@ -39,7 +38,7 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
     const permission = session.autopilot;
     const wallet = session.walletAddress;
     if (!permission || !wallet || busy) return;
-    setBusy(true); setError(null); setDisconnected(false);
+    setBusy(true); setError(null);
     try {
       await permission.grant();
       await enable({ data: { wallet } });
@@ -55,7 +54,7 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
     const permission = session.autopilot;
     const wallet = session.walletAddress;
     if (!permission || !wallet || inFlight.current) return;
-    inFlight.current = true; setBusy(true); setError(null); setDisconnected(false);
+    inFlight.current = true; setBusy(true); setError(null);
     try {
       await disable({ data: { wallet } });
       await queryClient.cancelQueries({ queryKey: ["autopilot", wallet] });
@@ -65,7 +64,7 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
       if (verified.permissionGranted !== false || verified.enabled || !verified.enrolled) throw new Error("permission-not-revoked");
       queryClient.setQueryData(["autopilot", wallet], verified);
       await queryClient.invalidateQueries({ queryKey: ["strategy-pilot", wallet] });
-      setDisconnectOpen(false); setDisconnected(true);
+      setDisconnectOpen(false);
     } catch {
       setError(en ? "Disconnection could not be verified. Try again; this action does not move funds." : "No se pudo verificar la desconexión. Inténtalo de nuevo; esta acción no mueve fondos.");
     } finally { inFlight.current = false; setBusy(false); }
@@ -114,7 +113,6 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
       </div>
     </div>
     <p className="flex items-start gap-2 text-xs leading-4 text-muted-foreground"><ShieldCheck size={14} className="shrink-0 text-primary" />{en ? "Limited to eligible rebalances. This permission does not allow withdrawals or transfers; losses remain possible." : "Limitado al recentrado de bóvedas compatibles. Este permiso no permite retiros ni envíos; puedes perder capital."}</p>
-    {disconnected && <p role="status" className="text-sm text-primary">{en ? "Permission removed. Autopilot is disconnected; your wallet remains linked to Privy." : "Permiso retirado. El piloto automático está desconectado; tu billetera sigue vinculada a Privy."}</p>}
     {!reminder && (canDisconnect || disconnectOpen) && (disconnectOpen ? <div className="space-y-2">
       <p className="text-sm leading-5 text-muted-foreground">{en ? "Remove Autopilot's permission? Your vaults stay open and your wallet stays linked to Privy. An already submitted transaction may still finish." : "¿Retirar el permiso del piloto automático? Tus bóvedas permanecen abiertas y tu billetera sigue vinculada a Privy. Una operación ya enviada puede terminar."}</p>
       <Button variant="destructive" className="min-h-11 w-full" disabled={busy} onClick={() => void disconnect()}>{busy ? <Loader2 size={16} className="animate-spin motion-reduce:animate-none" /> : <Unplug size={16} />}{busy ? (en ? "Disconnecting and verifying…" : "Desconectando y verificando…") : (en ? "Confirm disconnection" : "Confirmar desconexión")}</Button>

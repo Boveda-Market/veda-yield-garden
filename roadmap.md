@@ -1,7 +1,7 @@
 # Roadmap
 
 - [x] Añadir «Desconectar llave» en Avanzado: pausa propia, revocación en Privy, verificación de ausencia del firmante y no reactivación automática; 42 pruebas finales pasan y confirmación/cancelación revisadas en web/celular con una tarjeta aislada.
-- [ ] Comprobar desconexión real en Privy: requiere sesión de billetera importada de prueba y autorización para retirar su permiso; la sesión disponible de Lovable no corresponde al acceso Privy de esta app.
+- [x] Usuario confirmó que la desconexión funciona en su billetera; quitar el aviso persistente de permiso retirado sin cambiar la revocación.
 
 - [x] Revisar error de importación: configuración pública de Privy confirma TEE; separar fallos de importación y autorización con referencias sanitizadas (12 pruebas pasan).
 - [x] Usuario confirmó que la importación ya funciona.
