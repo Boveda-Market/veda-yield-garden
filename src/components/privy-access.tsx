@@ -160,7 +160,7 @@ function SessionBridge({ children }: { children: ReactNode }) {
     if (tradeBlock === "treasury") throw new Error(t("Modo operador: la wallet de tesorería no puede operar en Bóveda Market."));
     if (tradeBlock === "external") throw new Error(t("Modo solo consulta: para operar, entra con Google, email o passkey y usa tu billetera protegida de Bóveda Market."));
   };
-  const doLogout = useCallback(async () => { try { await queryClient.cancelQueries(); queryClient.clear(); await logout(); if (user?.id) { try { sessionStorage.removeItem(`boveda:advanced-logins:${user.id}`); } catch { /* display preference only */ } } setError(null); } catch { setError(t("No se pudo cerrar sesión. Inténtalo de nuevo.")); } }, [queryClient, logout, user?.id, t]);
+  const doLogout = useCallback(async (options?: { throwOnError?: boolean }) => { try { await queryClient.cancelQueries(); queryClient.clear(); await logout(); if (user?.id) { try { sessionStorage.removeItem(`boveda:advanced-logins:${user.id}`); } catch { /* display preference only */ } } setError(null); } catch { const message = t("No se pudo cerrar sesión. Inténtalo de nuevo."); setError(message); if (options?.throwOnError) throw new Error(message); } }, [queryClient, logout, user?.id, t]);
   const value: BovedaSession = {
     ready: ready || stalled, sessionKnown: ready || stalled, authenticated, userId: authenticated ? user?.id ?? null : null,
     label: user?.email?.address ?? user?.google?.email ?? (walletAddress ? `${walletAddress.slice(0, 4)}…${walletAddress.slice(-4)}` : t("Mi cuenta")),

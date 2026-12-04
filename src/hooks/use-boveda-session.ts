@@ -32,7 +32,8 @@ export type BovedaSession = {
   /** Hides the current sign-in message. */
   clearError?: () => void;
   login: (method: "email" | "google" | "wallet" | "passkey") => void;
-  logout: () => Promise<void>;
+  /** Strict callers need a rejected promise to keep a failed sign-out retryable. */
+  logout: (options?: { throwOnError?: boolean }) => Promise<void>;
   /** Asks the connected wallet to sign and send; resolves to the base58 signature. */
   signAndSend: (transaction: Uint8Array) => Promise<string>;
   /** Why market operations are blocked: external wallets are read-only, the treasury never trades. */

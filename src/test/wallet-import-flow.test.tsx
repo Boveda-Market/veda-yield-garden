@@ -5,7 +5,8 @@ import { Keypair } from "@solana/web3.js";
 import bs58 from "bs58";
 import { BovedaSessionContext, type BovedaSession } from "@/hooks/use-boveda-session";
 import { AdvancedAutopilot } from "@/components/advanced-autopilot";
-const api = vi.hoisted(() => ({ enable: vi.fn(), verify: vi.fn(), disable: vi.fn() }));
+const api = vi.hoisted(() => ({ enable: vi.fn(), verify: vi.fn(), disable: vi.fn(), navigate: vi.fn() }));
+vi.mock("@tanstack/react-router", () => ({ useNavigate: () => api.navigate }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/autopilot.functions", () => ({ enableAutopilot: api.enable, autopilotStatus: api.verify, disableAutopilot: api.disable }));
 vi.mock("@/lib/i18n", () => ({ useI18n: () => ({ lang: "es" }) }));
@@ -118,45 +119,50 @@ function mountAuthorized(enabled = true) {
   currentWallet = Keypair.generate().publicKey.toBase58();
   const revoke = vi.fn().mockResolvedValue(undefined);
   const grant = vi.fn();
+  const logout = vi.fn().mockResolvedValue(undefined);
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   queryClient.setQueryData(["autopilot", currentWallet], { ...inactive, enabled, enrolled: true, permissionGranted: true });
-  const session: BovedaSession = { ready: true, authenticated: true, userId: "did:privy:test", label: "Test", walletAddress: currentWallet, error: null, login: vi.fn(), logout: vi.fn(), signAndSend: vi.fn(), autopilot: { revoke, grant } };
+  const session: BovedaSession = { ready: true, authenticated: true, userId: "did:privy:test", label: "Test", walletAddress: currentWallet, error: null, login: vi.fn(), logout, signAndSend: vi.fn(), autopilot: { revoke, grant } };
   render(<QueryClientProvider client={queryClient}><BovedaSessionContext.Provider value={session}><AdvancedAutopilot /></BovedaSessionContext.Provider></QueryClientProvider>);
-  return { revoke, grant, queryClient };
+  return { revoke, grant, logout, queryClient };
 }
 
 describe("disconnect Autopilot permission", () => {
   it("cancelling confirmation leaves permission and enrollment untouched", () => {
-    const { revoke } = mountAuthorized();
-    fireEvent.click(screen.getByRole("button", { name: "Desconectar llave" }));
+    const { revoke, logout } = mountAuthorized();
+    fireEvent.click(screen.getByRole("button", { name: "Desconectar y cerrar sesión" }));
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(revoke).not.toHaveBeenCalled();
     expect(api.disable).not.toHaveBeenCalled();
+    expect(logout).not.toHaveBeenCalled();
   });
   it("pauses before revoking, verifies absence and preserves the off choice", async () => {
-    const { revoke, queryClient } = mountAuthorized();
+    const { revoke, logout, queryClient } = mountAuthorized();
     const order: string[] = [];
+    logout.mockImplementation(async () => { order.push("logout"); });
     api.disable.mockImplementation(async () => { order.push("pause"); return { ...inactive, enrolled: true }; });
     revoke.mockImplementation(async () => { order.push("revoke"); });
     api.verify.mockImplementation(async () => { order.push("verify"); return { ...inactive, enrolled: true, permissionGranted: false }; });
-    fireEvent.click(screen.getByRole("button", { name: "Desconectar llave" }));
+    fireEvent.click(screen.getByRole("button", { name: "Desconectar y cerrar sesión" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar desconexión" }));
     await waitFor(() => expect(queryClient.getQueryData(["autopilot", currentWallet])).toMatchObject({ enabled: false, enrolled: true, permissionGranted: false }));
-    expect(order).toEqual(["pause", "revoke", "verify"]);
+    await waitFor(() => expect(api.navigate).toHaveBeenCalledWith({ to: "/", replace: true }));
+    expect(order).toEqual(["pause", "revoke", "verify", "logout"]);
+    expect(logout).toHaveBeenCalledWith({ throwOnError: true });
     expect(api.disable).toHaveBeenCalledWith({ data: { wallet: currentWallet } });
     expect(api.enable).not.toHaveBeenCalled();
   });
   it("allows revocation while the operator has paused Autopilot", async () => {
     const { revoke } = mountAuthorized(false);
     api.verify.mockResolvedValue({ ...inactive, enrolled: true, permissionGranted: false });
-    fireEvent.click(screen.getByRole("button", { name: "Desconectar llave" }));
+    fireEvent.click(screen.getByRole("button", { name: "Desconectar y cerrar sesión" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar desconexión" }));
     await waitFor(() => expect(revoke).toHaveBeenCalledOnce());
   });
   it("does not revoke when pausing fails and keeps a retry available", async () => {
     const { revoke } = mountAuthorized();
     api.disable.mockRejectedValue(new Error("private provider error"));
-    fireEvent.click(screen.getByRole("button", { name: "Desconectar llave" }));
+    fireEvent.click(screen.getByRole("button", { name: "Desconectar y cerrar sesión" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar desconexión" }));
     await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
     expect(revoke).not.toHaveBeenCalled();
@@ -165,18 +171,39 @@ describe("disconnect Autopilot permission", () => {
   it("keeps enrollment off but never claims success when Privy revocation fails", async () => {
     const { revoke, queryClient } = mountAuthorized();
     revoke.mockRejectedValue(new Error("private provider error"));
-    fireEvent.click(screen.getByRole("button", { name: "Desconectar llave" }));
+    fireEvent.click(screen.getByRole("button", { name: "Desconectar y cerrar sesión" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar desconexión" }));
     await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
     expect(queryClient.getQueryData(["autopilot", currentWallet])).toMatchObject({ enabled: false, enrolled: true, permissionGranted: true });
     expect(api.verify).not.toHaveBeenCalled();
   });
   it("never treats an inactive service as proof the signer was removed", async () => {
-    const { queryClient } = mountAuthorized();
+    const { queryClient, logout } = mountAuthorized();
     api.verify.mockResolvedValue({ ...inactive, enrolled: true, permissionGranted: true });
-    fireEvent.click(screen.getByRole("button", { name: "Desconectar llave" }));
+    fireEvent.click(screen.getByRole("button", { name: "Desconectar y cerrar sesión" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar desconexión" }));
     await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
     expect(queryClient.getQueryData(["autopilot", currentWallet])).toMatchObject({ permissionGranted: true });
+    expect(logout).not.toHaveBeenCalled();
+    expect(api.navigate).not.toHaveBeenCalled();
+  });
+});
+
+describe("disconnect sign-out recovery", () => {
+  it("retries only sign-out after verified revocation without granting permission again", async () => {
+    const { revoke, logout } = mountAuthorized();
+    api.verify.mockResolvedValue({ ...inactive, enrolled: true, permissionGranted: false });
+    logout.mockRejectedValueOnce(new Error("sign-out unavailable"));
+    fireEvent.click(screen.getByRole("button", { name: "Desconectar y cerrar sesión" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar desconexión" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
+    expect(api.navigate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar desconexión" }));
+    await waitFor(() => expect(logout).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(api.navigate).toHaveBeenCalledWith({ to: "/", replace: true }));
+    expect(api.disable).toHaveBeenCalledOnce();
+    expect(revoke).toHaveBeenCalledOnce();
+    expect(api.verify).toHaveBeenCalledOnce();
+    expect(api.enable).not.toHaveBeenCalled();
   });
 });
