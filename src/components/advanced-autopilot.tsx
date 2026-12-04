@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Headset, Loader2, ShieldCheck, X } from "lucide-react";
+import { CheckCircle2, Eye, EyeOff, Headset, Loader2, ShieldCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { useI18n } from "@/lib/i18n";
@@ -24,10 +24,11 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
   const [error, setError] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
+  const [showKey, setShowKey] = useState(false);
   const keyInput = useRef<HTMLInputElement>(null);
   const inFlight = useRef(false);
   useEffect(() => () => { if (keyInput.current) keyInput.current.value = ""; }, []);
-  useEffect(() => { setDismissed(false); setError(null); setFormOpen(false); if (keyInput.current) keyInput.current.value = ""; }, [session.walletAddress, session.loginCount]);
+  useEffect(() => { setDismissed(false); setError(null); setFormOpen(false); setShowKey(false); if (keyInput.current) keyInput.current.value = ""; }, [session.walletAddress, session.loginCount]);
   const active = status?.enabled === true;
   if (reminder && (!session.externalWallet || dismissed || !autopilotReminderDue(session.loginCount ?? 0, active))) return null;
   const activate = async () => {
@@ -53,6 +54,7 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
     if (!importWallet || !wallet || !input || inFlight.current) return;
     let key = input.value.trim();
     input.value = "";
+    setShowKey(false);
     const valid = validateImportKey(key, wallet);
     if (valid !== "valid") {
       key = "";
@@ -79,16 +81,21 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
     <div className={`flex items-start gap-3 ${reminder ? "pr-8" : ""}`}>
       {active ? <CheckCircle2 size={22} className="shrink-0 text-primary" /> : <Headset size={22} className="shrink-0 text-sofia-text" />}
       <div className="min-w-0"><h3 className="font-display text-base font-semibold">{active ? (en ? "Autopilot authorized" : "Piloto automático autorizado") : (en ? "Let your account work while you rest" : "Tu cuenta trabaja mientras descansas")}</h3>
-        <p className="mt-1 text-sm leading-5 text-muted-foreground">{active ? (en ? "Your permission has been verified. Eligible vaults are monitored around the clock and recentered when safety checks allow." : "Verificamos tu permiso. Las bóvedas compatibles se supervisan las 24 horas y se recentran cuando los controles lo permiten.") : session.autopilot ? (en ? "Authorize Autopilot to manage eligible vaults, even when the app is closed." : "Autoriza al piloto automático para gestionar tus bóvedas compatibles, incluso con la app cerrada.") : (en ? "Import the connected wallet into Privy and authorize Autopilot to manage eligible vaults while the app is closed." : "Importa la billetera conectada a Privy y autoriza al piloto automático para gestionar tus bóvedas compatibles con la app cerrada.")}</p>
+        <p className="mt-1 text-sm leading-5 text-muted-foreground">{active ? (en ? "Your permission has been verified. Eligible vaults are monitored around the clock and recentered when safety checks allow." : "Verificamos tu permiso. Las bóvedas compatibles se supervisan las 24 horas y se recentran cuando los controles lo permiten.") : session.autopilot ? (en ? "Authorize Autopilot to manage eligible vaults, even when the app is closed." : "Autoriza al piloto automático para gestionar tus bóvedas compatibles, incluso con la app cerrada.") : (en ? "Connect your wallet with Privy to authorize Autopilot to manage eligible vaults while the app is closed." : "Conecta tu billetera con Privy para autorizar el piloto automático para gestionar tus bóvedas compatibles con la app cerrada.")}</p>
       </div>
     </div>
     <p className="flex items-start gap-2 text-xs leading-4 text-muted-foreground"><ShieldCheck size={14} className="shrink-0 text-primary" />{en ? "Limited to eligible rebalances. This permission does not allow withdrawals or transfers; losses remain possible." : "Limitado al recentrado de bóvedas compatibles. Este permiso no permite retiros ni envíos; puedes perder capital."}</p>
     {!active && (reminder ? <Button className="min-h-11 w-full" onClick={onOpen}>{en ? "View advanced options" : "Ver opciones avanzadas"}</Button> : session.autopilot ? <Button className="min-h-11 w-full" disabled={busy || !status} onClick={() => void activate()}>{busy && <Loader2 size={16} className="animate-spin motion-reduce:animate-none" />}{busy ? (en ? "Verifying authorization…" : "Verificando autorización…") : (en ? "Authorize Autopilot" : "Autorizar piloto automático")}</Button> : session.importWallet ? formOpen ? <form className="space-y-2" onSubmit={(event) => { event.preventDefault(); void importAndAuthorize(); }}>
       <label className="block text-xs font-medium" htmlFor="autopilot-private-key">{en ? "Connected wallet's private key" : "Llave privada de la billetera conectada"}</label>
-      <Input ref={keyInput} id="autopilot-private-key" type="password" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} disabled={busy} maxLength={100} placeholder={en ? "Paste the exported private key" : "Pega la llave privada exportada"} />
+      <div className="relative">
+        <Input ref={keyInput} id="autopilot-private-key" type={showKey ? "text" : "password"} className="min-h-11 pr-12" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} disabled={busy} maxLength={100} placeholder={en ? "Paste the exported private key" : "Pega la llave privada exportada"} />
+        <Button type="button" variant="ghost" size="icon" className="absolute right-0 top-1/2 size-11 -translate-y-1/2" disabled={busy} aria-label={showKey ? (en ? "Hide private key" : "Ocultar llave privada") : (en ? "Show private key" : "Mostrar llave privada")} title={showKey ? (en ? "Hide private key" : "Ocultar llave privada") : (en ? "Show private key" : "Mostrar llave privada")} onClick={() => setShowKey((shown) => !shown)}>
+          {showKey ? <EyeOff size={18} /> : <Eye size={18} />}
+        </Button>
+      </div>
       <p className="text-xs leading-4 text-muted-foreground">{en ? "The key passes temporarily through this page to Privy's SDK. We do not save it or send it to Bóveda's server. An unsafe browser can expose it." : "La llave pasa temporalmente por esta página al SDK de Privy. No la guardamos ni la enviamos al servidor de Bóveda. Un navegador inseguro puede exponerla."}</p>
       <Button type="submit" className="min-h-11 w-full" disabled={busy}>{busy && <Loader2 size={16} className="animate-spin motion-reduce:animate-none" />}{busy ? (en ? "Importing and verifying…" : "Importando y verificando…") : (en ? "Import and authorize Autopilot" : "Importar y autorizar piloto automático")}</Button>
-      {!busy && <Button type="button" variant="ghost" className="min-h-11 w-full" onClick={() => { if (keyInput.current) keyInput.current.value = ""; setFormOpen(false); setError(null); }}>{en ? "Cancel" : "Cancelar"}</Button>}
+      {!busy && <Button type="button" variant="ghost" className="min-h-11 w-full" onClick={() => { if (keyInput.current) keyInput.current.value = ""; setShowKey(false); setFormOpen(false); setError(null); }}>{en ? "Cancel" : "Cancelar"}</Button>}
     </form> : <Button className="min-h-11 w-full" onClick={() => setFormOpen(true)}>{en ? "Import my wallet" : "Importar mi billetera"}</Button> : <p className="text-xs text-muted-foreground">{en ? "Connect your wallet to import it. Never send your key to support or an AI agent." : "Conecta tu billetera para importarla. Nunca envíes tu llave a soporte ni a un agente de IA."}</p>)}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
   </div>;

@@ -26,6 +26,25 @@ function mount(wallet: string, importWallet = vi.fn().mockResolvedValue(undefine
   return { importWallet, queryClient };
 }
 describe("import and authorize flow", () => {
+  it("masks the key by default, allows revealing it without importing, and masks it again after reopening", () => {
+    const wallet = Keypair.generate();
+    const { importWallet } = mount(wallet.publicKey.toBase58());
+    const input = screen.getByLabelText("Llave privada de la billetera conectada");
+    fireEvent.change(input, { target: { value: "visual-test-only" } });
+    expect(input).toHaveAttribute("type", "password");
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar llave privada" }));
+    expect(input).toHaveAttribute("type", "text");
+    expect(input).toHaveValue("visual-test-only");
+    fireEvent.click(screen.getByRole("button", { name: "Ocultar llave privada" }));
+    expect(input).toHaveAttribute("type", "password");
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar llave privada" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Importar mi billetera" }));
+    expect(screen.getByLabelText("Llave privada de la billetera conectada")).toHaveAttribute("type", "password");
+    expect(screen.getByLabelText("Llave privada de la billetera conectada")).toHaveValue("");
+    expect(importWallet).not.toHaveBeenCalled();
+    expect(api.enable).not.toHaveBeenCalled();
+  });
   it("clears the field before import and confirms only after server permission verification", async () => {
     const wallet = Keypair.generate();
     const { importWallet } = mount(wallet.publicKey.toBase58());
