@@ -74,6 +74,7 @@ import { Route as BlogCuantoMinimoEmpezarBitcoinRouteImport } from './routes/blo
 import { Route as BlogCuantoPierdenTusAhorrosPorInflacionRouteImport } from './routes/blog/cuanto-pierden-tus-ahorros-por-inflacion'
 import { Route as BlogCuentasAltoRendimientoPuertoRicoRouteImport } from './routes/blog/cuentas-alto-rendimiento-puerto-rico'
 import { Route as BlogDeMicroprestamosAMicroahorroRouteImport } from './routes/blog/de-microprestamos-a-microahorro'
+import { Route as BlogDeReservaDeOroAReservaDeBitcoinRouteImport } from './routes/blog/de-reserva-de-oro-a-reserva-de-bitcoin'
 import { Route as BlogDeepfakesNvidiaSwingsMasivosRouteImport } from './routes/blog/deepfakes-nvidia-swings-masivos'
 import { Route as BlogDesempleoAhorroBitcoinPilotoAutomaticoRouteImport } from './routes/blog/desempleo-ahorro-bitcoin-piloto-automatico'
 import { Route as BlogDocumentosParaSolicitarPanPuertoRicoRouteImport } from './routes/blog/documentos-para-solicitar-pan-puerto-rico'
@@ -186,6 +187,7 @@ import { Route as EnBlogDollarsOnYourPhoneWithoutUsBankAccountRouteImport } from
 import { Route as EnBlogDollarsOrFixedTermDepositRouteImport } from './routes/en/blog/dollars-or-fixed-term-deposit'
 import { Route as EnBlogEarnInterestOnBitcoinRouteImport } from './routes/en/blog/earn-interest-on-bitcoin'
 import { Route as EnBlogEasyMoneyAppTasksOrSavingsRouteImport } from './routes/en/blog/easy-money-app-tasks-or-savings'
+import { Route as EnBlogFromGoldReserveToBitcoinReserveRouteImport } from './routes/en/blog/from-gold-reserve-to-bitcoin-reserve'
 import { Route as EnBlogFromMicroloansToMicroSavingsRouteImport } from './routes/en/blog/from-microloans-to-micro-savings'
 import { Route as EnBlogHighYieldSavingsPuertoRicoRouteImport } from './routes/en/blog/high-yield-savings-puerto-rico'
 import { Route as EnBlogHomeBuyingAssistancePuertoRicoRouteImport } from './routes/en/blog/home-buying-assistance-puerto-rico'
@@ -623,6 +625,12 @@ const BlogDeMicroprestamosAMicroahorroRoute =
   BlogDeMicroprestamosAMicroahorroRouteImport.update({
     id: '/blog/de-microprestamos-a-microahorro',
     path: '/blog/de-microprestamos-a-microahorro',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogDeReservaDeOroAReservaDeBitcoinRoute =
+  BlogDeReservaDeOroAReservaDeBitcoinRouteImport.update({
+    id: '/blog/de-reserva-de-oro-a-reserva-de-bitcoin',
+    path: '/blog/de-reserva-de-oro-a-reserva-de-bitcoin',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogDeepfakesNvidiaSwingsMasivosRoute =
@@ -1256,6 +1264,12 @@ const EnBlogEasyMoneyAppTasksOrSavingsRoute =
     path: '/en/blog/easy-money-app-tasks-or-savings',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogFromGoldReserveToBitcoinReserveRoute =
+  EnBlogFromGoldReserveToBitcoinReserveRouteImport.update({
+    id: '/en/blog/from-gold-reserve-to-bitcoin-reserve',
+    path: '/en/blog/from-gold-reserve-to-bitcoin-reserve',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogFromMicroloansToMicroSavingsRoute =
   EnBlogFromMicroloansToMicroSavingsRouteImport.update({
     id: '/en/blog/from-microloans-to-micro-savings',
@@ -1810,6 +1824,7 @@ export interface FileRoutesByFullPath {
   '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   '/blog/cuentas-alto-rendimiento-puerto-rico': typeof BlogCuentasAltoRendimientoPuertoRicoRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
+  '/blog/de-reserva-de-oro-a-reserva-de-bitcoin': typeof BlogDeReservaDeOroAReservaDeBitcoinRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   '/blog/documentos-para-solicitar-pan-puerto-rico': typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
@@ -1922,6 +1937,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/earn-interest-on-bitcoin': typeof EnBlogEarnInterestOnBitcoinRoute
   '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
+  '/en/blog/from-gold-reserve-to-bitcoin-reserve': typeof EnBlogFromGoldReserveToBitcoinReserveRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
@@ -2073,6 +2089,7 @@ export interface FileRoutesByTo {
   '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   '/blog/cuentas-alto-rendimiento-puerto-rico': typeof BlogCuentasAltoRendimientoPuertoRicoRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
+  '/blog/de-reserva-de-oro-a-reserva-de-bitcoin': typeof BlogDeReservaDeOroAReservaDeBitcoinRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   '/blog/documentos-para-solicitar-pan-puerto-rico': typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
@@ -2185,6 +2202,7 @@ export interface FileRoutesByTo {
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/earn-interest-on-bitcoin': typeof EnBlogEarnInterestOnBitcoinRoute
   '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
+  '/en/blog/from-gold-reserve-to-bitcoin-reserve': typeof EnBlogFromGoldReserveToBitcoinReserveRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
@@ -2337,6 +2355,7 @@ export interface FileRoutesById {
   '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   '/blog/cuentas-alto-rendimiento-puerto-rico': typeof BlogCuentasAltoRendimientoPuertoRicoRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
+  '/blog/de-reserva-de-oro-a-reserva-de-bitcoin': typeof BlogDeReservaDeOroAReservaDeBitcoinRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   '/blog/documentos-para-solicitar-pan-puerto-rico': typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
@@ -2449,6 +2468,7 @@ export interface FileRoutesById {
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/earn-interest-on-bitcoin': typeof EnBlogEarnInterestOnBitcoinRoute
   '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
+  '/en/blog/from-gold-reserve-to-bitcoin-reserve': typeof EnBlogFromGoldReserveToBitcoinReserveRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
@@ -2602,6 +2622,7 @@ export interface FileRouteTypes {
     | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
     | '/blog/cuentas-alto-rendimiento-puerto-rico'
     | '/blog/de-microprestamos-a-microahorro'
+    | '/blog/de-reserva-de-oro-a-reserva-de-bitcoin'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
     | '/blog/documentos-para-solicitar-pan-puerto-rico'
@@ -2714,6 +2735,7 @@ export interface FileRouteTypes {
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/earn-interest-on-bitcoin'
     | '/en/blog/easy-money-app-tasks-or-savings'
+    | '/en/blog/from-gold-reserve-to-bitcoin-reserve'
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/high-yield-savings-puerto-rico'
     | '/en/blog/home-buying-assistance-puerto-rico'
@@ -2865,6 +2887,7 @@ export interface FileRouteTypes {
     | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
     | '/blog/cuentas-alto-rendimiento-puerto-rico'
     | '/blog/de-microprestamos-a-microahorro'
+    | '/blog/de-reserva-de-oro-a-reserva-de-bitcoin'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
     | '/blog/documentos-para-solicitar-pan-puerto-rico'
@@ -2977,6 +3000,7 @@ export interface FileRouteTypes {
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/earn-interest-on-bitcoin'
     | '/en/blog/easy-money-app-tasks-or-savings'
+    | '/en/blog/from-gold-reserve-to-bitcoin-reserve'
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/high-yield-savings-puerto-rico'
     | '/en/blog/home-buying-assistance-puerto-rico'
@@ -3128,6 +3152,7 @@ export interface FileRouteTypes {
     | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
     | '/blog/cuentas-alto-rendimiento-puerto-rico'
     | '/blog/de-microprestamos-a-microahorro'
+    | '/blog/de-reserva-de-oro-a-reserva-de-bitcoin'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
     | '/blog/documentos-para-solicitar-pan-puerto-rico'
@@ -3240,6 +3265,7 @@ export interface FileRouteTypes {
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/earn-interest-on-bitcoin'
     | '/en/blog/easy-money-app-tasks-or-savings'
+    | '/en/blog/from-gold-reserve-to-bitcoin-reserve'
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/high-yield-savings-puerto-rico'
     | '/en/blog/home-buying-assistance-puerto-rico'
@@ -3392,6 +3418,7 @@ export interface RootRouteChildren {
   BlogCuantoPierdenTusAhorrosPorInflacionRoute: typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   BlogCuentasAltoRendimientoPuertoRicoRoute: typeof BlogCuentasAltoRendimientoPuertoRicoRoute
   BlogDeMicroprestamosAMicroahorroRoute: typeof BlogDeMicroprestamosAMicroahorroRoute
+  BlogDeReservaDeOroAReservaDeBitcoinRoute: typeof BlogDeReservaDeOroAReservaDeBitcoinRoute
   BlogDeepfakesNvidiaSwingsMasivosRoute: typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute: typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   BlogDocumentosParaSolicitarPanPuertoRicoRoute: typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
@@ -3504,6 +3531,7 @@ export interface RootRouteChildren {
   EnBlogDollarsOrFixedTermDepositRoute: typeof EnBlogDollarsOrFixedTermDepositRoute
   EnBlogEarnInterestOnBitcoinRoute: typeof EnBlogEarnInterestOnBitcoinRoute
   EnBlogEasyMoneyAppTasksOrSavingsRoute: typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
+  EnBlogFromGoldReserveToBitcoinReserveRoute: typeof EnBlogFromGoldReserveToBitcoinReserveRoute
   EnBlogFromMicroloansToMicroSavingsRoute: typeof EnBlogFromMicroloansToMicroSavingsRoute
   EnBlogHighYieldSavingsPuertoRicoRoute: typeof EnBlogHighYieldSavingsPuertoRicoRoute
   EnBlogHomeBuyingAssistancePuertoRicoRoute: typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
@@ -4046,6 +4074,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/de-microprestamos-a-microahorro'
       fullPath: '/blog/de-microprestamos-a-microahorro'
       preLoaderRoute: typeof BlogDeMicroprestamosAMicroahorroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/de-reserva-de-oro-a-reserva-de-bitcoin': {
+      id: '/blog/de-reserva-de-oro-a-reserva-de-bitcoin'
+      path: '/blog/de-reserva-de-oro-a-reserva-de-bitcoin'
+      fullPath: '/blog/de-reserva-de-oro-a-reserva-de-bitcoin'
+      preLoaderRoute: typeof BlogDeReservaDeOroAReservaDeBitcoinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/deepfakes-nvidia-swings-masivos': {
@@ -4832,6 +4867,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogEasyMoneyAppTasksOrSavingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/from-gold-reserve-to-bitcoin-reserve': {
+      id: '/en/blog/from-gold-reserve-to-bitcoin-reserve'
+      path: '/en/blog/from-gold-reserve-to-bitcoin-reserve'
+      fullPath: '/en/blog/from-gold-reserve-to-bitcoin-reserve'
+      preLoaderRoute: typeof EnBlogFromGoldReserveToBitcoinReserveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/from-microloans-to-micro-savings': {
       id: '/en/blog/from-microloans-to-micro-savings'
       path: '/en/blog/from-microloans-to-micro-savings'
@@ -5503,6 +5545,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogCuentasAltoRendimientoPuertoRicoRoute:
     BlogCuentasAltoRendimientoPuertoRicoRoute,
   BlogDeMicroprestamosAMicroahorroRoute: BlogDeMicroprestamosAMicroahorroRoute,
+  BlogDeReservaDeOroAReservaDeBitcoinRoute:
+    BlogDeReservaDeOroAReservaDeBitcoinRoute,
   BlogDeepfakesNvidiaSwingsMasivosRoute: BlogDeepfakesNvidiaSwingsMasivosRoute,
   BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute:
     BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute,
@@ -5645,6 +5689,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogDollarsOrFixedTermDepositRoute: EnBlogDollarsOrFixedTermDepositRoute,
   EnBlogEarnInterestOnBitcoinRoute: EnBlogEarnInterestOnBitcoinRoute,
   EnBlogEasyMoneyAppTasksOrSavingsRoute: EnBlogEasyMoneyAppTasksOrSavingsRoute,
+  EnBlogFromGoldReserveToBitcoinReserveRoute:
+    EnBlogFromGoldReserveToBitcoinReserveRoute,
   EnBlogFromMicroloansToMicroSavingsRoute:
     EnBlogFromMicroloansToMicroSavingsRoute,
   EnBlogHighYieldSavingsPuertoRicoRoute: EnBlogHighYieldSavingsPuertoRicoRoute,

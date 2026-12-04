@@ -20,6 +20,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/de-reserva-de-oro-a-reserva-de-bitcoin", toEn: "/en/blog/from-gold-reserve-to-bitcoin-reserve", date: "2026-12-04", minutes: 6, author: "sofia",
+    category: "Bitcoin", categoryEn: "Bitcoin",
+    title: "De la reserva de oro a la reserva de Bitcoin: cómo proteger tu dinero si el dólar sigue perdiendo fuerza",
+    titleEn: "From Gold Reserves to a Bitcoin Reserve: Protecting Your Money Against Inflation",
+    desc: "De Fort Knox y 1971 a Bitcoin: por qué se compara con el oro, qué riesgos tiene y cómo empezar una reserva personal desde $20.",
+    descEn: "From Fort Knox and 1971 to Bitcoin: why it is compared to gold, its risks and how to start a personal reserve from $20.",
+  },
+  {
     to: "/blog/reserva-estrategica-bitcoin-desde-20-dolares", toEn: "/en/blog/strategic-bitcoin-reserve-start-from-20", date: "2026-12-04", minutes: 6, author: "sofia",
     category: "Bitcoin", categoryEn: "Bitcoin",
     title: "American Bitcoin Reserve: crea tu propia reserva estratégica desde $20",

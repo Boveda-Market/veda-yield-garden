@@ -65,11 +65,13 @@ import radioCover from "@/assets/blog/radio-influencer-cover.jpg.asset.json";
 import cashappWithdrawCover from "@/assets/blog/blog-cashapp-2026-cover.jpg.asset.json";
 import highYieldCover from "@/assets/blog/blog-savings-2026-cover.jpg.asset.json";
 import btcInterestCover from "@/assets/blog/blog-btc-2026-cover.jpg.asset.json";
+import goldReserveCover from "@/assets/blog/gold-to-bitcoin-reserve.jpg.asset.json";
 import personalReserveCover from "@/assets/blog/personal-bitcoin-reserve.jpg.asset.json";
 
-type Scene = "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/de-reserva-de-oro-a-reserva-de-bitcoin": "goldreserve",
   "/blog/reserva-estrategica-bitcoin-desde-20-dolares": "personalreserve",
   "/blog/retirar-bitcoin-a-cash-app": "cashappwithdraw",
   "/blog/cuentas-alto-rendimiento-puerto-rico": "highyield",
@@ -138,6 +140,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  goldreserve: {
+    url: goldReserveCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: a la izquierda, una antigua bóveda con lingotes de oro en tonos sepia; a la derecha, una mujer en un balcón caribeño mira una moneda de Bitcoin en su celular.",
+    altEn: "Ink-and-watercolor illustration: on the left, an old vault with gold bars in sepia tones; on the right, a woman on a Caribbean balcony looks at a Bitcoin coin on her phone.",
+    capEs: "Escena conceptual: del oro guardado en bóvedas a una reserva personal en el celular.",
+    capEn: "Conceptual scene: from gold locked in vaults to a personal reserve on a phone.",
+  },
   personalreserve: {
     url: personalReserveCover.url, width: 1200, height: 630,
     altEs: "Ilustración en tinta y acuarela: una persona en Puerto Rico guarda una moneda de Bitcoin en un frasco personal junto a un celular, con una reserva institucional conceptual al fondo.",
