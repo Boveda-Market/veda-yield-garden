@@ -20,6 +20,30 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/retirar-bitcoin-a-cash-app", toEn: "/en/blog/withdraw-bitcoin-to-cash-app", date: "2026-12-04", minutes: 4, author: "sofia",
+    category: "Retiros", categoryEn: "Withdrawals",
+    title: "Cómo retirar Bitcoin directo a tu Cash App en minutos, sin comisiones sorpresa",
+    titleEn: "How to Withdraw Bitcoin Directly to Your Cash App in Minutes, Without Surprise Fees",
+    desc: "Envía tus dólares digitales a Cash App como Bitcoin en 3 pasos y revisa cada cargo antes de aprobar.",
+    descEn: "Send your digital dollars to Cash App as Bitcoin in 3 steps and review every charge before approving.",
+  },
+  {
+    to: "/blog/cuentas-alto-rendimiento-puerto-rico", toEn: "/en/blog/high-yield-savings-puerto-rico", date: "2026-12-04", minutes: 5, author: "sofia",
+    category: "Ahorro", categoryEn: "Savings",
+    title: "Cuentas de alto rendimiento en Puerto Rico: por qué tus dólares pierden valor en el banco",
+    titleEn: "High-Yield Savings in Puerto Rico: Why Your Dollars Lose Value in the Bank",
+    desc: "Compara el ahorro tradicional con una bóveda de dólares digitales: ganancias variables, sin balance mínimo ni plazos, y sus riesgos.",
+    descEn: "Compare traditional savings with a digital-dollar vault: variable earnings, no minimum balance or lock-up, and its risks.",
+  },
+  {
+    to: "/blog/generar-intereses-con-bitcoin", toEn: "/en/blog/earn-interest-on-bitcoin", date: "2026-12-04", minutes: 5, author: "sofia",
+    category: "Bitcoin", categoryEn: "Bitcoin",
+    title: "Cómo generar intereses con tu Bitcoin en vez de tenerlo guardado sin hacer nada",
+    titleEn: "How to Earn Interest on Your Bitcoin Instead of Keeping It Idle",
+    desc: "Pon tu Bitcoin a facilitar intercambios en la Bóveda Bitcoin sin entregar tus llaves, y entiende cómo cambia tu mezcla de monedas.",
+    descEn: "Put your Bitcoin to work facilitating trades in the Bitcoin Vault without handing over your keys, and understand how your coin mix changes.",
+  },
+  {
     to: "/blog/bitcoin-vs-cbbtc-seguridad-cuantica", toEn: "/en/blog/bitcoin-vs-cbbtc-quantum-security", date: "2026-12-03", minutes: 5, author: "research",
     category: "Seguridad", categoryEn: "Security",
     title: "¿Bitcoin regular o cbBTC? Cuál resiste mejor a las computadoras cuánticas",

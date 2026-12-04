@@ -66,6 +66,9 @@ import radioCover from "@/assets/blog/radio-influencer-cover.jpg.asset.json";
 type Scene = "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/retirar-bitcoin-a-cash-app": "casinocashapp",
+  "/blog/cuentas-alto-rendimiento-puerto-rico": "rates",
+  "/blog/generar-intereses-con-bitcoin": "btcorusd",
   "/blog/bitcoin-vs-cbbtc-seguridad-cuantica": "cbbtcquantum",
   "/blog/bitcoin-seguro-computadoras-cuanticas": "quantum",
   "/blog/historia-1400-bitcoin-influencer-radio": "radio",

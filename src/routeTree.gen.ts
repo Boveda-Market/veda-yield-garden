@@ -72,6 +72,7 @@ import { Route as BlogComprarCasaPuertoRicoRouteImport } from './routes/blog/com
 import { Route as BlogCuantoCuestaEmpezarAppParaGanarDineroRouteImport } from './routes/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
 import { Route as BlogCuantoMinimoEmpezarBitcoinRouteImport } from './routes/blog/cuanto-minimo-empezar-bitcoin'
 import { Route as BlogCuantoPierdenTusAhorrosPorInflacionRouteImport } from './routes/blog/cuanto-pierden-tus-ahorros-por-inflacion'
+import { Route as BlogCuentasAltoRendimientoPuertoRicoRouteImport } from './routes/blog/cuentas-alto-rendimiento-puerto-rico'
 import { Route as BlogDeMicroprestamosAMicroahorroRouteImport } from './routes/blog/de-microprestamos-a-microahorro'
 import { Route as BlogDeepfakesNvidiaSwingsMasivosRouteImport } from './routes/blog/deepfakes-nvidia-swings-masivos'
 import { Route as BlogDesempleoAhorroBitcoinPilotoAutomaticoRouteImport } from './routes/blog/desempleo-ahorro-bitcoin-piloto-automatico'
@@ -80,6 +81,7 @@ import { Route as BlogDolaresDigitalesEnElCelularRouteImport } from './routes/bl
 import { Route as BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRouteImport } from './routes/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
 import { Route as BlogDolaresOPlazoFijoRouteImport } from './routes/blog/dolares-o-plazo-fijo'
 import { Route as BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRouteImport } from './routes/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
+import { Route as BlogGenerarInteresesConBitcoinRouteImport } from './routes/blog/generar-intereses-con-bitcoin'
 import { Route as BlogHackeoBinanceLlavesRouteImport } from './routes/blog/hackeo-binance-llaves'
 import { Route as BlogHistoria1400BitcoinInfluencerRadioRouteImport } from './routes/blog/historia-1400-bitcoin-influencer-radio'
 import { Route as BlogLiquidezConcentradaRouteImport } from './routes/blog/liquidez-concentrada'
@@ -98,6 +100,7 @@ import { Route as BlogQuePasaConMiDineroSiBovedaDesapareceRouteImport } from './
 import { Route as BlogQuePidenParaUnPrestamoRapidoPuertoRicoRouteImport } from './routes/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
 import { Route as BlogQueSignificaScamLikelyEstafasDefiRouteImport } from './routes/blog/que-significa-scam-likely-estafas-defi'
 import { Route as BlogRepararCreditoGratisPuertoRicoRouteImport } from './routes/blog/reparar-credito-gratis-puerto-rico'
+import { Route as BlogRetirarBitcoinACashAppRouteImport } from './routes/blog/retirar-bitcoin-a-cash-app'
 import { Route as BlogSenalesEstafaPrestamoPuertoRicoRouteImport } from './routes/blog/senales-estafa-prestamo-puerto-rico'
 import { Route as BlogSitiosSecretosDineroDolaresDigitalesRouteImport } from './routes/blog/sitios-secretos-dinero-dolares-digitales'
 import { Route as BlogSolicitarPanEnLineaOEnOficinaRouteImport } from './routes/blog/solicitar-pan-en-linea-o-en-oficina'
@@ -180,8 +183,10 @@ import { Route as EnBlogDigitalDollarsOnYourPhoneRouteImport } from './routes/en
 import { Route as EnBlogDocumentsToApplyForPanPuertoRicoRouteImport } from './routes/en/blog/documents-to-apply-for-pan-puerto-rico'
 import { Route as EnBlogDollarsOnYourPhoneWithoutUsBankAccountRouteImport } from './routes/en/blog/dollars-on-your-phone-without-us-bank-account'
 import { Route as EnBlogDollarsOrFixedTermDepositRouteImport } from './routes/en/blog/dollars-or-fixed-term-deposit'
+import { Route as EnBlogEarnInterestOnBitcoinRouteImport } from './routes/en/blog/earn-interest-on-bitcoin'
 import { Route as EnBlogEasyMoneyAppTasksOrSavingsRouteImport } from './routes/en/blog/easy-money-app-tasks-or-savings'
 import { Route as EnBlogFromMicroloansToMicroSavingsRouteImport } from './routes/en/blog/from-microloans-to-micro-savings'
+import { Route as EnBlogHighYieldSavingsPuertoRicoRouteImport } from './routes/en/blog/high-yield-savings-puerto-rico'
 import { Route as EnBlogHomeBuyingAssistancePuertoRicoRouteImport } from './routes/en/blog/home-buying-assistance-puerto-rico'
 import { Route as EnBlogHowMuchSavingsLoseToInflationRouteImport } from './routes/en/blog/how-much-savings-lose-to-inflation'
 import { Route as EnBlogHowSavingAtACreditUnionWorksRouteImport } from './routes/en/blog/how-saving-at-a-credit-union-works'
@@ -216,6 +221,7 @@ import { Route as EnBlogWhatIsPanVsSnapPuertoRicoRouteImport } from './routes/en
 import { Route as EnBlogWhatIsScamLikelyCallsDefiSecurityRouteImport } from './routes/en/blog/what-is-scam-likely-calls-defi-security'
 import { Route as EnBlogWhatIsSelfCustodyCryptoRouteImport } from './routes/en/blog/what-is-self-custody-crypto'
 import { Route as EnBlogWhatToDoAfterWinningAtACasinoRouteImport } from './routes/en/blog/what-to-do-after-winning-at-a-casino'
+import { Route as EnBlogWithdrawBitcoinToCashAppRouteImport } from './routes/en/blog/withdraw-bitcoin-to-cash-app'
 import { Route as EnGuidesIndexRouteImport } from './routes/en/guides/index'
 import { Route as EnGuidesAddDollarsWithCoinbaseRouteImport } from './routes/en/guides/add-dollars-with-coinbase'
 import { Route as EnGuidesAvoidInvestmentScamsRouteImport } from './routes/en/guides/avoid-investment-scams'
@@ -605,6 +611,12 @@ const BlogCuantoPierdenTusAhorrosPorInflacionRoute =
     path: '/blog/cuanto-pierden-tus-ahorros-por-inflacion',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogCuentasAltoRendimientoPuertoRicoRoute =
+  BlogCuentasAltoRendimientoPuertoRicoRouteImport.update({
+    id: '/blog/cuentas-alto-rendimiento-puerto-rico',
+    path: '/blog/cuentas-alto-rendimiento-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogDeMicroprestamosAMicroahorroRoute =
   BlogDeMicroprestamosAMicroahorroRouteImport.update({
     id: '/blog/de-microprestamos-a-microahorro',
@@ -650,6 +662,12 @@ const BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute =
   BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRouteImport.update({
     id: '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia',
     path: '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogGenerarInteresesConBitcoinRoute =
+  BlogGenerarInteresesConBitcoinRouteImport.update({
+    id: '/blog/generar-intereses-con-bitcoin',
+    path: '/blog/generar-intereses-con-bitcoin',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogHackeoBinanceLlavesRoute = BlogHackeoBinanceLlavesRouteImport.update({
@@ -755,6 +773,12 @@ const BlogRepararCreditoGratisPuertoRicoRoute =
   BlogRepararCreditoGratisPuertoRicoRouteImport.update({
     id: '/blog/reparar-credito-gratis-puerto-rico',
     path: '/blog/reparar-credito-gratis-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogRetirarBitcoinACashAppRoute =
+  BlogRetirarBitcoinACashAppRouteImport.update({
+    id: '/blog/retirar-bitcoin-a-cash-app',
+    path: '/blog/retirar-bitcoin-a-cash-app',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogSenalesEstafaPrestamoPuertoRicoRoute =
@@ -1212,6 +1236,12 @@ const EnBlogDollarsOrFixedTermDepositRoute =
     path: '/en/blog/dollars-or-fixed-term-deposit',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogEarnInterestOnBitcoinRoute =
+  EnBlogEarnInterestOnBitcoinRouteImport.update({
+    id: '/en/blog/earn-interest-on-bitcoin',
+    path: '/en/blog/earn-interest-on-bitcoin',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogEasyMoneyAppTasksOrSavingsRoute =
   EnBlogEasyMoneyAppTasksOrSavingsRouteImport.update({
     id: '/en/blog/easy-money-app-tasks-or-savings',
@@ -1222,6 +1252,12 @@ const EnBlogFromMicroloansToMicroSavingsRoute =
   EnBlogFromMicroloansToMicroSavingsRouteImport.update({
     id: '/en/blog/from-microloans-to-micro-savings',
     path: '/en/blog/from-microloans-to-micro-savings',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogHighYieldSavingsPuertoRicoRoute =
+  EnBlogHighYieldSavingsPuertoRicoRouteImport.update({
+    id: '/en/blog/high-yield-savings-puerto-rico',
+    path: '/en/blog/high-yield-savings-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogHomeBuyingAssistancePuertoRicoRoute =
@@ -1423,6 +1459,12 @@ const EnBlogWhatToDoAfterWinningAtACasinoRoute =
   EnBlogWhatToDoAfterWinningAtACasinoRouteImport.update({
     id: '/en/blog/what-to-do-after-winning-at-a-casino',
     path: '/en/blog/what-to-do-after-winning-at-a-casino',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogWithdrawBitcoinToCashAppRoute =
+  EnBlogWithdrawBitcoinToCashAppRouteImport.update({
+    id: '/en/blog/withdraw-bitcoin-to-cash-app',
+    path: '/en/blog/withdraw-bitcoin-to-cash-app',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnGuidesIndexRoute = EnGuidesIndexRouteImport.update({
@@ -1752,6 +1794,7 @@ export interface FileRoutesByFullPath {
   '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero': typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
   '/blog/cuanto-minimo-empezar-bitcoin': typeof BlogCuantoMinimoEmpezarBitcoinRoute
   '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
+  '/blog/cuentas-alto-rendimiento-puerto-rico': typeof BlogCuentasAltoRendimientoPuertoRicoRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
@@ -1760,6 +1803,7 @@ export interface FileRoutesByFullPath {
   '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos': typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
   '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
+  '/blog/generar-intereses-con-bitcoin': typeof BlogGenerarInteresesConBitcoinRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/historia-1400-bitcoin-influencer-radio': typeof BlogHistoria1400BitcoinInfluencerRadioRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
@@ -1778,6 +1822,7 @@ export interface FileRoutesByFullPath {
   '/blog/que-piden-para-un-prestamo-rapido-puerto-rico': typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/reparar-credito-gratis-puerto-rico': typeof BlogRepararCreditoGratisPuertoRicoRoute
+  '/blog/retirar-bitcoin-a-cash-app': typeof BlogRetirarBitcoinACashAppRoute
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/solicitar-pan-en-linea-o-en-oficina': typeof BlogSolicitarPanEnLineaOEnOficinaRoute
@@ -1860,8 +1905,10 @@ export interface FileRoutesByFullPath {
   '/en/blog/documents-to-apply-for-pan-puerto-rico': typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
   '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
+  '/en/blog/earn-interest-on-bitcoin': typeof EnBlogEarnInterestOnBitcoinRoute
   '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
+  '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
@@ -1896,6 +1943,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
   '/en/blog/what-to-do-after-winning-at-a-casino': typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
+  '/en/blog/withdraw-bitcoin-to-cash-app': typeof EnBlogWithdrawBitcoinToCashAppRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -2007,6 +2055,7 @@ export interface FileRoutesByTo {
   '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero': typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
   '/blog/cuanto-minimo-empezar-bitcoin': typeof BlogCuantoMinimoEmpezarBitcoinRoute
   '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
+  '/blog/cuentas-alto-rendimiento-puerto-rico': typeof BlogCuentasAltoRendimientoPuertoRicoRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
@@ -2015,6 +2064,7 @@ export interface FileRoutesByTo {
   '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos': typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
   '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
+  '/blog/generar-intereses-con-bitcoin': typeof BlogGenerarInteresesConBitcoinRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/historia-1400-bitcoin-influencer-radio': typeof BlogHistoria1400BitcoinInfluencerRadioRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
@@ -2033,6 +2083,7 @@ export interface FileRoutesByTo {
   '/blog/que-piden-para-un-prestamo-rapido-puerto-rico': typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/reparar-credito-gratis-puerto-rico': typeof BlogRepararCreditoGratisPuertoRicoRoute
+  '/blog/retirar-bitcoin-a-cash-app': typeof BlogRetirarBitcoinACashAppRoute
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/solicitar-pan-en-linea-o-en-oficina': typeof BlogSolicitarPanEnLineaOEnOficinaRoute
@@ -2115,8 +2166,10 @@ export interface FileRoutesByTo {
   '/en/blog/documents-to-apply-for-pan-puerto-rico': typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
   '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
+  '/en/blog/earn-interest-on-bitcoin': typeof EnBlogEarnInterestOnBitcoinRoute
   '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
+  '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
@@ -2151,6 +2204,7 @@ export interface FileRoutesByTo {
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
   '/en/blog/what-to-do-after-winning-at-a-casino': typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
+  '/en/blog/withdraw-bitcoin-to-cash-app': typeof EnBlogWithdrawBitcoinToCashAppRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -2263,6 +2317,7 @@ export interface FileRoutesById {
   '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero': typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
   '/blog/cuanto-minimo-empezar-bitcoin': typeof BlogCuantoMinimoEmpezarBitcoinRoute
   '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
+  '/blog/cuentas-alto-rendimiento-puerto-rico': typeof BlogCuentasAltoRendimientoPuertoRicoRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
@@ -2271,6 +2326,7 @@ export interface FileRoutesById {
   '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos': typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
   '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
+  '/blog/generar-intereses-con-bitcoin': typeof BlogGenerarInteresesConBitcoinRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/historia-1400-bitcoin-influencer-radio': typeof BlogHistoria1400BitcoinInfluencerRadioRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
@@ -2289,6 +2345,7 @@ export interface FileRoutesById {
   '/blog/que-piden-para-un-prestamo-rapido-puerto-rico': typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/reparar-credito-gratis-puerto-rico': typeof BlogRepararCreditoGratisPuertoRicoRoute
+  '/blog/retirar-bitcoin-a-cash-app': typeof BlogRetirarBitcoinACashAppRoute
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/solicitar-pan-en-linea-o-en-oficina': typeof BlogSolicitarPanEnLineaOEnOficinaRoute
@@ -2371,8 +2428,10 @@ export interface FileRoutesById {
   '/en/blog/documents-to-apply-for-pan-puerto-rico': typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
   '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
+  '/en/blog/earn-interest-on-bitcoin': typeof EnBlogEarnInterestOnBitcoinRoute
   '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
+  '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
@@ -2407,6 +2466,7 @@ export interface FileRoutesById {
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
   '/en/blog/what-to-do-after-winning-at-a-casino': typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
+  '/en/blog/withdraw-bitcoin-to-cash-app': typeof EnBlogWithdrawBitcoinToCashAppRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -2520,6 +2580,7 @@ export interface FileRouteTypes {
     | '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
     | '/blog/cuanto-minimo-empezar-bitcoin'
     | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
+    | '/blog/cuentas-alto-rendimiento-puerto-rico'
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
@@ -2528,6 +2589,7 @@ export interface FileRouteTypes {
     | '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
     | '/blog/dolares-o-plazo-fijo'
     | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
+    | '/blog/generar-intereses-con-bitcoin'
     | '/blog/hackeo-binance-llaves'
     | '/blog/historia-1400-bitcoin-influencer-radio'
     | '/blog/liquidez-concentrada'
@@ -2546,6 +2608,7 @@ export interface FileRouteTypes {
     | '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/reparar-credito-gratis-puerto-rico'
+    | '/blog/retirar-bitcoin-a-cash-app'
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/solicitar-pan-en-linea-o-en-oficina'
@@ -2628,8 +2691,10 @@ export interface FileRouteTypes {
     | '/en/blog/documents-to-apply-for-pan-puerto-rico'
     | '/en/blog/dollars-on-your-phone-without-us-bank-account'
     | '/en/blog/dollars-or-fixed-term-deposit'
+    | '/en/blog/earn-interest-on-bitcoin'
     | '/en/blog/easy-money-app-tasks-or-savings'
     | '/en/blog/from-microloans-to-micro-savings'
+    | '/en/blog/high-yield-savings-puerto-rico'
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-much-savings-lose-to-inflation'
     | '/en/blog/how-saving-at-a-credit-union-works'
@@ -2664,6 +2729,7 @@ export interface FileRouteTypes {
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
     | '/en/blog/what-to-do-after-winning-at-a-casino'
+    | '/en/blog/withdraw-bitcoin-to-cash-app'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
     | '/en/guides/bitcoin-coinbase-cash-app'
@@ -2775,6 +2841,7 @@ export interface FileRouteTypes {
     | '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
     | '/blog/cuanto-minimo-empezar-bitcoin'
     | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
+    | '/blog/cuentas-alto-rendimiento-puerto-rico'
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
@@ -2783,6 +2850,7 @@ export interface FileRouteTypes {
     | '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
     | '/blog/dolares-o-plazo-fijo'
     | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
+    | '/blog/generar-intereses-con-bitcoin'
     | '/blog/hackeo-binance-llaves'
     | '/blog/historia-1400-bitcoin-influencer-radio'
     | '/blog/liquidez-concentrada'
@@ -2801,6 +2869,7 @@ export interface FileRouteTypes {
     | '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/reparar-credito-gratis-puerto-rico'
+    | '/blog/retirar-bitcoin-a-cash-app'
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/solicitar-pan-en-linea-o-en-oficina'
@@ -2883,8 +2952,10 @@ export interface FileRouteTypes {
     | '/en/blog/documents-to-apply-for-pan-puerto-rico'
     | '/en/blog/dollars-on-your-phone-without-us-bank-account'
     | '/en/blog/dollars-or-fixed-term-deposit'
+    | '/en/blog/earn-interest-on-bitcoin'
     | '/en/blog/easy-money-app-tasks-or-savings'
     | '/en/blog/from-microloans-to-micro-savings'
+    | '/en/blog/high-yield-savings-puerto-rico'
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-much-savings-lose-to-inflation'
     | '/en/blog/how-saving-at-a-credit-union-works'
@@ -2919,6 +2990,7 @@ export interface FileRouteTypes {
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
     | '/en/blog/what-to-do-after-winning-at-a-casino'
+    | '/en/blog/withdraw-bitcoin-to-cash-app'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
     | '/en/guides/bitcoin-coinbase-cash-app'
@@ -3030,6 +3102,7 @@ export interface FileRouteTypes {
     | '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
     | '/blog/cuanto-minimo-empezar-bitcoin'
     | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
+    | '/blog/cuentas-alto-rendimiento-puerto-rico'
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
@@ -3038,6 +3111,7 @@ export interface FileRouteTypes {
     | '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
     | '/blog/dolares-o-plazo-fijo'
     | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
+    | '/blog/generar-intereses-con-bitcoin'
     | '/blog/hackeo-binance-llaves'
     | '/blog/historia-1400-bitcoin-influencer-radio'
     | '/blog/liquidez-concentrada'
@@ -3056,6 +3130,7 @@ export interface FileRouteTypes {
     | '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/reparar-credito-gratis-puerto-rico'
+    | '/blog/retirar-bitcoin-a-cash-app'
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/solicitar-pan-en-linea-o-en-oficina'
@@ -3138,8 +3213,10 @@ export interface FileRouteTypes {
     | '/en/blog/documents-to-apply-for-pan-puerto-rico'
     | '/en/blog/dollars-on-your-phone-without-us-bank-account'
     | '/en/blog/dollars-or-fixed-term-deposit'
+    | '/en/blog/earn-interest-on-bitcoin'
     | '/en/blog/easy-money-app-tasks-or-savings'
     | '/en/blog/from-microloans-to-micro-savings'
+    | '/en/blog/high-yield-savings-puerto-rico'
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-much-savings-lose-to-inflation'
     | '/en/blog/how-saving-at-a-credit-union-works'
@@ -3174,6 +3251,7 @@ export interface FileRouteTypes {
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
     | '/en/blog/what-to-do-after-winning-at-a-casino'
+    | '/en/blog/withdraw-bitcoin-to-cash-app'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
     | '/en/guides/bitcoin-coinbase-cash-app'
@@ -3286,6 +3364,7 @@ export interface RootRouteChildren {
   BlogCuantoCuestaEmpezarAppParaGanarDineroRoute: typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
   BlogCuantoMinimoEmpezarBitcoinRoute: typeof BlogCuantoMinimoEmpezarBitcoinRoute
   BlogCuantoPierdenTusAhorrosPorInflacionRoute: typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
+  BlogCuentasAltoRendimientoPuertoRicoRoute: typeof BlogCuentasAltoRendimientoPuertoRicoRoute
   BlogDeMicroprestamosAMicroahorroRoute: typeof BlogDeMicroprestamosAMicroahorroRoute
   BlogDeepfakesNvidiaSwingsMasivosRoute: typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute: typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
@@ -3294,6 +3373,7 @@ export interface RootRouteChildren {
   BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute: typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   BlogDolaresOPlazoFijoRoute: typeof BlogDolaresOPlazoFijoRoute
   BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute: typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
+  BlogGenerarInteresesConBitcoinRoute: typeof BlogGenerarInteresesConBitcoinRoute
   BlogHackeoBinanceLlavesRoute: typeof BlogHackeoBinanceLlavesRoute
   BlogHistoria1400BitcoinInfluencerRadioRoute: typeof BlogHistoria1400BitcoinInfluencerRadioRoute
   BlogLiquidezConcentradaRoute: typeof BlogLiquidezConcentradaRoute
@@ -3312,6 +3392,7 @@ export interface RootRouteChildren {
   BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute: typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   BlogQueSignificaScamLikelyEstafasDefiRoute: typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   BlogRepararCreditoGratisPuertoRicoRoute: typeof BlogRepararCreditoGratisPuertoRicoRoute
+  BlogRetirarBitcoinACashAppRoute: typeof BlogRetirarBitcoinACashAppRoute
   BlogSenalesEstafaPrestamoPuertoRicoRoute: typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   BlogSitiosSecretosDineroDolaresDigitalesRoute: typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   BlogSolicitarPanEnLineaOEnOficinaRoute: typeof BlogSolicitarPanEnLineaOEnOficinaRoute
@@ -3394,8 +3475,10 @@ export interface RootRouteChildren {
   EnBlogDocumentsToApplyForPanPuertoRicoRoute: typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
   EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute: typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   EnBlogDollarsOrFixedTermDepositRoute: typeof EnBlogDollarsOrFixedTermDepositRoute
+  EnBlogEarnInterestOnBitcoinRoute: typeof EnBlogEarnInterestOnBitcoinRoute
   EnBlogEasyMoneyAppTasksOrSavingsRoute: typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   EnBlogFromMicroloansToMicroSavingsRoute: typeof EnBlogFromMicroloansToMicroSavingsRoute
+  EnBlogHighYieldSavingsPuertoRicoRoute: typeof EnBlogHighYieldSavingsPuertoRicoRoute
   EnBlogHomeBuyingAssistancePuertoRicoRoute: typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   EnBlogHowMuchSavingsLoseToInflationRoute: typeof EnBlogHowMuchSavingsLoseToInflationRoute
   EnBlogHowSavingAtACreditUnionWorksRoute: typeof EnBlogHowSavingAtACreditUnionWorksRoute
@@ -3430,6 +3513,7 @@ export interface RootRouteChildren {
   EnBlogWhatIsScamLikelyCallsDefiSecurityRoute: typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   EnBlogWhatIsSelfCustodyCryptoRoute: typeof EnBlogWhatIsSelfCustodyCryptoRoute
   EnBlogWhatToDoAfterWinningAtACasinoRoute: typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
+  EnBlogWithdrawBitcoinToCashAppRoute: typeof EnBlogWithdrawBitcoinToCashAppRoute
   EnGuidesAddDollarsWithCoinbaseRoute: typeof EnGuidesAddDollarsWithCoinbaseRoute
   EnGuidesAvoidInvestmentScamsRoute: typeof EnGuidesAvoidInvestmentScamsRoute
   EnGuidesBitcoinCoinbaseCashAppRoute: typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -3922,6 +4006,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogCuantoPierdenTusAhorrosPorInflacionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/cuentas-alto-rendimiento-puerto-rico': {
+      id: '/blog/cuentas-alto-rendimiento-puerto-rico'
+      path: '/blog/cuentas-alto-rendimiento-puerto-rico'
+      fullPath: '/blog/cuentas-alto-rendimiento-puerto-rico'
+      preLoaderRoute: typeof BlogCuentasAltoRendimientoPuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/de-microprestamos-a-microahorro': {
       id: '/blog/de-microprestamos-a-microahorro'
       path: '/blog/de-microprestamos-a-microahorro'
@@ -3976,6 +4067,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
       fullPath: '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
       preLoaderRoute: typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/generar-intereses-con-bitcoin': {
+      id: '/blog/generar-intereses-con-bitcoin'
+      path: '/blog/generar-intereses-con-bitcoin'
+      fullPath: '/blog/generar-intereses-con-bitcoin'
+      preLoaderRoute: typeof BlogGenerarInteresesConBitcoinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/hackeo-binance-llaves': {
@@ -4102,6 +4200,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/reparar-credito-gratis-puerto-rico'
       fullPath: '/blog/reparar-credito-gratis-puerto-rico'
       preLoaderRoute: typeof BlogRepararCreditoGratisPuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/retirar-bitcoin-a-cash-app': {
+      id: '/blog/retirar-bitcoin-a-cash-app'
+      path: '/blog/retirar-bitcoin-a-cash-app'
+      fullPath: '/blog/retirar-bitcoin-a-cash-app'
+      preLoaderRoute: typeof BlogRetirarBitcoinACashAppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/senales-estafa-prestamo-puerto-rico': {
@@ -4678,6 +4783,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogDollarsOrFixedTermDepositRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/earn-interest-on-bitcoin': {
+      id: '/en/blog/earn-interest-on-bitcoin'
+      path: '/en/blog/earn-interest-on-bitcoin'
+      fullPath: '/en/blog/earn-interest-on-bitcoin'
+      preLoaderRoute: typeof EnBlogEarnInterestOnBitcoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/easy-money-app-tasks-or-savings': {
       id: '/en/blog/easy-money-app-tasks-or-savings'
       path: '/en/blog/easy-money-app-tasks-or-savings'
@@ -4690,6 +4802,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/from-microloans-to-micro-savings'
       fullPath: '/en/blog/from-microloans-to-micro-savings'
       preLoaderRoute: typeof EnBlogFromMicroloansToMicroSavingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/high-yield-savings-puerto-rico': {
+      id: '/en/blog/high-yield-savings-puerto-rico'
+      path: '/en/blog/high-yield-savings-puerto-rico'
+      fullPath: '/en/blog/high-yield-savings-puerto-rico'
+      preLoaderRoute: typeof EnBlogHighYieldSavingsPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/home-buying-assistance-puerto-rico': {
@@ -4928,6 +5047,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/what-to-do-after-winning-at-a-casino'
       fullPath: '/en/blog/what-to-do-after-winning-at-a-casino'
       preLoaderRoute: typeof EnBlogWhatToDoAfterWinningAtACasinoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/withdraw-bitcoin-to-cash-app': {
+      id: '/en/blog/withdraw-bitcoin-to-cash-app'
+      path: '/en/blog/withdraw-bitcoin-to-cash-app'
+      fullPath: '/en/blog/withdraw-bitcoin-to-cash-app'
+      preLoaderRoute: typeof EnBlogWithdrawBitcoinToCashAppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/guides/': {
@@ -5332,6 +5458,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogCuantoMinimoEmpezarBitcoinRoute: BlogCuantoMinimoEmpezarBitcoinRoute,
   BlogCuantoPierdenTusAhorrosPorInflacionRoute:
     BlogCuantoPierdenTusAhorrosPorInflacionRoute,
+  BlogCuentasAltoRendimientoPuertoRicoRoute:
+    BlogCuentasAltoRendimientoPuertoRicoRoute,
   BlogDeMicroprestamosAMicroahorroRoute: BlogDeMicroprestamosAMicroahorroRoute,
   BlogDeepfakesNvidiaSwingsMasivosRoute: BlogDeepfakesNvidiaSwingsMasivosRoute,
   BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute:
@@ -5344,6 +5472,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogDolaresOPlazoFijoRoute: BlogDolaresOPlazoFijoRoute,
   BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute:
     BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute,
+  BlogGenerarInteresesConBitcoinRoute: BlogGenerarInteresesConBitcoinRoute,
   BlogHackeoBinanceLlavesRoute: BlogHackeoBinanceLlavesRoute,
   BlogHistoria1400BitcoinInfluencerRadioRoute:
     BlogHistoria1400BitcoinInfluencerRadioRoute,
@@ -5372,6 +5501,7 @@ const rootRouteChildren: RootRouteChildren = {
     BlogQueSignificaScamLikelyEstafasDefiRoute,
   BlogRepararCreditoGratisPuertoRicoRoute:
     BlogRepararCreditoGratisPuertoRicoRoute,
+  BlogRetirarBitcoinACashAppRoute: BlogRetirarBitcoinACashAppRoute,
   BlogSenalesEstafaPrestamoPuertoRicoRoute:
     BlogSenalesEstafaPrestamoPuertoRicoRoute,
   BlogSitiosSecretosDineroDolaresDigitalesRoute:
@@ -5469,9 +5599,11 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute:
     EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute,
   EnBlogDollarsOrFixedTermDepositRoute: EnBlogDollarsOrFixedTermDepositRoute,
+  EnBlogEarnInterestOnBitcoinRoute: EnBlogEarnInterestOnBitcoinRoute,
   EnBlogEasyMoneyAppTasksOrSavingsRoute: EnBlogEasyMoneyAppTasksOrSavingsRoute,
   EnBlogFromMicroloansToMicroSavingsRoute:
     EnBlogFromMicroloansToMicroSavingsRoute,
+  EnBlogHighYieldSavingsPuertoRicoRoute: EnBlogHighYieldSavingsPuertoRicoRoute,
   EnBlogHomeBuyingAssistancePuertoRicoRoute:
     EnBlogHomeBuyingAssistancePuertoRicoRoute,
   EnBlogHowMuchSavingsLoseToInflationRoute:
@@ -5530,6 +5662,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogWhatIsSelfCustodyCryptoRoute: EnBlogWhatIsSelfCustodyCryptoRoute,
   EnBlogWhatToDoAfterWinningAtACasinoRoute:
     EnBlogWhatToDoAfterWinningAtACasinoRoute,
+  EnBlogWithdrawBitcoinToCashAppRoute: EnBlogWithdrawBitcoinToCashAppRoute,
   EnGuidesAddDollarsWithCoinbaseRoute: EnGuidesAddDollarsWithCoinbaseRoute,
   EnGuidesAvoidInvestmentScamsRoute: EnGuidesAvoidInvestmentScamsRoute,
   EnGuidesBitcoinCoinbaseCashAppRoute: EnGuidesBitcoinCoinbaseCashAppRoute,
