@@ -64,6 +64,7 @@ import { Route as BlogBitcoinCasinoCashAppRouteImport } from './routes/blog/bitc
 import { Route as BlogBitcoinSeguroComputadorasCuanticasRouteImport } from './routes/blog/bitcoin-seguro-computadoras-cuanticas'
 import { Route as BlogBitcoinVsCbbtcSeguridadCuanticaRouteImport } from './routes/blog/bitcoin-vs-cbbtc-seguridad-cuantica'
 import { Route as BlogCamarasPrivacidadGooglePrivyRouteImport } from './routes/blog/camaras-privacidad-google-privy'
+import { Route as BlogCambioDeBitcoinADolarRouteImport } from './routes/blog/cambio-de-bitcoin-a-dolar'
 import { Route as BlogCargoBalanceMinimoBancoPuertoRicoRouteImport } from './routes/blog/cargo-balance-minimo-banco-puerto-rico'
 import { Route as BlogChatgptSepararDineroDelChequeSinCompartirDatosRouteImport } from './routes/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
 import { Route as BlogComisionTransferirCashAppAlBancoRouteImport } from './routes/blog/comision-transferir-cash-app-al-banco'
@@ -172,6 +173,7 @@ import { Route as EnBlogBitcoinAtmsExpensiveRiskyRouteImport } from './routes/en
 import { Route as EnBlogBitcoinFearAndHoldingRouteImport } from './routes/en/blog/bitcoin-fear-and-holding'
 import { Route as EnBlogBitcoinPrivacy35CentsRouteImport } from './routes/en/blog/bitcoin-privacy-35-cents'
 import { Route as EnBlogBitcoinQuantumComputerSafetyRouteImport } from './routes/en/blog/bitcoin-quantum-computer-safety'
+import { Route as EnBlogBitcoinToUsDollarExchangeRouteImport } from './routes/en/blog/bitcoin-to-us-dollar-exchange'
 import { Route as EnBlogBitcoinVsCbbtcQuantumSecurityRouteImport } from './routes/en/blog/bitcoin-vs-cbbtc-quantum-security'
 import { Route as EnBlogCamerasPrivacyGooglePrivyRouteImport } from './routes/en/blog/cameras-privacy-google-privy'
 import { Route as EnBlogCashAppTransferFeeToBankRouteImport } from './routes/en/blog/cash-app-transfer-fee-to-bank'
@@ -565,6 +567,12 @@ const BlogCamarasPrivacidadGooglePrivyRoute =
   BlogCamarasPrivacidadGooglePrivyRouteImport.update({
     id: '/blog/camaras-privacidad-google-privy',
     path: '/blog/camaras-privacidad-google-privy',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogCambioDeBitcoinADolarRoute =
+  BlogCambioDeBitcoinADolarRouteImport.update({
+    id: '/blog/cambio-de-bitcoin-a-dolar',
+    path: '/blog/cambio-de-bitcoin-a-dolar',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogCargoBalanceMinimoBancoPuertoRicoRoute =
@@ -1172,6 +1180,12 @@ const EnBlogBitcoinQuantumComputerSafetyRoute =
   EnBlogBitcoinQuantumComputerSafetyRouteImport.update({
     id: '/en/blog/bitcoin-quantum-computer-safety',
     path: '/en/blog/bitcoin-quantum-computer-safety',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogBitcoinToUsDollarExchangeRoute =
+  EnBlogBitcoinToUsDollarExchangeRouteImport.update({
+    id: '/en/blog/bitcoin-to-us-dollar-exchange',
+    path: '/en/blog/bitcoin-to-us-dollar-exchange',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogBitcoinVsCbbtcQuantumSecurityRoute =
@@ -1814,6 +1828,7 @@ export interface FileRoutesByFullPath {
   '/blog/bitcoin-seguro-computadoras-cuanticas': typeof BlogBitcoinSeguroComputadorasCuanticasRoute
   '/blog/bitcoin-vs-cbbtc-seguridad-cuantica': typeof BlogBitcoinVsCbbtcSeguridadCuanticaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
+  '/blog/cambio-de-bitcoin-a-dolar': typeof BlogCambioDeBitcoinADolarRoute
   '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
   '/blog/comision-transferir-cash-app-al-banco': typeof BlogComisionTransferirCashAppAlBancoRoute
@@ -1922,6 +1937,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/bitcoin-fear-and-holding': typeof EnBlogBitcoinFearAndHoldingRoute
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
   '/en/blog/bitcoin-quantum-computer-safety': typeof EnBlogBitcoinQuantumComputerSafetyRoute
+  '/en/blog/bitcoin-to-us-dollar-exchange': typeof EnBlogBitcoinToUsDollarExchangeRoute
   '/en/blog/bitcoin-vs-cbbtc-quantum-security': typeof EnBlogBitcoinVsCbbtcQuantumSecurityRoute
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
@@ -2079,6 +2095,7 @@ export interface FileRoutesByTo {
   '/blog/bitcoin-seguro-computadoras-cuanticas': typeof BlogBitcoinSeguroComputadorasCuanticasRoute
   '/blog/bitcoin-vs-cbbtc-seguridad-cuantica': typeof BlogBitcoinVsCbbtcSeguridadCuanticaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
+  '/blog/cambio-de-bitcoin-a-dolar': typeof BlogCambioDeBitcoinADolarRoute
   '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
   '/blog/comision-transferir-cash-app-al-banco': typeof BlogComisionTransferirCashAppAlBancoRoute
@@ -2187,6 +2204,7 @@ export interface FileRoutesByTo {
   '/en/blog/bitcoin-fear-and-holding': typeof EnBlogBitcoinFearAndHoldingRoute
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
   '/en/blog/bitcoin-quantum-computer-safety': typeof EnBlogBitcoinQuantumComputerSafetyRoute
+  '/en/blog/bitcoin-to-us-dollar-exchange': typeof EnBlogBitcoinToUsDollarExchangeRoute
   '/en/blog/bitcoin-vs-cbbtc-quantum-security': typeof EnBlogBitcoinVsCbbtcQuantumSecurityRoute
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
@@ -2345,6 +2363,7 @@ export interface FileRoutesById {
   '/blog/bitcoin-seguro-computadoras-cuanticas': typeof BlogBitcoinSeguroComputadorasCuanticasRoute
   '/blog/bitcoin-vs-cbbtc-seguridad-cuantica': typeof BlogBitcoinVsCbbtcSeguridadCuanticaRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
+  '/blog/cambio-de-bitcoin-a-dolar': typeof BlogCambioDeBitcoinADolarRoute
   '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
   '/blog/comision-transferir-cash-app-al-banco': typeof BlogComisionTransferirCashAppAlBancoRoute
@@ -2453,6 +2472,7 @@ export interface FileRoutesById {
   '/en/blog/bitcoin-fear-and-holding': typeof EnBlogBitcoinFearAndHoldingRoute
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
   '/en/blog/bitcoin-quantum-computer-safety': typeof EnBlogBitcoinQuantumComputerSafetyRoute
+  '/en/blog/bitcoin-to-us-dollar-exchange': typeof EnBlogBitcoinToUsDollarExchangeRoute
   '/en/blog/bitcoin-vs-cbbtc-quantum-security': typeof EnBlogBitcoinVsCbbtcQuantumSecurityRoute
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
@@ -2612,6 +2632,7 @@ export interface FileRouteTypes {
     | '/blog/bitcoin-seguro-computadoras-cuanticas'
     | '/blog/bitcoin-vs-cbbtc-seguridad-cuantica'
     | '/blog/camaras-privacidad-google-privy'
+    | '/blog/cambio-de-bitcoin-a-dolar'
     | '/blog/cargo-balance-minimo-banco-puerto-rico'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
     | '/blog/comision-transferir-cash-app-al-banco'
@@ -2720,6 +2741,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-fear-and-holding'
     | '/en/blog/bitcoin-privacy-35-cents'
     | '/en/blog/bitcoin-quantum-computer-safety'
+    | '/en/blog/bitcoin-to-us-dollar-exchange'
     | '/en/blog/bitcoin-vs-cbbtc-quantum-security'
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/cash-app-transfer-fee-to-bank'
@@ -2877,6 +2899,7 @@ export interface FileRouteTypes {
     | '/blog/bitcoin-seguro-computadoras-cuanticas'
     | '/blog/bitcoin-vs-cbbtc-seguridad-cuantica'
     | '/blog/camaras-privacidad-google-privy'
+    | '/blog/cambio-de-bitcoin-a-dolar'
     | '/blog/cargo-balance-minimo-banco-puerto-rico'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
     | '/blog/comision-transferir-cash-app-al-banco'
@@ -2985,6 +3008,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-fear-and-holding'
     | '/en/blog/bitcoin-privacy-35-cents'
     | '/en/blog/bitcoin-quantum-computer-safety'
+    | '/en/blog/bitcoin-to-us-dollar-exchange'
     | '/en/blog/bitcoin-vs-cbbtc-quantum-security'
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/cash-app-transfer-fee-to-bank'
@@ -3142,6 +3166,7 @@ export interface FileRouteTypes {
     | '/blog/bitcoin-seguro-computadoras-cuanticas'
     | '/blog/bitcoin-vs-cbbtc-seguridad-cuantica'
     | '/blog/camaras-privacidad-google-privy'
+    | '/blog/cambio-de-bitcoin-a-dolar'
     | '/blog/cargo-balance-minimo-banco-puerto-rico'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
     | '/blog/comision-transferir-cash-app-al-banco'
@@ -3250,6 +3275,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-fear-and-holding'
     | '/en/blog/bitcoin-privacy-35-cents'
     | '/en/blog/bitcoin-quantum-computer-safety'
+    | '/en/blog/bitcoin-to-us-dollar-exchange'
     | '/en/blog/bitcoin-vs-cbbtc-quantum-security'
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/cash-app-transfer-fee-to-bank'
@@ -3408,6 +3434,7 @@ export interface RootRouteChildren {
   BlogBitcoinSeguroComputadorasCuanticasRoute: typeof BlogBitcoinSeguroComputadorasCuanticasRoute
   BlogBitcoinVsCbbtcSeguridadCuanticaRoute: typeof BlogBitcoinVsCbbtcSeguridadCuanticaRoute
   BlogCamarasPrivacidadGooglePrivyRoute: typeof BlogCamarasPrivacidadGooglePrivyRoute
+  BlogCambioDeBitcoinADolarRoute: typeof BlogCambioDeBitcoinADolarRoute
   BlogCargoBalanceMinimoBancoPuertoRicoRoute: typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute: typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
   BlogComisionTransferirCashAppAlBancoRoute: typeof BlogComisionTransferirCashAppAlBancoRoute
@@ -3516,6 +3543,7 @@ export interface RootRouteChildren {
   EnBlogBitcoinFearAndHoldingRoute: typeof EnBlogBitcoinFearAndHoldingRoute
   EnBlogBitcoinPrivacy35CentsRoute: typeof EnBlogBitcoinPrivacy35CentsRoute
   EnBlogBitcoinQuantumComputerSafetyRoute: typeof EnBlogBitcoinQuantumComputerSafetyRoute
+  EnBlogBitcoinToUsDollarExchangeRoute: typeof EnBlogBitcoinToUsDollarExchangeRoute
   EnBlogBitcoinVsCbbtcQuantumSecurityRoute: typeof EnBlogBitcoinVsCbbtcQuantumSecurityRoute
   EnBlogCamerasPrivacyGooglePrivyRoute: typeof EnBlogCamerasPrivacyGooglePrivyRoute
   EnBlogCashAppTransferFeeToBankRoute: typeof EnBlogCashAppTransferFeeToBankRoute
@@ -4004,6 +4032,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/camaras-privacidad-google-privy'
       fullPath: '/blog/camaras-privacidad-google-privy'
       preLoaderRoute: typeof BlogCamarasPrivacidadGooglePrivyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/cambio-de-bitcoin-a-dolar': {
+      id: '/blog/cambio-de-bitcoin-a-dolar'
+      path: '/blog/cambio-de-bitcoin-a-dolar'
+      fullPath: '/blog/cambio-de-bitcoin-a-dolar'
+      preLoaderRoute: typeof BlogCambioDeBitcoinADolarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/cargo-balance-minimo-banco-puerto-rico': {
@@ -4760,6 +4795,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/bitcoin-quantum-computer-safety'
       fullPath: '/en/blog/bitcoin-quantum-computer-safety'
       preLoaderRoute: typeof EnBlogBitcoinQuantumComputerSafetyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/bitcoin-to-us-dollar-exchange': {
+      id: '/en/blog/bitcoin-to-us-dollar-exchange'
+      path: '/en/blog/bitcoin-to-us-dollar-exchange'
+      fullPath: '/en/blog/bitcoin-to-us-dollar-exchange'
+      preLoaderRoute: typeof EnBlogBitcoinToUsDollarExchangeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/bitcoin-vs-cbbtc-quantum-security': {
@@ -5528,6 +5570,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogBitcoinVsCbbtcSeguridadCuanticaRoute:
     BlogBitcoinVsCbbtcSeguridadCuanticaRoute,
   BlogCamarasPrivacidadGooglePrivyRoute: BlogCamarasPrivacidadGooglePrivyRoute,
+  BlogCambioDeBitcoinADolarRoute: BlogCambioDeBitcoinADolarRoute,
   BlogCargoBalanceMinimoBancoPuertoRicoRoute:
     BlogCargoBalanceMinimoBancoPuertoRicoRoute,
   BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute:
@@ -5668,6 +5711,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogBitcoinPrivacy35CentsRoute: EnBlogBitcoinPrivacy35CentsRoute,
   EnBlogBitcoinQuantumComputerSafetyRoute:
     EnBlogBitcoinQuantumComputerSafetyRoute,
+  EnBlogBitcoinToUsDollarExchangeRoute: EnBlogBitcoinToUsDollarExchangeRoute,
   EnBlogBitcoinVsCbbtcQuantumSecurityRoute:
     EnBlogBitcoinVsCbbtcQuantumSecurityRoute,
   EnBlogCamerasPrivacyGooglePrivyRoute: EnBlogCamerasPrivacyGooglePrivyRoute,

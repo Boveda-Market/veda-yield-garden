@@ -20,6 +20,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/cambio-de-bitcoin-a-dolar", toEn: "/en/blog/bitcoin-to-us-dollar-exchange", date: "2026-12-04", minutes: 5, author: "sofia",
+    category: "Bitcoin", categoryEn: "Bitcoin",
+    title: "Cambio de Bitcoin a dólar hoy: comisiones reales, cálculo rápido y cómo cambiar sin perder dinero",
+    titleEn: "Bitcoin to US Dollar Exchange: Real Fees, Quick Math and How to Cash Out Without Overpaying",
+    desc: "Cuánto vale tu Bitcoin en dólares, dónde se pierde dinero al cambiar y cómo asegurar ganancias en dólares digitales o ponerlo a trabajar sin vender.",
+    descEn: "What your Bitcoin is worth in dollars, where money gets lost when exchanging, and how to lock in gains in digital dollars or put it to work without selling.",
+  },
+  {
     to: "/blog/de-reserva-de-oro-a-reserva-de-bitcoin", toEn: "/en/blog/from-gold-reserve-to-bitcoin-reserve", date: "2026-12-04", minutes: 6, author: "sofia",
     category: "Bitcoin", categoryEn: "Bitcoin",
     title: "De la reserva de oro a la reserva de Bitcoin: cómo proteger tu dinero si el dólar sigue perdiendo fuerza",
