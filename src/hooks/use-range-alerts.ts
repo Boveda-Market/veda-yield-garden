@@ -27,7 +27,7 @@ export function useRangeAlerts() {
   const q = useRealWallet(wallet);
   const out = useMemo(() => (q.data?.success ? q.data.data.positions : []).filter((p) => p.outOfRange && isDlmmVault(p.vaultId)), [q.data]);
   const times = useServerFn(rangeAlertTimes);
-  const server = useQuery({ queryKey: ["range-alert-times", out.map((p) => p.address).join(",")], queryFn: () => times({ data: { positions: out.map((p) => p.address).slice(0, 20) } }), enabled: out.length > 0, staleTime: 60_000 });
+  const server = useQuery({ queryKey: ["range-alert-times", out.map((p) => p.address).join(",")], queryFn: () => times({ data: { wallet: wallet!, positions: out.map((p) => p.address).slice(0, 20) } }), enabled: out.length > 0 && !!wallet, staleTime: 60_000 });
   const [now, setNow] = useState(() => Date.now());
   const [first, setFirst] = useState<Record<string, number>>({});
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(id); }, []);

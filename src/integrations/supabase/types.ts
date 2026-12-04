@@ -116,6 +116,25 @@ export type Database = {
         }
         Relationships: []
       }
+      affiliate_upgrade_attempts: {
+        Row: {
+          created_at: string
+          id: string
+          privy_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          privy_user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          privy_user_id?: string
+        }
+        Relationships: []
+      }
       affiliate_upgrade_codes: {
         Row: {
           code: string

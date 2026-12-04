@@ -25,15 +25,24 @@ describe("payoutsDue", () => {
   });
 });
 
-import { createVipCodeRequest, VIP_CODE_MAX_USES } from "./affiliate";
+import { createVipCodeRequest, generateVipCode, newVipCode, VIP_CODE_MAX_USES } from "./affiliate";
 describe("VIP codes", () => {
   const tk = "x".repeat(30);
   it("are single-use", () => expect(VIP_CODE_MAX_USES).toBe(1));
-  it("accept 60%–90%", () => { expect(createVipCodeRequest.safeParse({ token: tk, code: "PARTNER80XK7Q", shareBps: 8000 }).success).toBe(true); expect(createVipCodeRequest.safeParse({ token: tk, code: "PARTNER95XK7Q", shareBps: 9500 }).success).toBe(false); expect(createVipCodeRequest.safeParse({ token: tk, code: "LOW50XXXK7QZ", shareBps: 5000 }).success).toBe(false); });
+  it("accept 60%–90%", () => { expect(createVipCodeRequest.safeParse({ token: tk, shareBps: 8000 }).success).toBe(true); expect(createVipCodeRequest.safeParse({ token: tk, shareBps: 9500 }).success).toBe(false); expect(createVipCodeRequest.safeParse({ token: tk, shareBps: 5000 }).success).toBe(false); });
 });
 
 import { setAffiliateShareRequest } from "./affiliate";
 describe("operator affiliate rate", () => {
   const tk = "x".repeat(30);
   it("allows 50%–90% only", () => { expect(setAffiliateShareRequest.safeParse({ token: tk, code: "ABC", shareBps: 5000 }).success).toBe(true); expect(setAffiliateShareRequest.safeParse({ token: tk, code: "ABC", shareBps: 9500 }).success).toBe(false); expect(setAffiliateShareRequest.safeParse({ token: tk, code: "ABC", shareBps: 4000 }).success).toBe(false); });
+});
+
+describe("generateVipCode", () => {
+  it("makes unique valid 16-char codes and refuses operator-chosen codes", () => {
+    const set = new Set(Array.from({ length: 200 }, () => generateVipCode()));
+    expect(set.size).toBe(200);
+    for (const c of set) { expect(c).toHaveLength(16); expect(newVipCode.safeParse(c).success).toBe(true); }
+    expect(createVipCodeRequest.safeParse({ token: "x".repeat(30), code: "PARTNER80XK7Q", shareBps: 8000 }).success).toBe(false);
+  });
 });

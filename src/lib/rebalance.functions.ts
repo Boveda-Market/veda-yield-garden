@@ -20,10 +20,14 @@ export const prepareRealRebalance = createServerFn({ method: "POST" })
   });
 
 /** Out-of-range start times the background job recorded for these positions (public chain positions only). */
+const solAddr = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/);
 export const rangeAlertTimes = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ positions: z.array(z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/)).max(20) }).strict().parse(input))
-  .handler(async ({ data }): Promise<Record<string, string>> => {
+  .middleware([requirePrivyAuth])
+  .inputValidator((input: unknown) => z.object({ wallet: solAddr, positions: z.array(solAddr).max(20) }).strict().parse(input))
+  .handler(async ({ data, context }): Promise<Record<string, string>> => {
     if (!data.positions.length) return {};
+    // Only the signed-in owner of this wallet may read its positions' alert times.
+    try { const { assertReadableWallet } = await import("@/lib/trade-guard.server"); await assertReadableWallet(context.privyUserId, data.wallet); } catch { return {}; }
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { rangeKey } = await import("@/lib/dlmm");

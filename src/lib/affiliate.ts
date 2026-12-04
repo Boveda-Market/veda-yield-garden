@@ -85,8 +85,18 @@ export const VIP_MIN_BPS = 6000;
 export const VIP_MAX_BPS = 9000;
 export const VIP_CODE_MAX_USES = 1;
 /** New VIP codes must be hard to guess: 12–16 characters mixing letters and numbers (redeem also rejects shorter codes). */
+const VIP_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+/** 16-char VIP code from cryptographic randomness (≈80 bits), always mixing letters and digits. */
+export function generateVipCode(rand: (n: number) => Uint8Array = (n) => crypto.getRandomValues(new Uint8Array(n))): string {
+  for (;;) {
+    const out: string[] = [];
+    while (out.length < 16) for (const b of rand(32)) { if (b < 256 - (256 % VIP_ALPHABET.length) && out.length < 16) out.push(VIP_ALPHABET[b % VIP_ALPHABET.length]!); }
+    const c = out.join("");
+    if (/[A-Z]/.test(c) && /[0-9]/.test(c)) return c;
+  }
+}
 export const newVipCode = z.string().regex(/^(?=.*[A-Z])(?=.*[0-9])[A-Z0-9]{12,16}$/);
-export const createVipCodeRequest = z.object({ token, code: newVipCode, shareBps: z.number().int().min(VIP_MIN_BPS).max(VIP_MAX_BPS) }).strict();
+export const createVipCodeRequest = z.object({ token, shareBps: z.number().int().min(VIP_MIN_BPS).max(VIP_MAX_BPS) }).strict();
 export const toggleVipCodeRequest = z.object({ token, code: z.string().regex(/^[A-Z0-9]{4,16}$/), active: z.boolean() }).strict();
 const vipCode = z.string().regex(/^[A-Z0-9]{4,16}$/);
 export const updateVipCodeRequest = z.object({ token, code: vipCode, newCode: newVipCode, shareBps: z.number().int().min(VIP_MIN_BPS).max(VIP_MAX_BPS) }).strict();

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { AFFILIATE_SHARE_BPS, subAffiliateShare, affiliateCommission, affiliateRequest, customizeCodeRequest, joinRequest, payoutRequest, recordRequest, type AffiliateDashboard, payoutAdminRequest, markPaidRequest, payoutsDue, type PayoutDue, type PayoutRecent, claimRequest, claimFinalizeRequest, claimNet, type AffiliateKind, createVipCodeRequest, toggleVipCodeRequest, updateVipCodeRequest, deleteVipCodeRequest, setAffiliateShareRequest, VIP_CODE_MAX_USES, type VipCode, type AffiliateRow } from "./affiliate";
+import { AFFILIATE_SHARE_BPS, subAffiliateShare, affiliateCommission, affiliateRequest, customizeCodeRequest, joinRequest, payoutRequest, recordRequest, type AffiliateDashboard, payoutAdminRequest, markPaidRequest, payoutsDue, type PayoutDue, type PayoutRecent, claimRequest, claimFinalizeRequest, claimNet, type AffiliateKind, createVipCodeRequest, generateVipCode, toggleVipCodeRequest, updateVipCodeRequest, deleteVipCodeRequest, setAffiliateShareRequest, VIP_CODE_MAX_USES, type VipCode, type AffiliateRow } from "./affiliate";
 import { proofIsFresh, walletProofMessage, walletProofRequest } from "./wallet-proof";
 
 type Fail = { success: false; error: string };
@@ -66,7 +66,8 @@ export const joinAffiliate = createServerFn({ method: "POST" })
         // Not a friend's code: try a partner upgrade code assigned by Bóveda Market.
         await getAffiliateRow(db, id);
         const { data: bps } = await db.rpc("redeem_affiliate_upgrade", { _code: data.code, _privy_user_id: id });
-        if (typeof bps === "number") return { success: true, upgradedBps: bps };
+        if (typeof bps === "number" && bps > 0) return { success: true, upgradedBps: bps };
+        if (bps === -1) return { success: false, error: "Demasiados intentos. Espera una hora e inténtalo de nuevo." };
         return { success: false, error: "Este código ya fue canjeado o no es válido." };
       }
       if (owner.privy_user_id === id) return { success: false, error: "No puedes usar tu propio código." };
@@ -310,14 +311,17 @@ export const listVipCodes = createServerFn({ method: "POST" })
 
 export const createVipCode = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => createVipCodeRequest.parse(input))
-  .handler(async ({ data }): Promise<{ success: true } | Fail> => {
+  .handler(async ({ data }): Promise<{ success: true; code: string } | Fail> => {
     try {
       const { db } = await payoutAdmin(data.token);
-      const { data: clash } = await db.from("affiliates").select("code").eq("code", data.code).maybeSingle();
-      if (clash) return { success: false, error: "Ese código ya lo usa un afiliado. Elige otro." };
-      const { error } = await db.from("affiliate_upgrade_codes").insert({ code: data.code, share_bps: data.shareBps, max_uses: VIP_CODE_MAX_USES });
-      if (error) return { success: false, error: "Ese código ya existe." };
-      return { success: true };
+      for (let i = 0; i < 3; i++) {
+        const code = generateVipCode();
+        const { data: clash } = await db.from("affiliates").select("code").eq("code", code).maybeSingle();
+        if (clash) continue;
+        const { error } = await db.from("affiliate_upgrade_codes").insert({ code, share_bps: data.shareBps, max_uses: VIP_CODE_MAX_USES });
+        if (!error) return { success: true, code };
+      }
+      return { success: false, error: "No se pudo crear el código." };
     } catch { return { success: false, error: "No se pudo crear el código." }; }
   });
 

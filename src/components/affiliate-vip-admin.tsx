@@ -59,11 +59,11 @@ export function AffiliateVipAdmin() {
         <button role="tab" aria-selected={tab === "dir"} className={tabCls(tab === "dir")} onClick={() => setTab("dir")}>{t("Directorio de afiliados")}</button>
       </div>
       {tab === "codes" ? <>
-        <form className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto_auto]" onSubmit={(e) => { e.preventDefault(); const c = code.trim().toUpperCase(); if (!/^(?=.*[A-Z])(?=.*[0-9])[A-Z0-9]{12,16}$/.test(c)) { setMsg(t("Usa de 12 a 16 letras y números, sin espacios.")); return; } void run(async () => create({ data: { token: await token(), code: c, shareBps: bps } }), "Código VIP creado.").then(() => setCode("")); }}>
-          <input aria-label={t("Nuevo código")} placeholder="PARTNER80" value={code} maxLength={16} onChange={(e) => setCode(e.target.value.toUpperCase())} className="rounded-lg border border-input bg-background px-3 py-2 font-mono text-sm" />
+        <form className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={(e) => { e.preventDefault(); void run(async () => { const r = await create({ data: { token: await token(), shareBps: bps } }); if (r.success) setCode(r.code); return r; }, "Código VIP creado."); }}>
           <select aria-label={t("Ganancias")} value={bps} onChange={(e) => setBps(Number(e.target.value))} className="rounded-lg border border-input bg-background px-3 py-2 text-sm">{RATES.map((r) => <option key={r} value={r}>{r / 100}%</option>)}</select>
-          <Button type="submit" disabled={busy}><Plus size={14} />{t("Crear código")}</Button>
+          <Button type="submit" disabled={busy}><Plus size={14} />{t("Generar código seguro")}</Button>
         </form>
+        {code && <p className="mt-2 break-all font-mono text-sm">{code}</p>}
         <p className="mt-2 text-xs text-muted-foreground">{t("Cada código sirve una sola vez, para una sola cuenta.")}</p>
         {codes.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">{t("Aún no hay códigos.")}</p> :
           <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-card text-sm">{codes.map((c) => <li key={c.code} className="flex flex-wrap items-center gap-2 px-3 py-2">
