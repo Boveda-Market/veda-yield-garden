@@ -20,6 +20,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/por-que-el-apr-es-tan-alto", toEn: "/en/blog/why-is-the-apr-so-high", date: "2026-12-05", minutes: 3, author: "sofia",
+    category: "Bitcoin", categoryEn: "Bitcoin",
+    title: "¿Por qué el APR de la bóveda es tan alto? De dónde salen las comisiones",
+    titleEn: "Why Is the Vault’s APR So High? Where the Fees Come From",
+    desc: "No es una tasa prometida: son las comisiones reales de hoy proyectadas al año. Si el mercado se mueve rápido, ganas más.",
+    descEn: "It is not a promised rate: it is today’s real fees projected over a year. When the market moves fast, you earn more.",
+  },
+  {
     to: "/blog/seguridad-defi-perdida-impermanente-llaves", toEn: "/en/blog/defi-safety-impermanent-loss-wallet-keys", date: "2026-12-05", minutes: 9, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "Seguridad en DeFi: pérdida impermanente, llaves y qué hacer si la app desaparece",

@@ -93,6 +93,7 @@ import { Route as BlogMeteoraHistoriaYComoFuncionaRouteImport } from './routes/b
 import { Route as BlogMiedoCaidaBitcoinHoldearRouteImport } from './routes/blog/miedo-caida-bitcoin-holdear'
 import { Route as BlogMitoHacerseMillonarioCriptoLeyesRouteImport } from './routes/blog/mito-hacerse-millonario-cripto-leyes'
 import { Route as BlogPiscinaDeLiquidezExplicadaRouteImport } from './routes/blog/piscina-de-liquidez-explicada'
+import { Route as BlogPorQueElAprEsTanAltoRouteImport } from './routes/blog/por-que-el-apr-es-tan-alto'
 import { Route as BlogPrestamoRapidoNoLoQuemesBitcoinRouteImport } from './routes/blog/prestamo-rapido-no-lo-quemes-bitcoin'
 import { Route as BlogPrivacidadBitcoin35CentavosRouteImport } from './routes/blog/privacidad-bitcoin-35-centavos'
 import { Route as BlogQueEsElPanYSnapPuertoRicoRouteImport } from './routes/blog/que-es-el-pan-y-snap-puerto-rico'
@@ -231,6 +232,7 @@ import { Route as EnBlogWhatIsPanVsSnapPuertoRicoRouteImport } from './routes/en
 import { Route as EnBlogWhatIsScamLikelyCallsDefiSecurityRouteImport } from './routes/en/blog/what-is-scam-likely-calls-defi-security'
 import { Route as EnBlogWhatIsSelfCustodyCryptoRouteImport } from './routes/en/blog/what-is-self-custody-crypto'
 import { Route as EnBlogWhatToDoAfterWinningAtACasinoRouteImport } from './routes/en/blog/what-to-do-after-winning-at-a-casino'
+import { Route as EnBlogWhyIsTheAprSoHighRouteImport } from './routes/en/blog/why-is-the-apr-so-high'
 import { Route as EnBlogWithdrawBitcoinToCashAppRouteImport } from './routes/en/blog/withdraw-bitcoin-to-cash-app'
 import { Route as EnGuidesIndexRouteImport } from './routes/en/guides/index'
 import { Route as EnGuidesAddDollarsWithCoinbaseRouteImport } from './routes/en/guides/add-dollars-with-coinbase'
@@ -742,6 +744,12 @@ const BlogPiscinaDeLiquidezExplicadaRoute =
   BlogPiscinaDeLiquidezExplicadaRouteImport.update({
     id: '/blog/piscina-de-liquidez-explicada',
     path: '/blog/piscina-de-liquidez-explicada',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogPorQueElAprEsTanAltoRoute =
+  BlogPorQueElAprEsTanAltoRouteImport.update({
+    id: '/blog/por-que-el-apr-es-tan-alto',
+    path: '/blog/por-que-el-apr-es-tan-alto',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogPrestamoRapidoNoLoQuemesBitcoinRoute =
@@ -1531,6 +1539,11 @@ const EnBlogWhatToDoAfterWinningAtACasinoRoute =
     path: '/en/blog/what-to-do-after-winning-at-a-casino',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogWhyIsTheAprSoHighRoute = EnBlogWhyIsTheAprSoHighRouteImport.update({
+  id: '/en/blog/why-is-the-apr-so-high',
+  path: '/en/blog/why-is-the-apr-so-high',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EnBlogWithdrawBitcoinToCashAppRoute =
   EnBlogWithdrawBitcoinToCashAppRouteImport.update({
     id: '/en/blog/withdraw-bitcoin-to-cash-app',
@@ -1885,6 +1898,7 @@ export interface FileRoutesByFullPath {
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
   '/blog/piscina-de-liquidez-explicada': typeof BlogPiscinaDeLiquidezExplicadaRoute
+  '/blog/por-que-el-apr-es-tan-alto': typeof BlogPorQueElAprEsTanAltoRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/que-es-el-pan-y-snap-puerto-rico': typeof BlogQueEsElPanYSnapPuertoRicoRoute
@@ -2023,6 +2037,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
   '/en/blog/what-to-do-after-winning-at-a-casino': typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
+  '/en/blog/why-is-the-apr-so-high': typeof EnBlogWhyIsTheAprSoHighRoute
   '/en/blog/withdraw-bitcoin-to-cash-app': typeof EnBlogWithdrawBitcoinToCashAppRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
@@ -2156,6 +2171,7 @@ export interface FileRoutesByTo {
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
   '/blog/piscina-de-liquidez-explicada': typeof BlogPiscinaDeLiquidezExplicadaRoute
+  '/blog/por-que-el-apr-es-tan-alto': typeof BlogPorQueElAprEsTanAltoRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/que-es-el-pan-y-snap-puerto-rico': typeof BlogQueEsElPanYSnapPuertoRicoRoute
@@ -2294,6 +2310,7 @@ export interface FileRoutesByTo {
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
   '/en/blog/what-to-do-after-winning-at-a-casino': typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
+  '/en/blog/why-is-the-apr-so-high': typeof EnBlogWhyIsTheAprSoHighRoute
   '/en/blog/withdraw-bitcoin-to-cash-app': typeof EnBlogWithdrawBitcoinToCashAppRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
@@ -2428,6 +2445,7 @@ export interface FileRoutesById {
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
   '/blog/piscina-de-liquidez-explicada': typeof BlogPiscinaDeLiquidezExplicadaRoute
+  '/blog/por-que-el-apr-es-tan-alto': typeof BlogPorQueElAprEsTanAltoRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/que-es-el-pan-y-snap-puerto-rico': typeof BlogQueEsElPanYSnapPuertoRicoRoute
@@ -2566,6 +2584,7 @@ export interface FileRoutesById {
   '/en/blog/what-is-scam-likely-calls-defi-security': typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   '/en/blog/what-is-self-custody-crypto': typeof EnBlogWhatIsSelfCustodyCryptoRoute
   '/en/blog/what-to-do-after-winning-at-a-casino': typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
+  '/en/blog/why-is-the-apr-so-high': typeof EnBlogWhyIsTheAprSoHighRoute
   '/en/blog/withdraw-bitcoin-to-cash-app': typeof EnBlogWithdrawBitcoinToCashAppRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
@@ -2701,6 +2720,7 @@ export interface FileRouteTypes {
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
     | '/blog/piscina-de-liquidez-explicada'
+    | '/blog/por-que-el-apr-es-tan-alto'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/que-es-el-pan-y-snap-puerto-rico'
@@ -2839,6 +2859,7 @@ export interface FileRouteTypes {
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
     | '/en/blog/what-to-do-after-winning-at-a-casino'
+    | '/en/blog/why-is-the-apr-so-high'
     | '/en/blog/withdraw-bitcoin-to-cash-app'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
@@ -2972,6 +2993,7 @@ export interface FileRouteTypes {
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
     | '/blog/piscina-de-liquidez-explicada'
+    | '/blog/por-que-el-apr-es-tan-alto'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/que-es-el-pan-y-snap-puerto-rico'
@@ -3110,6 +3132,7 @@ export interface FileRouteTypes {
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
     | '/en/blog/what-to-do-after-winning-at-a-casino'
+    | '/en/blog/why-is-the-apr-so-high'
     | '/en/blog/withdraw-bitcoin-to-cash-app'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
@@ -3243,6 +3266,7 @@ export interface FileRouteTypes {
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
     | '/blog/piscina-de-liquidez-explicada'
+    | '/blog/por-que-el-apr-es-tan-alto'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/que-es-el-pan-y-snap-puerto-rico'
@@ -3381,6 +3405,7 @@ export interface FileRouteTypes {
     | '/en/blog/what-is-scam-likely-calls-defi-security'
     | '/en/blog/what-is-self-custody-crypto'
     | '/en/blog/what-to-do-after-winning-at-a-casino'
+    | '/en/blog/why-is-the-apr-so-high'
     | '/en/blog/withdraw-bitcoin-to-cash-app'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
@@ -3515,6 +3540,7 @@ export interface RootRouteChildren {
   BlogMiedoCaidaBitcoinHoldearRoute: typeof BlogMiedoCaidaBitcoinHoldearRoute
   BlogMitoHacerseMillonarioCriptoLeyesRoute: typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
   BlogPiscinaDeLiquidezExplicadaRoute: typeof BlogPiscinaDeLiquidezExplicadaRoute
+  BlogPorQueElAprEsTanAltoRoute: typeof BlogPorQueElAprEsTanAltoRoute
   BlogPrestamoRapidoNoLoQuemesBitcoinRoute: typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   BlogPrivacidadBitcoin35CentavosRoute: typeof BlogPrivacidadBitcoin35CentavosRoute
   BlogQueEsElPanYSnapPuertoRicoRoute: typeof BlogQueEsElPanYSnapPuertoRicoRoute
@@ -3653,6 +3679,7 @@ export interface RootRouteChildren {
   EnBlogWhatIsScamLikelyCallsDefiSecurityRoute: typeof EnBlogWhatIsScamLikelyCallsDefiSecurityRoute
   EnBlogWhatIsSelfCustodyCryptoRoute: typeof EnBlogWhatIsSelfCustodyCryptoRoute
   EnBlogWhatToDoAfterWinningAtACasinoRoute: typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
+  EnBlogWhyIsTheAprSoHighRoute: typeof EnBlogWhyIsTheAprSoHighRoute
   EnBlogWithdrawBitcoinToCashAppRoute: typeof EnBlogWithdrawBitcoinToCashAppRoute
   EnGuidesAddDollarsWithCoinbaseRoute: typeof EnGuidesAddDollarsWithCoinbaseRoute
   EnGuidesAvoidInvestmentScamsRoute: typeof EnGuidesAvoidInvestmentScamsRoute
@@ -4291,6 +4318,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/piscina-de-liquidez-explicada'
       fullPath: '/blog/piscina-de-liquidez-explicada'
       preLoaderRoute: typeof BlogPiscinaDeLiquidezExplicadaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/por-que-el-apr-es-tan-alto': {
+      id: '/blog/por-que-el-apr-es-tan-alto'
+      path: '/blog/por-que-el-apr-es-tan-alto'
+      fullPath: '/blog/por-que-el-apr-es-tan-alto'
+      preLoaderRoute: typeof BlogPorQueElAprEsTanAltoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/prestamo-rapido-no-lo-quemes-bitcoin': {
@@ -5259,6 +5293,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogWhatToDoAfterWinningAtACasinoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/why-is-the-apr-so-high': {
+      id: '/en/blog/why-is-the-apr-so-high'
+      path: '/en/blog/why-is-the-apr-so-high'
+      fullPath: '/en/blog/why-is-the-apr-so-high'
+      preLoaderRoute: typeof EnBlogWhyIsTheAprSoHighRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/withdraw-bitcoin-to-cash-app': {
       id: '/en/blog/withdraw-bitcoin-to-cash-app'
       path: '/en/blog/withdraw-bitcoin-to-cash-app'
@@ -5698,6 +5739,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogMitoHacerseMillonarioCriptoLeyesRoute:
     BlogMitoHacerseMillonarioCriptoLeyesRoute,
   BlogPiscinaDeLiquidezExplicadaRoute: BlogPiscinaDeLiquidezExplicadaRoute,
+  BlogPorQueElAprEsTanAltoRoute: BlogPorQueElAprEsTanAltoRoute,
   BlogPrestamoRapidoNoLoQuemesBitcoinRoute:
     BlogPrestamoRapidoNoLoQuemesBitcoinRoute,
   BlogPrivacidadBitcoin35CentavosRoute: BlogPrivacidadBitcoin35CentavosRoute,
@@ -5888,6 +5930,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogWhatIsSelfCustodyCryptoRoute: EnBlogWhatIsSelfCustodyCryptoRoute,
   EnBlogWhatToDoAfterWinningAtACasinoRoute:
     EnBlogWhatToDoAfterWinningAtACasinoRoute,
+  EnBlogWhyIsTheAprSoHighRoute: EnBlogWhyIsTheAprSoHighRoute,
   EnBlogWithdrawBitcoinToCashAppRoute: EnBlogWithdrawBitcoinToCashAppRoute,
   EnGuidesAddDollarsWithCoinbaseRoute: EnGuidesAddDollarsWithCoinbaseRoute,
   EnGuidesAvoidInvestmentScamsRoute: EnGuidesAvoidInvestmentScamsRoute,
