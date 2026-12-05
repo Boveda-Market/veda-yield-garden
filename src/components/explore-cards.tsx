@@ -6,7 +6,7 @@ import { useT } from "@/lib/i18n";
 export function ExploreCards({ onPortfolio = false }: { onPortfolio?: boolean }) {
   const t = useT();
   const items = [
-    { to: "/app" as const, icon: LayoutDashboard, title: t("Explorar bóvedas"), text: t("Rendimiento en vivo de $GTA6, $DCTY y $TRUMP.") },
+    { to: "/app" as const, icon: LayoutDashboard, title: t("Explorar bóvedas"), text: t("Rendimiento en vivo de Bitcoin, $Trump, $DCTY y $GTA6") },
     { to: "/mercados" as const, icon: Zap, title: t("Ver Doble o Nada"), text: t("Rondas de Bitcoin, Ethereum y SOL en tiempo real.") },
     ...(onPortfolio ? [] : [{ to: "/portfolio" as const, icon: PieChart, title: t("Conocer Mi Portafolio"), text: t("Así se ven tus intereses y gráficas al depositar.") }]),
   ];
