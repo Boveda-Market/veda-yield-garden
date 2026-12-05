@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Headset } from "lucide-react";
+import { ArrowRight, Headset, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GoogleButton } from "@/components/google-button";
 import { SofiaTour, type Station } from "@/components/app-tour";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { useT } from "@/lib/i18n";
+import { clearPendingDeposit, peekPendingDeposit } from "@/lib/resume-deposit";
 import { readWalletJourney, saveBitcoinAccessIntent, saveWalletJourney } from "@/lib/wallet-journey";
 
 export const WALLET_STATIONS: Station[] = [
@@ -41,10 +42,21 @@ export function WalletJourneyWelcome({ visitor = true }: { visitor?: boolean }) 
 export function BitcoinJourneyWelcome({ onOpenBitcoin }: { onOpenBitcoin: () => void }) {
   const t = useT();
   const [open, setOpen] = useState(false);
-  useEffect(() => { if (readWalletJourney() === "catalog") setOpen(true); }, []);
-  return <div className="mb-3 flex items-center justify-between gap-2 border-b border-sofia-text/20 pb-3">
-    <p className="flex min-w-0 items-center gap-2 text-sm font-medium"><Headset size={20} className="shrink-0 text-sofia-text" />{t("¿Creamos tu primera Bóveda Bitcoin?")}</p>
-    <Button variant="outline" className="min-h-11 shrink-0 border-sofia-text/30 text-sofia-text" onClick={() => { saveWalletJourney("catalog"); setOpen(true); }}>{t("Continuar con Sofía")}</Button>
+  const [restartable, setRestartable] = useState(false);
+  useEffect(() => {
+    const stage = readWalletJourney();
+    if (stage === "catalog") setOpen(true);
+    setRestartable(stage !== null || peekPendingDeposit() !== null);
+  }, []);
+  const start = () => { saveWalletJourney("catalog"); setRestartable(true); setOpen(true); };
+  // Starting over forgets the previous draft only: no session, no quote, no authorization.
+  const restart = () => { clearPendingDeposit(); saveWalletJourney("catalog"); setRestartable(true); setOpen(true); };
+  return <div className="mb-3 border-b border-sofia-text/20 pb-3">
+    <div className="flex items-center justify-between gap-2">
+      <p className="flex min-w-0 items-center gap-2 text-sm font-medium"><Headset size={20} className="shrink-0 text-sofia-text" />{t("¿Creamos tu primera Bóveda Bitcoin?")}</p>
+      <Button variant="outline" className="min-h-11 shrink-0 border-sofia-text/30 text-sofia-text" onClick={start}>{t("Continuar con Sofía")}</Button>
+    </div>
+    {restartable && <Button variant="link" className="mt-1 h-auto min-h-11 w-full justify-end gap-1.5 px-0 text-xs font-semibold text-muted-foreground" onClick={restart}><RotateCcw size={13} aria-hidden />{t("Comenzar de nuevo")}</Button>}
     <SofiaTour open={open} onClose={() => setOpen(false)} stations={BITCOIN_STATIONS} finishLabel={t("Ver Bóveda Bitcoin")} onFinish={onOpenBitcoin} />
   </div>;
 }

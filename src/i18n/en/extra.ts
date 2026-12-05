@@ -21,6 +21,7 @@ export const extra: Record<string, string> = {
   "Explorar Bóvedas ahora": "Explore Vaults now",
   "¿Creamos tu primera Bóveda Bitcoin?": "Shall we create your first Bitcoin Vault?",
   "Continuar con Sofía": "Continue with Sophia",
+  "Comenzar de nuevo": "Start over",
   "Ver Bóveda Bitcoin": "View Bitcoin Vault",
   "Comenzar con $20": "Start with $20",
   "Añadir dólares para continuar": "Add dollars to continue",
