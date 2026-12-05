@@ -63,7 +63,7 @@ export function HotVaultCard({ vault, owned, ownedLink, hasPosition, depositDisa
       </HotBanner>
       <div className="flex flex-1 flex-col p-2 sm:p-3">
         <p className="flex items-center gap-1.5 text-[11px] font-semibold text-hot-muted"><PulseChip pulse={pulse} /></p>
-        <div data-sofia="vault-stats" data-sofia-link={`https://solscan.io/account/${vault.pool}`} className="flex flex-wrap items-baseline gap-x-2">
+        <div data-sofia="vault-stats" data-sofia-link={`https://www.meteora.ag/dlmm/${vault.pool}`} className="flex flex-wrap items-baseline gap-x-2">
           <p key={apr ?? "x"} className="animate-count-pop bg-[image:var(--gradient-hot)] bg-clip-text font-display text-4xl font-black leading-tight text-transparent tabular-nums">{apr == null ? "—" : `${apr.toLocaleString("es-MX", { maximumFractionDigits: 0 })}%`}</p>
           <p className="text-[10px] font-medium leading-tight text-hot-muted sm:text-[11px]">{y.isPending ? t("Consultando el pool…") : t("APR estimado · intereses 24 h")}</p>
         </div>
