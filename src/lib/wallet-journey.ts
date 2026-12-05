@@ -1,3 +1,5 @@
+import { savePendingDeposit } from "@/lib/resume-deposit";
+
 /** Display-only handoff between tours. Never stores a session, quote or permission. */
 export const WALLET_JOURNEY_KEY = "boveda:wallet-journey:v1";
 export const WALLET_JOURNEY_MS = 30 * 60_000;
@@ -10,6 +12,12 @@ const browserStore = (): Store => {
 export function saveWalletJourney(stage: JourneyStage, store: Store = browserStore(), now = Date.now()) {
   try { store.setItem(WALLET_JOURNEY_KEY, JSON.stringify({ stage, at: now })); } catch { /* guidance is optional */ }
 }
+/** Direct Google access from Billetera: retain only the $20 Bitcoin product intent for the normal post-login host. */
+export function saveBitcoinAccessIntent(store: Store = browserStore(), now = Date.now()) {
+  savePendingDeposit({ vaultId: "btc", amount: BITCOIN_START_AMOUNT }, store, now);
+  saveWalletJourney("deposit", store, now);
+}
+
 export function clearWalletJourney(store: Pick<Storage, "removeItem"> = browserStore()) {
   try { store.removeItem(WALLET_JOURNEY_KEY); } catch { /* optional storage */ }
 }

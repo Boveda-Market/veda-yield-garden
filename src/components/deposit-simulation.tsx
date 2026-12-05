@@ -30,6 +30,7 @@ import { depositQuote, QUOTE_PRESETS } from "@/lib/deposit-quote";
 import { fetchPoolStats, coinLabel } from "@/lib/pool-stats";
 import { formatCoinPrice } from "@/lib/format-price";
 import { FirstDepositSteps, StepDots } from "@/components/first-deposit-steps";
+import { DepositAutopilot } from "@/components/deposit-autopilot";
 import { hasOwnFunds } from "@/lib/explore-state";
 import { FIRST_DEPOSIT_DEFAULT } from "@/lib/first-deposit";
 import { clearWalletJourney, readWalletJourney } from "@/lib/wallet-journey";
@@ -152,7 +153,7 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
     </dl>}
     {!position && !migrate && <p role="note" className="rounded-xl border border-border p-3 text-xs leading-5 text-muted-foreground">{t("Tu capital se combina con la otra moneda de la bóveda y su valor fluctuará con el precio de mercado, mientras acumulas intereses en cada operación.")} <a href="/faq#vaults-fluctuation" className="underline">{t("¿Por qué cambia mi balance?")}</a></p>}
     </>}
-    {!done && !migrate && isDlmmVault(vault.id) && <RangeAlertsGate />}
+    {!done && !migrate && isDlmmVault(vault.id) && <><DepositAutopilot /><RangeAlertsGate /></>}
     {/* First vault only (first-account activation fee quoted): keep the one-tap promise in view right above the confirm button. */}
     {!done && !busy && !position && !migrate && activationQ.data?.fee === ACTIVATION_FEE_MICRO && <OneTapNote />}
     <div data-sofia="confirm" data-sheet-actions={done ? undefined : ""} className={done ? undefined : "sticky -bottom-5 z-10 -mx-5 -mb-5 grid gap-2 border-t border-border bg-background/95 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6"}>{wallet ? <PilotDeposit usdc={usdc} autoStart={migrate} vaultId={vault.id} amount={amount} position={position} migrate={migrate} onBusyChange={setBusy} onAmountFit={setAmount} onClose={onClose} onDoneChange={setDone} /> : <><div className="grid grid-cols-[auto_1fr] gap-2"><Button type="button" variant="outline" size="lg" onClick={() => { clearPendingDeposit(); clearResumeDeposit(); onClose(); }}>{t("Cancelar")}</Button><Button type="button" className="w-full" size="lg" disabled={!quote || typed == null || typed < 500_000n || typed > MAX_MICRO} onClick={() => { savePendingDeposit({ vaultId: vault.id, amount }); setLogin(true); }}>{t("Confirmar")}</Button></div><p className="text-center text-xs text-muted-foreground">{t("Esta es la cotización de una cuenta nueva. Al entrar te traemos de vuelta aquí.")}</p><LoginSheet open={login} onOpenChange={setLogin} title={t("Entra para confirmar tu depósito")} body={t("Al entrar te llevamos directo a {v} para depositar.", { v: t(vault.name) })} /></>}</div>

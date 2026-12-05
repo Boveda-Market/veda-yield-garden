@@ -1,11 +1,15 @@
 /** English strings for the homepage, wallet, portfolio, operation dialogs, affiliates and account redesigns. */
 export const extra: Record<string, string> = {
-  "Esta guía te llevará por los pasos necesarios para comenzar una reserva personal de Bitcoin desde $20. Te acompaño a conocer las bóvedas inteligentes.": "This guide will walk you through the steps to start a personal Bitcoin reserve from $20. I'll help you discover smart vaults.",
+  "Puedes comenzar desde $20 hasta $5,000, el límite del sistema. Si todavía no tienes cuenta, crearás tu billetera con Google; después añadirás dólares y revisarás el depósito. El Piloto Automático requiere tu permiso.": "You can start from $20 up to $5,000, the system limit. If you don't have an account yet, you'll create your wallet with Google; then you'll add dollars and review the deposit. Autopilot requires your permission.",
   "Si ya tienes experiencia en DeFi, puedes comenzar con Google. El sistema creará una billetera nueva de autocustodia con tecnología de Privy. Bóveda Market no custodia tus llaves ni tus fondos.": "If you already have DeFi experience, you can start with Google. The system will create a new self-custodial wallet using Privy's technology. Bóveda Market does not custody your keys or funds.",
   "¿Crees que eres bueno adivinando el precio de Bitcoin? En Doble o Nada puedes predecir si sube o baja en los próximos 5 minutos. El premio depende de las probabilidades al entrar; puedes perder todo lo apostado. Mi Portafolio muestra tus posiciones e intereses.": "Think you're good at guessing Bitcoin's price? In Double or Nothing, you can predict whether it rises or falls over the next 5 minutes. The payout depends on the odds when you enter; you can lose your entire stake. My Portfolio shows your positions and interest.",
   "Consejo de manejo de riesgo": "Risk-management advice",
   "Regla de oro: deposita solo lo que estés dispuesto a arriesgar, nunca dinero que necesites para tus gastos esenciales o deudas. Comienza con poco ($20) para familiarizarte con las fluctuaciones y la pérdida impermanente antes de sumar más capital.": "Golden rule: deposit only what you are willing to risk, never money you need for essential expenses or debts. Start small ($20) to get familiar with price swings and impermanent loss before adding more capital.",
   "Seguridad y recuperación": "Safety and recovery",
+  "Piloto automático incluido": "Autopilot included",
+  "Autorizar Piloto Automático": "Authorize Autopilot",
+  "Autorizando Piloto Automático…": "Authorizing Autopilot…",
+  "No se pudo verificar el permiso. Inténtalo de nuevo; no se movieron fondos.": "The permission could not be verified. Try again; no funds were moved.",
   "Oprime Continuar para comenzar tu primera reserva estratégica personal de Bitcoin. Seguiré contigo paso a paso.": "Press Continue to start your first personal strategic Bitcoin reserve. I'll stay with you step by step.",
   "Te acompaño a tu primera bóveda inteligente.": "I'll guide you to your first smart vault.",
   "Tu reserva personal de Bitcoin desde $20": "Your personal Bitcoin reserve from $20",

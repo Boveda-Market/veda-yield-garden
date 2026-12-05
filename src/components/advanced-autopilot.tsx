@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { useI18n } from "@/lib/i18n";
 import { autopilotStatus, disableAutopilot, enableAutopilot } from "@/lib/autopilot.functions";
-import { autopilotReminderDue } from "@/lib/advanced-wallet";
+import { autopilotDisconnectAllowed, autopilotReminderDue } from "@/lib/advanced-wallet";
 import { useAutopilot } from "@/components/autopilot-toggle";
 import { Input } from "@/components/ui/input";
 import { prepareImportKey, walletImportFailure } from "@/lib/wallet-import";
@@ -32,7 +32,7 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
   useEffect(() => () => { if (keyInput.current) keyInput.current.value = ""; }, []);
   useEffect(() => { setDismissed(false); setError(null); setFormOpen(false); setShowKey(false); setDisconnectOpen(false); if (keyInput.current) keyInput.current.value = ""; }, [session.walletAddress, session.loginCount]);
   const active = status?.enabled === true;
-  const canDisconnect = !!session.autopilot && (status?.permissionGranted === true || active);
+  const canDisconnect = autopilotDisconnectAllowed(session.externalWallet, !!session.autopilot && (status?.permissionGranted === true || active));
   if (reminder && (!session.externalWallet || dismissed || !autopilotReminderDue(session.loginCount ?? 0, active))) return null;
   const activate = async () => {
     const permission = session.autopilot;

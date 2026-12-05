@@ -15,6 +15,7 @@ vi.mock("@/lib/back-close", () => ({ BackToClose: () => null }));
 vi.mock("@/components/buy-usdc", () => ({ BuyUsdc: (props: { resume: { vaultId: string; amount: string }; needMicro: bigint; label: string }) => <button onClick={() => mock.buy(props)}>{props.label}</button> }));
 vi.mock("@/components/deposit-simulation", () => ({ DepositSimulation: (props: { initialAmount: string; vault: { id: string } }) => { mock.deposit(props); return <output aria-label="Restored amount">{props.vault.id}:{props.initialAmount}</output>; } }));
 vi.mock("@/components/strategy-deposit", () => ({ StrategyDeposit: () => null }));
+vi.mock("@/components/deposit-autopilot", () => ({ DepositAutopilot: () => null }));
 vi.mock("@/lib/strategy-flow", () => ({ readStrategyJournal: () => null }));
 const session: BovedaSession = { ready: true, authenticated: true, userId: "did:privy:test", label: "Test", walletAddress: "test-wallet", error: null, beginnerGuides: true, login: vi.fn(), logout: vi.fn(), signAndSend: vi.fn() };
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); vi.clearAllMocks(); vi.useFakeTimers(); });

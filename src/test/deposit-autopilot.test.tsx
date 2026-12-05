@@ -1,0 +1,42 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({ grant: vi.fn(), enable: vi.fn(), verify: vi.fn(), set: vi.fn(), invalidate: vi.fn(), active: false }));
+vi.mock("@/components/autopilot-toggle", () => ({ useAutopilot: () => ({ wallet: "test-wallet", status: { enabled: mocks.active }, session: { autopilot: { grant: mocks.grant, revoke: vi.fn() } } }) }));
+vi.mock("@/lib/autopilot.functions", () => ({ enableAutopilot: mocks.enable, autopilotStatus: mocks.verify }));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ setQueryData: mocks.set, invalidateQueries: mocks.invalidate }) }));
+
+import { DepositAutopilot } from "@/components/deposit-autopilot";
+
+beforeEach(() => { mocks.active = false; mocks.grant.mockResolvedValue(undefined); mocks.enable.mockResolvedValue({ enabled: true }); mocks.verify.mockResolvedValue({ enabled: true, permissionGranted: true }); mocks.invalidate.mockResolvedValue(undefined); });
+afterEach(() => { cleanup(); vi.clearAllMocks(); });
+
+describe("deposit Autopilot permission", () => {
+  it("shows the included indicator without requesting permission during ordinary review", () => {
+    render(<DepositAutopilot />);
+    expect(screen.getByText("Piloto automático incluido")).toBeInTheDocument();
+    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
+    expect(mocks.grant).not.toHaveBeenCalled();
+  });
+  it("requires an explicit switch and verifies the same rebalance-only permission", async () => {
+    const ready = vi.fn();
+    const view = render(<DepositAutopilot authorization onAuthorizedChange={ready} />);
+    fireEvent.click(screen.getByRole("switch", { name: "Autorizar Piloto Automático" }));
+    await waitFor(() => expect(mocks.verify).toHaveBeenCalledWith({ data: { wallet: "test-wallet" } }));
+    expect(mocks.grant).toHaveBeenCalledOnce();
+    expect(mocks.enable).toHaveBeenCalledWith({ data: { wallet: "test-wallet" } });
+    expect(mocks.set).toHaveBeenCalledWith(["autopilot", "test-wallet"], { enabled: true, permissionGranted: true });
+    mocks.active = true;
+    view.rerender(<DepositAutopilot authorization onAuthorizedChange={ready} />);
+    await waitFor(() => expect(ready).toHaveBeenLastCalledWith(true));
+  });
+  it("does not report activation when fresh verification fails", async () => {
+    mocks.verify.mockResolvedValue({ enabled: false, permissionGranted: true });
+    const ready = vi.fn();
+    render(<DepositAutopilot authorization onAuthorizedChange={ready} />);
+    fireEvent.click(screen.getByRole("switch"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("no se movieron fondos");
+    expect(ready).not.toHaveBeenCalledWith(true);
+  });
+});

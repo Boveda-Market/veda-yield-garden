@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Simulador interactivo exclusivo de /admin: recorrido nuevo con Sofía, Google simulado, permiso del piloto, recarga, revisión, comprobante y reinicio; aislado de sesiones, fondos y operaciones reales. Recorrido completo ES y acceso directo EN verificados en celular/escritorio, sin cortes ni errores.
+- [x] Acceso directo Billetera → Google → Bóveda Bitcoin con $20 y apertura automática; permiso explícito del piloto para cuentas Google sin opción de apagado, conservando desconexión de llaves externas y apagado global del operador. 92 pruebas pasan; intento de navegador verificado sin firma. La ejecución real con Google y fondos sigue en su tarea pendiente.
+
 - [x] Tour de visitantes ES/EN actualizado, paso compacto de pérdida impermanente enlazado a artículo de seguridad, llaves y DeFi; recorrido Billetera → guía → Bitcoin y blog verificados web/celular, portada cargada y Día/Noche comprobados; 8 pruebas pasan, sin alterar operaciones ni publicar el sitio.
 
 - [x] Recorridos conectados Billetera → Bitcoin → acceso con $20, guía contextual de recarga/revisión y continuidad de sesión; ES/EN, Día/Noche y web/celular verificados; 55 pruebas pasan sin firma desde el tour.

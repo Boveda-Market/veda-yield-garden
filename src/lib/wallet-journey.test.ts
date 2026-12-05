@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { BITCOIN_START_AMOUNT, readWalletJourney, saveWalletJourney, WALLET_JOURNEY_KEY, WALLET_JOURNEY_MS } from "./wallet-journey";
+import { BITCOIN_START_AMOUNT, readWalletJourney, saveBitcoinAccessIntent, saveWalletJourney, WALLET_JOURNEY_KEY, WALLET_JOURNEY_MS } from "./wallet-journey";
+import { peekPendingDeposit } from "./resume-deposit";
 const storage = () => {
   const map = new Map<string, string>();
   return { getItem: (key: string) => map.get(key) ?? null, setItem: (key: string, value: string) => { map.set(key, value); }, removeItem: (key: string) => { map.delete(key); } };
 };
 describe("connected visitor journey", () => {
   it("starts Bitcoin at the requested $20", () => { expect(BITCOIN_START_AMOUNT).toBe("20"); });
+  it("direct Google access preserves the $20 Bitcoin draft without authorization", () => {
+    const store = storage(); saveBitcoinAccessIntent(store, 100);
+    expect(peekPendingDeposit(store, 101)).toMatchObject({ vaultId: "btc", amount: "20" });
+    expect(readWalletJourney(store, 101)).toBe("deposit");
+  });
   it("keeps the deposit handoff across login without any authorization", () => {
     const store = storage(); saveWalletJourney("deposit", store, 100);
     expect(readWalletJourney(store, 101)).toBe("deposit");

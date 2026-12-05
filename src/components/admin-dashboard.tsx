@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Suspense, useEffect, useState } from "react";
 import { ANNOUNCEMENTS, readPublished } from "@/lib/announcements";
 import { Link } from "@tanstack/react-router";
-import { Activity, Eye, PenLine, LayoutDashboard, Megaphone, ShieldCheck, Users, Wallet } from "lucide-react";
+import { Activity, Eye, PenLine, LayoutDashboard, Megaphone, ShieldCheck, Smartphone, Users, Wallet } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { AFFILIATE_PAYOUT_WALLET } from "@/lib/affiliate";
@@ -19,6 +19,7 @@ const BlogIdeasAdmin = lazyWithReload(() => import("./blog-ideas-admin").then((m
 const CardPreviewAdmin = lazyWithReload(() => import("./card-preview-admin").then((m) => ({ default: m.CardPreviewAdmin })));
 const WalletPolicyAdmin = lazyWithReload(() => import("./wallet-policy-admin").then((m) => ({ default: m.WalletPolicyAdmin })));
 const AdminUsers = lazyWithReload(() => import("./admin-users").then((m) => ({ default: m.AdminUsers })));
+const UserSimulatorAdmin = lazyWithReload(() => import("./user-simulator-admin").then((m) => ({ default: m.UserSimulatorAdmin })));
 
 const SECTIONS = [
   { key: "resumen", label: "Resumen", hint: "Lo que necesita atención", icon: LayoutDashboard },
@@ -28,6 +29,7 @@ const SECTIONS = [
   { key: "blog", label: "Blog", hint: "Ideas de temas con búsquedas reales", icon: PenLine },
   { key: "seguridad", label: "Seguridad y Estado", hint: "Acceso de wallets y monitor", icon: ShieldCheck },
   { key: "vista", label: "Vista previa", hint: "Tarjetas y pasos tal como los ve el usuario", icon: Eye },
+  { key: "simulador", label: "Simulador", hint: "Recorrido completo de un usuario nuevo", icon: Smartphone },
 ] as const;
 type Section = (typeof SECTIONS)[number]["key"];
 const STORE = "boveda:admin-section";
@@ -106,6 +108,7 @@ function OperatorPanel({ section, go, latest }: { section: Section; go: (s: stri
           {section === "blog" && <div className={box}><BlogIdeasAdmin /></div>}
           {section === "seguridad" && <div className={box}><Block title={t("Control de acceso")}><WalletPolicyAdmin /></Block><Block title={t("Monitor del sistema")}><Link to="/status" className="flex items-center justify-between rounded-2xl border border-border bg-card p-5 hover:bg-secondary"><span className="flex items-center gap-2 font-medium"><Activity size={18} className="text-primary" />{t("Ver estado en vivo de los servicios")}</span><span aria-hidden>→</span></Link></Block></div>}
           {section === "vista" && <CardPreviewAdmin />}
+          {section === "simulador" && <UserSimulatorAdmin />}
         </Suspense>
       </main>
     </div>

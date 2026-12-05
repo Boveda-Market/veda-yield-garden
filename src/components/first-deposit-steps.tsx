@@ -10,6 +10,8 @@ import type { Vault } from "@/lib/vaults";
 import { SofiaGuide } from "@/components/sofia-guide";
 import { FIRST_FUND_STEPS, FIRST_FUND_METHOD_STEPS } from "@/lib/sofia-guide";
 import { clearWalletJourney, readWalletJourney } from "@/lib/wallet-journey";
+import { DepositAutopilot } from "@/components/deposit-autopilot";
+import { useBovedaSession } from "@/hooks/use-boveda-session";
 
 const usd = (m: bigint) => `$${(Number(m) / 1e6).toFixed(2)}`;
 
@@ -25,6 +27,9 @@ export function StepDots({ step }: { step: 1 | 2 | 3 }) {
 export function FirstDepositSteps({ vault, amount, setAmount, fee, onClose }: { vault: Vault; amount: string; setAmount: (v: string) => void; fee: bigint; onClose: () => void }) {
   const t = useT();
   const [step, setStep] = useState<1 | 2>(1);
+  const session = useBovedaSession();
+  const pilotRequired = session.beginnerGuides === true && !!session.autopilot;
+  const [pilotReady, setPilotReady] = useState(false);
   const typed = decimalToUnits(amount || "0", 6);
   const valid = typed != null && typed >= 500_000n && typed <= 5_000_000_000n;
   const total = valid ? firstDepositTotal(typed, fee) : null;
@@ -47,10 +52,11 @@ export function FirstDepositSteps({ vault, amount, setAmount, fee, onClose }: { 
       <p className="font-display text-lg font-bold">{t("Añade {x} a tu billetera", { x: total != null ? usd(total) : "" })}</p>
       <p className="text-sm text-muted-foreground">{t("Compra dólares o tráelos desde otra app. Cuando lleguen, revisarás una cotización nueva para abrir tu bóveda.")}</p>
     </>}
+    <DepositAutopilot authorization={pilotRequired} onAuthorizedChange={setPilotReady} />
     <div data-sheet-actions="" className="sticky -bottom-5 z-10 -mx-5 -mb-5 grid gap-2 border-t border-border bg-background/95 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6">
       {step === 1 ? <div className="grid grid-cols-[auto_1fr] gap-2">
         <Button type="button" variant="outline" size="lg" onClick={cancel}>{t("Cancelar")}</Button>
-        <Button data-sofia="first-continue" type="button" size="lg" disabled={total == null} onClick={() => setStep(2)}>{t("Continuar")}</Button>
+        <Button data-sofia="first-continue" type="button" size="lg" disabled={total == null || (pilotRequired && !pilotReady)} onClick={() => setStep(2)}>{t("Continuar")}</Button>
       </div> : <>
         {total != null && <div data-sofia="first-funding"><BuyUsdc className="w-full" resume={{ vaultId: vault.id, amount }} needMicro={total} label={t("Añadir dólares para continuar")} /></div>}
         <div className="grid grid-cols-2 gap-2">

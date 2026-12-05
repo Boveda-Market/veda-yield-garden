@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autopilotReminderDue, exactAutopilotPermission, showBeginnerGuides } from "@/lib/advanced-wallet";
+import { autopilotDisconnectAllowed, autopilotReminderDue, exactAutopilotPermission, showBeginnerGuides } from "@/lib/advanced-wallet";
 import { AUTOPILOT_POLICY_ID, AUTOPILOT_SIGNER_ID } from "@/lib/autopilot";
 
 describe("advanced wallet rules", () => {
@@ -8,6 +8,12 @@ describe("advanced wallet rules", () => {
     expect(showBeginnerGuides(false, [{ type: "google_oauth" }])).toBe(false);
     expect(showBeginnerGuides(true, [{ type: "email" }])).toBe(false);
     expect(showBeginnerGuides(false, [{ type: "wallet" }])).toBe(false);
+  });
+  it("allows key disconnection for external wallets, never an off switch for Google beginners", () => {
+    expect(autopilotDisconnectAllowed(false, true)).toBe(false);
+    expect(autopilotDisconnectAllowed(undefined, true)).toBe(false);
+    expect(autopilotDisconnectAllowed(true, true)).toBe(true);
+    expect(autopilotDisconnectAllowed(true, false)).toBe(false);
   });
   it("offers benefits every 10 logins only without authorization", () => {
     expect(autopilotReminderDue(10, false)).toBe(true);

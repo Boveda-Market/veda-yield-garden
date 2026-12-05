@@ -3,6 +3,11 @@ export function showBeginnerGuides(embedded: boolean, linked: readonly { type: s
   return embedded && linked.some((account) => account.type === "google_oauth");
 }
 
+/** Only external-wallet holders see key disconnection; Google beginners never get an Autopilot off switch. */
+export function autopilotDisconnectAllowed(externalWallet: boolean | undefined, hasPermission: boolean): boolean {
+  return externalWallet === true && hasPermission;
+}
+
 export function autopilotReminderDue(logins: number, authorized: boolean): boolean {
   return !authorized && Number.isSafeInteger(logins) && logins > 0 && logins % 10 === 0;
 }
