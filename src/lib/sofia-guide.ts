@@ -7,7 +7,7 @@ export const GUIDE_OFFER_MS = 8_000;
 export type GuideStep = { target: string; es: string; en: string; portfolio?: true };
 export const BITCOIN_CARD_STEPS: GuideStep[] = [
   { target: "[data-sofia='vault-stats']", es: "Estos son los datos actuales del mercado, no una promesa. Los intereses dependen de los intercambios y el valor de tu reserva puede bajar.", en: "These are current market figures, not a promise. Interest depends on trades and your reserve's value can fall." },
-  { target: "[data-sofia='vault-deposit']", es: "Comienza con $20. Si todavía no tienes cuenta, crearás tu wallet con Google; después añadirás dólares y revisarás el depósito. El Piloto Automático requiere tu permiso.", en: "Start with $20. If you don't have an account yet, create your wallet with Google; then add dollars and review your deposit. Autopilot requires your permission." },
+  { target: "[data-sofia='vault-deposit']", es: "Comienza con $20. Si todavía no tienes cuenta, crearás tu wallet con Google; después añadirás dólares y revisarás el depósito.", en: "Start with $20. If you don't have an account yet, create your wallet with Google; then add dollars and review your deposit." },
 ];
 export const FIRST_FUND_STEPS: GuideStep[] = [
   { target: "[data-sofia='first-amount']", es: "Tu billetera está activa. Conservamos la cantidad que elegiste. Puedes cambiarla aquí antes de continuar.", en: "Your wallet is active. We kept your chosen amount. You can change it here before continuing." },
