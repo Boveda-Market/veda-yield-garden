@@ -18,6 +18,17 @@ export const autopilotStatus = createServerFn({ method: "POST" })
     const { data: row, error } = await db.from("autopilot_enrollments").select("enabled, updated_at, last_rebalance_at, last_signature, last_gains_usd, last_result").eq("wallet", data.wallet).eq("privy_user_id", context.privyUserId).maybeSingle();
     if (error) throw new Error("No se pudo verificar el piloto automático.");
     const r = row as { enabled: boolean; updated_at: string; last_rebalance_at: string | null; last_signature: string | null; last_gains_usd: number | string | null; last_result: string | null } | null;
+    // The wallet row is a compatibility summary, never the pending-operation gate.
+    // Read the latest successful per-position receipt so a sibling's failure cannot mislabel it.
+    const { data: receipts, error: receiptError } = await db.from("autopilot_positions").select("last_rebalance_at, last_signature, last_gains_usd, last_result").eq("wallet", data.wallet).eq("state", "confirmed").order("last_rebalance_at", { ascending: false }).limit(1);
+    if (receiptError) throw new Error("No se pudo verificar el piloto automático.");
+    const latest = receipts?.[0];
+    if (r && latest) {
+      r.last_rebalance_at = latest.last_rebalance_at;
+      r.last_signature = latest.last_signature;
+      r.last_gains_usd = latest.last_gains_usd;
+      r.last_result = latest.last_result;
+    }
     const { autopilotFailures, vaultFromResult, gainsDestinationFromResult } = await import("@/lib/autopilot");
     let authorized = false;
     let permissionGranted = false;

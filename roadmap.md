@@ -77,3 +77,11 @@
 - [x] Menú de Coinbase restaurado con tres opciones en orden: Comprar dólares, ¿Traes cbBTC o TRUMP? (Sofía) y Enviar dólares desde mi Coinbase; sin la tarjeta de texto, logo en «Comprar dólares» y volver en la cabecera.
 
 - [x] Paso 4 del tour como consejo de manejo de riesgo de Sofía (Opción 1) con gemelo EN; artículo de seguridad con sección «Decide cuánto arriesgar» ES/EN y secciones renumeradas; la burbuja del tour ahora crece para mostrar el enlace sin cortar el texto (5 estaciones ES/EN sin desborde); 13 pruebas pasan.
+
+## Piloto automático independiente
+
+- [x] Auditar las cinco billeteras inscritas: tres esperas antiguas contrastadas con dos fuentes y desbloqueadas; la cuarta bóveda está dentro de rango y la quinta no tiene bóvedas abiertas.
+- [x] Separar estado, confirmaciones y reintentos por posición; conservar permiso compartido, límites y firma segura; proteger la transición desde el cron anterior.
+- [x] Recuperar firmas vencidas mediante vigencia comprobada en la red, sin interpretar fallos de lectura como vencimiento; avisar solo éxitos.
+- [x] Suite general: 212 archivos y 1,117 pruebas verdes; validación final adicional: 32 pruebas verdes. Recuperación de la firma real verificada sin firma ni envío; registros privados con acceso solo del servicio protegido.
+- [ ] Publicar la nueva versión y confirmar el siguiente rebalanceo real: requiere autorización para publicar; no se ejecutaron movimientos durante esta revisión.

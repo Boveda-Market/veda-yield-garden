@@ -1,8 +1,11 @@
+import bs58 from "bs58";
+import { Buffer } from "buffer";
+import { reconcilePilotReceipt, type PositionPilot } from "@/lib/autopilot-receipt.server";
 import type { Connection } from "@solana/web3.js";
 import { exactAutopilotPermission } from "@/lib/advanced-wallet";
 import type { MonitorRow } from "@/lib/status-monitor";
 import { AUTOPILOT_POLICY_ID, AUTOPILOT_PROGRAMS, AUTOPILOT_SIGNER_ID, PRIVY_APP_ID, privyWalletRpc } from "@/lib/privy-signer";
-import { AUTOPILOT_MEMO, AUTOPILOT_FEE_ATA, AUTOPILOT_MAX_IMPACT_PCT, AUTOPILOT_MAX_PER_RUN, autopilotAttemptKey, autopilotPositionDecision, autopilotDoneText, vaultTag, vaultFromResult, gainsDestinationFromResult, onlyAllowedPrograms, privyLimitError, PRIVY_LIMIT_ALERT_MS, withFailure, type AutopilotRow } from "@/lib/autopilot";
+import { AUTOPILOT_MEMO, AUTOPILOT_FEE_ATA, AUTOPILOT_MAX_IMPACT_PCT, AUTOPILOT_MAX_PER_RUN, autopilotAttemptKey, autopilotPositionDecision, autopilotDoneText, vaultTag, vaultFromResult, gainsDestinationFromResult, onlyAllowedPrograms, withFailure, type AutopilotRow } from "@/lib/autopilot";
 
 type Db = { from: (t: string) => any };
 type Enrollment = AutopilotRow & { last_result?: string | null; wallet: string; privy_user_id: string; wallet_id: string };
@@ -32,131 +35,162 @@ export async function hasAutopilotSigner(walletId: string, secret: string): Prom
   catch { return false; }
 }
 
-/**
- * One Autopilot pass (2-min status cron): for every enabled wallet, re-centre range positions that stayed out of range
- * past AUTOPILOT_WAIT_MS (failures retry per position after AUTOPILOT_RETRY_MS). The transaction is the same simulated, owner-verified rebalance
- * the user would sign by hand; it is signed by the user's own Privy wallet through the delegated signer, whose Privy
- * policy only allows the rebalance programs. Anything unusual is skipped and the regular alert stays the fallback.
- */
+/** Per-position receipts and retries; the wallet lease only serializes signing work,
+ * never waiting for another vault's confirmation. Permission remains wallet-wide. */
 export async function runAutopilot(opts: { db: Db; connection: Connection; rows: Map<string, MonitorRow>; now: number; alert: (privyUserId: string, html: string, button: { text: string; url: string }) => Promise<unknown>; vaultName: (id: string) => string }) {
   const appSecret = process.env["PRIVY_APP_SECRET"], seed = process.env["PRIVY_AUTOPILOT_KEY_SEED"];
   if (!appSecret || !seed) return 0;
   const { db, connection, now } = opts;
-  const { data } = await db.from("autopilot_enrollments").select("*").eq("enabled", true).limit(100);
+  const { data, error } = await db.from("autopilot_enrollments").select("*").eq("enabled", true).order("last_attempt_at", { ascending: true, nullsFirst: true }).limit(100);
+  if (error) return 0;
   const list = (data ?? []) as Enrollment[];
-  if (!list.length) return 0;
   const { PublicKey, VersionedTransaction } = await import("@solana/web3.js");
   const { readDlmmPositions, simulateDlmmRebalance, dlmmConfig } = await import("@/lib/dlmm.server");
   const { rangeKey } = await import("@/lib/dlmm");
   const { autopilotFallingReinvestOn } = await import("@/lib/autopilot-policy.server");
   const fallingReinvest = await autopilotFallingReinvestOn();
   const iso = new Date(now).toISOString();
-  const save = (wallet: string, patch: Record<string, unknown>) => db.from("autopilot_enrollments").update({ ...patch, updated_at: iso }).eq("wallet", wallet);
-  const fail = (e: Enrollment, msg: string) => { e.last_result = withFailure(e.last_result, msg); return save(e.wallet, { last_result: e.last_result }); };
-  let done = 0;
+  const saveWallet = (wallet: string, patch: Record<string, unknown>) => db.from("autopilot_enrollments").update({ ...patch, updated_at: iso }).eq("wallet", wallet);
+  let done = 0, attempts = 0;
   for (const e of list) {
-    if (done >= AUTOPILOT_MAX_PER_RUN) break;
-    // Reconcile: a rebalance sent last cycle that confirmed after we stopped waiting still gets its record and alert.
-    const lastSig = (e as { last_signature?: string | null }).last_signature;
-    if (lastSig && /Sin confirmación|confirmando/.test(e.last_result ?? "")) {
-      const st = (await connection.getSignatureStatuses([lastSig], { searchTransactionHistory: true }).catch(() => null))?.value[0];
-      if (st && !st.err && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) {
-        const pendingGains = (e as { last_gains_usd?: number | null }).last_gains_usd ?? null;
-        const vid = vaultFromResult(e.last_result) ?? "gta6";
-        const destination = gainsDestinationFromResult(e.last_result);
-        await save(e.wallet, { last_rebalance_at: iso, last_result: "Rebalanceada" + vaultTag(vid) + ` ·g=${destination}` });
-        e.last_rebalance_at = iso; e.last_result = "Rebalanceada" + vaultTag(vid) + ` ·g=${destination}`;
-        await opts.alert(e.privy_user_id, autopilotDoneText(opts.vaultName(vid), undefined, pendingGains != null ? Number(pendingGains) : null, destination), { text: "👀 Ver Mi Billetera", url: "https://bovedamarket.app/wallet" }).catch(() => undefined);
+    const token = crypto.randomUUID();
+    const claimTime = Date.now();
+    const leaseEnd = new Date(claimTime + 120_000).toISOString();
+    const claim = await db.from("autopilot_enrollments").update({ run_token: token, run_lock_until: leaseEnd }).eq("wallet", e.wallet).eq("enabled", true).or(`run_lock_until.is.null,run_lock_until.lt.${new Date(claimTime).toISOString()}`).select("wallet");
+    if (claim.error || !claim.data?.length) continue;
+    try {
+      const read = await db.from("autopilot_positions").select("*").eq("wallet", e.wallet).limit(100);
+      if (read.error) continue;
+      const states = new Map<string, PositionPilot>(((read.data ?? []) as PositionPilot[]).map(r => [r.position, r]));
+      const save = async (row: PositionPilot, patch: Partial<PositionPilot>) => {
+        const result = await db.from("autopilot_positions").upsert({ ...row, ...patch, updated_at: new Date().toISOString() }, { onConflict: "position" });
+        if (result.error) throw new Error("No se pudo guardar el seguimiento del piloto.");
+        Object.assign(row, patch); states.set(row.position, row);
+      };
+      const fail = (row: PositionPilot, message: string) => save(row, { state: "failed", last_result: withFailure(row.last_result, message) });
+      const clearClocks = async (position: string) => {
+        for (const key of [rangeKey(position), autopilotAttemptKey(position)]) {
+          const result = await db.from("system_service_status").delete().eq("service", key);
+          if (!result.error) opts.rows.delete(key);
+        }
+      };
+      const confirmed = async (row: PositionPilot, valueUsd?: string) => {
+        // Persist before notification: subsequent runs cannot announce the same receipt twice.
+        const result = "Rebalanceada" + vaultTag(row.vault_id) + ` ·g=${row.gains_destination}`;
+        await save(row, { state: "confirmed", last_rebalance_at: iso, last_result: result });
+        await saveWallet(e.wallet, { last_rebalance_at: iso, last_signature: row.last_signature, last_result: result, last_gains_usd: row.last_gains_usd });
+        await clearClocks(row.position);
+        await opts.alert(e.privy_user_id, autopilotDoneText(opts.vaultName(row.vault_id), valueUsd, row.last_gains_usd != null ? Number(row.last_gains_usd) : null, row.gains_destination), { text: "👀 Ver Mi Billetera", url: "https://bovedamarket.app/wallet" }).catch(() => undefined);
         done++;
-        continue;
+      };
+      const positions = await readDlmmPositions(connection, new PublicKey(e.wallet)).catch(() => null);
+      // During rollout, the still-published old cron can write a NEW wallet-level
+      // pending receipt after the backfill. Import it before any new signature.
+      const legacy = e as Enrollment & { last_signature?: string | null; last_gains_usd?: number | string | null };
+      if (legacy.last_signature && /Sin confirmación|confirmando/.test(e.last_result ?? "") && ![...states.values()].some(r => r.last_signature === legacy.last_signature)) {
+        const vaultId = vaultFromResult(e.last_result);
+        const matches = positions?.filter(p => p.vaultId === vaultId) ?? [];
+        const match = matches.length === 1 ? matches[0] : undefined;
+        const oldRows = [...states.values()].filter(r => r.vault_id === vaultId);
+        const previous = oldRows.length === 1 ? oldRows[0] : undefined;
+        const position = match?.address ?? previous?.position;
+        // Ambiguous legacy ownership must be resolved before signing, not guessed.
+        if (!position || !vaultId) continue;
+        const pending: PositionPilot = { position, wallet: e.wallet, vault_id: vaultId, state: "pending", last_attempt_at: e.last_attempt_at, last_rebalance_at: previous?.last_rebalance_at ?? null, last_signature: legacy.last_signature, last_result: e.last_result ?? null, last_gains_usd: legacy.last_gains_usd ?? null, gains_destination: gainsDestinationFromResult(e.last_result), last_valid_block_height: null, blockhash: null, submitted_at: e.last_attempt_at };
+        await save(pending, {});
       }
-      // Do not overwrite the wallet's sole pending receipt with another position's operation.
-      if (!st || !st.err) continue;
-    }
-    const positions = await readDlmmPositions(connection, new PublicKey(e.wallet)).catch(() => null);
-    if (!positions) continue;
-    for (const p of positions) {
-      if (!p.outOfRange || p.locked) continue;
-      const k = rangeKey(p.address);
-      let since = opts.rows.get(k)?.first_down_at ?? null;
-      // Start the out-of-range clock for wallets that do not get Telegram alerts (the range monitor only tracks linked ones).
-      if (!since) { since = iso; opts.rows.set(k, { service: k, first_down_at: since, operator_alerted: false, public_alerted: false }); await db.from("system_service_status").upsert({ service: k, first_down_at: since, operator_alerted: false, public_alerted: false, updated_at: iso }, { onConflict: "service" }); continue; }
-      const attemptKey = autopilotAttemptKey(p.address);
-      if (autopilotPositionDecision(e.enabled, since, opts.rows.get(attemptKey)?.first_down_at, now) !== "due") continue;
-      // Persist before doing any work; a failed write must never permit an untracked attempt.
-      const attempt = { service: attemptKey, first_down_at: iso, operator_alerted: false, public_alerted: false };
-      const savedAttempt = await db.from("system_service_status").upsert({ ...attempt, updated_at: iso }, { onConflict: "service" });
-      if (savedAttempt.error) continue;
-      opts.rows.set(attemptKey, attempt);
-      await save(e.wallet, { last_attempt_at: iso });
-      e.last_attempt_at = iso;
-      if (!(await hasAutopilotSigner(e.wallet_id, appSecret))) { await save(e.wallet, { enabled: false, last_result: "Permiso retirado: el piloto se apagó." }); break; }
-      // Convert verified leftovers (≥ $1, never USDC/SOL/JupUSD) to USDC first; that USDC joins the vault below.
-      const { autopilotSweep } = await import("@/lib/autopilot-sweep.server");
-            const vaultMint = dlmmConfig(p.vaultId)?.mint ?? "";
-      const swept = vaultMint ? await autopilotSweep(connection, { wallet: e.wallet, walletId: e.wallet_id, vaultMint, appSecret, seed }).catch(() => 0n) : 0n;
-      const quote = await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, { prepare: true, maxImpactPct: AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, absorbWalletToken: true, absorbUsdc: swept, reinvestFalling: fallingReinvest, adaptiveSlippage: true, adaptivePriority: true }).catch(() => null);
-      if (!quote) { await fail(e, "No se pudo preparar el rebalanceo; se reintentará."); continue; }
-      if (!quote.success || !quote.prepared || quote.prepared.wallet !== e.wallet) { await fail(e, quote.message); continue; }
-      const tx = VersionedTransaction.deserialize(Buffer.from(quote.prepared.transaction, "base64"));
-      const keys = tx.message.staticAccountKeys.map((k) => k.toBase58());
-      const programs = [...new Set(tx.message.compiledInstructions.map((ix) => keys[ix.programIdIndex] ?? ""))];
-      // Top-level token instructions may only be the fee: TransferChecked (opcode 12) into the treasury USDC account.
-      const tokenIxs = tx.message.compiledInstructions.filter((ix) => keys[ix.programIdIndex] === "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
-      const feeOnly = tokenIxs.length <= 1 && tokenIxs.every((ix) => ix.data[0] === 12 && keys[ix.accountKeyIndexes[2] ?? -1] === AUTOPILOT_FEE_ATA);
-      if (keys[0] !== e.wallet || tx.message.addressTableLookups.length || !feeOnly || !onlyAllowedPrograms(programs, AUTOPILOT_PROGRAMS)) { await fail(e, "Operación fuera de lo permitido; no se firmó."); continue; }
-      let signed: string;
-      try {
-        const out = await privyWalletRpc(e.wallet_id, { method: "signTransaction", chain_type: "solana", params: { transaction: quote.prepared.transaction, encoding: "base64" } }, { appSecret, seed });
-        signed = out.data?.signed_transaction ?? "";
-        if (!signed) throw new Error("sin firma");
-      } catch (err) {
-        const msg = (err as Error).message;
-        await fail(e, `No se pudo firmar: ${msg}`);
-        await privyLimitAlert(db, msg, now).catch(() => undefined);
-        continue;
+      for (const row of states.values()) {
+        if (row.state !== "pending") continue;
+        const outcome = await reconcilePilotReceipt(connection, row);
+        if (outcome === "confirmed") await confirmed(row);
+        else if (outcome === "expired" || outcome === "failed") await fail(row, outcome === "expired" ? "Operación vencida; se reintentará." : "Operación rechazada; se reintentará.");
       }
-      let signature: string;
-      try { signature = await connection.sendRawTransaction(Buffer.from(signed, "base64"), { skipPreflight: false, maxRetries: 3 }); }
-      catch { await fail(e, "La red rechazó el envío; se reintentará."); continue; }
-      const destination = quote.gainsKeptUsd !== undefined ? "wallet" : "vault";
-      const gainsText = quote.gainsKeptUsd ?? quote.gainsAddedUsd;
-      const gains = gainsText != null ? Number(gainsText) : null;
-      const resultTag = vaultTag(p.vaultId) + ` ·g=${destination}`;
-      // Persist the sent signature before waiting, so a slow confirmation or an interrupted run is reconciled (record + alert) next cycle.
-      await save(e.wallet, { last_signature: signature, last_gains_usd: gains, last_result: `${e.last_result?.startsWith("[") ? e.last_result.split("]")[0] + "] " : ""}Enviada; confirmando…${resultTag}` });
-      let ok = false;
-      for (let i = 0; i < 12 && !ok; i++) {
-        await new Promise((r) => setTimeout(r, 2500));
-        const st = (await connection.getSignatureStatuses([signature]).catch(() => null))?.value[0];
-        if (st?.err) break;
-        ok = st?.confirmationStatus === "confirmed" || st?.confirmationStatus === "finalized";
+      if (!positions) continue;
+      // Oldest attempt first: no vault is starved by a repeatedly failing sibling.
+      positions.sort((a, b) => Date.parse(states.get(a.address)?.last_attempt_at ?? "1970-01-01") - Date.parse(states.get(b.address)?.last_attempt_at ?? "1970-01-01"));
+      for (const p of positions) {
+        if (attempts >= AUTOPILOT_MAX_PER_RUN) break;
+        const row = states.get(p.address) ?? { position: p.address, wallet: e.wallet, vault_id: p.vaultId, state: "idle" as const, last_attempt_at: null, last_rebalance_at: null, last_signature: null, last_result: null, last_gains_usd: null, gains_destination: "vault" as const, last_valid_block_height: null, blockhash: null, submitted_at: null };
+        // Pending only blocks ITS position, including when reads are unavailable.
+        if (row.state === "pending" || p.locked) continue;
+        if (!p.outOfRange) { await clearClocks(p.address); continue; }
+        const k = rangeKey(p.address);
+        let since = opts.rows.get(k)?.first_down_at ?? null;
+        if (!since) {
+          since = iso;
+          const clock = { service: k, first_down_at: since, operator_alerted: false, public_alerted: false };
+          const saved = await db.from("system_service_status").upsert({ ...clock, updated_at: iso }, { onConflict: "service" });
+          if (!saved.error) opts.rows.set(k, clock);
+          continue;
+        }
+        const attemptKey = autopilotAttemptKey(p.address);
+        if (autopilotPositionDecision(e.enabled, since, row.last_attempt_at ?? opts.rows.get(attemptKey)?.first_down_at, now) !== "due") continue;
+        const attempt = { service: attemptKey, first_down_at: iso, operator_alerted: false, public_alerted: false };
+        const saved = await db.from("system_service_status").upsert({ ...attempt, updated_at: iso }, { onConflict: "service" });
+        if (saved.error) continue;
+        opts.rows.set(attemptKey, attempt);
+        await save(row, { last_attempt_at: iso });
+        await saveWallet(e.wallet, { last_attempt_at: iso });
+        attempts++;
+        // A failed permission read is not a revocation; retry this position without disabling the wallet.
+        let permission;
+        try { permission = await readAutopilotPermission(e.wallet_id, appSecret); }
+        catch { await fail(row, "No se pudo verificar el permiso; se reintentará."); continue; }
+        if (!permission.granted) {
+          await saveWallet(e.wallet, { enabled: false, last_result: "Permiso retirado: el piloto se apagó." });
+          break;
+        }
+        try {
+          const renewed = await db.from("autopilot_enrollments").update({ run_lock_until: new Date(Date.now() + 120_000).toISOString() }).eq("wallet", e.wallet).eq("run_token", token).eq("enabled", true).gt("run_lock_until", new Date().toISOString()).select("wallet");
+          if (renewed.error || !renewed.data?.length) break;
+          const { autopilotSweep } = await import("@/lib/autopilot-sweep.server");
+          const vaultMint = dlmmConfig(p.vaultId)?.mint ?? "";
+          // Do not sweep shared wallet leftovers while a sibling has an in-flight transaction.
+          const hasPending = [...states.values()].some(s => s.state === "pending");
+          const swept = vaultMint && !hasPending ? await autopilotSweep(connection, { wallet: e.wallet, walletId: e.wallet_id, vaultMint, appSecret, seed }).catch(() => 0n) : 0n;
+          const quote = await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, { prepare: true, maxImpactPct: AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, absorbWalletToken: true, absorbUsdc: swept, reinvestFalling: fallingReinvest, adaptiveSlippage: true, adaptivePriority: true }).catch(() => null);
+          if (!quote) { await fail(row, "No se pudo preparar el rebalanceo; se reintentará."); continue; }
+          if (!quote.success || !quote.prepared || quote.prepared.wallet !== e.wallet) { await fail(row, quote.message); continue; }
+          const tx = VersionedTransaction.deserialize(Buffer.from(quote.prepared.transaction, "base64"));
+          const keys = tx.message.staticAccountKeys.map(k => k.toBase58());
+          const programs = [...new Set(tx.message.compiledInstructions.map(ix => keys[ix.programIdIndex] ?? ""))];
+          const tokenIxs = tx.message.compiledInstructions.filter(ix => keys[ix.programIdIndex] === "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
+          const feeOnly = tokenIxs.length <= 1 && tokenIxs.every(ix => ix.data[0] === 12 && keys[ix.accountKeyIndexes[2] ?? -1] === AUTOPILOT_FEE_ATA);
+          if (keys[0] !== e.wallet || tx.message.addressTableLookups.length || !feeOnly || !onlyAllowedPrograms(programs, AUTOPILOT_PROGRAMS)) { await fail(row, "Operación fuera de lo permitido; no se firmó."); continue; }
+          const height = quote.prepared.lastValidBlockHeight;
+          if (!Number.isSafeInteger(height) || height <= 0 || await connection.getBlockHeight("finalized") > height) { await fail(row, "Cotización vencida; se reintentará."); continue; }
+          const out = await privyWalletRpc(e.wallet_id, { method: "signTransaction", chain_type: "solana", params: { transaction: quote.prepared.transaction, encoding: "base64" } }, { appSecret, seed });
+          const signed = out.data?.signed_transaction;
+          if (!signed) { await fail(row, "No se pudo firmar; se reintentará."); continue; }
+          const signedTx = VersionedTransaction.deserialize(Buffer.from(signed, "base64"));
+          const signatureBytes = signedTx.signatures[0];
+          if (!signatureBytes || !signatureBytes.some(byte => byte !== 0) || !Buffer.from(signedTx.message.serialize()).equals(Buffer.from(tx.message.serialize()))) { await fail(row, "Firma no válida; no se envió."); continue; }
+          // Recheck the lease after potentially slow signing. An old worker must never broadcast.
+          const owns = await db.from("autopilot_enrollments").select("wallet").eq("wallet", e.wallet).eq("run_token", token).eq("enabled", true).gt("run_lock_until", new Date().toISOString()).maybeSingle();
+          if (owns.error || !owns.data) break;
+          const signature = bs58.encode(signatureBytes);
+          await save(row, { state: "pending", last_signature: signature, blockhash: tx.message.recentBlockhash, last_valid_block_height: height, submitted_at: new Date().toISOString(), last_gains_usd: quote.gainsKeptUsd != null ? Number(quote.gainsKeptUsd) : quote.gainsAddedUsd != null ? Number(quote.gainsAddedUsd) : null, gains_destination: quote.gainsKeptUsd !== undefined ? "wallet" : "vault", last_result: "Enviada; confirmando…" + vaultTag(p.vaultId) });
+          // Signature and validity are durable BEFORE sending; ambiguous sends stay pending.
+          const bytes = Buffer.from(signed, "base64");
+          await connection.sendRawTransaction(bytes, { skipPreflight: false, maxRetries: 3 }).catch(() => undefined);
+          for (let i = 0; i < 4; i++) {
+            const outcome = await reconcilePilotReceipt(connection, row);
+            if (outcome === "confirmed") { await confirmed(row, quote.valueUsd); break; }
+            if (outcome === "failed" || outcome === "expired") { await fail(row, "Operación no completada; se reintentará."); break; }
+            if (outcome === "unknown") break;
+            if (i < 3) {
+              await new Promise(r => setTimeout(r, 1500));
+              // Same bytes = same signature, never another operation while this one is live.
+              if (await connection.getBlockHeight("finalized") <= height) await connection.sendRawTransaction(bytes, { skipPreflight: false, maxRetries: 0 }).catch(() => undefined);
+            }
+          }
+        } catch {
+          // Once persisted as pending, an interruption cannot turn it into a fresh operation.
+          if (states.get(row.position)?.state !== "pending") await fail(row, "No se pudo completar la preparación; se reintentará.");
+        }
       }
-      if (!ok) { await fail(e, "Sin confirmación; se revisará en el próximo ciclo." + resultTag); break; }
-      await save(e.wallet, { last_rebalance_at: iso, last_signature: signature, last_result: "Rebalanceada" + resultTag, last_gains_usd: gains });
-      e.last_rebalance_at = iso;
-      await db.from("system_service_status").delete().eq("service", k);
-      opts.rows.delete(k);
-      await db.from("system_service_status").delete().eq("service", attemptKey);
-      opts.rows.delete(attemptKey);
-      await opts.alert(e.privy_user_id, autopilotDoneText(opts.vaultName(p.vaultId), quote.valueUsd, gains, destination), { text: "👀 Ver Mi Billetera", url: "https://bovedamarket.app/wallet" }).catch(() => undefined);
-      done++;
-      break; // one rebalance per wallet per pass
-    }
+    } catch { /* durability/provider failures stop only this wallet's current work */ }
+    finally { await db.from("autopilot_enrollments").update({ run_token: null, run_lock_until: null }).eq("wallet", e.wallet).eq("run_token", token); }
   }
   return done;
-}
-
-/** Operator Telegram alert when Privy refuses Autopilot signatures for plan/rate limits; at most once per PRIVY_LIMIT_ALERT_MS. */
-async function privyLimitAlert(db: Db, message: string, now: number) {
-  const kind = privyLimitError(message);
-  if (!kind) return;
-  const { data } = await db.from("system_service_status").select("first_down_at").eq("service", "privy_limit").maybeSingle();
-  const last = data?.first_down_at ? Date.parse(data.first_down_at) : 0;
-  if (now - last < PRIVY_LIMIT_ALERT_MS) return;
-  await db.from("system_service_status").upsert({ service: "privy_limit", first_down_at: new Date(now).toISOString(), operator_alerted: true, public_alerted: false, updated_at: new Date(now).toISOString() }, { onConflict: "service" });
-  const tg = await import("@/lib/telegram.server");
-  await tg.treasuryAlert(kind === "rate"
-    ? "🚨 <b>Alerta Privy · Piloto automático</b>\nPrivy rechazó firmas por exceso de peticiones (429). Algunos rebalanceos se reintentarán en 5 min.\nRevisa el plan en dashboard.privy.io."
-    : "🚨 <b>Alerta Privy · Piloto automático</b>\nPrivy rechazó firmas por límite del plan (403). Los rebalanceos automáticos están detenidos.\nActiva producción en dashboard.privy.io.");
 }

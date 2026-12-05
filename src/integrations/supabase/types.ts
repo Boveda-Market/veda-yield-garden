@@ -245,6 +245,8 @@ export type Database = {
           last_result: string | null
           last_signature: string | null
           privy_user_id: string
+          run_lock_until: string | null
+          run_token: string | null
           updated_at: string
           wallet: string
           wallet_id: string
@@ -259,6 +261,8 @@ export type Database = {
           last_result?: string | null
           last_signature?: string | null
           privy_user_id: string
+          run_lock_until?: string | null
+          run_token?: string | null
           updated_at?: string
           wallet: string
           wallet_id: string
@@ -272,11 +276,73 @@ export type Database = {
           last_result?: string | null
           last_signature?: string | null
           privy_user_id?: string
+          run_lock_until?: string | null
+          run_token?: string | null
           updated_at?: string
           wallet?: string
           wallet_id?: string
         }
         Relationships: []
+      }
+      autopilot_positions: {
+        Row: {
+          blockhash: string | null
+          gains_destination: string
+          last_attempt_at: string | null
+          last_gains_usd: number | null
+          last_rebalance_at: string | null
+          last_result: string | null
+          last_signature: string | null
+          last_valid_block_height: number | null
+          position: string
+          state: string
+          submitted_at: string | null
+          updated_at: string
+          vault_id: string
+          wallet: string
+        }
+        ComputedFields: never
+        Insert: {
+          blockhash?: string | null
+          gains_destination?: string
+          last_attempt_at?: string | null
+          last_gains_usd?: number | null
+          last_rebalance_at?: string | null
+          last_result?: string | null
+          last_signature?: string | null
+          last_valid_block_height?: number | null
+          position: string
+          state?: string
+          submitted_at?: string | null
+          updated_at?: string
+          vault_id: string
+          wallet: string
+        }
+        Update: {
+          blockhash?: string | null
+          gains_destination?: string
+          last_attempt_at?: string | null
+          last_gains_usd?: number | null
+          last_rebalance_at?: string | null
+          last_result?: string | null
+          last_signature?: string | null
+          last_valid_block_height?: number | null
+          position?: string
+          state?: string
+          submitted_at?: string | null
+          updated_at?: string
+          vault_id?: string
+          wallet?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "autopilot_positions_wallet_fkey"
+            columns: ["wallet"]
+            isOneToOne: false
+            referencedRelation: "autopilot_enrollments"
+            referencedColumns: ["wallet"]
+          },
+        ]
       }
       blog_topic_ideas: {
         Row: {
