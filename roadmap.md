@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Bóvedas: tour libre de Sofía sin elegir Bitcoin ni modificar depósitos; guía de reserva Bitcoin conservada en Billetera y Mi Portafolio. 14 pruebas y recorrido completo ES/EN en web/celular verificados; ambos recorridos de reserva abren la tarjeta Bitcoin sin firma.
+
 - [x] Reparar los cinco grupos de pruebas desactualizados y ejecutar la suite completa sin consultas externas simuladas; 211 archivos y 1,099 pruebas pasan, sin cambiar comportamiento financiero ni permisos.
 
 - [x] Control de reinversión en caídas solo para Bitcoin/TRUMP en /admin, activado por defecto, con tolerancia adaptativa de 0.5%–1.5%, impacto máximo de 1.5% y prioridad dinámica acotada en el piloto; GTA6/DCTY y los permisos de firma se conservan. 68 pruebas específicas y build OK; no se ejecutó un rebalanceo real.

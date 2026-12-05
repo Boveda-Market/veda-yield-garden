@@ -1,12 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Headset, RotateCcw } from "lucide-react";
+import { ArrowRight, Headset } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GoogleButton } from "@/components/google-button";
 import { SofiaTour, type Station } from "@/components/app-tour";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { useT } from "@/lib/i18n";
-import { clearPendingDeposit, peekPendingDeposit } from "@/lib/resume-deposit";
 import { readWalletJourney, saveBitcoinAccessIntent, saveWalletJourney } from "@/lib/wallet-journey";
 
 export const WALLET_STATIONS: Station[] = [
@@ -16,10 +15,6 @@ export const WALLET_STATIONS: Station[] = [
   { target: "[data-journey='reserve']", tone: "btc", area: "Consejo de manejo de riesgo", text: "Regla de oro: deposita solo lo que estés dispuesto a arriesgar, nunca dinero que necesites para tus gastos esenciales o deudas. Comienza con poco ($20) para familiarizarte con las fluctuaciones y la pérdida impermanente antes de sumar más capital.", article: { es: "/blog/seguridad-defi-perdida-impermanente-llaves", en: "/en/blog/defi-safety-impermanent-loss-wallet-keys", label: "Seguridad y recuperación" } },
   { target: "[data-journey='vaults']", tone: "btc", area: "Explorar bóvedas", text: "Oprime Continuar para comenzar tu primera reserva estratégica personal de Bitcoin. Seguiré contigo paso a paso." },
 ];
-const BITCOIN_STATIONS: Station[] = [
-  { target: "[data-journey='bitcoin']", tone: "btc", area: "Bóveda Bitcoin", text: "Aquí está la Bóveda Bitcoin. Comenzaremos con $20 en dólares digitales: una parte se combina con Bitcoin de Coinbase (cbBTC). No es guardar bitcoin nativo; su valor puede cambiar. Abre la tarjeta y seguimos." },
-];
-
 /** Visitor-first introduction; Google remains a secondary, real sign-in action. */
 export function WalletJourneyWelcome({ visitor = true }: { visitor?: boolean }) {
   const t = useT();
@@ -38,25 +33,21 @@ export function WalletJourneyWelcome({ visitor = true }: { visitor?: boolean }) 
   </section>;
 }
 
-/** Handoff is optional and display-only. The next action opens a real product card, not a transaction. */
-export function BitcoinJourneyWelcome({ onOpenBitcoin }: { onOpenBitcoin: () => void }) {
+/** Free exploration never changes deposits; only an explicit reserve-guide handoff opens Bitcoin. */
+export function VaultCatalogWelcome({ onOpenBitcoin }: { onOpenBitcoin: () => void }) {
   const t = useT();
   const [open, setOpen] = useState(false);
-  const [restartable, setRestartable] = useState(false);
+  const handoffOpened = useRef(false);
   useEffect(() => {
-    const stage = readWalletJourney();
-    if (stage === "catalog") setOpen(true);
-    setRestartable(stage !== null || peekPendingDeposit() !== null);
-  }, []);
-  const start = () => { saveWalletJourney("catalog"); setRestartable(true); setOpen(true); };
-  // Starting over forgets the previous draft only: no session, no quote, no authorization.
-  const restart = () => { clearPendingDeposit(); saveWalletJourney("catalog"); setRestartable(true); setOpen(true); };
+    if (handoffOpened.current) return;
+    handoffOpened.current = true;
+    if (readWalletJourney() === "catalog") onOpenBitcoin();
+  }, [onOpenBitcoin]);
   return <div className="mb-3 border-b border-sofia-text/20 pb-3">
-    <div className="flex items-center justify-between gap-2">
-      <p className="flex min-w-0 items-center gap-2 text-sm font-medium"><Headset size={20} className="shrink-0 text-sofia-text" />{t("¿Creamos tu primera Bóveda Bitcoin?")}</p>
-      <Button variant="outline" className="min-h-11 shrink-0 border-sofia-text/30 text-sofia-text" onClick={start}>{t("Continuar con Sofía")}</Button>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <p className="flex min-w-0 items-center gap-2 text-sm font-medium"><Headset size={20} className="shrink-0 text-sofia-text" />{t("Explora las bóvedas con Sofía")}</p>
+      <Button variant="outline" className="min-h-11 shrink-0 border-sofia-text/30 text-sofia-text" onClick={() => setOpen(true)}>{t("Tomar tour")}</Button>
     </div>
-    {restartable && <Button variant="link" className="mt-1 h-auto min-h-11 w-full justify-end gap-1.5 px-0 text-xs font-semibold text-muted-foreground" onClick={restart}><RotateCcw size={13} aria-hidden />{t("Comenzar de nuevo")}</Button>}
-    <SofiaTour open={open} onClose={() => setOpen(false)} stations={BITCOIN_STATIONS} finishLabel={t("Ver Bóveda Bitcoin")} onFinish={onOpenBitcoin} />
+    <SofiaTour open={open} onClose={() => setOpen(false)} />
   </div>;
 }
