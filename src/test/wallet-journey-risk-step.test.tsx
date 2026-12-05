@@ -6,8 +6,8 @@ vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn(), Link: ({ 
 import { WALLET_STATIONS } from "@/components/wallet-journey";
 import { en } from "@/i18n/en";
 
-const step = WALLET_STATIONS[3];
-if (!step) throw new Error("Missing the fourth wallet-tour station");
+const step = WALLET_STATIONS.find((s) => s.area === "Consejo de manejo de riesgo");
+if (!step) throw new Error("Missing the risk-advice wallet-tour station");
 
 /** The step before the first deposit must teach risk sizing, not just name impermanent loss,
  *  and every Spanish string shown in the bubble needs its English twin. */
