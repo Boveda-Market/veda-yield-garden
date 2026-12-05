@@ -9,6 +9,7 @@ import { DepositSimulation } from "@/components/deposit-simulation";
 import { StrategyDeposit } from "@/components/strategy-deposit";
 import { STRATEGY_ID } from "@/lib/strategies";
 import { readStrategyJournal } from "@/lib/strategy-flow";
+import { clearWalletJourney } from "@/lib/wallet-journey";
 
 /**
  * Return from Coinbase (lands on Billetera): the deposit or Doble o Nada play chosen before paying waits here until
@@ -48,6 +49,6 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, onClose, onPoll }: 
   return <>
     {strategy && <StrategyDeposit wallet={wallet} initialAmount={strategy} onClose={() => { clearResumeDeposit(); clearPendingDeposit(); setStrategy(null); onClose(); }} />}
     {waitingFor && !deposit && <p role="status" className="flex items-center gap-2 rounded-2xl border border-primary/40 bg-primary/10 p-4 text-sm font-medium"><RefreshCw size={16} className="shrink-0 animate-spin text-primary motion-reduce:animate-none" />{t("Esperando tus dólares para {v}. Cuando lleguen, seguimos donde ibas.", { v: waitingFor })}</p>}
-    {deposit && <DepositSimulation key={`${deposit.vault.id}-${deposit.position ?? "new"}`} vault={deposit.vault} wallet={wallet} {...(deposit.position ? { position: deposit.position } : {})} initialAmount={deposit.amount} migrate={Boolean(deposit.migrate)} resumed onClose={() => { clearResumeDeposit(); clearPendingDeposit(); setDeposit(null); onClose(); }} />}
+    {deposit && <DepositSimulation key={`${deposit.vault.id}-${deposit.position ?? "new"}`} vault={deposit.vault} wallet={wallet} {...(deposit.position ? { position: deposit.position } : {})} initialAmount={deposit.amount} migrate={Boolean(deposit.migrate)} resumed onClose={() => { clearWalletJourney(); clearResumeDeposit(); clearPendingDeposit(); setDeposit(null); onClose(); }} />}
   </>;
 }

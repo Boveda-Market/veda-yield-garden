@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Recorridos conectados Billetera → Bitcoin → acceso con $20, guía contextual de recarga/revisión y continuidad de sesión; ES/EN, Día/Noche y web/celular verificados; 55 pruebas pasan sin firma desde el tour.
+- [ ] Completar Google → recarga → depósito real del nuevo recorrido: requiere sesión Privy de prueba y fondos autorizados; la sesión de prueba de Cloud no autentica Privy. Continuidad interna probada con sesión simulada, sin afirmar ejecución real.
+
 - [x] Artículo de reserva personal Bitcoin desde $20: ES/EN, fuentes oficiales, portada 1200×630, enlaces y navegación blog → artículo → bóvedas verificados web/celular; 8 pruebas pasan, sitio sin republicar.
 
 - [x] Consultas públicas de bóvedas con APR simple verificado, datos ausentes en null y refresco acotado compartido con MCP; consultas reales verificadas en preview.

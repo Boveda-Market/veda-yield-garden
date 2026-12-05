@@ -18,6 +18,9 @@ import { holdSessionForExternalFlow } from "@/components/idle-logout";
 import { startIntent } from "@/lib/coin-arrival";
 import { TokenIcon } from "@/components/token-icon";
 import { coinbaseOnrampStatus, recordCoinbaseOnramp, startCoinbaseBuy } from "@/lib/coinbase-offramp.functions";
+import { SofiaGuide } from "@/components/sofia-guide";
+import { FIRST_FUND_METHOD_STEPS, FIRST_FUND_BUY_STEPS } from "@/lib/sofia-guide";
+import { readWalletJourney } from "@/lib/wallet-journey";
 
 type Receipt = { added: bigint; total: bigint };
 const usdc = (v: bigint) => (Number(v) / 1e6).toFixed(2);
@@ -116,18 +119,19 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
       <Button onClick={() => void add()} disabled={waiting} className={hot ? "hot-cta w-full font-bold text-hot-surface" : undefined}>{waiting ? <Loader2 size={16} className="animate-spin" /> : <CreditCard size={16} />}{waiting ? t("Esperando tus dólares…") : (label ?? t("Depositar dólares"))}</Button>
     </div>}
     <Dialog open={choosing} onOpenChange={(v) => { if (!incomingBusy) setChoosing(v); }}><ActionSheetContent closeLabel={t("Cerrar")}>
+      <SofiaGuide reserveClose steps={cbMenu ? FIRST_FUND_BUY_STEPS : FIRST_FUND_METHOD_STEPS} stage={cbMenu ? "funding-buy" : "funding-method"} autoStart={resume?.vaultId === "btc" && readWalletJourney() === "deposit"} blocked={transferring || incomingBusy || waiting}>
       <DialogHeader><div className="flex items-center gap-1">{cbMenu && <Button size="icon" variant="ghost" aria-label={t("Cambiar método de depósito")} className="-ml-2 size-8 shrink-0" onClick={() => setCbMenu(false)}><ArrowLeft size={18} /></Button>}<DialogTitle>{t("Depositar dólares")}</DialogTitle></div><DialogDescription>{t("Compra dólares o transfiérelos desde otra app.")}</DialogDescription></DialogHeader>
       {transferring ? <IncomingFunds {...(cbTransfer ? { initialSource: "coinbase" as const } : {})} onClose={finishTransfer} onStart={rememberTransfer} onBusy={setIncomingBusy} onBackToOptions={() => { setIncomingBusy(false); setTransferring(false); setCbTransfer(false); }} {...(resume || resumePlay ? { onContinue: finishTransfer } : {})} {...(needMicro ? { initialAmount: (Number(needMicro) / 1e6).toFixed(2) } : {})} /> : cbMenu ? <div className="grid gap-3">
-        <button type="button" onClick={() => void pay("coinbase")} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border p-3 text-left text-sm transition-colors hover:bg-muted"><img src="/brands/coinbase.svg" alt="" width={32} height={32} className="size-8 shrink-0 rounded-md" /><span className="min-w-0"><span className="block font-semibold">{t("Comprar dólares")}</span><span className="block text-xs text-muted-foreground">{t("Compra directa de USDC (1 USDC ≈ $1). El monto se escribe en dólares.")}</span></span></button>
+        <Button data-sofia="first-buy" variant="outline" type="button" onClick={() => void pay("coinbase")} className="h-auto whitespace-normal grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border p-3 text-left text-sm transition-colors hover:bg-muted"><img src="/brands/coinbase.svg" alt="" width={32} height={32} className="size-8 shrink-0 rounded-md" /><span className="min-w-0"><span className="block font-semibold">{t("Comprar dólares")}</span><span className="block text-xs text-muted-foreground">{t("Compra directa de USDC (1 USDC ≈ $1). El monto se escribe en dólares.")}</span></span></Button>
         {([["BTC", "Comprar Bitcoin (cbBTC)", "Llega directo a tu cuenta y Sofía te ayuda a depositarlo en la Bóveda Bitcoin."], ["TRUMP", "Comprar TRUMP", "Llega directo a tu cuenta y Sofía te ayuda a depositarlo en la Bóveda TRUMP."]] as const).map(([asset, title, desc]) => <button key={asset} type="button" data-testid={`coinbase-buy-${asset.toLowerCase()}`} onClick={() => void buyCoin(asset)} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border p-3 text-left text-sm transition-colors hover:bg-muted"><TokenIcon symbol={asset} size={32} /><span className="min-w-0"><span className="block font-semibold">{t(title)}</span><span className="block text-xs text-muted-foreground">{t(desc)}</span></span></button>)}
         <CoinbaseCoinsOption wallet={address} />
         <button type="button" onClick={() => { setCbTransfer(true); setTransferring(true); window.__lovableEvents?.track?.("project.deposit_method_selected", { method: "coinbase_transfer", list: "coinbase" }); }} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border p-3 text-left text-sm transition-colors hover:bg-muted"><ArrowRightLeft size={20} className="text-primary" /><span className="min-w-0"><span className="block font-semibold">{t("Enviar dólares desde mi Coinbase")}</span><span className="block text-xs text-muted-foreground">{t("Ya tienes dólares en Coinbase: te damos tu dirección para enviarlos.")}</span></span></button>
       </div> : <div className="grid gap-3">
-        <button type="button" onClick={() => setCbMenu(true)} className="flex items-start gap-3 rounded-xl border-2 border-primary bg-primary/10 p-4 text-left transition-colors hover:bg-primary/20">
+        <Button data-sofia="first-funding" variant="outline" type="button" onClick={() => setCbMenu(true)} className="h-auto whitespace-normal flex items-start gap-3 rounded-xl border-2 border-primary bg-primary/10 p-4 text-left transition-colors hover:bg-primary/20">
           <img src="/brands/coinbase.svg" alt="" width={32} height={32} className="h-8 w-8 rounded-md" />
           <span className="min-w-0"><span className="flex flex-wrap items-center gap-2"><span className="block font-semibold">Coinbase</span><span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">{t("Recomendado")}</span></span>
           <span className="text-xs text-muted-foreground">{t("Compra dólares, envíalos desde tu Coinbase o trae cbBTC y TRUMP.")}</span></span>
-        </button>
+        </Button>
         <Button variant="outline" className="h-auto justify-start gap-3 rounded-lg p-4 text-left" onClick={() => { setTransferring(true); window.__lovableEvents?.track?.("project.deposit_method_selected", { method: "transfer", list: "methods" }); }}><img src="/brands/venmo.svg" alt="" className="size-8 rounded-md" /><span className="min-w-0 whitespace-normal"><span className="block font-semibold">{t("Transferir desde otra app")}</span><span className="text-xs text-muted-foreground">Venmo, PayPal, Coinbase…</span></span></Button>
         {session.buyUsdc && <>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("O paga con")}</p>
@@ -137,6 +141,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
           <p className="text-xs text-muted-foreground">{t("Apple Pay, Google Pay, PayPal o tarjeta de débito vía MoonPay · Mínimo")} ${CARD_MIN_USD}. {t("Los métodos disponibles dependen de tu país.")}</p>
         </>}
       </div>}
+      </SofiaGuide>
     </ActionSheetContent></Dialog>
     {receipt && <div role="status" className="mt-3 rounded-xl border border-primary/40 bg-primary/10 p-4 text-sm">
       <p className="flex items-center gap-2 font-semibold"><CheckCircle2 size={16} className="text-primary" />{t("¡Fondos añadidos!")}</p>

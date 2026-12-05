@@ -5,6 +5,21 @@ export const SOFIA_GUIDE_OFFER_KEY = "boveda:sofia-guide-offered";
 export const GUIDE_IDLE_MS = 40_000;
 export const GUIDE_OFFER_MS = 8_000;
 export type GuideStep = { target: string; es: string; en: string; portfolio?: true };
+export const BITCOIN_CARD_STEPS: GuideStep[] = [
+  { target: "[data-sofia='vault-stats']", es: "Estos son los datos actuales del mercado, no una promesa. Los intereses dependen de los intercambios y el valor de tu reserva puede bajar.", en: "These are current market figures, not a promise. Interest depends on trades and your reserve's value can fall." },
+  { target: "[data-sofia='vault-deposit']", es: "Comienza con $20. Si todavía no tienes cuenta, crearás tu wallet con Google; después añadirás dólares y revisarás el depósito. El Piloto Automático requiere tu permiso.", en: "Start with $20. If you don't have an account yet, create your wallet with Google; then add dollars and review your deposit. Autopilot requires your permission." },
+];
+export const FIRST_FUND_STEPS: GuideStep[] = [
+  { target: "[data-sofia='first-amount']", es: "Tu billetera está activa. Conservamos la cantidad que elegiste. Puedes cambiarla aquí antes de continuar.", en: "Your wallet is active. We kept your chosen amount. You can change it here before continuing." },
+  { target: "[data-sofia='first-total']", es: "Revisa el total necesario para comenzar. La activación y la reserva de operaciones se calculan con los datos actuales.", en: "Review the total needed to start. Activation and the operating reserve are calculated using current data." },
+  { target: "[data-sofia='first-continue']", es: "Continúa para añadir dólares. Cuando lleguen, revisarás una cotización nueva y decidirás si autorizas el depósito.", en: "Continue to add dollars. When they arrive, review a fresh quote and decide whether to authorize the deposit." },
+];
+export const FIRST_FUND_METHOD_STEPS: GuideStep[] = [
+  { target: "[data-sofia='first-funding']", es: "Aquí eliges cómo añadir dólares. Coinbase o una transferencia desde otra app; las opciones dependen de tu cuenta y país. Comprueba moneda, red e importe antes de enviar.", en: "Choose how to add dollars here. Use Coinbase or transfer from another app; options depend on your account and country. Check the currency, network and amount before sending." },
+];
+export const FIRST_FUND_BUY_STEPS: GuideStep[] = [
+  { target: "[data-sofia='first-buy']", es: "Comprar dólares abre Coinbase. Revisa allí el importe y los costos antes de pagar; vuelve a Bóveda al terminar. Comprar no confirma tu depósito en la bóveda inteligente.", en: "Buy dollars opens Coinbase. Review the amount and costs there before paying, then return to Bóveda. Buying does not confirm your smart-vault deposit." },
+];
 export function shouldOfferGuide(input: { idleMs: number; explorations: number; blocked: boolean; hidden: boolean; offered: boolean; visible: boolean }) {
   return !input.blocked && !input.hidden && !input.offered && input.visible && (input.idleMs >= GUIDE_IDLE_MS || input.explorations >= 3);
 }

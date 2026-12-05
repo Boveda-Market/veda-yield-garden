@@ -93,7 +93,7 @@ export function AppTour({ open, onOpenChange }: { open: boolean; onOpenChange: (
   </>;
 }
 
-type Station = { target: string | null; tone: "btc" | "met" | "trump"; area: string; text: string; note?: string };
+export type Station = { target: string | null; tone: "btc" | "met" | "trump"; area: string; text: string; note?: string };
 const STATIONS: Station[] = [
   { target: "[data-tour='strategy']", tone: "btc", area: "Bóvedas", text: "Combina Bitcoin y TRUMP en una estrategia. Puedes elegir el reparto; si no lo cambias, será 50/50. Las dos bóvedas se manejan juntas; los intereses son variables." },
   { target: "[data-tour='individual-vaults']", tone: "btc", area: "Bóvedas individuales", text: "Estas son las bóvedas individuales. Toca la que te interese para ver sus detalles y elegir cuánto depositar. A diferencia de la estrategia combinada, cada una se maneja por separado; su valor puede cambiar." },
@@ -105,7 +105,7 @@ const STATIONS: Station[] = [
 const ORB = 60;
 
 /** Sofía flies like a fairy guide between real screen areas and speaks one short sentence per station. */
-export function SofiaTour({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function SofiaTour({ open, onClose, stations = STATIONS, onFinish, finishLabel }: { open: boolean; onClose: () => void; stations?: Station[]; onFinish?: () => void; finishLabel?: string }) {
   const t = useT();
   const [i, setI] = useState(0);
   const [flying, setFlying] = useState(true);
@@ -114,8 +114,8 @@ export function SofiaTour({ open, onClose }: { open: boolean; onClose: () => voi
   const [vp, setVp] = useState({ w: 0, h: 0 });
   const x0 = useRef<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const st = STATIONS[i] ?? STATIONS[0];
-  const last = i === STATIONS.length - 1;
+  const st = stations[i] ?? stations[0];
+  const last = i === stations.length - 1;
   const close = (completed = false) => {
     if (!completed && markOnce(TOUR_CANCEL_KEY, localStorage)) {
       notify("info", t("Tour cerrado"), t("Puedes tomarlo desde el menú: Tomar tour."));
@@ -127,7 +127,7 @@ export function SofiaTour({ open, onClose }: { open: boolean; onClose: () => voi
     window.dispatchEvent(new CustomEvent(SOFIA_TOUR_ACTIVE, { detail: true }));
     return () => { window.dispatchEvent(new CustomEvent(SOFIA_TOUR_ACTIVE, { detail: false })); };
   }, [open]);
-  const go = (d: number) => setI((n) => Math.min(STATIONS.length - 1, Math.max(0, n + d)));
+  const go = (d: number) => setI((n) => Math.min(stations.length - 1, Math.max(0, n + d)));
   useEffect(() => { if (!open) return; setFlying(true); const id = window.setTimeout(() => setFlying(false), 620); return () => window.clearTimeout(id); }, [open, i]);
   useLayoutEffect(() => {
     if (!open) return;
@@ -157,6 +157,9 @@ export function SofiaTour({ open, onClose }: { open: boolean; onClose: () => voi
   const lower = rect ? aboveSpace > belowSpace : true;
   const desiredOrbY = rect ? (lower ? targetBottom + 10 : targetTop - ORB - 10) : vp.h - ORB - 96;
   const orbY = Math.min(usableHeight - ORB - 26, Math.max(26, desiredOrbY));
+  // A tall target at the viewport edge leaves no safe orbit: keep the spotlight,
+  // rather than clamping the headset over the user's headline or controls.
+  const showOrb = !rect || (desiredOrbY >= 26 && desiredOrbY + ORB <= usableHeight - 26);
   const cardW = Math.min(320, vp.w - pad * 2);
   const cardX = Math.min(vp.w - cardW - pad, Math.max(pad, orbX + ORB / 2 - cardW / 2));
   // Sofía's name tag flips to the left when the orb sits near the right edge.
@@ -188,7 +191,7 @@ export function SofiaTour({ open, onClose }: { open: boolean; onClose: () => voi
         </svg>
       </div>
       {rect && <div className="sofia-spot pointer-events-none absolute rounded-2xl transition-all duration-500" style={{ left: rect.left - 6, top: rect.top - 6, width: rect.width + 12, height: rect.height + 12 }} />}
-      <div className="sofia-orb pointer-events-none absolute" style={{ left: orbX, top: orbY, width: ORB, height: ORB }} aria-hidden>
+      {showOrb && <div className="sofia-orb pointer-events-none absolute" style={{ left: orbX, top: orbY, width: ORB, height: ORB }} aria-hidden>
         <span className="sofia-halo absolute inset-[-16px] rounded-full" />
         <span className="sofia-beacon" />
         <span className="sofia-beacon" />
@@ -196,7 +199,7 @@ export function SofiaTour({ open, onClose }: { open: boolean; onClose: () => voi
         <span key={`b${i}`} className="sofia-burst absolute inset-0">{[0, 1, 2, 3, 4, 5, 6, 7].map((n) => <i key={n} style={{ "--a": `${n * 45}deg` } as React.CSSProperties} />)}</span>
         <span key={`s${i}`} className={`sofia-fab sofia-core sofia-body grid size-full place-items-center rounded-full text-sofia-foreground ${flying ? "sofia-spin" : ""}`}><Headset size={28} /></span>
         <span className={`sofia-name rounded-full px-2 py-0.5 text-[10px] font-bold text-sofia-foreground ${nameFlip ? "sofia-name-flip" : ""}`}>Sofía</span>
-      </div>
+      </div>}
       {!flying && <div key={i} className="sofia-bubble absolute flex flex-col overflow-hidden rounded-3xl border border-sofia-text/30 bg-card p-3 shadow-xl" style={cardStyle}>
         <div className="flex shrink-0 items-center gap-2">
           <p className="min-w-0 flex-1 text-xs"><span className="font-semibold text-sofia-text">Sofía</span> <span className="text-muted-foreground">· {t(st.area)}</span></p>
@@ -207,10 +210,10 @@ export function SofiaTour({ open, onClose }: { open: boolean; onClose: () => voi
           {st.note && <p className="mt-1.5 flex items-start gap-1.5 text-[11px] leading-4 text-muted-foreground"><ShieldCheck size={12} className="mt-0.5 shrink-0 text-sofia-text" />{t(st.note)}</p>}
         </div>
         <div className="mt-3 flex shrink-0 items-center gap-2">
-          <div className="flex flex-1 gap-1" aria-label={`${i + 1}/${STATIONS.length}`}>{STATIONS.map((s, n) => <span key={s.area} className={`h-1.5 rounded-full transition-all duration-300 ${n === i ? "w-5 bg-sofia-text" : "w-1.5 bg-muted-foreground/30"}`} />)}</div>
+          <div className="flex flex-1 gap-1" aria-label={`${i + 1}/${stations.length}`}>{stations.map((s, n) => <span key={s.area} className={`h-1.5 rounded-full transition-all duration-300 ${n === i ? "w-5 bg-sofia-text" : "w-1.5 bg-muted-foreground/30"}`} />)}</div>
           {i > 0 && <Button size="sm" variant="ghost" className="min-h-11 min-w-11" onClick={() => go(-1)} aria-label={t("Atrás")}><ArrowLeft size={16} /></Button>}
-          <Button size="sm" className="min-h-11 whitespace-nowrap font-bold" onClick={last ? () => close(true) : () => go(1)}>
-            {last ? <><Compass size={16} />{t("Seguir explorando")}</> : <>{t("Siguiente")}<ArrowRight size={16} /></>}
+          <Button size="sm" className="min-h-11 whitespace-normal font-bold" onClick={last ? () => { close(true); onFinish?.(); } : () => go(1)}>
+            {last ? <><Compass size={16} />{finishLabel ?? t("Seguir explorando")}</> : <>{t("Siguiente")}<ArrowRight size={16} /></>}
           </Button>
         </div>
       </div>}

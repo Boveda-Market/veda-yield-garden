@@ -47,7 +47,7 @@ export function LoginNudge() {
 }
 
 /** Sign-in sheet (Google first), shared by the timed nudge and by actions that need an account, e.g. Depositar. */
-export function LoginSheet({ open, onOpenChange, title, body }: { open: boolean; onOpenChange: (o: boolean) => void; title?: string | undefined; body?: string | undefined }) {
+export function LoginSheet({ open, onOpenChange, title, body, googleLabel }: { open: boolean; onOpenChange: (o: boolean) => void; title?: string | undefined; body?: string | undefined; googleLabel?: string }) {
   const t = useT();
   const session = useBovedaSession();
   useEffect(() => { if (session.authenticated && open) onOpenChange(false); }, [session.authenticated, open, onOpenChange]);
@@ -60,7 +60,7 @@ export function LoginSheet({ open, onOpenChange, title, body }: { open: boolean;
       <DialogTitle className="pr-10 font-display text-xl">{title ?? t("¿Listo para tu primera jugada?")}</DialogTitle>
       <DialogDescription asChild><div>{body && <p className="mb-2 text-sm text-muted-foreground">{body}</p>}<FirstDepositSteps /><CoinbaseNote /></div></DialogDescription>
       <div className="mt-4 grid gap-2">
-        <GoogleButton className="h-12 w-full" onClick={() => { close(); session.login("google"); }}>{t("Continuar con Google")}</GoogleButton>
+        <GoogleButton className="h-12 w-full" onClick={() => { close(); session.login("google"); }}>{googleLabel ?? t("Continuar con Google")}</GoogleButton>
         <Button variant="secondary" className="h-11 w-full" onClick={() => { close(); session.login("email"); }}>{t("Entrar con email")}</Button>
         <Button variant="outline" className="h-11 w-full" onClick={() => { close(); session.login("wallet"); }}>{t("Avanzado")}</Button>
         <Button variant="ghost" className="w-full" onClick={close}>{t("Seguir mirando")}</Button>

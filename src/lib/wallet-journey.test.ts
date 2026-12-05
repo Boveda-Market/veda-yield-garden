@@ -1,0 +1,26 @@
+import { describe, expect, it } from "vitest";
+import { BITCOIN_START_AMOUNT, readWalletJourney, saveWalletJourney, WALLET_JOURNEY_KEY, WALLET_JOURNEY_MS } from "./wallet-journey";
+const storage = () => {
+  const map = new Map<string, string>();
+  return { getItem: (key: string) => map.get(key) ?? null, setItem: (key: string, value: string) => { map.set(key, value); }, removeItem: (key: string) => { map.delete(key); } };
+};
+describe("connected visitor journey", () => {
+  it("starts Bitcoin at the requested $20", () => { expect(BITCOIN_START_AMOUNT).toBe("20"); });
+  it("keeps the deposit handoff across login without any authorization", () => {
+    const store = storage(); saveWalletJourney("deposit", store, 100);
+    expect(readWalletJourney(store, 101)).toBe("deposit");
+    expect(JSON.parse(store.getItem(WALLET_JOURNEY_KEY) ?? "null")).toEqual({ stage: "deposit", at: 100 });
+  });
+  it("expires after 30 minutes", () => {
+    const store = storage(); saveWalletJourney("catalog", store, 100);
+    expect(readWalletJourney(store, 100 + WALLET_JOURNEY_MS - 1)).toBe("catalog");
+    expect(readWalletJourney(store, 100 + WALLET_JOURNEY_MS)).toBeNull();
+    expect(store.getItem(WALLET_JOURNEY_KEY)).toBeNull();
+  });
+  it("rejects invalid and future handoffs", () => {
+    const store = storage(); saveWalletJourney("catalog", store, 200);
+    expect(readWalletJourney(store, 100)).toBeNull();
+    store.setItem(WALLET_JOURNEY_KEY, '{"stage":"sign","at":100}');
+    expect(readWalletJourney(store, 101)).toBeNull();
+  });
+});

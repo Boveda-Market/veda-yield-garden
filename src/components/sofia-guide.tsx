@@ -16,7 +16,7 @@ type VisibleRect = { left: number; top: number; right: number; bottom: number; w
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
 /** Guidance stays inside the existing sheet. It never clicks an action or edits an input. */
-export function SofiaGuide({ children, steps, stage, blocked = false, className = "space-y-3", reserveClose = false }: { reserveClose?: boolean; className?: string; children: ReactNode; steps: GuideStep[]; stage: string; blocked?: boolean }) {
+export function SofiaGuide({ children, steps, stage, blocked = false, className = "space-y-3", reserveClose = false, autoStart = false, onFinish, finishLabel }: { autoStart?: boolean; onFinish?: () => void; finishLabel?: string; reserveClose?: boolean; className?: string; children: ReactNode; steps: GuideStep[]; stage: string; blocked?: boolean }) {
   const { lang } = useI18n();
   const session = useContext(BovedaSessionContext);
   const automaticOffers = !session?.authenticated || session.beginnerGuides === true;
@@ -46,6 +46,12 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
     markOnce(SOFIA_GUIDE_OFFER_KEY, sessionStorage);
     setOffer(false); setIndex(0); setActive(true);
   };
+  const startedStage = useRef<string | null>(null);
+  useEffect(() => {
+    if (!autoStart || disabled || !available.length || startedStage.current === stage || !isTop()) return;
+    startedStage.current = stage;
+    start();
+  }, [autoStart, disabled, available.length, stage]); // An explicit connected-tour handoff, not an idle offer.
   const go = (direction: number) => setIndex((n) => clamp(n + direction, 0, Math.max(0, available.length - 1)));
 
   useEffect(() => {
@@ -214,8 +220,8 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
           <div className="-mx-3 -mb-3 mt-3 flex shrink-0 items-center gap-2 rounded-b-3xl bg-card px-3 pb-3 pt-2">
             <div className="flex flex-1 gap-1" aria-label={`${safeIndex + 1}/${available.length}`}>{available.map((item, n) => <span key={n} className={`h-1.5 rounded-full transition-all duration-300 ${n === safeIndex ? "w-5 bg-sofia-text" : "w-1.5 bg-muted-foreground/30"}`} />)}</div>
             {safeIndex > 0 && <Button type="button" size="sm" variant="ghost" className="min-h-11 min-w-11" onClick={() => go(-1)} aria-label={en ? "Back" : "Atrás"}><ArrowLeft size={16} /></Button>}
-            <Button type="button" size="sm" className="min-h-11 whitespace-nowrap font-bold" onClick={last ? (step.portfolio ? () => { close(); void navigate({ to: "/portfolio" }); } : close) : () => go(1)}>
-              {last && step.portfolio ? <>{en ? "See My Portfolio" : "Ver Mi Portafolio"}<ArrowRight size={16} /></> : last ? <><Compass size={16} />{en ? "Keep exploring" : "Seguir explorando"}</> : <>{en ? "Next" : "Siguiente"}<ArrowRight size={16} /></>}
+            <Button type="button" size="sm" className="min-h-11 whitespace-normal font-bold" onClick={last ? (onFinish ? () => { close(); onFinish(); } : step.portfolio ? () => { close(); void navigate({ to: "/portfolio" }); } : close) : () => go(1)}>
+              {last && finishLabel ? <>{finishLabel}<ArrowRight size={16} /></> : last && step.portfolio ? <>{en ? "See My Portfolio" : "Ver Mi Portafolio"}<ArrowRight size={16} /></> : last ? <><Compass size={16} />{en ? "Keep exploring" : "Seguir explorando"}</> : <>{en ? "Next" : "Siguiente"}<ArrowRight size={16} /></>}
             </Button>
           </div>
         </div>}

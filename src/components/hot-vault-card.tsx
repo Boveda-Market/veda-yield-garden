@@ -9,6 +9,7 @@ import { marketPulse, type Pulse } from "@/lib/market-pulse";
 import { poolDiscoveryOptions } from "@/lib/pool-metrics";
 import { bitcoinStatsOptions } from "@/lib/bitcoin-stats";
 import type { Vault } from "@/lib/vaults";
+import { Button } from "@/components/ui/button";
 
 const num = (v: number | null | undefined) => v == null ? "—" : v.toLocaleString("es-MX", { maximumFractionDigits: 0 });
 const usd = (v: number | null | undefined) => v == null ? "—" : `$${v.toLocaleString("es-MX", { maximumFractionDigits: 0 })}`;
@@ -62,7 +63,7 @@ export function HotVaultCard({ vault, owned, ownedLink, hasPosition, depositDisa
       </HotBanner>
       <div className="flex flex-1 flex-col p-2 sm:p-3">
         <p className="flex items-center gap-1.5 text-[11px] font-semibold text-hot-muted"><PulseChip pulse={pulse} /></p>
-        <div className="flex flex-wrap items-baseline gap-x-2">
+        <div data-sofia="vault-stats" className="flex flex-wrap items-baseline gap-x-2">
           <p key={apr ?? "x"} className="animate-count-pop bg-[image:var(--gradient-hot)] bg-clip-text font-display text-4xl font-black leading-tight text-transparent tabular-nums">{apr == null ? "—" : `${apr.toLocaleString("es-MX", { maximumFractionDigits: 0 })}%`}</p>
           <p className="text-[10px] font-medium leading-tight text-hot-muted sm:text-[11px]">{y.isPending ? t("Consultando el pool…") : t("APR estimado · intereses 24 h")}</p>
         </div>
@@ -83,8 +84,8 @@ export function HotVaultCard({ vault, owned, ownedLink, hasPosition, depositDisa
         {ownedLink}
         {owned}
         <div className="mt-auto grid grid-cols-1 gap-1.5 pt-2 sm:grid-cols-[auto_1fr] sm:gap-2 sm:pt-3">
-          <button type="button" onClick={onDetails} className="order-2 h-9 rounded-xl border sm:order-none sm:h-11 border-hot-foreground/25 bg-hot-foreground/10 px-2 text-xs font-semibold transition sm:px-3 sm:text-sm hover:bg-hot-foreground/20">{t("Detalles de la bóveda")}</button>
-          <button type="button" disabled={depositDisabled} onClick={onDeposit} className="hot-cta flex h-10 items-center justify-center gap-1 rounded-xl font-display text-sm sm:h-11 sm:gap-2 sm:text-base font-black text-hot-surface shadow-[var(--shadow-hot)] transition active:scale-95 disabled:opacity-70">{hasPosition ? <><Plus size={18} strokeWidth={3} />{t("Depositar más")}</> : t("Depositar")}</button>
+          <Button variant="outline" type="button" onClick={onDetails} className="order-2 h-11 rounded-xl border sm:order-none border-hot-foreground/25 bg-hot-foreground/10 px-2 text-xs font-semibold transition sm:px-3 sm:text-sm hover:bg-hot-foreground/20">{t("Detalles de la bóveda")}</Button>
+          <Button data-sofia="vault-deposit" type="button" disabled={depositDisabled} onClick={onDeposit} className="hot-cta flex h-11 items-center justify-center gap-1 rounded-xl font-display text-sm sm:gap-2 sm:text-base font-black text-hot-surface shadow-[var(--shadow-hot)] transition active:scale-95 disabled:opacity-70">{hasPosition ? <><Plus size={18} strokeWidth={3} />{t("Depositar más")}</> : t("Depositar")}</Button>
         </div>
       </div>
     </div>

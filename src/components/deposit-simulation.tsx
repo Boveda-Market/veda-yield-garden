@@ -32,6 +32,7 @@ import { formatCoinPrice } from "@/lib/format-price";
 import { FirstDepositSteps, StepDots } from "@/components/first-deposit-steps";
 import { hasOwnFunds } from "@/lib/explore-state";
 import { FIRST_DEPOSIT_DEFAULT } from "@/lib/first-deposit";
+import { clearWalletJourney, readWalletJourney } from "@/lib/wallet-journey";
 
 import { SofiaGuide } from "./sofia-guide";
 import { DEPOSIT_STEPS } from "@/lib/sofia-guide";
@@ -50,7 +51,7 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
   const [kept, setKept] = useState(false);
   const [login, setLogin] = useState(false);
   const openedAt = useRef(Date.now());
-  useEffect(() => { if (done) { clearResumeDeposit(); clearPendingDeposit(); } }, [done]);
+  useEffect(() => { if (done) { clearWalletJourney(); clearResumeDeposit(); clearPendingDeposit(); } }, [done]);
   useEffect(() => {
     const pending = peekPendingDeposit();
     if (pending?.vaultId === vault.id && amount !== pending.amount) savePendingDeposit({ vaultId: vault.id, amount });
@@ -100,10 +101,10 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
   const step3 = resumed && !done && usdc != null && usdc > 0n;
   // Wallet with no dollars (new or registered): guided 3 steps instead of a "not enough balance" card.
   const ownFunds = hasOwnFunds(balances.data?.sol);
-  const firstFund = !!wallet && usdc === 0n && !ownFunds && !migrate && !resumed && !done && !busy;
+  const firstFund = !!wallet && usdc === 0n && !ownFunds && !migrate && !done && !busy;
   useEffect(() => { if (firstFund && !amount) setAmount(FIRST_DEPOSIT_DEFAULT); }, [firstFund]); // eslint-disable-line react-hooks/exhaustive-deps
   return <Dialog open onOpenChange={(open) => { if (open || busy) return; if (step3 && !kept) { clearResumeDeposit(); setKept(true); } else onClose(); }}><ActionSheetContent closeLabel={t("Cerrar")} className={hot && !kept ? `border-hot/40 shadow-[var(--shadow-hot)] ${vaultSkin(vault.id)}` : undefined}>
-    <SofiaGuide reserveClose steps={DEPOSIT_STEPS} stage={firstFund ? "first-fund" : "deposit"} blocked={busy || done || kept || migrate || firstFund}>
+    <SofiaGuide reserveClose steps={DEPOSIT_STEPS.filter((step) => !step.portfolio)} stage={firstFund ? "first-fund" : "deposit"} autoStart={vault.id === "btc" && Boolean(wallet) && readWalletJourney() === "deposit"} blocked={busy || done || kept || migrate || firstFund}>
     {kept ? <FundsKeptCard amountMicro={usdc} onDone={onClose} /> : firstFund ? <><DialogTitle>{t("Depositar ·")} {t(vault.name)}</DialogTitle><DialogDescription className="sr-only">{t("Elige cuánto quieres depositar y confirma.")}</DialogDescription><FirstDepositSteps vault={vault} amount={amount} setAmount={setAmount} fee={activationQ.data?.charge ?? ACTIVATION_FEE_MICRO} onClose={onClose} /></> : <>
     {step3 && <StepDots step={3} />}
     {showBanner && <HotBanner vault={vault} className="-mx-5 -mt-2 rounded-t-3xl pr-14 sm:-mx-6 sm:-mt-6">

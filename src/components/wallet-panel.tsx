@@ -42,6 +42,7 @@ import { solanaAddressSchema } from "@/lib/solana-data";
 import { decimalToUnits, PAYOUT_MOVE_MIN_USD } from "@/lib/onboarding";
 import { StartGuide } from "@/components/start-guide";
 import { ExploreCards } from "@/components/explore-cards";
+import { WalletJourneyWelcome } from "@/components/wallet-journey";
 import { hasOwnFunds, isExploringAccount } from "@/lib/explore-state";
 import { VisitorWallet } from "@/components/visitor-views";
 import { ResumeDepositHost } from "@/components/resume-deposit-host";
@@ -239,7 +240,7 @@ export function WalletPanel() {
     </div>
     <ResumeDepositHost wallet={address} usdc={balances.data?.usdc} checkedAt={balances.dataUpdatedAt} onClose={() => void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] })} onPoll={pollWallet} />
     {/* New accounts at $0 explore first: the cards lead, the install reminder is skipped (they just saw the install step) and Face ID / first-deposit steps follow. */}
-    {exploring && <ExploreCards />}
+    {exploring && <><WalletJourneyWelcome visitor={false} /><ExploreCards journey /></>}
     {!exploring && <WalletHeroShortcuts wallet={address} />}
     {!exploring && <WeeklyAd />}
     {!exploring && <InstallAppBanner />}
