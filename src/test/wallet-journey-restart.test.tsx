@@ -22,7 +22,7 @@ describe("Free catalog exploration and explicit Bitcoin handoff", () => {
     const openBitcoin = vi.fn();
     render(<VaultCatalogWelcome onOpenBitcoin={openBitcoin} />);
     for (let i = 0; i < 2; i++) {
-      fireEvent.click(screen.getByRole("button", { name: "Tomar tour" }));
+      fireEvent.click(screen.getByRole("button", { name: "Hacer el tour con Sofía" }));
       fireEvent.click(screen.getByRole("button", { name: "Complete tour" }));
     }
     expect(openBitcoin).not.toHaveBeenCalled();
@@ -35,7 +35,7 @@ describe("Free catalog exploration and explicit Bitcoin handoff", () => {
     saveWalletJourney("deposit");
     const openBitcoin = vi.fn();
     render(<VaultCatalogWelcome onOpenBitcoin={openBitcoin} />);
-    fireEvent.click(screen.getByRole("button", { name: "Tomar tour" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hacer el tour con Sofía" }));
     fireEvent.click(screen.getByRole("button", { name: "Complete tour" }));
     expect(peekPendingDeposit()).toMatchObject({ vaultId: "trump", amount: "50" });
     expect(readWalletJourney()).toBe("deposit");
