@@ -7,6 +7,8 @@ vi.mock("@tanstack/react-start", () => ({
   }) }),
 }));
 vi.mock("@/lib/gecko-candles", () => ({ POOL_RE: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/, geckoCandles: state.load }));
+vi.mock("@/lib/meteora-candles.server", () => ({ meteoraCandles: vi.fn(async () => []) }));
+vi.mock("@/lib/coinbase-candles.server", () => ({ coinbaseProductFor: () => null, coinbaseCandles: vi.fn(async () => []) }));
 
 describe("request-local candle recovery", () => {
   const pool = "3C5YE97HADPDxZehYq9Cis8AXr9aNyrUsczKzE1nDbW9";

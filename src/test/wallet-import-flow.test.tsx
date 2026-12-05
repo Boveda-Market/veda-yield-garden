@@ -122,7 +122,7 @@ function mountAuthorized(enabled = true) {
   const logout = vi.fn().mockResolvedValue(undefined);
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   queryClient.setQueryData(["autopilot", currentWallet], { ...inactive, enabled, enrolled: true, permissionGranted: true });
-  const session: BovedaSession = { ready: true, authenticated: true, userId: "did:privy:test", label: "Test", walletAddress: currentWallet, error: null, login: vi.fn(), logout, signAndSend: vi.fn(), autopilot: { revoke, grant } };
+  const session: BovedaSession = { ready: true, authenticated: true, userId: "did:privy:test", label: "Test", walletAddress: currentWallet, error: null, login: vi.fn(), logout, signAndSend: vi.fn(), externalWallet: true, beginnerGuides: false, autopilot: { revoke, grant } };
   render(<QueryClientProvider client={queryClient}><BovedaSessionContext.Provider value={session}><AdvancedAutopilot /></BovedaSessionContext.Provider></QueryClientProvider>);
   return { revoke, grant, logout, queryClient };
 }

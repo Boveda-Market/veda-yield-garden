@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Reparar los cinco grupos de pruebas desactualizados y ejecutar la suite completa sin consultas externas simuladas; 211 archivos y 1,099 pruebas pasan, sin cambiar comportamiento financiero ni permisos.
+
 - [x] Control de reinversión en caídas solo para Bitcoin/TRUMP en /admin, activado por defecto, con tolerancia adaptativa de 0.5%–1.5%, impacto máximo de 1.5% y prioridad dinámica acotada en el piloto; GTA6/DCTY y los permisos de firma se conservan. 68 pruebas específicas y build OK; no se ejecutó un rebalanceo real.
 
 - [x] Simulador interactivo exclusivo de /admin: recorrido nuevo con Sofía, Google simulado, permiso del piloto, recarga, revisión, comprobante y reinicio; aislado de sesiones, fondos y operaciones reales. Recorrido completo ES y acceso directo EN verificados en celular/escritorio, sin cortes ni errores.
