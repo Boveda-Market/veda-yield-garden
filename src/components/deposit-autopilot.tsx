@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useAutopilot } from "@/components/autopilot-toggle";
 import { useT } from "@/lib/i18n";
 import { autopilotStatus, enableAutopilot } from "@/lib/autopilot.functions";
@@ -34,10 +34,10 @@ export function DepositAutopilot({ authorization = false, onAuthorizedChange }: 
     finally { setBusy(false); }
   };
   if (authorization && session.autopilot && !active) return <div className="rounded-xl border border-primary/30 bg-primary/5 p-3">
-    <div className="flex min-h-11 items-center justify-between gap-3">
-      <span className="flex items-center gap-2 text-sm font-semibold"><span aria-hidden className={dot} /><span>{t("Acepto los")} <a href="/terminos" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{t("términos y condiciones")}</a></span></span>
-      <Switch checked={false} disabled={busy || !wallet || !status} onCheckedChange={(checked) => { if (checked) void authorize(); }} aria-label={t("Aceptar términos y condiciones")} />
-    </div>
+    <label className="flex min-h-11 cursor-pointer items-center gap-3">
+      <Checkbox checked={false} disabled={busy || !wallet || !status} onCheckedChange={(checked) => { if (checked === true) void authorize(); }} aria-label={t("Aceptar términos y condiciones")} className="size-6 shrink-0 rounded-[5px] border-2" />
+      <span className="text-sm font-semibold">{t("Acepto los")} <a href="/terminos" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{t("términos y condiciones")}</a></span>
+    </label>
     {busy && <Loader2 size={16} className="ml-6 animate-spin text-primary motion-reduce:animate-none" aria-hidden />}
     {error && <p role="alert" className="mt-1 text-xs text-destructive">{t("No se pudo verificar el permiso. Inténtalo de nuevo; no se movieron fondos.")}</p>}
   </div>;

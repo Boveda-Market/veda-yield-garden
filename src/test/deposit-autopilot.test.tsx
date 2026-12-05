@@ -16,13 +16,13 @@ describe("deposit Autopilot permission", () => {
   it("shows the included indicator without requesting permission during ordinary review", () => {
     render(<DepositAutopilot />);
     expect(screen.getByText("Piloto automático incluido")).toBeInTheDocument();
-    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
     expect(mocks.grant).not.toHaveBeenCalled();
   });
-  it("requires an explicit switch and verifies the same rebalance-only permission", async () => {
+  it("requires an explicit checkbox and verifies the same rebalance-only permission", async () => {
     const ready = vi.fn();
     const view = render(<DepositAutopilot authorization onAuthorizedChange={ready} />);
-    fireEvent.click(screen.getByRole("switch", { name: "Aceptar términos y condiciones" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Aceptar términos y condiciones" }));
     expect(screen.getByRole("link", { name: "términos y condiciones" })).toHaveAttribute("href", "/terminos");
     await waitFor(() => expect(mocks.verify).toHaveBeenCalledWith({ data: { wallet: "test-wallet" } }));
     expect(mocks.grant).toHaveBeenCalledOnce();
@@ -32,11 +32,17 @@ describe("deposit Autopilot permission", () => {
     view.rerender(<DepositAutopilot authorization onAuthorizedChange={ready} />);
     await waitFor(() => expect(ready).toHaveBeenLastCalledWith(true));
   });
+  it("activates once when the visible line is tapped instead of the box", async () => {
+    render(<DepositAutopilot authorization />);
+    fireEvent.click(screen.getByText("Acepto los"));
+    await waitFor(() => expect(mocks.grant).toHaveBeenCalledOnce());
+    expect(mocks.enable).toHaveBeenCalledOnce();
+  });
   it("does not report activation when fresh verification fails", async () => {
     mocks.verify.mockResolvedValue({ enabled: false, permissionGranted: true });
     const ready = vi.fn();
     render(<DepositAutopilot authorization onAuthorizedChange={ready} />);
-    fireEvent.click(screen.getByRole("switch"));
+    fireEvent.click(screen.getByRole("checkbox"));
     expect(await screen.findByRole("alert")).toHaveTextContent("no se movieron fondos");
     expect(ready).not.toHaveBeenCalledWith(true);
   });
