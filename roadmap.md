@@ -66,3 +66,5 @@
 - [x] Menú «Depositar dólares»: quitar «Enviar dólares desde mi Coinbase» (ya está en «Transferir desde otra app») y la tarjeta de texto «Coinbase · Elige cómo traer tu dinero»; el logo pasa a la fila «Comprar dólares» y el botón de volver sube a la cabecera.
 
 - [x] Menú de Coinbase restaurado con tres opciones en orden: Comprar dólares, ¿Traes cbBTC o TRUMP? (Sofía) y Enviar dólares desde mi Coinbase; sin la tarjeta de texto, logo en «Comprar dólares» y volver en la cabecera.
+
+- [x] Paso 4 del tour como consejo de manejo de riesgo de Sofía (Opción 1) con gemelo EN; artículo de seguridad con sección «Decide cuánto arriesgar» ES/EN y secciones renumeradas; la burbuja del tour ahora crece para mostrar el enlace sin cortar el texto (5 estaciones ES/EN sin desborde); 13 pruebas pasan.

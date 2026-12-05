@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Headset, ShieldCheck } from "lucide-react";
+import { ArrowRight, Headset } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GoogleButton } from "@/components/google-button";
 import { SofiaTour, type Station } from "@/components/app-tour";
@@ -8,11 +8,11 @@ import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { useT } from "@/lib/i18n";
 import { readWalletJourney, saveWalletJourney } from "@/lib/wallet-journey";
 
-const WALLET_STATIONS: Station[] = [
+export const WALLET_STATIONS: Station[] = [
   { target: "[data-journey='reserve']", tone: "btc", area: "Tu reserva de Bitcoin", text: "Esta guía te llevará por los pasos necesarios para comenzar una reserva personal de Bitcoin desde $20. Te acompaño a conocer las bóvedas inteligentes." },
   { target: "[data-journey='access']", tone: "met", area: "Tu billetera", text: "Si ya tienes experiencia en DeFi, puedes comenzar con Google. El sistema creará una billetera nueva de autocustodia con tecnología de Privy. Bóveda Market no custodia tus llaves ni tus fondos." },
   { target: "[data-journey='markets']", tone: "trump", area: "Doble o Nada y Mi Portafolio", text: "¿Crees que eres bueno adivinando el precio de Bitcoin? En Doble o Nada puedes predecir si sube o baja en los próximos 5 minutos. El premio depende de las probabilidades al entrar; puedes perder todo lo apostado. Mi Portafolio muestra tus posiciones e intereses." },
-  { target: "[data-journey='reserve']", tone: "btc", area: "Antes de comenzar", text: "Puedes perder capital. La pérdida impermanente significa obtener menos que guardando Bitcoin y dólares por separado. Los intereses no garantizan compensarla.", article: { es: "/blog/seguridad-defi-perdida-impermanente-llaves", en: "/en/blog/defi-safety-impermanent-loss-wallet-keys", label: "Seguridad y recuperación" } },
+  { target: "[data-journey='reserve']", tone: "btc", area: "Consejo de manejo de riesgo", text: "Regla de oro: deposita solo lo que estés dispuesto a arriesgar, nunca dinero que necesites para tus gastos esenciales o deudas. Comienza con poco ($20) para familiarizarte con las fluctuaciones y la pérdida impermanente antes de sumar más capital.", article: { es: "/blog/seguridad-defi-perdida-impermanente-llaves", en: "/en/blog/defi-safety-impermanent-loss-wallet-keys", label: "Seguridad y recuperación" } },
   { target: "[data-journey='vaults']", tone: "btc", area: "Explorar bóvedas", text: "Oprime Continuar para comenzar tu primera reserva estratégica personal de Bitcoin. Seguiré contigo paso a paso." },
 ];
 const BITCOIN_STATIONS: Station[] = [
@@ -30,7 +30,6 @@ export function WalletJourneyWelcome({ visitor = true }: { visitor?: boolean }) 
     <div className="flex items-center gap-2.5"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-sofia-disc text-sofia-text"><Headset size={22} /></span><div><p className="text-xs font-semibold text-sofia-text">{t("¡Hola! Soy Sofía")}</p><p className="text-xs text-muted-foreground">{t("Te acompaño a tu primera bóveda inteligente.")}</p></div></div>
     <h2 className="mt-3 flex items-start gap-2 font-display text-2xl font-bold leading-tight"><img src="/tokens/btc.svg" alt="" width={26} height={26} className="mt-0.5 shrink-0" />{t("Tu reserva personal de Bitcoin desde $20")}</h2>
     <p className="mt-2 text-sm leading-5 text-muted-foreground">{t("Tú controlas tu posición. Conoce los intereses variables y cómo el Piloto Automático puede ayudarte.")}</p>
-    <p className="mt-3 flex items-center gap-1.5 text-xs font-medium"><ShieldCheck size={14} className="text-sofia-text" />{t("\n")}</p>
     <Button size="lg" className="sofia-fab mt-4 min-h-12 w-full whitespace-normal text-sofia-foreground" onClick={() => setOpen(true)}><Headset size={18} className="shrink-0" />{t("Hacer el tour guiado con Sofía")}<ArrowRight size={16} className="shrink-0" /></Button>
     {visitor && <div data-journey="access"><GoogleButton disabled={!session.ready} className="mt-2 min-h-11 w-full bg-background text-sm shadow-none" onClick={() => session.login("google")}>{t("Crear tu wallet con Google")}</GoogleButton></div>}
     {!visitor && <p data-journey="access" className="mt-2 text-center text-xs text-muted-foreground">{t("Tu billetera está activa. Explora antes de depositar.")}</p>}

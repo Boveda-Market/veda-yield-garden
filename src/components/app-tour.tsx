@@ -116,6 +116,9 @@ export function SofiaTour({ open, onClose, stations = STATIONS, onFinish, finish
   const [vp, setVp] = useState({ w: 0, h: 0 });
   const x0 = useRef<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  // Latched: once a station's text does not fit, the card keeps the extra room for that station.
+  const [needsRoom, setNeedsRoom] = useState(false);
   const st = stations[i] ?? stations[0];
   const last = i === stations.length - 1;
   const close = (completed = false) => {
@@ -131,6 +134,16 @@ export function SofiaTour({ open, onClose, stations = STATIONS, onFinish, finish
   }, [open]);
   const go = (d: number) => setI((n) => Math.min(stations.length - 1, Math.max(0, n + d)));
   useEffect(() => { if (!open) return; setFlying(true); const id = window.setTimeout(() => setFlying(false), 620); return () => window.clearTimeout(id); }, [open, i]);
+  useEffect(() => { setNeedsRoom(false); }, [i, open]);
+  useEffect(() => {
+    // The bubble only exists once Sofía stops flying, so measuring earlier finds no element.
+    if (!open || flying || needsRoom) return;
+    const id = window.setTimeout(() => {
+      const el = bodyRef.current;
+      if (el && el.scrollHeight - el.clientHeight > 2) setNeedsRoom(true);
+    }, 80);
+    return () => window.clearTimeout(id);
+  }, [open, i, flying, needsRoom, st?.text]);
   useLayoutEffect(() => {
     if (!open) return;
     const measure = () => {
@@ -168,7 +181,9 @@ export function SofiaTour({ open, onClose, stations = STATIONS, onFinish, finish
   const nameFlip = orbX + ORB + 62 > vp.w - pad;
   // Tall cards may fill the screen: overlap the spotlight instead of clipping the explanation.
   const minCardHeight = Math.min(280, usableHeight - pad * 2);
-  const cardStyle: React.CSSProperties = lower
+  const cardStyle: React.CSSProperties = needsRoom
+    ? { left: cardX, width: cardW, bottom: Math.max(pad, vp.h - usableHeight + pad), maxHeight: usableHeight - pad * 2 }
+    : lower
     ? { left: cardX, width: cardW, bottom: Math.min(vp.h - pad - minCardHeight, Math.max(vp.h - usableHeight + pad, vp.h - targetTop + 10)), maxHeight: Math.min(usableHeight - pad * 2, Math.max(minCardHeight, aboveSpace - 10)) }
     : { left: cardX, width: cardW, top: Math.min(usableHeight - pad - minCardHeight, Math.max(pad, targetBottom + 10)), maxHeight: Math.min(usableHeight - pad * 2, Math.max(minCardHeight, belowSpace - 10)) };
   const words = t(st.text).split(" ");
@@ -207,10 +222,10 @@ export function SofiaTour({ open, onClose, stations = STATIONS, onFinish, finish
           <p className="min-w-0 flex-1 text-xs"><span className="font-semibold text-sofia-text">Sofía</span> <span className="text-muted-foreground">· {t(st.area)}</span></p>
           <Button ref={closeRef} type="button" variant="ghost" size="icon" onClick={() => close()} aria-label={t("Cerrar tour")} className="size-11 shrink-0 text-muted-foreground"><X size={18} /></Button>
         </div>
-        <div className="min-h-0 overflow-y-auto">
+        <div ref={bodyRef} className="min-h-0 overflow-y-auto">
           <p className="mt-1 text-[15px] font-medium leading-6" aria-live="polite">{words.map((w, n) => <span key={n} className="sofia-word" style={{ animationDelay: `${n * 45}ms` }}>{w} </span>)}</p>
           {st.note && <p className="mt-1.5 flex items-start gap-1.5 text-[11px] leading-4 text-muted-foreground"><ShieldCheck size={12} className="mt-0.5 shrink-0 text-sofia-text" />{t(st.note)}</p>}
-          {st.article && <Button asChild variant="link" className="mt-1 min-h-11 h-auto whitespace-normal px-0 text-left text-sofia-text"><Link to={lang === "en" ? st.article.en : st.article.es} target="_blank" rel="noopener noreferrer">{t(st.article.label)}</Link></Button>}
+          {st.article && <Button asChild variant="link" className="mt-0.5 min-h-9 h-auto whitespace-normal px-0 py-1 text-left text-sofia-text"><Link to={lang === "en" ? st.article.en : st.article.es} target="_blank" rel="noopener noreferrer">{t(st.article.label)}</Link></Button>}
         </div>
         <div className="mt-3 flex shrink-0 items-center gap-2">
           <div className="flex flex-1 gap-1" aria-label={`${i + 1}/${stations.length}`}>{stations.map((s, n) => <span key={s.area} className={`h-1.5 rounded-full transition-all duration-300 ${n === i ? "w-5 bg-sofia-text" : "w-1.5 bg-muted-foreground/30"}`} />)}</div>
