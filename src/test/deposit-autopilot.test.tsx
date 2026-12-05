@@ -22,7 +22,8 @@ describe("deposit Autopilot permission", () => {
   it("requires an explicit switch and verifies the same rebalance-only permission", async () => {
     const ready = vi.fn();
     const view = render(<DepositAutopilot authorization onAuthorizedChange={ready} />);
-    fireEvent.click(screen.getByRole("switch", { name: "Autorizar Piloto Automático" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Aceptar términos y condiciones" }));
+    expect(screen.getByRole("link", { name: "términos y condiciones" })).toHaveAttribute("href", "/terminos");
     await waitFor(() => expect(mocks.verify).toHaveBeenCalledWith({ data: { wallet: "test-wallet" } }));
     expect(mocks.grant).toHaveBeenCalledOnce();
     expect(mocks.enable).toHaveBeenCalledWith({ data: { wallet: "test-wallet" } });

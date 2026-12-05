@@ -35,8 +35,8 @@ export function DepositAutopilot({ authorization = false, onAuthorizedChange }: 
   };
   if (authorization && session.autopilot && !active) return <div className="rounded-xl border border-primary/30 bg-primary/5 p-3">
     <div className="flex min-h-11 items-center justify-between gap-3">
-      <span className="flex items-center gap-2 text-sm font-semibold"><span aria-hidden className={dot} />{busy ? t("Autorizando Piloto Automático…") : t("Autorizar Piloto Automático")}</span>
-      <Switch checked={false} disabled={busy || !wallet || !status} onCheckedChange={(checked) => { if (checked) void authorize(); }} aria-label={t("Autorizar Piloto Automático")} />
+      <span className="flex items-center gap-2 text-sm font-semibold"><span aria-hidden className={dot} /><span>{t("Acepto los")} <a href="/terminos" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{t("términos y condiciones")}</a></span></span>
+      <Switch checked={false} disabled={busy || !wallet || !status} onCheckedChange={(checked) => { if (checked) void authorize(); }} aria-label={t("Aceptar términos y condiciones")} />
     </div>
     {busy && <Loader2 size={16} className="ml-6 animate-spin text-primary motion-reduce:animate-none" aria-hidden />}
     {error && <p role="alert" className="mt-1 text-xs text-destructive">{t("No se pudo verificar el permiso. Inténtalo de nuevo; no se movieron fondos.")}</p>}
