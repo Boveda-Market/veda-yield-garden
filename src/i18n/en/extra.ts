@@ -1,5 +1,12 @@
 /** English strings for the homepage, wallet, portfolio, operation dialogs, affiliates and account redesigns. */
 export const extra: Record<string, string> = {
+  "Esta guía te llevará por los pasos necesarios para comenzar una reserva personal de Bitcoin desde $20. Te acompaño a conocer las bóvedas inteligentes.": "This guide will walk you through the steps to start a personal Bitcoin reserve from $20. I'll help you discover smart vaults.",
+  "Si ya tienes experiencia en DeFi, puedes comenzar con Google. El sistema creará una billetera nueva de autocustodia con tecnología de Privy. Bóveda Market no custodia tus llaves ni tus fondos.": "If you already have DeFi experience, you can start with Google. The system will create a new self-custodial wallet using Privy's technology. Bóveda Market does not custody your keys or funds.",
+  "¿Crees que eres bueno adivinando el precio de Bitcoin? En Doble o Nada puedes predecir si sube o baja en los próximos 5 minutos. El premio depende de las probabilidades al entrar; puedes perder todo lo apostado. Mi Portafolio muestra tus posiciones e intereses.": "Think you're good at guessing Bitcoin's price? In Double or Nothing, you can predict whether it rises or falls over the next 5 minutes. The payout depends on the odds when you enter; you can lose your entire stake. My Portfolio shows your positions and interest.",
+  "Antes de comenzar": "Before you start",
+  "Puedes perder capital. La pérdida impermanente significa obtener menos que guardando Bitcoin y dólares por separado. Los intereses no garantizan compensarla.": "You can lose capital. Impermanent loss means getting less than holding Bitcoin and dollars separately. Interest is not guaranteed to offset it.",
+  "Seguridad y recuperación": "Safety and recovery",
+  "Oprime Continuar para comenzar tu primera reserva estratégica personal de Bitcoin. Seguiré contigo paso a paso.": "Press Continue to start your first personal strategic Bitcoin reserve. I'll stay with you step by step.",
   "Te acompaño a tu primera bóveda inteligente.": "I'll guide you to your first smart vault.",
   "Tu reserva personal de Bitcoin desde $20": "Your personal Bitcoin reserve from $20",
   "Tú controlas tu posición. Conoce los intereses variables y cómo el Piloto Automático puede ayudarte.": "You control your position. Discover variable interest and how Autopilot can help.",

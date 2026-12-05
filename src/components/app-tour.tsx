@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Bitcoin, Bot, Compass, Fingerprint, Headset, KeyRound, X, LayoutDashboard, PieChart, ShieldCheck, Sparkles, Wallet, Zap } from "lucide-react";
 import { Dialog, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ActionSheetContent } from "@/components/ui/action-sheet";
 import { Button } from "@/components/ui/button";
 import { LoginSheet } from "@/components/login-nudge";
 import { InstallAppButton } from "@/components/install-app";
-import { useT } from "@/lib/i18n";
+import { useI18n, useT } from "@/lib/i18n";
 import { useTourBannerDismissed } from "@/lib/preferences";
 import { markOnce, SOFIA_TOUR_ACTIVE, TOUR_CANCEL_KEY } from "@/lib/sofia-controls";
 import { notify } from "@/lib/notify";
@@ -93,7 +94,7 @@ export function AppTour({ open, onOpenChange }: { open: boolean; onOpenChange: (
   </>;
 }
 
-export type Station = { target: string | null; tone: "btc" | "met" | "trump"; area: string; text: string; note?: string };
+export type Station = { target: string | null; tone: "btc" | "met" | "trump"; area: string; text: string; note?: string; article?: { es: "/blog/seguridad-defi-perdida-impermanente-llaves"; en: "/en/blog/defi-safety-impermanent-loss-wallet-keys"; label: string } };
 const STATIONS: Station[] = [
   { target: "[data-tour='strategy']", tone: "btc", area: "Bóvedas", text: "Combina Bitcoin y TRUMP en una estrategia. Puedes elegir el reparto; si no lo cambias, será 50/50. Las dos bóvedas se manejan juntas; los intereses son variables." },
   { target: "[data-tour='individual-vaults']", tone: "btc", area: "Bóvedas individuales", text: "Estas son las bóvedas individuales. Toca la que te interese para ver sus detalles y elegir cuánto depositar. A diferencia de la estrategia combinada, cada una se maneja por separado; su valor puede cambiar." },
@@ -107,6 +108,7 @@ const ORB = 60;
 /** Sofía flies like a fairy guide between real screen areas and speaks one short sentence per station. */
 export function SofiaTour({ open, onClose, stations = STATIONS, onFinish, finishLabel }: { open: boolean; onClose: () => void; stations?: Station[]; onFinish?: () => void; finishLabel?: string }) {
   const t = useT();
+  const { lang } = useI18n();
   const [i, setI] = useState(0);
   const [flying, setFlying] = useState(true);
   const [rect, setRect] = useState<DOMRect | null>(null);
@@ -208,6 +210,7 @@ export function SofiaTour({ open, onClose, stations = STATIONS, onFinish, finish
         <div className="min-h-0 overflow-y-auto">
           <p className="mt-1 text-[15px] font-medium leading-6" aria-live="polite">{words.map((w, n) => <span key={n} className="sofia-word" style={{ animationDelay: `${n * 45}ms` }}>{w} </span>)}</p>
           {st.note && <p className="mt-1.5 flex items-start gap-1.5 text-[11px] leading-4 text-muted-foreground"><ShieldCheck size={12} className="mt-0.5 shrink-0 text-sofia-text" />{t(st.note)}</p>}
+          {st.article && <Button asChild variant="link" className="mt-1 min-h-11 h-auto whitespace-normal px-0 text-left text-sofia-text"><Link to={lang === "en" ? st.article.en : st.article.es} target="_blank" rel="noopener noreferrer">{t(st.article.label)}</Link></Button>}
         </div>
         <div className="mt-3 flex shrink-0 items-center gap-2">
           <div className="flex flex-1 gap-1" aria-label={`${i + 1}/${stations.length}`}>{stations.map((s, n) => <span key={s.area} className={`h-1.5 rounded-full transition-all duration-300 ${n === i ? "w-5 bg-sofia-text" : "w-1.5 bg-muted-foreground/30"}`} />)}</div>

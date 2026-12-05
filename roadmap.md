@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Tour de visitantes ES/EN actualizado, paso compacto de pérdida impermanente enlazado a artículo de seguridad, llaves y DeFi; recorrido Billetera → guía → Bitcoin y blog verificados web/celular, portada cargada y Día/Noche comprobados; 8 pruebas pasan, sin alterar operaciones ni publicar el sitio.
+
 - [x] Recorridos conectados Billetera → Bitcoin → acceso con $20, guía contextual de recarga/revisión y continuidad de sesión; ES/EN, Día/Noche y web/celular verificados; 55 pruebas pasan sin firma desde el tour.
 - [ ] Completar Google → recarga → depósito real del nuevo recorrido: requiere sesión Privy de prueba y fondos autorizados; la sesión de prueba de Cloud no autentica Privy. Continuidad interna probada con sesión simulada, sin afirmar ejecución real.
 

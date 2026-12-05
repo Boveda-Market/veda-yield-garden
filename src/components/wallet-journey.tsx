@@ -9,10 +9,11 @@ import { useT } from "@/lib/i18n";
 import { readWalletJourney, saveWalletJourney } from "@/lib/wallet-journey";
 
 const WALLET_STATIONS: Station[] = [
-  { target: "[data-journey='reserve']", tone: "btc", area: "Tu reserva de Bitcoin", text: "Puedes comenzar tu reserva personal de Bitcoin desde $20. Tu billetera controla la posición; Bóveda Market no custodia tus fondos. Te acompaño a conocer las bóvedas inteligentes." },
-  { target: "[data-journey='access']", tone: "met", area: "Tu billetera", text: "Entras con Google, sin guardar frases secretas en papel. Los dólares digitales buscan mantener un valor de $1; no son un depósito bancario asegurado. Solo tú autorizas tu primer depósito." },
-  { target: "[data-journey='markets']", tone: "trump", area: "Doble o Nada y Mi Portafolio", text: "Doble o Nada es para pronosticar precios y puedes perder lo apostado. Mi Portafolio muestra tus posiciones e intereses. Para crear tu reserva, vamos a Bóvedas." },
-  { target: "[data-journey='vaults']", tone: "btc", area: "Explorar bóvedas", text: "Los intercambios en pools públicos generan intereses variables. El Piloto Automático ayuda a gestionar tu posición cuando lo autorizas. Exploremos Bitcoin: seguiré contigo paso a paso. El valor puede bajar." },
+  { target: "[data-journey='reserve']", tone: "btc", area: "Tu reserva de Bitcoin", text: "Esta guía te llevará por los pasos necesarios para comenzar una reserva personal de Bitcoin desde $20. Te acompaño a conocer las bóvedas inteligentes." },
+  { target: "[data-journey='access']", tone: "met", area: "Tu billetera", text: "Si ya tienes experiencia en DeFi, puedes comenzar con Google. El sistema creará una billetera nueva de autocustodia con tecnología de Privy. Bóveda Market no custodia tus llaves ni tus fondos." },
+  { target: "[data-journey='markets']", tone: "trump", area: "Doble o Nada y Mi Portafolio", text: "¿Crees que eres bueno adivinando el precio de Bitcoin? En Doble o Nada puedes predecir si sube o baja en los próximos 5 minutos. El premio depende de las probabilidades al entrar; puedes perder todo lo apostado. Mi Portafolio muestra tus posiciones e intereses." },
+  { target: "[data-journey='reserve']", tone: "btc", area: "Antes de comenzar", text: "Puedes perder capital. La pérdida impermanente significa obtener menos que guardando Bitcoin y dólares por separado. Los intereses no garantizan compensarla.", article: { es: "/blog/seguridad-defi-perdida-impermanente-llaves", en: "/en/blog/defi-safety-impermanent-loss-wallet-keys", label: "Seguridad y recuperación" } },
+  { target: "[data-journey='vaults']", tone: "btc", area: "Explorar bóvedas", text: "Oprime Continuar para comenzar tu primera reserva estratégica personal de Bitcoin. Seguiré contigo paso a paso." },
 ];
 const BITCOIN_STATIONS: Station[] = [
   { target: "[data-journey='bitcoin']", tone: "btc", area: "Bóveda Bitcoin", text: "Aquí está la Bóveda Bitcoin. Comenzaremos con $20 en dólares digitales: una parte se combina con Bitcoin de Coinbase (cbBTC). No es guardar bitcoin nativo; su valor puede cambiar. Abre la tarjeta y seguimos." },
@@ -33,7 +34,7 @@ export function WalletJourneyWelcome({ visitor = true }: { visitor?: boolean }) 
     <Button size="lg" className="sofia-fab mt-4 min-h-12 w-full whitespace-normal text-sofia-foreground" onClick={() => setOpen(true)}><Headset size={18} className="shrink-0" />{t("Hacer el tour guiado con Sofía")}<ArrowRight size={16} className="shrink-0" /></Button>
     {visitor && <div data-journey="access"><GoogleButton disabled={!session.ready} className="mt-2 min-h-11 w-full bg-background text-sm shadow-none" onClick={() => session.login("google")}>{t("Crear tu wallet con Google")}</GoogleButton></div>}
     {!visitor && <p data-journey="access" className="mt-2 text-center text-xs text-muted-foreground">{t("Tu billetera está activa. Explora antes de depositar.")}</p>}
-    <SofiaTour open={open} onClose={() => setOpen(false)} stations={WALLET_STATIONS} onFinish={explore} finishLabel={t("Explorar Bóvedas ahora")} />
+    <SofiaTour open={open} onClose={() => setOpen(false)} stations={WALLET_STATIONS} onFinish={explore} finishLabel={t("Continuar")} />
   </section>;
 }
 

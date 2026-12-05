@@ -105,6 +105,7 @@ import { Route as BlogQueSignificaScamLikelyEstafasDefiRouteImport } from './rou
 import { Route as BlogRepararCreditoGratisPuertoRicoRouteImport } from './routes/blog/reparar-credito-gratis-puerto-rico'
 import { Route as BlogReservaEstrategicaBitcoinDesde20DolaresRouteImport } from './routes/blog/reserva-estrategica-bitcoin-desde-20-dolares'
 import { Route as BlogRetirarBitcoinACashAppRouteImport } from './routes/blog/retirar-bitcoin-a-cash-app'
+import { Route as BlogSeguridadDefiPerdidaImpermanenteLlavesRouteImport } from './routes/blog/seguridad-defi-perdida-impermanente-llaves'
 import { Route as BlogSenalesEstafaPrestamoPuertoRicoRouteImport } from './routes/blog/senales-estafa-prestamo-puerto-rico'
 import { Route as BlogSitiosSecretosDineroDolaresDigitalesRouteImport } from './routes/blog/sitios-secretos-dinero-dolares-digitales'
 import { Route as BlogSolicitarPanEnLineaOEnOficinaRouteImport } from './routes/blog/solicitar-pan-en-linea-o-en-oficina'
@@ -184,6 +185,7 @@ import { Route as EnBlogConcentratedLiquidityRouteImport } from './routes/en/blo
 import { Route as EnBlogCostToStartMoneyMakingAppRouteImport } from './routes/en/blog/cost-to-start-money-making-app'
 import { Route as EnBlogCryptoLiquidityPoolExplainedRouteImport } from './routes/en/blog/crypto-liquidity-pool-explained'
 import { Route as EnBlogDeepfakesNvidiaMassiveSwingsRouteImport } from './routes/en/blog/deepfakes-nvidia-massive-swings'
+import { Route as EnBlogDefiSafetyImpermanentLossWalletKeysRouteImport } from './routes/en/blog/defi-safety-impermanent-loss-wallet-keys'
 import { Route as EnBlogDigitalDollarsOnYourPhoneRouteImport } from './routes/en/blog/digital-dollars-on-your-phone'
 import { Route as EnBlogDocumentsToApplyForPanPuertoRicoRouteImport } from './routes/en/blog/documents-to-apply-for-pan-puerto-rico'
 import { Route as EnBlogDollarsOnYourPhoneWithoutUsBankAccountRouteImport } from './routes/en/blog/dollars-on-your-phone-without-us-bank-account'
@@ -813,6 +815,12 @@ const BlogRetirarBitcoinACashAppRoute =
     path: '/blog/retirar-bitcoin-a-cash-app',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogSeguridadDefiPerdidaImpermanenteLlavesRoute =
+  BlogSeguridadDefiPerdidaImpermanenteLlavesRouteImport.update({
+    id: '/blog/seguridad-defi-perdida-impermanente-llaves',
+    path: '/blog/seguridad-defi-perdida-impermanente-llaves',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogSenalesEstafaPrestamoPuertoRicoRoute =
   BlogSenalesEstafaPrestamoPuertoRicoRouteImport.update({
     id: '/blog/senales-estafa-prestamo-puerto-rico',
@@ -1248,6 +1256,12 @@ const EnBlogDeepfakesNvidiaMassiveSwingsRoute =
   EnBlogDeepfakesNvidiaMassiveSwingsRouteImport.update({
     id: '/en/blog/deepfakes-nvidia-massive-swings',
     path: '/en/blog/deepfakes-nvidia-massive-swings',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogDefiSafetyImpermanentLossWalletKeysRoute =
+  EnBlogDefiSafetyImpermanentLossWalletKeysRouteImport.update({
+    id: '/en/blog/defi-safety-impermanent-loss-wallet-keys',
+    path: '/en/blog/defi-safety-impermanent-loss-wallet-keys',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogDigitalDollarsOnYourPhoneRoute =
@@ -1883,6 +1897,7 @@ export interface FileRoutesByFullPath {
   '/blog/reparar-credito-gratis-puerto-rico': typeof BlogRepararCreditoGratisPuertoRicoRoute
   '/blog/reserva-estrategica-bitcoin-desde-20-dolares': typeof BlogReservaEstrategicaBitcoinDesde20DolaresRoute
   '/blog/retirar-bitcoin-a-cash-app': typeof BlogRetirarBitcoinACashAppRoute
+  '/blog/seguridad-defi-perdida-impermanente-llaves': typeof BlogSeguridadDefiPerdidaImpermanenteLlavesRoute
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/solicitar-pan-en-linea-o-en-oficina': typeof BlogSolicitarPanEnLineaOEnOficinaRoute
@@ -1962,6 +1977,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
+  '/en/blog/defi-safety-impermanent-loss-wallet-keys': typeof EnBlogDefiSafetyImpermanentLossWalletKeysRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/documents-to-apply-for-pan-puerto-rico': typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
   '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
@@ -2152,6 +2168,7 @@ export interface FileRoutesByTo {
   '/blog/reparar-credito-gratis-puerto-rico': typeof BlogRepararCreditoGratisPuertoRicoRoute
   '/blog/reserva-estrategica-bitcoin-desde-20-dolares': typeof BlogReservaEstrategicaBitcoinDesde20DolaresRoute
   '/blog/retirar-bitcoin-a-cash-app': typeof BlogRetirarBitcoinACashAppRoute
+  '/blog/seguridad-defi-perdida-impermanente-llaves': typeof BlogSeguridadDefiPerdidaImpermanenteLlavesRoute
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/solicitar-pan-en-linea-o-en-oficina': typeof BlogSolicitarPanEnLineaOEnOficinaRoute
@@ -2231,6 +2248,7 @@ export interface FileRoutesByTo {
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
+  '/en/blog/defi-safety-impermanent-loss-wallet-keys': typeof EnBlogDefiSafetyImpermanentLossWalletKeysRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/documents-to-apply-for-pan-puerto-rico': typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
   '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
@@ -2422,6 +2440,7 @@ export interface FileRoutesById {
   '/blog/reparar-credito-gratis-puerto-rico': typeof BlogRepararCreditoGratisPuertoRicoRoute
   '/blog/reserva-estrategica-bitcoin-desde-20-dolares': typeof BlogReservaEstrategicaBitcoinDesde20DolaresRoute
   '/blog/retirar-bitcoin-a-cash-app': typeof BlogRetirarBitcoinACashAppRoute
+  '/blog/seguridad-defi-perdida-impermanente-llaves': typeof BlogSeguridadDefiPerdidaImpermanenteLlavesRoute
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/solicitar-pan-en-linea-o-en-oficina': typeof BlogSolicitarPanEnLineaOEnOficinaRoute
@@ -2501,6 +2520,7 @@ export interface FileRoutesById {
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
+  '/en/blog/defi-safety-impermanent-loss-wallet-keys': typeof EnBlogDefiSafetyImpermanentLossWalletKeysRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/documents-to-apply-for-pan-puerto-rico': typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
   '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
@@ -2693,6 +2713,7 @@ export interface FileRouteTypes {
     | '/blog/reparar-credito-gratis-puerto-rico'
     | '/blog/reserva-estrategica-bitcoin-desde-20-dolares'
     | '/blog/retirar-bitcoin-a-cash-app'
+    | '/blog/seguridad-defi-perdida-impermanente-llaves'
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/solicitar-pan-en-linea-o-en-oficina'
@@ -2772,6 +2793,7 @@ export interface FileRouteTypes {
     | '/en/blog/cost-to-start-money-making-app'
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
+    | '/en/blog/defi-safety-impermanent-loss-wallet-keys'
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/documents-to-apply-for-pan-puerto-rico'
     | '/en/blog/dollars-on-your-phone-without-us-bank-account'
@@ -2962,6 +2984,7 @@ export interface FileRouteTypes {
     | '/blog/reparar-credito-gratis-puerto-rico'
     | '/blog/reserva-estrategica-bitcoin-desde-20-dolares'
     | '/blog/retirar-bitcoin-a-cash-app'
+    | '/blog/seguridad-defi-perdida-impermanente-llaves'
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/solicitar-pan-en-linea-o-en-oficina'
@@ -3041,6 +3064,7 @@ export interface FileRouteTypes {
     | '/en/blog/cost-to-start-money-making-app'
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
+    | '/en/blog/defi-safety-impermanent-loss-wallet-keys'
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/documents-to-apply-for-pan-puerto-rico'
     | '/en/blog/dollars-on-your-phone-without-us-bank-account'
@@ -3231,6 +3255,7 @@ export interface FileRouteTypes {
     | '/blog/reparar-credito-gratis-puerto-rico'
     | '/blog/reserva-estrategica-bitcoin-desde-20-dolares'
     | '/blog/retirar-bitcoin-a-cash-app'
+    | '/blog/seguridad-defi-perdida-impermanente-llaves'
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/solicitar-pan-en-linea-o-en-oficina'
@@ -3310,6 +3335,7 @@ export interface FileRouteTypes {
     | '/en/blog/cost-to-start-money-making-app'
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
+    | '/en/blog/defi-safety-impermanent-loss-wallet-keys'
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/documents-to-apply-for-pan-puerto-rico'
     | '/en/blog/dollars-on-your-phone-without-us-bank-account'
@@ -3501,6 +3527,7 @@ export interface RootRouteChildren {
   BlogRepararCreditoGratisPuertoRicoRoute: typeof BlogRepararCreditoGratisPuertoRicoRoute
   BlogReservaEstrategicaBitcoinDesde20DolaresRoute: typeof BlogReservaEstrategicaBitcoinDesde20DolaresRoute
   BlogRetirarBitcoinACashAppRoute: typeof BlogRetirarBitcoinACashAppRoute
+  BlogSeguridadDefiPerdidaImpermanenteLlavesRoute: typeof BlogSeguridadDefiPerdidaImpermanenteLlavesRoute
   BlogSenalesEstafaPrestamoPuertoRicoRoute: typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   BlogSitiosSecretosDineroDolaresDigitalesRoute: typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   BlogSolicitarPanEnLineaOEnOficinaRoute: typeof BlogSolicitarPanEnLineaOEnOficinaRoute
@@ -3580,6 +3607,7 @@ export interface RootRouteChildren {
   EnBlogCostToStartMoneyMakingAppRoute: typeof EnBlogCostToStartMoneyMakingAppRoute
   EnBlogCryptoLiquidityPoolExplainedRoute: typeof EnBlogCryptoLiquidityPoolExplainedRoute
   EnBlogDeepfakesNvidiaMassiveSwingsRoute: typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
+  EnBlogDefiSafetyImpermanentLossWalletKeysRoute: typeof EnBlogDefiSafetyImpermanentLossWalletKeysRoute
   EnBlogDigitalDollarsOnYourPhoneRoute: typeof EnBlogDigitalDollarsOnYourPhoneRoute
   EnBlogDocumentsToApplyForPanPuertoRicoRoute: typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
   EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute: typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
@@ -4349,6 +4377,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogRetirarBitcoinACashAppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/seguridad-defi-perdida-impermanente-llaves': {
+      id: '/blog/seguridad-defi-perdida-impermanente-llaves'
+      path: '/blog/seguridad-defi-perdida-impermanente-llaves'
+      fullPath: '/blog/seguridad-defi-perdida-impermanente-llaves'
+      preLoaderRoute: typeof BlogSeguridadDefiPerdidaImpermanenteLlavesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/senales-estafa-prestamo-puerto-rico': {
       id: '/blog/senales-estafa-prestamo-puerto-rico'
       path: '/blog/senales-estafa-prestamo-puerto-rico'
@@ -4900,6 +4935,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/deepfakes-nvidia-massive-swings'
       fullPath: '/en/blog/deepfakes-nvidia-massive-swings'
       preLoaderRoute: typeof EnBlogDeepfakesNvidiaMassiveSwingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/defi-safety-impermanent-loss-wallet-keys': {
+      id: '/en/blog/defi-safety-impermanent-loss-wallet-keys'
+      path: '/en/blog/defi-safety-impermanent-loss-wallet-keys'
+      fullPath: '/en/blog/defi-safety-impermanent-loss-wallet-keys'
+      preLoaderRoute: typeof EnBlogDefiSafetyImpermanentLossWalletKeysRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/digital-dollars-on-your-phone': {
@@ -5676,6 +5718,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogReservaEstrategicaBitcoinDesde20DolaresRoute:
     BlogReservaEstrategicaBitcoinDesde20DolaresRoute,
   BlogRetirarBitcoinACashAppRoute: BlogRetirarBitcoinACashAppRoute,
+  BlogSeguridadDefiPerdidaImpermanenteLlavesRoute:
+    BlogSeguridadDefiPerdidaImpermanenteLlavesRoute,
   BlogSenalesEstafaPrestamoPuertoRicoRoute:
     BlogSenalesEstafaPrestamoPuertoRicoRoute,
   BlogSitiosSecretosDineroDolaresDigitalesRoute:
@@ -5768,6 +5812,8 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogCryptoLiquidityPoolExplainedRoute,
   EnBlogDeepfakesNvidiaMassiveSwingsRoute:
     EnBlogDeepfakesNvidiaMassiveSwingsRoute,
+  EnBlogDefiSafetyImpermanentLossWalletKeysRoute:
+    EnBlogDefiSafetyImpermanentLossWalletKeysRoute,
   EnBlogDigitalDollarsOnYourPhoneRoute: EnBlogDigitalDollarsOnYourPhoneRoute,
   EnBlogDocumentsToApplyForPanPuertoRicoRoute:
     EnBlogDocumentsToApplyForPanPuertoRicoRoute,

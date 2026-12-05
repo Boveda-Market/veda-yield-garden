@@ -70,9 +70,12 @@ import btcUsdCover from "@/assets/blog/cambio-bitcoin-a-dolar.jpg.asset.json";
 import goldReserveCover from "@/assets/blog/gold-to-bitcoin-reserve.jpg.asset.json";
 import personalReserveCover from "@/assets/blog/personal-bitcoin-reserve.jpg.asset.json";
 
-type Scene = "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
+
+type Scene = "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/seguridad-defi-perdida-impermanente-llaves": "defisafety",
   "/blog/dolar-a-peso-colombiano": "usdcop",
   "/blog/cambio-de-bitcoin-a-dolar": "btcusd",
   "/blog/de-reserva-de-oro-a-reserva-de-bitcoin": "goldreserve",
@@ -144,6 +147,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  defisafety: {
+    url: defiSafetyCover.url, width: 1920, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una persona revisa su celular junto a una llave protegida y dos frascos con monedas de Bitcoin y dólares.",
+    altEn: "Ink-and-watercolor illustration: a person checks a phone beside a protected key and two jars of Bitcoin and dollar coins.",
+    capEs: "Escena conceptual: proteger el acceso no elimina el riesgo de pérdidas.",
+    capEn: "Conceptual scene: protecting access does not remove the risk of losses.",
+  },
   usdcop: {
     url: copCover.url, width: 1792, height: 1008,
     altEs: "Ilustración en tinta y acuarela: una mujer en una casa de San Juan mira en su celular cómo un dólar se convierte en pesos colombianos, mientras un sobre vuela hacia las montañas cafeteras de Colombia y unas tijeras recortan la comisión de un recibo.",

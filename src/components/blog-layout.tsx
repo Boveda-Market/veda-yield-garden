@@ -20,6 +20,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/seguridad-defi-perdida-impermanente-llaves", toEn: "/en/blog/defi-safety-impermanent-loss-wallet-keys", date: "2026-12-05", minutes: 9, author: "sofia",
+    category: "Seguridad", categoryEn: "Security",
+    title: "Seguridad en DeFi: pérdida impermanente, llaves y qué hacer si la app desaparece",
+    titleEn: "DeFi Safety: Impermanent Loss, Wallet Keys and What If the App Disappears",
+    desc: "Antes de crear tu reserva de Bitcoin: entiende las pérdidas, la autocustodia con Privy, los permisos y cómo preparar una recuperación sin promesas de seguridad absoluta.",
+    descEn: "Before starting a Bitcoin reserve: understand losses, self-custody with Privy, permissions and how to prepare for recovery without promises of absolute safety.",
+  },
+  {
     to: "/blog/dolar-a-peso-colombiano", toEn: "/en/blog/us-dollar-to-colombian-peso", date: "2026-12-04", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Dólar a peso colombiano hoy: tasa real, remesas desde Puerto Rico y cómo no perder dinero en el cambio",
