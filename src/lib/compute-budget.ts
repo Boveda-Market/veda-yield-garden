@@ -1,4 +1,4 @@
-import { ComputeBudgetProgram, type Connection, type TransactionInstruction, type VersionedMessage } from "@solana/web3.js";
+import { ComputeBudgetProgram, type Connection, type PublicKey, type TransactionInstruction, type VersionedMessage } from "@solana/web3.js";
 
 /** Modest fixed priority price; an explicit price stops wallets adding inflated congestion fees. */
 export const PRIORITY_MICRO_LAMPORTS = 60_000;
@@ -17,24 +17,46 @@ export function smallTxBudgetIxs(units: number): TransactionInstruction[] {
   return [ComputeBudgetProgram.setComputeUnitLimit({ units }), ComputeBudgetProgram.setComputeUnitPrice({ microLamports: price })];
 }
 
-export function computeBudgetIxs(units: number): TransactionInstruction[] {
-  return [ComputeBudgetProgram.setComputeUnitLimit({ units }), ComputeBudgetProgram.setComputeUnitPrice({ microLamports: PRIORITY_MICRO_LAMPORTS })];
+export function computeBudgetIxs(units: number, priorityMicroLamports = PRIORITY_MICRO_LAMPORTS): TransactionInstruction[] {
+  return [ComputeBudgetProgram.setComputeUnitLimit({ units }), ComputeBudgetProgram.setComputeUnitPrice({ microLamports: priorityMicroLamports })];
+}
+
+/** Autopilot follows the 75th percentile of recent fees, with both a unit-price and a total-lamport ceiling. */
+export const AUTOPILOT_PRIORITY_MAX_MICRO_LAMPORTS = 250_000;
+export const AUTOPILOT_PRIORITY_MAX_LAMPORTS = 100_000n;
+export function adaptivePriorityMicroLamports(samples: readonly { prioritizationFee: number }[], units: number): number {
+  const fees = samples.map((s) => s.prioritizationFee).filter((fee) => Number.isSafeInteger(fee) && fee >= 0).sort((a, b) => a - b);
+  const percentile75 = fees.length ? fees[Math.ceil(fees.length * 0.75) - 1] ?? 0 : 0;
+  const safeUnits = Number.isFinite(units) && units > 0 ? Math.min(MAX_COMPUTE_UNITS, Math.ceil(units)) : MAX_COMPUTE_UNITS;
+  const totalCap = Math.floor(Number(AUTOPILOT_PRIORITY_MAX_LAMPORTS) * 1_000_000 / safeUnits);
+  const ceiling = Math.max(PRIORITY_MICRO_LAMPORTS, Math.min(AUTOPILOT_PRIORITY_MAX_MICRO_LAMPORTS, totalCap));
+  return Math.min(ceiling, Math.max(PRIORITY_MICRO_LAMPORTS, percentile75));
+}
+
+/** Recent pool-specific fee market; an unavailable sample falls back to the normal fixed priority. */
+export async function recentAutopilotPriority(connection: Connection, units: number, accounts: readonly PublicKey[]): Promise<number> {
+  try {
+    const samples = await connection.getRecentPrioritizationFees({ lockedWritableAccounts: [...accounts] });
+    return adaptivePriorityMicroLamports(samples, units);
+  } catch {
+    return adaptivePriorityMicroLamports([], units);
+  }
 }
 
 /** Network fee the protocol charges: 5,000 lamports per signature plus the priority price on the compute limit. */
-export function expectedNetworkFee(signatures: number, units: number): bigint {
-  return 5_000n * BigInt(signatures) + (BigInt(units) * BigInt(PRIORITY_MICRO_LAMPORTS) + 999_999n) / 1_000_000n;
+export function expectedNetworkFee(signatures: number, units: number, priorityMicroLamports = PRIORITY_MICRO_LAMPORTS): bigint {
+  return 5_000n * BigInt(signatures) + (BigInt(units) * BigInt(priorityMicroLamports) + 999_999n) / 1_000_000n;
 }
 
 /**
  * Asks the node for the fee; a node that has not seen our fresh blockhash yet answers null,
  * so retry briefly and then fall back to the protocol formula instead of failing the operation.
  */
-export async function networkFeeOf(connection: Connection, message: VersionedMessage, units: number): Promise<bigint> {
+export async function networkFeeOf(connection: Connection, message: VersionedMessage, units: number, priorityMicroLamports = PRIORITY_MICRO_LAMPORTS): Promise<bigint> {
   for (let i = 0; i < 2; i++) {
     const fee = await connection.getFeeForMessage(message, "confirmed").catch(() => null);
     if (fee?.value != null) return BigInt(fee.value);
     await new Promise((r) => setTimeout(r, 400));
   }
-  return expectedNetworkFee(message.header.numRequiredSignatures, units);
+  return expectedNetworkFee(message.header.numRequiredSignatures, units, priorityMicroLamports);
 }

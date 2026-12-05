@@ -59,7 +59,7 @@ describe("autopilot fees go in as dollars", () => {
 });
 
 import { feesToTokenSwapPlan } from "./dlmm";
-import { fallingRebalancePlan, fallingRebalanceAllocation } from "./dlmm";
+import { fallingRebalancePlan, fallingRebalanceAllocation, reinvestFallingGains, autopilotSlippageBps } from "./dlmm";
 describe("downward exits sell earnings without compounding them", () => {
   it("sells all 20 fee coins and keeps their proceeds plus $10 cash earnings outside the principal", () => {
     const plan = fallingRebalancePlan(200_000_000n, 0n, 20_000_000n, 1);
@@ -89,5 +89,30 @@ describe("autopilot fees go in as token when price rose", () => {
   it("keeps token fees as token", () => {
     // base 100 X + 100 Y; fees 20 X → USDC already at target, no swap
     expect(feesToTokenSwapPlan(120n, 100n, 100n, 100n, 1).amountIn).toBe(0n);
+  });
+});
+
+describe("operator-controlled downward compounding", () => {
+  it("applies only to Bitcoin and TRUMP while enabled", () => {
+    expect(reinvestFallingGains("btc", true)).toBe(true);
+    expect(reinvestFallingGains("trump", true)).toBe(true);
+    expect(reinvestFallingGains("gta6", true)).toBe(false);
+    expect(reinvestFallingGains("dcty", true)).toBe(false);
+    expect(reinvestFallingGains("btc", false)).toBe(false);
+    expect(reinvestFallingGains("trump", false)).toBe(false);
+  });
+});
+
+describe("automatic swap tolerance", () => {
+  it("starts at 0.5% in calm conditions", () => expect(autopilotSlippageBps(0, 0)).toBe(50));
+  it("raises tolerance with impact and volatility, capped at 1.5%", () => {
+    expect(autopilotSlippageBps(1.5, 0)).toBe(100);
+    expect(autopilotSlippageBps(0, 2_000)).toBe(100);
+    expect(autopilotSlippageBps(1.5, 2_000)).toBe(150);
+    expect(autopilotSlippageBps(20, 99_999)).toBe(150);
+  });
+  it("uses the conservative ceiling for invalid readings", () => {
+    expect(autopilotSlippageBps(NaN, 0)).toBe(100);
+    expect(autopilotSlippageBps(0, NaN)).toBe(100);
   });
 });

@@ -37,12 +37,12 @@ function fixture(id: string, above: boolean, corruptCash = false) {
   const state = { feeOwner: () => PublicKey.default, lbPair: () => poolKey, owner: () => owner, lockReleasePoint: () => new BN(0), lowerBinId: () => new BN(active - 5), upperBinId: () => new BN(active + 5), liquidityShares: () => [new BN(1)] };
   const pool = {
     pubkey: poolKey, program: { programId: program },
-    lbPair: { activeId: active, binStep: 80, tokenXMint: token, tokenYMint: usdc, rewardInfos: [], status: 0 },
+    lbPair: { activeId: active, binStep: 80, tokenXMint: token, tokenYMint: usdc, rewardInfos: [], status: 0, vParameters: { volatilityAccumulator: 0 } },
     tokenX: { owner: tokenProgram }, tokenY: { owner: TOKEN_PROGRAM_ID },
     getPosition: async () => ({ positionData: { totalXAmount: baseX.toString(), totalYAmount: baseY.toString(), feeX: new BN(feeX.toString()), feeY: new BN(feeY.toString()), lowerBinId: -10, upperBinId: 10, positionBinData: [] } }),
     claimSwapFee: async () => [{ instructions: [ix()] }], removeLiquidity: async () => [{ instructions: [ix()] }],
     getBinArrayForSwap: async () => [],
-    swapQuote: (amount: BN) => ({ priceImpact: new BN(0), minOutAmount: amount, binArraysPubkey: [] }),
+    swapQuote: (amount: BN, _swapForY: boolean, _slippageBps: BN) => ({ priceImpact: new BN(0), minOutAmount: amount, binArraysPubkey: [] }),
     swap: vi.fn(async (input: { inAmount: BN; inToken: PublicKey }) => { swapIn = BigInt(input.inAmount.toString()); swapForY = input.inToken.equals(token); return { instructions: [ix()] }; }),
     simulateRebalancePositionWithBalancedStrategy: vi.fn(async (_p: unknown, _d: unknown, _s: unknown, x: BN, y: BN) => { depositX = BigInt(x.toString()); depositY = BigInt(y.toString()); return { binArrayCount: 0 }; }),
     rebalancePosition: async () => ({ initBinArrayInstructions: [], rebalancePositionInstruction: [ix()] }),
@@ -57,6 +57,7 @@ function fixture(id: string, above: boolean, corruptCash = false) {
     getAccountInfo: async () => positionAccount, getMultipleAccountsInfo: async () => before,
     getBalance: async () => 30_000_000,
     getLatestBlockhash: async () => ({ blockhash: USDC_MINT, lastValidBlockHeight: 100 }),
+    getRecentPrioritizationFees: async () => [{ slot: 1, prioritizationFee: 100_000 }],
     simulateTransaction: async () => {
       const cash = corruptCash ? cashBefore + 1n : cashBefore + baseY + feeY - bovedaFee + (swapForY ? swapIn : -swapIn) - depositY;
       const coin = coinBefore + baseX + feeX + (swapForY ? -swapIn : swapIn) - depositX;
@@ -96,6 +97,38 @@ describe("complete range rebalance preparation", () => {
       expect(f.send).not.toHaveBeenCalled();
     });
   }
+  for (const id of ["btc", "trump"]) {
+    it(`${id}: compounds net earnings on a downward exit only when the operator enables it`, async () => {
+      const f = fixture(id, false);
+      const result = await simulateDlmmRebalance(f.connection, f.input, { prepare: true, reinvestFalling: true });
+      expect(result.success).toBe(true);
+      expect(result.gainsKeptUsd).toBeUndefined();
+      expect(Number(result.gainsAddedUsd)).toBeCloseTo((30_000_000 - Number(f.bovedaFee)) / 1e6, 2);
+      expect(result.message).toContain("se reinvierten");
+      expect(f.send).not.toHaveBeenCalled();
+    });
+  }
+  for (const id of ["gta6", "dcty"]) {
+    it(`${id}: keeps downward earnings available even if the shared option is true`, async () => {
+      const f = fixture(id, false);
+      const result = await simulateDlmmRebalance(f.connection, f.input, { prepare: true, reinvestFalling: true });
+      expect(result.success).toBe(true);
+      expect(result.gainsAddedUsd).toBe("0.00");
+      expect(Number(result.gainsKeptUsd)).toBe((30_000_000 - Number(f.bovedaFee)) / 1e6);
+    });
+  }
+  it("re-quotes an automatic rebalance with 0.5% tolerance in calm conditions", async () => {
+    const f = fixture("btc", false);
+    const tolerances: number[] = [];
+    vi.spyOn(f.pool, "swapQuote").mockImplementation((amount: BN, _swapForY: boolean, slippageBps: BN) => {
+      tolerances.push(slippageBps.toNumber());
+      return { priceImpact: new BN(0), minOutAmount: amount, binArraysPubkey: [] };
+    });
+    const result = await simulateDlmmRebalance(f.connection, f.input, { prepare: true, reinvestFalling: true, adaptiveSlippage: true, adaptivePriority: true });
+    expect(result.success).toBe(true);
+    expect(tolerances).toEqual([100, 50]);
+    expect(f.send).not.toHaveBeenCalled();
+  });
   it("refuses signable bytes if the final cash balance does not retain the downward earnings", async () => {
     const f = fixture("trump", false, true);
     const result = await simulateDlmmRebalance(f.connection, f.input, { prepare: true });

@@ -4,9 +4,10 @@ import { runAutopilot } from "@/lib/autopilot.server";
 import type { MonitorRow } from "@/lib/status-monitor";
 import type { Connection } from "@solana/web3.js";
 
-const mocks = vi.hoisted(() => ({ read: vi.fn(), quote: vi.fn(), sign: vi.fn() }));
+const mocks = vi.hoisted(() => ({ read: vi.fn(), quote: vi.fn(), sign: vi.fn(), reinvest: vi.fn() }));
 vi.mock("@/lib/dlmm.server", () => ({ readDlmmPositions: mocks.read, simulateDlmmRebalance: mocks.quote, dlmmConfig: () => null }));
 vi.mock("@/lib/autopilot-sweep.server", () => ({ autopilotSweep: vi.fn() }));
+vi.mock("@/lib/autopilot-policy.server", () => ({ autopilotFallingReinvestOn: mocks.reinvest }));
 vi.mock("@/lib/privy-signer", async (original) => ({ ...await original<typeof import("@/lib/privy-signer")>(), privyWalletRpc: mocks.sign }));
 vi.mock("@solana/web3.js", () => ({
   PublicKey: class { constructor(public value: string) {} },
@@ -51,6 +52,7 @@ beforeEach(() => {
   mocks.read.mockResolvedValue(["gta", "trump"].map(address => ({ address, vaultId: address === "gta" ? "gta6" : "trump", outOfRange: true, locked: false })));
   mocks.quote.mockImplementation(async (_connection, input) => input.position === "gta" ? { success: false, message: "No liquidity" } : { success: true, prepared: { wallet: "wallet", transaction: "AA==" } });
   mocks.sign.mockResolvedValue({ data: { signed_transaction: "AA==" } });
+  mocks.reinvest.mockResolvedValue(true);
 });
 
 describe("Autopilot position-isolated retries", () => {
@@ -62,7 +64,7 @@ describe("Autopilot position-isolated retries", () => {
     expect(h.alert).toHaveBeenCalledTimes(1);
     expect(h.persisted.has(autopilotAttemptKey("gta"))).toBe(true);
     expect(h.persisted.has(autopilotAttemptKey("trump"))).toBe(false);
-    expect(mocks.quote.mock.calls[1]?.[2].maxImpactPct).toBe(1.5);
+    expect(mocks.quote.mock.calls[1]?.[2]).toMatchObject({ maxImpactPct: 1.5, reinvestFalling: true, adaptiveSlippage: true, adaptivePriority: true });
     expect(AUTOPILOT_MAX_IMPACT_PCT).toBe(1.5);
   });
   it("persists the individual five-minute wait across cron runs and retries when liquidity returns", async () => {

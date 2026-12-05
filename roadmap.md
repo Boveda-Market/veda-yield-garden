@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Control de reinversión en caídas solo para Bitcoin/TRUMP en /admin, activado por defecto, con tolerancia adaptativa de 0.5%–1.5%, impacto máximo de 1.5% y prioridad dinámica acotada en el piloto; GTA6/DCTY y los permisos de firma se conservan. 68 pruebas específicas y build OK; no se ejecutó un rebalanceo real.
+
 - [x] Simulador interactivo exclusivo de /admin: recorrido nuevo con Sofía, Google simulado, permiso del piloto, recarga, revisión, comprobante y reinicio; aislado de sesiones, fondos y operaciones reales. Recorrido completo ES y acceso directo EN verificados en celular/escritorio, sin cortes ni errores.
 - [x] Acceso directo Billetera → Google → Bóveda Bitcoin con $20 y apertura automática; permiso explícito del piloto para cuentas Google sin opción de apagado, conservando desconexión de llaves externas y apagado global del operador. 92 pruebas pasan; intento de navegador verificado sin firma. La ejecución real con Google y fondos sigue en su tarea pendiente.
 

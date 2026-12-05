@@ -48,6 +48,8 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
   const { PublicKey, VersionedTransaction } = await import("@solana/web3.js");
   const { readDlmmPositions, simulateDlmmRebalance, dlmmConfig } = await import("@/lib/dlmm.server");
   const { rangeKey } = await import("@/lib/dlmm");
+  const { autopilotFallingReinvestOn } = await import("@/lib/autopilot-policy.server");
+  const fallingReinvest = await autopilotFallingReinvestOn();
   const iso = new Date(now).toISOString();
   const save = (wallet: string, patch: Record<string, unknown>) => db.from("autopilot_enrollments").update({ ...patch, updated_at: iso }).eq("wallet", wallet);
   const fail = (e: Enrollment, msg: string) => { e.last_result = withFailure(e.last_result, msg); return save(e.wallet, { last_result: e.last_result }); };
@@ -93,7 +95,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
       const { autopilotSweep } = await import("@/lib/autopilot-sweep.server");
             const vaultMint = dlmmConfig(p.vaultId)?.mint ?? "";
       const swept = vaultMint ? await autopilotSweep(connection, { wallet: e.wallet, walletId: e.wallet_id, vaultMint, appSecret, seed }).catch(() => 0n) : 0n;
-      const quote = await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, { prepare: true, maxImpactPct: AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, absorbWalletToken: true, absorbUsdc: swept }).catch(() => null);
+      const quote = await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, { prepare: true, maxImpactPct: AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, absorbWalletToken: true, absorbUsdc: swept, reinvestFalling: fallingReinvest, adaptiveSlippage: true, adaptivePriority: true }).catch(() => null);
       if (!quote) { await fail(e, "No se pudo preparar el rebalanceo; se reintentará."); continue; }
       if (!quote.success || !quote.prepared || quote.prepared.wallet !== e.wallet) { await fail(e, quote.message); continue; }
       const tx = VersionedTransaction.deserialize(Buffer.from(quote.prepared.transaction, "base64"));

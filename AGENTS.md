@@ -58,7 +58,7 @@ use the editor.
 - Real dialogs expose deposit authorization and harvest/exit quote review, not standalone diagnostic simulations; retain fresh server simulations, reviewed fee/minimum caps and on-chain ownership/asset gates because previous confirmation cannot validate a new transaction.
 - Revalidate SDK-discovered position NFT accounts with shared live mint/owner/amount/program checks before composing harvest or liquidation; only the wallet signs and post-confirmation refresh includes portfolio history.
 - Credit affiliates automatically after confirmation, server-side, from the fee-wallet USDC delta paid by a wallet the referred account proved by fresh signed message (one wallet, one account); unique signatures, manual payouts.
-- Compute limit = simulated units +25%, low fixed priority (compute-budget.ts).
+- Compute +25%; Autopilot adaptive/capped; rest fixed.
 
 - Lazy-loaded components use lazyWithReload (src/lib/lazy-reload.ts) and the root listens for vite:preloadError: stale chunks after a new build trigger one guarded reload instead of a blank screen.
 - src/lib/dom-guard.ts patches Node removeChild/insertBefore on the client (installed in router.tsx) so translator/extension/visual-editor DOM edits cannot crash React into a blank screen; keep it.

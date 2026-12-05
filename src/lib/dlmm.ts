@@ -10,6 +10,22 @@ export const DLMM_MAX_SWAP_IMPACT_PCT = 3;
 /** Removal has no on-chain minimum: the exit fee and swap floor use this share of the simulated release. */
 export const DLMM_EXIT_MIN_PCT = 98;
 
+/** Only these vaults may compound harvested earnings on a downward exit, and only while the operator enables it. */
+export const REINVEST_FALLING_VAULTS = ["btc", "trump"] as const;
+export function reinvestFallingGains(vaultId: string, operatorEnabled: boolean) {
+  return operatorEnabled && REINVEST_FALLING_VAULTS.some((id) => id === vaultId);
+}
+
+/** Automatic swap tolerance: calm conditions start at 0.5%; impact and recent pool volatility can raise it to 1.5%. */
+export const AUTOPILOT_SLIPPAGE_MIN_BPS = 50;
+export const AUTOPILOT_SLIPPAGE_MAX_BPS = 150;
+export function autopilotSlippageBps(priceImpactPct: number, volatilityAccumulator: number) {
+  const impact = Number.isFinite(priceImpactPct) ? Math.min(Math.max(priceImpactPct, 0), 1.5) : 1.5;
+  const volatility = Number.isFinite(volatilityAccumulator) ? Math.min(Math.max(volatilityAccumulator, 0), 2_000) : 2_000;
+  const pressure = Math.ceil(impact / 1.5 * 50) + Math.ceil(volatility / 2_000 * 50);
+  return Math.min(AUTOPILOT_SLIPPAGE_MAX_BPS, AUTOPILOT_SLIPPAGE_MIN_BPS + pressure);
+}
+
 /** Whole bins the price moves from `start` to `end` (never negative; buying the token moves it up). */
 export function binsMoved(start: number, end: number, binStep: number) {
   if (!(start > 0) || !(end > 0) || !(binStep > 0)) return 0;
