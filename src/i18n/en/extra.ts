@@ -16,6 +16,7 @@ export const extra: Record<string, string> = {
   "Tú controlas tu posición. Conoce los intereses variables y cómo el Piloto Automático puede ayudarte.": "You control your position. Discover variable interest and how Autopilot can help.",
   "Sin custodia de Bóveda Market · Tú decides": "No custody by Bóveda Market · You decide",
   "Hacer el tour guiado con Sofía": "Take the guided tour with Sophia",
+  "Crear billetera y empezar mi reserva": "Create wallet and start my reserve",
   "Crear tu wallet con Google": "Create your wallet with Google",
   "Tu billetera está activa. Explora antes de depositar.": "Your wallet is active. Explore before depositing.",
   "Explorar Bóvedas ahora": "Explore Vaults now",
