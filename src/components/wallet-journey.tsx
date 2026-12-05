@@ -27,7 +27,7 @@ export function WalletJourneyWelcome({ visitor = true }: { visitor?: boolean }) 
     <h2 className="mt-3 flex items-start gap-2 font-display text-2xl font-bold leading-tight"><img src="/tokens/btc.svg" alt="" width={26} height={26} className="mt-0.5 shrink-0" />{t("Tu reserva personal de Bitcoin desde $20")}</h2>
     <p className="mt-2 text-sm leading-5 text-muted-foreground">{t("Tú controlas tu posición. Conoce los intereses variables y cómo el Piloto Automático puede ayudarte.")}</p>
     <Button size="lg" className="sofia-fab mt-4 min-h-12 w-full whitespace-normal text-sofia-foreground" onClick={() => setOpen(true)}><Headset size={18} className="shrink-0" />{t("Hacer el tour guiado con Sofía")}<ArrowRight size={16} className="shrink-0" /></Button>
-    {visitor && <div data-journey="access"><GoogleButton disabled={!session.ready} className="mt-2 min-h-11 w-full bg-background text-sm shadow-none" onClick={() => { saveBitcoinAccessIntent(); session.login("google"); }}>{t("Crear tu wallet con Google")}</GoogleButton></div>}
+    {visitor && <div data-journey="access"><GoogleButton disabled={!session.ready} className="mt-2 min-h-11 w-full bg-background text-sm shadow-none" onClick={() => { saveBitcoinAccessIntent(); session.login("google"); }}>{t("Crear tu billetera con Google")}</GoogleButton></div>}
     {!visitor && <p data-journey="access" className="mt-2 text-center text-xs text-muted-foreground">{t("Tu billetera está activa. Explora antes de depositar.")}</p>}
     <SofiaTour open={open} onClose={() => setOpen(false)} stations={WALLET_STATIONS} onFinish={explore} finishLabel={t("Continuar")} />
   </section>;
