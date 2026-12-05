@@ -6,9 +6,9 @@ import { useT } from "@/lib/i18n";
 export function ExploreCards({ onPortfolio = false }: { onPortfolio?: boolean }) {
   const t = useT();
   const items = [
-    { to: "/app" as const, icon: LayoutDashboard, title: t("Explorar bóvedas"), text: t("Rendimiento en vivo de Bitcoin, $Trump, $DCTY y $GTA6") },
+    { to: "/app" as const, icon: LayoutDashboard, title: t("Explorar bóvedas"), text: t("Rendimiento en vivo de Bitcoin, $TRUMP, $DCTY y $GTA6") },
     { to: "/mercados" as const, icon: Zap, title: t("Ver Doble o Nada"), text: t("Apuestale al precio de Bitcoin, Ethereum y SOL en rondas  de 5 minutos en tiempo real.") },
-    ...(onPortfolio ? [] : [{ to: "/portfolio" as const, icon: PieChart, title: t("Conocer Mi Portafolio"), text: t("Aquí es donde verá los intereses y gráficas al depositar.") }]),
+    ...(onPortfolio ? [] : [{ to: "/portfolio" as const, icon: PieChart, title: t("Conocer Mi Portafolio"), text: t("Aquí es donde verás los intereses y gráficas al depositar.") }]),
   ];
   const row = "flex items-center gap-3 rounded-xl border border-border bg-background p-3 transition-colors hover:border-primary/50";
   const icon = "grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary";
