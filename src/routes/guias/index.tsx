@@ -4,7 +4,6 @@ import { ChevronRight } from "lucide-react";
 import { SiteNavigation } from "@/components/site-navigation";
 import { GUIDES } from "@/components/guide-layout";
 import { POSTS } from "@/components/blog-layout";
-import { ContentSearch } from "@/components/content-search";
 import { searchContent } from "@/lib/content-search";
 import { useI18n } from "@/lib/i18n";
 import { langLinks } from "@/lib/seo-lang";
@@ -27,10 +26,9 @@ export function GuidesIndex() {
   const list = searchContent(GUIDES, query, lang);
   const postMatches = query.trim() ? searchContent(POSTS, query, lang).slice(0, 3) : [];
   return <main className="mx-auto min-h-screen max-w-3xl px-5 py-8 text-foreground">
-    <SiteNavigation lang={lang} section="guides" />
+    <SiteNavigation lang={lang} section="guides" search={{ kind: "guides", value: query, onChange: setQuery, onClear: () => setQuery(""), resultCount: list.length, resultsId: "guides-results" }} />
     <h1 className="mt-8 font-display text-3xl font-bold">{t("Guías")}</h1>
     <p className="mt-3 text-muted-foreground">{t("Lo esencial para usar tus dólares digitales con seguridad.")}</p>
-    <div className="mt-6"><ContentSearch kind="guides" value={query} onChange={setQuery} onClear={() => setQuery("")} resultCount={list.length} resultsId="guides-results" /></div>
     <ul id="guides-results" className={list.length ? "mt-4 space-y-3" : "hidden"}>{list.map((g) => <li key={g.to}><Link to={en ? g.toEn : g.to} className="block rounded-2xl border border-border bg-card p-5 font-semibold hover:border-primary">{en ? g.titleEn : g.title} →</Link></li>)}</ul>
     {postMatches.length > 0 && <aside aria-label={en ? "Related blog articles" : "Artículos relacionados del blog"} className="mt-6 rounded-2xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">

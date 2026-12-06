@@ -9,7 +9,6 @@ import { BlogHero, heroCover } from "@/components/blog-hero";
 import { BlogAudio } from "@/components/blog-audio";
 import { EditorialLinks } from "@/components/editorial-links";
 import { GUIDES } from "@/components/guide-layout";
-import { ContentSearch } from "@/components/content-search";
 import { searchContent } from "@/lib/content-search";
 
 /** Two editorial voices: technical research and everyday/news. */
@@ -636,7 +635,7 @@ export function BlogIndex() {
   const pill = (on: boolean) => `shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${on ? "bg-primary text-primary-foreground" : "border border-border bg-card text-foreground hover:border-primary"}`;
   return <main className="min-h-screen text-foreground">
     <section className="mx-auto max-w-5xl px-5 pb-8 pt-6">
-      <SiteNavigation lang={lang} section="blog" />
+      <SiteNavigation lang={lang} section="blog" search={{ kind: "blog", value: query, onChange: setQuery, onClear: () => setQuery(""), resultCount: list.length, resultsId: "blog-results" }} />
       <div className="mt-5 grid items-center gap-6 md:grid-cols-2">
         <div className="min-w-0">
           <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-sofia-text"><Headset aria-hidden className="size-4" />{en ? "Sofía's column" : "La columna de Sofía"}</p>
@@ -648,8 +647,7 @@ export function BlogIndex() {
     </section>
     <section className="bg-muted/50 py-6">
       <div className="mx-auto max-w-5xl px-5">
-        <ContentSearch kind="blog" value={query} onChange={setQuery} onClear={() => setQuery("")} resultCount={list.length} resultsId="blog-results" />
-        <div role="group" aria-label={en ? "Categories" : "Categorías"} className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1">
+        <div role="group" aria-label={en ? "Categories" : "Categorías"} className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
           <button type="button" aria-pressed={!cat} onClick={() => setCat(null)} className={pill(!cat)}>{en ? "All" : "Todos"}</button>
           {cats.map((c) => <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={pill(cat === c)}>{c}</button>)}
         </div>
