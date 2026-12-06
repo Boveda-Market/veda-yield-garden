@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Compass, Headset, X } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { ArrowRight, ArrowUpRight, Compass, Headset, X } from "lucide-react";
 import { useTourBannerDismissed } from "@/lib/preferences";
 import { Button } from "@/components/ui/button";
 import { SofiaTour, type Station } from "@/components/app-tour";
-import { useT } from "@/lib/i18n";
+import { useI18n, useT } from "@/lib/i18n";
 import { readWalletJourney, saveWalletJourney } from "@/lib/wallet-journey";
 
 export const WALLET_STATIONS: Station[] = [
@@ -15,14 +15,19 @@ export const WALLET_STATIONS: Station[] = [
 ];
 /** Visitor-first introduction; Google remains a secondary, real sign-in action. */
 export function WalletJourneyWelcome({ visitor = true }: { visitor?: boolean }) {
-  const t = useT();
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const explore = () => { saveWalletJourney("catalog"); void navigate({ to: "/app" }); };
   return <section data-journey="reserve" className="border-y border-sofia-text/20 bg-sofia-surface/50 py-4">
     <div className="flex items-start justify-between gap-2">
       <div className="flex min-w-0 items-center gap-2.5"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-sofia-disc text-sofia-text"><Headset size={22} /></span><div><p className="text-xs font-semibold text-sofia-text">{t("¡Hola! Soy Sofía")}</p><p className="text-xs text-muted-foreground">{t("Te acompaño a crear tu primera bóveda inteligente.")}</p></div></div>
-      <span className="flex shrink-0 items-center gap-1 rounded-full border border-border/70 bg-muted/50 px-2 py-1 text-[11px] font-medium text-muted-foreground"><img src="/brands/solana.svg" alt="" width={14} height={14} loading="lazy" className="h-3.5 w-3.5 rounded-full" />{t("Red Solana")}</span>
+      <Button asChild variant="ghost" className="h-auto min-h-11 shrink-0 flex-col gap-0.5 rounded-lg border border-border/70 bg-muted/50 px-2 py-1 text-[11px] font-medium text-muted-foreground">
+        <Link to={lang === "en" ? "/en/blog/defi-safety-impermanent-loss-wallet-keys" : "/blog/seguridad-defi-perdida-impermanente-llaves"}>
+          <span className="flex items-center gap-1"><img src="/brands/solana.svg" alt="" width={14} height={14} loading="lazy" className="h-3.5 w-3.5 rounded-full" />{t("Red Solana")}</span>
+          <span className="flex items-center gap-0.5">{t("Ver más")}<ArrowUpRight aria-hidden="true" className="!size-3" /></span>
+        </Link>
+      </Button>
     </div>
     <h2 className="mt-3 flex items-start gap-2 font-display text-2xl font-bold leading-tight"><img src="/tokens/btc.svg" alt="" width={26} height={26} className="mt-0.5 shrink-0" />{t("Tu reserva personal de Bitcoin desde $20")}</h2>
     <p className="mt-2 text-sm leading-5 text-muted-foreground">{t("Tú controlas tu posición. Conoce los intereses variables y cómo el Piloto Automático puede ayudarte.")}</p>
