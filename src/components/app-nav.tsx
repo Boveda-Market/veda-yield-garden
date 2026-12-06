@@ -105,7 +105,7 @@ export function ProfileMenu({ user, guest, onSelect, onLogout }: { user: string 
           </div>
           <div className="mt-1">
           {guest ? <Link to="/" className={row}><Home size={18} />{t("Crear cuenta o entrar")}</Link>
-            : visitor ? <Button variant="ghost" className={`${row} font-semibold text-primary`} onClick={() => { setOpen(false); session?.login("google"); }}><LogIn size={18} />{t("Crear cuenta o entrar")}</Button>
+            : visitor ? <Button variant="ghost" className={`${row} font-semibold text-primary`} onClick={() => { setOpen(false); window.setTimeout(() => session?.login("google"), 300); }}><LogIn size={18} />{t("Crear cuenta o entrar")}</Button>
             : <Button variant="ghost" className={`${row} text-destructive`} onClick={() => { setOpen(false); try { sessionStorage.removeItem(IN_APP_FLAG); } catch { /* ignore */ } onLogout(); }}><LogOut size={18} />{t("Cerrar sesión")}</Button>}
           </div>
         </div>
