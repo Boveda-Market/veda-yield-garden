@@ -7,10 +7,10 @@ export const GUIDE_OFFER_MS = 8_000;
 export type GuideStep = { target: string; es: string; en: string; portfolio?: true };
 export const BITCOIN_CARD_STEPS: GuideStep[] = [
   { target: "[data-sofia='vault-stats']", es: "Estos son los datos actuales del mercado, no una promesa. Los intereses dependen de los intercambios y el valor de tu reserva puede bajar.", en: "These are current market figures, not a promise. Interest depends on trades and your reserve's value can fall." },
-  { target: "[data-sofia='vault-deposit']", es: "Comienza con $20. Si todavía no tienes cuenta, crearás tu wallet con Google; después añadirás dólares y revisarás el depósito.", en: "Start with $20. If you don't have an account yet, create your wallet with Google; then add dollars and review your deposit." },
+  { target: "[data-sofia='vault-deposit']", es: "Comienza con $20. Si todavía no tienes cuenta, crearás tu billetera con Google en segundos. Al terminar, te estaré esperando justo al otro lado para añadir tus dólares y revisar el depósito juntos.", en: "Start with $20. If you don't have an account yet, you'll create your wallet with Google in seconds. Once done, I'll be waiting right on the other side to add your dollars and review the deposit together." },
 ];
 export const FIRST_FUND_STEPS: GuideStep[] = [
-  { target: "[data-sofia='first-amount']", es: "Tu billetera está activa. Conservamos la cantidad que elegiste. Puedes cambiarla aquí antes de continuar.", en: "Your wallet is active. We kept your chosen amount. You can change it here before continuing." },
+  { target: "[data-sofia='first-amount']", es: "¡Aquí estoy! Tu billetera ya está activa. Conservamos la cantidad que elegiste; puedes cambiarla aquí antes de continuar.", en: "Here I am! Your wallet is active now. We kept your chosen amount; you can change it here before continuing." },
   { target: "[data-sofia='first-total']", es: "Revisa el total necesario para comenzar. La activación y la reserva de operaciones se calculan con los datos actuales.", en: "Review the total needed to start. Activation and the operating reserve are calculated using current data." },
   { target: "[data-sofia='first-continue']", es: "Continúa para añadir dólares. Cuando lleguen, revisarás una cotización nueva y decidirás si autorizas el depósito.", en: "Continue to add dollars. When they arrive, review a fresh quote and decide whether to authorize the deposit." },
 ];
