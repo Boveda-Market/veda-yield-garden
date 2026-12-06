@@ -162,7 +162,7 @@ export function WalletPanel() {
   const pollWallet = useCallback(() => { void balances.refetch(); }, [balances.refetch]); // eslint-disable-line react-hooks/exhaustive-deps
   // Visitors without an account see the same Billetera at $0; money buttons open the 3-step sign-in.
   if (!session.authenticated) return <VisitorWallet />;
-  if (!address) return <p className="text-muted-foreground">{t("Todavía no hay una wallet conectada a tu cuenta.")}</p>;
+  if (!address) return session.creatingWallet ? <p className="flex items-center gap-2 text-muted-foreground"><RefreshCw size={16} className="animate-spin" />{t("Activando tu billetera digital…")}</p> : <p className="text-muted-foreground">{t("Todavía no hay una wallet conectada a tu cuenta.")}</p>;
 
   const balance = swapBalances[asset];
   const units = toBaseUnits(amount, asset);

@@ -26,6 +26,8 @@ export type BovedaSession = {
   /** Derived from verified Privy accounts and the selected wallet, never browser flags. */
   beginnerGuides?: boolean;
   externalWallet?: boolean;
+  /** True while the account's protected wallet is being created after sign-in. */
+  creatingWallet?: boolean;
   /** Display-only login cadence; never an authorization. */
   loginCount?: number;
   error: string | null;

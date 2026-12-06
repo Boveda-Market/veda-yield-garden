@@ -211,6 +211,7 @@ export const account: Record<string, string> = {
   "Billetera": "Wallet",
   "Mi Portafolio": "My Portfolio",
   "Inicia sesión para ver tu wallet.": "Sign in to see your wallet.",
+  "Activando tu billetera digital…": "Activating your digital wallet…",
   "Todavía no hay una wallet conectada a tu cuenta.": "There's no wallet connected to your account yet.",
   "Monto no válido": "Invalid amount",
   "Saldo insuficiente": "Insufficient balance",

@@ -1,6 +1,6 @@
 /** Display preferences only: these values never authorize wallet access or signing. */
 export function showBeginnerGuides(embedded: boolean, linked: readonly { type: string }[]): boolean {
-  return embedded && linked.some((account) => account.type === "google_oauth");
+  return embedded && linked.some((account) => account.type === "google_oauth" || account.type === "email");
 }
 
 /** Only external-wallet holders see key disconnection; Google beginners never get an Autopilot off switch. */

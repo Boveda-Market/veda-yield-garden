@@ -10,7 +10,7 @@ import { PrivyProvider, useAddFunds, useLinkAccount, useLogin, useLoginWithEmail
 import { EmailLoginSheet } from "@/components/email-login-sheet";
 import { AUTOPILOT_POLICY_ID, AUTOPILOT_SIGNER_ID } from "@/lib/autopilot";
 import { useUpdateEmail } from "@privy-io/react-auth/ui";
-import { toSolanaWalletConnectors, useExportWallet, useImportWallet, useFundWallet, useSignMessage, useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
+import { toSolanaWalletConnectors, useCreateWallet, useExportWallet, useImportWallet, useFundWallet, useSignMessage, useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
 import { validateImportKey } from "@/lib/wallet-import";
 import bs58 from "bs58";
 import { createSolanaRpc, createSolanaRpcSubscriptions, type Base64EncodedWireTransaction } from "@solana/kit";
@@ -76,6 +76,19 @@ function SessionBridge({ children }: { children: ReactNode }) {
     login({ loginMethods: [m] });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initOAuth, loginWithPasskey, login]);
+  // Backup: Google/email accounts without their own protected wallet (e.g. a browser extension made the
+  // sign-in look "already has a wallet") get one created right away, once per session.
+  const { createWallet } = useCreateWallet();
+  const [creatingWallet, setCreatingWallet] = useState(false);
+  const hasOwnSolana = !!user?.linkedAccounts.some(a => a.type === "wallet" && (a as { chainType?: string }).chainType === "solana" && (a.walletClientType === "privy" || a.walletClientType === "privy-v2"));
+  const viaAccount = !!user?.linkedAccounts.some(a => a.type === "google_oauth" || a.type === "email");
+  useEffect(() => {
+    if (!ready || !authenticated || !user?.id || hasOwnSolana || !viaAccount) return;
+    const key = `boveda:wallet-create:${user.id}`;
+    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch { /* ignore */ }
+    setCreatingWallet(true);
+    createWallet().catch((e) => console.error("[Bóveda Market] wallet creation failed", e)).finally(() => setCreatingWallet(false));
+  }, [ready, authenticated, user?.id, hasOwnSolana, viaAccount, createWallet]);
   const walletAddress = sessionWalletAddress(wallets, authenticated, user?.linkedAccounts as Parameters<typeof sessionWalletAddress>[2]);
   const embedded = !!walletAddress && !!user?.linkedAccounts.some(a => a.type === "wallet" && a.address === walletAddress && (a.walletClientType === "privy" || a.walletClientType === "privy-v2"));
   const [loginCount, setLoginCount] = useState(0);
@@ -235,6 +248,7 @@ function SessionBridge({ children }: { children: ReactNode }) {
     // Autopilot: one Privy permission lets Bóveda Market's signer sign only range rebalances (Privy policy), revocable at any time.
     beginnerGuides: authenticated && showBeginnerGuides(embedded, user?.linkedAccounts ?? []),
     externalWallet: authenticated && !!walletAddress && !embedded,
+    creatingWallet: authenticated && !walletAddress && (creatingWallet || (viaAccount && !hasOwnSolana)),
     loginCount,
     autopilot: embedded && walletAddress && tradeBlock === null ? {
       grant: async () => { await addSigners({ address: walletAddress, signers: [{ signerId: AUTOPILOT_SIGNER_ID, policyIds: [AUTOPILOT_POLICY_ID] }] }); },
@@ -253,7 +267,7 @@ export default function PrivyAccess({ children }: { children: ReactNode }) {
     loginMethods: ["email", "google", "wallet", "passkey"],
     appearance: { theme: "#0d1117", accentColor: "#22c55e", walletChainType: "solana-only", walletList: ["phantom", "jupiter", "detected_solana_wallets", "solflare", "backpack", "okx_wallet", "coinbase_wallet", "wallet_connect"], logo: "/icon-512.png", landingHeader: "Acceso seguro a Bóveda Market" },
     externalWallets: { solana: { connectors: solanaConnectors } },
-    embeddedWallets: { showWalletUIs: false, solana: { createOnLogin: "users-without-wallets" }, ethereum: { createOnLogin: "off" } },
+    embeddedWallets: { showWalletUIs: false, solana: { createOnLogin: "all-users" }, ethereum: { createOnLogin: "off" } },
     solana: { rpcs: solanaRpcs },
   }}><SessionBridge>{children}</SessionBridge></PrivyProvider>;
 }

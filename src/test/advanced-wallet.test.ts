@@ -6,7 +6,7 @@ describe("advanced wallet rules", () => {
   it("shows beginner guides only for protected Google accounts", () => {
     expect(showBeginnerGuides(true, [{ type: "google_oauth" }])).toBe(true);
     expect(showBeginnerGuides(false, [{ type: "google_oauth" }])).toBe(false);
-    expect(showBeginnerGuides(true, [{ type: "email" }])).toBe(false);
+    expect(showBeginnerGuides(true, [{ type: "email" }])).toBe(true);
     expect(showBeginnerGuides(false, [{ type: "wallet" }])).toBe(false);
   });
   it("allows key disconnection for external wallets, never an off switch for Google beginners", () => {
