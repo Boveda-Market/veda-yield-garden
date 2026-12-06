@@ -26,6 +26,10 @@ import { GoogleAnalytics } from "../components/google-analytics";
 import { Toaster } from "../components/ui/sonner";
 import { SupportChat } from "../components/support-chat";
 import { SessionEngineHost } from "../components/session-host";
+import { JourneyAttributionHost } from "../components/journey-attribution-host";
+import { AnalyticsConsent } from "../components/analytics-consent";
+import { ClarityAnalytics } from "../components/clarity-analytics";
+import consentDefaults from "../lib/consent-defaults.js?raw";
 import { PresenceBeacon } from "../components/presence-beacon";
 import { REF_STORAGE_KEY, normalizeCode } from "../lib/affiliate";
 
@@ -95,6 +99,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   staticData: { sitemap: false },
   head: () => ({
+    scripts: [{ children: consentDefaults, defer: true }],
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
@@ -141,7 +146,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: RETURNING_BOOT }} />
         <HeadContent />
       </head>
-      <body>
+      <body data-clarity-mask="true">
         {children}
         <script
           defer
@@ -177,6 +182,9 @@ function RootComponent() {
         <SessionEngineHost />
         <GoogleAnalytics />
         <PresenceBeacon />
+        <JourneyAttributionHost />
+        <ClarityAnalytics />
+        <AnalyticsConsent />
         <Toaster />
         <SupportChat />
         {/* Top-right corner, scrolls with the page, so it never covers buttons such as Doble o Nada. */}

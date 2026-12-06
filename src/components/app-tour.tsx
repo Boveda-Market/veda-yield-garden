@@ -12,6 +12,10 @@ import { useTourBannerDismissed } from "@/lib/preferences";
 import { markOnce, SOFIA_TOUR_ACTIVE, TOUR_CANCEL_KEY } from "@/lib/sofia-controls";
 import { notify } from "@/lib/notify";
 import { BackToClose } from "@/lib/back-close";
+import { journeySource, measurementAllowed, rememberGuidance } from "@/lib/journey-attribution";
+import { useHostedSession } from "@/lib/session-host";
+import { isTestAccount } from "@/lib/test-account";
+import { isOperatorSession } from "@/lib/operators";
 
 type Step = { key: string; icon: typeof Wallet; tone: "btc" | "met" | "trump"; area: string; title: string; body: string; note?: string; mock: () => React.ReactNode };
 
@@ -106,7 +110,7 @@ const STATIONS: Station[] = [
 const ORB = 60;
 
 /** Sofía flies like a fairy guide between real screen areas and speaks one short sentence per station. */
-export function SofiaTour({ open, onClose, stations = STATIONS, onFinish, finishLabel, initialStep = 0, onArticleOpen }: { open: boolean; onClose: () => void; stations?: Station[]; onFinish?: () => void; finishLabel?: string; initialStep?: number; onArticleOpen?: (step: number) => void }) {
+export function SofiaTour({ open, onClose, stations = STATIONS, onFinish, finishLabel, initialStep = 0, onArticleOpen, guideName = "catalog" }: { guideName?: "reserve" | "catalog"; open: boolean; onClose: () => void; stations?: Station[]; onFinish?: () => void; finishLabel?: string; initialStep?: number; onArticleOpen?: (step: number) => void }) {
   const t = useT();
   const { lang } = useI18n();
   const [i, setI] = useState(0);
@@ -119,11 +123,33 @@ export function SofiaTour({ open, onClose, stations = STATIONS, onFinish, finish
   const bodyRef = useRef<HTMLDivElement>(null);
   // Latched: once a station's text does not fit, the card keeps the extra room for that station.
   const [needsRoom, setNeedsRoom] = useState(false);
+  const session = useHostedSession();
+  const measurable = measurementAllowed() && !isTestAccount(session) && !(session && isOperatorSession(session));
+  const observedOpen = useRef(false);
+  useEffect(() => {
+    if (!open) { observedOpen.current = false; return; }
+    if (observedOpen.current || !measurable) return;
+    observedOpen.current = true;
+    const source = journeySource(window.location.pathname);
+    rememberGuidance(source, false, !!session?.authenticated);
+    const properties = { action: "started", guide: guideName, source, step: initialStep + 1, entry: initialStep > 0 ? "resume" : "manual" };
+    window.__lovableEvents?.track?.("project.sofia_tour_action", properties);
+    window.gtag?.("event", "sofia_tour_action", properties);
+    window.clarity?.("set", "sofia_guided", "yes");
+    window.clarity?.("event", "sofia_tour_started");
+  }, [open, initialStep, guideName, measurable]);
   const st = stations[i] ?? stations[0];
   const last = i === stations.length - 1;
   const [loginOpen, setLoginOpen] = useState(false);
   useEffect(() => { if (open) setI(Math.min(stations.length - 1, Math.max(0, initialStep))); }, [open, initialStep, stations.length]);
   const close = (completed = false) => {
+    if (measurable) {
+      const source = journeySource(window.location.pathname);
+      if (completed) rememberGuidance(source, true, !!session?.authenticated);
+      const properties = { action: completed ? "completed" : "closed", guide: guideName, source, step: i + 1, entry: "manual" };
+      window.__lovableEvents?.track?.("project.sofia_tour_action", properties);
+      window.gtag?.("event", "sofia_tour_action", properties);
+    }
     if (!completed && markOnce(TOUR_CANCEL_KEY, localStorage)) {
       notify("info", t("Tour cerrado"), t("Puedes tomarlo desde el menú: Tomar tour."));
     }
@@ -134,7 +160,16 @@ export function SofiaTour({ open, onClose, stations = STATIONS, onFinish, finish
     window.dispatchEvent(new CustomEvent(SOFIA_TOUR_ACTIVE, { detail: true }));
     return () => { window.dispatchEvent(new CustomEvent(SOFIA_TOUR_ACTIVE, { detail: false })); };
   }, [open]);
-  const go = (d: number) => setI((n) => Math.min(stations.length - 1, Math.max(0, n + d)));
+  const go = (d: number) => {
+    const next = Math.min(stations.length - 1, Math.max(0, i + d));
+    if (next === i) return;
+    if (measurable) {
+      const properties = { action: "step", guide: guideName, source: journeySource(window.location.pathname), step: next + 1, entry: "manual" };
+      window.__lovableEvents?.track?.("project.sofia_tour_action", properties);
+      window.gtag?.("event", "sofia_tour_action", properties);
+    }
+    setI(next);
+  };
   useEffect(() => { if (!open) return; setFlying(true); const id = window.setTimeout(() => setFlying(false), 620); return () => window.clearTimeout(id); }, [open, i]);
   useEffect(() => { setNeedsRoom(false); }, [i, open]);
   useEffect(() => {
@@ -228,7 +263,10 @@ export function SofiaTour({ open, onClose, stations = STATIONS, onFinish, finish
           <p className="mt-1 text-[15px] font-medium leading-6" aria-live="polite">{words.map((w, n) => <span key={n} className="sofia-word" style={{ animationDelay: `${n * 45}ms` }}>{w} </span>)}</p>
           {st.note && <p className="mt-1.5 flex items-start gap-1.5 text-[11px] leading-4 text-muted-foreground"><ShieldCheck size={12} className="mt-0.5 shrink-0 text-sofia-text" />{t(st.note)}</p>}
           {st.login && <Button type="button" variant="link" className="mt-0.5 min-h-9 h-auto whitespace-normal px-0 py-1 text-left font-semibold text-sofia-text" onClick={() => { close(true); setLoginOpen(true); }}>{t(st.login)} ↗</Button>}
-          {st.article && <Button asChild variant="link" className="mt-0.5 min-h-9 h-auto whitespace-normal px-0 py-1 text-left text-sofia-text"><Link to={lang === "en" ? st.article.en : st.article.es} onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onArticleOpen?.(i); }}>{t(st.article.label)}</Link></Button>}
+          {st.article && <Button asChild variant="link" className="mt-0.5 min-h-9 h-auto whitespace-normal px-0 py-1 text-left text-sofia-text"><Link to={lang === "en" ? st.article.en : st.article.es} onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      if (measurable) { const properties = { action: "article", guide: guideName, source: journeySource(window.location.pathname), step: i + 1, entry: "manual" }; window.__lovableEvents?.track?.("project.sofia_tour_action", properties); window.gtag?.("event", "sofia_tour_action", properties); }
+      onArticleOpen?.(i);
+    } }}>{t(st.article.label)}</Link></Button>}
         </div>
         <div className="mt-3 flex shrink-0 items-center gap-2">
           <div className="flex flex-1 gap-1" aria-label={`${i + 1}/${stations.length}`}>{stations.map((s, n) => <span key={s.area} className={`h-1.5 rounded-full transition-all duration-300 ${n === i ? "w-5 bg-sofia-text" : "w-1.5 bg-muted-foreground/30"}`} />)}</div>

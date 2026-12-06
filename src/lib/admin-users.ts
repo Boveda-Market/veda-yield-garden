@@ -22,6 +22,8 @@ export type AdminUser = {
   telegram: boolean;
   autopilot: boolean;
   affiliate: string | null;
+  guidance?: "sofia" | "unobserved" | "unknown";
+  depositVerified?: boolean;
 };
 
 export type AdminOverview = {
@@ -34,7 +36,7 @@ export type AdminOverview = {
   payoutsDue: number;
 };
 
-export type UserFilter = "all" | "online" | "new" | "nodeposit" | "vault";
+export type UserFilter = "all" | "online" | "new" | "nodeposit" | "vault" | "sofia" | "unobserved";
 
 export type Holdings = { usdc: number; vaults: number };
 
@@ -43,6 +45,8 @@ export function filterUsers(users: AdminUser[], f: UserFilter, q: string, now: n
   const s = q.trim().toLowerCase();
   return users.filter((u) => {
     if (s && ![u.email, u.name, u.wallet, u.affiliate].some((v) => v?.toLowerCase().includes(s))) return false;
+    if (f === "sofia") return u.guidance === "sofia";
+    if (f === "unobserved") return u.guidance === "unobserved";
     if (f === "online") return isOnline(u.lastSeen, now);
     if (f === "new") return !!u.createdAt && now - Date.parse(u.createdAt) <= 7 * 86_400_000;
     const h = u.wallet ? holdings[u.wallet] : undefined;

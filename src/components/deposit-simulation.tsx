@@ -1,3 +1,9 @@
+import { useHostedSession } from "@/lib/session-host";
+import { isTestAccount } from "@/lib/test-account";
+import { isOperatorSession } from "@/lib/operators";
+import { canTrack } from "@/lib/consent";
+import { readJourneyDraft } from "@/lib/journey-attribution";
+import { recordJourneyObservation } from "@/lib/journey-analytics.functions";
 import { useNavigate } from "@tanstack/react-router";
 import { useT } from "@/lib/i18n";
 import { useRealWallet } from "@/hooks/use-real-wallet";
@@ -53,6 +59,18 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
   const [kept, setKept] = useState(false);
   const [login, setLogin] = useState(false);
   const openedAt = useRef(Date.now());
+  const session = useHostedSession();
+  useEffect(() => {
+    if (!session?.authenticated || !wallet || migrate || isTestAccount(session) || isOperatorSession(session)) return;
+    let cancelled = false;
+    const record = async () => {
+      if (!(await canTrack("analytics"))) return;
+      const token = await session.getAccessToken?.(); if (!token || cancelled) return;
+      const draft = readJourneyDraft();
+      await recordJourneyObservation({ data: { token, moment: "card", source: draft?.source ?? "other", guided: !!draft?.eligible, completed: !!draft?.completed } }).catch(() => {});
+    };
+    void record(); return () => { cancelled = true; };
+  }, [wallet, migrate, session?.userId]);
   useEffect(() => { if (done) { clearWalletJourney(); clearResumeDeposit(); clearPendingDeposit(); } }, [done]);
   useEffect(() => {
     const pending = peekPendingDeposit();

@@ -1,6 +1,26 @@
 {
   "schema_version": 1,
   "events": {
+    "project.account_access_ready": {
+      "event_schema_version": 1,
+      "description": "A verified non-operator, non-test account becomes available; guided describes observed assistance, not a new signup.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "guided": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "guided"
+        ],
+        "type": "object"
+      }
+    },
     "project.bitcoin_savings_cta_clicked": {
       "event_schema_version": 1,
       "description": "A visitor selected «Abre tu bóveda» on the Bitcoin savings page.",
@@ -213,6 +233,105 @@
           "variant",
           "language",
           "source"
+        ],
+        "type": "object"
+      }
+    },
+    "project.sofia_tour_action": {
+      "event_schema_version": 1,
+      "description": "A visitor starts, advances, completes, closes or opens an article/access from a Sofía guide.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "started",
+              "step",
+              "completed",
+              "closed",
+              "article",
+              "access"
+            ],
+            "type": "string"
+          },
+          "entry": {
+            "enum": [
+              "manual",
+              "automatic",
+              "resume"
+            ],
+            "type": "string"
+          },
+          "guide": {
+            "enum": [
+              "reserve",
+              "catalog",
+              "bitcoin_card",
+              "withdrawal",
+              "funding",
+              "strategy",
+              "deposit",
+              "other"
+            ],
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "wallet",
+              "portfolio",
+              "catalog",
+              "other"
+            ],
+            "type": "string"
+          },
+          "step": {
+            "maximum": 20,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "action",
+          "guide",
+          "source",
+          "step",
+          "entry"
+        ],
+        "type": "object"
+      }
+    },
+    "project.vault_deposit_verified": {
+      "event_schema_version": 1,
+      "description": "A completed vault deposit is independently verified for the authenticated owner and exact pool; never a click or a simulated receipt.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "guided": {
+            "type": "boolean"
+          },
+          "vault": {
+            "enum": [
+              "btc",
+              "trump",
+              "sol",
+              "met",
+              "gta6",
+              "dcty"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "vault",
+          "guided"
         ],
         "type": "object"
       }

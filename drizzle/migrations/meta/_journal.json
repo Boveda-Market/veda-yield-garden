@@ -246,6 +246,20 @@
       "when": 1796486406513,
       "tag": "0034_lock_autopilot_position_receipts",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796600603806,
+      "tag": "0035_sofia_journey_attribution",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796601178454,
+      "tag": "0036_lock_journey_analytics_access",
+      "breakpoints": true
     }
   ]
 }

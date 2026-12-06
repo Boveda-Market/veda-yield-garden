@@ -1,5 +1,14 @@
 # Roadmap
 
+## Medición de Sofía
+- [x] Registrar inicio, pasos, cierre, artículos y acceso del recorrido en Analytics, sin datos personales; catálogo validado con tres eventos nuevos.
+- [x] Comparar cuentas con guía y sin guía observada en Usuarios, con filtros, atribución privada y depósitos verificados por titular/pool; no confundir cuentas antiguas sin medición con ruta directa.
+- [x] Conectar Clarity con consentimiento explícito, textos ocultos, sin identificadores personales y excluyendo panel/seguridad/cuenta/prueba; carga y suspensión comprobadas con proveedor simulado.
+- [x] Recibir el ID de Clarity del proyecto del operador y configurar la integración con consentimiento explícito.
+- [x] Explicar al operador cómo crear el proyecto gratuito de Clarity y obtener su ID; no tiene cuenta todavía.
+- [x] Validar eventos, permisos y recorrido ES móvil/EN escritorio hasta la tarjeta Google; cero errores, rechazo detiene Clarity, política legible; 228 archivos/1,199 pruebas verdes y build OK.
+- [ ] Publicar y comprobar recepción real en GA4/Clarity y atribución con sesión Privy: requiere publicación autorizada y sesión real; no se ejecutó depósito ni se comprobó un panel autenticado en navegador.
+
 ## Prueba de cuatro portadas
 - [x] Implementar cuatro portadas ES/EN con enlaces directos y textos aprobados.
 - [x] Rotar la portada principal tras 30 minutos sin interacción, mantenerla en recargas y fijarla al interactuar o acceder a la cuenta; recorrido real comprobado en navegador.

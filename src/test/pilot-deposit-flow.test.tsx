@@ -12,6 +12,7 @@ vi.mock("@/hooks/use-affiliate-report", () => ({ useAffiliateReport: () => async
 vi.mock("@/lib/gas-refill.functions", () => ({ prepareGasRefill: vi.fn() }));
 vi.mock("@/lib/rebalance.functions", () => ({ prepareRealRebalance: mocks.rebalance }));
 vi.mock("@/lib/pilot-deposit.functions", () => ({ preparePilotDeposit: mocks.prepare, pilotDepositStatus: mocks.status }));
+vi.mock("@/lib/journey-analytics.functions", () => ({ recordJourneyObservation: vi.fn().mockResolvedValue({ ok: false }) }));
 vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ walletAddress: FEE_WALLET, signAndSend: mocks.sign }) }));
 afterEach(cleanup);
 beforeEach(() => { vi.resetAllMocks(); mocks.prepare.mockResolvedValue({ success: true, prepared: { transaction: "AQID" } }); mocks.sign.mockResolvedValue("signature"); mocks.status.mockResolvedValue({ status: "confirmed" }); });

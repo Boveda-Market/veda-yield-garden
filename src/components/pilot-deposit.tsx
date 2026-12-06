@@ -1,3 +1,7 @@
+import { canTrack } from "@/lib/consent";
+import { isTestAccount } from "@/lib/test-account";
+import { readJourneyDraft } from "@/lib/journey-attribution";
+import { recordJourneyObservation } from "@/lib/journey-analytics.functions";
 import { useT } from "@/lib/i18n";
 import { SignalErrorCard } from "@/components/signal-error";
 import { useEffect, useState , useRef} from "react";
@@ -23,7 +27,8 @@ const labels: Record<Step, string> = { idle: "", preparing: "Preparando tu depó
 /** Selected real deposit with fresh simulation and owner signature. */
 export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosition, migrate, usdc, autoStart = false, onBusyChange, onClose, onDoneChange, onAmountFit, confirmLabel }: { confirmLabel?: string; onAmountFit?: (amount: string) => void; autoStart?: boolean; usdc?: bigint | undefined; vaultId: string; amount: string; position?: string | undefined; migrate?: boolean; onBusyChange: (busy: boolean) => void; onClose?: () => void; onDoneChange?: (done: boolean) => void }) {
   const t = useT();
-  const { walletAddress, signAndSend } = useBovedaSession();
+  const session = useBovedaSession();
+  const { walletAddress, signAndSend } = session;
   const prepare = useServerFn(preparePilotDeposit);
   const prepareRebalance = useServerFn(prepareRealRebalance);
   const reportAffiliate = useAffiliateReport();
@@ -104,7 +109,21 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
         const { status: next } = await readStatus({ data: { signature: sig } }).catch(() => ({ status: "pending" as PilotStatus }));
         setStatus(next);
         if (next === "failed") { setStep("error"); setMessage(t("La red rechazó el depósito. Tu dinero sigue en tu billetera.")); return; }
-        if (next !== "pending") { setStep("done"); void reportAffiliate(sig, "deposit", { amountUsd: amount.replace(/,/g, ""), vault: vaultId.toUpperCase().slice(0, 20) }); for (const k of ["real-solana", "my-wallet", "my-wallet-tokens", "meteora-history", "start-guide"]) void queryClient.invalidateQueries({ queryKey: [k, walletAddress] }); return; }
+        if (next !== "pending") { setStep("done");
+          if (!migrate && !isTestAccount(session)) {
+            void (async () => {
+              if (!(await canTrack("analytics"))) return;
+              const token = await session.getAccessToken?.(); if (!token) return;
+              const draft = readJourneyDraft();
+              const verified = await recordJourneyObservation({ data: { token, moment: "deposit", source: draft?.source ?? "other", guided: !!draft?.eligible, completed: !!draft?.completed, wallet: walletAddress, signature: sig, vaultId: valid.data.vaultId } });
+              if (!verified.ok) return;
+              const properties = { vault: valid.data.vaultId, guided: verified.guided === true };
+              window.__lovableEvents?.track?.("project.vault_deposit_verified", properties);
+              window.gtag?.("event", "vault_deposit_verified", properties);
+              window.clarity?.("event", "vault_deposit_verified");
+            })().catch(() => {});
+          }
+          void reportAffiliate(sig, "deposit", { amountUsd: amount.replace(/,/g, ""), vault: vaultId.toUpperCase().slice(0, 20) }); for (const k of ["real-solana", "my-wallet", "my-wallet-tokens", "meteora-history", "start-guide"]) void queryClient.invalidateQueries({ queryKey: [k, walletAddress] }); return; }
         await new Promise((resolve) => setTimeout(resolve, attempt < 3 ? 400 : attempt < 8 ? 800 : 2_000));
       }
       setStep("error"); setMessage(t("La confirmación tarda más de lo habitual. Revisa tu billetera antes de intentarlo otra vez."));

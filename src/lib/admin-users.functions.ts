@@ -74,18 +74,20 @@ export const listAdminUsers = createServerFn({ method: "POST" })
         if (!cursor) break;
         if (page === 9) truncated = true;
       }
-      const [pres, prof, ramps, tg, auto, aff] = await Promise.all([
+      const [pres, prof, ramps, tg, auto, aff, journeys] = await Promise.all([
         db.from("app_presence").select("privy_user_id, last_seen, screen").not("privy_user_id", "is", null).limit(5000),
         db.from("account_profiles").select("privy_user_id, display_name").limit(5000),
         db.from("coinbase_onramps").select("privy_user_id").limit(5000),
         db.from("telegram_links").select("privy_user_id, linked_at").limit(5000),
         db.from("autopilot_enrollments").select("privy_user_id, enabled").limit(5000),
         db.from("affiliates").select("privy_user_id, code").limit(5000),
+        db.from("journey_attributions").select("privy_user_id, guide_used_at, deposit_verified_at").in("privy_user_id", people.map((u) => u.id)).limit(1000),
       ]);
       const by = <T extends { privy_user_id: string | null }>(rows: T[] | null) => new Map((rows ?? []).map((r) => [r.privy_user_id ?? "", r]));
+      const J = by(journeys.data);
       const P = by(pres.data), N = by(prof.data), R = by(ramps.data), T = by(tg.data), A = by(aff.data);
       const auto2 = new Set((auto.data ?? []).filter((r) => r.enabled).map((r) => r.privy_user_id));
-      const users: AdminUser[] = people.map((u) => {
+      const users: AdminUser[] = people.map((u): AdminUser => {
         const acc = u.linked_accounts ?? [];
         const google = acc.find((a) => a.type === "google_oauth");
         const email = acc.find((a) => a.type === "email")?.address ?? google?.email ?? null;
@@ -93,6 +95,8 @@ export const listAdminUsers = createServerFn({ method: "POST" })
         const p = P.get(u.id);
         return {
           id: u.id,
+          guidance: J.has(u.id) ? (J.get(u.id)?.guide_used_at ? "sofia" : "unobserved") : "unknown",
+          depositVerified: !!J.get(u.id)?.deposit_verified_at,
           createdAt: u.created_at ? new Date(u.created_at * 1000).toISOString() : null,
           email, name: (N.get(u.id)?.display_name || google?.name) ?? null, wallet,
           lastSeen: p?.last_seen ?? null, screen: p?.screen || null,

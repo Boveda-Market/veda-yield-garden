@@ -544,6 +544,40 @@ export type Database = {
         }
         Relationships: []
       }
+      journey_attributions: {
+        Row: {
+          deposit_card_at: string | null
+          deposit_guided: boolean | null
+          deposit_verified_at: string | null
+          guide_source: string | null
+          guide_used_at: string | null
+          observed_at: string
+          privy_user_id: string
+          tour_completed_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          deposit_card_at?: string | null
+          deposit_guided?: boolean | null
+          deposit_verified_at?: string | null
+          guide_source?: string | null
+          guide_used_at?: string | null
+          observed_at?: string
+          privy_user_id: string
+          tour_completed_at?: string | null
+        }
+        Update: {
+          deposit_card_at?: string | null
+          deposit_guided?: boolean | null
+          deposit_verified_at?: string | null
+          guide_source?: string | null
+          guide_used_at?: string | null
+          observed_at?: string
+          privy_user_id?: string
+          tour_completed_at?: string | null
+        }
+        Relationships: []
+      }
       predict_result_alerts: {
         Row: {
           outcome: string
@@ -819,6 +853,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      journey_analytics_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          accounts: number
+          cohort: string
+          completed: number
+          deposit_cards: number
+          verified_deposits: number
+        }[]
+      }
+      record_journey_observation: {
+        Args: {
+          p_completed?: boolean
+          p_guided?: boolean
+          p_moment: string
+          p_source?: string
+          p_user: string
+        }
+        Returns: undefined
+      }
       redeem_affiliate_upgrade: {
         Args: { _code: string; _privy_user_id: string }
         Returns: number

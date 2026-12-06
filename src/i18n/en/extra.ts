@@ -1,5 +1,10 @@
 /** English strings for the homepage, wallet, portfolio, operation dialogs, affiliates and account redesigns. */
 export const extra: Record<string, string> = {
+  "Con Sofía": "With Sofía",
+  "Recorrido": "Journey",
+  "Sin guía observada": "No guidance observed",
+  "Sin medición": "Not measured",
+  "Depósito verificado": "Verified deposit",
   "Tu cuenta inteligente": "Your smart account",
   "Crea tu cuenta inteligente": "Create your smart account",
   "Para comenzar, el primer paso es crear tu cuenta inteligente con Google o email. Al completar el registro tendrás una billetera digital vinculada a tu cuenta. Sofía te estará esperando para continuar con tu primera reserva de Bitcoin.": "To get started, the first step is to create your smart account with Google or email. Once registration is complete, you will have a digital wallet linked to your account. Sophia will be waiting to continue with your first Bitcoin reserve.",

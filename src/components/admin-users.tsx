@@ -6,12 +6,13 @@ import { Dialog, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ActionSheetContent } from "@/components/ui/action-sheet";
 import { useT, useLocale } from "@/lib/i18n";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
+import { JourneyAnalyticsAdmin } from "./journey-analytics-admin";
 import { listAdminUsers } from "@/lib/admin-users.functions";
 import { getRealWallet } from "@/lib/solana.functions";
 import { filterUsers, isOnline, type AdminUser, type Holdings, type UserFilter } from "@/lib/admin-users";
 
 const FILTERS: { key: UserFilter; label: string }[] = [
-  { key: "all", label: "Todos" }, { key: "online", label: "Conectados" }, { key: "new", label: "Nuevos (7 días)" }, { key: "vault", label: "Con bóveda" }, { key: "nodeposit", label: "Sin depósito" },
+  { key: "all", label: "Todos" }, { key: "sofia", label: "Con Sofía" }, { key: "unobserved", label: "Sin guía observada" }, { key: "online", label: "Conectados" }, { key: "new", label: "Nuevos (7 días)" }, { key: "vault", label: "Con bóveda" }, { key: "nodeposit", label: "Sin depósito" },
 ];
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
@@ -90,6 +91,8 @@ export function AdminUsers({ visitorsOnline }: { visitorsOnline: number | null }
       <p className="mt-2 text-[11px] text-muted-foreground">{t("«Con bóveda» cuenta solo las cuentas revisadas. Toca «Revisar saldos» para comprobarlas.")}</p>
     </div>
 
+    <JourneyAnalyticsAdmin />
+
     <div className="space-y-3">
       <div className="flex gap-2">
         <label className="relative flex-1"><span className="sr-only">{t("Buscar")}</span><Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Buscar por nombre, correo o código")} className="h-11 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-sm" /></label>
@@ -123,6 +126,8 @@ export function AdminUsers({ visitorsOnline }: { visitorsOnline: number | null }
           {row(t("Correo"), u.email ? <a className="text-primary underline" href={`mailto:${u.email}`}>{u.email}</a> : "—")}
           {row(t("Registro"), u.createdAt ? new Date(u.createdAt).toLocaleString(locale) : "—")}
           {row(t("Pantalla"), u.screen ?? "—")}
+          {row(t("Recorrido"), u.guidance === "sofia" ? t("Con Sofía") : u.guidance === "unobserved" ? t("Sin guía observada") : t("Sin medición"))}
+          {row(t("Depósito verificado"), u.depositVerified ? t("Sí") : "—")}
           {row(t("Recargó dólares"), u.recharged ? t("Sí") : t("No"))}
           {row("Telegram", u.telegram ? t("Conectado") : t("No"))}
           {row(t("Piloto automático"), u.autopilot ? t("Activo") : t("No"))}

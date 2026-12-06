@@ -7,6 +7,9 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
 import { useHideSofia } from "@/lib/preferences";
 import { markOnce, SOFIA_TOUR_ACTIVE, OPEN_SOFIA } from "@/lib/sofia-controls";
+import { guideArea, journeySource, measurementAllowed, rememberGuidance } from "@/lib/journey-attribution";
+import { isTestAccount } from "@/lib/test-account";
+import { isOperatorSession } from "@/lib/operators";
 import { BackToClose } from "@/lib/back-close";
 import { GUIDE_OFFER_MS, SOFIA_GUIDE_AVAILABLE, SOFIA_GUIDE_OFFER_KEY, SOFIA_GUIDE_START, shouldOfferGuide, type GuideStep } from "@/lib/sofia-guide";
 
@@ -44,9 +47,22 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
   // The screen that started the guide may hand the person somewhere else when they dismiss it on purpose.
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
-  const dismiss = () => { close(); onCloseRef.current?.(); };
-  const start = () => {
+  const measurable = measurementAllowed() && !isTestAccount(session) && !(session && isOperatorSession(session));
+  const dismiss = () => {
+    if (measurable) { const properties = { action: "closed", guide: guideArea(stage), source: journeySource(window.location.pathname), step: index + 1, entry: "manual" }; window.__lovableEvents?.track?.("project.sofia_tour_action", properties); window.gtag?.("event", "sofia_tour_action", properties); }
+    close(); onCloseRef.current?.();
+  };
+  const start = (entry = "manual") => {
     if (disabled || !isTop() || !available.length) return;
+    if (measurable) {
+      const source = journeySource(window.location.pathname);
+      rememberGuidance(source, false, !!session?.authenticated);
+      const properties = { action: "started", guide: guideArea(stage), source, step: 1, entry };
+      window.__lovableEvents?.track?.("project.sofia_tour_action", properties);
+      window.gtag?.("event", "sofia_tour_action", properties);
+      window.clarity?.("set", "sofia_guided", "yes");
+      window.clarity?.("event", "sofia_tour_started");
+    }
     markOnce(SOFIA_GUIDE_OFFER_KEY, sessionStorage);
     setOffer(false); setIndex(0); setActive(true);
   };
@@ -54,9 +70,18 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
   useEffect(() => {
     if (!autoStart || disabled || !available.length || startedStage.current === stage || !isTop()) return;
     startedStage.current = stage;
-    start();
+    start("automatic");
   }, [autoStart, disabled, available.length, stage]); // An explicit connected-tour handoff, not an idle offer.
-  const go = (direction: number) => setIndex((n) => clamp(n + direction, 0, Math.max(0, available.length - 1)));
+  const go = (direction: number) => {
+    const next = clamp(index + direction, 0, Math.max(0, available.length - 1));
+    if (next === index) return;
+    if (measurable) { const properties = { action: "step", guide: guideArea(stage), source: journeySource(window.location.pathname), step: next + 1, entry: "manual" }; window.__lovableEvents?.track?.("project.sofia_tour_action", properties); window.gtag?.("event", "sofia_tour_action", properties); }
+    setIndex(next);
+  };
+  const finish = () => {
+    if (measurable) { rememberGuidance(journeySource(window.location.pathname), true, !!session?.authenticated); const properties = { action: "completed", guide: guideArea(stage), source: journeySource(window.location.pathname), step: index + 1, entry: "manual" }; window.__lovableEvents?.track?.("project.sofia_tour_action", properties); window.gtag?.("event", "sofia_tour_action", properties); }
+    close(); if (onFinish) onFinish(); else if (available[index]?.portfolio) void navigate({ to: "/portfolio" });
+  };
 
   useEffect(() => {
     const getSteps = () => {
@@ -221,11 +246,11 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
             <Button ref={closeRef} type="button" variant="ghost" size="icon" onClick={dismiss} aria-label={en ? "Close tour" : "Cerrar tour"} className="size-11 shrink-0 text-muted-foreground"><X size={18} /></Button>
           </div>
           <p className="mt-1 min-h-0 overflow-y-auto text-[15px] font-medium leading-6" aria-live="polite">{words.map((word, n) => <span key={n} className="sofia-word" style={{ animationDelay: `${n * 45}ms` }}>{word} </span>)}</p>
-          {(() => { const href = root.current?.querySelector(step.target)?.getAttribute("data-sofia-link"); return href === "apr" ? <Link to={en ? "/en/blog/why-is-the-apr-so-high" : "/blog/por-que-el-apr-es-tan-alto"} onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onArticleOpen?.(); }} className="mt-1 self-start text-xs text-muted-foreground underline underline-offset-4 hover:text-sofia-text">{en ? "See more" : "Ver más"} →</Link> : null; })()}
+          {(() => { const href = root.current?.querySelector(step.target)?.getAttribute("data-sofia-link"); return href === "apr" ? <Link to={en ? "/en/blog/why-is-the-apr-so-high" : "/blog/por-que-el-apr-es-tan-alto"} onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { if (measurable) { const properties = { action: "article", guide: guideArea(stage), source: journeySource(window.location.pathname), step: safeIndex + 1, entry: "manual" }; window.__lovableEvents?.track?.("project.sofia_tour_action", properties); window.gtag?.("event", "sofia_tour_action", properties); } onArticleOpen?.(); } }} className="mt-1 self-start text-xs text-muted-foreground underline underline-offset-4 hover:text-sofia-text">{en ? "See more" : "Ver más"} →</Link> : null; })()}
           <div className="-mx-3 -mb-3 mt-3 flex shrink-0 items-center gap-2 rounded-b-3xl bg-card px-3 pb-3 pt-2">
             <div className="flex flex-1 gap-1" aria-label={`${safeIndex + 1}/${available.length}`}>{available.map((item, n) => <span key={n} className={`h-1.5 rounded-full transition-all duration-300 ${n === safeIndex ? "w-5 bg-sofia-text" : "w-1.5 bg-muted-foreground/30"}`} />)}</div>
             {safeIndex > 0 && <Button type="button" size="sm" variant="ghost" className="min-h-11 min-w-11" onClick={() => go(-1)} aria-label={en ? "Back" : "Atrás"}><ArrowLeft size={16} /></Button>}
-            <Button type="button" size="sm" className="min-h-11 whitespace-normal font-bold" onClick={last ? (onFinish ? () => { close(); onFinish(); } : step.portfolio ? () => { close(); void navigate({ to: "/portfolio" }); } : close) : () => go(1)}>
+            <Button type="button" size="sm" className="min-h-11 whitespace-normal font-bold" onClick={last ? finish : () => go(1)}>
               {last && finishLabel ? <>{finishLabel}<ArrowRight size={16} /></> : last && step.portfolio ? <>{en ? "See My Portfolio" : "Ver Mi Portafolio"}<ArrowRight size={16} /></> : last ? <><Compass size={16} />{en ? "Keep exploring" : "Seguir explorando"}</> : <>{en ? "Next" : "Siguiente"}<ArrowRight size={16} /></>}
             </Button>
           </div>
@@ -237,7 +262,7 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
     {!disabled && available.length > 0 && !active && <div className="sticky top-0 z-20 bg-background">
       <div className={`flex items-center justify-end gap-2 ${reserveClose ? "pr-10" : ""}`}>
         {offer && <p className="text-xs leading-4 text-sofia-text" role="status">{en ? "Would you like me to guide you?" : "¿Te acompaño paso a paso?"}</p>}
-        <Button variant="ghost" className={`min-h-11 shrink-0 gap-1.5 rounded-full border border-sofia-text/30 bg-sofia-surface px-3 text-xs font-medium text-sofia-text hover:bg-sofia-surface ${offer ? "sofia-guide-invite" : ""}`} title={en ? "Take tour with Sophia" : "Tomar tour con Sofía"} aria-label={en ? "Take tour with Sophia" : "Tomar tour con Sofía"} onClick={start}><Headset size={16} />{en ? "Sophia helps you" : "Sofía te ayuda"}</Button>
+        <Button variant="ghost" className={`min-h-11 shrink-0 gap-1.5 rounded-full border border-sofia-text/30 bg-sofia-surface px-3 text-xs font-medium text-sofia-text hover:bg-sofia-surface ${offer ? "sofia-guide-invite" : ""}`} title={en ? "Take tour with Sophia" : "Tomar tour con Sofía"} aria-label={en ? "Take tour with Sophia" : "Tomar tour con Sofía"} onClick={() => start()}><Headset size={16} />{en ? "Sophia helps you" : "Sofía te ayuda"}</Button>
         {offer && <Button variant="ghost" size="icon" className="size-11 shrink-0" aria-label={en ? "Dismiss suggestion" : "Cerrar sugerencia"} onClick={() => setOffer(false)}><X size={14} /></Button>}
       </div>
     </div>}
