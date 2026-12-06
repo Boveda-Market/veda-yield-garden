@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({ positions: [] as object[] }));
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, to }: { children?: import("react").ReactNode; to?: string }) => <a href={to}>{children}</a>,
   useRouter: () => null,
+  useNavigate: () => vi.fn(),
   createFileRoute: () => (opts: unknown) => opts,
 }));
 vi.mock("@tanstack/react-start", async (orig) => ({ ...(await orig<object>()), useServerFn: (fn: unknown) => fn }));

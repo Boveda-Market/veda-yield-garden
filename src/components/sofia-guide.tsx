@@ -16,7 +16,7 @@ type VisibleRect = { left: number; top: number; right: number; bottom: number; w
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
 /** Guidance stays inside the existing sheet. It never clicks an action or edits an input. */
-export function SofiaGuide({ children, steps, stage, blocked = false, className = "space-y-3", reserveClose = false, autoStart = false, onFinish, finishLabel }: { autoStart?: boolean; onFinish?: () => void; finishLabel?: string; reserveClose?: boolean; className?: string; children: ReactNode; steps: GuideStep[]; stage: string; blocked?: boolean }) {
+export function SofiaGuide({ children, steps, stage, blocked = false, className = "space-y-3", reserveClose = false, autoStart = false, onFinish, finishLabel, onClose }: { autoStart?: boolean; onFinish?: () => void; finishLabel?: string; onClose?: () => void; reserveClose?: boolean; className?: string; children: ReactNode; steps: GuideStep[]; stage: string; blocked?: boolean }) {
   const { lang } = useI18n();
   const session = useContext(BovedaSessionContext);
   const automaticOffers = !session?.authenticated || session.beginnerGuides === true;
@@ -41,6 +41,10 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
   };
   const activity = useRef(Date.now()), changes = useRef(0), previousStage = useRef(stage);
   const close = () => { setActive(false); setOffer(false); };
+  // The screen that started the guide may hand the person somewhere else when they dismiss it on purpose.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const dismiss = () => { close(); onCloseRef.current?.(); };
   const start = () => {
     if (disabled || !isTop() || !available.length) return;
     markOnce(SOFIA_GUIDE_OFFER_KEY, sessionStorage);
@@ -107,7 +111,7 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
   useEffect(() => {
     if (!active) return;
     const keys = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); close(); }
+      if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); dismiss(); }
       if (event.key === "ArrowRight") { event.preventDefault(); go(1); }
       if (event.key === "ArrowLeft") { event.preventDefault(); go(-1); }
     };
@@ -196,7 +200,7 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
       <div data-sofia-guide-overlay className="pointer-events-none z-[60] overflow-hidden" role="dialog" aria-modal="true" aria-label={en ? "Tour with Sophia" : "Tour con Sofía"} style={overlayStyle}>
         <BackToClose closeRef={closeRef} />
         <svg className="sofia-dimmer pointer-events-none absolute inset-0 size-full" viewBox={`0 0 ${vp.w} ${vp.h}`} preserveAspectRatio="none" aria-hidden>
-          <path className="pointer-events-auto" d={dimPath} fillRule="evenodd" onClick={close} />
+          <path className="pointer-events-auto" d={dimPath} fillRule="evenodd" onClick={dismiss} />
         </svg>
         {rect && <div className="sofia-spot pointer-events-none absolute rounded-2xl transition-all duration-500" style={{ left: rect.left - 6, top: rect.top - 6, width: rect.width + 12, height: rect.height + 12 }} />}
         <div data-sofia-orb className="sofia-orb pointer-events-none absolute" style={{ left: orbX, top: orbY, width: ORB, height: ORB }} aria-hidden>
@@ -214,7 +218,7 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
           onTouchEnd={(event) => { const x = event.changedTouches[0]?.clientX; if (swipeX.current != null && x != null && Math.abs(x - swipeX.current) > 50) go(x < swipeX.current ? 1 : -1); swipeX.current = null; }}>
           <div className="flex shrink-0 items-center gap-2">
             <p className="min-w-0 flex-1 text-xs"><span className="font-semibold text-sofia-text">{en ? "Sophia" : "Sofía"}</span> <span className="text-muted-foreground">· {safeIndex + 1}/{available.length}</span></p>
-            <Button ref={closeRef} type="button" variant="ghost" size="icon" onClick={close} aria-label={en ? "Close tour" : "Cerrar tour"} className="size-11 shrink-0 text-muted-foreground"><X size={18} /></Button>
+            <Button ref={closeRef} type="button" variant="ghost" size="icon" onClick={dismiss} aria-label={en ? "Close tour" : "Cerrar tour"} className="size-11 shrink-0 text-muted-foreground"><X size={18} /></Button>
           </div>
           <p className="mt-1 min-h-0 overflow-y-auto text-[15px] font-medium leading-6" aria-live="polite">{words.map((word, n) => <span key={n} className="sofia-word" style={{ animationDelay: `${n * 45}ms` }}>{word} </span>)}</p>
           {(() => { const href = root.current?.querySelector(step.target)?.getAttribute("data-sofia-link"); return href === "apr" ? <a href={en ? "/en/blog/why-is-the-apr-so-high" : "/blog/por-que-el-apr-es-tan-alto"} target="_blank" rel="noopener noreferrer" className="mt-1 self-start text-xs text-muted-foreground underline underline-offset-4 hover:text-sofia-text">{en ? "See more" : "Ver más"} ↗</a> : null; })()}

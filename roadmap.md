@@ -108,3 +108,5 @@
 ## Continuidad de la primera reserva
 - [x] Visitantes: «Empezar mi reserva» abre la guía de Sofía; cuentas nuevas con billetera activa: «Continuar con mi reserva» abre directamente la Bóveda Bitcoin con el recorrido existente, sin repetir registro ni tour.
 - [x] Texto activo aclarado y traducción inglesa añadida; 12 pruebas pasan y recorrido público ES/EN verificado en celular/escritorio sin errores. La vista autenticada real no se abrió en el navegador; su continuidad se comprobó con pruebas del recorrido.
+
+- [x] Cerrar el tour de «Empezar mi reserva» (y la guía de la tarjeta Bitcoin) regresa a Mi Billetera en vez de dejar a la persona en Bóvedas; 7 pruebas nuevas y recorrido visitante Billetera → tour → Bóvedas → cierre, más Portafolio → cierre, verificados en celular; tres pruebas de vistas se ajustaron al nuevo acceso de navegación.
