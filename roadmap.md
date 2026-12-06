@@ -104,3 +104,7 @@
 ## Restaurar vista normal de la cuenta de prueba
 - [x] Restaurar la cuenta al diseño y navegación normales de cualquier cuenta nueva de email; sin pantalla alternativa ni saldo ficticio.
 - [x] Bloquear firmas, envíos y nuevos permisos reales para la cuenta indicada en la sesión compartida; 16 pruebas pasan, vista pública verificada en celular/escritorio. La sesión Privy real de esa cuenta no está disponible para comprobar su vista autenticada.
+
+## Continuidad de la primera reserva
+- [x] Visitantes: «Empezar mi reserva» abre la guía de Sofía; cuentas nuevas con billetera activa: «Continuar con mi reserva» abre directamente la Bóveda Bitcoin con el recorrido existente, sin repetir registro ni tour.
+- [x] Texto activo aclarado y traducción inglesa añadida; 12 pruebas pasan y recorrido público ES/EN verificado en celular/escritorio sin errores. La vista autenticada real no se abrió en el navegador; su continuidad se comprobó con pruebas del recorrido.
