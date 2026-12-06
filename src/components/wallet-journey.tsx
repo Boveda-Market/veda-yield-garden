@@ -8,8 +8,8 @@ import { useT } from "@/lib/i18n";
 import { readWalletJourney, saveWalletJourney } from "@/lib/wallet-journey";
 
 export const WALLET_STATIONS: Station[] = [
-  { target: "[data-journey='reserve']", tone: "btc", area: "Tu reserva de Bitcoin", text: "Puedes comenzar desde $20 hasta $5,000, el límite del sistema. Si todavía no tienes cuenta, crearás tu billetera con Google en el siguiente paso; después te guiaré en el proceso de añadir tus primeros dólares digitales y revisaremos el depósito." },
-  { target: "[data-journey='access']", tone: "met", area: "Tu billetera", text: "Si ya tienes experiencia en DeFi, puedes comenzar con Google. El sistema creará una billetera nueva de autocustodia con tecnología de Privy. Bóveda Market no custodia tus llaves ni tus fondos." },
+  { target: "[data-journey='reserve']", tone: "btc", area: "Tu reserva de Bitcoin", text: "Puedes comenzar desde $20 hasta $5,000, el límite del sistema. Te guiaré paso a paso para activar tu billetera, añadir tus primeros dólares digitales y revisar el depósito juntos." },
+  { target: "[data-journey='access']", tone: "met", area: "Tu billetera", text: "Si ya tienes experiencia en DeFi, puedes comenzar con Google. El sistema creará una billetera nueva de autocustodia con tecnología de Privy. Bóveda Market no custodia tus llaves ni tus fondos.", login: "Entrar directamente con Google" },
   { target: "[data-journey='reserve']", tone: "btc", area: "Consejo de manejo de riesgo", text: "Regla de oro: deposita solo lo que estés dispuesto a arriesgar, nunca dinero que necesites para tus gastos esenciales o deudas. Comienza con poco ($20) para familiarizarte con las fluctuaciones y la pérdida impermanente antes de sumar más capital.", article: { es: "/blog/seguridad-defi-perdida-impermanente-llaves", en: "/en/blog/defi-safety-impermanent-loss-wallet-keys", label: "Seguridad y recuperación" } },
   { target: "[data-journey='vaults']", tone: "btc", area: "Explorar bóvedas", text: "Oprime Continuar para comenzar tu primera reserva estratégica personal de Bitcoin. Seguiré contigo paso a paso." },
 ];

@@ -94,7 +94,7 @@ export function AppTour({ open, onOpenChange }: { open: boolean; onOpenChange: (
   </>;
 }
 
-export type Station = { target: string | null; tone: "btc" | "met" | "trump"; area: string; text: string; note?: string; article?: { es: "/blog/seguridad-defi-perdida-impermanente-llaves"; en: "/en/blog/defi-safety-impermanent-loss-wallet-keys"; label: string } };
+export type Station = { target: string | null; tone: "btc" | "met" | "trump"; area: string; text: string; note?: string; login?: string; article?: { es: "/blog/seguridad-defi-perdida-impermanente-llaves"; en: "/en/blog/defi-safety-impermanent-loss-wallet-keys"; label: string } };
 const STATIONS: Station[] = [
   { target: "[data-tour='strategy']", tone: "btc", area: "Bóvedas", text: "Combina Bitcoin y TRUMP en una estrategia. Puedes elegir el reparto; si no lo cambias, será 50/50. Las dos bóvedas se manejan juntas; los intereses son variables." },
   { target: "[data-tour='individual-vaults']", tone: "btc", area: "Bóvedas individuales", text: "Estas son las bóvedas individuales. Toca la que te interese para ver sus detalles y elegir cuánto depositar. A diferencia de la estrategia combinada, cada una se maneja por separado; su valor puede cambiar." },
@@ -121,6 +121,7 @@ export function SofiaTour({ open, onClose, stations = STATIONS, onFinish, finish
   const [needsRoom, setNeedsRoom] = useState(false);
   const st = stations[i] ?? stations[0];
   const last = i === stations.length - 1;
+  const [loginOpen, setLoginOpen] = useState(false);
   const close = (completed = false) => {
     if (!completed && markOnce(TOUR_CANCEL_KEY, localStorage)) {
       notify("info", t("Tour cerrado"), t("Puedes tomarlo desde el menú: Tomar tour."));
@@ -160,7 +161,7 @@ export function SofiaTour({ open, onClose, stations = STATIONS, onFinish, finish
     return () => { window.clearTimeout(id); window.removeEventListener("resize", measure); window.removeEventListener("scroll", measure, true); };
   }, [open, i, st?.target]);
   useEffect(() => { if (!open) return; const k = (e: KeyboardEvent) => { if (e.key === "Escape") close(); if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); });
-  if (!open || typeof document === "undefined" || !vp.w || !st) return null;
+  if (!open || typeof document === "undefined" || !vp.w || !st) return <LoginSheet open={loginOpen} onOpenChange={setLoginOpen} />;
   const pad = 12;
   // Keep the orb far enough from the edges that its expanding beacon rings never get clipped.
   const orbX = rect ? Math.min(vp.w - ORB - 26, Math.max(26, rect.left + rect.width / 2 - ORB / 2)) : vp.w - ORB - 26;
@@ -225,6 +226,7 @@ export function SofiaTour({ open, onClose, stations = STATIONS, onFinish, finish
         <div ref={bodyRef} className="min-h-0 overflow-y-auto">
           <p className="mt-1 text-[15px] font-medium leading-6" aria-live="polite">{words.map((w, n) => <span key={n} className="sofia-word" style={{ animationDelay: `${n * 45}ms` }}>{w} </span>)}</p>
           {st.note && <p className="mt-1.5 flex items-start gap-1.5 text-[11px] leading-4 text-muted-foreground"><ShieldCheck size={12} className="mt-0.5 shrink-0 text-sofia-text" />{t(st.note)}</p>}
+          {st.login && <Button type="button" variant="link" className="mt-0.5 min-h-9 h-auto whitespace-normal px-0 py-1 text-left font-semibold text-sofia-text" onClick={() => { close(true); setLoginOpen(true); }}>{t(st.login)} ↗</Button>}
           {st.article && <Button asChild variant="link" className="mt-0.5 min-h-9 h-auto whitespace-normal px-0 py-1 text-left text-sofia-text"><Link to={lang === "en" ? st.article.en : st.article.es} target="_blank" rel="noopener noreferrer">{t(st.article.label)}</Link></Button>}
         </div>
         <div className="mt-3 flex shrink-0 items-center gap-2">

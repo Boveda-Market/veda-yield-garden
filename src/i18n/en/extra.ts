@@ -1,6 +1,7 @@
 /** English strings for the homepage, wallet, portfolio, operation dialogs, affiliates and account redesigns. */
 export const extra: Record<string, string> = {
-  "Puedes comenzar desde $20 hasta $5,000, el límite del sistema. Si todavía no tienes cuenta, crearás tu billetera con Google en el siguiente paso; después te guiaré en el proceso de añadir tus primeros dólares digitales y revisaremos el depósito.": "You can start from $20 up to $5,000, the system limit. If you don't have an account yet, you'll create your wallet with Google in the next step; then I'll guide you through adding your first digital dollars and we'll review the deposit.",
+  "Puedes comenzar desde $20 hasta $5,000, el límite del sistema. Te guiaré paso a paso para activar tu billetera, añadir tus primeros dólares digitales y revisar el depósito juntos.": "You can start from $20 up to $5,000, the system limit. I'll guide you step by step to activate your wallet, add your first digital dollars and review the deposit together.",
+  "Entrar directamente con Google": "Sign in directly with Google",
   "Acepto los": "I accept the",
   "Aceptar términos y condiciones": "Accept terms and conditions",
   "Si ya tienes experiencia en DeFi, puedes comenzar con Google. El sistema creará una billetera nueva de autocustodia con tecnología de Privy. Bóveda Market no custodia tus llaves ni tus fondos.": "If you already have DeFi experience, you can start with Google. The system will create a new self-custodial wallet using Privy's technology. Bóveda Market does not custody your keys or funds.",
