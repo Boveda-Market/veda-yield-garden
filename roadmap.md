@@ -97,6 +97,10 @@
 
 ## Cuenta privada de prueba y limpieza de Billetera
 - [x] Quitar tarjetas de primeros dólares y biometría de Billetera sin eliminar las opciones de seguridad.
-- [x] Preparar recorrido privado para la cuenta indicada, reiniciable y aislado de fondos, firmas y permisos reales; Sofía, recarga, consentimiento simulado, revisión y comprobante; ejemplos de envío, retiro y cierre sin direcciones reales. Estado solo en memoria, reiniciado al recargar o cambiar sesión; cotizaciones/activación simplificadas y claramente no reales.
+- [x] Sustituir la vista privada simplificada por las pantallas normales, según la corrección del usuario; no montar el simulador ni mostrar sus fondos ficticios.
 - [x] 25 pruebas pasan; recorrido aislado ES móvil/EN escritorio comprobado hasta Mi Portafolio con $20 ficticios y reinicio a $0, cero llamadas a firmas/permisos, sin errores ni desbordes; compilación correcta.
 - [ ] Confirmar la identificación automática al entrar con la cuenta indicada: requiere su sesión Privy real; se verificó con sesión ficticia local, sin abrir Google ni consumir correos. Publicación pendiente de autorización.
+
+## Restaurar vista normal de la cuenta de prueba
+- [x] Restaurar la cuenta al diseño y navegación normales de cualquier cuenta nueva de email; sin pantalla alternativa ni saldo ficticio.
+- [x] Bloquear firmas, envíos y nuevos permisos reales para la cuenta indicada en la sesión compartida; 16 pruebas pasan, vista pública verificada en celular/escritorio. La sesión Privy real de esa cuenta no está disponible para comprobar su vista autenticada.

@@ -6,6 +6,24 @@ export function isTestAccount(session: (Pick<BovedaSession, "authenticated" | "u
   return !!session?.authenticated && !!session.userId && session.security?.email?.trim().toLowerCase() === "packratagent@gmail.com";
 }
 
+/** Keep the normal UI/session, but never return fabricated signatures or authorize a real operation. */
+export function protectTestAccountSession(session: BovedaSession | null): BovedaSession | null {
+  if (!session || !isTestAccount(session)) return session;
+  const blocked = async (): Promise<never> => {
+    throw new Error("Cuenta de prueba: no se firman ni se envían operaciones reales.");
+  };
+  return {
+    ...session,
+    signAndSend: blocked,
+    signOnly: blocked,
+    signAndSendAdmin: blocked,
+    signMessage: blocked,
+    buyUsdc: blocked,
+    buySol: blocked,
+    ...(session.autopilot ? { autopilot: { grant: blocked, revoke: session.autopilot.revoke } } : {}),
+  };
+}
+
 export type TestStage = "idle" | "amount" | "funding" | "review" | "working" | "receipt";
 export type TestOperation = "deposit" | "receive" | "send" | "withdraw" | "exit";
 export type TestState = {
