@@ -8,6 +8,7 @@ import type { GuideStep } from "@/lib/sofia-guide";
 const mock = vi.hoisted(() => ({ navigate: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => mock.navigate }));
 vi.mock("@/lib/back-close", () => ({ BackToClose: () => null }));
+vi.mock("@/components/login-nudge", () => ({ LoginSheet: () => null }));
 // The catalog banner only needs a tour it can open and dismiss; its stations and animations are irrelevant here.
 vi.mock("@/components/app-tour", () => ({
   SofiaTour: ({ open, onClose }: { open: boolean; onClose?: () => void }) =>

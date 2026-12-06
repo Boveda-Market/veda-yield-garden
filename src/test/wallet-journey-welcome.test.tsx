@@ -6,6 +6,7 @@ import { readWalletJourney } from "@/lib/wallet-journey";
 const mock = vi.hoisted(() => ({ navigate: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => mock.navigate }));
 vi.mock("@/lib/back-close", () => ({ BackToClose: () => null }));
+vi.mock("@/components/login-nudge", () => ({ LoginSheet: () => null }));
 vi.mock("@/components/app-tour", () => ({
   SofiaTour: ({ open }: { open: boolean }) => open ? <div role="dialog" aria-label="Tour con Sofía" /> : null,
 }));

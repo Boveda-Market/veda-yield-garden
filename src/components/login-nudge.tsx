@@ -47,14 +47,14 @@ export function LoginNudge() {
 }
 
 /** Sign-in sheet (Google first), shared by the timed nudge and by actions that need an account, e.g. Depositar. */
-export function LoginSheet({ open, onOpenChange, title, body, googleLabel }: { open: boolean; onOpenChange: (o: boolean) => void; title?: string | undefined; body?: string | undefined; googleLabel?: string }) {
+export function LoginSheet({ open, onOpenChange, title, body, googleLabel, preferGoogle = false }: { open: boolean; onOpenChange: (o: boolean) => void; title?: string | undefined; body?: string | undefined; googleLabel?: string; preferGoogle?: boolean }) {
   const t = useT();
   const session = useBovedaSession();
   useEffect(() => { if (session.authenticated && open) onOpenChange(false); }, [session.authenticated, open, onOpenChange]);
   const close = () => onOpenChange(false);
   const [bio, setBio] = useState(false);
   useEffect(() => { setBio(deviceHasPasskey()); }, [open]);
-  if (bio) return <BankLoginSheet open={open} onOpenChange={onOpenChange} />;
+  if (bio && !preferGoogle) return <BankLoginSheet open={open} onOpenChange={onOpenChange} />;
   return <Dialog open={open} onOpenChange={onOpenChange}>
     <ActionSheetContent>
       <DialogTitle className="pr-10 font-display text-xl">{title ?? t("¿Listo para tu primera jugada?")}</DialogTitle>
