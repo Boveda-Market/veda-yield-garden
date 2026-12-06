@@ -8,6 +8,9 @@ import { SITE_URL, langLinks } from "@/lib/seo-lang";
 import { BlogHero, heroCover } from "@/components/blog-hero";
 import { BlogAudio } from "@/components/blog-audio";
 import { EditorialLinks } from "@/components/editorial-links";
+import { GUIDES } from "@/components/guide-layout";
+import { ContentSearch } from "@/components/content-search";
+import { searchContent } from "@/lib/content-search";
 
 /** Two editorial voices: technical research and everyday/news. */
 export const AUTHORS = {
@@ -624,8 +627,11 @@ const fmt = (d: string, lang: Lang) => new Date(`${d}T12:00:00Z`).toLocaleDateSt
 export function BlogIndex() {
   const { lang } = useI18n(); const en = lang === "en";
   const [cat, setCat] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const cats = [...new Set(POSTS.map((p) => (en ? p.categoryEn : p.category)))];
-  const list = POSTS.filter((p) => !cat || (en ? p.categoryEn : p.category) === cat);
+  const categoryList = POSTS.filter((p) => !cat || (en ? p.categoryEn : p.category) === cat);
+  const list = searchContent(categoryList, query, lang);
+  const guideMatches = query.trim() ? searchContent(GUIDES, query, lang).slice(0, 3) : [];
   const leadCover = heroCover(POSTS[0]?.to ?? "");
   const pill = (on: boolean) => `shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${on ? "bg-primary text-primary-foreground" : "border border-border bg-card text-foreground hover:border-primary"}`;
   return <main className="min-h-screen text-foreground">
@@ -642,11 +648,12 @@ export function BlogIndex() {
     </section>
     <section className="bg-muted/50 py-6">
       <div className="mx-auto max-w-5xl px-5">
-        <div role="group" aria-label={en ? "Categories" : "Categorías"} className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
+        <ContentSearch kind="blog" value={query} onChange={setQuery} onClear={() => setQuery("")} resultCount={list.length} resultsId="blog-results" />
+        <div role="group" aria-label={en ? "Categories" : "Categorías"} className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1">
           <button type="button" aria-pressed={!cat} onClick={() => setCat(null)} className={pill(!cat)}>{en ? "All" : "Todos"}</button>
           {cats.map((c) => <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={pill(cat === c)}>{c}</button>)}
         </div>
-        <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{list.map((p) => { const c = heroCover(p.to); return <li key={p.to}>
+        <ul id="blog-results" className={list.length ? "mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" : "hidden"}>{list.map((p) => { const c = heroCover(p.to); return <li key={p.to}>
           <Link to={en ? p.toEn : p.to} className="flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card p-2 transition hover:border-primary">
             {c ? <img src={c.url} alt={en ? c.altEn : c.altEs} width={1672} height={941} loading="lazy" decoding="async" className="aspect-[16/10] w-full rounded-2xl object-cover" /> : <div aria-hidden className="grid aspect-[16/10] w-full place-items-center rounded-2xl bg-sofia-surface"><Headset className="size-8 text-sofia-text" /></div>}
             <div className="flex flex-1 flex-col px-2 pb-2 pt-3">
@@ -656,6 +663,15 @@ export function BlogIndex() {
               <p className="mt-auto pt-3 text-sm font-semibold text-sofia-text">{en ? "Read article →" : "Leer artículo →"}</p>
             </div>
           </Link></li>; })}</ul>
+        {guideMatches.length > 0 && <aside aria-label={en ? "Related practical guides" : "Guías prácticas relacionadas"} className="mt-6 rounded-2xl border border-border bg-card p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-base font-semibold">{en ? "Looking for a practical guide?" : "¿Buscabas una guía práctica?"}</h2>
+            <Link to={en ? "/en/guides" : "/guias"} className="inline-flex min-h-8 items-center text-xs font-semibold text-primary underline underline-offset-4">{en ? "See guides" : "Ver guías"}</Link>
+          </div>
+          <ul className="mt-2 divide-y divide-border">{guideMatches.map((guide) => <li key={guide.to}><Link to={en ? guide.toEn : guide.to} className="flex min-h-11 items-center justify-between gap-3 py-2 text-sm font-medium leading-snug hover:text-primary">
+            <span>{en ? guide.titleEn : guide.title}</span><ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+          </Link></li>)}</ul>
+        </aside>}
       </div>
     </section>
   </main>;
