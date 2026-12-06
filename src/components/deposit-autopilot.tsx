@@ -19,21 +19,23 @@ export function DepositAutopilot({ authorization = false, onAuthorizedChange }: 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const active = status?.enabled === true;
-  useEffect(() => { onAuthorizedChange?.(active); }, [active, onAuthorizedChange]);
+  // Granted + enrolled counts as accepted even while an operator pauses Autopilot globally, so first deposits never get stuck.
+  const accepted = active || (status?.permissionGranted === true && status?.enrolled === true);
+  useEffect(() => { onAuthorizedChange?.(accepted); }, [accepted, onAuthorizedChange]);
   const authorize = async () => {
-    if (!session.autopilot || !wallet || busy || active) return;
+    if (!session.autopilot || !wallet || busy || accepted) return;
     setBusy(true); setError(false);
     try {
       await session.autopilot.grant();
       await enable({ data: { wallet } });
       const verified = await verify({ data: { wallet } });
-      if (!verified.enabled || !verified.permissionGranted) throw new Error("permission-not-active");
+      if (!verified.permissionGranted || !verified.enrolled) throw new Error("permission-not-active");
       queryClient.setQueryData(["autopilot", wallet], verified);
       await queryClient.invalidateQueries({ queryKey: ["autopilot", wallet] });
     } catch { setError(true); }
     finally { setBusy(false); }
   };
-  if (authorization && session.autopilot && !active) return <div className="rounded-xl border border-primary/30 bg-primary/5 p-3">
+  if (authorization && session.autopilot && !accepted) return <div className="rounded-xl border border-primary/30 bg-primary/5 p-3">
     <label className="flex min-h-11 cursor-pointer items-center gap-3">
       <Checkbox checked={false} disabled={busy || !wallet || !status} onCheckedChange={(checked) => { if (checked === true) void authorize(); }} aria-label={t("Aceptar términos y condiciones")} className="size-6 shrink-0 rounded-[5px] border-2" />
       <span className="text-sm font-semibold">{t("Acepto los")} <a href="/terminos" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{t("términos y condiciones")}</a></span>
