@@ -24,7 +24,7 @@ export function WalletJourneyWelcome({ visitor = true }: { visitor?: boolean }) 
       <div className="flex min-w-0 items-center gap-2.5"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-sofia-disc text-sofia-text"><Headset size={22} /></span><div><p className="text-xs font-semibold text-sofia-text">{t("¡Hola! Soy Sofía")}</p><p className="text-xs text-muted-foreground">{t("Te acompaño a crear tu primera bóveda inteligente.")}</p></div></div>
       <Button asChild variant="ghost" className="h-auto min-h-11 shrink-0 flex-col gap-0.5 rounded-lg border border-border/70 bg-muted/50 px-2 py-1 text-[11px] font-medium text-muted-foreground">
         <Link to={lang === "en" ? "/en/blog/defi-safety-impermanent-loss-wallet-keys" : "/blog/seguridad-defi-perdida-impermanente-llaves"}>
-          <span className="flex items-center gap-1"><img src="/brands/solana.svg" alt="" width={14} height={14} loading="lazy" className="h-3.5 w-3.5 rounded-full" />{t("Red Solana")}</span>
+          <span className="flex items-center gap-1">{t("Red Solana")}</span>
           <span className="flex items-center gap-0.5">{t("Ver más")}<ArrowUpRight aria-hidden="true" className="!size-3" /></span>
         </Link>
       </Button>
