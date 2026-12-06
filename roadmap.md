@@ -90,3 +90,7 @@
 - [x] Recuperar firmas vencidas mediante vigencia comprobada en la red, sin interpretar fallos de lectura como vencimiento; avisar solo éxitos.
 - [x] Suite general: 212 archivos y 1,117 pruebas verdes; validación final adicional: 32 pruebas verdes. Recuperación de la firma real verificada sin firma ni envío; registros privados con acceso solo del servicio protegido.
 - [ ] Publicar la nueva versión y confirmar el siguiente rebalanceo real: requiere autorización para publicar; no se ejecutaron movimientos durante esta revisión.
+
+## Nombre del operador y contacto de consultoría
+- [x] Reemplazar el nombre mostrado del operador en textos y traducciones, conservando el nombre Bóveda Market.
+- [x] Cambiar el correo del pie de las portadas y su contacto SEO; web/celular y ES/EN verificados, 14 pruebas pasan, sin crear ni verificar un buzón.

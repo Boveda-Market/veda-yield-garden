@@ -56,7 +56,7 @@ function articleHead(lang: Lang, o: { esPath: string; enPath: string; title: str
     ],
     links: langLinks(lang, o.esPath, o.enPath),
     scripts: [{ type: "application/ld+json", children: JSON.stringify([
-      { "@context": "https://schema.org", "@type": "Article", headline: o.title, description: o.description, inLanguage: lang, mainEntityOfPage: url, author: { "@type": "Organization", name: "Bóveda Market" }, publisher: { "@type": "Organization", name: "Boveda Technologies", logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png` } } },
+      { "@context": "https://schema.org", "@type": "Article", headline: o.title, description: o.description, inLanguage: lang, mainEntityOfPage: url, author: { "@type": "Organization", name: "Bóveda Market" }, publisher: { "@type": "Organization", name: "Bóveda Strategic Solutions", logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png` } } },
       { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: en ? "Home" : "Inicio", item: `${SITE_URL}${en ? "/en" : "/"}` },
         { "@type": "ListItem", position: 2, name: en ? "Guides" : "Guías", item: `${SITE_URL}${en ? "/en/guides" : "/guias"}` },

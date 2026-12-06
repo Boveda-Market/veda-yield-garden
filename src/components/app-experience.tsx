@@ -201,7 +201,7 @@ function Dashboard({ mode, onModeChange, guest, view }: { mode: AppMode; onModeC
       <BottomNav active={activeView} guest={guest} onSelect={(v) => setGuestView(v as typeof guestView)} />
       <footer className="border-t border-border pb-20">
         <div className="mx-auto max-w-5xl px-5 py-8 text-xs leading-relaxed text-muted-foreground">
-          <p className="font-semibold text-foreground">© {new Date().getFullYear()} Boveda Technologies</p>
+          <p className="font-semibold text-foreground">© {new Date().getFullYear()} Bóveda Strategic Solutions</p>
           <AppFooterLinks />
         </div>
       </footer>

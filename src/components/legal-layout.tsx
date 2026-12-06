@@ -9,7 +9,7 @@ export function LegalLayout({ title, children, legal = true, backHash, footer = 
   return <main className="mx-auto min-h-screen max-w-3xl px-5 py-8 text-foreground">
     <BackButton fallback="/" homeHash={backHash} />
     <Link to="/" aria-label={t("Bóveda Market · Ir al inicio")} className="mt-10 flex items-center gap-3 font-display text-lg font-bold"><BrandLogo /></Link>
-    <p className="mt-2 text-xs text-muted-foreground">Boveda Technologies</p>
+    <p className="mt-2 text-xs text-muted-foreground">Bóveda Strategic Solutions</p>
     <h1 className="mt-3 font-display text-3xl font-bold">{title}</h1>
     {legal && <p className="mt-3 text-sm text-muted-foreground">{t("Vigente desde el")} {t("8 de noviembre de 2026")}</p>}
     <article className="mt-8 space-y-8 text-sm leading-7 text-muted-foreground">{children}</article>
