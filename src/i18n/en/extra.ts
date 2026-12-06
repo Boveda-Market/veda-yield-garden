@@ -14,7 +14,6 @@ export const extra: Record<string, string> = {
   "No se pudo verificar el permiso. Inténtalo de nuevo; no se movieron fondos.": "The permission could not be verified. Try again; no funds were moved.",
   "Oprime Continuar para comenzar tu primera reserva estratégica personal de Bitcoin. Seguiré contigo paso a paso.": "Press Continue to start your first personal strategic Bitcoin reserve. I'll stay with you step by step.",
   "Te acompaño a crear tu primera bóveda inteligente.": "I'll guide you through creating your first smart vault.",
-  "Red Solana": "Solana network",
   "Tu reserva personal de Bitcoin desde $20": "Your personal Bitcoin reserve from $20",
   "Tú controlas tu posición. Conoce los intereses variables y cómo el Piloto Automático puede ayudarte.": "You control your position. Discover variable interest and how Autopilot can help.",
   "Sin custodia de Bóveda Market · Tú decides": "No custody by Bóveda Market · You decide",
