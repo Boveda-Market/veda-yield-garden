@@ -94,3 +94,9 @@
 ## Nombre del operador y contacto de consultoría
 - [x] Reemplazar el nombre mostrado del operador en textos y traducciones, conservando el nombre Bóveda Market.
 - [x] Cambiar el correo del pie de las portadas y su contacto SEO; web/celular y ES/EN verificados, 14 pruebas pasan, sin crear ni verificar un buzón.
+
+## Cuenta privada de prueba y limpieza de Billetera
+- [x] Quitar tarjetas de primeros dólares y biometría de Billetera sin eliminar las opciones de seguridad.
+- [x] Preparar recorrido privado para la cuenta indicada, reiniciable y aislado de fondos, firmas y permisos reales; Sofía, recarga, consentimiento simulado, revisión y comprobante; ejemplos de envío, retiro y cierre sin direcciones reales. Estado solo en memoria, reiniciado al recargar o cambiar sesión; cotizaciones/activación simplificadas y claramente no reales.
+- [x] 25 pruebas pasan; recorrido aislado ES móvil/EN escritorio comprobado hasta Mi Portafolio con $20 ficticios y reinicio a $0, cero llamadas a firmas/permisos, sin errores ni desbordes; compilación correcta.
+- [ ] Confirmar la identificación automática al entrar con la cuenta indicada: requiere su sesión Privy real; se verificó con sesión ficticia local, sin abrir Google ni consumir correos. Publicación pendiente de autorización.

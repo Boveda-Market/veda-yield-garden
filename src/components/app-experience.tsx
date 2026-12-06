@@ -12,6 +12,7 @@ import { useT, useI18n } from "@/lib/i18n";
 import { ClientOnly, Link, useNavigate } from "@tanstack/react-router";
 import { Suspense, useEffect, useState } from "react";
 import { lazyWithReload } from "@/lib/lazy-reload";
+import { isTestAccount } from "@/lib/test-account";
 import { ShieldAlert, ArrowDownToLine, Sprout, Vault as VaultIcon, Wallet, LayoutDashboard, PieChart, UserRound, Home, Gift, Zap, ShieldCheck } from "lucide-react";
 import { AFFILIATE_PAYOUT_WALLET } from "@/lib/affiliate";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
@@ -44,6 +45,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 const PortfolioPanel = lazyWithReload(() => import("@/components/portfolio-panel").then((module) => ({ default: module.PortfolioPanel })));
 
 const AdminDashboard = lazyWithReload(() => import("@/components/admin-dashboard").then((m) => ({ default: m.AdminDashboard })));
+const TestAccountExperience = lazyWithReload(() => import("@/components/test-account-experience").then(m => ({ default: m.TestAccountExperience })));
 
 function AccessLoading() { return <BootSplash />; }
 
@@ -72,6 +74,7 @@ function SessionPage({ guest = false, view }: { guest?: boolean; view: "vaults" 
   useEffect(() => { try { sessionStorage.removeItem("boveda-mode"); } catch {} setMode("real"); setModeReady(true); }, []);
   if (!guest && (!(session.sessionKnown || session.ready) || !modeReady)) return <AccessLoading />;
   if (!guest && !session.authenticated && !["markets", "vaults", "wallet", "portfolio"].includes(view)) return <ToSignIn />;
+  if (!guest && isTestAccount(session)) return <Suspense fallback={<AccessLoading />}><TestAccountExperience key={session.userId} view={view} /></Suspense>;
   return <Dashboard key={`${session.userId ?? "guest"}:${guest ? "trial" : mode}`} mode={guest ? "trial" : mode} guest={guest} view={view} onModeChange={(value) => { if (guest) return; setMode(value); try { sessionStorage.setItem("boveda-mode", value); } catch {} }} />;
 }
 
