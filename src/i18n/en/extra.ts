@@ -2,7 +2,7 @@
 export const extra: Record<string, string> = {
   "Tu cuenta inteligente": "Your smart account",
   "Crea tu cuenta inteligente": "Create your smart account",
-  "Para comenzar, el primer paso es crear tu cuenta inteligente con Google. Al completar el registro tendrás una billetera digital vinculada a tu cuenta. Sofía te estará esperando para continuar con tu primera reserva de Bitcoin.": "To get started, the first step is to create your smart account with Google. Once registration is complete, you will have a digital wallet linked to your account. Sophia will be waiting to continue with your first Bitcoin reserve.",
+  "Para comenzar, el primer paso es crear tu cuenta inteligente con Google o email. Al completar el registro tendrás una billetera digital vinculada a tu cuenta. Sofía te estará esperando para continuar con tu primera reserva de Bitcoin.": "To get started, the first step is to create your smart account with Google or email. Once registration is complete, you will have a digital wallet linked to your account. Sophia will be waiting to continue with your first Bitcoin reserve.",
   "Continúa con Google para crear tu cuenta y tu billetera digital. Sofía te estará esperando en Billetera para activar tu primera reserva de Bitcoin.": "Continue with Google to create your account and digital wallet. Sophia will be waiting in Wallet to activate your first Bitcoin reserve.",
   "Cuenta de prueba · fondos ficticios": "Test account · fictional funds",
   "Cuenta de prueba": "Test account",
