@@ -3,7 +3,7 @@ import { BovedaSessionContext } from "@/hooks/use-boveda-session";
 import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, Compass, Headset, X } from "lucide-react";
 import { Button } from "./ui/button";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
 import { useHideSofia } from "@/lib/preferences";
 import { markOnce, SOFIA_TOUR_ACTIVE, OPEN_SOFIA } from "@/lib/sofia-controls";
@@ -16,7 +16,7 @@ type VisibleRect = { left: number; top: number; right: number; bottom: number; w
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
 /** Guidance stays inside the existing sheet. It never clicks an action or edits an input. */
-export function SofiaGuide({ children, steps, stage, blocked = false, className = "space-y-3", reserveClose = false, autoStart = false, onFinish, finishLabel, onClose }: { autoStart?: boolean; onFinish?: () => void; finishLabel?: string; onClose?: () => void; reserveClose?: boolean; className?: string; children: ReactNode; steps: GuideStep[]; stage: string; blocked?: boolean }) {
+export function SofiaGuide({ children, steps, stage, blocked = false, className = "space-y-3", reserveClose = false, autoStart = false, onFinish, finishLabel, onClose, onArticleOpen }: { onArticleOpen?: () => void; autoStart?: boolean; onFinish?: () => void; finishLabel?: string; onClose?: () => void; reserveClose?: boolean; className?: string; children: ReactNode; steps: GuideStep[]; stage: string; blocked?: boolean }) {
   const { lang } = useI18n();
   const session = useContext(BovedaSessionContext);
   const automaticOffers = !session?.authenticated || session.beginnerGuides === true;
@@ -221,7 +221,7 @@ export function SofiaGuide({ children, steps, stage, blocked = false, className 
             <Button ref={closeRef} type="button" variant="ghost" size="icon" onClick={dismiss} aria-label={en ? "Close tour" : "Cerrar tour"} className="size-11 shrink-0 text-muted-foreground"><X size={18} /></Button>
           </div>
           <p className="mt-1 min-h-0 overflow-y-auto text-[15px] font-medium leading-6" aria-live="polite">{words.map((word, n) => <span key={n} className="sofia-word" style={{ animationDelay: `${n * 45}ms` }}>{word} </span>)}</p>
-          {(() => { const href = root.current?.querySelector(step.target)?.getAttribute("data-sofia-link"); return href === "apr" ? <a href={en ? "/en/blog/why-is-the-apr-so-high" : "/blog/por-que-el-apr-es-tan-alto"} target="_blank" rel="noopener noreferrer" className="mt-1 self-start text-xs text-muted-foreground underline underline-offset-4 hover:text-sofia-text">{en ? "See more" : "Ver más"} ↗</a> : null; })()}
+          {(() => { const href = root.current?.querySelector(step.target)?.getAttribute("data-sofia-link"); return href === "apr" ? <Link to={en ? "/en/blog/why-is-the-apr-so-high" : "/blog/por-que-el-apr-es-tan-alto"} onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onArticleOpen?.(); }} className="mt-1 self-start text-xs text-muted-foreground underline underline-offset-4 hover:text-sofia-text">{en ? "See more" : "Ver más"} →</Link> : null; })()}
           <div className="-mx-3 -mb-3 mt-3 flex shrink-0 items-center gap-2 rounded-b-3xl bg-card px-3 pb-3 pt-2">
             <div className="flex flex-1 gap-1" aria-label={`${safeIndex + 1}/${available.length}`}>{available.map((item, n) => <span key={n} className={`h-1.5 rounded-full transition-all duration-300 ${n === safeIndex ? "w-5 bg-sofia-text" : "w-1.5 bg-muted-foreground/30"}`} />)}</div>
             {safeIndex > 0 && <Button type="button" size="sm" variant="ghost" className="min-h-11 min-w-11" onClick={() => go(-1)} aria-label={en ? "Back" : "Atrás"}><ArrowLeft size={16} /></Button>}
