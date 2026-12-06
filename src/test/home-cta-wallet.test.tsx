@@ -35,14 +35,14 @@ function renderFold() {
 describe("home main action", () => {
   it("points the main button at Mi Billetera", () => {
     renderFold();
-    const cta = screen.getByRole("link", { name: /Crear mi reserva personal/ });
+    const cta = screen.getByRole("link", { name: /Abrir el App/ });
     expect(cta).toHaveAttribute("href", "/wallet");
     expect(cta).not.toHaveAttribute("href", "/app");
   });
 
   it("still resets the saved tour and pins the variant when pressed", () => {
     renderFold();
-    fireEvent.click(screen.getByRole("link", { name: /Crear mi reserva personal/ }));
+    fireEvent.click(screen.getByRole("link", { name: /Abrir el App/ }));
     expect(clearWalletJourney).toHaveBeenCalledOnce();
     expect(engageHomeVariant).toHaveBeenCalledWith("reserva-bitcoin", "direct");
   });
