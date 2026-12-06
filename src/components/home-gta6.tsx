@@ -8,7 +8,7 @@ import { useI18n, useT } from "@/lib/i18n";
 import { poolYieldOptions } from "@/lib/pool-yield";
 import { VAULTS } from "@/lib/vaults";
 import { Sunset } from "./hot-vault-card";
-import { PoweredBy } from "./powered-by";
+import { PoweredBy, brandArticleHref } from "./powered-by";
 import { VerifyPoolsLink } from "./meteora-verify";
 import titleEs from "@/assets/gta6-vault-title.png";
 import titleEn from "@/assets/gta6-vault-title-en.png";
@@ -53,6 +53,7 @@ export function Gta6Hero({ title, sub }: { title: string; sub: string }) {
 /** First-fold shortcuts to the smart vaults (Bitcoin, Trump, DCTY): one compact row so the sign-in button stays in view on phones. */
 export function HomeCtas() {
   const t = useT();
+  const { lang } = useI18n();
   const tiles = [
     { id: "btc", skin: "vault-btc", icon: "₿", name: "Bitcoin" },
     { id: "trump", skin: "vault-trump", icon: "🇺🇸", name: "Trump" },
@@ -68,7 +69,7 @@ export function HomeCtas() {
         <span className="sr-only">{t("Ver bóveda inteligente")}</span>
       </span>
     </Link>)}</div>
-    <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1"><PoweredBy brand="meteora" asLink /><span aria-hidden className="text-[11px] text-muted-foreground">·</span><VerifyPoolsLink /></div>
+    <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1"><PoweredBy brand="meteora" to={brandArticleHref("meteora", lang)} /><span aria-hidden className="text-[11px] text-muted-foreground">·</span><VerifyPoolsLink /></div>
   </div>;
 }
 

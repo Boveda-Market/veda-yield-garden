@@ -69,7 +69,7 @@ export function UserSimulatorAdmin() {
         {state.stage === "visitor" && <div className="space-y-4">
           <div className="flex items-center gap-2 font-display text-lg font-bold"><Wallet size={20} className="text-primary" />{t("Billetera")}</div>
           <SofiaLine>{t("¡Hola! Soy Sofía. Te acompaño a crear tu primera reserva personal de Bitcoin.")}</SofiaLine>
-          <div><h2 className="font-display text-2xl font-bold leading-tight">{t("Tu reserva personal de Bitcoin desde $20")}</h2><p className="mt-2 text-sm leading-5 text-muted-foreground">{t("Conoce las bóvedas y decide cada paso. Esta vista es una simulación.")}</p></div>
+          <div><h2 className="font-display text-2xl font-bold leading-tight">{t("Tu primera reserva personal de Bitcoin desde $20")}</h2><p className="mt-2 text-sm leading-5 text-muted-foreground">{t("Conoce las bóvedas y decide cada paso. Esta vista es una simulación.")}</p></div>
           <Button className="sofia-fab min-h-12 w-full text-sofia-foreground" onClick={() => send({ type: "start-tour" })}><Headset size={18} />{t("Hacer el tour guiado con Sofía")}<ArrowRight size={16} /></Button>
           <GoogleButton className="min-h-12 w-full" onClick={() => send({ type: "google" })}>{t("Crear tu wallet con Google")}</GoogleButton>
           <p className="text-center text-xs text-muted-foreground">{t("Aquí Google se simula: no se abrirá ninguna ventana.")}</p>

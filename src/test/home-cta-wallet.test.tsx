@@ -8,7 +8,7 @@ vi.mock("@tanstack/react-router", () => ({
     <a href={to} onClick={onClick}>{children}</a>,
 }));
 vi.mock("@/components/entry-access", () => ({ AdvancedAccess: () => null, EntryAccess: () => null }));
-vi.mock("@/components/powered-by", () => ({ PoweredBy: () => null }));
+vi.mock("@/components/powered-by", () => ({ PoweredBy: () => null, brandArticleHref: () => undefined }));
 vi.mock("@/components/meteora-verify", () => ({ VerifyPoolsLink: () => null }));
 vi.mock("@/lib/wallet-journey", () => ({ clearWalletJourney: vi.fn() }));
 vi.mock("@/lib/resume-deposit", () => ({ clearPendingDeposit: vi.fn() }));

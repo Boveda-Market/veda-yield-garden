@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/brand-logo";
 import { guidesIndexHref } from "@/components/guide-layout";
 import { EntryAccess } from "@/components/entry-access";
-import { PoweredBy } from "@/components/powered-by";
+import { PoweredBy, brandArticleHref } from "@/components/powered-by";
 import { VerifyPoolsLink } from "@/components/meteora-verify";
 import { useI18n } from "@/lib/i18n";
 import { clearWalletJourney } from "@/lib/wallet-journey";
@@ -18,7 +18,9 @@ import gtaTitleEn from "@/assets/gta6-vault-title-en.png";
 import dobleLogo from "@/assets/doble-o-nada-logo.png";
 
 function TrustLine() {
-  return <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center"><PoweredBy brand="meteora" asLink /><PoweredBy brand="privy" asLink label="Secured by" /></div>;
+  // The badges explain themselves inside Bóveda: each one opens the article that covers that provider.
+  const { lang } = useI18n();
+  return <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center"><PoweredBy brand="meteora" to={brandArticleHref("meteora", lang)} /><PoweredBy brand="privy" to={brandArticleHref("privy", lang)} label="Secured by" /></div>;
 }
 
 /** Campaign identity stays on the first screen; explanations and authentication are separate steps. */
