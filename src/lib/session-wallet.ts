@@ -1,11 +1,13 @@
-// Picks the wallet address shown right after sign-in. The signer list (useWallets) can stay
-// empty for seconds while the protected-wallet frame boots, but the account already knows its
-// own protected wallet address; using it lets balances load at once. Signing still waits for the signer.
+// Picks the wallet the app uses for the signed-in account. The account's own protected wallet
+// always wins: a browser wallet extension can auto-connect and appear first in the signer list
+// even when it belongs to nobody on this account, which made reads fail as "not your wallet".
+// Otherwise only a signer that is linked to this account is used (external-wallet sign-in).
 type LinkedAccount = { type: string; address?: string; chainType?: string; walletClientType?: string };
 
 export function sessionWalletAddress(signers: readonly { address: string }[], authenticated: boolean, linked: readonly LinkedAccount[] | undefined): string | null {
-  if (signers[0]?.address) return signers[0].address;
   if (!authenticated) return null;
   const own = linked?.find((a) => a.type === "wallet" && a.chainType === "solana" && (a.walletClientType === "privy" || a.walletClientType === "privy-v2") && typeof a.address === "string");
-  return own?.address ?? null;
+  if (own?.address) return own.address;
+  const mine = signers.find((s) => linked?.some((a) => a.type === "wallet" && a.address === s.address));
+  return mine?.address ?? null;
 }

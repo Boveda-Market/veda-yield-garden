@@ -8,8 +8,13 @@ describe("wallet shown right after sign-in", () => {
   it("uses the account's own protected wallet while the signer list is still empty", () => {
     expect(sessionWalletAddress([], true, [{ type: "wallet", chainType: "solana", walletClientType: "privy", address: OWN }])).toBe(OWN);
   });
-  it("prefers the signer once it is ready", () => {
-    expect(sessionWalletAddress([{ address: "Other1111111111111111111111111111111111111" }], true, [{ type: "wallet", chainType: "solana", walletClientType: "privy", address: OWN }])).toBe("Other1111111111111111111111111111111111111");
+  it("keeps the protected wallet even when an unlinked browser extension connects first", () => {
+    expect(sessionWalletAddress([{ address: "Other1111111111111111111111111111111111111" }], true, [{ type: "wallet", chainType: "solana", walletClientType: "privy", address: OWN }])).toBe(OWN);
+  });
+  it("uses a linked external wallet for wallet sign-in, never an unlinked one", () => {
+    const EXT = "Ext11111111111111111111111111111111111111111";
+    expect(sessionWalletAddress([{ address: "Other1111111111111111111111111111111111111" }, { address: EXT }], true, [{ type: "wallet", chainType: "solana", walletClientType: "phantom", address: EXT }])).toBe(EXT);
+    expect(sessionWalletAddress([{ address: "Other1111111111111111111111111111111111111" }], true, [])).toBeNull();
   });
   it("never shows a wallet when signed out or for an external-only account", () => {
     expect(sessionWalletAddress([], false, [{ type: "wallet", chainType: "solana", walletClientType: "privy", address: OWN }])).toBeNull();
