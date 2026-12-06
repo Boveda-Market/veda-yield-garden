@@ -9,7 +9,7 @@ vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ setQueryData:
 
 import { DepositAutopilot } from "@/components/deposit-autopilot";
 
-beforeEach(() => { mocks.active = false; mocks.grant.mockResolvedValue(undefined); mocks.enable.mockResolvedValue({ enabled: true }); mocks.verify.mockResolvedValue({ enabled: true, permissionGranted: true }); mocks.invalidate.mockResolvedValue(undefined); });
+beforeEach(() => { mocks.active = false; mocks.grant.mockResolvedValue(undefined); mocks.enable.mockResolvedValue({ enabled: true }); mocks.verify.mockResolvedValue({ enabled: true, permissionGranted: true, enrolled: true }); mocks.invalidate.mockResolvedValue(undefined); });
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe("deposit Autopilot permission", () => {
@@ -27,7 +27,7 @@ describe("deposit Autopilot permission", () => {
     await waitFor(() => expect(mocks.verify).toHaveBeenCalledWith({ data: { wallet: "test-wallet" } }));
     expect(mocks.grant).toHaveBeenCalledOnce();
     expect(mocks.enable).toHaveBeenCalledWith({ data: { wallet: "test-wallet" } });
-    expect(mocks.set).toHaveBeenCalledWith(["autopilot", "test-wallet"], { enabled: true, permissionGranted: true });
+    expect(mocks.set).toHaveBeenCalledWith(["autopilot", "test-wallet"], { enabled: true, permissionGranted: true, enrolled: true });
     mocks.active = true;
     view.rerender(<DepositAutopilot authorization onAuthorizedChange={ready} />);
     await waitFor(() => expect(ready).toHaveBeenLastCalledWith(true));

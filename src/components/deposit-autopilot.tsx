@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAutopilot } from "@/components/autopilot-toggle";
 import { useT } from "@/lib/i18n";
+import { isTestAccount } from "@/lib/test-account";
 import { autopilotStatus, enableAutopilot } from "@/lib/autopilot.functions";
 
 const dot = "h-2 w-2 shrink-0 animate-pulse rounded-full bg-live shadow-[0_0_6px_var(--live)] motion-reduce:animate-none";
@@ -18,11 +19,14 @@ export function DepositAutopilot({ authorization = false, onAuthorizedChange }: 
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [testOk, setTestOk] = useState(false);
+  const test = isTestAccount(session);
   const active = status?.enabled === true;
   // Granted + enrolled counts as accepted even while an operator pauses Autopilot globally, so first deposits never get stuck.
-  const accepted = active || (status?.permissionGranted === true && status?.enrolled === true);
+  const accepted = testOk || active || (status?.permissionGranted === true && status?.enrolled === true);
   useEffect(() => { onAuthorizedChange?.(accepted); }, [accepted, onAuthorizedChange]);
   const authorize = async () => {
+    if (test) { setTestOk(true); return; } // Test account never signs: accept locally so the normal deposit flow continues.
     if (!session.autopilot || !wallet || busy || accepted) return;
     setBusy(true); setError(false);
     try {
@@ -37,7 +41,7 @@ export function DepositAutopilot({ authorization = false, onAuthorizedChange }: 
   };
   if (authorization && session.autopilot && !accepted) return <div className="rounded-xl border border-primary/30 bg-primary/5 p-3">
     <label className="flex min-h-11 cursor-pointer items-center gap-3">
-      <Checkbox checked={false} disabled={busy || !wallet || !status} onCheckedChange={(checked) => { if (checked === true) void authorize(); }} aria-label={t("Aceptar términos y condiciones")} className="size-6 shrink-0 rounded-[5px] border-2" />
+      <Checkbox checked={false} disabled={busy || (!test && (!wallet || !status))} onCheckedChange={(checked) => { if (checked === true) void authorize(); }} aria-label={t("Aceptar términos y condiciones")} className="size-6 shrink-0 rounded-[5px] border-2" />
       <span className="text-sm font-semibold">{t("Acepto los")} <a href="/terminos" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{t("términos y condiciones")}</a></span>
     </label>
     {busy && <Loader2 size={16} className="ml-6 animate-spin text-primary motion-reduce:animate-none" aria-hidden />}
