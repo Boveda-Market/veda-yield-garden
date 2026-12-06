@@ -11,7 +11,7 @@ import { clearWalletJourney, readWalletJourney, saveWalletJourney } from "@/lib/
 export const WALLET_STATIONS: Station[] = [
   { target: "[data-journey='reserve']", tone: "btc", area: "Tu reserva de Bitcoin", text: "Puedes comenzar desde $20 hasta $5,000, el límite del sistema. Te guiaré paso a paso para activar tu billetera, añadir tus primeros dólares digitales y revisar el depósito juntos." },
   { target: "[data-journey='reserve']", tone: "btc", area: "Consejo de manejo de riesgo", text: "Regla de oro: deposita solo lo que estés dispuesto a arriesgar, nunca dinero que necesites para tus gastos esenciales o deudas. Comienza con poco ($20) para familiarizarte con las fluctuaciones y la pérdida impermanente antes de sumar más capital.", article: { es: "/blog/seguridad-defi-perdida-impermanente-llaves", en: "/en/blog/defi-safety-impermanent-loss-wallet-keys", label: "Seguridad y recuperación" } },
-  { target: "[data-journey='reserve']", tone: "btc", area: "Tu cuenta inteligente", text: "Para comenzar, el primer paso es crear tu cuenta inteligente con Google. Al completar el registro tendrás una billetera digital vinculada a tu cuenta. Sofía te estará esperando para continuar con tu primera reserva de Bitcoin." },
+  { target: "[data-journey='reserve']", tone: "btc", area: "Tu cuenta inteligente", text: "Para comenzar, el primer paso es crear tu cuenta inteligente con Google o email. Al completar el registro tendrás una billetera digital vinculada a tu cuenta. Sofía te estará esperando para continuar con tu primera reserva de Bitcoin." },
 ];
 /** Visitor-first introduction; Google remains a secondary, real sign-in action. */
 export function WalletJourneyWelcome({ visitor = true }: { visitor?: boolean }) {
