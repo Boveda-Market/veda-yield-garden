@@ -1,0 +1,49 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+// The home CTA must land on Mi Billetera, where Sofía's tour and the first deposit live,
+// so the click is a continuation of the story rather than a dead end in the catalog.
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children, to, onClick }: { children?: import("react").ReactNode; to?: string; onClick?: () => void }) =>
+    <a href={to} onClick={onClick}>{children}</a>,
+}));
+vi.mock("@/components/entry-access", () => ({ AdvancedAccess: () => null, EntryAccess: () => null }));
+vi.mock("@/components/powered-by", () => ({ PoweredBy: () => null }));
+vi.mock("@/components/meteora-verify", () => ({ VerifyPoolsLink: () => null }));
+vi.mock("@/lib/wallet-journey", () => ({ clearWalletJourney: vi.fn() }));
+vi.mock("@/lib/resume-deposit", () => ({ clearPendingDeposit: vi.fn() }));
+vi.mock("@/lib/hero-variants", async (orig) => ({
+  ...(await orig<object>()),
+  engageHomeVariant: vi.fn(),
+}));
+
+import { clearWalletJourney } from "@/lib/wallet-journey";
+import { engageHomeVariant } from "@/lib/hero-variants";
+import { WelcomeFold } from "@/components/home-onboarding";
+import { LanguageProvider } from "@/lib/i18n";
+
+afterEach(cleanup);
+
+function renderFold() {
+  return render(
+    <LanguageProvider forced="es">
+      <WelcomeFold hero={{ title: "Crea tu propia reserva de Bitcoin.", sub: "Reserva personal desde $20.", theme: "reserve", cta: "Crear mi reserva personal" }} homeSlug="reserva-bitcoin" source="direct" />
+    </LanguageProvider>,
+  );
+}
+
+describe("home main action", () => {
+  it("points the main button at Mi Billetera", () => {
+    renderFold();
+    const cta = screen.getByRole("link", { name: /Crear mi reserva personal/ });
+    expect(cta).toHaveAttribute("href", "/wallet");
+    expect(cta).not.toHaveAttribute("href", "/app");
+  });
+
+  it("still resets the saved tour and pins the variant when pressed", () => {
+    renderFold();
+    fireEvent.click(screen.getByRole("link", { name: /Crear mi reserva personal/ }));
+    expect(clearWalletJourney).toHaveBeenCalledOnce();
+    expect(engageHomeVariant).toHaveBeenCalledWith("reserva-bitcoin", "direct");
+  });
+});
