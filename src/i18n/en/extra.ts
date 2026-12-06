@@ -48,6 +48,8 @@ export const extra: Record<string, string> = {
   "Crear billetera y empezar mi reserva": "Create wallet and start my reserve",
   "Empezar mi reserva": "Start my reserve",
   "Continuar con mi reserva": "Continue with my reserve",
+  "Activar mi reserva": "Activate my reserve",
+  "Revisando tus fondos…": "Checking your funds…",
   "Crear tu wallet con Google": "Create your wallet with Google",
   "Tu billetera está activa. Explora antes de depositar.": "Your wallet is active. Explore before depositing.",
   "Tu billetera está activa. Abre tu primera bóveda o explora antes de depositar.": "Your wallet is active. Open your first vault or explore before depositing.",

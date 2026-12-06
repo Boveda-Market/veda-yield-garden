@@ -37,7 +37,7 @@ function SofiaDisc() {
 }
 
 /** Sofía's guided card inside a vault card: only for coins brought from Coinbase through the in-app flow, per coin, until that vault is opened. */
-export function CoinArrivalCard({ vaultId, hasPosition }: { vaultId: string; hasPosition: boolean }) {
+export function CoinArrivalCard({ vaultId, hasPosition, autoOpen = false, onAutoOpened }: { vaultId: string; hasPosition: boolean; autoOpen?: boolean; onAutoOpened?: () => void }) {
   const t = useT();
   const { walletAddress } = useBovedaSession();
   const intent = useArrivalIntent(walletAddress);
@@ -49,6 +49,8 @@ export function CoinArrivalCard({ vaultId, hasPosition }: { vaultId: string; has
     return readTokenBalance(walletAddress!, pool!.mint);
   } });
   const prices = useWalletPrices();
+  // Guided first reserve: open the same coin flow once a real balance was detected, never a deposit by itself.
+  useEffect(() => { if (autoOpen && (balance.data ?? 0n) > 0n && !hasPosition) { setOpen(true); onAutoOpened?.(); } }, [autoOpen, balance.data, hasPosition, onAutoOpened]);
   if (!vault || !pool || !walletAddress || !("swapDecimals" in pool)) return null;
   if (!open && !showArrivalCard(intent, vault, balance.data, hasPosition)) return null;
   const coin = ARRIVAL_COINS[vault];

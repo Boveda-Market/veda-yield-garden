@@ -23,7 +23,7 @@ describe("WalletJourneyWelcome", () => {
 
   it("continues directly to the first vault when the wallet is already active", () => {
     render(<WalletJourneyWelcome visitor={false} />);
-    fireEvent.click(screen.getByRole("button", { name: "Continuar con mi reserva" }));
+    fireEvent.click(screen.getByRole("button", { name: "Activar mi reserva" }));
     expect(mock.navigate).toHaveBeenCalledWith({ to: "/app" });
     expect(readWalletJourney()).toBe("catalog");
     expect(screen.queryByRole("dialog", { name: "Tour con Sofía" })).not.toBeInTheDocument();

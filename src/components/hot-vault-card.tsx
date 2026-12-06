@@ -41,8 +41,8 @@ export function HotBanner({ vault, children, className = "" }: { vault: Vault; c
 }
 
 /** Compact neon "Sé la casa" card for high-octane range vaults: same footprint as a normal vault, live numbers first. */
-export function HotVaultCard({ vault, owned, ownedLink, hasPosition, depositDisabled, onDeposit, onDetails }: {
-  vault: Vault; owned: ReactNode; ownedLink: ReactNode; hasPosition: boolean; depositDisabled: boolean; onDeposit: () => void; onDetails: () => void;
+export function HotVaultCard({ vault, owned, ownedLink, hasPosition, depositDisabled, onDeposit, onDetails, startLabel }: {
+  vault: Vault; owned: ReactNode; ownedLink: ReactNode; hasPosition: boolean; depositDisabled: boolean; onDeposit: () => void; onDetails: () => void; startLabel?: string;
 }) {
   const t = useT();
   const y = useQuery(poolYieldOptions(vault.pool));
@@ -85,7 +85,7 @@ export function HotVaultCard({ vault, owned, ownedLink, hasPosition, depositDisa
         {owned}
         <div className="mt-auto grid grid-cols-1 gap-1.5 pt-2 sm:grid-cols-[auto_1fr] sm:gap-2 sm:pt-3">
           <Button variant="outline" type="button" onClick={onDetails} className="order-2 h-11 rounded-xl border sm:order-none border-hot-foreground/25 bg-hot-foreground/10 px-2 text-xs font-semibold transition sm:px-3 sm:text-sm hover:bg-hot-foreground/20">{t("Detalles de la bóveda")}</Button>
-          <Button data-sofia="vault-deposit" type="button" disabled={depositDisabled} onClick={onDeposit} className="hot-cta flex h-11 items-center justify-center gap-1 rounded-xl font-display text-sm sm:gap-2 sm:text-base font-black text-hot-surface shadow-[var(--shadow-hot)] transition active:scale-95 disabled:opacity-70">{hasPosition ? <><Plus size={18} strokeWidth={3} />{t("Depositar más")}</> : t("Depositar")}</Button>
+          <Button data-sofia="vault-deposit" type="button" disabled={depositDisabled} onClick={onDeposit} className={`hot-cta flex h-11 items-center justify-center gap-1 rounded-xl font-display text-sm sm:gap-2 sm:text-base font-black text-hot-surface shadow-[var(--shadow-hot)] transition active:scale-95 disabled:opacity-70 ${startLabel && !hasPosition ? "cta-attn ring-2 ring-sofia-glow/60" : ""}`}>{startLabel && !hasPosition ? startLabel : hasPosition ? <><Plus size={18} strokeWidth={3} />{t("Depositar más")}</> : t("Depositar")}</Button>
         </div>
       </div>
     </div>
