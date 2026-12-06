@@ -106,6 +106,7 @@
 - [x] Bloquear firmas, envíos y nuevos permisos reales para la cuenta indicada en la sesión compartida; 16 pruebas pasan, vista pública verificada en celular/escritorio. La sesión Privy real de esa cuenta no está disponible para comprobar su vista autenticada.
 
 ## Continuidad de la primera reserva
+- [x] Volver desde «Seguridad y recuperación» a la misma estación del tour; Atrás del celular y del artículo comprobados en ES/EN, celular/escritorio y desde Billetera/Portafolio, sin otra pestaña ni errores.
 - [x] Tour de visitantes de tres pasos: «Continuar» abre la tarjeta de Google sin visitar Bóvedas ni cambiar depósitos; 23 pruebas pasan y ES móvil/EN escritorio comprobados hasta el acceso y cierre, sin errores ni firmas. No se creó una cuenta real de Google.
 - [x] Visitantes: «Empezar mi reserva» abre la guía de Sofía; cuentas nuevas con billetera activa: «Continuar con mi reserva» abre directamente la Bóveda Bitcoin con el recorrido existente, sin repetir registro ni tour.
 - [x] Texto activo aclarado y traducción inglesa añadida; 12 pruebas pasan y recorrido público ES/EN verificado en celular/escritorio sin errores. La vista autenticada real no se abrió en el navegador; su continuidad se comprobó con pruebas del recorrido.
