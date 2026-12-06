@@ -34,6 +34,9 @@ import { Route as NotificacionesRouteImport } from './routes/notificaciones'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as PruebaRouteImport } from './routes/prueba'
+import { Route as ReservaAccesibleRouteImport } from './routes/reserva-accesible'
+import { Route as ReservaBitcoinRouteImport } from './routes/reserva-bitcoin'
+import { Route as ReservaPrivadaRouteImport } from './routes/reserva-privada'
 import { Route as SeguridadRouteImport } from './routes/seguridad'
 import { Route as SinAnsiedadRouteImport } from './routes/sin-ansiedad'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -114,7 +117,9 @@ import { Route as BlogTeCobraOtraCompaniaPuertoRicoRouteImport } from './routes/
 import { Route as BlogTrumpOfrece5000DolaresRouteImport } from './routes/blog/trump-ofrece-5000-dolares'
 import { Route as EnIndexRouteImport } from './routes/en/index'
 import { Route as EnAboutRouteImport } from './routes/en/about'
+import { Route as EnAccessibleReserveRouteImport } from './routes/en/accessible-reserve'
 import { Route as EnBitcoinRouteImport } from './routes/en/bitcoin'
+import { Route as EnBitcoinReserveRouteImport } from './routes/en/bitcoin-reserve'
 import { Route as EnBitcoinSavingsRouteImport } from './routes/en/bitcoin-savings'
 import { Route as EnBringYourCoinsRouteImport } from './routes/en/bring-your-coins'
 import { Route as EnClasicaRouteImport } from './routes/en/clasica'
@@ -125,6 +130,7 @@ import { Route as EnGetStartedRouteImport } from './routes/en/get-started'
 import { Route as EnGta6RouteImport } from './routes/en/gta6'
 import { Route as EnMakeMoneyRouteImport } from './routes/en/make-money'
 import { Route as EnPrivacyRouteImport } from './routes/en/privacy'
+import { Route as EnPrivateReserveRouteImport } from './routes/en/private-reserve'
 import { Route as EnSignInRouteImport } from './routes/en/sign-in'
 import { Route as EnSinAnsiedadRouteImport } from './routes/en/sin-ansiedad'
 import { Route as EnSmartVaultsRouteImport } from './routes/en/smart-vaults'
@@ -404,6 +410,21 @@ const PrivacidadRoute = PrivacidadRouteImport.update({
 const PruebaRoute = PruebaRouteImport.update({
   id: '/prueba',
   path: '/prueba',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReservaAccesibleRoute = ReservaAccesibleRouteImport.update({
+  id: '/reserva-accesible',
+  path: '/reserva-accesible',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReservaBitcoinRoute = ReservaBitcoinRouteImport.update({
+  id: '/reserva-bitcoin',
+  path: '/reserva-bitcoin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReservaPrivadaRoute = ReservaPrivadaRouteImport.update({
+  id: '/reserva-privada',
+  path: '/reserva-privada',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SeguridadRoute = SeguridadRouteImport.update({
@@ -869,9 +890,19 @@ const EnAboutRoute = EnAboutRouteImport.update({
   path: '/en/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnAccessibleReserveRoute = EnAccessibleReserveRouteImport.update({
+  id: '/en/accessible-reserve',
+  path: '/en/accessible-reserve',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EnBitcoinRoute = EnBitcoinRouteImport.update({
   id: '/en/bitcoin',
   path: '/en/bitcoin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnBitcoinReserveRoute = EnBitcoinReserveRouteImport.update({
+  id: '/en/bitcoin-reserve',
+  path: '/en/bitcoin-reserve',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnBitcoinSavingsRoute = EnBitcoinSavingsRouteImport.update({
@@ -922,6 +953,11 @@ const EnMakeMoneyRoute = EnMakeMoneyRouteImport.update({
 const EnPrivacyRoute = EnPrivacyRouteImport.update({
   id: '/en/privacy',
   path: '/en/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnPrivateReserveRoute = EnPrivateReserveRouteImport.update({
+  id: '/en/private-reserve',
+  path: '/en/private-reserve',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnSignInRoute = EnSignInRouteImport.update({
@@ -1840,6 +1876,9 @@ export interface FileRoutesByFullPath {
   '/portfolio': typeof PortfolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/prueba': typeof PruebaRoute
+  '/reserva-accesible': typeof ReservaAccesibleRoute
+  '/reserva-bitcoin': typeof ReservaBitcoinRoute
+  '/reserva-privada': typeof ReservaPrivadaRoute
   '/seguridad': typeof SeguridadRoute
   '/sin-ansiedad': typeof SinAnsiedadRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -1918,7 +1957,9 @@ export interface FileRoutesByFullPath {
   '/blog/te-cobra-otra-compania-puerto-rico': typeof BlogTeCobraOtraCompaniaPuertoRicoRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
   '/en/about': typeof EnAboutRoute
+  '/en/accessible-reserve': typeof EnAccessibleReserveRoute
   '/en/bitcoin': typeof EnBitcoinRoute
+  '/en/bitcoin-reserve': typeof EnBitcoinReserveRoute
   '/en/bitcoin-savings': typeof EnBitcoinSavingsRoute
   '/en/bring-your-coins': typeof EnBringYourCoinsRoute
   '/en/clasica': typeof EnClasicaRoute
@@ -1929,6 +1970,7 @@ export interface FileRoutesByFullPath {
   '/en/gta6': typeof EnGta6Route
   '/en/make-money': typeof EnMakeMoneyRoute
   '/en/privacy': typeof EnPrivacyRoute
+  '/en/private-reserve': typeof EnPrivateReserveRoute
   '/en/sign-in': typeof EnSignInRoute
   '/en/sin-ansiedad': typeof EnSinAnsiedadRoute
   '/en/smart-vaults': typeof EnSmartVaultsRoute
@@ -2113,6 +2155,9 @@ export interface FileRoutesByTo {
   '/portfolio': typeof PortfolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/prueba': typeof PruebaRoute
+  '/reserva-accesible': typeof ReservaAccesibleRoute
+  '/reserva-bitcoin': typeof ReservaBitcoinRoute
+  '/reserva-privada': typeof ReservaPrivadaRoute
   '/seguridad': typeof SeguridadRoute
   '/sin-ansiedad': typeof SinAnsiedadRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -2191,7 +2236,9 @@ export interface FileRoutesByTo {
   '/blog/te-cobra-otra-compania-puerto-rico': typeof BlogTeCobraOtraCompaniaPuertoRicoRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
   '/en/about': typeof EnAboutRoute
+  '/en/accessible-reserve': typeof EnAccessibleReserveRoute
   '/en/bitcoin': typeof EnBitcoinRoute
+  '/en/bitcoin-reserve': typeof EnBitcoinReserveRoute
   '/en/bitcoin-savings': typeof EnBitcoinSavingsRoute
   '/en/bring-your-coins': typeof EnBringYourCoinsRoute
   '/en/clasica': typeof EnClasicaRoute
@@ -2202,6 +2249,7 @@ export interface FileRoutesByTo {
   '/en/gta6': typeof EnGta6Route
   '/en/make-money': typeof EnMakeMoneyRoute
   '/en/privacy': typeof EnPrivacyRoute
+  '/en/private-reserve': typeof EnPrivateReserveRoute
   '/en/sign-in': typeof EnSignInRoute
   '/en/sin-ansiedad': typeof EnSinAnsiedadRoute
   '/en/smart-vaults': typeof EnSmartVaultsRoute
@@ -2387,6 +2435,9 @@ export interface FileRoutesById {
   '/portfolio': typeof PortfolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/prueba': typeof PruebaRoute
+  '/reserva-accesible': typeof ReservaAccesibleRoute
+  '/reserva-bitcoin': typeof ReservaBitcoinRoute
+  '/reserva-privada': typeof ReservaPrivadaRoute
   '/seguridad': typeof SeguridadRoute
   '/sin-ansiedad': typeof SinAnsiedadRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -2465,7 +2516,9 @@ export interface FileRoutesById {
   '/blog/te-cobra-otra-compania-puerto-rico': typeof BlogTeCobraOtraCompaniaPuertoRicoRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
   '/en/about': typeof EnAboutRoute
+  '/en/accessible-reserve': typeof EnAccessibleReserveRoute
   '/en/bitcoin': typeof EnBitcoinRoute
+  '/en/bitcoin-reserve': typeof EnBitcoinReserveRoute
   '/en/bitcoin-savings': typeof EnBitcoinSavingsRoute
   '/en/bring-your-coins': typeof EnBringYourCoinsRoute
   '/en/clasica': typeof EnClasicaRoute
@@ -2476,6 +2529,7 @@ export interface FileRoutesById {
   '/en/gta6': typeof EnGta6Route
   '/en/make-money': typeof EnMakeMoneyRoute
   '/en/privacy': typeof EnPrivacyRoute
+  '/en/private-reserve': typeof EnPrivateReserveRoute
   '/en/sign-in': typeof EnSignInRoute
   '/en/sin-ansiedad': typeof EnSinAnsiedadRoute
   '/en/smart-vaults': typeof EnSmartVaultsRoute
@@ -2662,6 +2716,9 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/privacidad'
     | '/prueba'
+    | '/reserva-accesible'
+    | '/reserva-bitcoin'
+    | '/reserva-privada'
     | '/seguridad'
     | '/sin-ansiedad'
     | '/sitemap.xml'
@@ -2740,7 +2797,9 @@ export interface FileRouteTypes {
     | '/blog/te-cobra-otra-compania-puerto-rico'
     | '/blog/trump-ofrece-5000-dolares'
     | '/en/about'
+    | '/en/accessible-reserve'
     | '/en/bitcoin'
+    | '/en/bitcoin-reserve'
     | '/en/bitcoin-savings'
     | '/en/bring-your-coins'
     | '/en/clasica'
@@ -2751,6 +2810,7 @@ export interface FileRouteTypes {
     | '/en/gta6'
     | '/en/make-money'
     | '/en/privacy'
+    | '/en/private-reserve'
     | '/en/sign-in'
     | '/en/sin-ansiedad'
     | '/en/smart-vaults'
@@ -2935,6 +2995,9 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/privacidad'
     | '/prueba'
+    | '/reserva-accesible'
+    | '/reserva-bitcoin'
+    | '/reserva-privada'
     | '/seguridad'
     | '/sin-ansiedad'
     | '/sitemap.xml'
@@ -3013,7 +3076,9 @@ export interface FileRouteTypes {
     | '/blog/te-cobra-otra-compania-puerto-rico'
     | '/blog/trump-ofrece-5000-dolares'
     | '/en/about'
+    | '/en/accessible-reserve'
     | '/en/bitcoin'
+    | '/en/bitcoin-reserve'
     | '/en/bitcoin-savings'
     | '/en/bring-your-coins'
     | '/en/clasica'
@@ -3024,6 +3089,7 @@ export interface FileRouteTypes {
     | '/en/gta6'
     | '/en/make-money'
     | '/en/privacy'
+    | '/en/private-reserve'
     | '/en/sign-in'
     | '/en/sin-ansiedad'
     | '/en/smart-vaults'
@@ -3208,6 +3274,9 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/privacidad'
     | '/prueba'
+    | '/reserva-accesible'
+    | '/reserva-bitcoin'
+    | '/reserva-privada'
     | '/seguridad'
     | '/sin-ansiedad'
     | '/sitemap.xml'
@@ -3286,7 +3355,9 @@ export interface FileRouteTypes {
     | '/blog/te-cobra-otra-compania-puerto-rico'
     | '/blog/trump-ofrece-5000-dolares'
     | '/en/about'
+    | '/en/accessible-reserve'
     | '/en/bitcoin'
+    | '/en/bitcoin-reserve'
     | '/en/bitcoin-savings'
     | '/en/bring-your-coins'
     | '/en/clasica'
@@ -3297,6 +3368,7 @@ export interface FileRouteTypes {
     | '/en/gta6'
     | '/en/make-money'
     | '/en/privacy'
+    | '/en/private-reserve'
     | '/en/sign-in'
     | '/en/sin-ansiedad'
     | '/en/smart-vaults'
@@ -3482,6 +3554,9 @@ export interface RootRouteChildren {
   PortfolioRoute: typeof PortfolioRoute
   PrivacidadRoute: typeof PrivacidadRoute
   PruebaRoute: typeof PruebaRoute
+  ReservaAccesibleRoute: typeof ReservaAccesibleRoute
+  ReservaBitcoinRoute: typeof ReservaBitcoinRoute
+  ReservaPrivadaRoute: typeof ReservaPrivadaRoute
   SeguridadRoute: typeof SeguridadRoute
   SinAnsiedadRoute: typeof SinAnsiedadRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -3560,7 +3635,9 @@ export interface RootRouteChildren {
   BlogTeCobraOtraCompaniaPuertoRicoRoute: typeof BlogTeCobraOtraCompaniaPuertoRicoRoute
   BlogTrumpOfrece5000DolaresRoute: typeof BlogTrumpOfrece5000DolaresRoute
   EnAboutRoute: typeof EnAboutRoute
+  EnAccessibleReserveRoute: typeof EnAccessibleReserveRoute
   EnBitcoinRoute: typeof EnBitcoinRoute
+  EnBitcoinReserveRoute: typeof EnBitcoinReserveRoute
   EnBitcoinSavingsRoute: typeof EnBitcoinSavingsRoute
   EnBringYourCoinsRoute: typeof EnBringYourCoinsRoute
   EnClasicaRoute: typeof EnClasicaRoute
@@ -3571,6 +3648,7 @@ export interface RootRouteChildren {
   EnGta6Route: typeof EnGta6Route
   EnMakeMoneyRoute: typeof EnMakeMoneyRoute
   EnPrivacyRoute: typeof EnPrivacyRoute
+  EnPrivateReserveRoute: typeof EnPrivateReserveRoute
   EnSignInRoute: typeof EnSignInRoute
   EnSinAnsiedadRoute: typeof EnSinAnsiedadRoute
   EnSmartVaultsRoute: typeof EnSmartVaultsRoute
@@ -3905,6 +3983,27 @@ declare module '@tanstack/react-router' {
       path: '/prueba'
       fullPath: '/prueba'
       preLoaderRoute: typeof PruebaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reserva-accesible': {
+      id: '/reserva-accesible'
+      path: '/reserva-accesible'
+      fullPath: '/reserva-accesible'
+      preLoaderRoute: typeof ReservaAccesibleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reserva-bitcoin': {
+      id: '/reserva-bitcoin'
+      path: '/reserva-bitcoin'
+      fullPath: '/reserva-bitcoin'
+      preLoaderRoute: typeof ReservaBitcoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reserva-privada': {
+      id: '/reserva-privada'
+      path: '/reserva-privada'
+      fullPath: '/reserva-privada'
+      preLoaderRoute: typeof ReservaPrivadaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/seguridad': {
@@ -4467,11 +4566,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnAboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/accessible-reserve': {
+      id: '/en/accessible-reserve'
+      path: '/en/accessible-reserve'
+      fullPath: '/en/accessible-reserve'
+      preLoaderRoute: typeof EnAccessibleReserveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/bitcoin': {
       id: '/en/bitcoin'
       path: '/en/bitcoin'
       fullPath: '/en/bitcoin'
       preLoaderRoute: typeof EnBitcoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/bitcoin-reserve': {
+      id: '/en/bitcoin-reserve'
+      path: '/en/bitcoin-reserve'
+      fullPath: '/en/bitcoin-reserve'
+      preLoaderRoute: typeof EnBitcoinReserveRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/bitcoin-savings': {
@@ -4542,6 +4655,13 @@ declare module '@tanstack/react-router' {
       path: '/en/privacy'
       fullPath: '/en/privacy'
       preLoaderRoute: typeof EnPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/private-reserve': {
+      id: '/en/private-reserve'
+      path: '/en/private-reserve'
+      fullPath: '/en/private-reserve'
+      preLoaderRoute: typeof EnPrivateReserveRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/sign-in': {
@@ -5658,6 +5778,9 @@ const rootRouteChildren: RootRouteChildren = {
   PortfolioRoute: PortfolioRoute,
   PrivacidadRoute: PrivacidadRoute,
   PruebaRoute: PruebaRoute,
+  ReservaAccesibleRoute: ReservaAccesibleRoute,
+  ReservaBitcoinRoute: ReservaBitcoinRoute,
+  ReservaPrivadaRoute: ReservaPrivadaRoute,
   SeguridadRoute: SeguridadRoute,
   SinAnsiedadRoute: SinAnsiedadRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
@@ -5772,7 +5895,9 @@ const rootRouteChildren: RootRouteChildren = {
     BlogTeCobraOtraCompaniaPuertoRicoRoute,
   BlogTrumpOfrece5000DolaresRoute: BlogTrumpOfrece5000DolaresRoute,
   EnAboutRoute: EnAboutRoute,
+  EnAccessibleReserveRoute: EnAccessibleReserveRoute,
   EnBitcoinRoute: EnBitcoinRoute,
+  EnBitcoinReserveRoute: EnBitcoinReserveRoute,
   EnBitcoinSavingsRoute: EnBitcoinSavingsRoute,
   EnBringYourCoinsRoute: EnBringYourCoinsRoute,
   EnClasicaRoute: EnClasicaRoute,
@@ -5783,6 +5908,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnGta6Route: EnGta6Route,
   EnMakeMoneyRoute: EnMakeMoneyRoute,
   EnPrivacyRoute: EnPrivacyRoute,
+  EnPrivateReserveRoute: EnPrivateReserveRoute,
   EnSignInRoute: EnSignInRoute,
   EnSinAnsiedadRoute: EnSinAnsiedadRoute,
   EnSmartVaultsRoute: EnSmartVaultsRoute,

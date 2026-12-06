@@ -125,6 +125,98 @@
         "type": "object"
       }
     },
+    "project.home_variant_engaged": {
+      "event_schema_version": 1,
+      "description": "A visitor engaged with a homepage variant by opening the app or completing account access; no financial transaction is implied.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "open_app",
+              "account_accessed"
+            ],
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "es",
+              "en"
+            ],
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "rotation",
+              "direct"
+            ],
+            "type": "string"
+          },
+          "variant": {
+            "enum": [
+              "reserva-bitcoin",
+              "reserva-privada",
+              "reserva-accesible",
+              "gana-dinero"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "variant",
+          "language",
+          "action",
+          "source"
+        ],
+        "type": "object"
+      }
+    },
+    "project.home_variant_viewed": {
+      "event_schema_version": 1,
+      "description": "A visitor saw one of the four homepage variants on the rotating home or its dedicated public address.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "enum": [
+              "es",
+              "en"
+            ],
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "rotation",
+              "direct"
+            ],
+            "type": "string"
+          },
+          "variant": {
+            "enum": [
+              "reserva-bitcoin",
+              "reserva-privada",
+              "reserva-accesible",
+              "gana-dinero"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "variant",
+          "language",
+          "source"
+        ],
+        "type": "object"
+      }
+    },
     "project.venmo_quote_resumed": {
       "event_schema_version": 1,
       "description": "An existing unexpired pending Venmo quote with a deposit address was restored successfully when entering transfers.",

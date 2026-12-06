@@ -10,4 +10,13 @@ describe('independent homepage search inclusion', () => {
       });
     }
   }
+
+  for (const [es, en] of [['reserva-bitcoin', 'bitcoin-reserve'], ['reserva-privada', 'private-reserve'], ['reserva-accesible', 'accessible-reserve']]) {
+    it(`includes the new reserve home /${es} and its English twin`, () => {
+      for (const path of [`src/routes/${es}.tsx`, `src/routes/en/${en}.tsx`]) {
+        const source = readFileSync(path, 'utf8');
+        expect(source.match(/staticData:\s*\{\s*sitemap:\s*(true|false)/)?.[1]).toBe('true');
+      }
+    });
+  }
 });

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Prueba de cuatro portadas
+- [x] Implementar cuatro portadas ES/EN con enlaces directos y textos aprobados.
+- [x] Rotar la portada principal tras 30 minutos sin interacción, mantenerla en recargas y fijarla al interactuar o acceder a la cuenta; recorrido real comprobado en navegador.
+- [x] Registrar visualizaciones y acciones por variante en Analytics sin datos personales; 16 vistas ES/EN en móvil/escritorio, eventos y primera carga comprobados; 213 archivos y 1,126 pruebas verdes, build OK.
+
 - [x] Bóvedas: tour libre de Sofía sin elegir Bitcoin ni modificar depósitos; guía de reserva Bitcoin conservada en Billetera y Mi Portafolio. 14 pruebas y recorrido completo ES/EN en web/celular verificados; ambos recorridos de reserva abren la tarjeta Bitcoin sin firma.
 
 - [x] Reparar los cinco grupos de pruebas desactualizados y ejecutar la suite completa sin consultas externas simuladas; 211 archivos y 1,099 pruebas pasan, sin cambiar comportamiento financiero ni permisos.

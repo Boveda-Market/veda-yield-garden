@@ -1,11 +1,11 @@
 import { LoginAlert } from "@/components/login-alert";
-import { useT } from "@/lib/i18n";
+import { useI18n, useT } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { HostedSession } from "./session-host";
 import { ClientOnly, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Fingerprint, Wallet } from "lucide-react";
 import { isReturning, markReturning, useHomePath } from "@/lib/preferences";
-import { isHeroReview } from "@/lib/hero-variants";
+import { engageStoredHomeVariant, isHeroReview } from "@/lib/hero-variants";
 import { Button } from "./ui/button";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { CoinbaseNote } from "./coinbase-note";
@@ -26,7 +26,7 @@ export function landingFor(r: RealWalletResult | undefined | null): "/wallet" | 
 const userChoseHome = () => { try { return localStorage.getItem("boveda:home") !== null; } catch { return false; } };
 
 function EntryButtons() {
-  const t = useT();
+  const { t, lang } = useI18n();
   const [home] = useHomePath();
   const session = useBovedaSession();
   const readWallet = useServerFn(getRealWallet);
@@ -49,6 +49,14 @@ function EntryButtons() {
   useEffect(() => {
     if (!session.ready || !session.authenticated) return;
     markReturning();
+    const engagement = engageStoredHomeVariant();
+    if (engagement?.changed) {
+      const properties = { variant: engagement.state.slug, language: lang, action: "account_accessed", source: engagement.state.source } as const;
+      window.__lovableEvents?.track?.("project.home_variant_engaged", properties);
+      window.dataLayer = window.dataLayer || [];
+      if (!window.gtag) window.gtag = function () { window.dataLayer!.push(arguments); };
+      window.gtag("event", "home_variant_engaged", properties);
+    }
     if (isHeroReview()) return;
     // Signed in: go straight to the screen they wanted (or their home), no extra "continue" tap.
     let target: string = home;
@@ -78,7 +86,7 @@ function EntryButtons() {
     }
     return () => { cancelled = true; if (id) clearTimeout(id); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session.ready, session.authenticated, home, navigate]);
+  }, [session.ready, session.authenticated, home, navigate, lang]);
   if (installTo) return <InstallStep onDone={() => { markInstallOfferSeen(); const to = installTo; setInstallTo(null); void navigate({ to, replace: true }); setTimeout(() => { if (window.location.pathname === "/") window.location.replace(to); }, 2500); }} />;
   // Returning visitors: cover the whole startup (secure access → redirect to their home) with one loading screen.
   if (wasReturning.current && (!(session.sessionKnown || session.ready) || session.authenticated)) return <BootSplash />;

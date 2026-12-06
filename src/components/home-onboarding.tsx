@@ -11,7 +11,7 @@ import { VerifyPoolsLink } from "@/components/meteora-verify";
 import { useI18n } from "@/lib/i18n";
 import { clearWalletJourney } from "@/lib/wallet-journey";
 import { clearPendingDeposit } from "@/lib/resume-deposit";
-import type { HERO_VARIANTS } from "@/lib/hero-variants";
+import { engageHomeVariant, type HERO_VARIANTS, type HomeRotationSlug, type HomeRotationSource } from "@/lib/hero-variants";
 import trumpLogo from "@/assets/trump-logo.png";
 import gtaTitle from "@/assets/gta6-vault-title.png";
 import gtaTitleEn from "@/assets/gta6-vault-title-en.png";
@@ -22,18 +22,30 @@ function TrustLine() {
 }
 
 /** Campaign identity stays on the first screen; explanations and authentication are separate steps. */
-export function WelcomeFold({ hero }: { hero: (typeof HERO_VARIANTS)[number] }) {
+export function WelcomeFold({ hero, homeSlug, source = "direct" }: { hero: (typeof HERO_VARIANTS)[number]; homeSlug?: HomeRotationSlug | undefined; source?: HomeRotationSource }) {
   const { t, lang } = useI18n();
-  // The public home has no session (signed-in users are redirected away), so «Abrir el App» always starts a fresh tour.
-  const freshStart = () => { clearWalletJourney(); clearPendingDeposit(); };
-  const image = hero.theme === "trump" ? trumpLogo : hero.theme === "gta6" ? (lang === "en" ? gtaTitleEn : gtaTitle) : hero.theme === "doble" ? dobleLogo : hero.theme === "bitcoin" || hero.theme === "btcsave" || hero.theme === "bold" ? "/tokens/btc.svg" : "/vault-classic.png";
-  const alt = hero.theme === "trump" ? "Trump Coin" : hero.theme === "gta6" ? "GTA6 Coin" : hero.theme === "doble" ? t("Doble o Nada") : hero.theme === "bitcoin" || hero.theme === "btcsave" || hero.theme === "bold" ? "Bitcoin" : "Bóveda Market";
-  const title = hero.theme === "trump" ? "Hold $Trump Coin, gana intereses" : hero.theme === "gta6" ? "Hold GTA6 Coin, gana intereses" : hero.theme === "bitcoin" ? "Hold Bitcoin, gana intereses" : hero.theme === "doble" ? "Doble o Nada" : hero.theme === "compound" || hero.theme === "btcsave" || hero.theme === "bold" ? hero.title : hero.theme === "own" ? "Dale una nueva función a tus monedas" : hero.theme === "calm" ? "Deja la gestión al Piloto Automático" : "Bóvedas inteligentes";
-  const sub = hero.theme === "bold" ? hero.sub : hero.theme === "btcsave" ? "Ahorras en Bitcoin y lo que generan las comisiones queda en tu billetera, no en la nuestra." : hero.theme === "doble" ? "Predicciones en dólares. Conoce cómo funcionan antes de participar." : hero.theme === "compound" ? "Reinvertir puede aumentar los intereses futuros con el tiempo." : hero.theme === "own" ? "Conecta tus monedas con la liquidez de pools públicos." : hero.theme === "bitcoin" || hero.theme === "trump" || hero.theme === "gta6" ? "Abrimos una posición de liquidez concentrada. El Piloto Automático la mantiene en rango, rebalancea y hace auto-compound por ti." : "Bóvedas inteligentes y reinversión automática, sin vigilar gráficas.";
+  // The public home has no session (signed-in users are redirected away), so the main action always starts a fresh tour.
+  const openApp = () => {
+    clearWalletJourney();
+    clearPendingDeposit();
+    if (!homeSlug) return;
+    engageHomeVariant(homeSlug, source);
+    const properties = { variant: homeSlug, language: lang, action: "open_app", source } as const;
+    window.__lovableEvents?.track?.("project.home_variant_engaged", properties);
+    window.dataLayer = window.dataLayer || [];
+    if (!window.gtag) window.gtag = function () { window.dataLayer!.push(arguments); };
+    window.gtag("event", "home_variant_engaged", properties);
+  };
+  const customReserve = hero.theme === "reserve" || hero.theme === "private" || hero.theme === "accessible";
+  const bitcoinImage = customReserve || hero.theme === "bitcoin" || hero.theme === "btcsave" || hero.theme === "bold";
+  const image = hero.theme === "trump" ? trumpLogo : hero.theme === "gta6" ? (lang === "en" ? gtaTitleEn : gtaTitle) : hero.theme === "doble" ? dobleLogo : bitcoinImage ? "/tokens/btc.svg" : "/vault-classic.png";
+  const alt = hero.theme === "trump" ? "Trump Coin" : hero.theme === "gta6" ? "GTA6 Coin" : hero.theme === "doble" ? t("Doble o Nada") : bitcoinImage ? "Bitcoin" : "Bóveda Market";
+  const title = hero.theme === "trump" ? "Hold $Trump Coin, gana intereses" : hero.theme === "gta6" ? "Hold GTA6 Coin, gana intereses" : hero.theme === "bitcoin" ? "Hold Bitcoin, gana intereses" : hero.theme === "doble" ? "Doble o Nada" : customReserve || hero.theme === "compound" || hero.theme === "btcsave" || hero.theme === "bold" ? hero.title : hero.theme === "own" ? "Dale una nueva función a tus monedas" : hero.theme === "calm" ? "Deja la gestión al Piloto Automático" : "Bóvedas inteligentes";
+  const sub = customReserve || hero.theme === "bold" ? hero.sub : hero.theme === "btcsave" ? "Ahorras en Bitcoin y lo que generan las comisiones queda en tu billetera, no en la nuestra." : hero.theme === "doble" ? "Predicciones en dólares. Conoce cómo funcionan antes de participar." : hero.theme === "compound" ? "Reinvertir puede aumentar los intereses futuros con el tiempo." : hero.theme === "own" ? "Conecta tus monedas con la liquidez de pools públicos." : hero.theme === "bitcoin" || hero.theme === "trump" || hero.theme === "gta6" ? "Abrimos una posición de liquidez concentrada. El Piloto Automático la mantiene en rango, rebalancea y hace auto-compound por ti." : "Bóvedas inteligentes y reinversión automática, sin vigilar gráficas.";
   return <section className="welcome-palette mx-auto flex min-h-[calc(100svh-132px)] max-w-xl flex-col items-center justify-center gap-3 pb-5 pt-2 text-center sm:gap-5" aria-label={t("Descubre Bóveda Market")}>
     <img src={image} alt={alt} className={hero.theme === "gta6" || hero.theme === "doble" ? "h-12 w-auto max-w-[220px] object-contain sm:h-20" : "h-12 w-12 object-contain sm:h-20 sm:w-20"} />
     <div><h1 className="font-display text-2xl font-bold leading-tight sm:text-4xl">{t(title)}</h1><p className="mx-auto mt-2 max-w-md text-sm leading-5 text-muted-foreground">{t(sub)}</p></div>
-    <div className="w-full max-w-sm"><Button asChild className="welcome-sofia h-13 w-full text-base font-bold"><Link to="/app" onClick={freshStart}>{t("Abrir el App")}<ArrowRight size={18} /></Link></Button><div className="mt-3"><TrustLine /></div><nav aria-label={t("Información legal")} className="flex flex-wrap items-center justify-center gap-1"><Button asChild variant="link" className="h-11 px-1 text-xs text-muted-foreground"><Link to={guidesIndexHref(lang)}>{t("Guías")}</Link></Button><span aria-hidden className="text-muted-foreground">·</span><Button asChild variant="link" className="h-11 px-1 text-xs text-muted-foreground"><Link to="/terminos">{t("Términos y condiciones")}</Link></Button><span aria-hidden className="text-muted-foreground">·</span><Button asChild variant="link" className="h-11 px-1 text-xs text-muted-foreground"><Link to="/privacidad">{t("Privacidad")}</Link></Button><span aria-hidden className="text-muted-foreground">·</span><span className="inline-flex h-11 items-center px-1 text-xs text-muted-foreground"><AdvancedAccess /></span></nav><p data-welcome-disclaimer className="text-[11px] leading-4 text-muted-foreground">{t("Bóveda Market solo conecta y automatiza; no custodia tus fondos. Los intereses son variables y puedes perder capital.")}</p></div>
+    <div className="w-full max-w-sm"><Button asChild className="welcome-sofia h-13 w-full text-base font-bold"><Link to="/app" onClick={openApp}>{t(hero.cta ?? "Abrir el App")}<ArrowRight size={18} /></Link></Button><div className="mt-3"><TrustLine /></div><nav aria-label={t("Información legal")} className="flex flex-wrap items-center justify-center gap-1"><Button asChild variant="link" className="h-11 px-1 text-xs text-muted-foreground"><Link to={guidesIndexHref(lang)}>{t("Guías")}</Link></Button><span aria-hidden className="text-muted-foreground">·</span><Button asChild variant="link" className="h-11 px-1 text-xs text-muted-foreground"><Link to="/terminos">{t("Términos y condiciones")}</Link></Button><span aria-hidden className="text-muted-foreground">·</span><Button asChild variant="link" className="h-11 px-1 text-xs text-muted-foreground"><Link to="/privacidad">{t("Privacidad")}</Link></Button><span aria-hidden className="text-muted-foreground">·</span><span className="inline-flex h-11 items-center px-1 text-xs text-muted-foreground"><AdvancedAccess /></span></nav><p data-welcome-disclaimer className="text-[11px] leading-4 text-muted-foreground">{t("Bóveda Market solo conecta y automatiza; no custodia tus fondos. Los intereses son variables y puedes perder capital.")}</p></div>
   </section>;
 }
 

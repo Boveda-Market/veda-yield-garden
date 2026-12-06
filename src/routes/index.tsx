@@ -4,7 +4,7 @@ import { langLinks } from "@/lib/seo-lang";
 import shareVideo from "@/assets/share/og-preview-bitcoin.mp4.asset.json";
 import { shareMeta } from "@/lib/share-meta";
 import dobleLogo from "@/assets/doble-o-nada-logo.png";
-import { HERO_VARIANTS, DEFAULT_HERO, HERO_KEY, pickHeroVariant, isHeroReview, legacyHeroRedirect } from "@/lib/hero-variants";
+import { HERO_VARIANTS, HERO_SLUGS, DEFAULT_HERO, heroIndex, isHomeRotationSlug, selectHomeRotation, isHeroReview, legacyHeroRedirect } from "@/lib/hero-variants";
 import { BitcoinSections } from "@/components/home-bitcoin";
 import { WelcomeFold } from "@/components/home-onboarding";
 import { Fingerprint, Landmark } from "lucide-react";
@@ -19,7 +19,7 @@ import { guideHref } from "@/components/guide-layout";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { ArrowRight, ShieldCheck, Sparkles, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { pickReviewsArm, REVIEWS_AB_KEY } from "@/lib/reviews-ab";
 import { isReturning } from "@/lib/preferences";
 import { EntryAccess } from "@/components/entry-access";
@@ -112,23 +112,35 @@ const TRUST = [
   { icon: Search, title: "Revisión antes de aprobar", body: "Cada operación se simula primero: entradas, salidas y cargo exactos a la vista." },
 ];
 
-/** Home page. `variant` pins one version (its own address, e.g. /bitcoin); without it the main page uses the fixed dollar-interest version. */
+/** Home page. `variant` pins one version at its own address; without it, the main page rotates among four versions. */
 export function Landing({ variant }: { variant?: number } = {}) {
   const { t, lang } = useI18n();
   const [compact, setCompact] = useState(false);
   const [decided, setDecided] = useState(false);
-  useEffect(() => { setCompact(variant === undefined && isReturning() && !isHeroReview()); setDecided(true); void import("@/components/privy-access").catch(() => {}); }, []);
   const [heroIdx, setHeroIdx] = useState(variant ?? DEFAULT_HERO);
+  const viewedHome = useRef<string | null>(null);
   useEffect(() => {
-    if (variant !== undefined) return;
-    let saved: string | null = null;
-    try { saved = localStorage.getItem(HERO_KEY); } catch { /* blocked storage */ }
-    const i = pickHeroVariant(new URLSearchParams(window.location.search).get("v"), saved, Math.random());
-    setHeroIdx(i);
-    try { localStorage.setItem(HERO_KEY, String(i)); } catch { /* blocked storage */ }
+    setCompact(variant === undefined && isReturning() && !isHeroReview());
+    if (variant === undefined) setHeroIdx(heroIndex(selectHomeRotation().slug));
+    setDecided(true);
+    void import("@/components/privy-access").catch(() => {});
   }, [variant]);
   const hero = HERO_VARIANTS[heroIdx] ?? HERO_VARIANTS[0]!;
-  const btcHero = hero.theme === "bitcoin" || hero.theme === "btcsave";
+  const slug = HERO_SLUGS[heroIdx];
+  const homeSlug = isHomeRotationSlug(slug) ? slug : undefined;
+  const homeSource = variant === undefined ? "rotation" : "direct";
+  useEffect(() => {
+    if (!decided || compact || !homeSlug) return;
+    const viewKey = `${window.location.pathname}:${homeSlug}`;
+    if (viewedHome.current === viewKey) return;
+    viewedHome.current = viewKey;
+    const properties = { variant: homeSlug, language: lang, source: homeSource } as const;
+    window.__lovableEvents?.track?.("project.home_variant_viewed", properties);
+    window.dataLayer = window.dataLayer || [];
+    if (!window.gtag) window.gtag = function () { window.dataLayer!.push(arguments); };
+    window.gtag("event", "home_variant_viewed", properties);
+  }, [compact, decided, homeSlug, homeSource, lang]);
+  const btcHero = hero.theme === "bitcoin" || hero.theme === "btcsave" || hero.theme === "reserve" || hero.theme === "private" || hero.theme === "accessible";
   const smartHero = hero.theme === "smart" || hero.theme === "own";
   const compoundHero = hero.theme === "compound";
   if (decided && compact) return <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6 pb-10 pt-20 text-foreground sm:py-10">
@@ -142,7 +154,7 @@ export function Landing({ variant }: { variant?: number } = {}) {
     {!decided && <ReturningCover />}
     <header className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 pb-4 pt-14 sm:px-6 sm:py-6"><Link to="/" className="flex min-w-0 shrink-0 items-center gap-2 font-display text-lg font-bold sm:gap-3"><BrandLogo /></Link><div className="flex min-w-0 items-center gap-1.5 sm:gap-2"></div></header>
     <main className="mx-auto max-w-5xl px-6">
-      <WelcomeFold hero={hero} />
+      <WelcomeFold hero={hero} homeSlug={homeSlug} source={homeSource} />
       {compoundHero && <div className="mx-auto max-w-xl py-8"><CompoundSimulator /></div>}
       {hero.theme === "bold" && <BoldEarnings />}
 

@@ -1,5 +1,8 @@
-/** Home headlines. The main page is fixed; each version also has its own address for search and campaigns. */
-export const HERO_VARIANTS: readonly { title: string; sub: string; theme?: "gta6" | "doble" | "trump" | "calm" | "bitcoin" | "smart" | "own" | "compound" | "btcsave" | "bold" }[] = [
+/** Home headlines. Every version has its own address; the main page rotates among four approved versions. */
+export type HeroTheme = "gta6" | "doble" | "trump" | "calm" | "bitcoin" | "smart" | "own" | "compound" | "btcsave" | "bold" | "reserve" | "private" | "accessible";
+export type HeroVariant = { title: string; sub: string; theme?: HeroTheme; cta?: string };
+
+export const HERO_VARIANTS: readonly HeroVariant[] = [
   { title: "Gana en las subidas y en las bajadas, sin la ansiedad de holdear.", sub: "Deposita dólares en una bóveda y cobra intereses de cada compra y venta del mercado. Sin comprar monedas una por una ni vigilar gráficas: el Piloto Automático se encarga. $0 por depositar y retiras cuando quieras." },
   { title: "Hold GTA6 Coin, gana intereses", sub: "Abrimos una posición de liquidez concentrada. El Piloto Automático la mantiene en rango, rebalancea y hace auto-compound por ti.", theme: "gta6" },
   { title: "Bóveda Trump Coin: liquidez en uno de los mercados más activos.", sub: "Trump Coin mueve volumen las 24 horas. Suba o baje, la bóveda convierte esa actividad en intereses estimados en dólares, con retiro en cualquier momento.", theme: "trump" },
@@ -11,10 +14,13 @@ export const HERO_VARIANTS: readonly { title: string; sub: string; theme?: "gta6
   { title: "Haz que tus intereses generen más intereses.", sub: "Los intereses nacen de los intercambios en pools públicos. Bóveda Market es solo la interfaz que te conecta y automatiza la reinversión con el Piloto Automático.", theme: "compound" },
   { title: "Ahorra Bitcoin y los intereses son tuyos.", sub: "Tu Bóveda Bitcoin cobra comisiones de cada compra y venta del mercado y los intereses van directo a tu propia billetera. Empiezas con dólares digitales y retiras cuando quieras.", theme: "btcsave" },
   { title: "Genera intereses en dólares sin hacer trading.", sub: "Conviértete en proveedor de liquidez con un solo clic. Genera comisiones en cada intercambio y acumula valor con el mercado.", theme: "bold" },
+  { title: "Crea tu propia reserva de Bitcoin.", sub: "Los gobiernos y corporaciones acumulan Bitcoin. Con Bóveda Market utilizamos Bitcoin de Coinbase para activar tu reserva personal desde $20 en dólares digitales (USDC): totalmente descentralizado y generando intereses con cada movimiento del mercado.", theme: "reserve", cta: "Crear mi reserva personal" },
+  { title: "Tu reserva privada de Bitcoin. Sin intermediarios, sin bancos y a tu nombre.", sub: "Protegida por tu propia huella digital y acceso con Google. Empiezas en segundos y retiras a tu banco cuando quieras.", theme: "private", cta: "Crear mi reserva privada" },
+  { title: "No necesitas comprar un Bitcoin entero para tener tu propia reserva.", sub: "Comienza desde $20. Entras con tu correo de Google, añades saldo en dólares y el sistema arma tu reserva privada que genera intereses las 24 horas del día.", theme: "accessible", cta: "Empezar con $20" },
 ];
 
-/** Own address of each home version (same order as HERO_VARIANTS). */
-export const HERO_SLUGS = ["clasica", "gta6", "trump", "doble-o-nada", "sin-ansiedad", "bitcoin", "bovedas-inteligentes", "trae-tus-monedas", "interes-compuesto", "intereses-tuyos", "gana-dinero"] as const;
+/** Own address of each home version (same order as HERO_VARIANTS). Append only: old ?v=N links depend on this order. */
+export const HERO_SLUGS = ["clasica", "gta6", "trump", "doble-o-nada", "sin-ansiedad", "bitcoin", "bovedas-inteligentes", "trae-tus-monedas", "interes-compuesto", "intereses-tuyos", "gana-dinero", "reserva-bitcoin", "reserva-privada", "reserva-accesible"] as const;
 export type HeroSlug = (typeof HERO_SLUGS)[number];
 export const heroIndex = (slug: HeroSlug) => HERO_SLUGS.indexOf(slug);
 
@@ -34,21 +40,83 @@ export const GTA6_HERO = HERO_VARIANTS.findIndex((v) => v.theme === "gta6");
 export const GTA6_HEROES = HERO_VARIANTS.map((v, i) => (v.theme === "gta6" ? i : -1)).filter((i) => i >= 0);
 export const GTA6_HERO_SHARE = 1 / 3;
 
-export const HERO_KEY = "boveda-hero-v";
-
-/** Main page uses only the dollar-interest version; dedicated campaign addresses remain unchanged. */
 export const DEFAULT_HERO = heroIndex("gana-dinero");
-export const HERO_WEIGHTS: readonly number[] = HERO_VARIANTS.map((_, i) => i === DEFAULT_HERO ? 1 : 0);
+export const ROTATING_HOME_SLUGS = ["reserva-bitcoin", "reserva-privada", "reserva-accesible", "gana-dinero"] as const;
+export type HomeRotationSlug = (typeof ROTATING_HOME_SLUGS)[number];
+export type HomeRotationSource = "rotation" | "direct";
+export type HomeRotationState = { slug: HomeRotationSlug; assignedAt: number; engaged: boolean; source: HomeRotationSource };
+export const HOME_ROTATION_MS = 30 * 60 * 1000;
+export const HERO_KEY = "boveda:home-rotation-v1";
+export const HERO_WEIGHTS: readonly number[] = HERO_VARIANTS.map((_, i) => (ROTATING_HOME_SLUGS as readonly string[]).includes(HERO_SLUGS[i] ?? "") ? 1 / ROTATING_HOME_SLUGS.length : 0);
 
-/** Pick a variant for "/": forced value wins, then the saved one (if still in rotation), else weighted random. */
-export function pickHeroVariant(forced: string | null, saved: string | null, rand: number): number {
-  const n = HERO_VARIANTS.length;
-  const ok = (s: string | null) => s !== null && /^\d+$/.test(s) && Number(s) < n;
-  if (ok(forced)) return Number(forced);
-  if (ok(saved) && (HERO_WEIGHTS[Number(saved)] ?? 0) > 0) return Number(saved);
-  let acc = 0;
-  for (let i = 0; i < n; i++) { acc += HERO_WEIGHTS[i] ?? 0; if (rand < acc) return i; }
-  return DEFAULT_HERO;
+export function isHomeRotationSlug(value: string | undefined): value is HomeRotationSlug {
+  return (ROTATING_HOME_SLUGS as readonly string[]).includes(value ?? "");
+}
+
+/** Validate stored display state; it is never used for identity, access or financial authorization. */
+export function parseHomeRotation(raw: string | null): HomeRotationState | null {
+  if (!raw) return null;
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== "object") return null;
+    const candidate = value as Record<string, unknown>;
+    const slug = candidate["slug"];
+    const assignedAt = candidate["assignedAt"];
+    const engaged = candidate["engaged"];
+    const source = candidate["source"];
+    if (typeof slug !== "string" || !isHomeRotationSlug(slug)) return null;
+    if (typeof assignedAt !== "number" || !Number.isFinite(assignedAt) || assignedAt < 0) return null;
+    if (typeof engaged !== "boolean" || (source !== "rotation" && source !== "direct")) return null;
+    return { slug, assignedAt, engaged, source };
+  } catch {
+    return null;
+  }
+}
+
+/** A reload keeps its variant for 30 minutes; after that, an unengaged visit rotates without immediate repetition. */
+export function resolveHomeRotation(raw: string | null, now: number, rand: number): HomeRotationState {
+  const previous = parseHomeRotation(raw);
+  if (previous?.engaged) return previous;
+  if (previous && now >= previous.assignedAt && now - previous.assignedAt < HOME_ROTATION_MS) return previous;
+  const choices = ROTATING_HOME_SLUGS.filter((slug) => slug !== previous?.slug);
+  const position = Math.min(choices.length - 1, Math.max(0, Math.floor(Math.max(0, Math.min(rand, 0.999999999)) * choices.length)));
+  return { slug: choices[position] ?? ROTATING_HOME_SLUGS[0], assignedAt: now, engaged: false, source: "rotation" };
+}
+
+/** A main action or completed account access pins the selected version on this browser. */
+export function engageHomeRotation(raw: string | null, slug: HomeRotationSlug, now: number, source: HomeRotationSource = "direct"): HomeRotationState {
+  const previous = parseHomeRotation(raw);
+  if (previous?.slug === slug) return { ...previous, engaged: true };
+  return { slug, assignedAt: now, engaged: true, source };
+}
+
+function readHomeRotation(): string | null {
+  try { return localStorage.getItem(HERO_KEY); } catch { return null; }
+}
+function writeHomeRotation(state: HomeRotationState): void {
+  try { localStorage.setItem(HERO_KEY, JSON.stringify(state)); } catch { /* Storage may be blocked; rotation still works for this render. */ }
+}
+
+/** Browser-only entry point called after hydration on the rotating home. */
+export function selectHomeRotation(now = Date.now(), rand = Math.random()): HomeRotationState {
+  const next = resolveHomeRotation(readHomeRotation(), now, rand);
+  writeHomeRotation(next);
+  return next;
+}
+
+export function engageHomeVariant(slug: HomeRotationSlug, source: HomeRotationSource = "direct"): HomeRotationState {
+  const next = engageHomeRotation(readHomeRotation(), slug, Date.now(), source);
+  writeHomeRotation(next);
+  return next;
+}
+
+/** Completed account access engages the last assigned variant without creating one on unrelated entry paths. */
+export function engageStoredHomeVariant(): { state: HomeRotationState; changed: boolean } | null {
+  const previous = parseHomeRotation(readHomeRotation());
+  if (!previous) return null;
+  const next = { ...previous, engaged: true };
+  writeHomeRotation(next);
+  return { state: next, changed: !previous.engaged };
 }
 
 /** Preview host or a forced link: show the full landing (no returning-user shortcut) so variants can be reviewed. */
