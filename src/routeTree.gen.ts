@@ -91,6 +91,7 @@ import { Route as BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRouteImpo
 import { Route as BlogGenerarInteresesConBitcoinRouteImport } from './routes/blog/generar-intereses-con-bitcoin'
 import { Route as BlogHackeoBinanceLlavesRouteImport } from './routes/blog/hackeo-binance-llaves'
 import { Route as BlogHistoria1400BitcoinInfluencerRadioRouteImport } from './routes/blog/historia-1400-bitcoin-influencer-radio'
+import { Route as BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRouteImport } from './routes/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
 import { Route as BlogLiquidezConcentradaRouteImport } from './routes/blog/liquidez-concentrada'
 import { Route as BlogMejoresInteresesAhorroPuertoRicoRouteImport } from './routes/blog/mejores-intereses-ahorro-puerto-rico'
 import { Route as BlogMeteoraHistoriaYComoFuncionaRouteImport } from './routes/blog/meteora-historia-y-como-funciona'
@@ -207,6 +208,7 @@ import { Route as EnBlogHighYieldSavingsPuertoRicoRouteImport } from './routes/e
 import { Route as EnBlogHomeBuyingAssistancePuertoRicoRouteImport } from './routes/en/blog/home-buying-assistance-puerto-rico'
 import { Route as EnBlogHowMuchSavingsLoseToInflationRouteImport } from './routes/en/blog/how-much-savings-lose-to-inflation'
 import { Route as EnBlogHowSavingAtACreditUnionWorksRouteImport } from './routes/en/blog/how-saving-at-a-credit-union-works'
+import { Route as EnBlogInvestInStockMarketFromPuertoRicoRouteImport } from './routes/en/blog/invest-in-stock-market-from-puerto-rico'
 import { Route as EnBlogIsTrumpOffering5000DollarsRouteImport } from './routes/en/blog/is-trump-offering-5000-dollars'
 import { Route as EnBlogJobUncertaintySavingBitcoinAutopilotRouteImport } from './routes/en/blog/job-uncertainty-saving-bitcoin-autopilot'
 import { Route as EnBlogLoanScamWarningSignsPuertoRicoRouteImport } from './routes/en/blog/loan-scam-warning-signs-puerto-rico'
@@ -738,6 +740,12 @@ const BlogHistoria1400BitcoinInfluencerRadioRoute =
   BlogHistoria1400BitcoinInfluencerRadioRouteImport.update({
     id: '/blog/historia-1400-bitcoin-influencer-radio',
     path: '/blog/historia-1400-bitcoin-influencer-radio',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute =
+  BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRouteImport.update({
+    id: '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico',
+    path: '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogLiquidezConcentradaRoute = BlogLiquidezConcentradaRouteImport.update({
@@ -1394,6 +1402,12 @@ const EnBlogHowSavingAtACreditUnionWorksRoute =
     path: '/en/blog/how-saving-at-a-credit-union-works',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogInvestInStockMarketFromPuertoRicoRoute =
+  EnBlogInvestInStockMarketFromPuertoRicoRouteImport.update({
+    id: '/en/blog/invest-in-stock-market-from-puerto-rico',
+    path: '/en/blog/invest-in-stock-market-from-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogIsTrumpOffering5000DollarsRoute =
   EnBlogIsTrumpOffering5000DollarsRouteImport.update({
     id: '/en/blog/is-trump-offering-5000-dollars',
@@ -1946,6 +1960,7 @@ export interface FileRoutesByFullPath {
   '/blog/generar-intereses-con-bitcoin': typeof BlogGenerarInteresesConBitcoinRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/historia-1400-bitcoin-influencer-radio': typeof BlogHistoria1400BitcoinInfluencerRadioRoute
+  '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico': typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -2062,6 +2077,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
+  '/en/blog/invest-in-stock-market-from-puerto-rico': typeof EnBlogInvestInStockMarketFromPuertoRicoRoute
   '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/loan-scam-warning-signs-puerto-rico': typeof EnBlogLoanScamWarningSignsPuertoRicoRoute
@@ -2227,6 +2243,7 @@ export interface FileRoutesByTo {
   '/blog/generar-intereses-con-bitcoin': typeof BlogGenerarInteresesConBitcoinRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/historia-1400-bitcoin-influencer-radio': typeof BlogHistoria1400BitcoinInfluencerRadioRoute
+  '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico': typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -2343,6 +2360,7 @@ export interface FileRoutesByTo {
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
+  '/en/blog/invest-in-stock-market-from-puerto-rico': typeof EnBlogInvestInStockMarketFromPuertoRicoRoute
   '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/loan-scam-warning-signs-puerto-rico': typeof EnBlogLoanScamWarningSignsPuertoRicoRoute
@@ -2509,6 +2527,7 @@ export interface FileRoutesById {
   '/blog/generar-intereses-con-bitcoin': typeof BlogGenerarInteresesConBitcoinRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/historia-1400-bitcoin-influencer-radio': typeof BlogHistoria1400BitcoinInfluencerRadioRoute
+  '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico': typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -2625,6 +2644,7 @@ export interface FileRoutesById {
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
+  '/en/blog/invest-in-stock-market-from-puerto-rico': typeof EnBlogInvestInStockMarketFromPuertoRicoRoute
   '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/loan-scam-warning-signs-puerto-rico': typeof EnBlogLoanScamWarningSignsPuertoRicoRoute
@@ -2792,6 +2812,7 @@ export interface FileRouteTypes {
     | '/blog/generar-intereses-con-bitcoin'
     | '/blog/hackeo-binance-llaves'
     | '/blog/historia-1400-bitcoin-influencer-radio'
+    | '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
     | '/blog/liquidez-concentrada'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/meteora-historia-y-como-funciona'
@@ -2908,6 +2929,7 @@ export interface FileRouteTypes {
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-much-savings-lose-to-inflation'
     | '/en/blog/how-saving-at-a-credit-union-works'
+    | '/en/blog/invest-in-stock-market-from-puerto-rico'
     | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/loan-scam-warning-signs-puerto-rico'
@@ -3073,6 +3095,7 @@ export interface FileRouteTypes {
     | '/blog/generar-intereses-con-bitcoin'
     | '/blog/hackeo-binance-llaves'
     | '/blog/historia-1400-bitcoin-influencer-radio'
+    | '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
     | '/blog/liquidez-concentrada'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/meteora-historia-y-como-funciona'
@@ -3189,6 +3212,7 @@ export interface FileRouteTypes {
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-much-savings-lose-to-inflation'
     | '/en/blog/how-saving-at-a-credit-union-works'
+    | '/en/blog/invest-in-stock-market-from-puerto-rico'
     | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/loan-scam-warning-signs-puerto-rico'
@@ -3354,6 +3378,7 @@ export interface FileRouteTypes {
     | '/blog/generar-intereses-con-bitcoin'
     | '/blog/hackeo-binance-llaves'
     | '/blog/historia-1400-bitcoin-influencer-radio'
+    | '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
     | '/blog/liquidez-concentrada'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/meteora-historia-y-como-funciona'
@@ -3470,6 +3495,7 @@ export interface FileRouteTypes {
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-much-savings-lose-to-inflation'
     | '/en/blog/how-saving-at-a-credit-union-works'
+    | '/en/blog/invest-in-stock-market-from-puerto-rico'
     | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/loan-scam-warning-signs-puerto-rico'
@@ -3636,6 +3662,7 @@ export interface RootRouteChildren {
   BlogGenerarInteresesConBitcoinRoute: typeof BlogGenerarInteresesConBitcoinRoute
   BlogHackeoBinanceLlavesRoute: typeof BlogHackeoBinanceLlavesRoute
   BlogHistoria1400BitcoinInfluencerRadioRoute: typeof BlogHistoria1400BitcoinInfluencerRadioRoute
+  BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute: typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   BlogLiquidezConcentradaRoute: typeof BlogLiquidezConcentradaRoute
   BlogMejoresInteresesAhorroPuertoRicoRoute: typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   BlogMeteoraHistoriaYComoFuncionaRoute: typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -3752,6 +3779,7 @@ export interface RootRouteChildren {
   EnBlogHomeBuyingAssistancePuertoRicoRoute: typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   EnBlogHowMuchSavingsLoseToInflationRoute: typeof EnBlogHowMuchSavingsLoseToInflationRoute
   EnBlogHowSavingAtACreditUnionWorksRoute: typeof EnBlogHowSavingAtACreditUnionWorksRoute
+  EnBlogInvestInStockMarketFromPuertoRicoRoute: typeof EnBlogInvestInStockMarketFromPuertoRicoRoute
   EnBlogIsTrumpOffering5000DollarsRoute: typeof EnBlogIsTrumpOffering5000DollarsRoute
   EnBlogJobUncertaintySavingBitcoinAutopilotRoute: typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   EnBlogLoanScamWarningSignsPuertoRicoRoute: typeof EnBlogLoanScamWarningSignsPuertoRicoRoute
@@ -4410,6 +4438,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/historia-1400-bitcoin-influencer-radio'
       fullPath: '/blog/historia-1400-bitcoin-influencer-radio'
       preLoaderRoute: typeof BlogHistoria1400BitcoinInfluencerRadioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico': {
+      id: '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
+      path: '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
+      fullPath: '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
+      preLoaderRoute: typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/liquidez-concentrada': {
@@ -5224,6 +5259,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogHowSavingAtACreditUnionWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/invest-in-stock-market-from-puerto-rico': {
+      id: '/en/blog/invest-in-stock-market-from-puerto-rico'
+      path: '/en/blog/invest-in-stock-market-from-puerto-rico'
+      fullPath: '/en/blog/invest-in-stock-market-from-puerto-rico'
+      preLoaderRoute: typeof EnBlogInvestInStockMarketFromPuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/is-trump-offering-5000-dollars': {
       id: '/en/blog/is-trump-offering-5000-dollars'
       path: '/en/blog/is-trump-offering-5000-dollars'
@@ -5898,6 +5940,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogHackeoBinanceLlavesRoute: BlogHackeoBinanceLlavesRoute,
   BlogHistoria1400BitcoinInfluencerRadioRoute:
     BlogHistoria1400BitcoinInfluencerRadioRoute,
+  BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute:
+    BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute,
   BlogLiquidezConcentradaRoute: BlogLiquidezConcentradaRoute,
   BlogMejoresInteresesAhorroPuertoRicoRoute:
     BlogMejoresInteresesAhorroPuertoRicoRoute,
@@ -6047,6 +6091,8 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogHowMuchSavingsLoseToInflationRoute,
   EnBlogHowSavingAtACreditUnionWorksRoute:
     EnBlogHowSavingAtACreditUnionWorksRoute,
+  EnBlogInvestInStockMarketFromPuertoRicoRoute:
+    EnBlogInvestInStockMarketFromPuertoRicoRoute,
   EnBlogIsTrumpOffering5000DollarsRoute: EnBlogIsTrumpOffering5000DollarsRoute,
   EnBlogJobUncertaintySavingBitcoinAutopilotRoute:
     EnBlogJobUncertaintySavingBitcoinAutopilotRoute,

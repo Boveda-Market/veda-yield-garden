@@ -70,10 +70,11 @@ import btcUsdCover from "@/assets/blog/cambio-bitcoin-a-dolar.jpg.asset.json";
 import goldReserveCover from "@/assets/blog/gold-to-bitcoin-reserve.jpg.asset.json";
 import personalReserveCover from "@/assets/blog/personal-bitcoin-reserve.jpg.asset.json";
 
+import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json";
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
   "/blog/por-que-el-apr-es-tan-alto": "booth",
@@ -92,6 +93,7 @@ export const HERO_BY_PATH: Record<string, Scene> = {
   "/blog/comision-transferir-cash-app-al-banco": "cashapp",
   "/blog/cargo-balance-minimo-banco-puerto-rico": "minbalance",
   "/blog/que-hacer-despues-de-ganar-en-un-casino": "casino",
+  "/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico": "stockspr",
   "/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico": "cashpenny",
   "/blog/ahorrar-sin-perder-ath-movil-puerto-rico": "athsavings",
   "/blog/como-reparar-credito-usando-chatgpt-puerto-rico": "creditchatgpt",
@@ -254,6 +256,13 @@ const COVERS: Record<Scene, Cover> = {
     altEn: "Ink-and-watercolor illustration: a man on his couch looks at a prize with confetti on his phone and places a stack of gold coins into a vault marked with the Bitcoin symbol; a palm tree, the sea and the moon appear through the window.",
     capEs: "Escena ilustrativa: el premio rinde más cuando sale del casino y tiene un plan.",
     capEn: "Illustrative scene: a win goes further once it leaves the casino and has a plan.",
+  },
+  stockspr: {
+    url: stocksPrCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una mujer en una cocina del Viejo San Juan compara un periódico con gráficas de la bolsa que suben y bajan, junto a monedas apiladas, con un celular que muestra una bóveda y una flecha verde; por la ventana se ven casas de colores, una garita y el mar.",
+    altEn: "Ink-and-watercolor illustration: a woman in an Old San Juan kitchen compares a newspaper with jagged stock charts and stacked coins against a phone showing a vault and a green arrow; colorful houses, a sentry box and the sea appear through the window.",
+    capEs: "Escena ilustrativa: antes de entrar a la bolsa, compara costos y opciones.",
+    capEn: "Illustrative scene: before jumping into stocks, compare costs and options.",
   },
   cashpenny: {
     url: cashPennyCover.url, width: 1792, height: 1008,

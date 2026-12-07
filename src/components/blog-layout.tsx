@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico", toEn: "/en/blog/invest-in-stock-market-from-puerto-rico", date: "2026-12-07", minutes: 6, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Cómo invertir en la bolsa de valores desde Puerto Rico: guía para principiantes (y por qué no siempre es la mejor opción para empezar)",
+    titleEn: "How to Invest in the Stock Market from Puerto Rico: Beginner's Guide (and Smarter Alternatives)",
+    desc: "Sí se puede invertir en la bolsa desde Puerto Rico. Cómo empezar en 3 pasos, cuánto cuestan las comisiones fijas si empiezas con poco y qué alternativas tienes desde $20.",
+    descEn: "Yes, you can invest in stocks from Puerto Rico. How to start in 3 steps, what fixed fees cost when you start small and which alternatives you have from $20.",
+  },
+  {
     to: "/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico", toEn: "/en/blog/goodbye-cash-puerto-rico-penny-law", date: "2026-12-07", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Adiós al dinero en efectivo? La nueva ley del centavo en Puerto Rico y por qué el cambio digital te conviene más",
