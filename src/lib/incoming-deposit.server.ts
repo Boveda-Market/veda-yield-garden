@@ -1,4 +1,3 @@
-import { getRequestHeader } from "@tanstack/react-start/server";
 import { PublicKey } from "@solana/web3.js";
 import { z } from "zod";
 import { supabaseAdmin as db } from "@/integrations/supabase/client.server";
@@ -19,10 +18,9 @@ const pairMatches = (s: { depositCoin: string; depositNetwork: string; settleCoi
 function affiliate() { const id = process.env["SIDESHIFT_ACCOUNT_ID"]; if (!id || !process.env["SIDESHIFT_SECRET"]) throw new Error("La recepción no está disponible ahora."); return id; }
 async function call(path: string, body?: unknown) {
   affiliate();
-  const ip = getRequestHeader("cf-connecting-ip") ?? getRequestHeader("x-forwarded-for")?.split(",")[0]?.trim();
   const method = body ? "POST" : "GET", serialized = body ? JSON.stringify(body) : "";
   const auth = sideshiftAuth(process.env["SIDESHIFT_SECRET"] ?? "", method, `/api/v2${path}`, serialized);
-  const r = await fetch(`https://sideshift.ai/api/v2${path}`, { method, headers: { "content-type": "application/json", ...auth, ...(ip ? { "x-user-ip": ip } : {}) }, ...(body ? { body: serialized } : {}), signal: AbortSignal.timeout(15_000) });
+  const r = await fetch(`https://sideshift.ai/api/v2${path}`, { method, headers: { "content-type": "application/json", ...auth }, ...(body ? { body: serialized } : {}), signal: AbortSignal.timeout(15_000) });
   if (!r.ok) { console.error("incoming provider", r.status); throw new Error("El proveedor no pudo preparar la recepción. Comprueba la disponibilidad en tu región."); }
   return r.json() as Promise<unknown>;
 }

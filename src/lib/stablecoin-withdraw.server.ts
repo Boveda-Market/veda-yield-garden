@@ -1,4 +1,3 @@
-import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { supabaseAdmin as db } from "@/integrations/supabase/client.server";
 import { PYUSD_PAIR, compatibleAddress, destinationName, hasProviderDeposit, providerAmountAllowed, quoteFresh, unitDollars, withdrawalAmounts, withdrawalOutcome, type PyusdDestination } from "./stablecoin-withdraw";
@@ -12,8 +11,7 @@ function credentials() {
 }
 async function request(path: string, body?: unknown) {
   credentials();
-  const ip = getRequestHeader("cf-connecting-ip") ?? getRequestHeader("x-forwarded-for")?.split(",")[0]?.trim();
-  const r = await fetch(`${API}${path}`, { method: body ? "POST" : "GET", headers: { "content-type": "application/json", ...(ip ? { "x-user-ip": ip } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(15_000) });
+  const r = await fetch(`${API}${path}`, { method: body ? "POST" : "GET", headers: { "content-type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(15_000) });
   if (!r.ok) throw new Error("El proveedor no pudo preparar el retiro. Comprueba su disponibilidad en tu región e inténtalo más tarde.");
   return r.json() as Promise<unknown>;
 }
