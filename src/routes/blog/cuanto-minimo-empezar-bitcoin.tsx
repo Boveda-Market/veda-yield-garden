@@ -34,6 +34,7 @@ const ES = <>
     <li>Desconfía de quien promete hacerte millonario: lee <Link to="/blog/mito-hacerse-millonario-cripto-leyes">el mito de hacerse millonario con cripto</Link>.</li>
   </ol>
   <p>¿Dudas entre Bitcoin y algo más estable? Compara en <Link to="/blog/ahorrar-en-bitcoin-o-dolares-digitales">¿ahorrar en Bitcoin o en dólares digitales?</Link></p>
+  <p>¿Quieres empezar sin enredos? Lee <Link to="/blog/bitcoin-sin-saber-de-cripto-reserva-desde-20">cómo crear tu reserva de Bitcoin desde $20 sin saber de cripto</Link>.</p>
   <Callout>El valor de Bitcoin sube y baja; no está asegurado y puedes perder dinero.</Callout>
   <p className="text-sm text-muted-foreground">Fuente consultada el 30 de noviembre de 2026: SEC, Investor.gov (alerta sobre criptoactivos).</p>
 </>;
@@ -61,6 +62,7 @@ const EN = <>
     <li>Be wary of anyone promising to make you rich: read <Link to="/en/blog/myth-getting-rich-overnight-crypto-laws">the get-rich-with-crypto myth</Link>.</li>
   </ol>
   <p>Torn between Bitcoin and something steadier? Compare in <Link to="/en/blog/save-in-bitcoin-or-digital-dollars">save in Bitcoin or digital dollars?</Link></p>
+  <p>Want to start without the tech headaches? Read <Link to="/en/blog/bitcoin-without-crypto-know-how-reserve-from-20">how to build your Bitcoin reserve from $20 without crypto know-how</Link>.</p>
   <Callout>Bitcoin's value goes up and down; it is not insured and you can lose money.</Callout>
   <p className="text-sm text-muted-foreground">Source consulted on November 30, 2026: SEC, Investor.gov (crypto asset alert).</p>
 </>;

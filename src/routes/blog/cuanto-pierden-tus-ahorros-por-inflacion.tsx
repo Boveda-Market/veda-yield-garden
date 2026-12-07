@@ -27,6 +27,7 @@ const ES = <>
   <p>Lee <Link to="/blog/ahorrar-pesos-o-dolares-republica-dominicana">¿pesos o dólares para cada meta en República Dominicana?</Link> y <Link to="/blog/ahorrar-en-dolares-desde-colombia">ahorrar en dólares desde Colombia</Link>.</p>
   <h2>Cómo ganarle (o empatarle) a la inflación</h2>
   <p>Compara el rendimiento neto de tu ahorro con la inflación: si tu cuenta paga 2% y la inflación es 6.30%, sigues perdiendo poder de compra. Revisa <Link to="/blog/ahorrar-vs-invertir">ahorrar o invertir</Link> para separar emergencias de metas, y si te interesa guardar una parte en dólares, mira <Link to="/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos">cómo tener dólares en el celular</Link>.</p>
+  <p>¿Quieres empezar sin enredos? Lee <Link to="/blog/bitcoin-sin-saber-de-cripto-reserva-desde-20">cómo crear tu reserva de Bitcoin desde $20 sin saber de cripto</Link>.</p>
   <Callout>Los dólares digitales con rendimiento no están garantizados ni asegurados; puedes perder dinero.</Callout>
   <p className="text-sm text-muted-foreground">Fuentes consultadas el 30 de noviembre de 2026: DANE (IPC) y Banco Central de la República Dominicana (informe IPC de octubre de 2026).</p>
 </>;
@@ -46,6 +47,7 @@ const EN = <>
   <p>Read <Link to="/en/blog/save-pesos-or-dollars-dominican-republic">pesos or dollars for each goal in the Dominican Republic?</Link> and <Link to="/en/blog/saving-dollars-from-colombia">saving dollars from Colombia</Link>.</p>
   <h2>Beating (or matching) inflation</h2>
   <p>Compare your savings' net yield with inflation: if your account pays 2% and inflation is 6.30%, you're still losing buying power. See <Link to="/en/blog/saving-vs-investing">saving vs. investing</Link> to separate emergencies from goals, and if you want to keep part in dollars, see <Link to="/en/blog/dollars-on-your-phone-without-us-bank-account">how to hold dollars on your phone</Link>.</p>
+  <p>Want to start without the tech headaches? Read <Link to="/en/blog/bitcoin-without-crypto-know-how-reserve-from-20">how to build your Bitcoin reserve from $20 without crypto know-how</Link>.</p>
   <Callout>Digital dollars with yield are not guaranteed or insured; you can lose money.</Callout>
   <p className="text-sm text-muted-foreground">Sources consulted on November 30, 2026: DANE (CPI) and Central Bank of the Dominican Republic (October 2026 CPI report).</p>
 </>;

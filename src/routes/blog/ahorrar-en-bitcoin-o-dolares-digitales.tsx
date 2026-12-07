@@ -32,6 +32,7 @@ const ES = <>
     <li>Si te preocupa la inflación, lee <Link to="/blog/cuanto-pierden-tus-ahorros-por-inflacion">cuánto pierden tus ahorros por inflación</Link>.</li>
   </ul>
   <p>En resumen: dólares digitales para lo que necesitas cerca y estable; Bitcoin, si acaso, para una parte que puedas dejar quieta mucho tiempo. Decide con calma y sin revolú.</p>
+  <p>¿Quieres empezar sin enredos? Lee <Link to="/blog/bitcoin-sin-saber-de-cripto-reserva-desde-20">cómo crear tu reserva de Bitcoin desde $20 sin saber de cripto</Link>.</p>
   <Callout>Ni los dólares digitales ni Bitcoin están asegurados como un depósito bancario; puedes perder dinero.</Callout>
   <p className="text-sm text-muted-foreground">Fuente consultada el 30 de noviembre de 2026: SEC, Investor.gov (alerta sobre criptoactivos).</p>
 </>;
@@ -57,6 +58,7 @@ const EN = <>
     <li>If inflation worries you, read <Link to="/en/blog/how-much-savings-lose-to-inflation">how much your savings lose to inflation</Link>.</li>
   </ul>
   <p>In short: digital dollars for what you need soon and stable; Bitcoin, if at all, for a part you can leave alone for a long time. Decide calmly, without the «revolú».</p>
+  <p>Want to start without the tech headaches? Read <Link to="/en/blog/bitcoin-without-crypto-know-how-reserve-from-20">how to build your Bitcoin reserve from $20 without crypto know-how</Link>.</p>
   <Callout>Neither digital dollars nor Bitcoin are insured like a bank deposit; you can lose money.</Callout>
   <p className="text-sm text-muted-foreground">Source consulted on November 30, 2026: SEC, Investor.gov (crypto asset alert).</p>
 </>;
