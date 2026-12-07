@@ -320,10 +320,10 @@ export const POSTS = [
   {
     to: "/blog/ath-movil-o-dolares-digitales", toEn: "/en/blog/ath-movil-or-digital-dollars", date: "2026-11-30", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
-    title: "ATH Móvil vs. dólares digitales: límites de envío, transferencias fuera de Puerto Rico y cuál te conviene",
-    titleEn: "ATH Móvil vs. Digital Dollars: Sending Limits, Off-Island Transfers and Which One Fits You",
-    desc: "Comparativa directa desde Puerto Rico: qué hacer cuando llegas al límite diario, cómo enviar dinero a familiares fuera de la isla y dónde gana cada opción.",
-    descEn: "A direct comparison from Puerto Rico: what to do when you hit the daily limit, how to send money to family off the island and where each option wins.",
+    title: "ATH Móvil vs. dólares digitales: qué hacer cuando llegas al límite de $500 y cuál te conviene",
+    titleEn: "ATH Móvil vs. Digital Dollars: What to Do When You Hit the $500 Limit and Which One Fits You",
+    desc: "Comparativa directa desde Puerto Rico: qué hacer cuando llegas al límite diario de $500 de ATH Móvil, cómo enviar dinero a familiares fuera de la isla y dónde gana cada opción.",
+    descEn: "A direct comparison from Puerto Rico: what to do when you hit ATH Móvil's $500 daily limit, how to send money to family off the island and where each option wins.",
   },
   {
     to: "/blog/mejores-intereses-ahorro-puerto-rico", toEn: "/en/blog/best-savings-interest-puerto-rico", date: "2026-11-30", minutes: 5, author: "sofia",
