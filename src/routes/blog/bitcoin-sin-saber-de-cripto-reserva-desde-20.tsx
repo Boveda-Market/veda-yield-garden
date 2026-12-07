@@ -27,7 +27,7 @@ const ES = <>
     "Listo: tu Bóveda Bitcoin queda activa y Sofía te avisa cómo va.",
   ]} />
   <h2>Tu dinero sigue siendo tuyo</h2>
-  <p>Bóveda es intermediaria: no guarda tu dinero por ti y no queda atado a plazos. Puedes ver tu saldo en dólares y retirar cuando lo decidas con la <Link to="/guias/retirar-coinbase">guía para retirar a tu banco</Link>. Si quieres conocer el mecanismo con más detalle, lee <Link to="/reserva-bitcoin">cómo funciona la Reserva Bitcoin</Link>.</p>
+  <p>Bóveda es intermediaria: no guarda tu dinero por ti y no queda atado a plazos. Puedes ver tu saldo en dólares y retirar cuando lo decidas con la <Link to="/guias/retirar-coinbase">guía para retirar a tu banco</Link>. Si quieres conocer el mecanismo con más detalle, lee <Link to="/blog/como-funciona-boveda-bitcoin">cómo funciona la Reserva Bitcoin</Link>.</p>
   <Callout><strong>Importante:</strong> el precio de Bitcoin sube y baja, los intereses varían y no están garantizados, y los dólares digitales no son un depósito asegurado por la FDIC. Empieza con una cantidad que puedas dejar quieta un buen tiempo.</Callout>
   <h2>Preguntas frecuentes</h2>
   <h3>¿Qué pasa si el precio de Bitcoin baja?</h3>
@@ -60,7 +60,7 @@ const EN = <>
     "Done: your Bitcoin vault is active and Sofía keeps you posted.",
   ]} />
   <h2>Your money stays yours</h2>
-  <p>Bóveda is an intermediary: it doesn't hold your money for you and nothing is locked into terms. You can see your balance in dollars and withdraw whenever you decide with the <Link to="/en/guides/withdraw-to-coinbase">guide to withdraw to your bank</Link>. For more detail on the mechanism, read <Link to="/en/bitcoin-reserve">how the Bitcoin Reserve works</Link>.</p>
+  <p>Bóveda is an intermediary: it doesn't hold your money for you and nothing is locked into terms. You can see your balance in dollars and withdraw whenever you decide with the <Link to="/en/guides/withdraw-to-coinbase">guide to withdraw to your bank</Link>. For more detail on the mechanism, read <Link to="/en/blog/how-bitcoin-vault-works">how the Bitcoin Reserve works</Link>.</p>
   <Callout><strong>Important:</strong> Bitcoin's price goes up and down, interest varies and isn't guaranteed, and digital dollars aren't an FDIC-insured deposit. Start with an amount you can leave alone for a good while.</Callout>
   <h2>Frequently asked questions</h2>
   <h3>What if Bitcoin's price drops?</h3>

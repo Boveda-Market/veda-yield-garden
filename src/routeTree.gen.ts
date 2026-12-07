@@ -73,6 +73,7 @@ import { Route as BlogCambioDeBitcoinADolarRouteImport } from './routes/blog/cam
 import { Route as BlogCargoBalanceMinimoBancoPuertoRicoRouteImport } from './routes/blog/cargo-balance-minimo-banco-puerto-rico'
 import { Route as BlogChatgptSepararDineroDelChequeSinCompartirDatosRouteImport } from './routes/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
 import { Route as BlogComisionTransferirCashAppAlBancoRouteImport } from './routes/blog/comision-transferir-cash-app-al-banco'
+import { Route as BlogComoFuncionaBovedaBitcoinRouteImport } from './routes/blog/como-funciona-boveda-bitcoin'
 import { Route as BlogComoRepararCreditoUsandoChatgptPuertoRicoRouteImport } from './routes/blog/como-reparar-credito-usando-chatgpt-puerto-rico'
 import { Route as BlogComprarCasaPuertoRicoRouteImport } from './routes/blog/comprar-casa-puerto-rico'
 import { Route as BlogCuantoCuestaEmpezarAppParaGanarDineroRouteImport } from './routes/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
@@ -212,6 +213,7 @@ import { Route as EnBlogFromMicroloansToMicroSavingsRouteImport } from './routes
 import { Route as EnBlogGoodbyeCashPuertoRicoPennyLawRouteImport } from './routes/en/blog/goodbye-cash-puerto-rico-penny-law'
 import { Route as EnBlogHighYieldSavingsPuertoRicoRouteImport } from './routes/en/blog/high-yield-savings-puerto-rico'
 import { Route as EnBlogHomeBuyingAssistancePuertoRicoRouteImport } from './routes/en/blog/home-buying-assistance-puerto-rico'
+import { Route as EnBlogHowBitcoinVaultWorksRouteImport } from './routes/en/blog/how-bitcoin-vault-works'
 import { Route as EnBlogHowMuchSavingsLoseToInflationRouteImport } from './routes/en/blog/how-much-savings-lose-to-inflation'
 import { Route as EnBlogHowSavingAtACreditUnionWorksRouteImport } from './routes/en/blog/how-saving-at-a-credit-union-works'
 import { Route as EnBlogInvestInStockMarketFromPuertoRicoRouteImport } from './routes/en/blog/invest-in-stock-market-from-puerto-rico'
@@ -641,6 +643,12 @@ const BlogComisionTransferirCashAppAlBancoRoute =
   BlogComisionTransferirCashAppAlBancoRouteImport.update({
     id: '/blog/comision-transferir-cash-app-al-banco',
     path: '/blog/comision-transferir-cash-app-al-banco',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogComoFuncionaBovedaBitcoinRoute =
+  BlogComoFuncionaBovedaBitcoinRouteImport.update({
+    id: '/blog/como-funciona-boveda-bitcoin',
+    path: '/blog/como-funciona-boveda-bitcoin',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute =
@@ -1433,6 +1441,12 @@ const EnBlogHomeBuyingAssistancePuertoRicoRoute =
     path: '/en/blog/home-buying-assistance-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogHowBitcoinVaultWorksRoute =
+  EnBlogHowBitcoinVaultWorksRouteImport.update({
+    id: '/en/blog/how-bitcoin-vault-works',
+    path: '/en/blog/how-bitcoin-vault-works',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogHowMuchSavingsLoseToInflationRoute =
   EnBlogHowMuchSavingsLoseToInflationRouteImport.update({
     id: '/en/blog/how-much-savings-lose-to-inflation',
@@ -1990,6 +2004,7 @@ export interface FileRoutesByFullPath {
   '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
   '/blog/comision-transferir-cash-app-al-banco': typeof BlogComisionTransferirCashAppAlBancoRoute
+  '/blog/como-funciona-boveda-bitcoin': typeof BlogComoFuncionaBovedaBitcoinRoute
   '/blog/como-reparar-credito-usando-chatgpt-puerto-rico': typeof BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
   '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero': typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
@@ -2129,6 +2144,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/goodbye-cash-puerto-rico-penny-law': typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
+  '/en/blog/how-bitcoin-vault-works': typeof EnBlogHowBitcoinVaultWorksRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
   '/en/blog/invest-in-stock-market-from-puerto-rico': typeof EnBlogInvestInStockMarketFromPuertoRicoRoute
@@ -2280,6 +2296,7 @@ export interface FileRoutesByTo {
   '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
   '/blog/comision-transferir-cash-app-al-banco': typeof BlogComisionTransferirCashAppAlBancoRoute
+  '/blog/como-funciona-boveda-bitcoin': typeof BlogComoFuncionaBovedaBitcoinRoute
   '/blog/como-reparar-credito-usando-chatgpt-puerto-rico': typeof BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
   '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero': typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
@@ -2419,6 +2436,7 @@ export interface FileRoutesByTo {
   '/en/blog/goodbye-cash-puerto-rico-penny-law': typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
+  '/en/blog/how-bitcoin-vault-works': typeof EnBlogHowBitcoinVaultWorksRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
   '/en/blog/invest-in-stock-market-from-puerto-rico': typeof EnBlogInvestInStockMarketFromPuertoRicoRoute
@@ -2571,6 +2589,7 @@ export interface FileRoutesById {
   '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
   '/blog/comision-transferir-cash-app-al-banco': typeof BlogComisionTransferirCashAppAlBancoRoute
+  '/blog/como-funciona-boveda-bitcoin': typeof BlogComoFuncionaBovedaBitcoinRoute
   '/blog/como-reparar-credito-usando-chatgpt-puerto-rico': typeof BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
   '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero': typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
@@ -2710,6 +2729,7 @@ export interface FileRoutesById {
   '/en/blog/goodbye-cash-puerto-rico-penny-law': typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
+  '/en/blog/how-bitcoin-vault-works': typeof EnBlogHowBitcoinVaultWorksRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
   '/en/blog/invest-in-stock-market-from-puerto-rico': typeof EnBlogInvestInStockMarketFromPuertoRicoRoute
@@ -2863,6 +2883,7 @@ export interface FileRouteTypes {
     | '/blog/cargo-balance-minimo-banco-puerto-rico'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
     | '/blog/comision-transferir-cash-app-al-banco'
+    | '/blog/como-funciona-boveda-bitcoin'
     | '/blog/como-reparar-credito-usando-chatgpt-puerto-rico'
     | '/blog/comprar-casa-puerto-rico'
     | '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
@@ -3002,6 +3023,7 @@ export interface FileRouteTypes {
     | '/en/blog/goodbye-cash-puerto-rico-penny-law'
     | '/en/blog/high-yield-savings-puerto-rico'
     | '/en/blog/home-buying-assistance-puerto-rico'
+    | '/en/blog/how-bitcoin-vault-works'
     | '/en/blog/how-much-savings-lose-to-inflation'
     | '/en/blog/how-saving-at-a-credit-union-works'
     | '/en/blog/invest-in-stock-market-from-puerto-rico'
@@ -3153,6 +3175,7 @@ export interface FileRouteTypes {
     | '/blog/cargo-balance-minimo-banco-puerto-rico'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
     | '/blog/comision-transferir-cash-app-al-banco'
+    | '/blog/como-funciona-boveda-bitcoin'
     | '/blog/como-reparar-credito-usando-chatgpt-puerto-rico'
     | '/blog/comprar-casa-puerto-rico'
     | '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
@@ -3292,6 +3315,7 @@ export interface FileRouteTypes {
     | '/en/blog/goodbye-cash-puerto-rico-penny-law'
     | '/en/blog/high-yield-savings-puerto-rico'
     | '/en/blog/home-buying-assistance-puerto-rico'
+    | '/en/blog/how-bitcoin-vault-works'
     | '/en/blog/how-much-savings-lose-to-inflation'
     | '/en/blog/how-saving-at-a-credit-union-works'
     | '/en/blog/invest-in-stock-market-from-puerto-rico'
@@ -3443,6 +3467,7 @@ export interface FileRouteTypes {
     | '/blog/cargo-balance-minimo-banco-puerto-rico'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
     | '/blog/comision-transferir-cash-app-al-banco'
+    | '/blog/como-funciona-boveda-bitcoin'
     | '/blog/como-reparar-credito-usando-chatgpt-puerto-rico'
     | '/blog/comprar-casa-puerto-rico'
     | '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
@@ -3582,6 +3607,7 @@ export interface FileRouteTypes {
     | '/en/blog/goodbye-cash-puerto-rico-penny-law'
     | '/en/blog/high-yield-savings-puerto-rico'
     | '/en/blog/home-buying-assistance-puerto-rico'
+    | '/en/blog/how-bitcoin-vault-works'
     | '/en/blog/how-much-savings-lose-to-inflation'
     | '/en/blog/how-saving-at-a-credit-union-works'
     | '/en/blog/invest-in-stock-market-from-puerto-rico'
@@ -3734,6 +3760,7 @@ export interface RootRouteChildren {
   BlogCargoBalanceMinimoBancoPuertoRicoRoute: typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute: typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
   BlogComisionTransferirCashAppAlBancoRoute: typeof BlogComisionTransferirCashAppAlBancoRoute
+  BlogComoFuncionaBovedaBitcoinRoute: typeof BlogComoFuncionaBovedaBitcoinRoute
   BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute: typeof BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute
   BlogComprarCasaPuertoRicoRoute: typeof BlogComprarCasaPuertoRicoRoute
   BlogCuantoCuestaEmpezarAppParaGanarDineroRoute: typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
@@ -3873,6 +3900,7 @@ export interface RootRouteChildren {
   EnBlogGoodbyeCashPuertoRicoPennyLawRoute: typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   EnBlogHighYieldSavingsPuertoRicoRoute: typeof EnBlogHighYieldSavingsPuertoRicoRoute
   EnBlogHomeBuyingAssistancePuertoRicoRoute: typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
+  EnBlogHowBitcoinVaultWorksRoute: typeof EnBlogHowBitcoinVaultWorksRoute
   EnBlogHowMuchSavingsLoseToInflationRoute: typeof EnBlogHowMuchSavingsLoseToInflationRoute
   EnBlogHowSavingAtACreditUnionWorksRoute: typeof EnBlogHowSavingAtACreditUnionWorksRoute
   EnBlogInvestInStockMarketFromPuertoRicoRoute: typeof EnBlogInvestInStockMarketFromPuertoRicoRoute
@@ -4409,6 +4437,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/comision-transferir-cash-app-al-banco'
       fullPath: '/blog/comision-transferir-cash-app-al-banco'
       preLoaderRoute: typeof BlogComisionTransferirCashAppAlBancoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/como-funciona-boveda-bitcoin': {
+      id: '/blog/como-funciona-boveda-bitcoin'
+      path: '/blog/como-funciona-boveda-bitcoin'
+      fullPath: '/blog/como-funciona-boveda-bitcoin'
+      preLoaderRoute: typeof BlogComoFuncionaBovedaBitcoinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/como-reparar-credito-usando-chatgpt-puerto-rico': {
@@ -5384,6 +5419,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogHomeBuyingAssistancePuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/how-bitcoin-vault-works': {
+      id: '/en/blog/how-bitcoin-vault-works'
+      path: '/en/blog/how-bitcoin-vault-works'
+      fullPath: '/en/blog/how-bitcoin-vault-works'
+      preLoaderRoute: typeof EnBlogHowBitcoinVaultWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/how-much-savings-lose-to-inflation': {
       id: '/en/blog/how-much-savings-lose-to-inflation'
       path: '/en/blog/how-much-savings-lose-to-inflation'
@@ -6059,6 +6101,7 @@ const rootRouteChildren: RootRouteChildren = {
     BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute,
   BlogComisionTransferirCashAppAlBancoRoute:
     BlogComisionTransferirCashAppAlBancoRoute,
+  BlogComoFuncionaBovedaBitcoinRoute: BlogComoFuncionaBovedaBitcoinRoute,
   BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute:
     BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute,
   BlogComprarCasaPuertoRicoRoute: BlogComprarCasaPuertoRicoRoute,
@@ -6245,6 +6288,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogHighYieldSavingsPuertoRicoRoute: EnBlogHighYieldSavingsPuertoRicoRoute,
   EnBlogHomeBuyingAssistancePuertoRicoRoute:
     EnBlogHomeBuyingAssistancePuertoRicoRoute,
+  EnBlogHowBitcoinVaultWorksRoute: EnBlogHowBitcoinVaultWorksRoute,
   EnBlogHowMuchSavingsLoseToInflationRoute:
     EnBlogHowMuchSavingsLoseToInflationRoute,
   EnBlogHowSavingAtACreditUnionWorksRoute:

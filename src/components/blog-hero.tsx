@@ -45,6 +45,7 @@ import tasksSavingsAsset from "@/assets/blog/easy-money-tasks-savings.jpg.asset.
 import startCostAsset from "@/assets/blog/app-start-cost-receipt.jpg.asset.json";
 import panDocsAsset from "@/assets/blog/pan-documents-folders.jpg.asset.json";
 import panOnlineAsset from "@/assets/blog/pan-online-office.jpg.asset.json";
+import btcMechanismCover from "@/assets/blog/bitcoin-vault-inside.jpg.asset.json";
 import btcPillarCover from "@/assets/blog/bitcoin-reserve-pillar.jpg.asset.json";
 import fund40Cover from "@/assets/blog/emergency-fund-at-40.jpg.asset.json";
 import sendFamilyCover from "@/assets/blog/send-digital-dollars-family.jpg.asset.json";
@@ -77,9 +78,10 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/como-funciona-boveda-bitcoin": "btcmechanism",
   "/blog/por-que-el-apr-es-tan-alto": "booth",
   "/blog/seguridad-defi-perdida-impermanente-llaves": "defisafety",
   "/blog/dolar-a-peso-colombiano": "usdcop",
@@ -158,6 +160,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  btcmechanism: {
+    url: btcMechanismCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una persona observa una bóveda transparente con monedas de Bitcoin y dólares, flechas de intercambio y pequeños frascos debajo; en la mesa hay un celular y una llave.",
+    altEn: "Ink-and-watercolor illustration: a person examines a transparent vault containing Bitcoin and dollar coins, exchange arrows and small jars below; a phone and key sit on the table.",
+    capEs: "Esquema ilustrativo del intercambio y el reparto: no representa saldos reales ni ganancias garantizadas.",
+    capEn: "Illustrative exchange and distribution model: not real balances or guaranteed earnings.",
+  },
   defisafety: {
     url: defiSafetyCover.url, width: 1920, height: 1008,
     altEs: "Ilustración en tinta y acuarela: una persona revisa su celular junto a una llave protegida y dos frascos con monedas de Bitcoin y dólares.",

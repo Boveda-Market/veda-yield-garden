@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/como-funciona-boveda-bitcoin", toEn: "/en/blog/how-bitcoin-vault-works", date: "2026-12-07", minutes: 8, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Cómo funciona la Bóveda Bitcoin por dentro: intereses, mantenimiento y riesgos",
+    titleEn: "How the Bitcoin Vault Works: Interest, Maintenance and Risks",
+    desc: "Qué ocurre al depositar desde $20, por qué se usa cbBTC, de dónde salen los intereses y qué puede hacer el Piloto automático. Control, riesgos y salida explicados.",
+    descEn: "What happens when you deposit from $20, why cbBTC is used, where interest comes from and what Autopilot can do. Control, risks and withdrawals explained.",
+  },
+  {
     to: "/blog/bitcoin-sin-saber-de-cripto-reserva-desde-20", toEn: "/en/blog/bitcoin-without-crypto-know-how-reserve-from-20", date: "2026-12-07", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Quieres tener Bitcoin pero no entiendes de cripto? Cómo crear tu reserva desde $20 sin enredos técnicos",

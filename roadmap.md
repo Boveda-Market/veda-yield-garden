@@ -1,5 +1,10 @@
 # Roadmap
 
+## Artículo explicativo de la Bóveda Bitcoin
+- [x] Redactar artículo ES/EN sobre mecanismo, cbBTC, mantenimiento, control y riesgos, con fuentes y enlaces de entrada/salida.
+- [x] Generar portada en tinta y acuarela, registrar el artículo y sustituir el enlace del pilar en ambos idiomas.
+- [x] Navegación pilar → artículo y blog → artículo verificada ES celular/EN web, portada cargada y metadatos correctos, sin errores de navegador; 8 pruebas pasan y compilación correcta. Guardado sin publicar.
+
 ## Avisos de supervisión: billeteras y trabajo automático
 - [x] Corregir creación/selección de billetera para cuentas externas, conservando Google/email y pertenencia; 28 pruebas pasan y compilación correcta. Sin sesión Privy real para verificar acceso Phantom; no se movieron fondos ni se publicó.
 - [x] Preparar nueve tareas independientes con respuesta rápida registrada, cursores y concesiones privados; Piloto acotado por billetera y presupuesto antes de nuevas firmas. 126 pruebas pasan y compilación correcta; entrada real local rechaza visitantes/overrides y no inicia trabajo sin continuación disponible. Sin firmas ni movimientos reales.

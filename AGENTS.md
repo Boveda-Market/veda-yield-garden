@@ -76,6 +76,7 @@ use the editor.
 - Public onboarding shares WelcomeFold and ES/EN explanation/access pages; keep campaign URLs and the existing EntryAccess authentication engine so the three-step funnel changes presentation, not authorization.
 - Protocol-history blog articles reuse PostLayout/postHead with bilingual leaf routes and cite primary sources; educational diagrams must not imply live pool data.
 - Blog illustration rules follow src/components/AGENTS.md.
+- Product-mechanism posts reuse PostLayout/postHead and reciprocal ES/EN pillar links; distinguish pool income, authorized maintenance and issuer risks so educational copy does not imply guaranteed capital protection.
 - Share Sofía controls.
 - Funding safety follows src/lib/AGENTS.md.
 
