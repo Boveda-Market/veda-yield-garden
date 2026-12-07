@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/bitcoin-sin-saber-de-cripto-reserva-desde-20", toEn: "/en/blog/bitcoin-without-crypto-know-how-reserve-from-20", date: "2026-12-07", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "¿Quieres tener Bitcoin pero no entiendes de cripto? Cómo crear tu reserva desde $20 sin enredos técnicos",
+    titleEn: "Want Bitcoin but Don't Understand Crypto? How to Start Your Reserve from $20 Without the Tech Hassle",
+    desc: "No necesitas un Bitcoin entero ni saber de gráficas o llaves. Empieza tu reserva con $20: Bóveda la crea y la mantiene por ti, y Sofía te acompaña.",
+    descEn: "You don't need a whole Bitcoin or to know charts or keys. Start your reserve with $20: Bóveda creates and maintains it for you, and Sofía walks with you.",
+  },
+  {
     to: "/blog/fondo-de-emergencia-a-los-40-empezar-de-cero", toEn: "/en/blog/emergency-fund-at-40-starting-from-zero", date: "2026-12-07", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Cómo crear un fondo de emergencia a los 40 si empiezas de cero (y por qué nunca es tarde)",

@@ -48,6 +48,7 @@ const ES = <>
   <p>Tienen ventajas y riesgos. Lo comparamos con el banco en <Link to="/blog/mejores-intereses-ahorro-puerto-rico">los mejores intereses de ahorro en Puerto Rico</Link>.</p>
   <h3>¿Es muy tarde para empezar a los 45 o a los 50?</h3>
   <p>No. Mientras antes tengas tu primer colchón, antes dejas de vivir con miedo a los imprevistos.</p>
+  <p>Cuando ya tengas tu colchón, puedes apartar una parte pequeña para el largo plazo: <Link to="/blog/bitcoin-sin-saber-de-cripto-reserva-desde-20">cómo crear tu reserva de Bitcoin desde $20 sin enredos técnicos</Link>.</p>
   <p><Link to="/portfolio" className="font-semibold text-primary underline">Empieza tu fondo con Sofía desde $20 →</Link></p>
 </>;
 
@@ -91,5 +92,6 @@ const EN = <>
   <p>They have advantages and risks. We compare them with banks in <Link to="/en/blog/best-savings-interest-puerto-rico">the best savings interest in Puerto Rico</Link>.</p>
   <h3>Is it too late to start at 45 or 50?</h3>
   <p>No. The sooner you have your first cushion, the sooner you stop living in fear of surprises.</p>
+  <p>Once your cushion is in place, you can set a small part aside for the long term: <Link to="/en/blog/bitcoin-without-crypto-know-how-reserve-from-20">how to start your Bitcoin reserve from $20 without the tech hassle</Link>.</p>
   <p><Link to="/portfolio" className="font-semibold text-primary underline">Start your fund with Sofía from $20 →</Link></p>
 </>;
