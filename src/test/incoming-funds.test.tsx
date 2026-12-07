@@ -43,11 +43,10 @@ describe("incoming funds flow", () => {
     expect(mocks.start).toHaveBeenCalledTimes(2);
   });
   it("closing the pending screen never cancels the quote and reopening restores tracking", async () => {
-    const close = vi.fn();
     mocks.resume.mockResolvedValue(entry);
-    const first = mount(undefined, close);
-    fireEvent.click(await screen.findByRole("button", { name: "Entendido" }));
-    expect(close).toHaveBeenCalledOnce();
+    const first = mount();
+    await screen.findByRole("button", { name: "Cancelar cotización" });
+    expect(screen.queryByRole("button", { name: "Entendido" })).not.toBeInTheDocument();
     expect(mocks.cancel).not.toHaveBeenCalled();
     first.unmount(); mount();
     await screen.findByText("Esperando la transferencia…");
