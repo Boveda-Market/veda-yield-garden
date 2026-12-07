@@ -21,8 +21,10 @@ const ES = <>
     <li><strong>Después:</strong> un mes de gastos básicos, y desde ahí sigues subiendo.</li>
   </ul>
   <p>Cada escalón que alcanzas te da tranquilidad de verdad. Si además tienes deudas de tarjeta, lee <Link to="/blog/ahorrar-o-pagar-deudas">¿ahorrar o pagar deudas?</Link> para repartir bien lo que tienes.</p>
+  <p>¿Fondo de emergencia o inversión? Son cosas distintas: lo explicamos en <Link to="/blog/ahorrar-vs-invertir">ahorrar vs. invertir</Link>. Y si los préstamos rápidos te han sacado de apuros, mira <Link to="/blog/de-microprestamos-a-microahorro">de micropréstamos a microahorro</Link>.</p>
   <h2>Por qué no dejarlo en la cuenta de cheques</h2>
   <p>El dinero que está junto al de los gastos diarios se gasta sin que te des cuenta. Y una cuenta de cheques normalmente no te paga casi nada.</p>
+  <p>Si usas ATH Móvil para todo, lee <Link to="/blog/ahorrar-sin-perder-ath-movil-puerto-rico">cómo ahorrar sin perder ATH Móvil</Link>; y si tu banco te cobra por tener poco saldo, mira <Link to="/blog/cargo-balance-minimo-banco-puerto-rico">el cargo por balance mínimo</Link>.</p>
   <p>Separar tu fondo en un lugar aparte cumple dos funciones: lo proteges de ti mismo y lo pones a trabajar.</p>
   <h2>La opción de la Bóveda inteligente con Sofía</h2>
   <p>En Bóveda Market guardas tu fondo en <strong>dólares digitales</strong> dentro de una Bóveda inteligente:</p>
@@ -62,8 +64,10 @@ const EN = <>
     <li><strong>Next:</strong> one month of basic expenses, and keep climbing from there.</li>
   </ul>
   <p>Every step you reach brings real peace of mind. If you also carry card debt, read <Link to="/en/blog/save-or-pay-off-debt">save or pay off debt?</Link> to split what you have wisely.</p>
+  <p>Emergency fund or investment? They're different things: see <Link to="/en/blog/saving-vs-investing">saving vs. investing</Link>. And if quick loans have bailed you out before, read <Link to="/en/blog/from-microloans-to-micro-savings">from microloans to micro-savings</Link>.</p>
   <h2>Why not leave it in your checking account</h2>
   <p>Money sitting next to your everyday spending gets spent without you noticing. And a checking account usually pays almost nothing.</p>
+  <p>If you use ATH Móvil for everything, read <Link to="/en/blog/save-without-losing-ath-movil-puerto-rico">how to save without losing ATH Móvil</Link>; and if your bank charges you for a low balance, see <Link to="/en/blog/minimum-balance-fee-bank-puerto-rico">minimum balance fees</Link>.</p>
   <p>Keeping your fund somewhere separate does two things: it protects it from you and puts it to work.</p>
   <h2>The smart vault option with Sofía</h2>
   <p>In Bóveda Market you keep your fund in <strong>digital dollars</strong> inside a smart vault:</p>

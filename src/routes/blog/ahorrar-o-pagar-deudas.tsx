@@ -52,6 +52,7 @@ const ES = <>
     <p>Ese costo está en tu contrato. Un rendimiento de ahorro o inversión, en cambio, puede cambiar y no está garantizado. Si tienes varias deudas, una regla común es pagar el mínimo de todas y mandar el extra a la de mayor tasa.</p>
     <p>Si quieres ver cuánto pesan los cargos pequeños, lee <Link to="/blog/de-microprestamos-a-microahorro">de micropréstamos a microahorro</Link>.</p>
   </section>
+  <p>Si empiezas de cero, mira <Link to="/blog/fondo-de-emergencia-a-los-40-empezar-de-cero">cómo crear un fondo de emergencia a los 40 paso a paso</Link>.</p>
   <Callout>No mantengas una deuda cara esperando que una bóveda rinda más: una cosa es segura, la otra no.</Callout>
 
   <section><h2>Un plan pequeño que puedas repetir</h2>
@@ -107,6 +108,7 @@ const EN = <>
     <p>That cost is in your contract. A savings or investment return, on the other hand, can change and isn't guaranteed. If you have several debts, a common rule is to pay the minimum on all of them and send the extra to the one with the highest rate.</p>
     <p>To see how much small fees weigh, read <Link to="/en/blog/from-microloans-to-micro-savings">from microloans to micro-savings</Link>.</p>
   </section>
+  <p>Starting from zero? See <Link to="/en/blog/emergency-fund-at-40-starting-from-zero">how to build an emergency fund at 40, step by step</Link>.</p>
   <Callout>Don't keep costly debt hoping a vault will earn more: one is certain, the other isn't.</Callout>
 
   <section><h2>A small plan you can repeat</h2>

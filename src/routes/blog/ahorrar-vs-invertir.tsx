@@ -44,6 +44,7 @@ const ES = <>
     ]} />
     <p>Si tienes deudas caras, compara su costo antes de asumir más riesgo. Esperar muchos años tampoco garantiza recuperar una inversión.</p>
   </section>
+  <p>Antes de invertir, arma tu colchón: <Link to="/blog/fondo-de-emergencia-a-los-40-empezar-de-cero">cómo crear un fondo de emergencia a los 40 si empiezas de cero</Link>.</p>
   <Callout>Una emergencia no debería obligarte a descubrir cuánto riesgo habías tomado.</Callout>
 
   <section><h2>Dólares digitales, bóvedas y Bitcoin no son lo mismo</h2>
@@ -91,6 +92,7 @@ const EN = <>
     ]} />
     <p>If you have expensive debt, compare its cost before taking on more risk. Waiting many years doesn't guarantee getting an investment back either.</p>
   </section>
+  <p>Before investing, build your cushion: <Link to="/en/blog/emergency-fund-at-40-starting-from-zero">how to build an emergency fund at 40 starting from zero</Link>.</p>
   <Callout>An emergency shouldn't be how you discover how much risk you took.</Callout>
 
   <section><h2>Digital dollars, vaults and Bitcoin are not the same</h2>
