@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Gift, Share2, ChevronRight, Copy, Check, Users, Wallet, Flame, Pencil } from "lucide-react";
+import { Gift, Share2, ChevronRight, Copy, Check, Users, Wallet, Flame, Pencil, QrCode } from "lucide-react";
 import { Dialog, DialogTitle } from "@/components/ui/dialog";
 import { ActionSheetContent } from "@/components/ui/action-sheet";
 import { useQuery } from "@tanstack/react-query";
@@ -72,6 +72,7 @@ export function InviteHero({ link, code, referred, pending, preview, onCopied, r
   const t = useT();
   const [copied, setCopied] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
   const [draft, setDraft] = useState(code);
   const [editMsg, setEditMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -105,7 +106,12 @@ export function InviteHero({ link, code, referred, pending, preview, onCopied, r
       <div className="mt-3 rounded-2xl border border-invite/30 bg-invite-surface/60 p-3">
         <div className="flex items-center justify-between gap-2"><p className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wide text-invite-muted">{t("Tu enlace")} · <span className="font-mono normal-case text-invite">{code}</span></p><button type="button" onClick={() => { setDraft(code); setEditMsg(null); setEditOpen(true); }} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-invite/40 px-3 text-xs font-bold hover:bg-invite/10"><Pencil size={12} aria-hidden />{t("Personalizar")}</button></div>
                 <button type="button" onClick={() => void copy()} className="invite-cta mt-3 flex h-14 w-full items-center justify-center gap-2 rounded-xl font-display text-lg font-extrabold text-invite-surface transition-transform active:scale-[0.98]">{copied ? <><Check size={20} />{t("¡Copiado!")}</> : <><Copy size={20} />{t("Copiar mi enlace")}</>}</button>
-        <button type="button" onClick={() => void share(text, link)} className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-invite/50 text-base font-bold transition-colors hover:bg-invite/10"><Share2 size={18} />{t("Compartir")}</button>
+        <div className="mt-2 grid grid-cols-3 gap-2">
+          <a href={`https://wa.me/?text=${encodeURIComponent(`${text} ${link}`)}`} target="_blank" rel="noopener noreferrer" className="flex h-12 items-center justify-center gap-1.5 rounded-xl bg-whatsapp text-sm font-bold text-brand-foreground hover:brightness-110"><WaLogo />WhatsApp</a>
+          <button type="button" onClick={() => setQrOpen(true)} className="flex h-12 items-center justify-center gap-1.5 rounded-xl border border-invite/50 text-sm font-bold transition-colors hover:bg-invite/10"><QrCode size={18} aria-hidden />{t("Mostrar QR")}</button>
+          <button type="button" onClick={() => void share(text, link)} className="flex h-12 items-center justify-center gap-1.5 rounded-xl border border-invite/50 text-sm font-bold transition-colors hover:bg-invite/10"><Share2 size={18} aria-hidden />{t("Compartir")}</button>
+        </div>
+        <InviteQrSheet open={qrOpen} onOpenChange={setQrOpen} link={link} code={code} text={text} />
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-2">
         <div className="rounded-2xl bg-invite-foreground/5 p-3"><dt className="flex items-center gap-1 text-[11px] text-invite-muted"><Users size={12} />{t("Invitados")}</dt><dd className="font-display text-2xl font-extrabold">{referred}</dd></div>
@@ -127,4 +133,27 @@ export function InviteHero({ link, code, referred, pending, preview, onCopied, r
       </ActionSheetContent>
     </Dialog>
   </section>;
+}
+
+/** Full-screen-friendly QR for in-person invites: the guest scans it with the phone camera and lands with the code saved. */
+export function InviteQrSheet({ open, onOpenChange, link, code, text }: { open: boolean; onOpenChange: (o: boolean) => void; link: string; code: string; text: string }) {
+  const t = useT();
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open || !link) return;
+    let alive = true;
+    void import("qrcode").then((QR) => QR.toDataURL(link, { width: 560, margin: 1, errorCorrectionLevel: "M" })).then((u) => { if (alive) setSrc(u); }).catch(() => { if (alive) setSrc(null); });
+    return () => { alive = false; };
+  }, [open, link]);
+  return <Dialog open={open} onOpenChange={onOpenChange}>
+    <ActionSheetContent>
+      <DialogTitle className="text-center font-display text-xl font-bold">{t("Invita en persona")}</DialogTitle>
+      <p className="mt-1 text-center text-sm text-muted-foreground">{t("Que apunte la cámara de su celular a este código.")}</p>
+      <div className="mx-auto mt-4 w-full max-w-[280px] rounded-3xl bg-white p-4 shadow-sm">
+        {src ? <img src={src} alt={t("Código QR de tu invitación")} width={248} height={248} className="aspect-square w-full" /> : <div className="aspect-square w-full animate-pulse rounded-xl bg-muted" aria-hidden />}
+      </div>
+      <p className="mt-3 text-center text-sm">{t("Tu código")}: <span className="font-mono font-bold">{code}</span></p>
+      <Button asChild className="mt-4 h-12 w-full bg-whatsapp text-base font-bold text-brand-foreground hover:bg-whatsapp hover:brightness-110"><a href={`https://wa.me/?text=${encodeURIComponent(`${text} ${link}`)}`} target="_blank" rel="noopener noreferrer"><WaLogo />{t("Mejor envíaselo por WhatsApp")}</a></Button>
+    </ActionSheetContent>
+  </Dialog>;
 }

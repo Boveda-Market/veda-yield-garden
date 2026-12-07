@@ -4,7 +4,7 @@ import { AFFILIATE_SHARE_BPS, affiliateCommission } from "./affiliate";
 export type InviteHook = "yield" | "gta6" | "duel";
 /** Share messages per hook; gta6 links land on the GTA6 home variant (/gta6). */
 export const HOOK_TEXT: Record<InviteHook, string> = {
-  yield: "💵 Empieza en Bóveda desde $20.\n💳 Recarga con Apple Pay, PayPal, Coinbase o tarjeta.\n🤖 El piloto automático ajusta tu bóveda por ti.\n🔔 Activa las notificaciones y recibe avisos de tus movimientos.\n\nMira las bóvedas disponibles aquí 👇",
+  yield: "Mira la app de la que te hablé para poner a trabajar tus dólares desde el cel. Te recibe Sofía y puedes empezar con $20 para ver cómo es:",
   gta6: "Mira esta bóveda de GTA6, está pagando un rendimiento brutal en dólares. Échale un ojo:",
   duel: "Chequea Doble o Nada: rondas de 5 minutos, ¿sube o baja? Pruébalo aquí:",
 };
