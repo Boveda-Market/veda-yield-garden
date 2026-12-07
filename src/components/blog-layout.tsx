@@ -708,7 +708,7 @@ export function PostLayout({ path, es, enBody }: { path: PostPath; es: ReactNode
       <h2 className="font-display text-lg font-semibold">{en ? "Try it at your own pace" : "Pruébalo a tu ritmo"}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{en ? "Open your dollar wallet in a minute with Google and start small. Withdraw whenever you want." : "Abre tu billetera en dólares en un minuto con Google y empieza con poco. Retiras cuando quieras."}</p>
       <nav aria-label={en ? "Discover Bóveda Market" : "Conoce Bóveda Market"} className="mt-4 flex flex-wrap items-center gap-3">
-        <Button asChild className="min-h-11"><Link to="/app"><Headset aria-hidden />{en ? "Take a tour with Sofía" : "Tomar tour con Sofía"}</Link></Button>
+        <Button asChild className="min-h-11"><Link to="/portfolio"><Headset aria-hidden />{en ? "Take a tour with Sofía" : "Tomar tour con Sofía"}</Link></Button>
         <Button asChild variant="outline" className="min-h-11"><Link to="/app">{en ? "Explore the app" : "Explorar la app"}<ChevronRight aria-hidden /></Link></Button>
         <Button asChild variant="link" className="min-h-11"><Link to={en ? "/en" : "/"}>{en ? "Back to home" : "Volver al inicio"}</Link></Button>
       </nav>

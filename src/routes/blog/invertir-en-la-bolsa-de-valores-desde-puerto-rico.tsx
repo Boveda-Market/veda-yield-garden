@@ -32,7 +32,7 @@ const ES = <>
   <p>Si quieres profundizar, compara <Link to="/blog/acciones-etf-o-cuenta-de-ahorro">acciones, ETF o cuenta de ahorro</Link>.</p>
   <h2>Otra opción: poner a trabajar tus dólares digitales</h2>
   <p>En Bóveda Market depositas <Link to="/guias/que-es-usdc">dólares digitales</Link> en una bóveda inteligente que puede generar comisiones por uso. No dependes de que una empresa suba en Wall Street. Depositar no cuesta nada; al abrir tu primera bóveda pagas una activación única.</p>
-  <p><Link to="/empezar"><strong>Empieza desde $20 →</strong></Link></p>
+  <p><Link to="/portfolio"><strong>Empieza desde $20 →</strong></Link></p>
   <Callout>Los dólares digitales no son depósitos asegurados, los rendimientos varían, no están garantizados y puedes perder dinero. Prueba primero con una cantidad pequeña.</Callout>
   <h2>Preguntas frecuentes</h2>
   <p><strong>¿Necesito mucho dinero para invertir en la bolsa?</strong> No. Muchas plataformas permiten comprar fracciones de acciones, pero revisa las comisiones.</p>
@@ -69,7 +69,7 @@ const EN = <>
   <p>To dig deeper, compare <Link to="/en/blog/stocks-etfs-or-a-savings-account">stocks, ETFs or a savings account</Link>.</p>
   <h2>Another option: put your digital dollars to work</h2>
   <p>With Bóveda Market you deposit <Link to="/en/guides/what-is-usdc">digital dollars</Link> into a smart vault that can earn usage fees. You don't depend on a company rising on Wall Street. Depositing is free; opening your first vault has a one-time activation fee.</p>
-  <p><Link to="/en/get-started"><strong>Start from $20 →</strong></Link></p>
+  <p><Link to="/portfolio"><strong>Start from $20 →</strong></Link></p>
   <Callout>Digital dollars are not insured deposits; yields vary, are not guaranteed and you can lose money. Try a small amount first.</Callout>
   <h2>Frequently asked questions</h2>
   <p><strong>Do I need a lot of money to invest in stocks?</strong> No. Many platforms let you buy fractional shares, but check the fees.</p>
