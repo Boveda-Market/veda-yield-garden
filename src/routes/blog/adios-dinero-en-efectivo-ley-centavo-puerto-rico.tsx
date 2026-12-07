@@ -39,6 +39,7 @@ const ES = <>
     <li>Pásalo a <Link to="/blog/dolares-digitales-en-el-celular">dólares digitales en el celular</Link>.</li>
     <li>Abre una bóveda desde <strong>$20</strong> y mira cómo se mueve tu saldo.</li>
   </ol>
+  <p>Esos centavos de redondeo pueden ser el comienzo de un hábito: mira <Link to="/blog/de-microprestamos-a-microahorro">de micropréstamos a microahorro</Link> y <Link to="/blog/fondo-de-emergencia-a-los-40-empezar-de-cero">cómo crear un fondo de emergencia aunque empieces de cero</Link>.</p>
   <Callout>Los dólares digitales no son depósitos asegurados, los rendimientos varían y puedes perder dinero. Prueba primero con una cantidad pequeña.</Callout>
   <p>Al final, la ley no te quita dinero de un golpe, pero es un buen momento para revisar dónde tienes tus chavos guardados.</p>
   <p className="text-sm text-muted-foreground">Fuente consultada el 7 de diciembre de 2026: El Vocero, «Adiós al centavo en las compras: nueva ley establece el redondeo de pagos en efectivo». Bóveda Market no está afiliada al Gobierno de Puerto Rico ni a la Casa de la Moneda de EE. UU.</p>
@@ -72,6 +73,7 @@ const EN = <>
     <li>Move it to <Link to="/en/blog/digital-dollars-on-your-phone">digital dollars on your phone</Link>.</li>
     <li>Open a vault from <strong>$20</strong> and watch how your balance moves.</li>
   </ol>
+  <p>Those rounding cents can start a habit: see <Link to="/en/blog/from-microloans-to-micro-savings">from microloans to micro-savings</Link> and <Link to="/en/blog/emergency-fund-at-40-starting-from-zero">how to build an emergency fund from zero</Link>.</p>
   <Callout>Digital dollars are not insured deposits, yields vary and you can lose money. Try a small amount first.</Callout>
   <p>In the end, the law won't take your money overnight, but it's a good moment to check where your <em>chavos</em> (cash, in Puerto Rican slang) are kept.</p>
   <p className="text-sm text-muted-foreground">Source consulted on December 7, 2026: El Vocero, "Goodbye to the penny in purchases: new law sets rounding for cash payments." Bóveda Market is not affiliated with the Government of Puerto Rico or the U.S. Mint.</p>

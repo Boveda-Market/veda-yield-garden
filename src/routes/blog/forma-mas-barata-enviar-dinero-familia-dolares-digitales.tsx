@@ -46,6 +46,7 @@ const ES = <>
   <p>Con una plataforma autorizada en su país que acepte dólares digitales y los pase a su cuenta bancaria. Ese paso sí puede tener costo; compáralo antes.</p>
   <h3>¿Por qué Bóveda no cobra por transferir?</h3>
   <p>Porque los dólares digitales viajan de persona a persona sin una cadena de bancos que cobre en cada parada. Solo se usa una pequeña reserva de operaciones de la red.</p>
+  <p>¿Tu familiar ya usa otra app? Tenemos guías paso a paso para recibir y mover dólares digitales hacia <Link to="/guias/retirar-bitso">Bitso</Link>, <Link to="/guias/retirar-binance">Binance</Link>, <Link to="/guias/retirar-revolut">Revolut</Link>, <Link to="/guias/retirar-strike">Strike</Link> o <Link to="/guias/retirar-paypal">PayPal</Link>. Si es su primera vez, empieza por <Link to="/guias/que-es-usdc">qué son los dólares digitales</Link>.</p>
   <Callout>Los dólares digitales no son un depósito asegurado por la FDIC y pueden perder su paridad con el dólar. Revisa bien la dirección antes de enviar: una transferencia enviada no se puede reversar. Prueba primero con poco.</Callout>
   <p><Link to="/portfolio" className="font-semibold text-primary underline">Empieza tu reserva con Sofía desde $20 →</Link></p>
   <p className="text-sm text-muted-foreground">Fuentes consultadas el 7 de diciembre de 2026: Banco Mundial e IRS.</p>
@@ -85,6 +86,7 @@ const EN = <>
   <p>Through an authorized platform in their country that accepts digital dollars and moves them to their bank account. That step can cost something; compare first.</p>
   <h3>Why doesn't Bóveda charge to transfer?</h3>
   <p>Because digital dollars travel person to person without a chain of banks charging at every stop. Only a small network operations reserve is used.</p>
+  <p>Does your relative already use another app? We have step-by-step guides to receive and move digital dollars to <Link to="/en/guides/withdraw-to-bitso">Bitso</Link>, <Link to="/en/guides/withdraw-to-binance">Binance</Link>, <Link to="/en/guides/withdraw-to-revolut">Revolut</Link>, <Link to="/en/guides/withdraw-to-strike">Strike</Link> or <Link to="/en/guides/withdraw-to-paypal">PayPal</Link>. If it's their first time, start with <Link to="/en/guides/what-is-usdc">what digital dollars are</Link>.</p>
   <Callout>Digital dollars are not an FDIC-insured deposit and can lose their peg to the dollar. Double-check the address before sending: a sent transfer can't be reversed. Try a small amount first.</Callout>
   <p><Link to="/portfolio" className="font-semibold text-primary underline">Start your reserve with Sofía from $20 →</Link></p>
   <p className="text-sm text-muted-foreground">Sources consulted on December 7, 2026: World Bank and IRS.</p>

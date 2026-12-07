@@ -22,6 +22,7 @@ const ES = <>
   <p>Es fin de mes en Bayamón. Abres el estado de cuenta y, entre la compra y la gasolina, aparece una línea pequeña: «cargo por servicio». No es mucho, pero duele, porque te lo cobraron justo el mes que la cuenta estaba más flaca.</p>
   <p>Lo marcas con lápiz y haces la cuenta: si pasa todos los meses, son chavitos que se van sin que compres nada.</p>
   <p><em>La escena es ilustrativa, pero la frustración es real: en Reddit, residentes de Puerto Rico han preguntado <a href={REDDIT_FIVE}>qué hacer cuando les cobran $5 mensuales por tener menos de $500</a> y han buscado <a href={REDDIT_COOP}>cuentas de ahorro que no penalicen bajar de ese balance</a>. Son experiencias individuales; las condiciones de cada cuenta pueden cambiar.</em></p>
+  <p>Si el cargo te come lo poco que ahorras, lee <Link to="/blog/de-microprestamos-a-microahorro">de micropréstamos a microahorro</Link> y <Link to="/blog/fondo-de-emergencia-a-los-40-empezar-de-cero">cómo crear un fondo de emergencia desde $20</Link>.</p>
   <Callout>Un cargo de $5 al mes son $60 al año. En una cuenta con poco dinero, eso puede ser más de lo que te pagan en intereses.</Callout>
   <h2>Por qué te cobran y qué dice la ley</h2>
   <p>Según la <a href={CFPB_FEE}>Oficina para la Protección Financiera del Consumidor (CFPB)</a>, los bancos y cooperativas pueden cobrar un cargo mensual de mantenimiento, pero deben decirte desde el principio cuánto es y cómo evitarlo. Si luego cambian el cargo, tienen que avisarte por escrito.</p>
@@ -55,6 +56,7 @@ const EN = <>
   <p>It is the end of the month in Bayamón. You open your statement and, between groceries and gas, there is a small line: “service charge.” It is not much, but it stings, because it hit the month your account was thinnest.</p>
   <p>You circle it in pencil and do the math: if it happens every month, that is money leaving without buying anything.</p>
   <p><em>The scene is illustrative, but the frustration is real: on Reddit, Puerto Rico residents have asked <a href={REDDIT_FIVE}>what to do when they are charged $5 a month for keeping less than $500</a> and have looked for <a href={REDDIT_COOP}>savings accounts that do not penalize dropping below that balance</a>. These are individual experiences; account terms can change.</em></p>
+  <p>If the fee eats what little you save, read <Link to="/en/blog/from-microloans-to-micro-savings">from microloans to micro-savings</Link> and <Link to="/en/blog/emergency-fund-at-40-starting-from-zero">how to build an emergency fund from $20</Link>.</p>
   <Callout>A $5 monthly fee is $60 a year. In an account with little money, that can be more than the interest it pays.</Callout>
   <h2>Why they charge you and what the rules say</h2>
   <p>According to the <a href={CFPB_FEE}>Consumer Financial Protection Bureau (CFPB)</a>, banks and credit unions may charge a monthly maintenance fee, but they must tell you up front how much it is and how to avoid it. If they change it later, they must notify you in writing.</p>

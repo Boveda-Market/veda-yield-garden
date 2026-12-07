@@ -47,6 +47,7 @@ const ES = <>
   <h2>Que cada ahorro tenga trabajo</h2>
   <p>Primero, pesos disponibles para las obligaciones cercanas. Después, evalúa dólares para metas realmente vinculadas a esa moneda. El resto merece una decisión según plazo, costos y riesgo, no por miedo.</p>
   <p>No necesitas cambiarlo todo hoy ni armar un lío con los cuartos del mes. Necesitas saber qué pagará cada parte de tu ahorro y cómo accederás a ella cuando haga falta.</p>
+  <p>Si recibes dólares de familia afuera, lee <Link to="/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales">la forma más barata de enviar dinero a tu familia</Link> y la guía para <Link to="/guias/retirar-binance">mover dólares a Binance</Link>.</p>
 </>;
 
 const EN = <>
@@ -89,4 +90,5 @@ const EN = <>
   <h2>Give every part of your savings a job</h2>
   <p>First, keep accessible pesos for near-term obligations. Then consider dollars for goals genuinely linked to that currency. Decide what to do with the rest according to timing, costs, and risk—not fear.</p>
   <p>You do not need to exchange everything today. You need to know what each part of your savings will pay for and how you will access it when needed.</p>
+  <p>If you receive dollars from family abroad, read <Link to="/en/blog/cheapest-way-to-send-money-family-digital-dollars">the cheapest way to send money to your family</Link> and the guide to <Link to="/en/guides/withdraw-to-binance">move dollars to Binance</Link>.</p>
 </>;

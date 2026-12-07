@@ -29,6 +29,7 @@ const ES = <>
   ]} />
   <h2>Los dólares digitales: para lo que ATH no cubre</h2>
   <p>Si quieres mandar dinero a tu familia fuera de la isla, mira <Link to="/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia">cómo enviar dinero de Puerto Rico a República Dominicana o Colombia</Link>. Si quieres que una parte del ahorro trabaje, compara primero <Link to="/blog/mejores-intereses-ahorro-puerto-rico">qué paga tu banco o cooperativa</Link> y entiende <Link to="/blog/que-es-liquidez-dolares-cuenta-app">qué es la liquidez</Link>.</p>
+  <p>Si necesitas sacar tus dólares digitales hacia otra app, sigue las guías de <Link to="/guias/retirar-paypal">PayPal</Link>, <Link to="/guias/retirar-venmo">Venmo</Link>, <Link to="/guias/retirar-revolut">Revolut</Link> o <Link to="/guias/retirar-kraken">Kraken</Link>.</p>
   <Callout>Los dólares digitales no son depósitos asegurados y puedes perder dinero. Prueba primero con una cantidad pequeña.</Callout>
   <h2>La combinación que tiene sentido</h2>
   <p>ATH Móvil para el día a día; la cuenta de banco o cooperativa para emergencias; y, si quieres, una parte pequeña en dólares digitales para envíos o metas a más plazo. Cada herramienta en su sitio, y nadie se queda a pie.</p>
@@ -52,6 +53,7 @@ const EN = <>
   ]} />
   <h2>Digital dollars: for what ATH doesn't cover</h2>
   <p>To send money to family off the island, see <Link to="/en/blog/send-money-puerto-rico-dominican-republic-colombia">how to send money from Puerto Rico to the Dominican Republic or Colombia</Link>. If you want part of your savings to work, first compare <Link to="/en/blog/best-savings-interest-puerto-rico">what your bank or cooperative pays</Link> and understand <Link to="/en/blog/what-is-liquidity-bank-account-app">what liquidity means</Link>.</p>
+  <p>If you need to move your digital dollars to another app, follow the guides for <Link to="/en/guides/withdraw-to-paypal">PayPal</Link>, <Link to="/en/guides/withdraw-to-venmo">Venmo</Link>, <Link to="/en/guides/withdraw-to-revolut">Revolut</Link> or <Link to="/en/guides/withdraw-to-kraken">Kraken</Link>.</p>
   <Callout>Digital dollars are not insured deposits and you can lose money. Try a small amount first.</Callout>
   <h2>The combination that makes sense</h2>
   <p>ATH Móvil for everyday; your bank or cooperative account for emergencies; and, if you want, a small part in digital dollars for transfers or longer-term goals. Each tool in its place.</p>

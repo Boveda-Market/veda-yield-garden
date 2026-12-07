@@ -33,6 +33,7 @@ const ES = <>
   <h2>Otra opción: poner a trabajar tus dólares digitales</h2>
   <p>En Bóveda Market depositas <Link to="/guias/que-es-usdc">dólares digitales</Link> en una bóveda inteligente que puede generar comisiones por uso. No dependes de que una empresa suba en Wall Street. Depositar no cuesta nada; al abrir tu primera bóveda pagas una activación única.</p>
   <p><Link to="/portfolio"><strong>Empieza desde $20 →</strong></Link></p>
+  <p>Antes de invertir, asegúrate de tener un colchón: lee <Link to="/blog/ahorrar-vs-invertir">ahorrar vs. invertir</Link> y <Link to="/blog/fondo-de-emergencia-a-los-40-empezar-de-cero">cómo crear un fondo de emergencia</Link>. Si prefieres empezar a generar intereses sin abrir una cuenta de corretaje, puedes <Link to="/portfolio">comenzar con Sofía desde $20</Link>.</p>
   <Callout>Los dólares digitales no son depósitos asegurados, los rendimientos varían, no están garantizados y puedes perder dinero. Prueba primero con una cantidad pequeña.</Callout>
   <h2>Preguntas frecuentes</h2>
   <p><strong>¿Necesito mucho dinero para invertir en la bolsa?</strong> No. Muchas plataformas permiten comprar fracciones de acciones, pero revisa las comisiones.</p>
@@ -70,6 +71,7 @@ const EN = <>
   <h2>Another option: put your digital dollars to work</h2>
   <p>With Bóveda Market you deposit <Link to="/en/guides/what-is-usdc">digital dollars</Link> into a smart vault that can earn usage fees. You don't depend on a company rising on Wall Street. Depositing is free; opening your first vault has a one-time activation fee.</p>
   <p><Link to="/portfolio"><strong>Start from $20 →</strong></Link></p>
+  <p>Before investing, make sure you have a cushion: read <Link to="/en/blog/saving-vs-investing">saving vs. investing</Link> and <Link to="/en/blog/emergency-fund-at-40-starting-from-zero">how to build an emergency fund</Link>. If you'd rather start earning interest without a brokerage account, you can <Link to="/portfolio">start with Sofía from $20</Link>.</p>
   <Callout>Digital dollars are not insured deposits; yields vary, are not guaranteed and you can lose money. Try a small amount first.</Callout>
   <h2>Frequently asked questions</h2>
   <p><strong>Do I need a lot of money to invest in stocks?</strong> No. Many platforms let you buy fractional shares, but check the fees.</p>

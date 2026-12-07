@@ -41,6 +41,7 @@ const ES = <>
   <h2>La regla corta</h2>
   <p>Antes de tocar «confirmar», pregúntate: ¿necesito este dinero hoy? Si la respuesta es no, escoge estándar y deja esos chavitos en tu bolsillo.</p>
   <p><em>Contenido educativo, no asesoría financiera. Las comisiones y la disponibilidad de Cash App pueden cambiar; verifica en la app y en su ayuda oficial.</em></p>
+  <p>¿Usas otras apps de pago? También tenemos guías para mover tus dólares a <Link to="/guias/retirar-venmo">Venmo</Link>, <Link to="/guias/retirar-paypal">PayPal</Link>, <Link to="/guias/retirar-strike">Strike</Link> o <Link to="/guias/retirar-robinhood">Robinhood</Link>.</p>
 </>;
 
 const EN = <>
@@ -70,4 +71,5 @@ const EN = <>
   <h2>The short rule</h2>
   <p>Before tapping “confirm,” ask yourself: do I need this money today? If not, choose standard and keep that money in your pocket.</p>
   <p><em>Educational content, not financial advice. Cash App fees and availability can change; check the app and its official help.</em></p>
+  <p>Use other payment apps? We also have guides to move your dollars to <Link to="/en/guides/withdraw-to-venmo">Venmo</Link>, <Link to="/en/guides/withdraw-to-paypal">PayPal</Link>, <Link to="/en/guides/withdraw-to-strike">Strike</Link> or <Link to="/en/guides/withdraw-to-robinhood">Robinhood</Link>.</p>
 </>;
