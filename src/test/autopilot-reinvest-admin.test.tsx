@@ -38,8 +38,9 @@ describe("operator downward reinvestment control", () => {
     });
     const control = screen.getByRole("switch", { name: "Reinvertir en caídas (Bitcoin y TRUMP)" });
     expect(control).toHaveAttribute("aria-checked", "true");
+    const before = mocks.token.mock.calls.length;
     await act(async () => { fireEvent.click(control); });
-    await waitFor(() => expect(mocks.token).toHaveBeenCalledOnce());
+    await waitFor(() => expect(mocks.token).toHaveBeenCalledTimes(before + 1));
     await waitFor(() => expect(mocks.set).toHaveBeenCalledWith({ data: { token: "operator-token", enabled: false } }));
     expect(await screen.findByText("Reinversión en caídas desactivada: Bitcoin y TRUMP volverán a dejar los intereses en dólares disponibles.")).toBeInTheDocument();
   });

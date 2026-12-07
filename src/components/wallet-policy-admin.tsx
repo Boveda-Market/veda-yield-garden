@@ -17,7 +17,7 @@ export function WalletPolicyAdmin() {
   const qc = useQueryClient();
   const policy = useQuery({ queryKey: ["wallet-policy"], queryFn: () => getWalletPolicy(), staleTime: 30_000 });
   const migrate = useQuery({ queryKey: ["migrate-policy"], queryFn: () => getMigratePolicy(), staleTime: 30_000 });
-  const autopilot = useQuery({ queryKey: ["autopilot-policy"], queryFn: () => getAutopilotPolicy(), staleTime: 30_000 });
+  const autopilot = useQuery({ queryKey: ["autopilot-policy"], queryFn: async () => { const token = await session.getAccessToken?.(); return token ? getAutopilotPolicy({ data: { token } }) : null; }, staleTime: 30_000 });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   if (!isOperatorSession(session)) return null;

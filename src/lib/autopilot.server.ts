@@ -147,7 +147,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           const vaultMint = dlmmConfig(p.vaultId)?.mint ?? "";
           // Do not sweep shared wallet leftovers while a sibling has an in-flight transaction.
           const hasPending = [...states.values()].some(s => s.state === "pending");
-          const swept = vaultMint && !hasPending ? await autopilotSweep(connection, { wallet: e.wallet, walletId: e.wallet_id, vaultMint, appSecret, seed }).catch(() => 0n) : 0n;
+          const swept = vaultMint && !hasPending ? await autopilotSweep(connection, { wallet: e.wallet, walletId: e.wallet_id, vaultMint, appSecret, seed, stillEnabled: async () => !!(await db.from("autopilot_enrollments").select("wallet").eq("wallet", e.wallet).eq("run_token", token).eq("enabled", true).gt("run_lock_until", new Date().toISOString()).maybeSingle()).data }).catch(() => 0n) : 0n;
           const quote = await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, { prepare: true, maxImpactPct: AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, absorbWalletToken: true, absorbUsdc: swept, reinvestFalling: fallingReinvest, adaptiveSlippage: true, adaptivePriority: true }).catch(() => null);
           if (!quote) { await fail(row, "No se pudo preparar el rebalanceo; se reintentará."); continue; }
           if (!quote.success || !quote.prepared || quote.prepared.wallet !== e.wallet) { await fail(row, quote.message); continue; }

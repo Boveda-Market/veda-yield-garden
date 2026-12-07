@@ -10,7 +10,7 @@ const TOKEN = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
  * inside the user's own wallet, one simulated Jupiter swap each, signed by the Autopilot signer. Returns the USDC
  * (micro) that confirmed, which the rebalance then folds into the vault. Every failure is skipped silently.
  */
-export async function autopilotSweep(connection: Connection, opts: { wallet: string; walletId: string; vaultMint: string; appSecret: string; seed: string }): Promise<bigint> {
+export async function autopilotSweep(connection: Connection, opts: { wallet: string; walletId: string; vaultMint: string; appSecret: string; seed: string; stillEnabled: () => Promise<boolean> }): Promise<bigint> {
   const { PublicKey, VersionedTransaction } = await import("@solana/web3.js");
   const { getAssociatedTokenAddressSync } = await import("@solana/spl-token");
   const { SWAP_TOKENS } = await import("@/lib/wallet-actions");
@@ -50,9 +50,12 @@ export async function autopilotSweep(connection: Connection, opts: { wallet: str
       const raw = Buffer.from(after[0].data[0] ?? "", "base64");
       const usdcAfter = raw.length >= 72 ? raw.readBigUInt64LE(64) : 0n;
       if (usdcAfter - usdcBefore < minOut || solBefore - after[1].lamports > 5_000_000) continue;
+      if (!(await opts.stillEnabled().catch(() => false))) return added;
       const out = await privyWalletRpc(opts.walletId, { method: "signTransaction", chain_type: "solana", params: { transaction: b64, encoding: "base64" } }, { appSecret: opts.appSecret, seed: opts.seed });
       const signed = out.data?.signed_transaction;
       if (!signed) continue;
+      // Re-check right before broadcasting: turning Autopilot off must stop an already-prepared swap.
+      if (!(await opts.stillEnabled().catch(() => false))) return added;
       const sig = await connection.sendRawTransaction(Buffer.from(signed, "base64"), { skipPreflight: false, maxRetries: 3 });
       for (let i = 0; i < 16; i++) {
         await new Promise((r) => setTimeout(r, 2000));

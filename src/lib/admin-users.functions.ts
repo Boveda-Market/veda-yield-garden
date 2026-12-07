@@ -19,7 +19,7 @@ export const presencePing = createServerFn({ method: "POST" })
       const id = privy ? `u:${privy}` : vkey;
       const now = new Date().toISOString();
       const { error } = await db.from("app_presence").upsert({ id, privy_user_id: privy, screen: data.screen, last_seen: now }, { onConflict: "id", ignoreDuplicates: false });
-      if (privy) await db.from("app_presence").delete().in("id", [vkey, `v:${data.visitorId}`]);
+      if (privy) await db.from("app_presence").delete().eq("id", vkey);
       if (Math.random() < 0.02) await db.from("app_presence").delete().is("privy_user_id", null).lt("last_seen", new Date(Date.now() - 86_400_000).toISOString());
       return { ok: !error };
     } catch { return { ok: false }; }
