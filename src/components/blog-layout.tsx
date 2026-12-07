@@ -224,10 +224,10 @@ export const POSTS = [
   {
     to: "/blog/app-dinero-facil-tareas-o-ahorros", toEn: "/en/blog/easy-money-app-tasks-or-savings", date: "2026-11-30", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
-    title: "Una app te ofrece dinero fácil: ¿te paga por hacer tareas o por poner tus ahorros?",
-    titleEn: "An App Offers Easy Money: Does It Pay You for Tasks or for Putting In Your Savings?",
-    desc: "La diferencia entre cobrar por tu tiempo, recibir recompensas por comprar y arriesgar tus ahorros por un rendimiento, explicada desde Puerto Rico.",
-    descEn: "The difference between getting paid for your time, earning shopping rewards and risking your savings for a return, explained from Puerto Rico.",
+    title: "Apps de «dinero fácil»: ¿cuáles pagan de verdad por tareas y cuáles son una trampa para tus ahorros?",
+    titleEn: "“Easy Money” Apps: Which Ones Actually Pay for Tasks and Which Are Traps for Your Savings?",
+    desc: "La verdad sobre las aplicaciones que prometen ingresos rápidos: cómo detectar las que te piden depositar, qué pagan las tareas reales y qué alternativas son más seguras.",
+    descEn: "The truth behind apps promising quick income: how to spot the ones that ask you to deposit, what real tasks pay and which alternatives are safer.",
   },
   {
     to: "/blog/documentos-para-solicitar-pan-puerto-rico", toEn: "/en/blog/documents-to-apply-for-pan-puerto-rico", date: "2026-11-30", minutes: 5, author: "sofia",
@@ -320,10 +320,10 @@ export const POSTS = [
   {
     to: "/blog/ath-movil-o-dolares-digitales", toEn: "/en/blog/ath-movil-or-digital-dollars", date: "2026-11-30", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
-    title: "ATH Móvil o dólares digitales: cuándo conviene cada uno y qué límites tienen",
-    titleEn: "ATH Móvil or Digital Dollars: When Each One Fits and What Limits They Have",
-    desc: "Límite diario, envíos fuera de la isla y ahorro: para qué sirve ATH Móvil, dónde se queda corto y cuándo tienen sentido los dólares digitales.",
-    descEn: "Daily limits, sending off the island and saving: what ATH Móvil is for, where it falls short and when digital dollars make sense.",
+    title: "ATH Móvil vs. dólares digitales: límites de envío, transferencias fuera de Puerto Rico y cuál te conviene",
+    titleEn: "ATH Móvil vs. Digital Dollars: Sending Limits, Off-Island Transfers and Which One Fits You",
+    desc: "Comparativa directa desde Puerto Rico: qué hacer cuando llegas al límite diario, cómo enviar dinero a familiares fuera de la isla y dónde gana cada opción.",
+    descEn: "A direct comparison from Puerto Rico: what to do when you hit the daily limit, how to send money to family off the island and where each option wins.",
   },
   {
     to: "/blog/mejores-intereses-ahorro-puerto-rico", toEn: "/en/blog/best-savings-interest-puerto-rico", date: "2026-11-30", minutes: 5, author: "sofia",
@@ -392,10 +392,10 @@ export const POSTS = [
   {
     to: "/blog/ahorrar-y-recibir-ayudas", toEn: "/en/blog/saving-while-receiving-benefits", date: "2026-11-29", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
-    title: "Estás ahorrando y recibes ayudas: qué revisar para no poner en riesgo tus beneficios",
-    titleEn: "Saving While Receiving Benefits: What to Check Before Putting Them at Risk",
-    desc: "Ahorrar no siempre quita una ayuda, pero cada programa tiene sus reglas. Qué preguntar, qué guardar y cómo encajan los dólares digitales.",
-    descEn: "Saving doesn't always cost you benefits, but every program has its own rules. What to ask, what to keep and where digital dollars fit.",
+    title: "¿Ahorrar te quita las ayudas del gobierno? Lo que puedes tener en la cuenta sin perder beneficios",
+    titleEn: "Does Saving Money Cost You Government Benefits? What You Can Keep Without Losing Them",
+    desc: "Guía clara para Puerto Rico: qué programas como PAN, Medicaid o SSI cuentan tus ahorros, cuáles no ponen tope y cómo proteger tu dinero sin sorpresas.",
+    descEn: "A clear guide: which programs like SNAP, Medicaid or SSI count your savings, which ones set no limit and how to protect your money without surprises.",
   },
   {
     to: "/blog/ahorrar-o-pagar-deudas", toEn: "/en/blog/save-or-pay-off-debt", date: "2026-11-29", minutes: 5, author: "sofia",
@@ -520,10 +520,10 @@ export const POSTS = [
   {
     to: "/blog/bitcoin-atms-forma-cara-riesgosa", toEn: "/en/blog/bitcoin-atms-expensive-risky", date: "2026-11-28", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
-    title: "Bitcoin ATM's: la forma más cara y riesgosa de holdear",
-    titleEn: "Bitcoin ATM's: the most expensive and risky way to hold",
-    desc: "Los Bitcoin ATM's aparecen en gasolineras y tiendas, pero cobran sobreprecios de 20% a 30% y son la herramienta favorita de los estafadores. Pros, contras y cómo holdear Bitcoin desde tu celular.",
-    descEn: "Bitcoin ATM's pop up at gas stations and stores, but they charge 20% to 30% markups and are scammers' favorite tool. Pros, cons and how to hold Bitcoin from your phone.",
+    title: "Cajeros de Bitcoin (ATM): por qué cobran hasta 30% y cómo comprar más seguro desde el celular",
+    titleEn: "Bitcoin ATMs: Why They Charge Up to 30% and Safer Ways to Buy on Your Phone",
+    desc: "Los cajeros de gasolineras y tiendas cobran sobreprecios de 20% a 30% y son la herramienta favorita de los estafadores. Cómo empezar tu reserva de Bitcoin desde el teléfono sin esos cargos.",
+    descEn: "Kiosks at gas stations and stores charge 20% to 30% markups and are scammers' favorite tool. How to start your Bitcoin reserve from your phone without those charges.",
   },
   {
     to: "/blog/deepfakes-nvidia-swings-masivos", toEn: "/en/blog/deepfakes-nvidia-massive-swings", date: "2026-11-27", minutes: 5, author: "sofia",
