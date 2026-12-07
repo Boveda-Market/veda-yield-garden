@@ -31,7 +31,7 @@ export function BrandLogo({ size = "md", tagline = true }: { size?: "sm" | "md" 
         <span className={`brand-seal relative -rotate-2 overflow-hidden rounded-md bg-primary font-extrabold leading-none tracking-[0.12em] text-primary-foreground shadow-[0_0_10px_color-mix(in_oklab,var(--color-primary)_45%,transparent)] ${size === "lg" ? "brand-seal--snow" : ""} ${seal}`}>MARKET</span>
       </span>
       {tagline && <span className="mt-1 flex items-center gap-1 font-mono text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-        <span className="inline-flex h-1.5 w-1.5 rounded-full bg-primary" />{t("Proveedor de liquidez")}
+        <span className="inline-flex h-1.5 w-1.5 rounded-full bg-primary" />{t("Ahorro inteligente")}
       </span>}
     </span>
   </span>;
