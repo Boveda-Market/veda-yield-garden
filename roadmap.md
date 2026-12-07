@@ -1,5 +1,8 @@
 # Roadmap
 
+## Simplificar la tarjeta Bitcoin
+- [x] Quitar el paso de estadísticas de Sofía y llegar directamente al botón «Comenzar desde $20 mínimo», con traducción; 32 pruebas pasan y recorrido hasta Google comprobado ES celular/EN web, sin errores ni firmas. Autorización y revisión existentes conservadas; sin publicar.
+
 ## Medición de Sofía
 - [x] Registrar inicio, pasos, cierre, artículos y acceso del recorrido en Analytics, sin datos personales; catálogo validado con tres eventos nuevos.
 - [x] Comparar cuentas con guía y sin guía observada en Usuarios, con filtros, atribución privada y depósitos verificados por titular/pool; no confundir cuentas antiguas sin medición con ruta directa.

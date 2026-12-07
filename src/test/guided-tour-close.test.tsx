@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SofiaGuide } from "@/components/sofia-guide";
 import { VaultCatalogWelcome, WalletJourneyWelcome } from "@/components/wallet-journey";
 import { readWalletJourney, saveWalletJourney } from "@/lib/wallet-journey";
-import type { GuideStep } from "@/lib/sofia-guide";
+import { BITCOIN_CARD_ACTIVE_STEPS, BITCOIN_CARD_STEPS, type GuideStep } from "@/lib/sofia-guide";
 
 const mock = vi.hoisted(() => ({ navigate: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => mock.navigate }));
@@ -22,6 +22,16 @@ beforeEach(() => { localStorage.clear(); sessionStorage.clear(); vi.clearAllMock
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe("closing Sofía's guided tour", () => {
+  it.each([{ cardSteps: BITCOIN_CARD_STEPS }, { cardSteps: BITCOIN_CARD_ACTIVE_STEPS }])("starts Bitcoin guidance at the deposit action and waits for the person's decision", ({ cardSteps }) => {
+    expect(cardSteps).toHaveLength(1);
+    expect(cardSteps[0]?.target).toBe("[data-sofia='vault-deposit']");
+    const onFinish = vi.fn();
+    render(<SofiaGuide steps={cardSteps} stage="bitcoin-card" autoStart onFinish={onFinish} finishLabel="Comenzar desde $20 mínimo"><div data-sofia="vault-stats" /><button data-sofia="vault-deposit">Deposit</button></SofiaGuide>);
+    flight();
+    expect(onFinish).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Comenzar desde $20 mínimo" }));
+    expect(onFinish).toHaveBeenCalledOnce();
+  });
   it("hands the screen back when the person closes the guide with its X", () => {
     const onClose = vi.fn();
     render(<SofiaGuide steps={steps} stage="bitcoin-card" onClose={onClose}><input data-sofia="amount" /></SofiaGuide>);

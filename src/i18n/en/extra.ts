@@ -68,6 +68,7 @@ export const extra: Record<string, string> = {
   "Comenzar de nuevo": "Start over",
   "Ver Bóveda Bitcoin": "View Bitcoin Vault",
   "Comenzar con $20": "Start with $20",
+  "Comenzar desde $20 mínimo": "Start from $20 minimum",
   "Añadir dólares para continuar": "Add dollars to continue",
   "Tu reserva de Bitcoin": "Your Bitcoin reserve",
   "Doble o Nada y Mi Portafolio": "Double or Nothing and My Portfolio",

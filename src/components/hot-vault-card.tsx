@@ -83,9 +83,9 @@ export function HotVaultCard({ vault, owned, ownedLink, hasPosition, depositDisa
         {!hasPosition && <ol className="mt-3 hidden flex-wrap gap-1.5">{steps.map(([icon, label]) => <li key={label} className="flex items-center gap-1 rounded-full bg-hot-surface/60 px-2.5 py-1 text-[11px] font-bold">{icon} {t(label)}</li>)}</ol>}
         {ownedLink}
         {owned}
-        <div className="mt-auto grid grid-cols-1 gap-1.5 pt-2 sm:grid-cols-[auto_1fr] sm:gap-2 sm:pt-3">
+        <div className="mt-auto grid grid-cols-1 gap-1.5 pt-2 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-2 sm:pt-3">
           <Button variant="outline" type="button" onClick={onDetails} className="order-2 h-11 rounded-xl border sm:order-none border-hot-foreground/25 bg-hot-foreground/10 px-2 text-xs font-semibold transition sm:px-3 sm:text-sm hover:bg-hot-foreground/20">{t("Detalles de la bóveda")}</Button>
-          <Button data-sofia="vault-deposit" type="button" disabled={depositDisabled} onClick={onDeposit} className={`hot-cta flex h-11 items-center justify-center gap-1 rounded-xl font-display text-sm sm:gap-2 sm:text-base font-black text-hot-surface shadow-[var(--shadow-hot)] transition active:scale-95 disabled:opacity-70 ${startLabel && !hasPosition ? "cta-attn ring-2 ring-sofia-glow/60" : ""}`}>{startLabel && !hasPosition ? startLabel : hasPosition ? <><Plus size={18} strokeWidth={3} />{t("Depositar más")}</> : t("Depositar")}</Button>
+          <Button data-sofia="vault-deposit" type="button" disabled={depositDisabled} onClick={onDeposit} className={`hot-cta flex min-h-11 h-auto min-w-0 whitespace-normal py-2 leading-tight items-center justify-center gap-1 rounded-xl font-display text-sm sm:gap-2 sm:text-base font-black text-hot-surface shadow-[var(--shadow-hot)] transition active:scale-95 disabled:opacity-70 ${startLabel && !hasPosition ? "cta-attn ring-2 ring-sofia-glow/60" : ""}`}>{startLabel && !hasPosition ? startLabel : hasPosition ? <><Plus size={18} strokeWidth={3} />{t("Depositar más")}</> : t("Depositar")}</Button>
         </div>
       </div>
     </div>
