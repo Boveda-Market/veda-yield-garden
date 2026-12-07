@@ -45,6 +45,7 @@ import tasksSavingsAsset from "@/assets/blog/easy-money-tasks-savings.jpg.asset.
 import startCostAsset from "@/assets/blog/app-start-cost-receipt.jpg.asset.json";
 import panDocsAsset from "@/assets/blog/pan-documents-folders.jpg.asset.json";
 import panOnlineAsset from "@/assets/blog/pan-online-office.jpg.asset.json";
+import fund40Cover from "@/assets/blog/emergency-fund-at-40.jpg.asset.json";
 import sendFamilyCover from "@/assets/blog/send-digital-dollars-family.jpg.asset.json";
 import remitCoverAsset from "@/assets/blog/remittances-pr-family.jpg.asset.json";
 import appGoneCoverAsset from "@/assets/blog/app-gone-key.jpg.asset.json";
@@ -75,7 +76,7 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
   "/blog/por-que-el-apr-es-tan-alto": "booth",
@@ -119,6 +120,7 @@ export const HERO_BY_PATH: Record<string, Scene> = {
   "/blog/mejores-intereses-ahorro-puerto-rico": "rates",
   "/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia": "remit",
   "/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales": "sendfamily",
+  "/blog/fondo-de-emergencia-a-los-40-empezar-de-cero": "fund40",
   "/blog/que-es-liquidez-dolares-cuenta-app": "available",
   "/blog/ahorrar-pesos-o-dolares-republica-dominicana": "dominicangoals",
   "/blog/ahorrar-viaje-republica-dominicana-dolares-euros": "dominicantravel",
@@ -258,6 +260,13 @@ const COVERS: Record<Scene, Cover> = {
     altEn: "Ink-and-watercolor illustration: a man on his couch looks at a prize with confetti on his phone and places a stack of gold coins into a vault marked with the Bitcoin symbol; a palm tree, the sea and the moon appear through the window.",
     capEs: "Escena ilustrativa: el premio rinde más cuando sale del casino y tiene un plan.",
     capEn: "Illustrative scene: a win goes further once it leaves the casino and has a plan.",
+  },
+  fund40: {
+    url: fund40Cover.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: una mujer de unos cuarenta años sonríe en su cocina de Puerto Rico mostrando en el celular un frasco de ahorro; en la mesa hay un frasco con monedas y una libreta con tres escalones de monedas que crecen.",
+    altEn: "Ink-and-watercolor illustration: a woman in her forties smiles in her Puerto Rico kitchen showing a savings jar on her phone; on the table sit a jar of coins and a notebook with three growing steps of coins.",
+    capEs: "Escena ilustrativa: tu fondo empieza con el primer escalón, no con la meta final.",
+    capEn: "Illustrative scene: your fund starts with the first step, not the final goal.",
   },
   sendfamily: {
     url: sendFamilyCover.url, width: 1536, height: 1024,

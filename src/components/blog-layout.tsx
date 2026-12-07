@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/fondo-de-emergencia-a-los-40-empezar-de-cero", toEn: "/en/blog/emergency-fund-at-40-starting-from-zero", date: "2026-12-07", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Cómo crear un fondo de emergencia a los 40 si empiezas de cero (y por qué nunca es tarde)",
+    titleEn: "How to Build an Emergency Fund at 40 Starting from Zero (and Why It's Never Too Late)",
+    desc: "A los 40 se siente la presión de tener la vida resuelta, pero la vergüenza no paga emergencias. Aprende a armar tu primer colchón desde $20 con una Bóveda inteligente y Sofía.",
+    descEn: "At 40 there's pressure to have life figured out, but shame doesn't pay for emergencies. Learn to build your first cushion from $20 with a smart vault and Sofía.",
+  },
+  {
     to: "/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales", toEn: "/en/blog/cheapest-way-to-send-money-family-digital-dollars", date: "2026-12-07", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "La forma más barata de enviar dinero a tu familia: cómo transferir dólares digitales sin comisiones y en segundos",
