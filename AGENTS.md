@@ -81,3 +81,4 @@ use the editor.
 
 - Contextual tours follow src/components/AGENTS.md; welcome bubbles stay above navigation and within the viewport.
 - Session wallet selection preserves linked external signers for wallet-only accounts (including accounts with accidentally created embedded wallets); Google/email/passkey accounts retain embedded priority and Google/email creation fallback, so external entry is not redirected and unrelated extensions cannot hijack account login.
+- Independent monitor invocations use the original Nitro-augmented Request.waitUntil with a 20-second admission budget, service-only job cursors/leases and durable existing financial receipts; do not launch unregistered background promises. Keep the legacy schedule until the new endpoint is published and every managed replacement schedule is ready, so saving or publishing code alone cannot silently remove monitoring.

@@ -292,6 +292,7 @@ import { Route as ApiPublicJobsCheckSystemStatusRouteImport } from './routes/api
 import { Route as ApiPublicJobsIndexnowRouteImport } from './routes/api/public/jobs/indexnow'
 import { Route as ApiPublicJobsMarketPulseRouteImport } from './routes/api/public/jobs/market-pulse'
 import { Route as ApiPublicJobsPromoPostRouteImport } from './routes/api/public/jobs/promo-post'
+import { Route as ApiPublicJobsRunMonitorRouteImport } from './routes/api/public/jobs/run-monitor'
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
@@ -1897,6 +1898,11 @@ const ApiPublicJobsPromoPostRoute = ApiPublicJobsPromoPostRouteImport.update({
   path: '/api/public/jobs/promo-post',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsRunMonitorRoute = ApiPublicJobsRunMonitorRouteImport.update({
+  id: '/api/public/jobs/run-monitor',
+  path: '/api/public/jobs/run-monitor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTelegramWebhookRoute =
   ApiPublicTelegramWebhookRouteImport.update({
     id: '/api/public/telegram/webhook',
@@ -2204,6 +2210,7 @@ export interface FileRoutesByFullPath {
   '/api/public/jobs/indexnow': typeof ApiPublicJobsIndexnowRoute
   '/api/public/jobs/market-pulse': typeof ApiPublicJobsMarketPulseRoute
   '/api/public/jobs/promo-post': typeof ApiPublicJobsPromoPostRoute
+  '/api/public/jobs/run-monitor': typeof ApiPublicJobsRunMonitorRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -2493,6 +2500,7 @@ export interface FileRoutesByTo {
   '/api/public/jobs/indexnow': typeof ApiPublicJobsIndexnowRoute
   '/api/public/jobs/market-pulse': typeof ApiPublicJobsMarketPulseRoute
   '/api/public/jobs/promo-post': typeof ApiPublicJobsPromoPostRoute
+  '/api/public/jobs/run-monitor': typeof ApiPublicJobsRunMonitorRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -2783,6 +2791,7 @@ export interface FileRoutesById {
   '/api/public/jobs/indexnow': typeof ApiPublicJobsIndexnowRoute
   '/api/public/jobs/market-pulse': typeof ApiPublicJobsMarketPulseRoute
   '/api/public/jobs/promo-post': typeof ApiPublicJobsPromoPostRoute
+  '/api/public/jobs/run-monitor': typeof ApiPublicJobsRunMonitorRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -3074,6 +3083,7 @@ export interface FileRouteTypes {
     | '/api/public/jobs/indexnow'
     | '/api/public/jobs/market-pulse'
     | '/api/public/jobs/promo-post'
+    | '/api/public/jobs/run-monitor'
     | '/api/public/telegram/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -3363,6 +3373,7 @@ export interface FileRouteTypes {
     | '/api/public/jobs/indexnow'
     | '/api/public/jobs/market-pulse'
     | '/api/public/jobs/promo-post'
+    | '/api/public/jobs/run-monitor'
     | '/api/public/telegram/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -3652,6 +3663,7 @@ export interface FileRouteTypes {
     | '/api/public/jobs/indexnow'
     | '/api/public/jobs/market-pulse'
     | '/api/public/jobs/promo-post'
+    | '/api/public/jobs/run-monitor'
     | '/api/public/telegram/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -3942,6 +3954,7 @@ export interface RootRouteChildren {
   ApiPublicJobsIndexnowRoute: typeof ApiPublicJobsIndexnowRoute
   ApiPublicJobsMarketPulseRoute: typeof ApiPublicJobsMarketPulseRoute
   ApiPublicJobsPromoPostRoute: typeof ApiPublicJobsPromoPostRoute
+  ApiPublicJobsRunMonitorRoute: typeof ApiPublicJobsRunMonitorRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -5931,6 +5944,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsPromoPostRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/run-monitor': {
+      id: '/api/public/jobs/run-monitor'
+      path: '/api/public/jobs/run-monitor'
+      fullPath: '/api/public/jobs/run-monitor'
+      preLoaderRoute: typeof ApiPublicJobsRunMonitorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/telegram/webhook': {
       id: '/api/public/telegram/webhook'
       path: '/api/public/telegram/webhook'
@@ -6332,6 +6352,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicJobsIndexnowRoute: ApiPublicJobsIndexnowRoute,
   ApiPublicJobsMarketPulseRoute: ApiPublicJobsMarketPulseRoute,
   ApiPublicJobsPromoPostRoute: ApiPublicJobsPromoPostRoute,
+  ApiPublicJobsRunMonitorRoute: ApiPublicJobsRunMonitorRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,

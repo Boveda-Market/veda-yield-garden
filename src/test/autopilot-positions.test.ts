@@ -79,7 +79,7 @@ function harness() {
   const getTransaction = vi.fn().mockResolvedValue(null);
   const alert = vi.fn().mockResolvedValue(undefined);
   const connection = { getSignatureStatuses: statuses, sendRawTransaction: send, getBlockHeight: height, getTransaction } as unknown as Connection;
-  const pass = (now = start, reload = false) => runAutopilot({ db, connection, rows: reload ? new Map(persisted) : rows, now, alert, vaultName: id => id });
+  const pass = (now = start, reload = false, options: { wallet?: string; deadline?: number } = {}) => runAutopilot({ db, connection, rows: reload ? new Map(persisted) : rows, now, alert, vaultName: id => id, ...options });
   return { pass, persisted, enrollment, states, statuses, send, alert, height, getTransaction, failWrites: (kind: "attempt" | "pending") => { failure = kind; }, lock: () => { locked = true; } };
 }
 
@@ -98,6 +98,28 @@ beforeEach(() => {
 });
 
 describe("Independent position autopilots", () => {
+  it("processes only the selected wallet in a bounded monitor invocation", async () => {
+    const h = harness();
+    expect(await h.pass(start, false, { wallet: "different-wallet" })).toBe(0);
+    expect(mocks.read).not.toHaveBeenCalled();
+    expect(mocks.sign).not.toHaveBeenCalled();
+    expect(await h.pass(start, false, { wallet })).toBe(1);
+  });
+  it("does not begin a new operation after its monitor budget expires", async () => {
+    const h = harness();
+    expect(await h.pass(start, false, { wallet, deadline: Date.now() - 1 })).toBe(0);
+    expect(mocks.quote).not.toHaveBeenCalled();
+    expect(mocks.sign).not.toHaveBeenCalled();
+  });
+  it("never signs a simulation that finishes after the monitor deadline", async () => {
+    const h = harness();
+    mocks.quote.mockImplementation(async () => { vi.spyOn(Date, "now").mockReturnValue(start + 30_000); return quote(); });
+    try {
+      expect(await h.pass(start, false, { wallet, deadline: start + 20_000 })).toBe(0);
+      expect(mocks.sign).not.toHaveBeenCalled();
+      expect(h.send).not.toHaveBeenCalled();
+    } finally { vi.restoreAllMocks(); }
+  });
   it("confirms TRUMP when GTA6 fails, notifying only success", async () => {
     const h = harness(); expect(await h.pass()).toBe(1);
     expect(mocks.quote.mock.calls.map(call => call[1].position)).toEqual(["gta", "trump"]);

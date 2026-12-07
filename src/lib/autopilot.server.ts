@@ -37,11 +37,13 @@ export async function hasAutopilotSigner(walletId: string, secret: string): Prom
 
 /** Per-position receipts and retries; the wallet lease only serializes signing work,
  * never waiting for another vault's confirmation. Permission remains wallet-wide. */
-export async function runAutopilot(opts: { db: Db; connection: Connection; rows: Map<string, MonitorRow>; now: number; alert: (privyUserId: string, html: string, button: { text: string; url: string }) => Promise<unknown>; vaultName: (id: string) => string }) {
+export async function runAutopilot(opts: { db: Db; connection: Connection; rows: Map<string, MonitorRow>; now: number; alert: (privyUserId: string, html: string, button: { text: string; url: string }) => Promise<unknown>; vaultName: (id: string) => string; wallet?: string; deadline?: number }) {
   const appSecret = process.env["PRIVY_APP_SECRET"], seed = process.env["PRIVY_AUTOPILOT_KEY_SEED"];
   if (!appSecret || !seed) return 0;
   const { db, connection, now } = opts;
-  const { data, error } = await db.from("autopilot_enrollments").select("*").eq("enabled", true).order("last_attempt_at", { ascending: true, nullsFirst: true }).limit(100);
+  let enrollmentQuery = db.from("autopilot_enrollments").select("*").eq("enabled", true);
+  if (opts.wallet) enrollmentQuery = enrollmentQuery.eq("wallet", opts.wallet);
+  const { data, error } = await enrollmentQuery.order("last_attempt_at", { ascending: true, nullsFirst: true }).limit(opts.wallet ? 1 : 100);
   if (error) return 0;
   const list = (data ?? []) as Enrollment[];
   const { PublicKey, VersionedTransaction } = await import("@solana/web3.js");
@@ -53,6 +55,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
   const saveWallet = (wallet: string, patch: Record<string, unknown>) => db.from("autopilot_enrollments").update({ ...patch, updated_at: iso }).eq("wallet", wallet);
   let done = 0, attempts = 0;
   for (const e of list) {
+    if (Date.now() >= (opts.deadline ?? Infinity)) break;
     const token = crypto.randomUUID();
     const claimTime = Date.now();
     const leaseEnd = new Date(claimTime + 120_000).toISOString();
@@ -100,6 +103,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
         await save(pending, {});
       }
       for (const row of states.values()) {
+        if (Date.now() >= (opts.deadline ?? Infinity)) break;
         if (row.state !== "pending") continue;
         const outcome = await reconcilePilotReceipt(connection, row);
         if (outcome === "confirmed") await confirmed(row);
@@ -109,6 +113,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
       // Oldest attempt first: no vault is starved by a repeatedly failing sibling.
       positions.sort((a, b) => Date.parse(states.get(a.address)?.last_attempt_at ?? "1970-01-01") - Date.parse(states.get(b.address)?.last_attempt_at ?? "1970-01-01"));
       for (const p of positions) {
+        if (Date.now() >= (opts.deadline ?? Infinity)) break;
         if (attempts >= AUTOPILOT_MAX_PER_RUN) break;
         const row = states.get(p.address) ?? { position: p.address, wallet: e.wallet, vault_id: p.vaultId, state: "idle" as const, last_attempt_at: null, last_rebalance_at: null, last_signature: null, last_result: null, last_gains_usd: null, gains_destination: "vault" as const, last_valid_block_height: null, blockhash: null, submitted_at: null };
         // Pending only blocks ITS position, including when reads are unavailable.
@@ -151,6 +156,8 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           const quote = await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, { prepare: true, maxImpactPct: AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, absorbWalletToken: true, absorbUsdc: swept, reinvestFalling: fallingReinvest, adaptiveSlippage: true, adaptivePriority: true }).catch(() => null);
           if (!quote) { await fail(row, "No se pudo preparar el rebalanceo; se reintentará."); continue; }
           if (!quote.success || !quote.prepared || quote.prepared.wallet !== e.wallet) { await fail(row, quote.message); continue; }
+          // Leave time to persist and broadcast; an unfinished quote never authorizes signing.
+          if (Date.now() >= (opts.deadline ?? Infinity)) break;
           const tx = VersionedTransaction.deserialize(Buffer.from(quote.prepared.transaction, "base64"));
           const keys = tx.message.staticAccountKeys.map(k => k.toBase58());
           const programs = [...new Set(tx.message.compiledInstructions.map(ix => keys[ix.programIdIndex] ?? ""))];
@@ -174,6 +181,8 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           const bytes = Buffer.from(signed, "base64");
           await connection.sendRawTransaction(bytes, { skipPreflight: false, maxRetries: 3 }).catch(() => undefined);
           for (let i = 0; i < 4; i++) {
+            // Pending receipts are already durable and reconciled on the next pass.
+            if (Date.now() >= (opts.deadline ?? Infinity)) break;
             const outcome = await reconcilePilotReceipt(connection, row);
             if (outcome === "confirmed") { await confirmed(row, quote.valueUsd); break; }
             if (outcome === "failed" || outcome === "expired") { await fail(row, "Operación no completada; se reintentará."); break; }

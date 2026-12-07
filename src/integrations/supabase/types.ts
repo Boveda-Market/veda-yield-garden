@@ -578,6 +578,37 @@ export type Database = {
         }
         Relationships: []
       }
+      monitor_job_progress: {
+        Row: {
+          cursor_value: string | null
+          job: string
+          last_completed_at: string | null
+          last_outcome: string | null
+          last_started_at: string | null
+          lease_token: string | null
+          lease_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cursor_value?: string | null
+          job: string
+          last_completed_at?: string | null
+          last_outcome?: string | null
+          last_started_at?: string | null
+          lease_token?: string | null
+          lease_until?: string | null
+        }
+        Update: {
+          cursor_value?: string | null
+          job?: string
+          last_completed_at?: string | null
+          last_outcome?: string | null
+          last_started_at?: string | null
+          lease_token?: string | null
+          lease_until?: string | null
+        }
+        Relationships: []
+      }
       predict_result_alerts: {
         Row: {
           outcome: string
