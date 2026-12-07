@@ -260,6 +260,13 @@
       "when": 1796601178454,
       "tag": "0036_lock_journey_analytics_access",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796611536949,
+      "tag": "0037_allow_incoming_deposit_per_source",
+      "breakpoints": true
     }
   ]
 }

@@ -24,9 +24,9 @@ export const resumeIncomingDeposit = createServerFn({ method: "POST" }).middlewa
   .inputValidator((d) => walletInput.parse(d)).handler(async ({ data, context }) => {
     const { assertTradingWallet } = await import("./trade-guard.server");
     await assertTradingWallet(context.privyUserId, data.wallet);
-    const { activeIncoming, followIncoming } = await import("./incoming-deposit.server");
-    const row = await activeIncoming(context.privyUserId, data.wallet);
-    return row ? followIncoming(row.id, context.privyUserId) : null;
+    const { activeIncomingList } = await import("./incoming-deposit.server");
+    const rows = await activeIncomingList(context.privyUserId, data.wallet);
+    return rows.map((row) => ({ ...row, deposit_min: null as string | null }));
   });
 export const incomingDepositStatus = createServerFn({ method: "POST" }).middleware([requirePrivyAuth])
   .inputValidator((d) => z.object({ id: z.string().uuid() }).strict().parse(d)).handler(async ({ data, context }) => {

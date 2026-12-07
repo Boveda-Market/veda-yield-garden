@@ -15,7 +15,7 @@ vi.mock("@/lib/incoming-deposit.functions", () => ({
   cancelIncomingDeposit: vi.fn(async () => ({ cancelled: true })),
   incomingDepositQuote: vi.fn(async () => ({ settleAmount: "24.53", expiresAt: new Date(Date.now() + 60_000).toISOString() })),
   incomingDepositStatus: vi.fn(async () => ENTRY),
-  resumeIncomingDeposit: vi.fn(async () => ENTRY),
+  resumeIncomingDeposit: vi.fn(async () => [ENTRY]),
   startIncomingDeposit: vi.fn(async () => ENTRY),
 }));
 
@@ -28,14 +28,18 @@ describe("pending transfer screen", () => {
   it("returns directly to deposit methods without cancelling the pending reception", async () => {
     const onBackToOptions = vi.fn();
     render(<IncomingFunds onClose={vi.fn()} onBackToOptions={onBackToOptions} />);
+    fireEvent.click(await screen.findByRole("button", { name: /Venmo/ }));
     const back = await screen.findByRole("button", { name: "Cambiar método de depósito" });
     fireEvent.click(back);
     await waitFor(() => expect(onBackToOptions).toHaveBeenCalledTimes(1));
   });
 
-  it("keeps the screen usable when the caller offers no way back", async () => {
+  it("returns to the source menu without cancelling when the caller offers no outer menu", async () => {
     render(<IncomingFunds onClose={vi.fn()} />);
+    fireEvent.click(await screen.findByRole("button", { name: /Venmo/ }));
     await waitFor(() => expect(screen.getByText(/Esperando la transferencia/)).toBeInTheDocument());
-    expect(screen.queryByRole("button", { name: "Cambiar método de depósito" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cambiar origen" }));
+    expect(screen.getByRole("button", { name: /PayPal/ })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /Venmo.*Dirección lista/ })).toBeEnabled();
   });
 });

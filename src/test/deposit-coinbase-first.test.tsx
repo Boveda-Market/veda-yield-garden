@@ -15,7 +15,7 @@ vi.mock("@/components/idle-logout", () => ({ holdSessionForExternalFlow: () => (
 const incoming = vi.hoisted(() => ({ pending: true, cancel: vi.fn(), start: vi.fn() }));
 vi.mock("@/lib/incoming-deposit.functions", () => ({
   incomingDepositQuote: vi.fn(), startIncomingDeposit: incoming.start, incomingDepositStatus: vi.fn(),
-  resumeIncomingDeposit: vi.fn(async () => incoming.pending ? { id: "one", source: "venmo", closed: false, credited: false, status: "waiting", deposit_address: "11111111111111111111111111111111", deposit_amount: "25", settle_amount: "24.5", expires_at: new Date(Date.now() + 900_000).toISOString() } : null),
+  resumeIncomingDeposit: vi.fn(async () => incoming.pending ? [{ id: "one", source: "venmo", closed: false, credited: false, status: "waiting", deposit_address: "11111111111111111111111111111111", deposit_amount: "25", settle_amount: "24.5", expires_at: new Date(Date.now() + 900_000).toISOString() }] : []),
   cancelIncomingDeposit: incoming.cancel,
 }));
 vi.mock("@/components/telegram-alerts", () => ({ TelegramAlerts: () => null }));
@@ -28,29 +28,33 @@ afterEach(() => { cleanup(); delete window.__lovableEvents; vi.restoreAllMocks()
 
 /** The «Depositar dólares» sheet must lead with the direct Coinbase purchase, clearly recommended. */
 describe("deposit dollars sheet", () => {
-  it("Entendido returns to all methods, preserves Venmo and reopens the same address without creating or cancelling an order", async () => {
+  it("Back returns to all methods, preserves Venmo and reopens the same address without creating or cancelling an order", async () => {
     incoming.pending = true;
     incoming.cancel.mockClear(); incoming.start.mockClear();
     render(<BuyUsdc />);
     fireEvent.click(screen.getByRole("button", { name: /Depositar dólares/ }));
     fireEvent.click(screen.getByRole("button", { name: /Transferir desde otra app/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Venmo.*Dirección lista/ }));
     await screen.findByText("11111111111111111111111111111111");
     expect(track).toHaveBeenCalledWith("project.deposit_method_selected", { method: "transfer", list: "methods" });
     expect(track.mock.calls.filter(([name]) => name === "project.venmo_quote_resumed")).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: "Entendido" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cambiar método de depósito" }));
     expect(await screen.findByRole("button", { name: /Coinbase.*Recomendado/ })).toBeEnabled();
-    expect(track).toHaveBeenCalledWith("project.deposit_list_returned", { source: "venmo", list: "methods", control: "understood" });
+    expect(track).toHaveBeenCalledWith("project.deposit_list_returned", { source: "venmo", list: "methods", control: "back" });
     expect(incoming.cancel).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: /Transferir desde otra app/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Venmo.*Dirección lista/ }));
     await screen.findByText("11111111111111111111111111111111");
     expect(incoming.start).not.toHaveBeenCalled();
     expect(track.mock.calls.filter(([name]) => name === "project.venmo_quote_resumed")).toHaveLength(2);
     const returns = track.mock.calls.filter(([name]) => name === "project.deposit_list_returned").length;
+    fireEvent.click(screen.getByRole("button", { name: "Cambiar método de depósito" }));
+    expect(track.mock.calls.filter(([name]) => name === "project.deposit_list_returned")).toHaveLength(returns + 1);
     fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
-    expect(track.mock.calls.filter(([name]) => name === "project.deposit_list_returned")).toHaveLength(returns);
     fireEvent.click(await screen.findByRole("button", { name: /Depositar dólares/ }));
     expect(screen.getByRole("button", { name: /Coinbase.*Recomendado/ })).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: /Transferir desde otra app/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Venmo.*Dirección lista/ }));
     await screen.findByText("11111111111111111111111111111111");
     expect(incoming.cancel).not.toHaveBeenCalled();
     expect(incoming.start).not.toHaveBeenCalled();

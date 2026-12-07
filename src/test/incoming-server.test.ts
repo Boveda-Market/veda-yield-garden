@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { USDC_MINT } from "@/lib/solana-data";
-import { cancelIncoming, followIncoming } from "@/lib/incoming-deposit.server";
+import { activeIncoming, activeIncomingList, cancelIncoming, followIncoming } from "@/lib/incoming-deposit.server";
 const m = vi.hoisted(() => ({ tx: vi.fn(), balance: vi.fn(), alert: vi.fn(), rows: [] as Record<string, unknown>[] }));
 vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: () => null }));
 vi.mock("@/lib/helius.server", () => ({ heliusConnection: () => ({ getParsedTransaction: m.tx, getParsedTokenAccountsByOwner: m.balance }) }));
@@ -13,6 +13,8 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from:
     eq: (key: string, value: unknown) => { filters.push([key, value]); return builder; },
     update: (data: Record<string, unknown>) => { changes = data; return builder; },
     or: (_s: string) => builder,
+    order: (_column: string, _options: { ascending: boolean }) => builder,
+    limit: (_count: number) => builder,
     single: async () => ({ data: result()[0] ?? null, error: null }),
     maybeSingle: async () => ({ data: result()[0] ?? null, error: null }),
     then: (resolve: (r: { data: Record<string, unknown>[]; error: null }) => unknown) => Promise.resolve({ data: result(), error: null }).then(resolve),
@@ -26,6 +28,13 @@ const receipt = { meta: { err: null, preTokenBalances: [], postTokenBalances: [{
 beforeEach(() => { vi.clearAllMocks(); vi.stubEnv("SIDESHIFT_ACCOUNT_ID", "test-affiliate"); vi.stubEnv("SIDESHIFT_SECRET", "x".repeat(32)); vi.stubEnv("HELIUS_API_KEY", "test-only"); m.rows = [{ ...row }]; vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(shift), { status: 200 }))); m.tx.mockResolvedValue(null); m.alert.mockResolvedValue(true); });
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 describe("provider tracking never invents available dollars", () => {
+  it("keeps active addresses independent by source for the same owner and wallet", async () => {
+    m.rows = [{ ...row }, { ...row, id: "paypal-row", source: "paypal", shift_id: "paypal-shift" }];
+    expect((await activeIncoming("owner", wallet, "paypal"))?.id).toBe("paypal-row");
+    expect((await activeIncoming("owner", wallet, "venmo"))?.id).toBe("row");
+    expect(await activeIncomingList("owner", wallet)).toHaveLength(2);
+    expect(await activeIncomingList("stranger", wallet)).toHaveLength(0);
+  });
   it("discards only the owner's unsent quote persistently without claiming a provider cancellation", async () => {
     vi.mocked(fetch).mockImplementation(async () => new Response(JSON.stringify({ ...shift, status: "waiting", settleHash: null }), { status: 200 }));
     expect(await cancelIncoming("row", "owner")).toEqual({ cancelled: true });

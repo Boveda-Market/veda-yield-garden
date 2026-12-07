@@ -86,6 +86,7 @@ export const withdrawals: Record<string, string> = {
   "Añadir fondos ({x})": "Add funds ({x})",
   "Comprobando recepción…": "Checking incoming funds…",
   "¿Desde dónde traes tus dólares?": "Where are you bringing your dollars from?",
+  "Dirección lista": "Address ready",
   "Cambiar origen": "Change source",
   "Tus dólares ya están disponibles": "Your dollars are now available",
   "Abrir mi bóveda": "Open my vault",

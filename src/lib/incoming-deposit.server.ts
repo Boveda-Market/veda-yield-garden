@@ -44,8 +44,13 @@ export async function quoteIncoming(source: IncomingSource, amount: string) {
   if (Number(q.depositAmount) !== Number(amount) || Number(q.settleAmount) <= 0 || !quoteFresh(q.expiresAt, Date.now())) throw new Error("La cotización no es válida. Inténtalo de nuevo.");
   return q;
 }
-export async function activeIncoming(user: string, wallet: string) {
-  const { data, error } = await db.from("incoming_deposits").select("*").eq("privy_user_id", user).eq("wallet", wallet).eq("closed", false).order("created_at", { ascending: false }).limit(1).maybeSingle();
+export async function activeIncoming(user: string, wallet: string, source: IncomingSource) {
+  const { data, error } = await db.from("incoming_deposits").select("*").eq("privy_user_id", user).eq("wallet", wallet).eq("source", source).eq("closed", false).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (error) throw new Error("No se pudo comprobar la recepción.");
+  return data;
+}
+export async function activeIncomingList(user: string, wallet: string) {
+  const { data, error } = await db.from("incoming_deposits").select("*").eq("privy_user_id", user).eq("wallet", wallet).eq("closed", false).order("created_at", { ascending: false }).limit(8);
   if (error) throw new Error("No se pudo comprobar la recepción.");
   return data;
 }
@@ -59,13 +64,13 @@ export async function cancelIncoming(id: string, user: string) {
   return { cancelled: true };
 }
 export async function beginIncoming(user: string, wallet: string, source: IncomingSource, amount?: string) {
-  const existing = await activeIncoming(user, wallet);
+  const existing = await activeIncoming(user, wallet, source);
   if (existing) return followIncoming(existing.id, user);
   const mode = isPyusdSource(source) ? "pyusd" : "direct";
   const q = mode === "pyusd" && amount ? await quoteIncoming(source, amount) : null;
   const baseline = mode === "direct" ? await dollars(wallet) : null;
   const { data: row, error } = await db.from("incoming_deposits").insert({ privy_user_id: user, wallet, source, mode, quote_id: q?.id ?? null, deposit_amount: q?.depositAmount ?? null, settle_amount: q?.settleAmount ?? null, baseline_micro: baseline?.toString() ?? null, deposit_address: mode === "direct" ? wallet : null, status: mode === "direct" ? "waiting" : "creating", expires_at: q?.expiresAt ?? new Date(Date.now() + 30 * 60_000).toISOString() }).select("*").single();
-  if (error || !row) { const current = await activeIncoming(user, wallet); if (current) return followIncoming(current.id, user); throw new Error("No se pudo guardar la recepción. No envíes dinero todavía."); }
+  if (error || !row) { const current = await activeIncoming(user, wallet, source); if (current) return followIncoming(current.id, user); throw new Error("No se pudo guardar la recepción. No envíes dinero todavía."); }
   if (mode === "direct") return { ...row, deposit_min: null };
   if (!q) {
     // Open amount: the person types any amount inside PayPal/Venmo; the provider enforces its own min/max.
