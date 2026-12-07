@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { BookOpen, Clock } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import { guideHref } from "@/components/guide-layout";
+import { guideHref, guidesIndexHref } from "@/components/guide-layout";
 import { WITHDRAW_BRANDS, WITHDRAW_ORDER, type WithdrawOption } from "@/lib/withdraw-brands";
 
 const tint = (color: string) => ({ "--svc": color } as CSSProperties);
@@ -51,5 +51,14 @@ export function WithdrawBrandHeader({ option, onChange, disabled }: { option: Wi
       <span className="rounded-full bg-background px-2 py-0.5"><span className="text-muted-foreground">{t("Red")}:</span> <strong>{t(b.network)}</strong></span>
       {guide && <Link data-sofia="guide" to={guideHref(guide, lang)} target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 font-medium underline"><BookOpen size={13} />{t("Guía paso a paso")}</Link>}
     </div>}
+  </div>;
+}
+
+/** Help links under the add-funds and withdraw pickers: what digital dollars are and the full guide list. */
+export function MoneyGuidesRow() {
+  const { t, lang } = useI18n();
+  return <div data-sofia="guides" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+    <Link to={guideHref("/guias/que-es-usdc", lang)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1 text-primary underline"><BookOpen size={13} className="shrink-0" />{t("¿Qué son los dólares digitales?")}</Link>
+    <Link to={guidesIndexHref(lang)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center text-primary underline">{t("Ver todas las guías")}</Link>
   </div>;
 }

@@ -44,6 +44,8 @@ export const withdrawals: Record<string, string> = {
   "Consultar compatibilidad": "Check compatibility",
   "Solo guía": "Guide only",
   "Guía paso a paso": "Step-by-step guide",
+  "¿Qué son los dólares digitales?": "What are digital dollars?",
+  "Ver todas las guías": "See all guides",
   "Este destino tiene una guía, pero no un retiro habilitado. No envíes dólares sin comprobar que tu cuenta acepta la moneda y la red.": "This destination has a guide but no enabled withdrawal. Do not send dollars without checking that your account supports the currency and network.",
   "Recibirás PYUSD, los dólares digitales de PayPal. No se envían al usuario ni al correo de tu cuenta.": "You will receive PYUSD, PayPal's digital dollars. They are not sent to your account username or email.",
   "Recibirás dólares digitales. El destino los acredita según sus propias verificaciones y plazos.": "You will receive digital dollars. The destination credits them according to its own checks and timing.",

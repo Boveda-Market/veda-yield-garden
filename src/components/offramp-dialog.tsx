@@ -8,7 +8,7 @@ import { useI18n } from "@/lib/i18n";
 import type { WithdrawOption } from "@/lib/withdraw-brands";
 import { WITHDRAWAL_DESTINATIONS } from "@/lib/withdrawal-destinations";
 import { StablecoinWithdraw } from "@/components/stablecoin-withdraw";
-import { WithdrawPicker, WithdrawBrandHeader } from "@/components/withdraw-picker";
+import { WithdrawPicker, WithdrawBrandHeader, MoneyGuidesRow } from "@/components/withdraw-picker";
 import { CashAppBtc } from "@/components/cashapp-btc";
 import { CoinbaseSell, sellFlagActive } from "@/components/coinbase-sell";
 
@@ -45,7 +45,7 @@ export function OfframpButton({ wallet, trial, trigger }: { wallet: string | nul
     <Dialog open={open} onOpenChange={onOpenChange}><ActionSheetContent closeLabel={t("Cerrar")}>
       {kept ? <FundsKeptCard where="wallet" onDone={() => onOpenChange(false)} /> : <>
       <SofiaGuide reserveClose steps={!picking && provider === "bank" ? BANK_STEPS : WITHDRAW_STEPS} stage={picking ? "withdraw-pick" : `withdraw-${provider}`} blocked={busy || trial || !wallet}><DialogHeader><DialogTitle>{t("Retirar")}</DialogTitle><DialogDescription>{t("Elige dónde recibir tus dólares.")}</DialogDescription></DialogHeader>
-      {picking ? <WithdrawPicker disabled={busy} onPick={(o) => { setProvider(o); setReady(false); setPicking(false); }} /> : <WithdrawBrandHeader option={provider} disabled={busy} onChange={() => { setReady(false); setPicking(true); }} />}
+      {picking ? <><WithdrawPicker disabled={busy} onPick={(o) => { setProvider(o); setReady(false); setPicking(false); }} /><MoneyGuidesRow /></> : <WithdrawBrandHeader option={provider} disabled={busy} onChange={() => { setReady(false); setPicking(true); }} />}
       {!picking && <>
       {provider === "cashapp" && <p className="flex gap-2 rounded-lg border border-border/80 bg-secondary/60 p-3 text-xs"><TriangleAlert size={14} className="mt-0.5 shrink-0 text-primary" />{t("Cash App solo recibe Bitcoin. Convertimos tus USDC por ti; nunca envíes USDC directo a Cash App.")}</p>}
       {trial ? <p role="status" className="text-sm">{t("En Prueba los créditos son ficticios y no se pueden retirar. Cambia a Real para usar esta opción.")}</p>
