@@ -102,6 +102,7 @@ export const withdrawals: Record<string, string> = {
   "Puedes cerrar esta ventana. Con Telegram vinculado y avisos de depósito activos, intentaremos avisarte cuando tus dólares estén disponibles.": "You can close this window. With Telegram linked and deposit alerts enabled, we will try to notify you when your dollars are available.",
   "Cotización en vivo; la cantidad final aparece junto a la dirección.": "Live estimate; the final amount appears alongside the address.",
   "Mostrar dirección de depósito": "Show deposit address",
+  "Preparando dirección de depósito…": "Preparing deposit address…",
   "Cantidad a enviar (PYUSD)": "Amount to send (PYUSD)",
   "La recepción no está disponible ahora.": "Incoming transfers are not available right now.",
   "El proveedor no pudo preparar la recepción. Comprueba la disponibilidad en tu región.": "The provider could not prepare the incoming transfer. Check availability in your region.",

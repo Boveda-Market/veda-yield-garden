@@ -1,5 +1,8 @@
 # Roadmap
 
+## Espera después de pulsar depósito
+- [x] Botón cambia solo tras pulsarlo a «Preparando dirección de depósito…» con animación y traducción EN; ocho métodos compartidos cubiertos, bloqueo de repetición y reintento tras error probados. Retiros ya muestran texto de espera y animación; no se cambiaron instrucciones ni enlaces de Venmo. Sin operaciones reales ni publicación.
+
 ## Simplificar la tarjeta Bitcoin
 - [x] Quitar el paso de estadísticas de Sofía y llegar directamente al botón «Comenzar desde $20 mínimo», con traducción; 32 pruebas pasan y recorrido hasta Google comprobado ES celular/EN web, sin errores ni firmas. Autorización y revisión existentes conservadas; sin publicar.
 

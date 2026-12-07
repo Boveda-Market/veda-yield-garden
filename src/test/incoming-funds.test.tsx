@@ -17,6 +17,31 @@ const track = vi.fn<(event: string, properties?: Record<string, unknown>) => str
 beforeEach(() => { vi.clearAllMocks(); window.__lovableEvents = { track }; mocks.resume.mockResolvedValue(null); mocks.quote.mockResolvedValue({ id: "quote", depositAmount: "25", settleAmount: "24.5", expiresAt: entry.expires_at }); mocks.start.mockResolvedValue(entry); });
 afterEach(() => { cleanup(); delete window.__lovableEvents; });
 describe("incoming funds flow", () => {
+  it.each(["venmo", "paypal", "coinbase", "robinhood", "kraken", "bitso", "binance", "billetera"] as const)("blocks repeat preparation for %s until the address arrives", async (source) => {
+    let finish: ((value: typeof entry) => void) | undefined;
+    mocks.start.mockImplementationOnce(() => new Promise<typeof entry>((resolve) => { finish = resolve; }));
+    render(<QueryClientProvider client={new QueryClient()}><IncomingFunds initialSource={source} onClose={vi.fn()} /></QueryClientProvider>);
+    const show = await screen.findByRole("button", { name: "Mostrar dirección de depósito" });
+    expect(show).toBeEnabled();
+    fireEvent.click(show);
+    await waitFor(() => expect(show).toBeDisabled());
+    fireEvent.click(show);
+    expect(mocks.start).toHaveBeenCalledExactlyOnceWith({ data: { wallet: entry.deposit_address, source } });
+    if (!finish) throw new Error("Preparation did not start");
+    finish({ ...entry, source });
+    expect(await screen.findByRole("button", { name: "Copiar dirección" })).toBeEnabled();
+  });
+  it("allows retrying after address preparation fails", async () => {
+    mocks.start.mockRejectedValueOnce(new Error("No se pudo preparar la dirección."));
+    render(<QueryClientProvider client={new QueryClient()}><IncomingFunds initialSource="paypal" onClose={vi.fn()} /></QueryClientProvider>);
+    const show = await screen.findByRole("button", { name: "Mostrar dirección de depósito" });
+    fireEvent.click(show);
+    await screen.findByRole("alert");
+    expect(show).toBeEnabled();
+    fireEvent.click(show);
+    expect(await screen.findByRole("button", { name: "Copiar dirección" })).toBeEnabled();
+    expect(mocks.start).toHaveBeenCalledTimes(2);
+  });
   it("closing the pending screen never cancels the quote and reopening restores tracking", async () => {
     const close = vi.fn();
     mocks.resume.mockResolvedValue(entry);
