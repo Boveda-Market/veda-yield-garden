@@ -48,6 +48,7 @@ import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogAccionesEtfOCuentaDeAhorroRouteImport } from './routes/blog/acciones-etf-o-cuenta-de-ahorro'
+import { Route as BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRouteImport } from './routes/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico'
 import { Route as BlogAhorrarEnBitcoinODolaresDigitalesRouteImport } from './routes/blog/ahorrar-en-bitcoin-o-dolares-digitales'
 import { Route as BlogAhorrarEnCooperativaRouteImport } from './routes/blog/ahorrar-en-cooperativa'
 import { Route as BlogAhorrarEnDolaresDesdeColombiaRouteImport } from './routes/blog/ahorrar-en-dolares-desde-colombia'
@@ -201,6 +202,7 @@ import { Route as EnBlogEarnInterestOnBitcoinRouteImport } from './routes/en/blo
 import { Route as EnBlogEasyMoneyAppTasksOrSavingsRouteImport } from './routes/en/blog/easy-money-app-tasks-or-savings'
 import { Route as EnBlogFromGoldReserveToBitcoinReserveRouteImport } from './routes/en/blog/from-gold-reserve-to-bitcoin-reserve'
 import { Route as EnBlogFromMicroloansToMicroSavingsRouteImport } from './routes/en/blog/from-microloans-to-micro-savings'
+import { Route as EnBlogGoodbyeCashPuertoRicoPennyLawRouteImport } from './routes/en/blog/goodbye-cash-puerto-rico-penny-law'
 import { Route as EnBlogHighYieldSavingsPuertoRicoRouteImport } from './routes/en/blog/high-yield-savings-puerto-rico'
 import { Route as EnBlogHomeBuyingAssistancePuertoRicoRouteImport } from './routes/en/blog/home-buying-assistance-puerto-rico'
 import { Route as EnBlogHowMuchSavingsLoseToInflationRouteImport } from './routes/en/blog/how-much-savings-lose-to-inflation'
@@ -482,6 +484,12 @@ const BlogAccionesEtfOCuentaDeAhorroRoute =
   BlogAccionesEtfOCuentaDeAhorroRouteImport.update({
     id: '/blog/acciones-etf-o-cuenta-de-ahorro',
     path: '/blog/acciones-etf-o-cuenta-de-ahorro',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRoute =
+  BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRouteImport.update({
+    id: '/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico',
+    path: '/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogAhorrarEnBitcoinODolaresDigitalesRoute =
@@ -1356,6 +1364,12 @@ const EnBlogFromMicroloansToMicroSavingsRoute =
     path: '/en/blog/from-microloans-to-micro-savings',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogGoodbyeCashPuertoRicoPennyLawRoute =
+  EnBlogGoodbyeCashPuertoRicoPennyLawRouteImport.update({
+    id: '/en/blog/goodbye-cash-puerto-rico-penny-law',
+    path: '/en/blog/goodbye-cash-puerto-rico-penny-law',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogHighYieldSavingsPuertoRicoRoute =
   EnBlogHighYieldSavingsPuertoRicoRouteImport.update({
     id: '/en/blog/high-yield-savings-puerto-rico',
@@ -1889,6 +1903,7 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof WalletRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/blog/acciones-etf-o-cuenta-de-ahorro': typeof BlogAccionesEtfOCuentaDeAhorroRoute
+  '/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico': typeof BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRoute
   '/blog/ahorrar-en-bitcoin-o-dolares-digitales': typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
@@ -2042,6 +2057,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   '/en/blog/from-gold-reserve-to-bitcoin-reserve': typeof EnBlogFromGoldReserveToBitcoinReserveRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
+  '/en/blog/goodbye-cash-puerto-rico-penny-law': typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
@@ -2168,6 +2184,7 @@ export interface FileRoutesByTo {
   '/wallet': typeof WalletRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/blog/acciones-etf-o-cuenta-de-ahorro': typeof BlogAccionesEtfOCuentaDeAhorroRoute
+  '/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico': typeof BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRoute
   '/blog/ahorrar-en-bitcoin-o-dolares-digitales': typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
@@ -2321,6 +2338,7 @@ export interface FileRoutesByTo {
   '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   '/en/blog/from-gold-reserve-to-bitcoin-reserve': typeof EnBlogFromGoldReserveToBitcoinReserveRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
+  '/en/blog/goodbye-cash-puerto-rico-penny-law': typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
@@ -2448,6 +2466,7 @@ export interface FileRoutesById {
   '/wallet': typeof WalletRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/blog/acciones-etf-o-cuenta-de-ahorro': typeof BlogAccionesEtfOCuentaDeAhorroRoute
+  '/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico': typeof BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRoute
   '/blog/ahorrar-en-bitcoin-o-dolares-digitales': typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
   '/blog/ahorrar-en-dolares-desde-colombia': typeof BlogAhorrarEnDolaresDesdeColombiaRoute
@@ -2601,6 +2620,7 @@ export interface FileRoutesById {
   '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   '/en/blog/from-gold-reserve-to-bitcoin-reserve': typeof EnBlogFromGoldReserveToBitcoinReserveRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
+  '/en/blog/goodbye-cash-puerto-rico-penny-law': typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
@@ -2729,6 +2749,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/.well-known/oauth-protected-resource'
     | '/blog/acciones-etf-o-cuenta-de-ahorro'
+    | '/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico'
     | '/blog/ahorrar-en-bitcoin-o-dolares-digitales'
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-en-dolares-desde-colombia'
@@ -2882,6 +2903,7 @@ export interface FileRouteTypes {
     | '/en/blog/easy-money-app-tasks-or-savings'
     | '/en/blog/from-gold-reserve-to-bitcoin-reserve'
     | '/en/blog/from-microloans-to-micro-savings'
+    | '/en/blog/goodbye-cash-puerto-rico-penny-law'
     | '/en/blog/high-yield-savings-puerto-rico'
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-much-savings-lose-to-inflation'
@@ -3008,6 +3030,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/.well-known/oauth-protected-resource'
     | '/blog/acciones-etf-o-cuenta-de-ahorro'
+    | '/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico'
     | '/blog/ahorrar-en-bitcoin-o-dolares-digitales'
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-en-dolares-desde-colombia'
@@ -3161,6 +3184,7 @@ export interface FileRouteTypes {
     | '/en/blog/easy-money-app-tasks-or-savings'
     | '/en/blog/from-gold-reserve-to-bitcoin-reserve'
     | '/en/blog/from-microloans-to-micro-savings'
+    | '/en/blog/goodbye-cash-puerto-rico-penny-law'
     | '/en/blog/high-yield-savings-puerto-rico'
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-much-savings-lose-to-inflation'
@@ -3287,6 +3311,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/.well-known/oauth-protected-resource'
     | '/blog/acciones-etf-o-cuenta-de-ahorro'
+    | '/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico'
     | '/blog/ahorrar-en-bitcoin-o-dolares-digitales'
     | '/blog/ahorrar-en-cooperativa'
     | '/blog/ahorrar-en-dolares-desde-colombia'
@@ -3440,6 +3465,7 @@ export interface FileRouteTypes {
     | '/en/blog/easy-money-app-tasks-or-savings'
     | '/en/blog/from-gold-reserve-to-bitcoin-reserve'
     | '/en/blog/from-microloans-to-micro-savings'
+    | '/en/blog/goodbye-cash-puerto-rico-penny-law'
     | '/en/blog/high-yield-savings-puerto-rico'
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-much-savings-lose-to-inflation'
@@ -3567,6 +3593,7 @@ export interface RootRouteChildren {
   WalletRoute: typeof WalletRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   BlogAccionesEtfOCuentaDeAhorroRoute: typeof BlogAccionesEtfOCuentaDeAhorroRoute
+  BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRoute: typeof BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRoute
   BlogAhorrarEnBitcoinODolaresDigitalesRoute: typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   BlogAhorrarEnCooperativaRoute: typeof BlogAhorrarEnCooperativaRoute
   BlogAhorrarEnDolaresDesdeColombiaRoute: typeof BlogAhorrarEnDolaresDesdeColombiaRoute
@@ -3720,6 +3747,7 @@ export interface RootRouteChildren {
   EnBlogEasyMoneyAppTasksOrSavingsRoute: typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   EnBlogFromGoldReserveToBitcoinReserveRoute: typeof EnBlogFromGoldReserveToBitcoinReserveRoute
   EnBlogFromMicroloansToMicroSavingsRoute: typeof EnBlogFromMicroloansToMicroSavingsRoute
+  EnBlogGoodbyeCashPuertoRicoPennyLawRoute: typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   EnBlogHighYieldSavingsPuertoRicoRoute: typeof EnBlogHighYieldSavingsPuertoRicoRoute
   EnBlogHomeBuyingAssistancePuertoRicoRoute: typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   EnBlogHowMuchSavingsLoseToInflationRoute: typeof EnBlogHowMuchSavingsLoseToInflationRoute
@@ -4081,6 +4109,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/acciones-etf-o-cuenta-de-ahorro'
       fullPath: '/blog/acciones-etf-o-cuenta-de-ahorro'
       preLoaderRoute: typeof BlogAccionesEtfOCuentaDeAhorroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico': {
+      id: '/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico'
+      path: '/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico'
+      fullPath: '/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico'
+      preLoaderRoute: typeof BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/ahorrar-en-bitcoin-o-dolares-digitales': {
@@ -5154,6 +5189,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogFromMicroloansToMicroSavingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/goodbye-cash-puerto-rico-penny-law': {
+      id: '/en/blog/goodbye-cash-puerto-rico-penny-law'
+      path: '/en/blog/goodbye-cash-puerto-rico-penny-law'
+      fullPath: '/en/blog/goodbye-cash-puerto-rico-penny-law'
+      preLoaderRoute: typeof EnBlogGoodbyeCashPuertoRicoPennyLawRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/high-yield-savings-puerto-rico': {
       id: '/en/blog/high-yield-savings-puerto-rico'
       path: '/en/blog/high-yield-savings-puerto-rico'
@@ -5792,6 +5834,8 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   BlogAccionesEtfOCuentaDeAhorroRoute: BlogAccionesEtfOCuentaDeAhorroRoute,
+  BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRoute:
+    BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRoute,
   BlogAhorrarEnBitcoinODolaresDigitalesRoute:
     BlogAhorrarEnBitcoinODolaresDigitalesRoute,
   BlogAhorrarEnCooperativaRoute: BlogAhorrarEnCooperativaRoute,
@@ -5994,6 +6038,8 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogFromGoldReserveToBitcoinReserveRoute,
   EnBlogFromMicroloansToMicroSavingsRoute:
     EnBlogFromMicroloansToMicroSavingsRoute,
+  EnBlogGoodbyeCashPuertoRicoPennyLawRoute:
+    EnBlogGoodbyeCashPuertoRicoPennyLawRoute,
   EnBlogHighYieldSavingsPuertoRicoRoute: EnBlogHighYieldSavingsPuertoRicoRoute,
   EnBlogHomeBuyingAssistancePuertoRicoRoute:
     EnBlogHomeBuyingAssistancePuertoRicoRoute,

@@ -70,9 +70,10 @@ import btcUsdCover from "@/assets/blog/cambio-bitcoin-a-dolar.jpg.asset.json";
 import goldReserveCover from "@/assets/blog/gold-to-bitcoin-reserve.jpg.asset.json";
 import personalReserveCover from "@/assets/blog/personal-bitcoin-reserve.jpg.asset.json";
 
+import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
   "/blog/por-que-el-apr-es-tan-alto": "booth",
@@ -91,6 +92,7 @@ export const HERO_BY_PATH: Record<string, Scene> = {
   "/blog/comision-transferir-cash-app-al-banco": "cashapp",
   "/blog/cargo-balance-minimo-banco-puerto-rico": "minbalance",
   "/blog/que-hacer-despues-de-ganar-en-un-casino": "casino",
+  "/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico": "cashpenny",
   "/blog/ahorrar-sin-perder-ath-movil-puerto-rico": "athsavings",
   "/blog/como-reparar-credito-usando-chatgpt-puerto-rico": "creditchatgpt",
   "/blog/reparar-credito-gratis-puerto-rico": "creditrepair",
@@ -252,6 +254,13 @@ const COVERS: Record<Scene, Cover> = {
     altEn: "Ink-and-watercolor illustration: a man on his couch looks at a prize with confetti on his phone and places a stack of gold coins into a vault marked with the Bitcoin symbol; a palm tree, the sea and the moon appear through the window.",
     capEs: "Escena ilustrativa: el premio rinde más cuando sale del casino y tiene un plan.",
     capEn: "Illustrative scene: a win goes further once it leaves the casino and has a plan.",
+  },
+  cashpenny: {
+    url: cashPennyCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: en el mostrador de un colmado, unas monedas de centavo se deshacen junto a la caja registradora mientras una mano sostiene un celular con un saldo digital y una flecha verde; por la ventana se ven una palma, casas de colores y el mar.",
+    altEn: "Ink-and-watercolor illustration: on a corner-store counter, a few penny coins crumble beside the cash register while a hand holds a phone showing a digital balance with a green arrow; a palm tree, colorful houses and the sea appear through the window.",
+    capEs: "Escena ilustrativa: el centavo se despide de la caja, pero en digital cada centavo cuenta.",
+    capEn: "Illustrative scene: the penny leaves the register, but in digital every cent counts.",
   },
   athsavings: {
     url: athSavingsCover.url, width: 1200, height: 675,

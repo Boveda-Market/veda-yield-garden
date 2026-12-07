@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico", toEn: "/en/blog/goodbye-cash-puerto-rico-penny-law", date: "2026-12-07", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "¿Adiós al dinero en efectivo? La nueva ley del centavo en Puerto Rico y por qué el cambio digital te conviene más",
+    titleEn: "Goodbye to Cash? Puerto Rico's New Penny Law and Why Going Digital Pays Off",
+    desc: "Desde la Ley 242-2026, los pagos en efectivo se redondean a 5 centavos y los digitales no. Qué cambia en la caja y cómo poner a trabajar tus centavos.",
+    descEn: "Under Act 242-2026, cash payments round to the nearest 5 cents while digital payments don't. What changes at the register and how to put your cents to work.",
+  },
+  {
     to: "/blog/por-que-el-apr-es-tan-alto", toEn: "/en/blog/why-is-the-apr-so-high", date: "2026-12-05", minutes: 3, author: "sofia",
     category: "Bitcoin", categoryEn: "Bitcoin",
     title: "¿Por qué el APR de la bóveda es tan alto? De dónde salen las comisiones",
