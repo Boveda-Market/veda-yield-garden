@@ -57,7 +57,7 @@ export async function activeIncomingList(user: string, wallet: string) {
 // Discard only the app's unsent intent, never claim to revoke a provider address or transfer.
 export async function cancelIncoming(id: string, user: string) {
   const row = await followIncoming(id, user);
-  if (row.credited || (row.mode === "pyusd" && !row.closed && row.status !== "waiting")) throw new Error("La transferencia ya está en proceso o no se pudo confirmar que siga sin envío. Sigue su estado; no repitas el envío.");
+  if (row.credited || (row.mode === "pyusd" && !row.closed && row.status !== "waiting" && !(row.status === "creating" && !row.shift_id && !row.deposit_address))) throw new Error("La transferencia ya está en proceso o no se pudo confirmar que siga sin envío. Sigue su estado; no repitas el envío.");
   if (row.closed) return { cancelled: true };
   const { data, error } = await db.from("incoming_deposits").update({ closed: true, updated_at: new Date().toISOString() }).eq("id", id).eq("privy_user_id", user).eq("closed", false).eq("credited", false).eq("status", row.status).select("id").maybeSingle();
   if (error || !data) throw new Error("No se pudo descartar la cotización. Comprueba el estado antes de intentarlo de nuevo.");
@@ -74,8 +74,14 @@ export async function beginIncoming(user: string, wallet: string, source: Incomi
   if (mode === "direct") return { ...row, deposit_min: null };
   if (!q) {
     // Open amount: the person types any amount inside PayPal/Venmo; the provider enforces its own min/max.
-    const v = variableShiftSchema.parse(await call("/shifts/variable", { ...INCOMING_PAIR, settleAddress: wallet, refundAddress: wallet, affiliateId: affiliate() }));
-    if (!pairMatches(v, wallet) || !quoteFresh(v.expiresAt, Date.now())) throw new Error("La orden no coincide. No envíes dinero.");
+    // A draft that never received an address cannot be paid, so discard it on failure instead of blocking the method.
+    const discard = () => db.from("incoming_deposits").update({ closed: true, status: "failed", updated_at: new Date().toISOString() }).eq("id", row.id).eq("status", "creating").is("deposit_address", null);
+    let raw: unknown;
+    try { raw = await call("/shifts/variable", { ...INCOMING_PAIR, settleAddress: wallet, refundAddress: wallet, affiliateId: affiliate() }); } catch (e) { await discard(); throw e; }
+    const parsed = variableShiftSchema.safeParse(raw);
+    if (!parsed.success) { await discard(); throw new Error("El proveedor no pudo preparar la recepción. No envíes dinero todavía."); }
+    const v = parsed.data;
+    if (!pairMatches(v, wallet) || !quoteFresh(v.expiresAt, Date.now())) { await discard(); throw new Error("La orden no coincide. No envíes dinero."); }
     const { data: saved, error: saveError } = await db.from("incoming_deposits").update({ shift_id: v.id, deposit_address: v.depositAddress, status: v.status, expires_at: v.expiresAt }).eq("id", row.id).select("*").single();
     if (saveError || !saved) throw new Error("No se pudo guardar la recepción. No envíes dinero todavía.");
     return { ...saved, deposit_min: v.depositMin ?? null };
