@@ -80,3 +80,4 @@ use the editor.
 - Funding safety follows src/lib/AGENTS.md.
 
 - Contextual tours follow src/components/AGENTS.md; welcome bubbles stay above navigation and within the viewport.
+- Session wallet selection preserves linked external signers for wallet-only accounts (including accounts with accidentally created embedded wallets); Google/email/passkey accounts retain embedded priority and Google/email creation fallback, so external entry is not redirected and unrelated extensions cannot hijack account login.

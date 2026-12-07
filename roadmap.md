@@ -1,5 +1,9 @@
 # Roadmap
 
+## Avisos de supervisión: billeteras y trabajo automático
+- [x] Corregir creación/selección de billetera para cuentas externas, conservando Google/email y pertenencia; 28 pruebas pasan y compilación correcta. Sin sesión Privy real para verificar acceso Phantom; no se movieron fondos ni se publicó.
+- [ ] Separar y hacer duraderas las tareas automáticas: requiere aprobación del plan por afectar ejecución, reintentos y programación; no cambiar firmas ni ejecutar operaciones durante la revisión.
+
 ## Espera después de pulsar depósito
 - [x] Botón cambia solo tras pulsarlo a «Preparando dirección de depósito…» con animación y traducción EN; ocho métodos compartidos cubiertos, bloqueo de repetición y reintento tras error probados. Retiros ya muestran texto de espera y animación; no se cambiaron instrucciones ni enlaces de Venmo. Sin operaciones reales ni publicación.
 

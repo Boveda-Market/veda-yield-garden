@@ -4,7 +4,7 @@ import { installBufferPolyfill } from "@/lib/buffer-polyfill";
 import { installPrivyApiFallback } from "@/lib/privy-api-fallback";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { setPrivyTokenGetter } from "@/lib/privy-token";
-import { sessionWalletAddress } from "@/lib/session-wallet";
+import { sessionWalletAddress, SOLANA_CREATE_ON_LOGIN } from "@/lib/session-wallet";
 import { showBeginnerGuides } from "@/lib/advanced-wallet";
 import { PrivyProvider, useAddFunds, useLinkAccount, useLogin, useLoginWithEmail, useLoginWithOAuth, useLoginWithPasskey, useMfaEnrollment, usePrivy, useSigners } from "@privy-io/react-auth";
 import { EmailLoginSheet } from "@/components/email-login-sheet";
@@ -267,7 +267,7 @@ export default function PrivyAccess({ children }: { children: ReactNode }) {
     loginMethods: ["email", "google", "wallet", "passkey"],
     appearance: { theme: "#0d1117", accentColor: "#22c55e", walletChainType: "solana-only", walletList: ["phantom", "jupiter", "detected_solana_wallets", "solflare", "backpack", "okx_wallet", "coinbase_wallet", "wallet_connect"], logo: "/icon-512.png", landingHeader: "Acceso seguro a Bóveda Market" },
     externalWallets: { solana: { connectors: solanaConnectors } },
-    embeddedWallets: { showWalletUIs: false, solana: { createOnLogin: "all-users" }, ethereum: { createOnLogin: "off" } },
+    embeddedWallets: { showWalletUIs: false, solana: { createOnLogin: SOLANA_CREATE_ON_LOGIN }, ethereum: { createOnLogin: "off" } },
     solana: { rpcs: solanaRpcs },
   }}><SessionBridge>{children}</SessionBridge></PrivyProvider>;
 }
