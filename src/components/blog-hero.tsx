@@ -45,6 +45,7 @@ import tasksSavingsAsset from "@/assets/blog/easy-money-tasks-savings.jpg.asset.
 import startCostAsset from "@/assets/blog/app-start-cost-receipt.jpg.asset.json";
 import panDocsAsset from "@/assets/blog/pan-documents-folders.jpg.asset.json";
 import panOnlineAsset from "@/assets/blog/pan-online-office.jpg.asset.json";
+import sendFamilyCover from "@/assets/blog/send-digital-dollars-family.jpg.asset.json";
 import remitCoverAsset from "@/assets/blog/remittances-pr-family.jpg.asset.json";
 import appGoneCoverAsset from "@/assets/blog/app-gone-key.jpg.asset.json";
 
@@ -74,7 +75,7 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
   "/blog/por-que-el-apr-es-tan-alto": "booth",
@@ -117,6 +118,7 @@ export const HERO_BY_PATH: Record<string, Scene> = {
   "/blog/ath-movil-o-dolares-digitales": "ath",
   "/blog/mejores-intereses-ahorro-puerto-rico": "rates",
   "/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia": "remit",
+  "/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales": "sendfamily",
   "/blog/que-es-liquidez-dolares-cuenta-app": "available",
   "/blog/ahorrar-pesos-o-dolares-republica-dominicana": "dominicangoals",
   "/blog/ahorrar-viaje-republica-dominicana-dolares-euros": "dominicantravel",
@@ -256,6 +258,13 @@ const COVERS: Record<Scene, Cover> = {
     altEn: "Ink-and-watercolor illustration: a man on his couch looks at a prize with confetti on his phone and places a stack of gold coins into a vault marked with the Bitcoin symbol; a palm tree, the sea and the moon appear through the window.",
     capEs: "Escena ilustrativa: el premio rinde más cuando sale del casino y tiene un plan.",
     capEn: "Illustrative scene: a win goes further once it leaves the casino and has a plan.",
+  },
+  sendfamily: {
+    url: sendFamilyCover.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela: un hombre en un balcón de San Juan envía dólares desde el celular; una línea de monedas cruza el Caribe hasta una señora sonriente con su teléfono, y un recibo de comisiones aparece tachado.",
+    altEn: "Ink-and-watercolor illustration: a man on a San Juan balcony sends dollars from his phone; a line of coins crosses the Caribbean to a smiling woman holding her phone, while a fee receipt is crossed out.",
+    capEs: "Escena ilustrativa: tus dólares llegan completos, sin peajes en el camino.",
+    capEn: "Illustrative scene: your dollars arrive in full, with no tolls along the way.",
   },
   stockspr: {
     url: stocksPrCover.url, width: 1792, height: 1008,

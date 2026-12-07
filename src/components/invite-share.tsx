@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Gift, Share2, ChevronRight, Copy, Check, Users, Wallet, Flame, Pencil, QrCode } from "lucide-react";
+import { Gift, Share2, ChevronRight, Copy, Check, Users, Wallet, Pencil, QrCode } from "lucide-react";
 import { Dialog, DialogTitle } from "@/components/ui/dialog";
 import { ActionSheetContent } from "@/components/ui/action-sheet";
-import { useQuery } from "@tanstack/react-query";
-import { poolYieldOptions } from "@/lib/pool-yield";
-import { VAULTS } from "@/lib/vaults";
 import { HOOK_TEXT, hookLink } from "@/lib/invite-hooks";
 import { normalizeCode } from "@/lib/affiliate";
 import { Button } from "@/components/ui/button";
@@ -76,9 +73,6 @@ export function InviteHero({ link, code, referred, pending, preview, onCopied, r
   const [draft, setDraft] = useState(code);
   const [editMsg, setEditMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const gta6 = VAULTS.find((v) => v.id === "gta6");
-  const y = useQuery({ ...poolYieldOptions(gta6?.pool ?? ""), enabled: !!gta6 });
-  const apr = y.data?.apr != null && y.data.apr >= 100 ? `+${Math.round(y.data.apr).toLocaleString("en-US")}% APR` : t("Alto octanaje");
   const text = shareText(t);
   const flash = () => { setCopied(true); onCopied?.(); setTimeout(() => setCopied(false), 2000); };
   async function copy() { try { await navigator.clipboard.writeText(link); } catch { /* ignore */ } flash(); }
@@ -96,13 +90,14 @@ export function InviteHero({ link, code, referred, pending, preview, onCopied, r
         <p className="mt-2 text-sm font-bold leading-tight">{h}</p>
         <p className="mt-1 text-[11px] leading-4 text-invite-muted">{d}</p>
       </li>)}</ol>
-      <button type="button" onClick={() => void share(t(HOOK_TEXT.gta6), hookLink(link, "gta6"))} className="hot-ring mt-4 block w-full rounded-2xl p-[2px] text-left transition-transform active:scale-[0.98]">
-        <span className="flex items-center gap-3 rounded-[calc(1rem-2px)] bg-[image:var(--gradient-hot-surface)] px-3 py-2.5 text-hot-foreground">
-          <Flame size={22} className="flame-flicker shrink-0" aria-hidden />
-          <span className="min-w-0 flex-1"><span className="block text-sm font-black">{t("Bóveda GTA6")} · <span className="text-hot-muted">{apr}</span></span><span className="block text-[11px] text-hot-muted">{t("Lo que más curiosidad despierta. Toca para compartirlo.")}</span></span>
-          <span className="hot-cta inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black text-hot-surface"><Share2 size={12} aria-hidden />{t("Compartir")}</span>
-        </span>
-      </button>
+      <div className="mt-4 rounded-2xl border border-[#f7931a]/50 bg-[#f7931a]/10 p-[2px]">
+        <button type="button" onClick={() => void share(t(HOOK_TEXT.btc), hookLink(link, "btc"))} className="flex w-full items-center gap-3 rounded-[calc(1rem-2px)] px-3 py-2.5 text-left transition-transform active:scale-[0.98]">
+          <img src="/tokens/btc.svg" alt="Bitcoin" width={28} height={28} className="h-7 w-7 shrink-0" />
+          <span className="min-w-0 flex-1"><span className="block text-sm font-black">{t("Reserva estratégica de Bitcoin")} · <span className="text-[#f7931a]">{t("Con Sofía")}</span></span><span className="block text-[11px] text-invite-muted">{t("Empieza desde $20 sin intermediarios. Toca para compartir.")}</span></span>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#f7931a] px-2.5 py-1 text-[11px] font-black text-black"><Share2 size={12} aria-hidden />{t("Compartir")}</span>
+        </button>
+        <Link to="/portfolio" className="block px-3 pb-2 text-right text-[11px] font-semibold text-[#f7931a] hover:underline">{t("Ver pantalla de Sofía")} →</Link>
+      </div>
       <div className="mt-3 rounded-2xl border border-invite/30 bg-invite-surface/60 p-3">
         <div className="flex items-center justify-between gap-2"><p className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wide text-invite-muted">{t("Tu enlace")} · <span className="font-mono normal-case text-invite">{code}</span></p><button type="button" onClick={() => { setDraft(code); setEditMsg(null); setEditOpen(true); }} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-invite/40 px-3 text-xs font-bold hover:bg-invite/10"><Pencil size={12} aria-hidden />{t("Personalizar")}</button></div>
                 <button type="button" onClick={() => void copy()} className="invite-cta mt-3 flex h-14 w-full items-center justify-center gap-2 rounded-xl font-display text-lg font-extrabold text-invite-surface transition-transform active:scale-[0.98]">{copied ? <><Check size={20} />{t("¡Copiado!")}</> : <><Copy size={20} />{t("Copiar mi enlace")}</>}</button>

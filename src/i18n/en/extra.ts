@@ -1,6 +1,10 @@
 /** English strings for the homepage, wallet, portfolio, operation dialogs, affiliates and account redesigns. */
 export const extra: Record<string, string> = {
   "Con Sofía": "With Sofía",
+  "Reserva estratégica de Bitcoin": "Strategic Bitcoin reserve",
+  "Empieza desde $20 sin intermediarios. Toca para compartir.": "Start from $20 with no middlemen. Tap to share.",
+  "Ver pantalla de Sofía": "See Sofía's screen",
+  "Mira cómo empezar tu propia reserva estratégica de Bitcoin desde $20 en el celular. Te recibe Sofía y tus dólares generan intereses mientras ahorras:": "See how to start your own strategic Bitcoin reserve from $20 on your phone. Sofía welcomes you and your dollars earn interest while you save:",
   "Recorrido": "Journey",
   "Sin guía observada": "No guidance observed",
   "Sin medición": "Not measured",

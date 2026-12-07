@@ -88,6 +88,7 @@ import { Route as BlogDolaresDigitalesEnElCelularRouteImport } from './routes/bl
 import { Route as BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRouteImport } from './routes/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
 import { Route as BlogDolaresOPlazoFijoRouteImport } from './routes/blog/dolares-o-plazo-fijo'
 import { Route as BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRouteImport } from './routes/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
+import { Route as BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRouteImport } from './routes/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales'
 import { Route as BlogGenerarInteresesConBitcoinRouteImport } from './routes/blog/generar-intereses-con-bitcoin'
 import { Route as BlogHackeoBinanceLlavesRouteImport } from './routes/blog/hackeo-binance-llaves'
 import { Route as BlogHistoria1400BitcoinInfluencerRadioRouteImport } from './routes/blog/historia-1400-bitcoin-influencer-radio'
@@ -190,6 +191,7 @@ import { Route as EnBlogCamerasPrivacyGooglePrivyRouteImport } from './routes/en
 import { Route as EnBlogCashAppTransferFeeToBankRouteImport } from './routes/en/blog/cash-app-transfer-fee-to-bank'
 import { Route as EnBlogCasinoBitcoinCashAppRouteImport } from './routes/en/blog/casino-bitcoin-cash-app'
 import { Route as EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRouteImport } from './routes/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
+import { Route as EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRouteImport } from './routes/en/blog/cheapest-way-to-send-money-family-digital-dollars'
 import { Route as EnBlogConcentratedLiquidityRouteImport } from './routes/en/blog/concentrated-liquidity'
 import { Route as EnBlogCostToStartMoneyMakingAppRouteImport } from './routes/en/blog/cost-to-start-money-making-app'
 import { Route as EnBlogCryptoLiquidityPoolExplainedRouteImport } from './routes/en/blog/crypto-liquidity-pool-explained'
@@ -723,6 +725,12 @@ const BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute =
   BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRouteImport.update({
     id: '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia',
     path: '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute =
+  BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRouteImport.update({
+    id: '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales',
+    path: '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogGenerarInteresesConBitcoinRoute =
@@ -1292,6 +1300,12 @@ const EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute =
   EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRouteImport.update({
     id: '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account',
     path: '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute =
+  EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRouteImport.update({
+    id: '/en/blog/cheapest-way-to-send-money-family-digital-dollars',
+    path: '/en/blog/cheapest-way-to-send-money-family-digital-dollars',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogConcentratedLiquidityRoute =
@@ -1957,6 +1971,7 @@ export interface FileRoutesByFullPath {
   '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos': typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
   '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
+  '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales': typeof BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute
   '/blog/generar-intereses-con-bitcoin': typeof BlogGenerarInteresesConBitcoinRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/historia-1400-bitcoin-influencer-radio': typeof BlogHistoria1400BitcoinInfluencerRadioRoute
@@ -2059,6 +2074,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
   '/en/blog/casino-bitcoin-cash-app': typeof EnBlogCasinoBitcoinCashAppRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
+  '/en/blog/cheapest-way-to-send-money-family-digital-dollars': typeof EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
@@ -2240,6 +2256,7 @@ export interface FileRoutesByTo {
   '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos': typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
   '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
+  '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales': typeof BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute
   '/blog/generar-intereses-con-bitcoin': typeof BlogGenerarInteresesConBitcoinRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/historia-1400-bitcoin-influencer-radio': typeof BlogHistoria1400BitcoinInfluencerRadioRoute
@@ -2342,6 +2359,7 @@ export interface FileRoutesByTo {
   '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
   '/en/blog/casino-bitcoin-cash-app': typeof EnBlogCasinoBitcoinCashAppRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
+  '/en/blog/cheapest-way-to-send-money-family-digital-dollars': typeof EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
@@ -2524,6 +2542,7 @@ export interface FileRoutesById {
   '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos': typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
   '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
+  '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales': typeof BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute
   '/blog/generar-intereses-con-bitcoin': typeof BlogGenerarInteresesConBitcoinRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/historia-1400-bitcoin-influencer-radio': typeof BlogHistoria1400BitcoinInfluencerRadioRoute
@@ -2626,6 +2645,7 @@ export interface FileRoutesById {
   '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
   '/en/blog/casino-bitcoin-cash-app': typeof EnBlogCasinoBitcoinCashAppRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
+  '/en/blog/cheapest-way-to-send-money-family-digital-dollars': typeof EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
@@ -2809,6 +2829,7 @@ export interface FileRouteTypes {
     | '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
     | '/blog/dolares-o-plazo-fijo'
     | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
+    | '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales'
     | '/blog/generar-intereses-con-bitcoin'
     | '/blog/hackeo-binance-llaves'
     | '/blog/historia-1400-bitcoin-influencer-radio'
@@ -2911,6 +2932,7 @@ export interface FileRouteTypes {
     | '/en/blog/cash-app-transfer-fee-to-bank'
     | '/en/blog/casino-bitcoin-cash-app'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
+    | '/en/blog/cheapest-way-to-send-money-family-digital-dollars'
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/cost-to-start-money-making-app'
     | '/en/blog/crypto-liquidity-pool-explained'
@@ -3092,6 +3114,7 @@ export interface FileRouteTypes {
     | '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
     | '/blog/dolares-o-plazo-fijo'
     | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
+    | '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales'
     | '/blog/generar-intereses-con-bitcoin'
     | '/blog/hackeo-binance-llaves'
     | '/blog/historia-1400-bitcoin-influencer-radio'
@@ -3194,6 +3217,7 @@ export interface FileRouteTypes {
     | '/en/blog/cash-app-transfer-fee-to-bank'
     | '/en/blog/casino-bitcoin-cash-app'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
+    | '/en/blog/cheapest-way-to-send-money-family-digital-dollars'
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/cost-to-start-money-making-app'
     | '/en/blog/crypto-liquidity-pool-explained'
@@ -3375,6 +3399,7 @@ export interface FileRouteTypes {
     | '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
     | '/blog/dolares-o-plazo-fijo'
     | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
+    | '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales'
     | '/blog/generar-intereses-con-bitcoin'
     | '/blog/hackeo-binance-llaves'
     | '/blog/historia-1400-bitcoin-influencer-radio'
@@ -3477,6 +3502,7 @@ export interface FileRouteTypes {
     | '/en/blog/cash-app-transfer-fee-to-bank'
     | '/en/blog/casino-bitcoin-cash-app'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
+    | '/en/blog/cheapest-way-to-send-money-family-digital-dollars'
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/cost-to-start-money-making-app'
     | '/en/blog/crypto-liquidity-pool-explained'
@@ -3659,6 +3685,7 @@ export interface RootRouteChildren {
   BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute: typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   BlogDolaresOPlazoFijoRoute: typeof BlogDolaresOPlazoFijoRoute
   BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute: typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
+  BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute: typeof BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute
   BlogGenerarInteresesConBitcoinRoute: typeof BlogGenerarInteresesConBitcoinRoute
   BlogHackeoBinanceLlavesRoute: typeof BlogHackeoBinanceLlavesRoute
   BlogHistoria1400BitcoinInfluencerRadioRoute: typeof BlogHistoria1400BitcoinInfluencerRadioRoute
@@ -3761,6 +3788,7 @@ export interface RootRouteChildren {
   EnBlogCashAppTransferFeeToBankRoute: typeof EnBlogCashAppTransferFeeToBankRoute
   EnBlogCasinoBitcoinCashAppRoute: typeof EnBlogCasinoBitcoinCashAppRoute
   EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute: typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
+  EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute: typeof EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute
   EnBlogConcentratedLiquidityRoute: typeof EnBlogConcentratedLiquidityRoute
   EnBlogCostToStartMoneyMakingAppRoute: typeof EnBlogCostToStartMoneyMakingAppRoute
   EnBlogCryptoLiquidityPoolExplainedRoute: typeof EnBlogCryptoLiquidityPoolExplainedRoute
@@ -4417,6 +4445,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
       fullPath: '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
       preLoaderRoute: typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales': {
+      id: '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales'
+      path: '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales'
+      fullPath: '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales'
+      preLoaderRoute: typeof BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/generar-intereses-con-bitcoin': {
@@ -5131,6 +5166,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
       fullPath: '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
       preLoaderRoute: typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/cheapest-way-to-send-money-family-digital-dollars': {
+      id: '/en/blog/cheapest-way-to-send-money-family-digital-dollars'
+      path: '/en/blog/cheapest-way-to-send-money-family-digital-dollars'
+      fullPath: '/en/blog/cheapest-way-to-send-money-family-digital-dollars'
+      preLoaderRoute: typeof EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/concentrated-liquidity': {
@@ -5936,6 +5978,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogDolaresOPlazoFijoRoute: BlogDolaresOPlazoFijoRoute,
   BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute:
     BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute,
+  BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute:
+    BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute,
   BlogGenerarInteresesConBitcoinRoute: BlogGenerarInteresesConBitcoinRoute,
   BlogHackeoBinanceLlavesRoute: BlogHackeoBinanceLlavesRoute,
   BlogHistoria1400BitcoinInfluencerRadioRoute:
@@ -6062,6 +6106,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogCasinoBitcoinCashAppRoute: EnBlogCasinoBitcoinCashAppRoute,
   EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute:
     EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute,
+  EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute:
+    EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute,
   EnBlogConcentratedLiquidityRoute: EnBlogConcentratedLiquidityRoute,
   EnBlogCostToStartMoneyMakingAppRoute: EnBlogCostToStartMoneyMakingAppRoute,
   EnBlogCryptoLiquidityPoolExplainedRoute:

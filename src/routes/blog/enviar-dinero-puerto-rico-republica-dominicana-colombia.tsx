@@ -42,7 +42,7 @@ const ES = <>
     "Desconfía de quien te pida enviar «urgente» a alguien que no conoces.",
   ]} />
   <h2>Los dólares digitales: cuándo sí y cuándo no</h2>
-  <p>Mandar dólares digitales es rápido y barato, pero quien los recibe necesita una app y saber convertirlos si los quiere en efectivo; ese paso también tiene costos. Mira la <Link to="/guias/retirar-coinbase">guía de retiro</Link> para entender el recorrido completo, y si dudas entre apps, compara <Link to="/blog/ath-movil-o-dolares-digitales">ATH Móvil o dólares digitales</Link>.</p>
+  <p>Mandar dólares digitales es rápido y barato, pero quien los recibe necesita una app y saber convertirlos si los quiere en efectivo; ese paso también tiene costos. Mira la <Link to="/guias/retirar-coinbase">guía de retiro</Link> para entender el recorrido completo, y si dudas entre apps, compara <Link to="/blog/ath-movil-o-dolares-digitales">ATH Móvil o dólares digitales</Link>. Y si quieres ver el paso a paso sin comisiones, lee <Link to="/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales">la forma más barata de enviar dinero a tu familia</Link>.</p>
   <Callout>Los dólares digitales no son un depósito asegurado por la FDIC y pueden perder su paridad con el dólar. Prueba primero con una cantidad pequeña.</Callout>
   <p>Funcionan mejor para familias que ya usan el celular para todo y quieren guardar una parte en dólares. Para quien necesita el efectivo hoy, una remesa tradicional bien comparada puede ser lo más práctico.</p>
   <p className="text-sm text-muted-foreground">Fuentes consultadas el 30 de noviembre de 2026: Banco Mundial, CFPB, IRS, Banco Central de la República Dominicana y Superintendencia Financiera de Colombia.</p>
@@ -75,7 +75,7 @@ const EN = <>
     "Be wary of anyone asking you to send \"urgently\" to someone you don't know.",
   ]} />
   <h2>Digital dollars: when they fit and when they don't</h2>
-  <p>Sending digital dollars is fast and cheap, but the receiver needs an app and must know how to convert them to cash, which also has costs. See the <Link to="/en/guides/withdraw-to-coinbase">withdrawal guide</Link> to understand the full path.</p>
+  <p>Sending digital dollars is fast and cheap, but the receiver needs an app and must know how to convert them to cash, which also has costs. See the <Link to="/en/guides/withdraw-to-coinbase">withdrawal guide</Link> to understand the full path. For the zero-fee step by step, read <Link to="/en/blog/cheapest-way-to-send-money-family-digital-dollars">the cheapest way to send money to family</Link>.</p>
   <Callout>Digital dollars are not an FDIC-insured deposit and can lose their peg to the dollar. Try a small amount first.</Callout>
   <p>They fit best for families who already use their phone for everything and want to keep part in dollars. For someone who needs cash today, a well-compared traditional remittance may be the most practical option.</p>
   <p className="text-sm text-muted-foreground">Sources consulted on November 30, 2026: World Bank, CFPB, IRS, Central Bank of the Dominican Republic and Colombia's Financial Superintendence.</p>

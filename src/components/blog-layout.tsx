@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales", toEn: "/en/blog/cheapest-way-to-send-money-family-digital-dollars", date: "2026-12-07", minutes: 5, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "La forma más barata de enviar dinero a tu familia: cómo transferir dólares digitales sin comisiones y en segundos",
+    titleEn: "The Cheapest Way to Send Money to Family: How to Transfer Digital Dollars with Zero Fees in Seconds",
+    desc: "Bancos y agencias se quedan entre 6% y 15% de cada envío: aprende a transferir dólares digitales de celular a celular sin comisión de Bóveda, al instante y con opción de generar intereses.",
+    descEn: "Banks and agencies keep 6% to 15% of each transfer: learn to send digital dollars phone to phone with no Bóveda fee, instantly, with the option to earn interest.",
+  },
+  {
     to: "/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico", toEn: "/en/blog/invest-in-stock-market-from-puerto-rico", date: "2026-12-07", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Cómo invertir en la bolsa de valores desde Puerto Rico: guía para principiantes (y por qué no siempre es la mejor opción para empezar)",
