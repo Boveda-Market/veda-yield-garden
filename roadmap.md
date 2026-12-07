@@ -3,7 +3,7 @@
 ## Avisos de supervisión: billeteras y trabajo automático
 - [x] Corregir creación/selección de billetera para cuentas externas, conservando Google/email y pertenencia; 28 pruebas pasan y compilación correcta. Sin sesión Privy real para verificar acceso Phantom; no se movieron fondos ni se publicó.
 - [x] Preparar nueve tareas independientes con respuesta rápida registrada, cursores y concesiones privados; Piloto acotado por billetera y presupuesto antes de nuevas firmas. 126 pruebas pasan y compilación correcta; entrada real local rechaza visitantes/overrides y no inicia trabajo sin continuación disponible. Sin firmas ni movimientos reales.
-- [ ] Publicar, activar las llamadas independientes y verificar varias pasadas y el límite real del Worker: el usuario pidió solo guardar, sin publicación ni nueva programación; la llamada anterior sigue intacta. Instrucciones de activación preparadas; el segundo aviso sigue abierto hasta comprobar producción.
+- [x] Activar las nueve llamadas independientes en producción: salud validada antes de cambiar la llamada anterior, dos pasadas completas a las 18:32/18:34 UTC con 202 y finalización persistente, sin cortes nuevos; 233 archivos/1,257 pruebas pasan. Cinco billeteras habilitadas, vuelta del Piloto de hasta 12 minutos; no se forzó ningún movimiento financiero. Evidencia y límites documentados.
 
 ## Espera después de pulsar depósito
 - [x] Botón cambia solo tras pulsarlo a «Preparando dirección de depósito…» con animación y traducción EN; ocho métodos compartidos cubiertos, bloqueo de repetición y reintento tras error probados. Retiros ya muestran texto de espera y animación; no se cambiaron instrucciones ni enlaces de Venmo. Sin operaciones reales ni publicación.

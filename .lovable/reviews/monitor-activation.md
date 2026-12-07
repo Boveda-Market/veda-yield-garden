@@ -1,19 +1,22 @@
-# Activación pendiente de las tareas independientes
+# Activación de las tareas independientes
 
-El usuario eligió **solo guardar**, sin publicar ni cambiar programación (7 de diciembre de 2026). El cron actual y su ruta siguen intactos; los nuevos trabajos están preparados, pero no activos. No marcar el aviso `error_log_finding_541edf69b90aca89346cdd255b19b3a9` como resuelto antes de verificar producción.
+El 7 de diciembre de 2026 el usuario confirmó que había publicado y autorizó activar el mantenimiento. Se informó del volumen de 6,480 ejecuciones diarias (720 por tarea), frente a 720 de la llamada anterior, y de su mayor uso de Cloud.
 
-## Validación antes de activar
-- Las pruebas locales cubren autenticación, validación, continuación registrada, desconexión simulada, concesiones, avance persistente y límites antes de nuevas firmas.
-- La entrada local real devuelve 401 a visitantes, 400 a una petición autenticada con override y 503 cuando el entorno no suministra `Request.waitUntil`; en ese caso no inicia trabajo.
-- El adaptador Nitro instalado añade `Request.waitUntil` en Cloudflare; verificarlo en un artefacto Worker antes del cambio. El sandbox local no permite demostrar la continuación real después de responder.
-- El límite de la plataforma es 30 segundos después de responder o desconectarse. El presupuesto de 20 segundos evita iniciar más unidades, pero no cancela una llamada en curso; los registros duraderos y los cursores permiten recuperarla. No prometer duración ilimitada, finalización garantizada de simulaciones lentas ni escala ilimitada.
+## Programación activa
+- Destino de las nueve tareas: `/api/public/jobs/run-monitor`, cada dos minutos (`*/2 * * * *`), autenticación administrada, cuerpo estricto `{"job":"<tarea>"}`.
+- `check-system-status` (ID 1) ahora ejecuta `health` en el destino nuevo; la ruta anterior sigue disponible, pero ya no está programada.
+- ID 8 `monitor-migrate`; 9 `monitor-predict`; 10 `monitor-cashapp`; 11 `monitor-pyusd`; 12 `monitor-incoming`; 13 `monitor-treasury`; 14 `monitor-autopilot`; 15 `monitor-range`.
+- La llamada temporal `monitor-health-validation` (ID 7) se eliminó después de verificar salud. Las otras tres programaciones existentes no cambiaron.
 
-## Secuencia con autorización explícita de publicación
-1. Publicar y comprobar `/api/public/jobs/run-monitor`: autenticación administrada, respuesta 202 rápida y registro `start`/`complete` del trabajo **health**, sin lanzar firmas reales para esta prueba.
-2. Listar la programación actual de nuevo. Crear ocho llamadas HTTP administradas con el mismo intervalo de dos minutos (`*/2 * * * *`), destino `/api/public/jobs/run-monitor` y cuerpo exacto `{"job":"migrate"}`, `{"job":"predict"}`, `{"job":"cashapp"}`, `{"job":"pyusd"}`, `{"job":"incoming"}`, `{"job":"treasury"}`, `{"job":"autopilot"}` y `{"job":"range"}`. Nombres: `monitor-<job>`.
-3. Actualizar la llamada existente `check-system-status` por su ID/nombre recién listados para mantener el intervalo y usar el destino nuevo con `{"job":"health"}`. No cambiar el cron mediante SQL ni escribir credenciales en código. La ruta vieja queda disponible como compatibilidad, pero deja de ser el destino programado.
-4. Los bloqueos de firmas y registros pendientes existentes se conservan. Las nuevas tareas generales tienen su propia concesión, mientras el Piloto mantiene su bloqueo por billetera; evitar superposición temporal innecesaria con el cron anterior.
-5. Observar varias pasadas: respuestas 202, duraciones, finalizaciones, recuperación de pendientes, ausencia de errores por desconexión y avance por todos los usuarios. Cada nueva llamada suma 720 ejecuciones diarias: nueve independientes suman 6,480 al día, frente a 720 de la llamada anterior. Confirmar ese volumen con el operador antes de crear la programación.
-6. Revisar la duración de la simulación más lenta y el tiempo de vuelta del cursor por billetera. Si no caben o hay demasiados usuarios, mantener el aviso abierto y adaptar a una cola duradera o particiones por invocación, sin ampliar permisos ni recortar comprobaciones de transacciones.
+## Evidencia de producción
+- Petición sin credenciales a `https://bovedamarket.app/api/public/jobs/run-monitor`: 401, sin iniciar trabajo.
+- Salud: respuesta 202 a las 18:30 UTC, seguida de estado persistente `complete` a las 18:30:03 UTC; se confirmó la continuación real después de responder.
+- Pasadas de las 18:32 y 18:34 UTC: nueve respuestas 202 por pasada, nueve pares de registros `start`/`complete`, estados persistentes completos y ninguna concesión pendiente. Duraciones observadas entre 0.494 y 8.474 segundos.
+- Los últimos cortes `AbortError` observados corresponden a la ruta anterior a las 18:30:05 UTC; no aparecieron cortes nuevos en las dos pasadas posteriores.
+- Suite completa: 233 archivos / 1,257 pruebas aprobadas; compilación correcta. No hubo cambios en composición, límites financieros, permisos ni firmas.
+- Project monitoring no devolvió avisos pendientes; no se inventó ni reutilizó un ID para resolver uno inexistente.
 
-No se crearon nuevas llamadas programadas, no se cambió la existente y no se ejecutaron movimientos de dinero durante esta revisión.
+## Límites de lo verificado
+- Cinco billeteras tienen el Piloto habilitado; la tarea admite una por invocación. Con el reinicio del cursor, una vuelta completa requiere hasta seis llamadas (aproximadamente 12 minutos). No equivale a comprobar cada billetera cada dos minutos ni garantiza un rebalanceo exactamente a los cinco minutos.
+- No había posiciones con estado `pending` al consultar; no se forzó ningún depósito, retiro, alerta personal ni rebalanceo para probar. La evidencia demuestra ejecución del mantenimiento real, no un comprobante de un movimiento financiero nuevo.
+- El presupuesto de 20 segundos evita iniciar nuevas unidades, pero no cancela llamadas ya iniciadas; el entorno permite hasta 30 segundos después de responder. Mantener cursores, concesiones y comprobantes duraderos, y revisar cobertura al aumentar usuarios o si se observan simulaciones lentas.
