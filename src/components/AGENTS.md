@@ -70,3 +70,4 @@
 - Bring-Bitcoin quick guide (bring-bitcoin-guide.tsx, /guias/como-traer-bitcoin + EN twin) is a 2-step first-fold card with a pure-CSS phone scene where Sofía's headset orb glides and taps; reduced motion stops it. No video file, so it loads instantly.
 
 - Catalog welcome reuses the default SofiaTour without creating or clearing deposit drafts; Bitcoin-specific onboarding starts in Billetera or an empty Mi Portafolio, and only its explicit catalog handoff opens the Bitcoin card, keeping exploration independent from funding.
+- Clarity masks the whole page (body data-clarity-mask) only while a session exists; signed-out visitors see only public copy, so their recordings stay readable while balances never reach Clarity.

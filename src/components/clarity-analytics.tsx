@@ -6,11 +6,16 @@ import { useHostedSession } from "@/lib/session-host";
 import { isTestAccount } from "@/lib/test-account";
 import { isOperatorSession } from "@/lib/operators";
 
-/** Shared regional consent policy; every text node is masked at the body. */
+/** Shared regional consent policy; signed-in sessions are fully masked. */
 export function ClarityAnalytics() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const session = useHostedSession();
   const excluded = isTestAccount(session) || !!(session && isOperatorSession(session));
+  // Visitors only see public pages, so their text stays readable; signed-in screens show balances, so everything is masked.
+  useEffect(() => {
+    if (session) document.body.setAttribute("data-clarity-mask", "true");
+    else document.body.removeAttribute("data-clarity-mask");
+  }, [session]);
   useEffect(() => {
     let disposed = false;
     let revision = 0;

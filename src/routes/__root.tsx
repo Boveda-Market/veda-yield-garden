@@ -146,7 +146,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: RETURNING_BOOT }} />
         <HeadContent />
       </head>
-      <body data-clarity-mask="true">
+      <body>
         {children}
         <script
           defer
