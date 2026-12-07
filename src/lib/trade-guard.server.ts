@@ -38,6 +38,8 @@ export async function assertReadableWallet(privyUserId: string, wallet: string) 
   const key = `${privyUserId}:${wallet}`;
   const at = readable.get(key);
   if (at && Date.now() - at < TTL) return;
+  // Operator read-only access (fixed server-side allowlist): balances only, never signing.
+  { const { OPERATOR_PRIVY_IDS } = await import("./operators"); if (OPERATOR_PRIVY_IDS.includes(privyUserId)) { readable.set(key, Date.now()); return; } }
   let linked: LinkedWallet[] = [];
   try { linked = await linkedWallets(privyUserId); } catch { /* fall back to proved wallets */ }
   // A wallet created moments ago may be missing from a cached list: re-read once before refusing.
