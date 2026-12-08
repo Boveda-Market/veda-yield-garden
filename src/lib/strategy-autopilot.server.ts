@@ -87,7 +87,12 @@ export async function strategyCreditController(ctx: Context) {
     const credit = BigInt(row.credit_micro), floor = BigInt(row.cash_floor_micro);
     const ata = getAssociatedTokenAddressSync(new PublicKey(USDC_MINT), new PublicKey(ctx.wallet));
     const cash = await ctx.connection.getTokenAccountBalance(ata).catch(() => null);
-    return cash && strategyCreditAvailable(BigInt(cash.value.amount), floor, credit) ? { credit, floor } : null;
+    if (!cash) return null;
+    if (strategyCreditAvailable(BigInt(cash.value.amount), floor, credit)) return { credit, floor };
+    // The wallet spent dollars after the harvest (withdrawal or send), so the protected floor can no longer be told
+    // apart from the earned credit: release the reservation instead of blocking sweeps and future harvests forever.
+    await save(row, { state: "failed" });
+    return null;
   };
   return {
     reserved: () => [...rows.values()].some(r => r.state === "harvesting" || r.state === "ready" || r.state === "consuming"),

@@ -70,7 +70,17 @@ describe("Durable cross-compound recovery", () => {
   it("never substitutes previously available dollars for missing earned credit", async () => {
     const h = harness(); h.cash.mockResolvedValue({ value: { amount: "20000000" } });
     expect(await (await h.load()).forRebalance(target, source)).toBeNull();
-    expect(h.records.get(target.address)?.['state']).toBe("ready");
+    expect(h.records.get(target.address)?.['state']).toBe("failed");
+    expect(mocks.deposit).not.toHaveBeenCalled();
+  });
+  it("a withdrawal after the harvest releases the reservation so sweeps and later harvests resume", async () => {
+    const h = harness(); h.cash.mockResolvedValue({ value: { amount: "15000000" } });
+    const first = await h.load();
+    expect(await first.forRebalance(target, source)).toBeNull();
+    expect(first.reserved()).toBe(false);
+    h.cash.mockResolvedValue({ value: { amount: "20500000" } });
+    expect((await (await h.load()).forRebalance(target, source))?.credit).toBe(500_000n);
+    expect(mocks.harvest).toHaveBeenCalledTimes(2);
   });
   it("finishes a delayed credit in the already-centered target without harvesting again", async () => {
     const h = harness(); await (await h.load()).forRebalance(target, source);
