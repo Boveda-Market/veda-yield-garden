@@ -2,7 +2,7 @@ import { isOperatorSession } from "@/lib/operators";
 import { AutopilotDefault } from "@/components/autopilot-toggle";
 import { IN_APP_FLAG, OPEN_MENU_EVENT, OPEN_MENU_FLAG } from "./back-button";
 import { Link } from "@tanstack/react-router";
-import { LayoutDashboard, PieChart, Wallet, Menu, Gift, UserRound, LogOut, LogIn, Home, History, Send, Zap, BookOpen, Headset, Library, Compass } from "lucide-react";
+import { LayoutDashboard, PieChart, Wallet, Menu, Gift, UserRound, LogOut, LogIn, Home, History, Send, Zap, BookOpen, Headset, Library, Compass, FileText } from "lucide-react";
 import { SUPPORT_URL } from "./safety-notice";
 import { useEffect, useState } from "react";
 import { useT, useI18n } from "@/lib/i18n";
@@ -94,6 +94,10 @@ export function ProfileMenu({ user, guest, onSelect, onLogout }: { user: string 
           </>}
           <Link to={blogIndexHref(lang)} className={row} onClick={() => setOpen(false)}><BookOpen size={18} />Blog</Link>
           <Link to={lang === "en" ? "/en/guides" : "/guias"} className={row} onClick={() => setOpen(false)}><Library size={18} />{t("Guías")}</Link>
+          {visitor && <>
+            <Link to={lang === "en" ? "/en/terms" : "/terminos"} className={row} onClick={() => setOpen(false)}><FileText size={18} />{t("Términos y condiciones")}</Link>
+            <Link to={lang === "en" ? "/en/privacy" : "/privacidad"} className={row} onClick={() => setOpen(false)}><ShieldCheck size={18} />{t("Política de privacidad")}</Link>
+          </>}
           <Button variant="ghost" className={row} onClick={() => { setOpen(false); window.setTimeout(askSofiaFromMenu, 250); }}><Headset size={18} className="text-sofia-text" />{t("Pregúntale a Sofía")}</Button>
           <Button variant="ghost" className={row} onClick={() => { setOpen(false); window.setTimeout(() => setTour(true), 250); }}><Compass size={18} className="text-sofia-text" />{t("Tomar tour")}</Button>
         </div>
