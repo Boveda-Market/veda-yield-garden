@@ -68,6 +68,7 @@ import { Route as BlogBitcoinCasinoCashAppRouteImport } from './routes/blog/bitc
 import { Route as BlogBitcoinSeguroComputadorasCuanticasRouteImport } from './routes/blog/bitcoin-seguro-computadoras-cuanticas'
 import { Route as BlogBitcoinSinSaberDeCriptoReservaDesde20RouteImport } from './routes/blog/bitcoin-sin-saber-de-cripto-reserva-desde-20'
 import { Route as BlogBitcoinVsCbbtcSeguridadCuanticaRouteImport } from './routes/blog/bitcoin-vs-cbbtc-seguridad-cuantica'
+import { Route as BlogCableSubmarinoCaribeEnergiaEconomiaDigitalRouteImport } from './routes/blog/cable-submarino-caribe-energia-economia-digital'
 import { Route as BlogCamarasPrivacidadGooglePrivyRouteImport } from './routes/blog/camaras-privacidad-google-privy'
 import { Route as BlogCambioDeBitcoinADolarRouteImport } from './routes/blog/cambio-de-bitcoin-a-dolar'
 import { Route as BlogCargoBalanceMinimoBancoPuertoRicoRouteImport } from './routes/blog/cargo-balance-minimo-banco-puerto-rico'
@@ -243,6 +244,7 @@ import { Route as EnBlogSmallBusinessAssistancePuertoRicoRouteImport } from './r
 import { Route as EnBlogStocksEtfsOrASavingsAccountRouteImport } from './routes/en/blog/stocks-etfs-or-a-savings-account'
 import { Route as EnBlogStory1400BitcoinRadioInfluencerRouteImport } from './routes/en/blog/story-1400-bitcoin-radio-influencer'
 import { Route as EnBlogStrategicBitcoinReserveStartFrom20RouteImport } from './routes/en/blog/strategic-bitcoin-reserve-start-from-20'
+import { Route as EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRouteImport } from './routes/en/blog/submarine-cable-caribbean-energy-digital-economy'
 import { Route as EnBlogTravelSavingsDominicanRepublicDollarsEurosRouteImport } from './routes/en/blog/travel-savings-dominican-republic-dollars-euros'
 import { Route as EnBlogUsDollarToColombianPesoRouteImport } from './routes/en/blog/us-dollar-to-colombian-peso'
 import { Route as EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRouteImport } from './routes/en/blog/what-happens-to-my-money-if-boveda-disappears'
@@ -615,6 +617,12 @@ const BlogBitcoinVsCbbtcSeguridadCuanticaRoute =
   BlogBitcoinVsCbbtcSeguridadCuanticaRouteImport.update({
     id: '/blog/bitcoin-vs-cbbtc-seguridad-cuantica',
     path: '/blog/bitcoin-vs-cbbtc-seguridad-cuantica',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogCableSubmarinoCaribeEnergiaEconomiaDigitalRoute =
+  BlogCableSubmarinoCaribeEnergiaEconomiaDigitalRouteImport.update({
+    id: '/blog/cable-submarino-caribe-energia-economia-digital',
+    path: '/blog/cable-submarino-caribe-energia-economia-digital',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogCamarasPrivacidadGooglePrivyRoute =
@@ -1621,6 +1629,12 @@ const EnBlogStrategicBitcoinReserveStartFrom20Route =
     path: '/en/blog/strategic-bitcoin-reserve-start-from-20',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRoute =
+  EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRouteImport.update({
+    id: '/en/blog/submarine-cable-caribbean-energy-digital-economy',
+    path: '/en/blog/submarine-cable-caribbean-energy-digital-economy',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute =
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRouteImport.update({
     id: '/en/blog/travel-savings-dominican-republic-dollars-euros',
@@ -2013,6 +2027,7 @@ export interface FileRoutesByFullPath {
   '/blog/bitcoin-seguro-computadoras-cuanticas': typeof BlogBitcoinSeguroComputadorasCuanticasRoute
   '/blog/bitcoin-sin-saber-de-cripto-reserva-desde-20': typeof BlogBitcoinSinSaberDeCriptoReservaDesde20Route
   '/blog/bitcoin-vs-cbbtc-seguridad-cuantica': typeof BlogBitcoinVsCbbtcSeguridadCuanticaRoute
+  '/blog/cable-submarino-caribe-energia-economia-digital': typeof BlogCableSubmarinoCaribeEnergiaEconomiaDigitalRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/cambio-de-bitcoin-a-dolar': typeof BlogCambioDeBitcoinADolarRoute
   '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
@@ -2188,6 +2203,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/stocks-etfs-or-a-savings-account': typeof EnBlogStocksEtfsOrASavingsAccountRoute
   '/en/blog/story-1400-bitcoin-radio-influencer': typeof EnBlogStory1400BitcoinRadioInfluencerRoute
   '/en/blog/strategic-bitcoin-reserve-start-from-20': typeof EnBlogStrategicBitcoinReserveStartFrom20Route
+  '/en/blog/submarine-cable-caribbean-energy-digital-economy': typeof EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/us-dollar-to-colombian-peso': typeof EnBlogUsDollarToColombianPesoRoute
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
@@ -2307,6 +2323,7 @@ export interface FileRoutesByTo {
   '/blog/bitcoin-seguro-computadoras-cuanticas': typeof BlogBitcoinSeguroComputadorasCuanticasRoute
   '/blog/bitcoin-sin-saber-de-cripto-reserva-desde-20': typeof BlogBitcoinSinSaberDeCriptoReservaDesde20Route
   '/blog/bitcoin-vs-cbbtc-seguridad-cuantica': typeof BlogBitcoinVsCbbtcSeguridadCuanticaRoute
+  '/blog/cable-submarino-caribe-energia-economia-digital': typeof BlogCableSubmarinoCaribeEnergiaEconomiaDigitalRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/cambio-de-bitcoin-a-dolar': typeof BlogCambioDeBitcoinADolarRoute
   '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
@@ -2482,6 +2499,7 @@ export interface FileRoutesByTo {
   '/en/blog/stocks-etfs-or-a-savings-account': typeof EnBlogStocksEtfsOrASavingsAccountRoute
   '/en/blog/story-1400-bitcoin-radio-influencer': typeof EnBlogStory1400BitcoinRadioInfluencerRoute
   '/en/blog/strategic-bitcoin-reserve-start-from-20': typeof EnBlogStrategicBitcoinReserveStartFrom20Route
+  '/en/blog/submarine-cable-caribbean-energy-digital-economy': typeof EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/us-dollar-to-colombian-peso': typeof EnBlogUsDollarToColombianPesoRoute
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
@@ -2602,6 +2620,7 @@ export interface FileRoutesById {
   '/blog/bitcoin-seguro-computadoras-cuanticas': typeof BlogBitcoinSeguroComputadorasCuanticasRoute
   '/blog/bitcoin-sin-saber-de-cripto-reserva-desde-20': typeof BlogBitcoinSinSaberDeCriptoReservaDesde20Route
   '/blog/bitcoin-vs-cbbtc-seguridad-cuantica': typeof BlogBitcoinVsCbbtcSeguridadCuanticaRoute
+  '/blog/cable-submarino-caribe-energia-economia-digital': typeof BlogCableSubmarinoCaribeEnergiaEconomiaDigitalRoute
   '/blog/camaras-privacidad-google-privy': typeof BlogCamarasPrivacidadGooglePrivyRoute
   '/blog/cambio-de-bitcoin-a-dolar': typeof BlogCambioDeBitcoinADolarRoute
   '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
@@ -2777,6 +2796,7 @@ export interface FileRoutesById {
   '/en/blog/stocks-etfs-or-a-savings-account': typeof EnBlogStocksEtfsOrASavingsAccountRoute
   '/en/blog/story-1400-bitcoin-radio-influencer': typeof EnBlogStory1400BitcoinRadioInfluencerRoute
   '/en/blog/strategic-bitcoin-reserve-start-from-20': typeof EnBlogStrategicBitcoinReserveStartFrom20Route
+  '/en/blog/submarine-cable-caribbean-energy-digital-economy': typeof EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/us-dollar-to-colombian-peso': typeof EnBlogUsDollarToColombianPesoRoute
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
@@ -2898,6 +2918,7 @@ export interface FileRouteTypes {
     | '/blog/bitcoin-seguro-computadoras-cuanticas'
     | '/blog/bitcoin-sin-saber-de-cripto-reserva-desde-20'
     | '/blog/bitcoin-vs-cbbtc-seguridad-cuantica'
+    | '/blog/cable-submarino-caribe-energia-economia-digital'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/cambio-de-bitcoin-a-dolar'
     | '/blog/cargo-balance-minimo-banco-puerto-rico'
@@ -3073,6 +3094,7 @@ export interface FileRouteTypes {
     | '/en/blog/stocks-etfs-or-a-savings-account'
     | '/en/blog/story-1400-bitcoin-radio-influencer'
     | '/en/blog/strategic-bitcoin-reserve-start-from-20'
+    | '/en/blog/submarine-cable-caribbean-energy-digital-economy'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/us-dollar-to-colombian-peso'
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
@@ -3192,6 +3214,7 @@ export interface FileRouteTypes {
     | '/blog/bitcoin-seguro-computadoras-cuanticas'
     | '/blog/bitcoin-sin-saber-de-cripto-reserva-desde-20'
     | '/blog/bitcoin-vs-cbbtc-seguridad-cuantica'
+    | '/blog/cable-submarino-caribe-energia-economia-digital'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/cambio-de-bitcoin-a-dolar'
     | '/blog/cargo-balance-minimo-banco-puerto-rico'
@@ -3367,6 +3390,7 @@ export interface FileRouteTypes {
     | '/en/blog/stocks-etfs-or-a-savings-account'
     | '/en/blog/story-1400-bitcoin-radio-influencer'
     | '/en/blog/strategic-bitcoin-reserve-start-from-20'
+    | '/en/blog/submarine-cable-caribbean-energy-digital-economy'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/us-dollar-to-colombian-peso'
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
@@ -3486,6 +3510,7 @@ export interface FileRouteTypes {
     | '/blog/bitcoin-seguro-computadoras-cuanticas'
     | '/blog/bitcoin-sin-saber-de-cripto-reserva-desde-20'
     | '/blog/bitcoin-vs-cbbtc-seguridad-cuantica'
+    | '/blog/cable-submarino-caribe-energia-economia-digital'
     | '/blog/camaras-privacidad-google-privy'
     | '/blog/cambio-de-bitcoin-a-dolar'
     | '/blog/cargo-balance-minimo-banco-puerto-rico'
@@ -3661,6 +3686,7 @@ export interface FileRouteTypes {
     | '/en/blog/stocks-etfs-or-a-savings-account'
     | '/en/blog/story-1400-bitcoin-radio-influencer'
     | '/en/blog/strategic-bitcoin-reserve-start-from-20'
+    | '/en/blog/submarine-cable-caribbean-energy-digital-economy'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/us-dollar-to-colombian-peso'
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
@@ -3781,6 +3807,7 @@ export interface RootRouteChildren {
   BlogBitcoinSeguroComputadorasCuanticasRoute: typeof BlogBitcoinSeguroComputadorasCuanticasRoute
   BlogBitcoinSinSaberDeCriptoReservaDesde20Route: typeof BlogBitcoinSinSaberDeCriptoReservaDesde20Route
   BlogBitcoinVsCbbtcSeguridadCuanticaRoute: typeof BlogBitcoinVsCbbtcSeguridadCuanticaRoute
+  BlogCableSubmarinoCaribeEnergiaEconomiaDigitalRoute: typeof BlogCableSubmarinoCaribeEnergiaEconomiaDigitalRoute
   BlogCamarasPrivacidadGooglePrivyRoute: typeof BlogCamarasPrivacidadGooglePrivyRoute
   BlogCambioDeBitcoinADolarRoute: typeof BlogCambioDeBitcoinADolarRoute
   BlogCargoBalanceMinimoBancoPuertoRicoRoute: typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
@@ -3956,6 +3983,7 @@ export interface RootRouteChildren {
   EnBlogStocksEtfsOrASavingsAccountRoute: typeof EnBlogStocksEtfsOrASavingsAccountRoute
   EnBlogStory1400BitcoinRadioInfluencerRoute: typeof EnBlogStory1400BitcoinRadioInfluencerRoute
   EnBlogStrategicBitcoinReserveStartFrom20Route: typeof EnBlogStrategicBitcoinReserveStartFrom20Route
+  EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRoute: typeof EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRoute
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute: typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   EnBlogUsDollarToColombianPesoRoute: typeof EnBlogUsDollarToColombianPesoRoute
   EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute: typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
@@ -4430,6 +4458,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/bitcoin-vs-cbbtc-seguridad-cuantica'
       fullPath: '/blog/bitcoin-vs-cbbtc-seguridad-cuantica'
       preLoaderRoute: typeof BlogBitcoinVsCbbtcSeguridadCuanticaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/cable-submarino-caribe-energia-economia-digital': {
+      id: '/blog/cable-submarino-caribe-energia-economia-digital'
+      path: '/blog/cable-submarino-caribe-energia-economia-digital'
+      fullPath: '/blog/cable-submarino-caribe-energia-economia-digital'
+      preLoaderRoute: typeof BlogCableSubmarinoCaribeEnergiaEconomiaDigitalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/camaras-privacidad-google-privy': {
@@ -5657,6 +5692,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogStrategicBitcoinReserveStartFrom20RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/submarine-cable-caribbean-energy-digital-economy': {
+      id: '/en/blog/submarine-cable-caribbean-energy-digital-economy'
+      path: '/en/blog/submarine-cable-caribbean-energy-digital-economy'
+      fullPath: '/en/blog/submarine-cable-caribbean-energy-digital-economy'
+      preLoaderRoute: typeof EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/travel-savings-dominican-republic-dollars-euros': {
       id: '/en/blog/travel-savings-dominican-republic-dollars-euros'
       path: '/en/blog/travel-savings-dominican-republic-dollars-euros'
@@ -6135,6 +6177,8 @@ const rootRouteChildren: RootRouteChildren = {
     BlogBitcoinSinSaberDeCriptoReservaDesde20Route,
   BlogBitcoinVsCbbtcSeguridadCuanticaRoute:
     BlogBitcoinVsCbbtcSeguridadCuanticaRoute,
+  BlogCableSubmarinoCaribeEnergiaEconomiaDigitalRoute:
+    BlogCableSubmarinoCaribeEnergiaEconomiaDigitalRoute,
   BlogCamarasPrivacidadGooglePrivyRoute: BlogCamarasPrivacidadGooglePrivyRoute,
   BlogCambioDeBitcoinADolarRoute: BlogCambioDeBitcoinADolarRoute,
   BlogCargoBalanceMinimoBancoPuertoRicoRoute:
@@ -6382,6 +6426,8 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogStory1400BitcoinRadioInfluencerRoute,
   EnBlogStrategicBitcoinReserveStartFrom20Route:
     EnBlogStrategicBitcoinReserveStartFrom20Route,
+  EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRoute:
+    EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRoute,
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute:
     EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute,
   EnBlogUsDollarToColombianPesoRoute: EnBlogUsDollarToColombianPesoRoute,

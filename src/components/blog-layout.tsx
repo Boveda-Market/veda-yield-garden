@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/cable-submarino-caribe-energia-economia-digital", toEn: "/en/blog/submarine-cable-caribbean-energy-digital-economy", date: "2026-12-08", minutes: 5, author: "sofia",
+    category: "Tecnología e infraestructura", categoryEn: "Technology & infrastructure",
+    title: "La batalla por el cable submarino en el Caribe: cómo la energía y la interconexión deciden quién participa en la nueva economía digital",
+    titleEn: "The Submarine Cable Battle in the Caribbean: How Energy and Interconnection Decide Who Joins the New Digital Economy",
+    desc: "El debate del cable eléctrico entre República Dominicana y Puerto Rico esconde una pregunta mayor: sin energía estable y conectada no hay inteligencia artificial, centros de datos ni finanzas digitales.",
+    descEn: "The debate over a power cable between the Dominican Republic and Puerto Rico hides a bigger question: without stable, connected energy there is no AI, no data centers and no digital finance.",
+  },
+  {
     to: "/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas", toEn: "/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers", date: "2026-12-08", minutes: 5, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "¿Te pueden confiscar tu Bitcoin? De las prendas incautadas en la isla al mito de las computadoras cuánticas",
