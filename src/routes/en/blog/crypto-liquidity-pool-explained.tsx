@@ -1,7 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, lazyRouteComponent } from "@tanstack/react-router";
 import { postHead } from "@/components/blog-layout";
-import { Page } from "../../blog/piscina-de-liquidez-explicada";
 
 export const Route = createFileRoute("/en/blog/crypto-liquidity-pool-explained")({
-  staticData: { sitemap: true }, head: () => postHead("en", "/blog/piscina-de-liquidez-explicada"), component: Page,
+  staticData: { sitemap: true }, head: () => postHead("en", "/blog/piscina-de-liquidez-explicada"), component: lazyRouteComponent(() => import("@/content/blog/piscina-de-liquidez-explicada"), "Page"),
 });

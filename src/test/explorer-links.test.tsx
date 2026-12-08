@@ -32,7 +32,7 @@ vi.mock("@/components/rebalance-button", () => ({ RebalanceButton: () => null })
 vi.mock("@/hooks/use-strategy-pairs", () => ({ useStrategyPairs: () => [], useStrategyEver: () => false }));
 
 import { RealOverview } from "@/components/real-overview";
-import { Page as BringCoinsGuide } from "@/routes/guias/trae-tus-monedas";
+import { Page as BringCoinsGuide } from "@/content/guias/trae-tus-monedas";
 import { CHAIN_POOLS, USDC_MINT } from "@/lib/solana-data";
 
 const POSITION = { address: "p1", vaultId: "sol", symbol: "SOL", tokenAmount: "1", usdcAmount: "1", feeTokenAmount: "0", feeUsdcAmount: "0", locked: false };
