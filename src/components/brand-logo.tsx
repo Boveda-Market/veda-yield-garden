@@ -1,4 +1,4 @@
-import christmasIcon from "@/assets/icon-christmas-magic-alpha.png.asset.json";
+import christmasIcon from "@/assets/icon-christmas-magic-192.webp.asset.json";
 import { useT } from "@/lib/i18n";
 
 // Temporary Christmas season icon (transparent background, no tile); restore "/icon-512.png" after the holidays.
@@ -24,7 +24,7 @@ export function BrandLogo({ size = "md", tagline = true }: { size?: "sm" | "md" 
       : null;
   return <span className={`relative inline-flex items-center gap-3 ${size === "lg" ? "flex-col gap-1" : ""}`}>
     {spark}
-    <img src={BRAND_ICON} alt="" className={`${icon} ${glow} shrink-0 object-contain`} />
+    <img src={BRAND_ICON} alt="" width={96} height={96} decoding="async" className={`${icon} ${glow} shrink-0 object-contain`} />
     <span className={`flex flex-col leading-none ${size === "lg" ? "items-center" : ""}`}>
       <span className="flex items-center gap-1.5">
         <span className={`brand-word font-display font-bold tracking-wide ${word}`}>BÓVEDA</span>

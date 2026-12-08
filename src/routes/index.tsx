@@ -123,7 +123,11 @@ export function Landing({ variant }: { variant?: number } = {}) {
     setCompact(variant === undefined && isReturning() && !isHeroReview());
     if (variant === undefined) setHeroIdx(heroIndex(selectHomeRotation().slug));
     setDecided(true);
-    void import("@/components/privy-access").catch(() => {});
+    // Warm the sign-in code only once the page is idle, so it never competes with the first paint.
+    const warm = () => void import("@/components/privy-access").catch(() => {});
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    const id = ric ? ric(warm, { timeout: 4000 }) : window.setTimeout(warm, 2500);
+    return () => { if (!ric) window.clearTimeout(id); };
   }, [variant]);
   const hero = HERO_VARIANTS[heroIdx] ?? HERO_VARIANTS[0]!;
   const slug = HERO_SLUGS[heroIdx];
