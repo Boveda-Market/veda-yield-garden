@@ -30,7 +30,14 @@ export function EmailLoginSheet({ open, onOpenChange, sendCode, loginWithCode }:
   const [now, setNow] = useState(Date.now());
   const locked = useRef(false);
   const alive = useRef(true);
+  const emailInput = useRef<HTMLInputElement>(null);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  // This sheet opens only after the visitor explicitly chooses email, so focus the requested field.
+  useEffect(() => {
+    if (!open || sentTo) return;
+    const frame = window.requestAnimationFrame(() => emailInput.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, [open, sentTo]);
   useEffect(() => {
     if (!resendAt) return;
     const id = window.setInterval(() => setNow(Date.now()), 1000);
@@ -83,7 +90,7 @@ export function EmailLoginSheet({ open, onOpenChange, sendCode, loginWithCode }:
       {!sentTo ? <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); void send(email); }}>
         <div className="grid gap-2">
           <label htmlFor="boveda-login-email" className="text-sm font-semibold">{t("Correo electrónico")}</label>
-          <Input id="boveda-login-email" type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} required value={email} onChange={(event) => { setEmail(event.target.value); setError(null); }} placeholder="tu@correo.com" disabled={busy} className="h-12 bg-card text-base md:text-base" aria-describedby={error ? "email-login-error" : undefined} />
+          <Input ref={emailInput} id="boveda-login-email" type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} required value={email} onChange={(event) => { setEmail(event.target.value); setError(null); }} placeholder="tu@correo.com" disabled={busy} className="h-12 bg-card text-base md:text-base" aria-describedby={error ? "email-login-error" : undefined} />
         </div>
         <Button type="submit" disabled={busy || !email.trim()} className="h-12 w-full text-base">{busy ? <LoaderCircle size={18} className="animate-spin motion-reduce:animate-none" /> : <ArrowRight size={18} />}{busy ? t("Enviando código…") : t("Enviar código de acceso")}</Button>
       </form> : <div className="grid gap-4">

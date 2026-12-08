@@ -21,6 +21,10 @@ const start = async (sendCode = vi.fn().mockResolvedValue(undefined), loginWithC
 };
 
 describe("email login delegates trust to Privy", () => {
+  it("focuses the email field when the visitor explicitly opens email access", async () => {
+    render(<EmailLoginSheet open onOpenChange={vi.fn()} sendCode={vi.fn()} loginWithCode={vi.fn()} />);
+    await waitFor(() => expect(screen.getByLabelText("Correo electrónico")).toHaveFocus());
+  });
   it("sends the address through the official send callback", async () => {
     const { sendCode } = await start();
     expect(sendCode).toHaveBeenCalledExactlyOnceWith({ email: "reader@example.com" });

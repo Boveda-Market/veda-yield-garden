@@ -58,7 +58,7 @@ export function LoginSheet({ open, onOpenChange, title, body, googleLabel, prefe
   return <Dialog open={open} onOpenChange={onOpenChange}>
     <ActionSheetContent>
       <DialogTitle className="pr-10 font-display text-xl">{title ?? t("¿Listo para tu primera jugada?")}</DialogTitle>
-      <DialogDescription asChild><div>{body && <p className="mb-2 text-sm text-muted-foreground">{body}</p>}<FirstDepositSteps /><CoinbaseNote /></div></DialogDescription>
+      <DialogDescription asChild><div>{body && <p className="mb-2 text-sm text-muted-foreground">{body}</p>}<FirstDepositSteps onGoogle={() => { close(); session.login("google"); }} /><CoinbaseNote /></div></DialogDescription>
       <div className="mt-4 grid gap-2">
         <GoogleButton className="h-12 w-full" onClick={() => { close(); session.login("google"); }}>{googleLabel ?? t("Continuar con Google")}</GoogleButton>
         <Button variant="secondary" className="h-11 w-full" onClick={() => { close(); session.login("email"); }}>{t("Entrar con email")}</Button>
@@ -70,8 +70,14 @@ export function LoginSheet({ open, onOpenChange, title, body, googleLabel, prefe
 }
 
 /** The 3 simple steps to a first deposit; after sign-in the chosen vault/round reopens on its own so the last step is one tap. */
-export function FirstDepositSteps() {
+export function FirstDepositSteps({ onGoogle }: { onGoogle?: () => void }) {
   const t = useT();
   const steps = [["1", "Entra con Google", "1 toque, sin contraseñas"], ["2", "Recarga dólares", "Apple Pay, tarjeta o Coinbase"], ["3", "Confirma", "Revisa la cotización y deposita"]] as const;
-  return <ol className="mb-3 grid grid-cols-3 gap-1.5">{steps.map(([n, a, b], i) => <li key={n} className={`rounded-xl border px-2 py-2 ${i === 0 ? "border-primary bg-primary/10" : "border-border bg-card"}`}><span className={`mb-1 flex size-5 items-center justify-center rounded-full text-[11px] font-black ${i === 0 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{n}</span><span className="block text-xs font-extrabold leading-tight text-foreground">{t(a)}</span><span className="mt-0.5 block text-[10px] leading-tight text-muted-foreground">{t(b)}</span></li>)}</ol>;
+  return <ol className="mb-3 grid grid-cols-3 gap-1.5">{steps.map(([n, a, b], i) => {
+    const active = i === 0 && !!onGoogle;
+    const content = <><span className={`mb-1 flex size-5 items-center justify-center rounded-full text-[11px] font-black ${active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{n}</span><span className="block text-xs font-extrabold leading-tight text-foreground">{t(a)}</span><span className="mt-0.5 block text-[10px] leading-tight text-muted-foreground">{t(b)}</span></>;
+    return <li key={n} className="min-w-0">{active
+      ? <button type="button" onClick={onGoogle} className="h-full min-h-11 w-full rounded-xl border border-primary bg-primary/10 px-2 py-2 text-left transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{content}</button>
+      : <div className="h-full rounded-xl border border-border/70 bg-muted/30 px-2 py-2">{content}</div>}</li>;
+  })}</ol>;
 }
