@@ -39,7 +39,7 @@ export const extra: Record<string, string> = {
   "Completando la simulación…": "Completing the simulation…",
   "Simulación completada": "Simulation complete",
   "No hubo una operación real. El resultado aparece únicamente en tu cuenta de prueba.": "No real operation took place. The result appears only in your test account.",
-  "Puedes comenzar desde $20 hasta $5,000, el límite del sistema. Te guiaré paso a paso para activar tu billetera, añadir tus primeros dólares digitales y revisar el depósito juntos.": "You can start from $20 up to $5,000, the system limit. I'll guide you step by step to activate your wallet, add your first digital dollars and review the deposit together.",
+  "Te guiaré paso a paso para activar tu billetera, añadir tus primeros dólares digitales y revisar el depósito juntos.": "I'll guide you step by step to activate your wallet, add your first digital dollars and review the deposit together.",
   "Entrar directamente con Google": "Sign in directly with Google",
   "Acepto los": "I accept the",
   "Aceptar términos y condiciones": "Accept terms and conditions",
