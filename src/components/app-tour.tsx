@@ -160,8 +160,8 @@ export function SofiaTour({ open, onClose, stations = STATIONS, onFinish, finish
     window.dispatchEvent(new CustomEvent(SOFIA_TOUR_ACTIVE, { detail: true }));
     return () => { window.dispatchEvent(new CustomEvent(SOFIA_TOUR_ACTIVE, { detail: false })); };
   }, [open]);
-  const go = (d: number) => {
-    const next = Math.min(stations.length - 1, Math.max(0, i + d));
+  const selectStep = (index: number) => {
+    const next = Math.min(stations.length - 1, Math.max(0, index));
     if (next === i) return;
     if (measurable) {
       const properties = { action: "step", guide: guideName, source: journeySource(window.location.pathname), step: next + 1, entry: "manual" };
@@ -170,6 +170,7 @@ export function SofiaTour({ open, onClose, stations = STATIONS, onFinish, finish
     }
     setI(next);
   };
+  const go = (d: number) => selectStep(i + d);
   useEffect(() => { if (!open) return; setFlying(true); const id = window.setTimeout(() => setFlying(false), 620); return () => window.clearTimeout(id); }, [open, i]);
   useEffect(() => { setNeedsRoom(false); }, [i, open]);
   useEffect(() => {
@@ -268,8 +269,8 @@ export function SofiaTour({ open, onClose, stations = STATIONS, onFinish, finish
       onArticleOpen?.(i);
     } }}>{t(st.article.label)}</Link></Button>}
         </div>
-        <div className="mt-3 flex shrink-0 items-center gap-2">
-          <div className="flex flex-1 gap-1" aria-label={`${i + 1}/${stations.length}`}>{stations.map((s, n) => <span key={s.area} className={`h-1.5 rounded-full transition-all duration-300 ${n === i ? "w-5 bg-sofia-text" : "w-1.5 bg-muted-foreground/30"}`} />)}</div>
+        <div className="mt-3 flex shrink-0 flex-wrap items-center justify-end gap-x-2">
+          <div className="flex w-full gap-1" role="group" aria-label={`${i + 1}/${stations.length}`}>{stations.map((s, n) => <Button key={s.area} type="button" variant="ghost" aria-label={`${lang === "en" ? "Step" : "Paso"} ${n + 1}: ${t(s.area)}`} aria-current={n === i ? "step" : undefined} title={t(s.area)} onClick={() => selectStep(n)} className="h-11 min-w-11 flex-1 px-1"><span aria-hidden className={`h-1.5 w-full rounded-full transition-colors duration-300 ${n === i ? "bg-sofia-text" : "bg-muted-foreground/30"}`} /></Button>)}</div>
           {i > 0 && <Button size="sm" variant="ghost" className="min-h-11 min-w-11" onClick={() => go(-1)} aria-label={t("Atrás")}><ArrowLeft size={16} /></Button>}
           <Button size="sm" className="min-h-11 whitespace-normal font-bold" onClick={last ? () => { close(true); onFinish?.(); } : () => go(1)}>
             {last ? <><Compass size={16} />{finishLabel ?? t("Seguir explorando")}</> : <>{t("Siguiente")}<ArrowRight size={16} /></>}
