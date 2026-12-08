@@ -1,3 +1,4 @@
+import { OPEN_COOKIE_SETTINGS } from "./analytics-consent";
 import { isOperatorSession } from "@/lib/operators";
 import { AutopilotDefault } from "@/components/autopilot-toggle";
 import { IN_APP_FLAG, OPEN_MENU_EVENT, OPEN_MENU_FLAG } from "./back-button";
@@ -12,7 +13,7 @@ import { LanguageMenu } from "./language-menu";
 import { ThemeToggle } from "./theme-toggle";
 import { NewsBell } from "./news-bell";
 import { useContext } from "react";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, Cookie } from "lucide-react";
 import { BovedaSessionContext } from "@/hooks/use-boveda-session";
 import { AFFILIATE_PAYOUT_WALLET } from "@/lib/affiliate";
 import { Lightbulb } from "lucide-react";
@@ -97,6 +98,7 @@ export function ProfileMenu({ user, guest, onSelect, onLogout }: { user: string 
           {visitor && <>
             <Link to={lang === "en" ? "/en/terms" : "/terminos"} className={row} onClick={() => setOpen(false)}><FileText size={18} />{t("Términos y condiciones")}</Link>
             <Link to={lang === "en" ? "/en/privacy" : "/privacidad"} className={row} onClick={() => setOpen(false)}><ShieldCheck size={18} />{t("Política de privacidad")}</Link>
+            <button type="button" className={row} onClick={() => { setOpen(false); window.dispatchEvent(new Event(OPEN_COOKIE_SETTINGS)); }}><Cookie size={18} />{t("Configurar cookies")}</button>
           </>}
           <Button variant="ghost" className={row} onClick={() => { setOpen(false); window.setTimeout(askSofiaFromMenu, 250); }}><Headset size={18} className="text-sofia-text" />{t("Pregúntale a Sofía")}</Button>
           <Button variant="ghost" className={row} onClick={() => { setOpen(false); window.setTimeout(() => setTour(true), 250); }}><Compass size={18} className="text-sofia-text" />{t("Tomar tour")}</Button>

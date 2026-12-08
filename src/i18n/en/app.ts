@@ -70,6 +70,7 @@ export const app: Record<string, string> = {
   "Preguntas frecuentes": "Frequently asked questions",
   "Términos y condiciones": "Terms and conditions",
   "Política de privacidad": "Privacy policy",
+  "Configurar cookies": "Cookie settings",
   "Prueba · Depositar en": "Trial · Deposit into",
   "Depósito con créditos ficticios y comisión de entrada del 0%. No mueve dinero.": "Deposit simulated credits with a 0% entry fee. No money is moved.",
   "Disponible:": "Available:",
