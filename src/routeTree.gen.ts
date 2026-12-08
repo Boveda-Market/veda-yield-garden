@@ -105,6 +105,7 @@ import { Route as BlogPiscinaDeLiquidezExplicadaRouteImport } from './routes/blo
 import { Route as BlogPorQueElAprEsTanAltoRouteImport } from './routes/blog/por-que-el-apr-es-tan-alto'
 import { Route as BlogPrestamoRapidoNoLoQuemesBitcoinRouteImport } from './routes/blog/prestamo-rapido-no-lo-quemes-bitcoin'
 import { Route as BlogPrivacidadBitcoin35CentavosRouteImport } from './routes/blog/privacidad-bitcoin-35-centavos'
+import { Route as BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRouteImport } from './routes/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas'
 import { Route as BlogQueEsElPanYSnapPuertoRicoRouteImport } from './routes/blog/que-es-el-pan-y-snap-puerto-rico'
 import { Route as BlogQueEsGta6CoinRouteImport } from './routes/blog/que-es-gta6-coin'
 import { Route as BlogQueEsLiquidezDolaresCuentaAppRouteImport } from './routes/blog/que-es-liquidez-dolares-cuenta-app'
@@ -192,6 +193,7 @@ import { Route as EnBlogBitcoinToUsDollarExchangeRouteImport } from './routes/en
 import { Route as EnBlogBitcoinVsCbbtcQuantumSecurityRouteImport } from './routes/en/blog/bitcoin-vs-cbbtc-quantum-security'
 import { Route as EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20RouteImport } from './routes/en/blog/bitcoin-without-crypto-know-how-reserve-from-20'
 import { Route as EnBlogCamerasPrivacyGooglePrivyRouteImport } from './routes/en/blog/cameras-privacy-google-privy'
+import { Route as EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRouteImport } from './routes/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers'
 import { Route as EnBlogCashAppTransferFeeToBankRouteImport } from './routes/en/blog/cash-app-transfer-fee-to-bank'
 import { Route as EnBlogCasinoBitcoinCashAppRouteImport } from './routes/en/blog/casino-bitcoin-cash-app'
 import { Route as EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRouteImport } from './routes/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
@@ -834,6 +836,12 @@ const BlogPrivacidadBitcoin35CentavosRoute =
     path: '/blog/privacidad-bitcoin-35-centavos',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute =
+  BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRouteImport.update({
+    id: '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas',
+    path: '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogQueEsElPanYSnapPuertoRicoRoute =
   BlogQueEsElPanYSnapPuertoRicoRouteImport.update({
     id: '/blog/que-es-el-pan-y-snap-puerto-rico',
@@ -1313,6 +1321,12 @@ const EnBlogCamerasPrivacyGooglePrivyRoute =
   EnBlogCamerasPrivacyGooglePrivyRouteImport.update({
     id: '/en/blog/cameras-privacy-google-privy',
     path: '/en/blog/cameras-privacy-google-privy',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute =
+  EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRouteImport.update({
+    id: '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers',
+    path: '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogCashAppTransferFeeToBankRoute =
@@ -2036,6 +2050,7 @@ export interface FileRoutesByFullPath {
   '/blog/por-que-el-apr-es-tan-alto': typeof BlogPorQueElAprEsTanAltoRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
+  '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas': typeof BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute
   '/blog/que-es-el-pan-y-snap-puerto-rico': typeof BlogQueEsElPanYSnapPuertoRicoRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
@@ -2123,6 +2138,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/bitcoin-vs-cbbtc-quantum-security': typeof EnBlogBitcoinVsCbbtcQuantumSecurityRoute
   '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20': typeof EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
+  '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers': typeof EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute
   '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
   '/en/blog/casino-bitcoin-cash-app': typeof EnBlogCasinoBitcoinCashAppRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
@@ -2328,6 +2344,7 @@ export interface FileRoutesByTo {
   '/blog/por-que-el-apr-es-tan-alto': typeof BlogPorQueElAprEsTanAltoRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
+  '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas': typeof BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute
   '/blog/que-es-el-pan-y-snap-puerto-rico': typeof BlogQueEsElPanYSnapPuertoRicoRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
@@ -2415,6 +2432,7 @@ export interface FileRoutesByTo {
   '/en/blog/bitcoin-vs-cbbtc-quantum-security': typeof EnBlogBitcoinVsCbbtcQuantumSecurityRoute
   '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20': typeof EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
+  '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers': typeof EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute
   '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
   '/en/blog/casino-bitcoin-cash-app': typeof EnBlogCasinoBitcoinCashAppRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
@@ -2621,6 +2639,7 @@ export interface FileRoutesById {
   '/blog/por-que-el-apr-es-tan-alto': typeof BlogPorQueElAprEsTanAltoRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
+  '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas': typeof BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute
   '/blog/que-es-el-pan-y-snap-puerto-rico': typeof BlogQueEsElPanYSnapPuertoRicoRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
@@ -2708,6 +2727,7 @@ export interface FileRoutesById {
   '/en/blog/bitcoin-vs-cbbtc-quantum-security': typeof EnBlogBitcoinVsCbbtcQuantumSecurityRoute
   '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20': typeof EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
+  '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers': typeof EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute
   '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
   '/en/blog/casino-bitcoin-cash-app': typeof EnBlogCasinoBitcoinCashAppRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
@@ -2915,6 +2935,7 @@ export interface FileRouteTypes {
     | '/blog/por-que-el-apr-es-tan-alto'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
+    | '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas'
     | '/blog/que-es-el-pan-y-snap-puerto-rico'
     | '/blog/que-es-gta6-coin'
     | '/blog/que-es-liquidez-dolares-cuenta-app'
@@ -3002,6 +3023,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-vs-cbbtc-quantum-security'
     | '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20'
     | '/en/blog/cameras-privacy-google-privy'
+    | '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers'
     | '/en/blog/cash-app-transfer-fee-to-bank'
     | '/en/blog/casino-bitcoin-cash-app'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
@@ -3207,6 +3229,7 @@ export interface FileRouteTypes {
     | '/blog/por-que-el-apr-es-tan-alto'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
+    | '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas'
     | '/blog/que-es-el-pan-y-snap-puerto-rico'
     | '/blog/que-es-gta6-coin'
     | '/blog/que-es-liquidez-dolares-cuenta-app'
@@ -3294,6 +3317,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-vs-cbbtc-quantum-security'
     | '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20'
     | '/en/blog/cameras-privacy-google-privy'
+    | '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers'
     | '/en/blog/cash-app-transfer-fee-to-bank'
     | '/en/blog/casino-bitcoin-cash-app'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
@@ -3499,6 +3523,7 @@ export interface FileRouteTypes {
     | '/blog/por-que-el-apr-es-tan-alto'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
+    | '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas'
     | '/blog/que-es-el-pan-y-snap-puerto-rico'
     | '/blog/que-es-gta6-coin'
     | '/blog/que-es-liquidez-dolares-cuenta-app'
@@ -3586,6 +3611,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-vs-cbbtc-quantum-security'
     | '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20'
     | '/en/blog/cameras-privacy-google-privy'
+    | '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers'
     | '/en/blog/cash-app-transfer-fee-to-bank'
     | '/en/blog/casino-bitcoin-cash-app'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
@@ -3792,6 +3818,7 @@ export interface RootRouteChildren {
   BlogPorQueElAprEsTanAltoRoute: typeof BlogPorQueElAprEsTanAltoRoute
   BlogPrestamoRapidoNoLoQuemesBitcoinRoute: typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   BlogPrivacidadBitcoin35CentavosRoute: typeof BlogPrivacidadBitcoin35CentavosRoute
+  BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute: typeof BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute
   BlogQueEsElPanYSnapPuertoRicoRoute: typeof BlogQueEsElPanYSnapPuertoRicoRoute
   BlogQueEsGta6CoinRoute: typeof BlogQueEsGta6CoinRoute
   BlogQueEsLiquidezDolaresCuentaAppRoute: typeof BlogQueEsLiquidezDolaresCuentaAppRoute
@@ -3879,6 +3906,7 @@ export interface RootRouteChildren {
   EnBlogBitcoinVsCbbtcQuantumSecurityRoute: typeof EnBlogBitcoinVsCbbtcQuantumSecurityRoute
   EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route: typeof EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route
   EnBlogCamerasPrivacyGooglePrivyRoute: typeof EnBlogCamerasPrivacyGooglePrivyRoute
+  EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute: typeof EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute
   EnBlogCashAppTransferFeeToBankRoute: typeof EnBlogCashAppTransferFeeToBankRoute
   EnBlogCasinoBitcoinCashAppRoute: typeof EnBlogCasinoBitcoinCashAppRoute
   EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute: typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
@@ -4663,6 +4691,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogPrivacidadBitcoin35CentavosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas': {
+      id: '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas'
+      path: '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas'
+      fullPath: '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas'
+      preLoaderRoute: typeof BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/que-es-el-pan-y-snap-puerto-rico': {
       id: '/blog/que-es-el-pan-y-snap-puerto-rico'
       path: '/blog/que-es-el-pan-y-snap-puerto-rico'
@@ -5270,6 +5305,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/cameras-privacy-google-privy'
       fullPath: '/en/blog/cameras-privacy-google-privy'
       preLoaderRoute: typeof EnBlogCamerasPrivacyGooglePrivyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers': {
+      id: '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers'
+      path: '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers'
+      fullPath: '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers'
+      preLoaderRoute: typeof EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/cash-app-transfer-fee-to-bank': {
@@ -6149,6 +6191,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogPrestamoRapidoNoLoQuemesBitcoinRoute:
     BlogPrestamoRapidoNoLoQuemesBitcoinRoute,
   BlogPrivacidadBitcoin35CentavosRoute: BlogPrivacidadBitcoin35CentavosRoute,
+  BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute:
+    BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute,
   BlogQueEsElPanYSnapPuertoRicoRoute: BlogQueEsElPanYSnapPuertoRicoRoute,
   BlogQueEsGta6CoinRoute: BlogQueEsGta6CoinRoute,
   BlogQueEsLiquidezDolaresCuentaAppRoute:
@@ -6255,6 +6299,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route:
     EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route,
   EnBlogCamerasPrivacyGooglePrivyRoute: EnBlogCamerasPrivacyGooglePrivyRoute,
+  EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute:
+    EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute,
   EnBlogCashAppTransferFeeToBankRoute: EnBlogCashAppTransferFeeToBankRoute,
   EnBlogCasinoBitcoinCashAppRoute: EnBlogCasinoBitcoinCashAppRoute,
   EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute:

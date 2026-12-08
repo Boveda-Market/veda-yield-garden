@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas", toEn: "/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers", date: "2026-12-08", minutes: 5, author: "sofia",
+    category: "Seguridad", categoryEn: "Security",
+    title: "¿Te pueden confiscar tu Bitcoin? De las prendas incautadas en la isla al mito de las computadoras cuánticas",
+    titleEn: "Can Your Bitcoin Be Confiscated? From Seized Jewelry on the Island to the Quantum Computing Myth",
+    desc: "Las prendas y los carros se remolcan; una cuenta de banco se congela. Por qué el Bitcoin bajo tus propias llaves es mucho más difícil de confiscar o robar, y qué hay de cierto sobre las computadoras cuánticas.",
+    descEn: "Jewelry and cars get towed; bank accounts get frozen. Why Bitcoin under your own keys is far harder to seize or steal, and what is true about quantum computers.",
+  },
+  {
     to: "/blog/como-funciona-boveda-bitcoin", toEn: "/en/blog/how-bitcoin-vault-works", date: "2026-12-07", minutes: 8, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Cómo funciona la Bóveda Bitcoin por dentro: intereses, mantenimiento y riesgos",
