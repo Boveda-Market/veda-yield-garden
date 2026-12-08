@@ -92,10 +92,10 @@ export function feesToUsdcSwapPlan(x: bigint, y: bigint, baseX: bigint, baseY: b
  * Price rose above the range: the base capital still re-centres 50/50, but every harvested gain ends as the vault token
  * (USDC side sized to half the base value, the rest buys token in-pool). One swap, net direction.
  */
-export function feesToTokenSwapPlan(x: bigint, y: bigint, baseX: bigint, baseY: bigint, price: number): { swapForY: boolean; amountIn: bigint } {
+export function feesToTokenSwapPlan(x: bigint, y: bigint, baseX: bigint, baseY: bigint, price: number, includeSmallGains = false): { swapForY: boolean; amountIn: bigint } {
   if (!(price > 0) || !Number.isFinite(price)) return { swapForY: true, amountIn: 0n };
   const targetY = (Number(baseX) * price + Number(baseY)) / 2, yValue = Number(y), total = Number(x) * price + yValue;
-  if (total <= 0 || Math.abs(yValue - targetY) < total / 100) return { swapForY: true, amountIn: 0n };
+  if (total <= 0 || (!includeSmallGains && Math.abs(yValue - targetY) < total / 100)) return { swapForY: true, amountIn: 0n };
   if (yValue > targetY) {
     const inY = BigInt(Math.floor(yValue - targetY));
     return { swapForY: false, amountIn: inY > y ? y : inY };

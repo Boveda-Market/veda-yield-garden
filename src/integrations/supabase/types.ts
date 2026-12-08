@@ -711,6 +711,70 @@ export type Database = {
         }
         Relationships: []
       }
+      strategy_autopilot_credits: {
+        Row: {
+          cash_floor_micro: string
+          credit_micro: string
+          harvest_blockhash: string
+          harvest_height: number
+          harvest_signature: string
+          harvest_submitted_at: string
+          minimum_credit_micro: string
+          rebalance_blockhash: string | null
+          rebalance_height: number | null
+          rebalance_signature: string | null
+          rebalance_submitted_at: string | null
+          source_position: string
+          source_vault: string
+          state: string
+          target_position: string
+          target_vault: string
+          updated_at: string
+          wallet: string
+        }
+        ComputedFields: never
+        Insert: {
+          cash_floor_micro: string
+          credit_micro?: string
+          harvest_blockhash: string
+          harvest_height: number
+          harvest_signature: string
+          harvest_submitted_at: string
+          minimum_credit_micro: string
+          rebalance_blockhash?: string | null
+          rebalance_height?: number | null
+          rebalance_signature?: string | null
+          rebalance_submitted_at?: string | null
+          source_position: string
+          source_vault: string
+          state: string
+          target_position: string
+          target_vault: string
+          updated_at?: string
+          wallet: string
+        }
+        Update: {
+          cash_floor_micro?: string
+          credit_micro?: string
+          harvest_blockhash?: string
+          harvest_height?: number
+          harvest_signature?: string
+          harvest_submitted_at?: string
+          minimum_credit_micro?: string
+          rebalance_blockhash?: string | null
+          rebalance_height?: number | null
+          rebalance_signature?: string | null
+          rebalance_submitted_at?: string | null
+          source_position?: string
+          source_vault?: string
+          state?: string
+          target_position?: string
+          target_vault?: string
+          updated_at?: string
+          wallet?: string
+        }
+        Relationships: []
+      }
       strategy_pairs: {
         Row: {
           btc_position: string

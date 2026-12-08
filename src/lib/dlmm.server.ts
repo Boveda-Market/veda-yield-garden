@@ -13,6 +13,7 @@ import { harvestAmounts, type HarvestResult } from "@/lib/harvest";
 import { withdrawalAmounts, exitFeeMode, type WithdrawalInput, type WithdrawalResult } from "@/lib/withdrawal";
 import { ledgerSwapToUsdc, freshIntermediates, closeIntermediates } from "@/lib/ledger-swap.server";
 import { rebalanceGainsUsd } from "@/lib/autopilot";
+import { strategyFeesMicro, strategyCompanionWorthIt } from "@/lib/strategy-autopilot";
 import { compoundSpendValid, type CompoundInput, type CompoundResult } from "@/lib/compound";
 import type { RebalanceResult } from "@/lib/dlmm";
 import { dlmmRange, dlmmSlippagePct, binsMoved, rebalanceSwapPlan, fallingRebalancePlan, fallingRebalanceAllocation, feesToTokenSwapPlan, reinvestFallingGains, autopilotSlippageBps, DLMM_MIN_SOL_LAMPORTS, DLMM_MAX_SWAP_IMPACT_PCT, DLMM_EXIT_MIN_PCT } from "@/lib/dlmm";
@@ -488,7 +489,7 @@ export type { RebalanceResult } from "@/lib/dlmm";
  * with principal only on protected downward exits (net earnings stay as USDC), or principal + earnings otherwise.
  * Tiered harvest fee on claimed USDC only goes to the fee ATA; prior wallet balances are protected.
  */
-export async function simulateDlmmRebalance(connection: Connection, input: WithdrawalInput, options: { prepare?: boolean; maxImpactPct?: number; memo?: string; absorbWalletToken?: boolean; absorbUsdc?: bigint; reinvestFalling?: boolean; adaptiveSlippage?: boolean; adaptivePriority?: boolean } = {}): Promise<RebalanceResult> {
+export async function simulateDlmmRebalance(connection: Connection, input: WithdrawalInput, options: { prepare?: boolean; maxImpactPct?: number; memo?: string; absorbWalletToken?: boolean; absorbUsdc?: bigint; absorbUsdcFloor?: bigint; reinvestFalling?: boolean; adaptiveSlippage?: boolean; adaptivePriority?: boolean } = {}): Promise<RebalanceResult> {
   const startedAt = Date.now();
   let stage = "Lectura de posición";
   const fail = (message: string): RebalanceResult => ({ success: false, message });
@@ -524,6 +525,7 @@ export async function simulateDlmmRebalance(connection: Connection, input: Withd
     const fellBelow = active < data.lowerBinId;
     const reinvestFalling = reinvestFallingGains(input.vaultId, options.reinvestFalling === true);
     const compoundEarnings = !fellBelow || reinvestFalling;
+    if (options.absorbUsdcFloor !== undefined && (!compoundEarnings || usdcBefore < options.absorbUsdcFloor + (options.absorbUsdc ?? 0n))) return fail("Las ganancias reservadas no están disponibles; el rebalanceo normal puede continuar sin ellas.");
     const absorbedY = compoundEarnings && options.absorbUsdc && options.absorbUsdc > 0n ? (options.absorbUsdc < usdcBefore ? options.absorbUsdc : usdcBefore) : 0n;
     const x = xAll + absorbedX, y = yAll - bovedaFee + absorbedY;
     if (await connection.getBalance(owner) < 10_000_000) return fail("Necesitas un poco más de reserva de operaciones para rebalancear.");
@@ -536,7 +538,7 @@ export async function simulateDlmmRebalance(connection: Connection, input: Withd
     // Protected downward exits sell every fee token; operator-enabled BTC/TRUMP compounding uses the upward plan.
     const baseX = rawFloor(data.totalXAmount), baseY = rawFloor(data.totalYAmount);
     const falling = fellBelow && !reinvestFalling ? fallingRebalancePlan(baseX, baseY, BigInt(data.feeX.toString()) + absorbedX, price) : null;
-    const plan = falling ?? feesToTokenSwapPlan(x * 995n / 1000n, y * 995n / 1000n, baseX * 995n / 1000n, baseY * 995n / 1000n, price);
+    const plan = falling ?? feesToTokenSwapPlan(x * 995n / 1000n, y * 995n / 1000n, baseX * 995n / 1000n, baseY * 995n / 1000n, price, options.absorbUsdcFloor !== undefined);
     let swapIxs: TransactionInstruction[] = [], outMin = 0n;
     if (plan.amountIn > 0n) {
       stage = "Cotización del intercambio";
@@ -618,4 +620,138 @@ export async function simulateDlmmRebalance(connection: Connection, input: Withd
     log("rebalance", stage, error);
     return fail(`No se pudo preparar el rebalanceo. Etapa: ${stage}. No se firmó ni envió nada; tu posición sigue intacta.`);
   }
+}
+
+export type StrategyHarvestQuote = {
+  transaction: string; lastValidBlockHeight: number; minimumCredit: bigint; cashFloor: bigint;
+};
+
+/** Recovery of a confirmed companion credit after the target already recentered: swap earned cash to its coin and add, without moving its range. */
+export async function simulateStrategyCreditDeposit(connection: Connection, input: WithdrawalInput, credit: bigint, cashFloor: bigint): Promise<StrategyHarvestQuote | null> {
+  if ((input.vaultId !== "btc" && input.vaultId !== "trump") || credit <= 0n || cashFloor < 0n) return null;
+  try {
+    if (await connection.getGenesisHash() !== MAINNET) return null;
+    const config = dlmmConfig(input.vaultId), owner = new PublicKey(input.wallet), position = new PublicKey(input.position);
+    const opened = config ? await openPool(connection, config) : null;
+    if (!config || !opened) return null;
+    const { pool, sdk } = opened;
+    const owned = await ownedPosition(connection, sdk, pool, owner, position);
+    if (!owned || owned.locked) return null;
+    const data = owned.lb.positionData, active = pool.lbPair.activeId;
+    if (active < data.lowerBinId || active > data.upperBinId) return null;
+    const usdc = new PublicKey(USDC_MINT), mintX = new PublicKey(config.mint);
+    const cash = getAssociatedTokenAddressSync(usdc, owner), coin = xAta(config, owner);
+    const addresses = [cash, coin, position, owner];
+    const before = await connection.getMultipleAccountsInfo(addresses);
+    if (!before[0] || !before[1] || !before[2] || !before[3]) return null;
+    const cashBefore = tokenBalance(asSim(before[0]), usdc, owner), coinBefore = tokenBalance(asSim(before[1]), mintX, owner, xProgram(config));
+    if (cashBefore < cashFloor + credit) return null;
+    const bins = await pool.getBinArrayForSwap(false, 4);
+    const preliminary = pool.swapQuote(new BN(credit.toString()), false, new BN(100), bins);
+    const impact = Number(preliminary.priceImpact.toString());
+    if (!Number.isFinite(impact) || impact < 0 || impact > 1.5) return null;
+    const quote = pool.swapQuote(new BN(credit.toString()), false, new BN(autopilotSlippageBps(impact, Number(pool.lbPair.vParameters.volatilityAccumulator))), bins);
+    if (quote.minOutAmount.isZero()) return null;
+    const swap = await pool.swap({ inToken: usdc, outToken: mintX, inAmount: new BN(credit.toString()), minOutAmount: quote.minOutAmount, lbPair: pool.pubkey, user: owner, binArraysPubkey: quote.binArraysPubkey });
+    const depositCoin = quote.minOutAmount.muln(999).divn(1000);
+    if (depositCoin.isZero()) return null;
+    const deposit = await pool.addLiquidityByStrategy({ positionPubKey: position, totalXAmount: depositCoin, totalYAmount: new BN(0), strategy: { minBinId: data.lowerBinId, maxBinId: data.upperBinId, strategyType: sdk.StrategyType.Spot }, user: owner, slippage: dlmmSlippagePct(0, pool.lbPair.binStep) });
+    const body = dropExistingAtaCreates(compactDepositInstructions(stripBudget([...swap.instructions, ...deposit.instructions])), new Set([cash.toBase58(), coin.toBase58()]));
+    const block = await connection.getLatestBlockhash();
+    const simulate = async (units = MAX_COMPUTE_UNITS, priority = PRIORITY_MICRO_LAMPORTS) => {
+      const tx = new VersionedTransaction(new TransactionMessage({ payerKey: owner, recentBlockhash: block.blockhash, instructions: [...computeBudgetIxs(units, priority), ...body] }).compileToV0Message());
+      if (tx.serialize().length > 1232) throw new Error("Credit deposit too large");
+      const response = await connection.simulateTransaction(tx, { sigVerify: false, replaceRecentBlockhash: true, accounts: { encoding: "base64", addresses: addresses.map(a => a.toBase58()) } });
+      if (response.value.err || response.value.accounts?.length !== addresses.length) throw new Error("Credit deposit rejected");
+      return { tx, accounts: response.value.accounts, units: response.value.unitsConsumed };
+    };
+    const sized = await simulate();
+    const units = computeLimit(sized.units), priority = await recentAutopilotPriority(connection, units, [pool.pubkey, position]);
+    const final = await simulate(units, priority), pa = final.accounts[2];
+    if (!pa?.data[0] || pa.owner !== pool.program.programId.toBase58()) return null;
+    const state = sdk.wrapPosition(pool.program, position, { data: Buffer.from(pa.data[0], "base64"), owner: pool.program.programId, lamports: pa.lamports, executable: false } as AccountInfo<Buffer>);
+    const priorShares = owned.wrapped.liquidityShares(), afterShares = state.liquidityShares();
+    if (!state.owner().equals(owner) || !state.lbPair().equals(pool.pubkey) || !state.lowerBinId().eq(new BN(data.lowerBinId)) || !state.upperBinId().eq(new BN(data.upperBinId)) || priorShares.length !== afterShares.length || priorShares.some((s, i) => s.gt(afterShares[i] ?? new BN(0))) || !priorShares.some((s, i) => s.lt(afterShares[i] ?? new BN(0)))) return null;
+    const spent = cashBefore - tokenBalance(final.accounts[0], usdc, owner), coinLeft = tokenBalance(final.accounts[1], mintX, owner, xProgram(config)) - coinBefore;
+    const solSpent = BigInt(before[3].lamports) - BigInt(final.accounts[3]?.lamports ?? 0), fee = await networkFeeOf(connection, final.tx.message, units, priority);
+    if (spent !== credit || coinLeft < 0n || solSpent < 0n || solSpent > fee + 10_000n) return null;
+    return { transaction: Buffer.from(final.tx.serialize()).toString("base64"), lastValidBlockHeight: block.lastValidBlockHeight, minimumCredit: credit, cashFloor };
+  } catch { return null; }
+}
+
+/** Atomic companion claim + exact harvested-token conversion. Never removes companion liquidity or spends wallet tokens. */
+export async function simulateStrategyFeeHarvest(connection: Connection, input: WithdrawalInput): Promise<StrategyHarvestQuote | null> {
+  if (input.vaultId !== "btc" && input.vaultId !== "trump") return null;
+  try {
+    if (await connection.getGenesisHash() !== MAINNET) return null;
+    const config = dlmmConfig(input.vaultId);
+    const opened = config ? await openPool(connection, config) : null;
+    if (!config || !opened) return null;
+    const { sdk, pool } = opened;
+    const owner = new PublicKey(input.wallet), position = new PublicKey(input.position);
+    const owned = await ownedPosition(connection, sdk, pool, owner, position);
+    if (!owned || owned.locked) return null;
+    const data = owned.lb.positionData;
+    const active = pool.lbPair.activeId;
+    if (active < data.lowerBinId || active > data.upperBinId) return null;
+    const price = sdk.getPriceOfBinByBinId(active, pool.lbPair.binStep).toString();
+    if (!strategyCompanionWorthIt(strategyFeesMicro(BigInt(data.feeX.toString()), BigInt(data.feeY.toString()), price))) return null;
+    const usdc = new PublicKey(USDC_MINT), mintX = new PublicKey(config.mint), feeOwner = new PublicKey(FEE_WALLET);
+    const cash = getAssociatedTokenAddressSync(usdc, owner), coin = xAta(config, owner), treasury = getAssociatedTokenAddressSync(usdc, feeOwner);
+    const addresses = [cash, coin, treasury, position, owner];
+    const before = await connection.getMultipleAccountsInfo(addresses);
+    // The existing fee account must be present: no extra reserve/rent burden for small accounts.
+    if (!before[0] || !before[1] || !before[2] || !before[3] || !before[4]) return null;
+    const cashBefore = tokenBalance(asSim(before[0]), usdc, owner), coinBefore = tokenBalance(asSim(before[1]), mintX, owner, xProgram(config));
+    const feeBefore = tokenBalance(asSim(before[2]), usdc, feeOwner);
+    const claims = await pool.claimSwapFee({ owner, position: owned.lb });
+    const claim = claims[0];
+    if (claims.length !== 1 || !claim) return null;
+    const claimIxs = stripBudget(claim.instructions);
+    const block = await connection.getLatestBlockhash();
+    const simulate = async (body: TransactionInstruction[], units = MAX_COMPUTE_UNITS, priority = PRIORITY_MICRO_LAMPORTS) => {
+      const instructions = dropExistingAtaCreates(compactDepositInstructions(stripBudget(body)), new Set([cash.toBase58(), coin.toBase58(), treasury.toBase58()]));
+      const tx = new VersionedTransaction(new TransactionMessage({ payerKey: owner, recentBlockhash: block.blockhash, instructions: [...computeBudgetIxs(units, priority), ...instructions] }).compileToV0Message());
+      if (tx.serialize().length > 1232) throw new Error("Companion claim too large");
+      const response = await connection.simulateTransaction(tx, { sigVerify: false, replaceRecentBlockhash: true, accounts: { encoding: "base64", addresses: addresses.map(a => a.toBase58()) } });
+      if (response.value.err || response.value.accounts?.length !== addresses.length) throw new Error("Companion simulation failed");
+      return { tx, accounts: response.value.accounts, units: response.value.unitsConsumed };
+    };
+    const claimed = await simulate(claimIxs);
+    const earnedCash = tokenBalance(claimed.accounts[0], usdc, owner) - cashBefore;
+    const earnedCoin = tokenBalance(claimed.accounts[1], mintX, owner, xProgram(config)) - coinBefore;
+    if (earnedCash < 0n || earnedCoin < 0n || !strategyCompanionWorthIt(strategyFeesMicro(earnedCoin, earnedCash, price))) return null;
+    const fee = harvestFee(earnedCash);
+    const body = [...claimIxs];
+    if (fee > 0n) body.push(createTransferCheckedInstruction(cash, usdc, treasury, owner, fee, 6));
+    let minimumOut = 0n;
+    if (earnedCoin > 0n) {
+      const bins = await pool.getBinArrayForSwap(true, 4);
+      const preliminary = pool.swapQuote(new BN(earnedCoin.toString()), true, new BN(100), bins);
+      const impact = Number(preliminary.priceImpact.toString());
+      if (!Number.isFinite(impact) || impact < 0 || impact > 1.5) return null;
+      const quote = pool.swapQuote(new BN(earnedCoin.toString()), true, new BN(autopilotSlippageBps(impact, Number(pool.lbPair.vParameters.volatilityAccumulator))), bins);
+      minimumOut = BigInt(quote.minOutAmount.toString());
+      if (minimumOut <= 0n) return null;
+      const swap = await pool.swap({ inToken: mintX, outToken: usdc, inAmount: new BN(earnedCoin.toString()), minOutAmount: quote.minOutAmount, lbPair: pool.pubkey, user: owner, binArraysPubkey: quote.binArraysPubkey });
+      body.push(...stripBudget(swap.instructions));
+    }
+    const sized = await simulate(body);
+    const units = computeLimit(sized.units);
+    const priority = await recentAutopilotPriority(connection, units, [pool.pubkey, position]);
+    const final = await simulate(body, units, priority);
+    const pa = final.accounts[3];
+    if (!pa?.data[0] || pa.owner !== pool.program.programId.toBase58()) return null;
+    const state = sdk.wrapPosition(pool.program, position, { data: Buffer.from(pa.data[0], "base64"), owner: pool.program.programId, lamports: pa.lamports, executable: false } as AccountInfo<Buffer>);
+    const oldShares = owned.wrapped.liquidityShares(), newShares = state.liquidityShares();
+    if (!state.owner().equals(owner) || !state.lbPair().equals(pool.pubkey) || oldShares.length !== newShares.length || oldShares.some((share, i) => !share.eq(newShares[i] ?? new BN(-1)))) return null;
+    const minimumCredit = earnedCash - fee + minimumOut;
+    const net = tokenBalance(final.accounts[0], usdc, owner) - cashBefore;
+    const coinDelta = tokenBalance(final.accounts[1], mintX, owner, xProgram(config)) - coinBefore;
+    const feeDelta = tokenBalance(final.accounts[2], usdc, feeOwner) - feeBefore;
+    const solSpent = BigInt(before[4].lamports) - BigInt(final.accounts[4]?.lamports ?? 0);
+    const networkFee = await networkFeeOf(connection, final.tx.message, units, priority);
+    if (minimumCredit <= 0n || net < minimumCredit || coinDelta !== 0n || feeDelta !== fee || solSpent < 0n || solSpent > networkFee + 10_000n) return null;
+    return { transaction: Buffer.from(final.tx.serialize()).toString("base64"), lastValidBlockHeight: block.lastValidBlockHeight, minimumCredit, cashFloor: cashBefore };
+  } catch { return null; }
 }

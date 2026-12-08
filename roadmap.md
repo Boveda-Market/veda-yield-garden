@@ -138,3 +138,9 @@
 - [x] Texto activo aclarado y traducción inglesa añadida; 12 pruebas pasan y recorrido público ES/EN verificado en celular/escritorio sin errores. La vista autenticada real no se abrió en el navegador; su continuidad se comprobó con pruebas del recorrido.
 
 - [x] Cerrar el tour de «Empezar mi reserva» (y la guía de la tarjeta Bitcoin) regresa a Mi Billetera en vez de dejar a la persona en Bóvedas; 7 pruebas nuevas y recorrido visitante Billetera → tour → Bóvedas → cierre, más Portafolio → cierre, verificados en celular; tres pruebas de vistas se ajustaron al nuevo acceso de navegación.
+
+## Reinversión cruzada Bitcoin + TRUMP
+- [x] Cosecha compañera desde $0.50 bruto, conversión atómica de solo lo cosechado y reinversión neta en la bóveda rebalanceada; sin nueva cosecha cruzada si ambas salen de rango en el mismo episodio.
+- [x] Recibos/créditos privados antes de emitir transacciones; recuperación sin repetición, saldo previo protegido, respaldo de rebalanceo normal y depósito de recuperación dentro del rango sin mover capital ni cambiar permisos.
+- [x] 236 archivos / 1,287 pruebas pasan y compilación correcta; seis expectativas de tarifas antiguas actualizadas. Lecturas reales: estrategia activa dentro de rango y ambas ganancias por debajo de $0.50; las simulaciones opcionales se omiten como corresponde. Sin firmas, envíos, alteración del programador ni publicación.
+- [ ] Publicar y comprobar un ciclo real de cosecha compañera → reinversión confirmada: falta publicación de esta versión y una oportunidad real elegible o una billetera Privy de prueba con fondos autorizados; no se forzó el rebalanceo de la cuenta del operador. Validación de ejecución publicada bajo Worker pendiente.

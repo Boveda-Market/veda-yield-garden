@@ -7,7 +7,8 @@ import { runAutopilot } from "@/lib/autopilot.server";
 import type { PositionPilot } from "@/lib/autopilot-receipt.server";
 import type { MonitorRow } from "@/lib/status-monitor";
 
-const mocks = vi.hoisted(() => ({ read: vi.fn(), quote: vi.fn(), sign: vi.fn(), reinvest: vi.fn(), sweep: vi.fn() }));
+const mocks = vi.hoisted(() => ({ read: vi.fn(), quote: vi.fn(), sign: vi.fn(), reinvest: vi.fn(), sweep: vi.fn(), credits: vi.fn() }));
+vi.mock("@/lib/strategy-autopilot.server", () => ({ strategyCreditController: mocks.credits }));
 vi.mock("@/lib/dlmm.server", () => ({ readDlmmPositions: mocks.read, simulateDlmmRebalance: mocks.quote, dlmmConfig: () => null }));
 vi.mock("@/lib/autopilot-sweep.server", () => ({ autopilotSweep: mocks.sweep }));
 vi.mock("@/lib/autopilot-policy.server", () => ({ autopilotFallingReinvestOn: mocks.reinvest }));
@@ -21,10 +22,10 @@ const transaction = new VersionedTransaction(new TransactionMessage({ payerKey: 
 const quote = () => ({ success: true, message: "verified", prepared: { wallet, transaction: Buffer.from(transaction.serialize()).toString("base64"), lastValidBlockHeight: 1000 } });
 const pilot = (position: string, patch: Partial<PositionPilot> = {}): PositionPilot => ({ position, wallet, vault_id: position === "gta" ? "gta6" : "trump", state: "idle", last_attempt_at: null, last_rebalance_at: null, last_signature: null, last_result: null, last_gains_usd: null, gains_destination: "vault", last_valid_block_height: null, blockhash: null, submitted_at: null, ...patch });
 
-function harness() {
+function harness(withPair = false) {
   const rows = new Map<string, MonitorRow>();
   const persisted = new Map<string, MonitorRow>();
-  for (const position of ["gta", "trump"]) {
+  for (const position of ["gta", "trump", "btc"]) {
     const r = { service: `range:${position}`, first_down_at: iso(start - 30 * 60_000), operator_alerted: false, public_alerted: false };
     rows.set(r.service, r); persisted.set(r.service, r);
   }
@@ -60,6 +61,7 @@ function harness() {
       then: (resolve: (value: Awaited<ReturnType<typeof execute>>) => unknown) => execute().then(resolve),
     };
     async function execute(): Promise<{ data: Array<Record<string, unknown>>; error: null }> {
+      if (table === "strategy_pairs") return { data: withPair ? [{ btc_position: "btc", trump_position: "trump" }] : [], error: null };
       if (deleting) {
         const key = filters.find(([k]) => k === "service")?.[1];
         if (typeof key === "string") persisted.delete(key);
@@ -95,9 +97,40 @@ beforeEach(() => {
     return { data: { signed_transaction: Buffer.from(signed.serialize()).toString("base64") } };
   });
   mocks.reinvest.mockResolvedValue(true);
+  mocks.credits.mockResolvedValue(null);
 });
 
 describe("Independent position autopilots", () => {
+  it("adds a verified $0.50 companion credit to Bitcoin and binds it before broadcasting", async () => {
+    const h = harness(true), bind = vi.fn().mockResolvedValue(undefined), forRebalance = vi.fn().mockResolvedValue({ credit: 500_000n, floor: 20_000_000n, bind });
+    mocks.read.mockResolvedValue([{ address: "btc", vaultId: "btc", outOfRange: true, locked: false }, { address: "trump", vaultId: "trump", outOfRange: false, locked: false }]);
+    mocks.credits.mockResolvedValue({ forRebalance, reserved: () => true }); mocks.quote.mockResolvedValue(quote());
+    expect(await h.pass()).toBe(1);
+    expect(forRebalance.mock.calls[0]?.[1]?.address).toBe("trump");
+    expect(mocks.quote.mock.calls[0]?.[2]).toMatchObject({ absorbUsdc: 500_000n, absorbUsdcFloor: 20_000_000n, reinvestFalling: true });
+    expect(bind).toHaveBeenCalledTimes(1); expect(mocks.sweep).not.toHaveBeenCalled();
+  });
+  it("companion failure does not prevent the normal Bitcoin rebalance", async () => {
+    const h = harness(true);
+    mocks.read.mockResolvedValue([{ address: "btc", vaultId: "btc", outOfRange: true, locked: false }, { address: "trump", vaultId: "trump", outOfRange: false, locked: false }]);
+    mocks.credits.mockResolvedValue({ forRebalance: vi.fn().mockRejectedValue(new Error("companion unavailable")), reserved: () => true });
+    mocks.quote.mockResolvedValue(quote()); expect(await h.pass()).toBe(1);
+    expect(mocks.quote.mock.calls[0]?.[2]?.absorbUsdc).toBe(0n); expect(h.send).toHaveBeenCalledTimes(1);
+  });
+  it("an unsafe combined quote falls back without consuming the earned credit", async () => {
+    const h = harness(true), bind = vi.fn();
+    mocks.read.mockResolvedValue([{ address: "btc", vaultId: "btc", outOfRange: true, locked: false }, { address: "trump", vaultId: "trump", outOfRange: false, locked: false }]);
+    mocks.credits.mockResolvedValue({ forRebalance: async () => ({ credit: 500_000n, floor: 20_000_000n, bind }), reserved: () => true });
+    mocks.quote.mockResolvedValueOnce({ success: false, message: "extra impact" }).mockResolvedValueOnce(quote());
+    expect(await h.pass()).toBe(1); expect(mocks.quote).toHaveBeenCalledTimes(2); expect(bind).not.toHaveBeenCalled();
+    expect(mocks.quote.mock.calls[1]?.[2]?.absorbUsdc).toBe(0n);
+  });
+  it("both out-of-range strategy legs rebalance normally with no companion selected", async () => {
+    const h = harness(true), forRebalance = vi.fn().mockResolvedValue(null);
+    mocks.read.mockResolvedValue([{ address: "btc", vaultId: "btc", outOfRange: true, locked: false }, { address: "trump", vaultId: "trump", outOfRange: true, locked: false }]);
+    mocks.credits.mockResolvedValue({ forRebalance, reserved: () => false }); mocks.quote.mockResolvedValue(quote());
+    expect(await h.pass()).toBe(2); expect(forRebalance.mock.calls.map(c => c[1])).toEqual([null, null]); expect(h.send).toHaveBeenCalledTimes(2);
+  });
   it("processes only the selected wallet in a bounded monitor invocation", async () => {
     const h = harness();
     expect(await h.pass(start, false, { wallet: "different-wallet" })).toBe(0);

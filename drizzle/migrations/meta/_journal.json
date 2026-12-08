@@ -274,6 +274,13 @@
       "when": 1796667383119,
       "tag": "0038_monitor_job_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796732972309,
+      "tag": "0039_strategy_autopilot_credits",
+      "breakpoints": true
     }
   ]
 }

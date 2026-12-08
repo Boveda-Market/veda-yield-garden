@@ -3,9 +3,9 @@ import { withdrawalAmounts, withdrawalInput, prepareWithdrawalInput } from "@/li
 import { FEE_WALLET } from "@/lib/fees";
 
 describe("withdrawal rules", () => {
-  it("charges the tiered exit fee on the protected minimum", () => {
-    expect(withdrawalAmounts(10_000_000n).fee).toBe(150_000n);
-    expect(withdrawalAmounts(110_000_000n)).toEqual({ gross: 110_000_000n, fee: 1_100_000n, net: 108_900_000n });
+  it("keeps vault exits free at $10 and $110", () => {
+    expect(withdrawalAmounts(10_000_000n).fee).toBe(0n);
+    expect(withdrawalAmounts(110_000_000n)).toEqual({ gross: 110_000_000n, fee: 0n, net: 110_000_000n });
   });
   it("accepts supported wallets without a pilot allowlist and bounds reviewed integer amounts", () => {
     const input = { wallet: FEE_WALLET, position: FEE_WALLET, vaultId: "met", maximumFeeRaw: "10000", minimumNetRaw: "990000" };

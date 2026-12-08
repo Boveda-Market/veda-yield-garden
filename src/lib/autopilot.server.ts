@@ -3,6 +3,8 @@ import { Buffer } from "buffer";
 import { reconcilePilotReceipt, type PositionPilot } from "@/lib/autopilot-receipt.server";
 import type { Connection } from "@solana/web3.js";
 import { exactAutopilotPermission } from "@/lib/advanced-wallet";
+import { strategyCompanion } from "@/lib/strategy-autopilot";
+import { livePairs, type StrategyPair } from "@/lib/strategy-pairs";
 import type { MonitorRow } from "@/lib/status-monitor";
 import { AUTOPILOT_POLICY_ID, AUTOPILOT_PROGRAMS, AUTOPILOT_SIGNER_ID, PRIVY_APP_ID, privyWalletRpc } from "@/lib/privy-signer";
 import { AUTOPILOT_MEMO, AUTOPILOT_FEE_ATA, AUTOPILOT_MAX_IMPACT_PCT, AUTOPILOT_MAX_PER_RUN, autopilotAttemptKey, autopilotPositionDecision, autopilotDoneText, vaultTag, vaultFromResult, gainsDestinationFromResult, onlyAllowedPrograms, withFailure, type AutopilotRow } from "@/lib/autopilot";
@@ -110,6 +112,22 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
         else if (outcome === "expired" || outcome === "failed") await fail(row, outcome === "expired" ? "Operación vencida; se reintentará." : "Operación rechazada; se reintentará.");
       }
       if (!positions) continue;
+      const pairRead = positions.some(p => p.vaultId === "btc") && positions.some(p => p.vaultId === "trump")
+        ? await db.from("strategy_pairs").select("btc_position,trump_position").eq("wallet", e.wallet).eq("privy_user_id", e.privy_user_id).limit(20)
+        : { data: [], error: null };
+      const pairs: StrategyPair[] = pairRead.error ? [] : (pairRead.data ?? []).map((r: { btc_position: string; trump_position: string }) => ({ btc: r.btc_position, trump: r.trump_position }));
+      const paired = new Set(livePairs(pairs, positions).flatMap(pair => [pair.btc.address, pair.trump.address]));
+      const stillEnabled = async () => !!(await db.from("autopilot_enrollments").select("wallet").eq("wallet", e.wallet).eq("run_token", token).eq("enabled", true).gt("run_lock_until", new Date().toISOString()).maybeSingle()).data;
+      const { strategyCreditController } = await import("@/lib/strategy-autopilot.server");
+      const credits = paired.size ? await strategyCreditController({ db, connection, wallet: e.wallet, walletId: e.wallet_id, appSecret, seed, deadline: opts.deadline ?? Infinity, stillEnabled }).catch(() => null) : null;
+      // Finish delayed earned-credit deposits only after necessary out-of-range work takes priority.
+      if (credits && !positions.some(p => p.outOfRange)) {
+        const permission = await readAutopilotPermission(e.wallet_id, appSecret).catch(() => null);
+        if (permission?.granted) for (const p of positions) {
+          if (Date.now() >= (opts.deadline ?? Infinity)) break;
+          if (paired.has(p.address) && states.get(p.address)?.state !== "pending") await credits.recoverInRange(p).catch(() => undefined);
+        }
+      }
       // Oldest attempt first: no vault is starved by a repeatedly failing sibling.
       positions.sort((a, b) => Date.parse(states.get(a.address)?.last_attempt_at ?? "1970-01-01") - Date.parse(states.get(b.address)?.last_attempt_at ?? "1970-01-01"));
       for (const p of positions) {
@@ -152,8 +170,18 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           const vaultMint = dlmmConfig(p.vaultId)?.mint ?? "";
           // Do not sweep shared wallet leftovers while a sibling has an in-flight transaction.
           const hasPending = [...states.values()].some(s => s.state === "pending");
-          const swept = vaultMint && !hasPending ? await autopilotSweep(connection, { wallet: e.wallet, walletId: e.wallet_id, vaultMint, appSecret, seed, stillEnabled: async () => !!(await db.from("autopilot_enrollments").select("wallet").eq("wallet", e.wallet).eq("run_token", token).eq("enabled", true).gt("run_lock_until", new Date().toISOString()).maybeSingle()).data }).catch(() => 0n) : 0n;
-          const quote = await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, { prepare: true, maxImpactPct: AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, absorbWalletToken: true, absorbUsdc: swept, reinvestFalling: fallingReinvest, adaptiveSlippage: true, adaptivePriority: true }).catch(() => null);
+          const companion = strategyCompanion(pairs, positions, p.address, new Set([...states.values()].filter(s => s.state === "pending").map(s => s.position)), since, new Map([...states.values()].map(s => [s.position, s.last_rebalance_at])));
+          const cross = credits ? await credits.forRebalance(p, companion).catch(() => null) : null;
+          // Pair earnings use exact durable deltas, never the general sweep's entire wallet balance.
+          const swept = vaultMint && !hasPending && !paired.has(p.address) && !credits?.reserved() ? await autopilotSweep(connection, { wallet: e.wallet, walletId: e.wallet_id, vaultMint, appSecret, seed, stillEnabled }).catch(() => 0n) : 0n;
+          const baseOptions = { prepare: true, maxImpactPct: AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, absorbWalletToken: true, absorbUsdc: swept, reinvestFalling: fallingReinvest, adaptiveSlippage: true, adaptivePriority: true };
+          let useCross = !!cross;
+          let quote = await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, cross ? { ...baseOptions, absorbUsdc: cross.credit, absorbUsdcFloor: cross.floor, reinvestFalling: true } : baseOptions).catch(() => null);
+          // Optional earnings must not stop a safe normal rebalance; leave their durable credit for recovery.
+          if (cross && (!quote?.success || !quote.prepared) && Date.now() < (opts.deadline ?? Infinity)) {
+            useCross = false;
+            quote = await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, baseOptions).catch(() => null);
+          }
           if (!quote) { await fail(row, "No se pudo preparar el rebalanceo; se reintentará."); continue; }
           if (!quote.success || !quote.prepared || quote.prepared.wallet !== e.wallet) { await fail(row, quote.message); continue; }
           // Leave time to persist and broadcast; an unfinished quote never authorizes signing.
@@ -176,6 +204,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           const owns = await db.from("autopilot_enrollments").select("wallet").eq("wallet", e.wallet).eq("run_token", token).eq("enabled", true).gt("run_lock_until", new Date().toISOString()).maybeSingle();
           if (owns.error || !owns.data) break;
           const signature = bs58.encode(signatureBytes);
+          if (useCross && cross) await cross.bind(signature, tx.message.recentBlockhash, height);
           await save(row, { state: "pending", last_signature: signature, blockhash: tx.message.recentBlockhash, last_valid_block_height: height, submitted_at: new Date().toISOString(), last_gains_usd: quote.gainsKeptUsd != null ? Number(quote.gainsKeptUsd) : quote.gainsAddedUsd != null ? Number(quote.gainsAddedUsd) : null, gains_destination: quote.gainsKeptUsd !== undefined ? "wallet" : "vault", last_result: "Enviada; confirmando…" + vaultTag(p.vaultId) });
           // Signature and validity are durable BEFORE sending; ambiguous sends stay pending.
           const bytes = Buffer.from(signed, "base64");

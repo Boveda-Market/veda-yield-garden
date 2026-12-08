@@ -37,9 +37,9 @@ describe("private test account", () => {
     expect(testAccountTransition(s, { type: "amount", amount: 5_000_000_001n })).toEqual(s);
     expect(testAccountTransition(s, { type: "amount", amount: 5_000_000_000n }).amount).toBe(5_000_000_000n);
   });
-  it("deducts shared integer fees from exit and withdrawal proceeds", () => {
-    expect(testAmounts("exit", 20_000_000n)).toEqual({ gross: 20_000_000n, fee: 300_000n, net: 19_700_000n });
-    expect(testAmounts("withdraw", 20_000_000n)).toEqual({ gross: 20_000_000n, fee: 400_000n, net: 19_600_000n });
+  it("keeps vault exits free and deducts 2.5% from a $20 external withdrawal", () => {
+    expect(testAmounts("exit", 20_000_000n)).toEqual({ gross: 20_000_000n, fee: 0n, net: 20_000_000n });
+    expect(testAmounts("withdraw", 20_000_000n)).toEqual({ gross: 20_000_000n, fee: 500_000n, net: 19_500_000n });
   });
   it("retains history only until reset", () => {
     let s = testAccountTransition({ ...initialTestAccount(), available: 20_000_000n }, { type: "open", operation: "send" });
