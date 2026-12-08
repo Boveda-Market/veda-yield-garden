@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { SiteNavigation } from "@/components/site-navigation";
@@ -83,7 +84,7 @@ export function GuideLayout({ title, intro, minutes, current, children, en }: { 
   if (isEn) { title = en.title; intro = en.intro; }
   return <main className="mx-auto min-h-screen max-w-3xl px-5 py-8 text-foreground">
     <SiteNavigation lang={lang} section="guides" onArticle />
-    <nav aria-label={t("Migas de pan")} className="mt-8 text-xs text-muted-foreground"><Link to={lang === "en" ? "/en" : "/"} className="hover:text-primary">{t("Página de inicio")}</Link> / <Link to={guidesIndexHref(lang)} className="hover:text-primary">{t("Guías")}</Link></nav>
+    <nav aria-label={t("Migas de pan")} className="mt-6 flex items-center text-sm text-muted-foreground"><Link to={lang === "en" ? "/en" : "/"} className="inline-flex min-h-11 items-center px-2 -ml-2 hover:text-primary">{t("Página de inicio")}</Link><ChevronRight aria-hidden className="size-4 shrink-0" /><Link to={guidesIndexHref(lang)} className="inline-flex min-h-11 items-center px-2 hover:text-primary">{t("Guías")}</Link></nav>
     <h1 className="mt-3 font-display text-3xl font-bold leading-tight">{title}</h1>
     <p className="mt-2 text-xs text-muted-foreground">{t("Lectura de {n} min · Guía de Bóveda Market", { n: minutes })}</p>
     <p className="mt-5 text-base leading-7 text-foreground/90">{intro}</p>

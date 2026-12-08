@@ -728,7 +728,7 @@ export function PostLayout({ path, es, enBody }: { path: PostPath; es: ReactNode
   const article = useRef<HTMLElement>(null);
   return <main className="mx-auto min-h-screen max-w-3xl px-5 py-8 text-foreground">
     <SiteNavigation lang={lang} section="blog" onArticle />
-    <nav aria-label={en ? "Breadcrumb" : "Migas de pan"} className="mt-8 text-xs text-muted-foreground"><Link to={en ? "/en" : "/"} className="hover:text-primary">{en ? "Home" : "Inicio"}</Link> / <Link to={blogIndexHref(lang)} className="hover:text-primary">Blog</Link></nav>
+    <nav aria-label={en ? "Breadcrumb" : "Migas de pan"} className="mt-6 flex items-center text-sm text-muted-foreground"><Link to={en ? "/en" : "/"} className="inline-flex min-h-11 items-center px-2 -ml-2 hover:text-primary">{en ? "Home" : "Inicio"}</Link><ChevronRight aria-hidden className="size-4 shrink-0" /><Link to={blogIndexHref(lang)} className="inline-flex min-h-11 items-center px-2 hover:text-primary">Blog</Link></nav>
     <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-primary">{en ? p.categoryEn : p.category}</p>
     <h1 className="mt-1 font-display text-3xl font-bold leading-tight">{en ? p.titleEn : p.title}</h1>
     <AuthorLine id={p.author} date={fmt(p.date, lang)} minutes={p.minutes} en={en} />
