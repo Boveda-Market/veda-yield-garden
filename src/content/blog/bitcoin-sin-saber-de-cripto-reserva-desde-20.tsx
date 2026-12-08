@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { PostLayout, postHead } from "@/components/blog-layout";
+import { Wallet } from "lucide-react";
+import { PostLayout } from "@/components/blog-layout";
 import { Callout, Checklist } from "@/components/blog-visuals";
+import { Button } from "@/components/ui/button";
 
 const P = "/blog/bitcoin-sin-saber-de-cripto-reserva-desde-20";
 
@@ -37,6 +39,7 @@ const ES = <>
   <h3>¿Puedo usar dinero que me envían?</h3>
   <p>Sí. Si te llegan dólares digitales, puedes guardar una parte en tu reserva: mira <Link to="/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales">la forma más barata de enviar dinero a tu familia</Link>.</p>
   <p><Link to="/portfolio" className="font-semibold text-primary underline">Crea tu reserva de Bitcoin con Sofía desde $20 →</Link></p>
+  <p><Button asChild variant="outline" className="min-h-11 no-underline [&_a]:no-underline"><Link to="/wallet"><Wallet aria-hidden />Ir a mi Billetera</Link></Button></p>
 </>;
 
 const EN = <>
@@ -70,4 +73,5 @@ const EN = <>
   <h3>Can I use money people send me?</h3>
   <p>Yes. If you receive digital dollars, you can keep part of them in your reserve: see <Link to="/en/blog/cheapest-way-to-send-money-family-digital-dollars">the cheapest way to send money to your family</Link>.</p>
   <p><Link to="/portfolio" className="font-semibold text-primary underline">Create your Bitcoin reserve with Sofía from $20 →</Link></p>
+  <p><Button asChild variant="outline" className="min-h-11 no-underline [&_a]:no-underline"><Link to="/wallet"><Wallet aria-hidden />Go to my Wallet</Link></Button></p>
 </>;
