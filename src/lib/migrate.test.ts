@@ -10,10 +10,10 @@ describe("migrate", () => {
 
 import { withdrawalAmounts } from "@/lib/withdrawal";
 describe("voluntary vault change fee", () => {
-  it("charges the VIP 1% move fee on any $10,000 move and 0.40% VIP on a normal exit", () => {
-    expect(withdrawalAmounts(10_000_000_000n, "rotate").fee).toBe(100_000_000n);
-    expect(withdrawalAmounts(10_000_000_000n, true).fee).toBe(100_000_000n);
-    expect(withdrawalAmounts(10_000_000_000n).fee).toBe(40_000_000n);
+  it("vault moves and normal exits are free", () => {
+    expect(withdrawalAmounts(10_000_000_000n, "rotate").fee).toBe(0n);
+    expect(withdrawalAmounts(10_000_000_000n, true).fee).toBe(0n);
+    expect(withdrawalAmounts(10_000_000_000n).fee).toBe(0n);
   });
   it("posts the gap alert at most once per 24h", () => {
     const now = Date.parse("2026-11-13T12:00:00Z");

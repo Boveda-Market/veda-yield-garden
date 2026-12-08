@@ -6,8 +6,8 @@ describe("Stablecoin withdrawals", () => {
     expect(PYUSD_PAIR).toEqual({ depositCoin: "usdc", depositNetwork: "solana", settleCoin: "pyusd", settleNetwork: "solana" });
   });
   it("deducts the existing withdrawal tier from gross dollars, not on top", () => {
-    expect(withdrawalAmounts("25")).toEqual({ gross: 25_000_000n, fee: 500_000n, net: 24_500_000n });
-    expect(withdrawalAmounts("100")).toEqual({ gross: 100_000_000n, fee: 1_250_000n, net: 98_750_000n });
+    expect(withdrawalAmounts("25")).toEqual({ gross: 25_000_000n, fee: 625_000n, net: 24_375_000n });
+    expect(withdrawalAmounts("100")).toEqual({ gross: 100_000_000n, fee: 1_750_000n, net: 98_250_000n });
   });
   it("checks the actual provider minimum against net funds", () => {
     expect(providerAmountAllowed("9.8", "9.996151", "28595.990544")).toBe(false);

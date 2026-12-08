@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { AFFILIATE_SHARE_BPS, affiliateCommission, payoutProgress } from "./affiliate";
-import { progressiveFee } from "./fees";
+import { withdrawFee } from "./fees";
 
 const usdc = (n: number) => BigInt(Math.round(n * 1e6));
-const earn = (gross: number) => affiliateCommission(progressiveFee(usdc(gross)), AFFILIATE_SHARE_BPS);
+const earn = (gross: number) => affiliateCommission(withdrawFee(usdc(gross)), AFFILIATE_SHARE_BPS);
 
 describe("affiliate economics", () => {
-  it("earns from the first dollar: 50% of the tiered exit fee", () => {
-    expect(earn(10)).toBe(usdc(0.075));
-    expect(earn(1000)).toBe(usdc(3.75));
+  it("earns from the first dollar: 50% of the tiered withdrawal fee", () => {
+    expect(earn(10)).toBe(usdc(0.125));
+    expect(earn(1000)).toBe(usdc(5));
   });
   it("payout requires 3 USDC accumulated", () => {
     expect(payoutProgress(usdc(1.5))).toEqual({ pct: 50, ready: false, missingRaw: usdc(1.5) });
