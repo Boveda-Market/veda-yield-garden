@@ -4,6 +4,7 @@ import { Callout, Checklist, CompareTable, SofiaTip } from "@/components/blog-vi
 
 const P = "/blog/de-cash-app-a-dolares-digitales-intereses";
 const CASH_INTEREST = "https://cash.app/help/us/en-US/31072-a-look-into-cash-apps-bitcoin-operations";
+const COINBASE_PREPAID = "https://help.coinbase.com/en/coinbase/getting-started/add-a-payment-method/how-to-successfully-verify-a-billing-address";
 
 export function Page() { return <PostLayout path={P} es={<Body en={false} />} enBody={<Body en />} />; }
 
@@ -17,14 +18,18 @@ function Body({ en }: { en: boolean }) { return <>
   <h2>{en ? "The route in 3 steps" : "La ruta en 3 pasos"}</h2>
   <Checklist title={en ? "From Cash App to a dollar vault" : "De Cash App a una bóveda en dólares"} items={en ? [
     "Sign in to Bóveda with Google. Your wallet is created in seconds; nothing to download.",
-    "Add dollars: in Wallet → Add funds, pay with a debit card (many people use their Cash Card if it is accepted) or follow the Bitcoin route through Coinbase.",
+    "Add dollars: in Wallet → Add funds, pay with a regular bank debit card. The Cash Card does not work here: Coinbase does not accept prepaid cards. If that is your only card, use the Bitcoin route below.",
     "Open a vault: choose an amount from $20, review the quote and confirm. Earnings come from trading fees and show up in My Portfolio.",
   ] : [
     "Entra a Bóveda con Google. Tu billetera se crea en segundos; no hay que descargar nada.",
-    "Recarga dólares: en Billetera → Añadir fondos, paga con tarjeta de débito (mucha gente usa su Cash Card si la aceptan) o sigue la ruta de Bitcoin por Coinbase.",
+    "Recarga dólares: en Billetera → Añadir fondos, paga con una tarjeta de débito de banco tradicional. La Cash Card no funciona aquí: Coinbase no admite tarjetas prepagadas. Si esa es tu única tarjeta, usa la ruta de Bitcoin más abajo.",
     "Abre una bóveda: escoge un importe desde $20, revisa la cotización y confirma. Las ganancias vienen de comisiones de intercambio y se ven en Mi Portafolio.",
   ]} />
   <Callout>{en ? <>Never send Bitcoin from Cash App straight to your Bóveda address: it is a different network and the transfer can be lost for good. If you go the Bitcoin way, follow <Link to="/en/guides/cash-app-bitcoin-to-vault">the Cash App → Bitcoin Vault guide</Link> step by step.</> : <>Nunca envíes Bitcoin desde Cash App directo a tu dirección de Bóveda: es otra red y el envío se puede perder para siempre. Si vas por la vía de Bitcoin, sigue <Link to="/guias/bitcoin-cash-app-boveda">la guía de Cash App a la Bóveda Bitcoin</Link> paso a paso.</>}</Callout>
+
+  <h2>{en ? "Why Coinbase turns down the Cash Card" : "Por qué Coinbase no acepta tu Cash Card"}</h2>
+  <p>{en ? "The Cash Card carries the Visa logo, but it is issued as a reloadable prepaid card, not as a debit card tied to a checking account. Coinbase does not support prepaid cards: it only accepts traditional debit cards from a bank, so the charge is rejected on the spot even though the same card works in other apps. Its help page states it plainly: " : "La Cash Card trae el logo de Visa, pero se emite como tarjeta prepagada recargable, no como una tarjeta de débito ligada a una cuenta de cheque. Coinbase no admite tarjetas prepagadas: solo acepta tarjetas de débito tradicionales de un banco, así que el cargo se rechaza al instante aunque esa misma tarjeta te funcione en otras apps. Su propia ayuda lo dice claro: "}<a href={COINBASE_PREPAID} target="_blank" rel="noopener noreferrer">{en ? "prepaid cards are not supported" : "no se admiten tarjetas prepagadas"}</a>.</p>
+  <p>{en ? <>The two routes that do work: <strong>buy Bitcoin inside Cash App</strong> and send it to Coinbase, where you turn it into digital dollars and move it to Bóveda — follow <Link to="/en/guides/cash-app-bitcoin-to-vault">the Cash App → Bitcoin Vault guide</Link>. Or <strong>move the balance to a traditional bank account</strong> (Popular, FirstBank, Oriental, a credit union or a US bank) and use that bank's debit card — check <Link to="/en/blog/cash-app-transfer-fee-to-bank">what Cash App charges for the transfer</Link>.</> : <>Las dos vías que sí funcionan: <strong>comprar Bitcoin dentro de Cash App</strong> y enviarlo a Coinbase, donde lo cambias a dólares y lo pasas a Bóveda — sigue <Link to="/guias/bitcoin-cash-app-boveda">la guía de Cash App a la Bóveda Bitcoin</Link>. O <strong>pasar el balance a una cuenta de banco tradicional</strong> (Popular, FirstBank, Oriental, una cooperativa o un banco de EE. UU.) y usar la tarjeta de débito de ese banco — mira <Link to="/blog/comision-transferir-cash-app-al-banco">lo que cobra Cash App por la transferencia</Link>.</>}</p>
 
   <h2>{en ? "What it costs" : "Lo que cuesta"}</h2>
   <CompareTable cols={en ? ["Cost"] : ["Costo"]} rows={en ? [
