@@ -65,6 +65,7 @@ import casinoCover from "@/assets/blog/casino-win-vault-cover.jpg.asset.json";
 import casinoCashappCover from "@/assets/blog/casino-cashapp-plan.jpg.asset.json";
 import quantumCover from "@/assets/blog/bitcoin-quantum-cover.jpg.asset.json";
 import cbbtcQuantumCover from "@/assets/blog/bitcoin-cbbtc-quantum-cover.jpg.asset.json";
+import cashDollarsCover from "@/assets/blog/cashapp-digital-dollars-cover.jpg.asset.json";
 import coopDollarsCover from "@/assets/blog/dollar-savings-coop-cover.jpg.asset.json";
 import cableCover from "@/assets/blog/caribbean-submarine-cable-cover.jpg.asset.json";
 import confiscationCover from "@/assets/blog/bitcoin-confiscation-cover.jpg.asset.json";
@@ -81,9 +82,10 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/de-cash-app-a-dolares-digitales-intereses": "cashdollars",
   "/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico": "coopdollars",
   "/blog/cable-submarino-caribe-energia-economia-digital": "cable",
   "/blog/como-funciona-boveda-bitcoin": "btcmechanism",
@@ -235,6 +237,13 @@ const COVERS: Record<Scene, Cover> = {
     altEn: "Ink-and-watercolor illustration: a person compares a personal key with an institutional reserve, both linked to Bitcoin, in front of a conceptual quantum computer.",
     capEs: "Escena conceptual: cambia quién coordina la custodia, no desaparece el riesgo criptográfico.",
     capEn: "Conceptual scene: custody coordination changes; cryptographic risk does not disappear.",
+  },
+  cashdollars: {
+    url: cashDollarsCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: un joven en un balcón del Viejo San Juan sostiene dos celulares; uno muestra un balance verde en dólares y el otro una moneda de dólar dentro de una bóveda con una planta, unidos por un camino de tres pasos.",
+    altEn: "Ink-and-watercolor illustration: a young man on an Old San Juan balcony holds two phones; one shows a green dollar balance and the other a dollar coin inside a vault with a plant, joined by a three-step path.",
+    capEs: "Escena conceptual: no es un botón directo, es una ruta de tres pasos.",
+    capEn: "Conceptual scene: not a direct button, a three-step route.",
   },
   coopdollars: {
     url: coopDollarsCover.url, width: 1792, height: 1008,

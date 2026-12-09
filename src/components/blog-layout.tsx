@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/de-cash-app-a-dolares-digitales-intereses", toEn: "/en/blog/cash-app-to-digital-dollars-earn-interest", date: "2026-12-09", minutes: 5, author: "sofia",
+    category: "Ahorro", categoryEn: "Savings",
+    title: "Cómo pasar tu dinero de Cash App a dólares digitales y ganar intereses diarios",
+    titleEn: "How to Move Your Cash App Money Into Digital Dollars and Earn Daily",
+    desc: "Sí, pero no hay un botón directo: la ruta en 3 pasos desde Cash App a una bóveda en dólares, qué cuesta, qué riesgos tiene y cómo regresar el dinero.",
+    descEn: "Yes, but there is no direct button: the 3-step route from Cash App to a dollar vault, what it costs, the risks and how to bring the money back.",
+  },
+  {
     to: "/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico", toEn: "/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico", date: "2026-12-09", minutes: 5, author: "sofia",
     category: "Ahorro", categoryEn: "Savings",
     title: "Cuenta de ahorro en dólares vs. cooperativas en Puerto Rico: cómo generar intereses desde $20 sin papeleo",

@@ -82,6 +82,7 @@ import { Route as BlogCuantoMinimoEmpezarBitcoinRouteImport } from './routes/blo
 import { Route as BlogCuantoPierdenTusAhorrosPorInflacionRouteImport } from './routes/blog/cuanto-pierden-tus-ahorros-por-inflacion'
 import { Route as BlogCuentaAhorroDolaresVsCooperativasPuertoRicoRouteImport } from './routes/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico'
 import { Route as BlogCuentasAltoRendimientoPuertoRicoRouteImport } from './routes/blog/cuentas-alto-rendimiento-puerto-rico'
+import { Route as BlogDeCashAppADolaresDigitalesInteresesRouteImport } from './routes/blog/de-cash-app-a-dolares-digitales-intereses'
 import { Route as BlogDeMicroprestamosAMicroahorroRouteImport } from './routes/blog/de-microprestamos-a-microahorro'
 import { Route as BlogDeReservaDeOroAReservaDeBitcoinRouteImport } from './routes/blog/de-reserva-de-oro-a-reserva-de-bitcoin'
 import { Route as BlogDeepfakesNvidiaSwingsMasivosRouteImport } from './routes/blog/deepfakes-nvidia-swings-masivos'
@@ -196,6 +197,7 @@ import { Route as EnBlogBitcoinVsCbbtcQuantumSecurityRouteImport } from './route
 import { Route as EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20RouteImport } from './routes/en/blog/bitcoin-without-crypto-know-how-reserve-from-20'
 import { Route as EnBlogCamerasPrivacyGooglePrivyRouteImport } from './routes/en/blog/cameras-privacy-google-privy'
 import { Route as EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRouteImport } from './routes/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers'
+import { Route as EnBlogCashAppToDigitalDollarsEarnInterestRouteImport } from './routes/en/blog/cash-app-to-digital-dollars-earn-interest'
 import { Route as EnBlogCashAppTransferFeeToBankRouteImport } from './routes/en/blog/cash-app-transfer-fee-to-bank'
 import { Route as EnBlogCasinoBitcoinCashAppRouteImport } from './routes/en/blog/casino-bitcoin-cash-app'
 import { Route as EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRouteImport } from './routes/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
@@ -703,6 +705,12 @@ const BlogCuentasAltoRendimientoPuertoRicoRoute =
   BlogCuentasAltoRendimientoPuertoRicoRouteImport.update({
     id: '/blog/cuentas-alto-rendimiento-puerto-rico',
     path: '/blog/cuentas-alto-rendimiento-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogDeCashAppADolaresDigitalesInteresesRoute =
+  BlogDeCashAppADolaresDigitalesInteresesRouteImport.update({
+    id: '/blog/de-cash-app-a-dolares-digitales-intereses',
+    path: '/blog/de-cash-app-a-dolares-digitales-intereses',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogDeMicroprestamosAMicroahorroRoute =
@@ -1343,6 +1351,12 @@ const EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute =
   EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRouteImport.update({
     id: '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers',
     path: '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogCashAppToDigitalDollarsEarnInterestRoute =
+  EnBlogCashAppToDigitalDollarsEarnInterestRouteImport.update({
+    id: '/en/blog/cash-app-to-digital-dollars-earn-interest',
+    path: '/en/blog/cash-app-to-digital-dollars-earn-interest',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogCashAppTransferFeeToBankRoute =
@@ -2055,6 +2069,7 @@ export interface FileRoutesByFullPath {
   '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   '/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico': typeof BlogCuentaAhorroDolaresVsCooperativasPuertoRicoRoute
   '/blog/cuentas-alto-rendimiento-puerto-rico': typeof BlogCuentasAltoRendimientoPuertoRicoRoute
+  '/blog/de-cash-app-a-dolares-digitales-intereses': typeof BlogDeCashAppADolaresDigitalesInteresesRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/de-reserva-de-oro-a-reserva-de-bitcoin': typeof BlogDeReservaDeOroAReservaDeBitcoinRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
@@ -2169,6 +2184,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20': typeof EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers': typeof EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute
+  '/en/blog/cash-app-to-digital-dollars-earn-interest': typeof EnBlogCashAppToDigitalDollarsEarnInterestRoute
   '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
   '/en/blog/casino-bitcoin-cash-app': typeof EnBlogCasinoBitcoinCashAppRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
@@ -2353,6 +2369,7 @@ export interface FileRoutesByTo {
   '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   '/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico': typeof BlogCuentaAhorroDolaresVsCooperativasPuertoRicoRoute
   '/blog/cuentas-alto-rendimiento-puerto-rico': typeof BlogCuentasAltoRendimientoPuertoRicoRoute
+  '/blog/de-cash-app-a-dolares-digitales-intereses': typeof BlogDeCashAppADolaresDigitalesInteresesRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/de-reserva-de-oro-a-reserva-de-bitcoin': typeof BlogDeReservaDeOroAReservaDeBitcoinRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
@@ -2467,6 +2484,7 @@ export interface FileRoutesByTo {
   '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20': typeof EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers': typeof EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute
+  '/en/blog/cash-app-to-digital-dollars-earn-interest': typeof EnBlogCashAppToDigitalDollarsEarnInterestRoute
   '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
   '/en/blog/casino-bitcoin-cash-app': typeof EnBlogCasinoBitcoinCashAppRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
@@ -2652,6 +2670,7 @@ export interface FileRoutesById {
   '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   '/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico': typeof BlogCuentaAhorroDolaresVsCooperativasPuertoRicoRoute
   '/blog/cuentas-alto-rendimiento-puerto-rico': typeof BlogCuentasAltoRendimientoPuertoRicoRoute
+  '/blog/de-cash-app-a-dolares-digitales-intereses': typeof BlogDeCashAppADolaresDigitalesInteresesRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/de-reserva-de-oro-a-reserva-de-bitcoin': typeof BlogDeReservaDeOroAReservaDeBitcoinRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
@@ -2766,6 +2785,7 @@ export interface FileRoutesById {
   '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20': typeof EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers': typeof EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute
+  '/en/blog/cash-app-to-digital-dollars-earn-interest': typeof EnBlogCashAppToDigitalDollarsEarnInterestRoute
   '/en/blog/cash-app-transfer-fee-to-bank': typeof EnBlogCashAppTransferFeeToBankRoute
   '/en/blog/casino-bitcoin-cash-app': typeof EnBlogCasinoBitcoinCashAppRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
@@ -2952,6 +2972,7 @@ export interface FileRouteTypes {
     | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
     | '/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico'
     | '/blog/cuentas-alto-rendimiento-puerto-rico'
+    | '/blog/de-cash-app-a-dolares-digitales-intereses'
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/de-reserva-de-oro-a-reserva-de-bitcoin'
     | '/blog/deepfakes-nvidia-swings-masivos'
@@ -3066,6 +3087,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20'
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers'
+    | '/en/blog/cash-app-to-digital-dollars-earn-interest'
     | '/en/blog/cash-app-transfer-fee-to-bank'
     | '/en/blog/casino-bitcoin-cash-app'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
@@ -3250,6 +3272,7 @@ export interface FileRouteTypes {
     | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
     | '/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico'
     | '/blog/cuentas-alto-rendimiento-puerto-rico'
+    | '/blog/de-cash-app-a-dolares-digitales-intereses'
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/de-reserva-de-oro-a-reserva-de-bitcoin'
     | '/blog/deepfakes-nvidia-swings-masivos'
@@ -3364,6 +3387,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20'
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers'
+    | '/en/blog/cash-app-to-digital-dollars-earn-interest'
     | '/en/blog/cash-app-transfer-fee-to-bank'
     | '/en/blog/casino-bitcoin-cash-app'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
@@ -3548,6 +3572,7 @@ export interface FileRouteTypes {
     | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
     | '/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico'
     | '/blog/cuentas-alto-rendimiento-puerto-rico'
+    | '/blog/de-cash-app-a-dolares-digitales-intereses'
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/de-reserva-de-oro-a-reserva-de-bitcoin'
     | '/blog/deepfakes-nvidia-swings-masivos'
@@ -3662,6 +3687,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20'
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers'
+    | '/en/blog/cash-app-to-digital-dollars-earn-interest'
     | '/en/blog/cash-app-transfer-fee-to-bank'
     | '/en/blog/casino-bitcoin-cash-app'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
@@ -3847,6 +3873,7 @@ export interface RootRouteChildren {
   BlogCuantoPierdenTusAhorrosPorInflacionRoute: typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
   BlogCuentaAhorroDolaresVsCooperativasPuertoRicoRoute: typeof BlogCuentaAhorroDolaresVsCooperativasPuertoRicoRoute
   BlogCuentasAltoRendimientoPuertoRicoRoute: typeof BlogCuentasAltoRendimientoPuertoRicoRoute
+  BlogDeCashAppADolaresDigitalesInteresesRoute: typeof BlogDeCashAppADolaresDigitalesInteresesRoute
   BlogDeMicroprestamosAMicroahorroRoute: typeof BlogDeMicroprestamosAMicroahorroRoute
   BlogDeReservaDeOroAReservaDeBitcoinRoute: typeof BlogDeReservaDeOroAReservaDeBitcoinRoute
   BlogDeepfakesNvidiaSwingsMasivosRoute: typeof BlogDeepfakesNvidiaSwingsMasivosRoute
@@ -3961,6 +3988,7 @@ export interface RootRouteChildren {
   EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route: typeof EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route
   EnBlogCamerasPrivacyGooglePrivyRoute: typeof EnBlogCamerasPrivacyGooglePrivyRoute
   EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute: typeof EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute
+  EnBlogCashAppToDigitalDollarsEarnInterestRoute: typeof EnBlogCashAppToDigitalDollarsEarnInterestRoute
   EnBlogCashAppTransferFeeToBankRoute: typeof EnBlogCashAppTransferFeeToBankRoute
   EnBlogCasinoBitcoinCashAppRoute: typeof EnBlogCasinoBitcoinCashAppRoute
   EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute: typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
@@ -4584,6 +4612,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/cuentas-alto-rendimiento-puerto-rico'
       fullPath: '/blog/cuentas-alto-rendimiento-puerto-rico'
       preLoaderRoute: typeof BlogCuentasAltoRendimientoPuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/de-cash-app-a-dolares-digitales-intereses': {
+      id: '/blog/de-cash-app-a-dolares-digitales-intereses'
+      path: '/blog/de-cash-app-a-dolares-digitales-intereses'
+      fullPath: '/blog/de-cash-app-a-dolares-digitales-intereses'
+      preLoaderRoute: typeof BlogDeCashAppADolaresDigitalesInteresesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/de-microprestamos-a-microahorro': {
@@ -5382,6 +5417,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers'
       fullPath: '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers'
       preLoaderRoute: typeof EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/cash-app-to-digital-dollars-earn-interest': {
+      id: '/en/blog/cash-app-to-digital-dollars-earn-interest'
+      path: '/en/blog/cash-app-to-digital-dollars-earn-interest'
+      fullPath: '/en/blog/cash-app-to-digital-dollars-earn-interest'
+      preLoaderRoute: typeof EnBlogCashAppToDigitalDollarsEarnInterestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/cash-app-transfer-fee-to-bank': {
@@ -6242,6 +6284,8 @@ const rootRouteChildren: RootRouteChildren = {
     BlogCuentaAhorroDolaresVsCooperativasPuertoRicoRoute,
   BlogCuentasAltoRendimientoPuertoRicoRoute:
     BlogCuentasAltoRendimientoPuertoRicoRoute,
+  BlogDeCashAppADolaresDigitalesInteresesRoute:
+    BlogDeCashAppADolaresDigitalesInteresesRoute,
   BlogDeMicroprestamosAMicroahorroRoute: BlogDeMicroprestamosAMicroahorroRoute,
   BlogDeReservaDeOroAReservaDeBitcoinRoute:
     BlogDeReservaDeOroAReservaDeBitcoinRoute,
@@ -6389,6 +6433,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogCamerasPrivacyGooglePrivyRoute: EnBlogCamerasPrivacyGooglePrivyRoute,
   EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute:
     EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute,
+  EnBlogCashAppToDigitalDollarsEarnInterestRoute:
+    EnBlogCashAppToDigitalDollarsEarnInterestRoute,
   EnBlogCashAppTransferFeeToBankRoute: EnBlogCashAppTransferFeeToBankRoute,
   EnBlogCasinoBitcoinCashAppRoute: EnBlogCasinoBitcoinCashAppRoute,
   EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute:
