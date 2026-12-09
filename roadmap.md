@@ -1,5 +1,9 @@
 # Roadmap
 
+## Optimización del mensaje de portada
+- [x] Añadir inicio desde $20, acceso con Google y sin descarga en la portada principal ES/EN; conservar titular, subtítulo y «Abrir el App» hacia Billetera.
+- [x] Texto y botón visibles, sin desbordes, y continuidad hasta Billetera comprobados ES/EN en celular y escritorio; dos pruebas pasan y compilación correcta. Sin publicar.
+
 ## Artículo explicativo de la Bóveda Bitcoin
 - [x] Redactar artículo ES/EN sobre mecanismo, cbBTC, mantenimiento, control y riesgos, con fuentes y enlaces de entrada/salida.
 - [x] Generar portada en tinta y acuarela, registrar el artículo y sustituir el enlace del pilar en ambos idiomas.
