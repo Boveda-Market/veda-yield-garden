@@ -16,13 +16,13 @@ function QuickAnswer({ en }: { en: boolean }) {
   ];
   return <section aria-label={en ? "Quick answer" : "Respuesta rápida"} className="mt-3 text-foreground">
     <p className="text-base font-semibold leading-6">{en ? "Yes, but not directly: use Coinbase as the bridge." : "Sí, pero no directamente: usa Coinbase como puente."}</p>
-    <ol className="mt-3 grid list-none gap-2 sm:grid-cols-3">
+    <ol className="mt-2 grid list-none gap-1 sm:grid-cols-3 sm:gap-3">
       {steps.map(({ icon: Icon, title, text }, i) => <li key={title} className="flex min-w-0 gap-3 border-border sm:block sm:border-l sm:pl-3">
         <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><Icon className="size-4" /></span>
         <div className={`min-w-0 sm:mt-2 ${i === 2 ? "pr-12 sm:pr-0" : ""}`}><p className="text-sm font-semibold leading-5"><span className="text-primary">{i + 1}.</span> {title}</p><p className="mt-1 text-xs leading-5 text-muted-foreground">{text}</p></div>
       </li>)}
     </ol>
-    <p className="mt-3 flex gap-2 border-t border-border pt-3 pr-12 text-xs leading-5 sm:pr-0"><ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" /><span><strong>{en ? "Never send Bitcoin directly to Bóveda." : "Nunca envíes Bitcoin directamente a Bóveda."}</strong> {en ? "Funds can be lost. Check availability and costs. Earnings are not guaranteed." : "Puedes perder los fondos. Revisa costos y disponibilidad. Sin ganancias garantizadas."}</span></p>
+    <p className="mt-2 flex gap-2 border-t border-border pt-3 pr-12 text-xs leading-5 sm:pr-0"><ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" /><span><strong>{en ? "Never send Bitcoin directly to Bóveda." : "Nunca envíes Bitcoin directamente a Bóveda."}</strong> {en ? "Funds can be lost. Check availability and costs. Earnings are not guaranteed." : "Puedes perder los fondos. Revisa costos y disponibilidad. Sin ganancias garantizadas."}</span></p>
     <a href="#pasos-detallados" className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary underline underline-offset-4">{en ? "See detailed steps" : "Ver los pasos detallados"}<ArrowRight aria-hidden className="size-4" /></a>
   </section>;
 }
