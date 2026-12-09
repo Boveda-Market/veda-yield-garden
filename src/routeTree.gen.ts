@@ -80,6 +80,7 @@ import { Route as BlogComprarCasaPuertoRicoRouteImport } from './routes/blog/com
 import { Route as BlogCuantoCuestaEmpezarAppParaGanarDineroRouteImport } from './routes/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
 import { Route as BlogCuantoMinimoEmpezarBitcoinRouteImport } from './routes/blog/cuanto-minimo-empezar-bitcoin'
 import { Route as BlogCuantoPierdenTusAhorrosPorInflacionRouteImport } from './routes/blog/cuanto-pierden-tus-ahorros-por-inflacion'
+import { Route as BlogCuentaAhorroDolaresVsCooperativasPuertoRicoRouteImport } from './routes/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico'
 import { Route as BlogCuentasAltoRendimientoPuertoRicoRouteImport } from './routes/blog/cuentas-alto-rendimiento-puerto-rico'
 import { Route as BlogDeMicroprestamosAMicroahorroRouteImport } from './routes/blog/de-microprestamos-a-microahorro'
 import { Route as BlogDeReservaDeOroAReservaDeBitcoinRouteImport } from './routes/blog/de-reserva-de-oro-a-reserva-de-bitcoin'
@@ -206,6 +207,7 @@ import { Route as EnBlogDeepfakesNvidiaMassiveSwingsRouteImport } from './routes
 import { Route as EnBlogDefiSafetyImpermanentLossWalletKeysRouteImport } from './routes/en/blog/defi-safety-impermanent-loss-wallet-keys'
 import { Route as EnBlogDigitalDollarsOnYourPhoneRouteImport } from './routes/en/blog/digital-dollars-on-your-phone'
 import { Route as EnBlogDocumentsToApplyForPanPuertoRicoRouteImport } from './routes/en/blog/documents-to-apply-for-pan-puerto-rico'
+import { Route as EnBlogDollarSavingsAccountVsCreditUnionsPuertoRicoRouteImport } from './routes/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico'
 import { Route as EnBlogDollarsOnYourPhoneWithoutUsBankAccountRouteImport } from './routes/en/blog/dollars-on-your-phone-without-us-bank-account'
 import { Route as EnBlogDollarsOrFixedTermDepositRouteImport } from './routes/en/blog/dollars-or-fixed-term-deposit'
 import { Route as EnBlogEarnInterestOnBitcoinRouteImport } from './routes/en/blog/earn-interest-on-bitcoin'
@@ -689,6 +691,12 @@ const BlogCuantoPierdenTusAhorrosPorInflacionRoute =
   BlogCuantoPierdenTusAhorrosPorInflacionRouteImport.update({
     id: '/blog/cuanto-pierden-tus-ahorros-por-inflacion',
     path: '/blog/cuanto-pierden-tus-ahorros-por-inflacion',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogCuentaAhorroDolaresVsCooperativasPuertoRicoRoute =
+  BlogCuentaAhorroDolaresVsCooperativasPuertoRicoRouteImport.update({
+    id: '/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico',
+    path: '/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogCuentasAltoRendimientoPuertoRicoRoute =
@@ -1403,6 +1411,12 @@ const EnBlogDocumentsToApplyForPanPuertoRicoRoute =
     path: '/en/blog/documents-to-apply-for-pan-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogDollarSavingsAccountVsCreditUnionsPuertoRicoRoute =
+  EnBlogDollarSavingsAccountVsCreditUnionsPuertoRicoRouteImport.update({
+    id: '/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico',
+    path: '/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute =
   EnBlogDollarsOnYourPhoneWithoutUsBankAccountRouteImport.update({
     id: '/en/blog/dollars-on-your-phone-without-us-bank-account',
@@ -2039,6 +2053,7 @@ export interface FileRoutesByFullPath {
   '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero': typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
   '/blog/cuanto-minimo-empezar-bitcoin': typeof BlogCuantoMinimoEmpezarBitcoinRoute
   '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
+  '/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico': typeof BlogCuentaAhorroDolaresVsCooperativasPuertoRicoRoute
   '/blog/cuentas-alto-rendimiento-puerto-rico': typeof BlogCuentasAltoRendimientoPuertoRicoRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/de-reserva-de-oro-a-reserva-de-bitcoin': typeof BlogDeReservaDeOroAReservaDeBitcoinRoute
@@ -2165,6 +2180,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/defi-safety-impermanent-loss-wallet-keys': typeof EnBlogDefiSafetyImpermanentLossWalletKeysRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/documents-to-apply-for-pan-puerto-rico': typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
+  '/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico': typeof EnBlogDollarSavingsAccountVsCreditUnionsPuertoRicoRoute
   '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/earn-interest-on-bitcoin': typeof EnBlogEarnInterestOnBitcoinRoute
@@ -2335,6 +2351,7 @@ export interface FileRoutesByTo {
   '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero': typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
   '/blog/cuanto-minimo-empezar-bitcoin': typeof BlogCuantoMinimoEmpezarBitcoinRoute
   '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
+  '/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico': typeof BlogCuentaAhorroDolaresVsCooperativasPuertoRicoRoute
   '/blog/cuentas-alto-rendimiento-puerto-rico': typeof BlogCuentasAltoRendimientoPuertoRicoRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/de-reserva-de-oro-a-reserva-de-bitcoin': typeof BlogDeReservaDeOroAReservaDeBitcoinRoute
@@ -2461,6 +2478,7 @@ export interface FileRoutesByTo {
   '/en/blog/defi-safety-impermanent-loss-wallet-keys': typeof EnBlogDefiSafetyImpermanentLossWalletKeysRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/documents-to-apply-for-pan-puerto-rico': typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
+  '/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico': typeof EnBlogDollarSavingsAccountVsCreditUnionsPuertoRicoRoute
   '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/earn-interest-on-bitcoin': typeof EnBlogEarnInterestOnBitcoinRoute
@@ -2632,6 +2650,7 @@ export interface FileRoutesById {
   '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero': typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
   '/blog/cuanto-minimo-empezar-bitcoin': typeof BlogCuantoMinimoEmpezarBitcoinRoute
   '/blog/cuanto-pierden-tus-ahorros-por-inflacion': typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
+  '/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico': typeof BlogCuentaAhorroDolaresVsCooperativasPuertoRicoRoute
   '/blog/cuentas-alto-rendimiento-puerto-rico': typeof BlogCuentasAltoRendimientoPuertoRicoRoute
   '/blog/de-microprestamos-a-microahorro': typeof BlogDeMicroprestamosAMicroahorroRoute
   '/blog/de-reserva-de-oro-a-reserva-de-bitcoin': typeof BlogDeReservaDeOroAReservaDeBitcoinRoute
@@ -2758,6 +2777,7 @@ export interface FileRoutesById {
   '/en/blog/defi-safety-impermanent-loss-wallet-keys': typeof EnBlogDefiSafetyImpermanentLossWalletKeysRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
   '/en/blog/documents-to-apply-for-pan-puerto-rico': typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
+  '/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico': typeof EnBlogDollarSavingsAccountVsCreditUnionsPuertoRicoRoute
   '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/earn-interest-on-bitcoin': typeof EnBlogEarnInterestOnBitcoinRoute
@@ -2930,6 +2950,7 @@ export interface FileRouteTypes {
     | '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
     | '/blog/cuanto-minimo-empezar-bitcoin'
     | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
+    | '/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico'
     | '/blog/cuentas-alto-rendimiento-puerto-rico'
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/de-reserva-de-oro-a-reserva-de-bitcoin'
@@ -3056,6 +3077,7 @@ export interface FileRouteTypes {
     | '/en/blog/defi-safety-impermanent-loss-wallet-keys'
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/documents-to-apply-for-pan-puerto-rico'
+    | '/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico'
     | '/en/blog/dollars-on-your-phone-without-us-bank-account'
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/earn-interest-on-bitcoin'
@@ -3226,6 +3248,7 @@ export interface FileRouteTypes {
     | '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
     | '/blog/cuanto-minimo-empezar-bitcoin'
     | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
+    | '/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico'
     | '/blog/cuentas-alto-rendimiento-puerto-rico'
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/de-reserva-de-oro-a-reserva-de-bitcoin'
@@ -3352,6 +3375,7 @@ export interface FileRouteTypes {
     | '/en/blog/defi-safety-impermanent-loss-wallet-keys'
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/documents-to-apply-for-pan-puerto-rico'
+    | '/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico'
     | '/en/blog/dollars-on-your-phone-without-us-bank-account'
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/earn-interest-on-bitcoin'
@@ -3522,6 +3546,7 @@ export interface FileRouteTypes {
     | '/blog/cuanto-cuesta-empezar-app-para-ganar-dinero'
     | '/blog/cuanto-minimo-empezar-bitcoin'
     | '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
+    | '/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico'
     | '/blog/cuentas-alto-rendimiento-puerto-rico'
     | '/blog/de-microprestamos-a-microahorro'
     | '/blog/de-reserva-de-oro-a-reserva-de-bitcoin'
@@ -3648,6 +3673,7 @@ export interface FileRouteTypes {
     | '/en/blog/defi-safety-impermanent-loss-wallet-keys'
     | '/en/blog/digital-dollars-on-your-phone'
     | '/en/blog/documents-to-apply-for-pan-puerto-rico'
+    | '/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico'
     | '/en/blog/dollars-on-your-phone-without-us-bank-account'
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/earn-interest-on-bitcoin'
@@ -3819,6 +3845,7 @@ export interface RootRouteChildren {
   BlogCuantoCuestaEmpezarAppParaGanarDineroRoute: typeof BlogCuantoCuestaEmpezarAppParaGanarDineroRoute
   BlogCuantoMinimoEmpezarBitcoinRoute: typeof BlogCuantoMinimoEmpezarBitcoinRoute
   BlogCuantoPierdenTusAhorrosPorInflacionRoute: typeof BlogCuantoPierdenTusAhorrosPorInflacionRoute
+  BlogCuentaAhorroDolaresVsCooperativasPuertoRicoRoute: typeof BlogCuentaAhorroDolaresVsCooperativasPuertoRicoRoute
   BlogCuentasAltoRendimientoPuertoRicoRoute: typeof BlogCuentasAltoRendimientoPuertoRicoRoute
   BlogDeMicroprestamosAMicroahorroRoute: typeof BlogDeMicroprestamosAMicroahorroRoute
   BlogDeReservaDeOroAReservaDeBitcoinRoute: typeof BlogDeReservaDeOroAReservaDeBitcoinRoute
@@ -3945,6 +3972,7 @@ export interface RootRouteChildren {
   EnBlogDefiSafetyImpermanentLossWalletKeysRoute: typeof EnBlogDefiSafetyImpermanentLossWalletKeysRoute
   EnBlogDigitalDollarsOnYourPhoneRoute: typeof EnBlogDigitalDollarsOnYourPhoneRoute
   EnBlogDocumentsToApplyForPanPuertoRicoRoute: typeof EnBlogDocumentsToApplyForPanPuertoRicoRoute
+  EnBlogDollarSavingsAccountVsCreditUnionsPuertoRicoRoute: typeof EnBlogDollarSavingsAccountVsCreditUnionsPuertoRicoRoute
   EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute: typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   EnBlogDollarsOrFixedTermDepositRoute: typeof EnBlogDollarsOrFixedTermDepositRoute
   EnBlogEarnInterestOnBitcoinRoute: typeof EnBlogEarnInterestOnBitcoinRoute
@@ -4542,6 +4570,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
       fullPath: '/blog/cuanto-pierden-tus-ahorros-por-inflacion'
       preLoaderRoute: typeof BlogCuantoPierdenTusAhorrosPorInflacionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico': {
+      id: '/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico'
+      path: '/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico'
+      fullPath: '/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico'
+      preLoaderRoute: typeof BlogCuentaAhorroDolaresVsCooperativasPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/cuentas-alto-rendimiento-puerto-rico': {
@@ -5426,6 +5461,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogDocumentsToApplyForPanPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico': {
+      id: '/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico'
+      path: '/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico'
+      fullPath: '/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico'
+      preLoaderRoute: typeof EnBlogDollarSavingsAccountVsCreditUnionsPuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/dollars-on-your-phone-without-us-bank-account': {
       id: '/en/blog/dollars-on-your-phone-without-us-bank-account'
       path: '/en/blog/dollars-on-your-phone-without-us-bank-account'
@@ -6196,6 +6238,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogCuantoMinimoEmpezarBitcoinRoute: BlogCuantoMinimoEmpezarBitcoinRoute,
   BlogCuantoPierdenTusAhorrosPorInflacionRoute:
     BlogCuantoPierdenTusAhorrosPorInflacionRoute,
+  BlogCuentaAhorroDolaresVsCooperativasPuertoRicoRoute:
+    BlogCuentaAhorroDolaresVsCooperativasPuertoRicoRoute,
   BlogCuentasAltoRendimientoPuertoRicoRoute:
     BlogCuentasAltoRendimientoPuertoRicoRoute,
   BlogDeMicroprestamosAMicroahorroRoute: BlogDeMicroprestamosAMicroahorroRoute,
@@ -6362,6 +6406,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogDigitalDollarsOnYourPhoneRoute: EnBlogDigitalDollarsOnYourPhoneRoute,
   EnBlogDocumentsToApplyForPanPuertoRicoRoute:
     EnBlogDocumentsToApplyForPanPuertoRicoRoute,
+  EnBlogDollarSavingsAccountVsCreditUnionsPuertoRicoRoute:
+    EnBlogDollarSavingsAccountVsCreditUnionsPuertoRicoRoute,
   EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute:
     EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute,
   EnBlogDollarsOrFixedTermDepositRoute: EnBlogDollarsOrFixedTermDepositRoute,

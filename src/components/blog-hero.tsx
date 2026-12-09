@@ -65,6 +65,7 @@ import casinoCover from "@/assets/blog/casino-win-vault-cover.jpg.asset.json";
 import casinoCashappCover from "@/assets/blog/casino-cashapp-plan.jpg.asset.json";
 import quantumCover from "@/assets/blog/bitcoin-quantum-cover.jpg.asset.json";
 import cbbtcQuantumCover from "@/assets/blog/bitcoin-cbbtc-quantum-cover.jpg.asset.json";
+import coopDollarsCover from "@/assets/blog/dollar-savings-coop-cover.jpg.asset.json";
 import cableCover from "@/assets/blog/caribbean-submarine-cable-cover.jpg.asset.json";
 import confiscationCover from "@/assets/blog/bitcoin-confiscation-cover.jpg.asset.json";
 import radioCover from "@/assets/blog/radio-influencer-cover.jpg.asset.json";
@@ -80,9 +81,10 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico": "coopdollars",
   "/blog/cable-submarino-caribe-energia-economia-digital": "cable",
   "/blog/como-funciona-boveda-bitcoin": "btcmechanism",
   "/blog/por-que-el-apr-es-tan-alto": "booth",
@@ -233,6 +235,13 @@ const COVERS: Record<Scene, Cover> = {
     altEn: "Ink-and-watercolor illustration: a person compares a personal key with an institutional reserve, both linked to Bitcoin, in front of a conceptual quantum computer.",
     capEs: "Escena conceptual: cambia quién coordina la custodia, no desaparece el riesgo criptográfico.",
     capEn: "Conceptual scene: custody coordination changes; cryptographic risk does not disappear.",
+  },
+  coopdollars: {
+    url: coopDollarsCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una fila de personas frente a una cooperativa en una calle de Puerto Rico y, al lado, una mujer sentada en unas escaleras con un celular que muestra una moneda de dólar y una planta creciendo, con un billete de $20 entre ambas escenas.",
+    altEn: "Ink-and-watercolor illustration: a line of people at a credit union on a Puerto Rico street and, beside it, a woman sitting on steps with a phone showing a dollar coin and a growing plant, with a $20 bill between both scenes.",
+    capEs: "Escena conceptual: la cooperativa como red de seguridad y los dólares digitales como la parte que trabaja.",
+    capEn: "Conceptual scene: the credit union as a safety net and digital dollars as the part that works.",
   },
   cable: {
     url: cableCover.url, width: 1792, height: 1008,

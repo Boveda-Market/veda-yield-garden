@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico", toEn: "/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico", date: "2026-12-09", minutes: 5, author: "sofia",
+    category: "Ahorro", categoryEn: "Savings",
+    title: "Cuenta de ahorro en dólares vs. cooperativas en Puerto Rico: cómo generar intereses desde $20 sin papeleo",
+    titleEn: "Dollar Savings Account vs. Credit Unions in Puerto Rico: How to Earn From $20 With No Paperwork",
+    desc: "Compara la cooperativa con los dólares digitales: seguro oficial y sucursal contra ganancias variables, sin balance mínimo y desde el celular. Cuándo usar cada una, o las dos.",
+    descEn: "Compare credit unions with digital dollars: official insurance and a branch versus variable earnings, no minimum balance and your phone. When to use each, or both.",
+  },
+  {
     to: "/blog/cable-submarino-caribe-energia-economia-digital", toEn: "/en/blog/submarine-cable-caribbean-energy-digital-economy", date: "2026-12-08", minutes: 5, author: "sofia",
     category: "Tecnología e infraestructura", categoryEn: "Technology & infrastructure",
     title: "La batalla por el cable submarino en el Caribe: cómo la energía y la interconexión deciden quién participa en la nueva economía digital",
