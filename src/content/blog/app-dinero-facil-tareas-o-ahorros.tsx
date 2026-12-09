@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { PostLayout, postHead } from "@/components/blog-layout";
-import { Callout, Checklist, CompareTable } from "@/components/blog-visuals";
+import { Callout, Checklist, CompareTable, SofiaTip } from "@/components/blog-visuals";
 
 const P = "/blog/app-dinero-facil-tareas-o-ahorros";
 
@@ -34,6 +34,7 @@ const ES = <>
   <h2>Dónde encaja Bóveda Market</h2>
   <p>Bóveda Market es una app sin custodia para ahorrar en dólares digitales y Bitcoin, con bóvedas inteligentes que pueden generar intereses. <strong>No es un empleo ni paga por completar tareas.</strong> Necesitas poner tu propio dinero, y puedes perder parte o todo. El Piloto automático te ahorra trabajo, pero no garantiza ganancias.</p>
   <p>Antes de poner dinero, separa lo de los gastos próximos y las emergencias. Sigue con <Link to="/blog/ahorrar-vs-invertir">ahorrar vs. invertir sin enredos</Link>, <Link to="/blog/de-microprestamos-a-microahorro">de micropréstamos a microahorro</Link> y, si estás por probar una app, <Link to="/blog/cuanto-cuesta-empezar-app-para-ganar-dinero">cuánto cuesta empezar y qué revisar antes de depositar</Link>.</p>
+  <SofiaTip kicker="Consejo de Sofía">Si no buscas tareas y lo que quieres es poner a producir dinero que tienes apartado sin papeleo ni ataduras, puedes <Link to="/app">abrir el App</Link>, entrar con Google y empezar desde $20 en una bóveda digital.</SofiaTip>
   <p>Quédate con esta pregunta: «¿estoy poniendo tiempo, haciendo una compra o arriesgando ahorros?». Si necesitas ingresos esta semana, invertir dinero indispensable no sustituye un trabajo. Buscar un respiro desde el celular es comprensible; proteger lo que ya tienes también cuenta.</p>
   <p className="text-sm text-muted-foreground">Escena ilustrativa, no un caso real. Este artículo no recomienda ninguna app de tareas en particular; revisa siempre sus términos oficiales.</p>
 </>;
@@ -66,6 +67,7 @@ const EN = <>
   <h2>Where Bóveda Market fits</h2>
   <p>Bóveda Market is a non-custodial app for saving in digital dollars and Bitcoin, with smart vaults that can earn interest. <strong>It's not a job and doesn't pay for completing tasks.</strong> You need to put in your own money, and you can lose part or all of it. Autopilot saves you work, but it doesn't guarantee earnings.</p>
   <p>Before putting money in, set aside what you need for upcoming bills and emergencies. Continue with <Link to="/en/blog/saving-vs-investing">saving vs. investing, plainly</Link>, <Link to="/en/blog/from-microloans-to-micro-savings">from microloans to micro-savings</Link> and, if you're about to try an app, <Link to="/en/blog/cost-to-start-money-making-app">what it costs to start and what to check before depositing</Link>.</p>
+  <SofiaTip kicker="Sofía’s tip">If you are not looking for tasks and simply want to put spare money to work without paperwork or lock-ups, you can <Link to="/app">open the app</Link>, sign in with Google and start from $20 in a digital vault.</SofiaTip>
   <p>Keep this question in mind: "am I putting in time, making a purchase or risking savings?" If you need income this week, investing essential money isn't a substitute for a job. Looking for relief on your phone is understandable; protecting what you already have counts too.</p>
   <p className="text-sm text-muted-foreground">Illustrative scene, not a real case. This article doesn't recommend any particular task app; always check its official terms.</p>
 </>;

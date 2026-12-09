@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { PostLayout, postHead } from "@/components/blog-layout";
-import { Callout, Checklist, CompareTable } from "@/components/blog-visuals";
+import { Callout, Checklist, CompareTable, SofiaTip } from "@/components/blog-visuals";
 
 const P = "/blog/ahorrar-y-recibir-ayudas";
 
@@ -60,6 +60,7 @@ const ES = <>
   <section><h2>Dónde encaja Bóveda Market</h2>
     <p>Bóveda Market es una app sin custodia para guardar dólares digitales o Bitcoin en bóvedas inteligentes que cobran intereses variables, con cuenta de Google y Piloto automático. Pero <strong>no decide si conservas una ayuda ni sustituye la consulta con tu programa</strong>. Los rendimientos no están garantizados y puedes perder parte o todo lo depositado por cambios de precio, fallas de código o ataques.</p>
     <p>Si ese dinero cubre comida, vivienda o medicinas, no lo arriesgues. Antes de empezar, repasa <Link to="/blog/ahorrar-vs-invertir">ahorrar vs. invertir sin enredos</Link>, <Link to="/blog/ahorrar-o-pagar-deudas">¿ahorrar o pagar deudas?</Link> y <Link to="/blog/autocustodia-llave-inteligente">qué significa la autocustodia</Link>.</p>
+    <SofiaTip kicker="Consejo de Sofía">Si confirmas que tu programa te permite tener un pequeño colchón y quieres poner a trabajar una parte sin papeleo, puedes <Link to="/app">abrir el App</Link>, entrar con tu cuenta de Google y empezar tu reserva en dólares desde $20.</SofiaTip>
   </section>
 
   <section><h2>Ahorrar con tranquilidad empieza por verificar</h2>
@@ -115,6 +116,7 @@ const EN = <>
   <section><h2>Where Bóveda Market fits</h2>
     <p>Bóveda Market is a non-custodial app to keep digital dollars or Bitcoin in smart vaults that earn variable interest, with a Google account and Autopilot. But <strong>it doesn't decide whether you keep a benefit, and it doesn't replace checking with your program</strong>. Returns aren't guaranteed, and you can lose part or all of what you deposit due to price changes, code failures or attacks.</p>
     <p>If that money covers food, housing or medicine, don't risk it. Before you start, review <Link to="/en/blog/saving-vs-investing">saving vs. investing made simple</Link>, <Link to="/en/blog/save-or-pay-off-debt">save or pay off debt?</Link> and <Link to="/en/blog/what-is-self-custody-crypto">what self-custody means</Link>.</p>
+    <SofiaTip kicker="Sofía’s tip">If you confirm your program allows you to keep a small cushion and you want to put part of it to work without paperwork, you can <Link to="/app">open the app</Link>, sign in with Google and start your dollar reserve from $20.</SofiaTip>
   </section>
 
   <section><h2>Saving with peace of mind starts with checking</h2>
