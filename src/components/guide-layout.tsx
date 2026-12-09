@@ -9,7 +9,7 @@ import { WITHDRAWAL_GUIDES } from "@/lib/withdrawal-destinations";
 import { EditorialLinks } from "@/components/editorial-links";
 
 /** English body of a guide; the Spanish body stays the route's children. */
-export type GuideEn = { title: string; intro: string; body: ReactNode };
+export type GuideEn = { title: string; intro: string; body: ReactNode; quickAnswer?: ReactNode };
 
 export const GUIDES = [
   { to: "/guias/bitcoin-cash-app-boveda", toEn: "/en/guides/cash-app-bitcoin-to-vault", title: "Cómo pasar Bitcoin de Cash App a Bóveda Market en 3 etapas", titleEn: "How to move Bitcoin from Cash App to Bóveda Market in 3 stages", descEn: "Yes, but not directly: check eligible transfers, receive Bitcoin in Coinbase, convert to digital dollars and review a Bitcoin Vault deposit. Know your exit and risks." },
@@ -78,16 +78,17 @@ export function guideHeadEn(path: GuidePath) {
   return articleHead("en", { esPath: g.to, enPath: g.toEn, title: g.titleEn, description: g.descEn });
 }
 
-export function GuideLayout({ title, intro, minutes, current, children, en }: { title: string; intro: string; minutes: number; current: GuidePath; children: ReactNode; en?: GuideEn }) {
+export function GuideLayout({ title, intro, minutes, current, children, en, quickAnswer }: { title: string; intro: string; minutes: number; current: GuidePath; children: ReactNode; en?: GuideEn; quickAnswer?: ReactNode }) {
   const { lang, t } = useI18n();
   const isEn = lang === "en" && !!en;
   if (isEn) { title = en.title; intro = en.intro; }
-  return <main className="mx-auto min-h-screen max-w-3xl px-5 py-8 text-foreground">
+  const answer = isEn ? en.quickAnswer : quickAnswer;
+  return <main className={`mx-auto min-h-screen max-w-3xl px-5 text-foreground ${answer ? "py-4 sm:py-8" : "py-8"}`}>
     <SiteNavigation lang={lang} section="guides" onArticle />
-    <nav aria-label={t("Migas de pan")} className="mt-6 flex items-center text-sm text-muted-foreground"><Link to={lang === "en" ? "/en" : "/"} className="inline-flex min-h-11 items-center px-2 -ml-2 hover:text-primary">{t("Página de inicio")}</Link><ChevronRight aria-hidden className="size-4 shrink-0" /><Link to={guidesIndexHref(lang)} className="inline-flex min-h-11 items-center px-2 hover:text-primary">{t("Guías")}</Link></nav>
-    <h1 className="mt-3 font-display text-3xl font-bold leading-tight">{title}</h1>
-    <p className="mt-2 text-xs text-muted-foreground">{t("Lectura de {n} min · Guía de Bóveda Market", { n: minutes })}</p>
-    <p className="mt-5 text-base leading-7 text-foreground/90">{intro}</p>
+    {!answer && <nav aria-label={t("Migas de pan")} className="mt-6 flex items-center text-sm text-muted-foreground"><Link to={lang === "en" ? "/en" : "/"} className="inline-flex min-h-11 items-center px-2 -ml-2 hover:text-primary">{t("Página de inicio")}</Link><ChevronRight aria-hidden className="size-4 shrink-0" /><Link to={guidesIndexHref(lang)} className="inline-flex min-h-11 items-center px-2 hover:text-primary">{t("Guías")}</Link></nav>}
+    <h1 className={`mt-3 font-display font-bold leading-tight ${answer ? "text-2xl sm:text-3xl" : "text-3xl"}`}>{title}</h1>
+    <p className={`mt-2 text-xs text-muted-foreground ${answer ? "hidden sm:block" : ""}`}>{t("Lectura de {n} min · Guía de Bóveda Market", { n: minutes })}</p>
+    {answer ?? <p className="mt-5 text-base leading-7 text-foreground/90">{intro}</p>}
     <article className="mt-8 space-y-8 text-sm leading-7 text-muted-foreground [&_h2]:mb-2 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-foreground [&_li]:ml-5 [&_ol]:list-decimal [&_ul]:list-disc [&_strong]:text-foreground [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4">{isEn ? en.body : children}<EditorialLinks path={current} en={lang === "en"} /></article>
     <section className="mt-10 rounded-2xl border border-primary/30 bg-primary/10 p-6">
       <h2 className="font-display text-lg font-semibold">{t("Empieza a tu ritmo")}</h2>
