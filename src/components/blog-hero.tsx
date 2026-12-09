@@ -8,6 +8,7 @@ import phoneCover from "@/assets/blog/ink-phone.jpg.asset.json";
 import poolCover from "@/assets/blog/ink-pool.jpg.asset.json";
 import privacyCover from "@/assets/blog/ink-privacy.jpg.asset.json";
 import swingsCover from "@/assets/blog/ink-swings.jpg.asset.json";
+import bitcoinPriceCover from "@/assets/blog/bitcoin-price-volatility-cover.jpg.asset.json";
 import gta6Cover from "@/assets/blog/ink-gta6.jpg.asset.json";
 import porchCover from "@/assets/blog/ink-porch.jpg.asset.json";
 import scamCover from "@/assets/blog/ink-scam.jpg.asset.json";
@@ -82,9 +83,10 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/precio-bitcoin-volatilidad-comisiones-boveda": "bitcoinprice",
   "/blog/de-cash-app-a-dolares-digitales-intereses": "cashdollars",
   "/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico": "coopdollars",
   "/blog/cable-submarino-caribe-energia-economia-digital": "cable",
@@ -168,6 +170,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  bitcoinprice: {
+    url: bitcoinPriceCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una persona preocupada mira su celular y otra observa una bóveda transparente junto a un puente con monedas de Bitcoin y dólares en una cafetería.",
+    altEn: "Ink-and-watercolor illustration: a worried person looks at a phone while another examines a transparent vault beside a bridge with Bitcoin and dollar coins in a café.",
+    capEs: "Escena ilustrativa: los intercambios pueden generar intereses; las oscilaciones del precio no garantizan ganancias.",
+    capEn: "Illustrative scene: trades can generate earnings; price swings do not guarantee profits.",
+  },
   btcmechanism: {
     url: btcMechanismCover.url, width: 1792, height: 1008,
     altEs: "Ilustración en tinta y acuarela: una persona observa una bóveda transparente con monedas de Bitcoin y dólares, flechas de intercambio y pequeños frascos debajo; en la mesa hay un celular y una llave.",

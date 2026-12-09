@@ -106,6 +106,7 @@ import { Route as BlogMiedoCaidaBitcoinHoldearRouteImport } from './routes/blog/
 import { Route as BlogMitoHacerseMillonarioCriptoLeyesRouteImport } from './routes/blog/mito-hacerse-millonario-cripto-leyes'
 import { Route as BlogPiscinaDeLiquidezExplicadaRouteImport } from './routes/blog/piscina-de-liquidez-explicada'
 import { Route as BlogPorQueElAprEsTanAltoRouteImport } from './routes/blog/por-que-el-apr-es-tan-alto'
+import { Route as BlogPrecioBitcoinVolatilidadComisionesBovedaRouteImport } from './routes/blog/precio-bitcoin-volatilidad-comisiones-boveda'
 import { Route as BlogPrestamoRapidoNoLoQuemesBitcoinRouteImport } from './routes/blog/prestamo-rapido-no-lo-quemes-bitcoin'
 import { Route as BlogPrivacidadBitcoin35CentavosRouteImport } from './routes/blog/privacidad-bitcoin-35-centavos'
 import { Route as BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRouteImport } from './routes/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas'
@@ -190,6 +191,7 @@ import { Route as EnBlogBestSavingsInterestPuertoRicoRouteImport } from './route
 import { Route as EnBlogBinanceHackKeysRouteImport } from './routes/en/blog/binance-hack-keys'
 import { Route as EnBlogBitcoinAtmsExpensiveRiskyRouteImport } from './routes/en/blog/bitcoin-atms-expensive-risky'
 import { Route as EnBlogBitcoinFearAndHoldingRouteImport } from './routes/en/blog/bitcoin-fear-and-holding'
+import { Route as EnBlogBitcoinPriceVolatilityVaultFeesRouteImport } from './routes/en/blog/bitcoin-price-volatility-vault-fees'
 import { Route as EnBlogBitcoinPrivacy35CentsRouteImport } from './routes/en/blog/bitcoin-privacy-35-cents'
 import { Route as EnBlogBitcoinQuantumComputerSafetyRouteImport } from './routes/en/blog/bitcoin-quantum-computer-safety'
 import { Route as EnBlogBitcoinToUsDollarExchangeRouteImport } from './routes/en/blog/bitcoin-to-us-dollar-exchange'
@@ -848,6 +850,12 @@ const BlogPorQueElAprEsTanAltoRoute =
     path: '/blog/por-que-el-apr-es-tan-alto',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogPrecioBitcoinVolatilidadComisionesBovedaRoute =
+  BlogPrecioBitcoinVolatilidadComisionesBovedaRouteImport.update({
+    id: '/blog/precio-bitcoin-volatilidad-comisiones-boveda',
+    path: '/blog/precio-bitcoin-volatilidad-comisiones-boveda',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogPrestamoRapidoNoLoQuemesBitcoinRoute =
   BlogPrestamoRapidoNoLoQuemesBitcoinRouteImport.update({
     id: '/blog/prestamo-rapido-no-lo-quemes-bitcoin',
@@ -1309,6 +1317,12 @@ const EnBlogBitcoinFearAndHoldingRoute =
   EnBlogBitcoinFearAndHoldingRouteImport.update({
     id: '/en/blog/bitcoin-fear-and-holding',
     path: '/en/blog/bitcoin-fear-and-holding',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogBitcoinPriceVolatilityVaultFeesRoute =
+  EnBlogBitcoinPriceVolatilityVaultFeesRouteImport.update({
+    id: '/en/blog/bitcoin-price-volatility-vault-fees',
+    path: '/en/blog/bitcoin-price-volatility-vault-fees',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogBitcoinPrivacy35CentsRoute =
@@ -2093,6 +2107,7 @@ export interface FileRoutesByFullPath {
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
   '/blog/piscina-de-liquidez-explicada': typeof BlogPiscinaDeLiquidezExplicadaRoute
   '/blog/por-que-el-apr-es-tan-alto': typeof BlogPorQueElAprEsTanAltoRoute
+  '/blog/precio-bitcoin-volatilidad-comisiones-boveda': typeof BlogPrecioBitcoinVolatilidadComisionesBovedaRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas': typeof BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute
@@ -2177,6 +2192,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/binance-hack-keys': typeof EnBlogBinanceHackKeysRoute
   '/en/blog/bitcoin-atms-expensive-risky': typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
   '/en/blog/bitcoin-fear-and-holding': typeof EnBlogBitcoinFearAndHoldingRoute
+  '/en/blog/bitcoin-price-volatility-vault-fees': typeof EnBlogBitcoinPriceVolatilityVaultFeesRoute
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
   '/en/blog/bitcoin-quantum-computer-safety': typeof EnBlogBitcoinQuantumComputerSafetyRoute
   '/en/blog/bitcoin-to-us-dollar-exchange': typeof EnBlogBitcoinToUsDollarExchangeRoute
@@ -2393,6 +2409,7 @@ export interface FileRoutesByTo {
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
   '/blog/piscina-de-liquidez-explicada': typeof BlogPiscinaDeLiquidezExplicadaRoute
   '/blog/por-que-el-apr-es-tan-alto': typeof BlogPorQueElAprEsTanAltoRoute
+  '/blog/precio-bitcoin-volatilidad-comisiones-boveda': typeof BlogPrecioBitcoinVolatilidadComisionesBovedaRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas': typeof BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute
@@ -2477,6 +2494,7 @@ export interface FileRoutesByTo {
   '/en/blog/binance-hack-keys': typeof EnBlogBinanceHackKeysRoute
   '/en/blog/bitcoin-atms-expensive-risky': typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
   '/en/blog/bitcoin-fear-and-holding': typeof EnBlogBitcoinFearAndHoldingRoute
+  '/en/blog/bitcoin-price-volatility-vault-fees': typeof EnBlogBitcoinPriceVolatilityVaultFeesRoute
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
   '/en/blog/bitcoin-quantum-computer-safety': typeof EnBlogBitcoinQuantumComputerSafetyRoute
   '/en/blog/bitcoin-to-us-dollar-exchange': typeof EnBlogBitcoinToUsDollarExchangeRoute
@@ -2694,6 +2712,7 @@ export interface FileRoutesById {
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
   '/blog/piscina-de-liquidez-explicada': typeof BlogPiscinaDeLiquidezExplicadaRoute
   '/blog/por-que-el-apr-es-tan-alto': typeof BlogPorQueElAprEsTanAltoRoute
+  '/blog/precio-bitcoin-volatilidad-comisiones-boveda': typeof BlogPrecioBitcoinVolatilidadComisionesBovedaRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas': typeof BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute
@@ -2778,6 +2797,7 @@ export interface FileRoutesById {
   '/en/blog/binance-hack-keys': typeof EnBlogBinanceHackKeysRoute
   '/en/blog/bitcoin-atms-expensive-risky': typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
   '/en/blog/bitcoin-fear-and-holding': typeof EnBlogBitcoinFearAndHoldingRoute
+  '/en/blog/bitcoin-price-volatility-vault-fees': typeof EnBlogBitcoinPriceVolatilityVaultFeesRoute
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
   '/en/blog/bitcoin-quantum-computer-safety': typeof EnBlogBitcoinQuantumComputerSafetyRoute
   '/en/blog/bitcoin-to-us-dollar-exchange': typeof EnBlogBitcoinToUsDollarExchangeRoute
@@ -2996,6 +3016,7 @@ export interface FileRouteTypes {
     | '/blog/mito-hacerse-millonario-cripto-leyes'
     | '/blog/piscina-de-liquidez-explicada'
     | '/blog/por-que-el-apr-es-tan-alto'
+    | '/blog/precio-bitcoin-volatilidad-comisiones-boveda'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas'
@@ -3080,6 +3101,7 @@ export interface FileRouteTypes {
     | '/en/blog/binance-hack-keys'
     | '/en/blog/bitcoin-atms-expensive-risky'
     | '/en/blog/bitcoin-fear-and-holding'
+    | '/en/blog/bitcoin-price-volatility-vault-fees'
     | '/en/blog/bitcoin-privacy-35-cents'
     | '/en/blog/bitcoin-quantum-computer-safety'
     | '/en/blog/bitcoin-to-us-dollar-exchange'
@@ -3296,6 +3318,7 @@ export interface FileRouteTypes {
     | '/blog/mito-hacerse-millonario-cripto-leyes'
     | '/blog/piscina-de-liquidez-explicada'
     | '/blog/por-que-el-apr-es-tan-alto'
+    | '/blog/precio-bitcoin-volatilidad-comisiones-boveda'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas'
@@ -3380,6 +3403,7 @@ export interface FileRouteTypes {
     | '/en/blog/binance-hack-keys'
     | '/en/blog/bitcoin-atms-expensive-risky'
     | '/en/blog/bitcoin-fear-and-holding'
+    | '/en/blog/bitcoin-price-volatility-vault-fees'
     | '/en/blog/bitcoin-privacy-35-cents'
     | '/en/blog/bitcoin-quantum-computer-safety'
     | '/en/blog/bitcoin-to-us-dollar-exchange'
@@ -3596,6 +3620,7 @@ export interface FileRouteTypes {
     | '/blog/mito-hacerse-millonario-cripto-leyes'
     | '/blog/piscina-de-liquidez-explicada'
     | '/blog/por-que-el-apr-es-tan-alto'
+    | '/blog/precio-bitcoin-volatilidad-comisiones-boveda'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas'
@@ -3680,6 +3705,7 @@ export interface FileRouteTypes {
     | '/en/blog/binance-hack-keys'
     | '/en/blog/bitcoin-atms-expensive-risky'
     | '/en/blog/bitcoin-fear-and-holding'
+    | '/en/blog/bitcoin-price-volatility-vault-fees'
     | '/en/blog/bitcoin-privacy-35-cents'
     | '/en/blog/bitcoin-quantum-computer-safety'
     | '/en/blog/bitcoin-to-us-dollar-exchange'
@@ -3897,6 +3923,7 @@ export interface RootRouteChildren {
   BlogMitoHacerseMillonarioCriptoLeyesRoute: typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
   BlogPiscinaDeLiquidezExplicadaRoute: typeof BlogPiscinaDeLiquidezExplicadaRoute
   BlogPorQueElAprEsTanAltoRoute: typeof BlogPorQueElAprEsTanAltoRoute
+  BlogPrecioBitcoinVolatilidadComisionesBovedaRoute: typeof BlogPrecioBitcoinVolatilidadComisionesBovedaRoute
   BlogPrestamoRapidoNoLoQuemesBitcoinRoute: typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
   BlogPrivacidadBitcoin35CentavosRoute: typeof BlogPrivacidadBitcoin35CentavosRoute
   BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute: typeof BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute
@@ -3981,6 +4008,7 @@ export interface RootRouteChildren {
   EnBlogBinanceHackKeysRoute: typeof EnBlogBinanceHackKeysRoute
   EnBlogBitcoinAtmsExpensiveRiskyRoute: typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
   EnBlogBitcoinFearAndHoldingRoute: typeof EnBlogBitcoinFearAndHoldingRoute
+  EnBlogBitcoinPriceVolatilityVaultFeesRoute: typeof EnBlogBitcoinPriceVolatilityVaultFeesRoute
   EnBlogBitcoinPrivacy35CentsRoute: typeof EnBlogBitcoinPrivacy35CentsRoute
   EnBlogBitcoinQuantumComputerSafetyRoute: typeof EnBlogBitcoinQuantumComputerSafetyRoute
   EnBlogBitcoinToUsDollarExchangeRoute: typeof EnBlogBitcoinToUsDollarExchangeRoute
@@ -4782,6 +4810,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogPorQueElAprEsTanAltoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/precio-bitcoin-volatilidad-comisiones-boveda': {
+      id: '/blog/precio-bitcoin-volatilidad-comisiones-boveda'
+      path: '/blog/precio-bitcoin-volatilidad-comisiones-boveda'
+      fullPath: '/blog/precio-bitcoin-volatilidad-comisiones-boveda'
+      preLoaderRoute: typeof BlogPrecioBitcoinVolatilidadComisionesBovedaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/prestamo-rapido-no-lo-quemes-bitcoin': {
       id: '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
       path: '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
@@ -5368,6 +5403,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/bitcoin-fear-and-holding'
       fullPath: '/en/blog/bitcoin-fear-and-holding'
       preLoaderRoute: typeof EnBlogBitcoinFearAndHoldingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/bitcoin-price-volatility-vault-fees': {
+      id: '/en/blog/bitcoin-price-volatility-vault-fees'
+      path: '/en/blog/bitcoin-price-volatility-vault-fees'
+      fullPath: '/en/blog/bitcoin-price-volatility-vault-fees'
+      preLoaderRoute: typeof EnBlogBitcoinPriceVolatilityVaultFeesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/bitcoin-privacy-35-cents': {
@@ -6320,6 +6362,8 @@ const rootRouteChildren: RootRouteChildren = {
     BlogMitoHacerseMillonarioCriptoLeyesRoute,
   BlogPiscinaDeLiquidezExplicadaRoute: BlogPiscinaDeLiquidezExplicadaRoute,
   BlogPorQueElAprEsTanAltoRoute: BlogPorQueElAprEsTanAltoRoute,
+  BlogPrecioBitcoinVolatilidadComisionesBovedaRoute:
+    BlogPrecioBitcoinVolatilidadComisionesBovedaRoute,
   BlogPrestamoRapidoNoLoQuemesBitcoinRoute:
     BlogPrestamoRapidoNoLoQuemesBitcoinRoute,
   BlogPrivacidadBitcoin35CentavosRoute: BlogPrivacidadBitcoin35CentavosRoute,
@@ -6422,6 +6466,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogBinanceHackKeysRoute: EnBlogBinanceHackKeysRoute,
   EnBlogBitcoinAtmsExpensiveRiskyRoute: EnBlogBitcoinAtmsExpensiveRiskyRoute,
   EnBlogBitcoinFearAndHoldingRoute: EnBlogBitcoinFearAndHoldingRoute,
+  EnBlogBitcoinPriceVolatilityVaultFeesRoute:
+    EnBlogBitcoinPriceVolatilityVaultFeesRoute,
   EnBlogBitcoinPrivacy35CentsRoute: EnBlogBitcoinPrivacy35CentsRoute,
   EnBlogBitcoinQuantumComputerSafetyRoute:
     EnBlogBitcoinQuantumComputerSafetyRoute,

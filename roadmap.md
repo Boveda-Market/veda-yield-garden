@@ -1,5 +1,10 @@
 # Roadmap
 
+## Artículo: precio de Bitcoin y volatilidad
+- [x] Redactar ES/EN con el titular A, fuentes, ejemplo ilustrativo, riesgos y enlaces de entrada/salida; distinguir volatilidad, volumen e intereses de ganancia total.
+- [x] Generar portada editorial y registrar ambas páginas, catálogo y metadatos localizados con imagen compartida.
+- [x] Navegación desde el blog, portada y lectura comprobadas ES/EN en celular y escritorio, sin desbordes ni errores; 26 pruebas pasan y compilación correcta. Sin publicar.
+
 ## Optimización del mensaje de portada
 - [x] Añadir inicio desde $20, acceso con Google y sin descarga en la portada principal ES/EN; conservar titular, subtítulo y «Abrir el App» hacia Billetera.
 - [x] Texto y botón visibles, sin desbordes, y continuidad hasta Billetera comprobados ES/EN en celular y escritorio; dos pruebas pasan y compilación correcta. Sin publicar.

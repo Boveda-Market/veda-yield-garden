@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/precio-bitcoin-volatilidad-comisiones-boveda", toEn: "/en/blog/bitcoin-price-volatility-vault-fees", date: "2026-12-09", minutes: 6, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "¿Mirando el precio de Bitcoin cada 5 minutos? Por qué a las bóvedas les conviene que suba y baje",
+    titleEn: "Checking the Bitcoin Price Every 5 Minutes? Why Vaults Can Benefit When It Moves Up and Down",
+    desc: "Buscas Bitcoin price: descubre cómo los intercambios generan intereses en la Bóveda Bitcoin, por qué importa el volumen y cuándo la volatilidad puede causar pérdidas.",
+    descEn: "Searching for Bitcoin price? Learn how trades generate earnings in the Bitcoin Vault, why volume matters and when volatility can cause losses.",
+  },
+  {
     to: "/blog/de-cash-app-a-dolares-digitales-intereses", toEn: "/en/blog/cash-app-to-digital-dollars-earn-interest", date: "2026-12-09", minutes: 5, author: "sofia",
     category: "Ahorro", categoryEn: "Savings",
     title: "Cómo pasar tu dinero de Cash App a dólares digitales y ganar intereses diarios",
