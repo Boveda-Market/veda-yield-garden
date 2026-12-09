@@ -8,6 +8,7 @@ import phoneCover from "@/assets/blog/ink-phone.jpg.asset.json";
 import poolCover from "@/assets/blog/ink-pool.jpg.asset.json";
 import privacyCover from "@/assets/blog/ink-privacy.jpg.asset.json";
 import swingsCover from "@/assets/blog/ink-swings.jpg.asset.json";
+import cryptoDollarCover from "@/assets/blog/crypto-dollar-argentina-cover.jpg.asset.json";
 import bitcoinPriceCover from "@/assets/blog/bitcoin-price-volatility-cover.jpg.asset.json";
 import gta6Cover from "@/assets/blog/ink-gta6.jpg.asset.json";
 import porchCover from "@/assets/blog/ink-porch.jpg.asset.json";
@@ -83,9 +84,10 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/dolar-cripto-argentina-que-es-cotizacion-intereses": "cryptodollar",
   "/blog/precio-bitcoin-volatilidad-comisiones-boveda": "bitcoinprice",
   "/blog/de-cash-app-a-dolares-digitales-intereses": "cashdollars",
   "/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico": "coopdollars",
@@ -246,6 +248,13 @@ const COVERS: Record<Scene, Cover> = {
     altEn: "Ink-and-watercolor illustration: a person compares a personal key with an institutional reserve, both linked to Bitcoin, in front of a conceptual quantum computer.",
     capEs: "Escena conceptual: cambia quién coordina la custodia, no desaparece el riesgo criptográfico.",
     capEn: "Conceptual scene: custody coordination changes; cryptographic risk does not disappear.",
+  },
+  cryptodollar: {
+    url: cryptoDollarCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una mujer en un café de Buenos Aires mira su celular; detrás, una pizarra de cambio con cotizaciones tachadas y, al lado, una bóveda transparente con monedas de dólar y una planta que crece.",
+    altEn: "Ink-and-watercolor illustration: a woman at a Buenos Aires café looks at her phone; behind her, an exchange board with crossed-out rates and, beside it, a transparent vault with dollar coins and a growing plant.",
+    capEs: "Escena conceptual: del dólar quieto al dólar que trabaja.",
+    capEn: "Conceptual scene: from idle dollars to dollars at work.",
   },
   cashdollars: {
     url: cashDollarsCover.url, width: 1792, height: 1008,

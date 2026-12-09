@@ -89,6 +89,7 @@ import { Route as BlogDeepfakesNvidiaSwingsMasivosRouteImport } from './routes/b
 import { Route as BlogDesempleoAhorroBitcoinPilotoAutomaticoRouteImport } from './routes/blog/desempleo-ahorro-bitcoin-piloto-automatico'
 import { Route as BlogDocumentosParaSolicitarPanPuertoRicoRouteImport } from './routes/blog/documentos-para-solicitar-pan-puerto-rico'
 import { Route as BlogDolarAPesoColombianoRouteImport } from './routes/blog/dolar-a-peso-colombiano'
+import { Route as BlogDolarCriptoArgentinaQueEsCotizacionInteresesRouteImport } from './routes/blog/dolar-cripto-argentina-que-es-cotizacion-intereses'
 import { Route as BlogDolaresDigitalesEnElCelularRouteImport } from './routes/blog/dolares-digitales-en-el-celular'
 import { Route as BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRouteImport } from './routes/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
 import { Route as BlogDolaresOPlazoFijoRouteImport } from './routes/blog/dolares-o-plazo-fijo'
@@ -206,6 +207,7 @@ import { Route as EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRouteImport 
 import { Route as EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRouteImport } from './routes/en/blog/cheapest-way-to-send-money-family-digital-dollars'
 import { Route as EnBlogConcentratedLiquidityRouteImport } from './routes/en/blog/concentrated-liquidity'
 import { Route as EnBlogCostToStartMoneyMakingAppRouteImport } from './routes/en/blog/cost-to-start-money-making-app'
+import { Route as EnBlogCryptoDollarArgentinaWhatItIsRateInterestRouteImport } from './routes/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
 import { Route as EnBlogCryptoLiquidityPoolExplainedRouteImport } from './routes/en/blog/crypto-liquidity-pool-explained'
 import { Route as EnBlogDeepfakesNvidiaMassiveSwingsRouteImport } from './routes/en/blog/deepfakes-nvidia-massive-swings'
 import { Route as EnBlogDefiSafetyImpermanentLossWalletKeysRouteImport } from './routes/en/blog/defi-safety-impermanent-loss-wallet-keys'
@@ -749,6 +751,12 @@ const BlogDolarAPesoColombianoRoute =
   BlogDolarAPesoColombianoRouteImport.update({
     id: '/blog/dolar-a-peso-colombiano',
     path: '/blog/dolar-a-peso-colombiano',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogDolarCriptoArgentinaQueEsCotizacionInteresesRoute =
+  BlogDolarCriptoArgentinaQueEsCotizacionInteresesRouteImport.update({
+    id: '/blog/dolar-cripto-argentina-que-es-cotizacion-intereses',
+    path: '/blog/dolar-cripto-argentina-que-es-cotizacion-intereses',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogDolaresDigitalesEnElCelularRoute =
@@ -1407,6 +1415,12 @@ const EnBlogCostToStartMoneyMakingAppRoute =
   EnBlogCostToStartMoneyMakingAppRouteImport.update({
     id: '/en/blog/cost-to-start-money-making-app',
     path: '/en/blog/cost-to-start-money-making-app',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute =
+  EnBlogCryptoDollarArgentinaWhatItIsRateInterestRouteImport.update({
+    id: '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest',
+    path: '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogCryptoLiquidityPoolExplainedRoute =
@@ -2090,6 +2104,7 @@ export interface FileRoutesByFullPath {
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   '/blog/documentos-para-solicitar-pan-puerto-rico': typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
   '/blog/dolar-a-peso-colombiano': typeof BlogDolarAPesoColombianoRoute
+  '/blog/dolar-cripto-argentina-que-es-cotizacion-intereses': typeof BlogDolarCriptoArgentinaQueEsCotizacionInteresesRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
   '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos': typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
@@ -2207,6 +2222,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/cheapest-way-to-send-money-family-digital-dollars': typeof EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
+  '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest': typeof EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/defi-safety-impermanent-loss-wallet-keys': typeof EnBlogDefiSafetyImpermanentLossWalletKeysRoute
@@ -2392,6 +2408,7 @@ export interface FileRoutesByTo {
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   '/blog/documentos-para-solicitar-pan-puerto-rico': typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
   '/blog/dolar-a-peso-colombiano': typeof BlogDolarAPesoColombianoRoute
+  '/blog/dolar-cripto-argentina-que-es-cotizacion-intereses': typeof BlogDolarCriptoArgentinaQueEsCotizacionInteresesRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
   '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos': typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
@@ -2509,6 +2526,7 @@ export interface FileRoutesByTo {
   '/en/blog/cheapest-way-to-send-money-family-digital-dollars': typeof EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
+  '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest': typeof EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/defi-safety-impermanent-loss-wallet-keys': typeof EnBlogDefiSafetyImpermanentLossWalletKeysRoute
@@ -2695,6 +2713,7 @@ export interface FileRoutesById {
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   '/blog/documentos-para-solicitar-pan-puerto-rico': typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
   '/blog/dolar-a-peso-colombiano': typeof BlogDolarAPesoColombianoRoute
+  '/blog/dolar-cripto-argentina-que-es-cotizacion-intereses': typeof BlogDolarCriptoArgentinaQueEsCotizacionInteresesRoute
   '/blog/dolares-digitales-en-el-celular': typeof BlogDolaresDigitalesEnElCelularRoute
   '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos': typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   '/blog/dolares-o-plazo-fijo': typeof BlogDolaresOPlazoFijoRoute
@@ -2812,6 +2831,7 @@ export interface FileRoutesById {
   '/en/blog/cheapest-way-to-send-money-family-digital-dollars': typeof EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
+  '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest': typeof EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/defi-safety-impermanent-loss-wallet-keys': typeof EnBlogDefiSafetyImpermanentLossWalletKeysRoute
@@ -2999,6 +3019,7 @@ export interface FileRouteTypes {
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
     | '/blog/documentos-para-solicitar-pan-puerto-rico'
     | '/blog/dolar-a-peso-colombiano'
+    | '/blog/dolar-cripto-argentina-que-es-cotizacion-intereses'
     | '/blog/dolares-digitales-en-el-celular'
     | '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
     | '/blog/dolares-o-plazo-fijo'
@@ -3116,6 +3137,7 @@ export interface FileRouteTypes {
     | '/en/blog/cheapest-way-to-send-money-family-digital-dollars'
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/cost-to-start-money-making-app'
+    | '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/defi-safety-impermanent-loss-wallet-keys'
@@ -3301,6 +3323,7 @@ export interface FileRouteTypes {
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
     | '/blog/documentos-para-solicitar-pan-puerto-rico'
     | '/blog/dolar-a-peso-colombiano'
+    | '/blog/dolar-cripto-argentina-que-es-cotizacion-intereses'
     | '/blog/dolares-digitales-en-el-celular'
     | '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
     | '/blog/dolares-o-plazo-fijo'
@@ -3418,6 +3441,7 @@ export interface FileRouteTypes {
     | '/en/blog/cheapest-way-to-send-money-family-digital-dollars'
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/cost-to-start-money-making-app'
+    | '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/defi-safety-impermanent-loss-wallet-keys'
@@ -3603,6 +3627,7 @@ export interface FileRouteTypes {
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
     | '/blog/documentos-para-solicitar-pan-puerto-rico'
     | '/blog/dolar-a-peso-colombiano'
+    | '/blog/dolar-cripto-argentina-que-es-cotizacion-intereses'
     | '/blog/dolares-digitales-en-el-celular'
     | '/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos'
     | '/blog/dolares-o-plazo-fijo'
@@ -3720,6 +3745,7 @@ export interface FileRouteTypes {
     | '/en/blog/cheapest-way-to-send-money-family-digital-dollars'
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/cost-to-start-money-making-app'
+    | '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/defi-safety-impermanent-loss-wallet-keys'
@@ -3906,6 +3932,7 @@ export interface RootRouteChildren {
   BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute: typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
   BlogDocumentosParaSolicitarPanPuertoRicoRoute: typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
   BlogDolarAPesoColombianoRoute: typeof BlogDolarAPesoColombianoRoute
+  BlogDolarCriptoArgentinaQueEsCotizacionInteresesRoute: typeof BlogDolarCriptoArgentinaQueEsCotizacionInteresesRoute
   BlogDolaresDigitalesEnElCelularRoute: typeof BlogDolaresDigitalesEnElCelularRoute
   BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute: typeof BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute
   BlogDolaresOPlazoFijoRoute: typeof BlogDolaresOPlazoFijoRoute
@@ -4023,6 +4050,7 @@ export interface RootRouteChildren {
   EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute: typeof EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute
   EnBlogConcentratedLiquidityRoute: typeof EnBlogConcentratedLiquidityRoute
   EnBlogCostToStartMoneyMakingAppRoute: typeof EnBlogCostToStartMoneyMakingAppRoute
+  EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute: typeof EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute
   EnBlogCryptoLiquidityPoolExplainedRoute: typeof EnBlogCryptoLiquidityPoolExplainedRoute
   EnBlogDeepfakesNvidiaMassiveSwingsRoute: typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   EnBlogDefiSafetyImpermanentLossWalletKeysRoute: typeof EnBlogDefiSafetyImpermanentLossWalletKeysRoute
@@ -4689,6 +4717,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/dolar-a-peso-colombiano'
       fullPath: '/blog/dolar-a-peso-colombiano'
       preLoaderRoute: typeof BlogDolarAPesoColombianoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/dolar-cripto-argentina-que-es-cotizacion-intereses': {
+      id: '/blog/dolar-cripto-argentina-que-es-cotizacion-intereses'
+      path: '/blog/dolar-cripto-argentina-que-es-cotizacion-intereses'
+      fullPath: '/blog/dolar-cripto-argentina-que-es-cotizacion-intereses'
+      preLoaderRoute: typeof BlogDolarCriptoArgentinaQueEsCotizacionInteresesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/dolares-digitales-en-el-celular': {
@@ -5508,6 +5543,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/cost-to-start-money-making-app'
       fullPath: '/en/blog/cost-to-start-money-making-app'
       preLoaderRoute: typeof EnBlogCostToStartMoneyMakingAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest': {
+      id: '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
+      path: '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
+      fullPath: '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
+      preLoaderRoute: typeof EnBlogCryptoDollarArgentinaWhatItIsRateInterestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/crypto-liquidity-pool-explained': {
@@ -6337,6 +6379,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogDocumentosParaSolicitarPanPuertoRicoRoute:
     BlogDocumentosParaSolicitarPanPuertoRicoRoute,
   BlogDolarAPesoColombianoRoute: BlogDolarAPesoColombianoRoute,
+  BlogDolarCriptoArgentinaQueEsCotizacionInteresesRoute:
+    BlogDolarCriptoArgentinaQueEsCotizacionInteresesRoute,
   BlogDolaresDigitalesEnElCelularRoute: BlogDolaresDigitalesEnElCelularRoute,
   BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute:
     BlogDolaresEnElCelularSinCuentaEnEstadosUnidosRoute,
@@ -6489,6 +6533,8 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute,
   EnBlogConcentratedLiquidityRoute: EnBlogConcentratedLiquidityRoute,
   EnBlogCostToStartMoneyMakingAppRoute: EnBlogCostToStartMoneyMakingAppRoute,
+  EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute:
+    EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute,
   EnBlogCryptoLiquidityPoolExplainedRoute:
     EnBlogCryptoLiquidityPoolExplainedRoute,
   EnBlogDeepfakesNvidiaMassiveSwingsRoute:

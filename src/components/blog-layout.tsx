@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/dolar-cripto-argentina-que-es-cotizacion-intereses", toEn: "/en/blog/crypto-dollar-argentina-what-it-is-rate-interest", date: "2026-12-09", minutes: 5, author: "sofia",
+    category: "Ahorro", categoryEn: "Savings",
+    title: "Dólar cripto en Argentina: qué es, cómo se cotiza y por qué dejarlo quieto no basta para proteger tus ahorros",
+    titleEn: "Crypto Dollar in Argentina: What It Is, How It Rates, and Why Holding It Idle Isn't Enough",
+    desc: "Qué es el dólar cripto (USDC/USDT), por qué su cotización en pesos cambia 24/7 y cómo ponerlo a generar intereses variables desde $20 con autocustodia.",
+    descEn: "What the crypto dollar (USDC/USDT) is, why its peso rate moves 24/7 and how to put it to earn variable interest from $20 with self-custody.",
+  },
+  {
     to: "/blog/precio-bitcoin-volatilidad-comisiones-boveda", toEn: "/en/blog/bitcoin-price-volatility-vault-fees", date: "2026-12-09", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Mirando el precio de Bitcoin cada 5 minutos? Por qué a las bóvedas les conviene que suba y baje",
