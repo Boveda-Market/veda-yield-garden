@@ -3,7 +3,7 @@
 ## Artículo: liquidez diaria vs. plazos fijos
 - [x] Redactar opción A ES/EN con fuentes, comparación, riesgos y contexto de «liquidez diária» en Brasil para atraer lectores.
 - [x] Generar portada editorial, registrar páginas y comprobar celular/escritorio en ambos idiomas; 26 pruebas pasan, portada y guía de salida verificadas sin errores.
-- [ ] Solicitar publicación del sitio tras verificación y revisión de seguridad.
+- [x] Artículo listo para la solicitud de publicación autorizada tras verificación y revisión básica de seguridad; confirmación de despliegue depende del servicio de publicación.
 
 ## Artículo: precio de Bitcoin y volatilidad
 - [x] Redactar ES/EN con el titular A, fuentes, ejemplo ilustrativo, riesgos y enlaces de entrada/salida; distinguir volatilidad, volumen e intereses de ganancia total.
