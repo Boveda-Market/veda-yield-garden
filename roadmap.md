@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Artículo: Money Market Account y bóvedas digitales
+- [x] Adaptar el artículo existente a opción B con BAB y títulos ES/EN, conservando direcciones, portada, fuentes y riesgos; lectura y navegación verificadas en web/celular en ambos idiomas, sin desbordes ni errores; 26 pruebas pasan y compilación correcta. Sin publicar.
 - [x] Redactar opción C con fórmula AIDA en ES/EN, diferenciando cuenta bancaria, fondo money market y bóveda inteligente con fuentes oficiales y riesgos.
 - [x] Registrar portada editorial, páginas bilingües, catálogo y metadatos; navegación desde el blog, tabla móvil y lectura ES/EN verificadas en celular y escritorio, sin desbordes ni errores; 26 pruebas pasan y compilación correcta. Sin publicar.
 

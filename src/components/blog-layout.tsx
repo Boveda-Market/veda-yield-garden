@@ -24,10 +24,10 @@ export const POSTS = [
   {
     to: "/blog/que-es-money-market-account-vs-bovedas-digitales", toEn: "/en/blog/what-is-a-money-market-account-vs-digital-vaults", date: "2026-12-10", minutes: 5, author: "sofia",
     category: "Ahorro", categoryEn: "Savings",
-    title: "Qué es una Money Market Account y por qué la nueva generación prefiere bóvedas digitales desde el celular",
-    titleEn: "What Is a Money Market Account and Why People Are Choosing Digital Vaults on Their Phone",
-    desc: "Money Market Account, fondo money market o bóveda inteligente: diferencias en seguro FDIC, intereses, mínimos, acceso y riesgos, con un camino práctico desde $20.",
-    descEn: "Money Market Account, money market fund or smart vault: compare FDIC insurance, earnings, minimums, access and risks, with a practical path from $20.",
+    title: "Money Market o Money App: de dólares quietos a intereses variables desde el celular",
+    titleEn: "Money Market or Money App: From Idle Dollars to Variable Interest on Your Phone",
+    desc: "Antes, después y el puente: compara Money Market y Money Apps con bóvedas inteligentes desde $20, sin confundir intereses variables con protección bancaria.",
+    descEn: "Before, after and the bridge: compare Money Market and Money Apps with smart vaults from $20, without confusing variable interest with bank protection.",
   },
   {
     to: "/blog/liquidez-diaria-vs-plazos-fijos", toEn: "/en/blog/daily-liquidity-vs-fixed-term-deposits", date: "2026-12-09", minutes: 6, author: "sofia",
