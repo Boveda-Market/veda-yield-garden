@@ -15,7 +15,7 @@ export const HERO_VARIANTS: readonly HeroVariant[] = [
   { title: "Ahorra Bitcoin y los intereses son tuyos.", sub: "Tu Bóveda Bitcoin cobra comisiones de cada compra y venta del mercado y los intereses van directo a tu propia billetera. Empiezas con dólares digitales y retiras cuando quieras.", theme: "btcsave" },
   { title: "Genera intereses en dólares sin hacer trading.", sub: "Conviértete en proveedor de liquidez con un solo clic. Genera comisiones en cada intercambio y acumula valor con el mercado.", theme: "bold" },
   { title: "Crea tu propia reserva de Bitcoin.", sub: "Los gobiernos y corporaciones acumulan Bitcoin. Con Bóveda Market utilizamos Bitcoin de Coinbase para activar tu reserva personal desde $20 en dólares digitales (USDC): totalmente descentralizado y generando intereses con cada movimiento del mercado.", theme: "reserve", cta: "Crear mi reserva personal" },
-  { title: "Tu reserva privada de Bitcoin. Sin intermediarios, sin bancos y a tu nombre.", sub: "Protegida por tu propia huella digital y acceso con Google. Empiezas en segundos y retiras a tu banco cuando quieras.", theme: "private", cta: "Crear mi reserva privada" },
+  { title: "Tu reserva privada de Bitcoin. Sin intermediarios, sin bancos y a tu nombre.", sub: "Protegida por tu propia huella digital y acceso con Google. Empiezas en segundos y retiras cuando quieras.", theme: "private", cta: "Crear mi reserva privada" },
   { title: "No necesitas comprar un Bitcoin entero para tener tu propia reserva.", sub: "Comienza desde $20. Entras con tu correo de Google, añades saldo en dólares y el sistema arma tu reserva privada que genera intereses las 24 horas del día.", theme: "accessible", cta: "Empezar con $20" },
 ];
 

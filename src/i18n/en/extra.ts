@@ -2301,7 +2301,7 @@ export const extra: Record<string, string> = {
   "Los gobiernos y corporaciones acumulan Bitcoin. Con Bóveda Market utilizamos Bitcoin de Coinbase para activar tu reserva personal desde $20 en dólares digitales (USDC): totalmente descentralizado y generando intereses con cada movimiento del mercado.": "Governments and corporations are accumulating Bitcoin. With Bóveda Market, we use Coinbase Bitcoin to activate your personal reserve from $20 in digital dollars (USDC): fully decentralized and generating interest with every market movement.",
   "Crear mi reserva personal": "Create my personal reserve",
   "Tu reserva privada de Bitcoin. Sin intermediarios, sin bancos y a tu nombre.": "Your private Bitcoin reserve. No intermediaries, no banks, and in your name.",
-  "Protegida por tu propia huella digital y acceso con Google. Empiezas en segundos y retiras a tu banco cuando quieras.": "Protected by your own fingerprint and Google access. Get started in seconds and withdraw to your bank whenever you want.",
+  "Protegida por tu propia huella digital y acceso con Google. Empiezas en segundos y retiras cuando quieras.": "Protected by your own fingerprint and Google access. Get started in seconds and withdraw whenever you want.",
   "Crear mi reserva privada": "Create my private reserve",
   "No necesitas comprar un Bitcoin entero para tener tu propia reserva.": "You don't need to buy a whole Bitcoin to have your own reserve.",
   "Comienza desde $20. Entras con tu correo de Google, añades saldo en dólares y el sistema arma tu reserva privada que genera intereses las 24 horas del día.": "Start from $20. Sign in with your Google email, add funds in dollars, and the system builds your private reserve, generating interest 24 hours a day.",
