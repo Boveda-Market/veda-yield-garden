@@ -171,4 +171,4 @@
 ## Artículo PAS: subida de tasas y ahorro
 - [x] Incorporar el borrador aprobado ES/EN con fuentes, enlaces y portada editorial.
 - [x] Verificar navegación y lectura ES/EN en celular/escritorio: portada, metadatos, entrada desde Blog y salida enlazada, sin desbordes ni errores; 26 pruebas pasan.
-- [ ] Solicitar publicación del artículo aprobado.
+- [x] Solicitar publicación del artículo aprobado; finalización de despliegue no comprobada.
