@@ -9,6 +9,7 @@ import poolCover from "@/assets/blog/ink-pool.jpg.asset.json";
 import privacyCover from "@/assets/blog/ink-privacy.jpg.asset.json";
 import swingsCover from "@/assets/blog/ink-swings.jpg.asset.json";
 import moneyMarketCover from "@/assets/blog/money-market-digital-vaults-cover.jpg.asset.json";
+import fedRateCover from "@/assets/blog/fed-rate-hike-savings-cover.jpg.asset.json";
 import dailyLiquidityCover from "@/assets/blog/daily-liquidity-cover.jpg.asset.json";
 import cryptoDollarCover from "@/assets/blog/crypto-dollar-argentina-cover.jpg.asset.json";
 import bitcoinPriceCover from "@/assets/blog/bitcoin-price-volatility-cover.jpg.asset.json";
@@ -86,9 +87,10 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales": "fedrate",
   "/blog/que-es-money-market-account-vs-bovedas-digitales": "moneymarket",
   "/blog/liquidez-diaria-vs-plazos-fijos": "dailyliquidity",
   "/blog/dolar-cripto-argentina-que-es-cotizacion-intereses": "cryptodollar",
@@ -176,6 +178,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  fedrate: {
+    url: fedRateCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una persona revisa un estado de cuenta en la mesa de su casa junto a un café, un periódico con una flecha ascendente y un celular con una bóveda transparente.",
+    altEn: "Ink-and-watercolor illustration: a person reviews a statement at a kitchen table beside coffee, a newspaper with an upward arrow and a phone showing a transparent vault.",
+    capEs: "Escena ilustrativa: compara el costo de tus deudas y las condiciones del ahorro; no representa tasas en vivo ni ganancias garantizadas.",
+    capEn: "Illustrative scene: compare borrowing costs and savings terms; not live rates or guaranteed earnings.",
+  },
   bitcoinprice: {
     url: bitcoinPriceCover.url, width: 1792, height: 1008,
     altEs: "Ilustración en tinta y acuarela: una persona preocupada mira su celular y otra observa una bóveda transparente junto a un puente con monedas de Bitcoin y dólares en una cafetería.",

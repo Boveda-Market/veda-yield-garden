@@ -167,3 +167,8 @@
 - [x] Recibos/créditos privados antes de emitir transacciones; recuperación sin repetición, saldo previo protegido, respaldo de rebalanceo normal y depósito de recuperación dentro del rango sin mover capital ni cambiar permisos.
 - [x] 236 archivos / 1,287 pruebas pasan y compilación correcta; seis expectativas de tarifas antiguas actualizadas. Lecturas reales: estrategia activa dentro de rango y ambas ganancias por debajo de $0.50; las simulaciones opcionales se omiten como corresponde. Sin firmas, envíos, alteración del programador ni publicación.
 - [ ] Publicar y comprobar un ciclo real de cosecha compañera → reinversión confirmada: falta publicación de esta versión y una oportunidad real elegible o una billetera Privy de prueba con fondos autorizados; no se forzó el rebalanceo de la cuenta del operador. Validación de ejecución publicada bajo Worker pendiente.
+
+## Artículo PAS: subida de tasas y ahorro
+- [x] Incorporar el borrador aprobado ES/EN con fuentes, enlaces y portada editorial.
+- [x] Verificar navegación y lectura ES/EN en celular/escritorio: portada, metadatos, entrada desde Blog y salida enlazada, sin desbordes ni errores; 26 pruebas pasan.
+- [ ] Solicitar publicación del artículo aprobado.

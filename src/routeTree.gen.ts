@@ -127,6 +127,7 @@ import { Route as BlogSeguridadDefiPerdidaImpermanenteLlavesRouteImport } from '
 import { Route as BlogSenalesEstafaPrestamoPuertoRicoRouteImport } from './routes/blog/senales-estafa-prestamo-puerto-rico'
 import { Route as BlogSitiosSecretosDineroDolaresDigitalesRouteImport } from './routes/blog/sitios-secretos-dinero-dolares-digitales'
 import { Route as BlogSolicitarPanEnLineaOEnOficinaRouteImport } from './routes/blog/solicitar-pan-en-linea-o-en-oficina'
+import { Route as BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRouteImport } from './routes/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales'
 import { Route as BlogTeCobraOtraCompaniaPuertoRicoRouteImport } from './routes/blog/te-cobra-otra-compania-puerto-rico'
 import { Route as BlogTrumpOfrece5000DolaresRouteImport } from './routes/blog/trump-ofrece-5000-dolares'
 import { Route as EnIndexRouteImport } from './routes/en/index'
@@ -222,6 +223,7 @@ import { Route as EnBlogDollarsOrFixedTermDepositRouteImport } from './routes/en
 import { Route as EnBlogEarnInterestOnBitcoinRouteImport } from './routes/en/blog/earn-interest-on-bitcoin'
 import { Route as EnBlogEasyMoneyAppTasksOrSavingsRouteImport } from './routes/en/blog/easy-money-app-tasks-or-savings'
 import { Route as EnBlogEmergencyFundAt40StartingFromZeroRouteImport } from './routes/en/blog/emergency-fund-at-40-starting-from-zero'
+import { Route as EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRouteImport } from './routes/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars'
 import { Route as EnBlogFromGoldReserveToBitcoinReserveRouteImport } from './routes/en/blog/from-gold-reserve-to-bitcoin-reserve'
 import { Route as EnBlogFromMicroloansToMicroSavingsRouteImport } from './routes/en/blog/from-microloans-to-micro-savings'
 import { Route as EnBlogGoodbyeCashPuertoRicoPennyLawRouteImport } from './routes/en/blog/goodbye-cash-puerto-rico-penny-law'
@@ -981,6 +983,12 @@ const BlogSolicitarPanEnLineaOEnOficinaRoute =
     path: '/blog/solicitar-pan-en-linea-o-en-oficina',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRoute =
+  BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRouteImport.update({
+    id: '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales',
+    path: '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogTeCobraOtraCompaniaPuertoRicoRoute =
   BlogTeCobraOtraCompaniaPuertoRicoRouteImport.update({
     id: '/blog/te-cobra-otra-compania-puerto-rico',
@@ -1509,6 +1517,12 @@ const EnBlogEmergencyFundAt40StartingFromZeroRoute =
   EnBlogEmergencyFundAt40StartingFromZeroRouteImport.update({
     id: '/en/blog/emergency-fund-at-40-starting-from-zero',
     path: '/en/blog/emergency-fund-at-40-starting-from-zero',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRoute =
+  EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRouteImport.update({
+    id: '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars',
+    path: '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogFromGoldReserveToBitcoinReserveRoute =
@@ -2170,6 +2184,7 @@ export interface FileRoutesByFullPath {
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/solicitar-pan-en-linea-o-en-oficina': typeof BlogSolicitarPanEnLineaOEnOficinaRoute
+  '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales': typeof BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRoute
   '/blog/te-cobra-otra-compania-puerto-rico': typeof BlogTeCobraOtraCompaniaPuertoRicoRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
   '/en/about': typeof EnAboutRoute
@@ -2265,6 +2280,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/earn-interest-on-bitcoin': typeof EnBlogEarnInterestOnBitcoinRoute
   '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   '/en/blog/emergency-fund-at-40-starting-from-zero': typeof EnBlogEmergencyFundAt40StartingFromZeroRoute
+  '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars': typeof EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRoute
   '/en/blog/from-gold-reserve-to-bitcoin-reserve': typeof EnBlogFromGoldReserveToBitcoinReserveRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/goodbye-cash-puerto-rico-penny-law': typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
@@ -2478,6 +2494,7 @@ export interface FileRoutesByTo {
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/solicitar-pan-en-linea-o-en-oficina': typeof BlogSolicitarPanEnLineaOEnOficinaRoute
+  '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales': typeof BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRoute
   '/blog/te-cobra-otra-compania-puerto-rico': typeof BlogTeCobraOtraCompaniaPuertoRicoRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
   '/en/about': typeof EnAboutRoute
@@ -2573,6 +2590,7 @@ export interface FileRoutesByTo {
   '/en/blog/earn-interest-on-bitcoin': typeof EnBlogEarnInterestOnBitcoinRoute
   '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   '/en/blog/emergency-fund-at-40-starting-from-zero': typeof EnBlogEmergencyFundAt40StartingFromZeroRoute
+  '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars': typeof EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRoute
   '/en/blog/from-gold-reserve-to-bitcoin-reserve': typeof EnBlogFromGoldReserveToBitcoinReserveRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/goodbye-cash-puerto-rico-penny-law': typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
@@ -2787,6 +2805,7 @@ export interface FileRoutesById {
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/solicitar-pan-en-linea-o-en-oficina': typeof BlogSolicitarPanEnLineaOEnOficinaRoute
+  '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales': typeof BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRoute
   '/blog/te-cobra-otra-compania-puerto-rico': typeof BlogTeCobraOtraCompaniaPuertoRicoRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
   '/en/about': typeof EnAboutRoute
@@ -2882,6 +2901,7 @@ export interface FileRoutesById {
   '/en/blog/earn-interest-on-bitcoin': typeof EnBlogEarnInterestOnBitcoinRoute
   '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   '/en/blog/emergency-fund-at-40-starting-from-zero': typeof EnBlogEmergencyFundAt40StartingFromZeroRoute
+  '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars': typeof EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRoute
   '/en/blog/from-gold-reserve-to-bitcoin-reserve': typeof EnBlogFromGoldReserveToBitcoinReserveRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/goodbye-cash-puerto-rico-penny-law': typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
@@ -3097,6 +3117,7 @@ export interface FileRouteTypes {
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/solicitar-pan-en-linea-o-en-oficina'
+    | '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales'
     | '/blog/te-cobra-otra-compania-puerto-rico'
     | '/blog/trump-ofrece-5000-dolares'
     | '/en/about'
@@ -3192,6 +3213,7 @@ export interface FileRouteTypes {
     | '/en/blog/earn-interest-on-bitcoin'
     | '/en/blog/easy-money-app-tasks-or-savings'
     | '/en/blog/emergency-fund-at-40-starting-from-zero'
+    | '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars'
     | '/en/blog/from-gold-reserve-to-bitcoin-reserve'
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/goodbye-cash-puerto-rico-penny-law'
@@ -3405,6 +3427,7 @@ export interface FileRouteTypes {
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/solicitar-pan-en-linea-o-en-oficina'
+    | '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales'
     | '/blog/te-cobra-otra-compania-puerto-rico'
     | '/blog/trump-ofrece-5000-dolares'
     | '/en/about'
@@ -3500,6 +3523,7 @@ export interface FileRouteTypes {
     | '/en/blog/earn-interest-on-bitcoin'
     | '/en/blog/easy-money-app-tasks-or-savings'
     | '/en/blog/emergency-fund-at-40-starting-from-zero'
+    | '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars'
     | '/en/blog/from-gold-reserve-to-bitcoin-reserve'
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/goodbye-cash-puerto-rico-penny-law'
@@ -3713,6 +3737,7 @@ export interface FileRouteTypes {
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/solicitar-pan-en-linea-o-en-oficina'
+    | '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales'
     | '/blog/te-cobra-otra-compania-puerto-rico'
     | '/blog/trump-ofrece-5000-dolares'
     | '/en/about'
@@ -3808,6 +3833,7 @@ export interface FileRouteTypes {
     | '/en/blog/earn-interest-on-bitcoin'
     | '/en/blog/easy-money-app-tasks-or-savings'
     | '/en/blog/emergency-fund-at-40-starting-from-zero'
+    | '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars'
     | '/en/blog/from-gold-reserve-to-bitcoin-reserve'
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/goodbye-cash-puerto-rico-penny-law'
@@ -4022,6 +4048,7 @@ export interface RootRouteChildren {
   BlogSenalesEstafaPrestamoPuertoRicoRoute: typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   BlogSitiosSecretosDineroDolaresDigitalesRoute: typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   BlogSolicitarPanEnLineaOEnOficinaRoute: typeof BlogSolicitarPanEnLineaOEnOficinaRoute
+  BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRoute: typeof BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRoute
   BlogTeCobraOtraCompaniaPuertoRicoRoute: typeof BlogTeCobraOtraCompaniaPuertoRicoRoute
   BlogTrumpOfrece5000DolaresRoute: typeof BlogTrumpOfrece5000DolaresRoute
   EnAboutRoute: typeof EnAboutRoute
@@ -4117,6 +4144,7 @@ export interface RootRouteChildren {
   EnBlogEarnInterestOnBitcoinRoute: typeof EnBlogEarnInterestOnBitcoinRoute
   EnBlogEasyMoneyAppTasksOrSavingsRoute: typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   EnBlogEmergencyFundAt40StartingFromZeroRoute: typeof EnBlogEmergencyFundAt40StartingFromZeroRoute
+  EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRoute: typeof EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRoute
   EnBlogFromGoldReserveToBitcoinReserveRoute: typeof EnBlogFromGoldReserveToBitcoinReserveRoute
   EnBlogFromMicroloansToMicroSavingsRoute: typeof EnBlogFromMicroloansToMicroSavingsRoute
   EnBlogGoodbyeCashPuertoRicoPennyLawRoute: typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
@@ -5041,6 +5069,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSolicitarPanEnLineaOEnOficinaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales': {
+      id: '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales'
+      path: '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales'
+      fullPath: '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales'
+      preLoaderRoute: typeof BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/te-cobra-otra-compania-puerto-rico': {
       id: '/blog/te-cobra-otra-compania-puerto-rico'
       path: '/blog/te-cobra-otra-compania-puerto-rico'
@@ -5704,6 +5739,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/emergency-fund-at-40-starting-from-zero'
       fullPath: '/en/blog/emergency-fund-at-40-starting-from-zero'
       preLoaderRoute: typeof EnBlogEmergencyFundAt40StartingFromZeroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars': {
+      id: '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars'
+      path: '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars'
+      fullPath: '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars'
+      preLoaderRoute: typeof EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/from-gold-reserve-to-bitcoin-reserve': {
@@ -6525,6 +6567,8 @@ const rootRouteChildren: RootRouteChildren = {
     BlogSitiosSecretosDineroDolaresDigitalesRoute,
   BlogSolicitarPanEnLineaOEnOficinaRoute:
     BlogSolicitarPanEnLineaOEnOficinaRoute,
+  BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRoute:
+    BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRoute,
   BlogTeCobraOtraCompaniaPuertoRicoRoute:
     BlogTeCobraOtraCompaniaPuertoRicoRoute,
   BlogTrumpOfrece5000DolaresRoute: BlogTrumpOfrece5000DolaresRoute,
@@ -6642,6 +6686,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogEasyMoneyAppTasksOrSavingsRoute: EnBlogEasyMoneyAppTasksOrSavingsRoute,
   EnBlogEmergencyFundAt40StartingFromZeroRoute:
     EnBlogEmergencyFundAt40StartingFromZeroRoute,
+  EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRoute:
+    EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRoute,
   EnBlogFromGoldReserveToBitcoinReserveRoute:
     EnBlogFromGoldReserveToBitcoinReserveRoute,
   EnBlogFromMicroloansToMicroSavingsRoute:

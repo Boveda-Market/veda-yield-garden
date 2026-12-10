@@ -1,0 +1,3 @@
+import { createFileRoute, lazyRouteComponent } from "@tanstack/react-router";
+import { postHead } from "@/components/blog-layout";
+export const Route = createFileRoute("/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars")({ staticData: { sitemap: true }, head: () => postHead("en", "/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales"), component: lazyRouteComponent(() => import("@/content/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales"), "Page") });

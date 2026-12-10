@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales", toEn: "/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars", date: "2026-12-10", minutes: 5, author: "sofia",
+    category: "Ahorro", categoryEn: "Savings",
+    title: "La Fed subió las tasas: por qué tu tarjeta puede cobrarte más antes de que tus ahorros paguen mejor",
+    titleEn: "The Fed Raised Rates: Why Your Card May Cost More Before Your Savings Pay Better",
+    desc: "Cómo una subida de tasas afecta deudas y ahorros: qué revisar en tu tarjeta, cómo comparar cuentas y cuándo evaluar bóvedas inteligentes sin confundir intereses con seguridad.",
+    descEn: "How a rate hike affects debt and savings: what to check on your card, how to compare accounts and when to consider smart vaults without confusing interest with safety.",
+  },
+  {
     to: "/blog/que-es-money-market-account-vs-bovedas-digitales", toEn: "/en/blog/what-is-a-money-market-account-vs-digital-vaults", date: "2026-12-10", minutes: 5, author: "sofia",
     category: "Ahorro", categoryEn: "Savings",
     title: "Money Market o Money App: de dólares quietos a intereses variables desde el celular",
