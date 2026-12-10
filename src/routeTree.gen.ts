@@ -101,6 +101,7 @@ import { Route as BlogHackeoBinanceLlavesRouteImport } from './routes/blog/hacke
 import { Route as BlogHistoria1400BitcoinInfluencerRadioRouteImport } from './routes/blog/historia-1400-bitcoin-influencer-radio'
 import { Route as BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRouteImport } from './routes/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
 import { Route as BlogLiquidezConcentradaRouteImport } from './routes/blog/liquidez-concentrada'
+import { Route as BlogLiquidezDiariaVsPlazosFijosRouteImport } from './routes/blog/liquidez-diaria-vs-plazos-fijos'
 import { Route as BlogMejoresInteresesAhorroPuertoRicoRouteImport } from './routes/blog/mejores-intereses-ahorro-puerto-rico'
 import { Route as BlogMeteoraHistoriaYComoFuncionaRouteImport } from './routes/blog/meteora-historia-y-como-funciona'
 import { Route as BlogMiedoCaidaBitcoinHoldearRouteImport } from './routes/blog/miedo-caida-bitcoin-holdear'
@@ -209,6 +210,7 @@ import { Route as EnBlogConcentratedLiquidityRouteImport } from './routes/en/blo
 import { Route as EnBlogCostToStartMoneyMakingAppRouteImport } from './routes/en/blog/cost-to-start-money-making-app'
 import { Route as EnBlogCryptoDollarArgentinaWhatItIsRateInterestRouteImport } from './routes/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
 import { Route as EnBlogCryptoLiquidityPoolExplainedRouteImport } from './routes/en/blog/crypto-liquidity-pool-explained'
+import { Route as EnBlogDailyLiquidityVsFixedTermDepositsRouteImport } from './routes/en/blog/daily-liquidity-vs-fixed-term-deposits'
 import { Route as EnBlogDeepfakesNvidiaMassiveSwingsRouteImport } from './routes/en/blog/deepfakes-nvidia-massive-swings'
 import { Route as EnBlogDefiSafetyImpermanentLossWalletKeysRouteImport } from './routes/en/blog/defi-safety-impermanent-loss-wallet-keys'
 import { Route as EnBlogDigitalDollarsOnYourPhoneRouteImport } from './routes/en/blog/digital-dollars-on-your-phone'
@@ -822,6 +824,12 @@ const BlogLiquidezConcentradaRoute = BlogLiquidezConcentradaRouteImport.update({
   path: '/blog/liquidez-concentrada',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogLiquidezDiariaVsPlazosFijosRoute =
+  BlogLiquidezDiariaVsPlazosFijosRouteImport.update({
+    id: '/blog/liquidez-diaria-vs-plazos-fijos',
+    path: '/blog/liquidez-diaria-vs-plazos-fijos',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogMejoresInteresesAhorroPuertoRicoRoute =
   BlogMejoresInteresesAhorroPuertoRicoRouteImport.update({
     id: '/blog/mejores-intereses-ahorro-puerto-rico',
@@ -1427,6 +1435,12 @@ const EnBlogCryptoLiquidityPoolExplainedRoute =
   EnBlogCryptoLiquidityPoolExplainedRouteImport.update({
     id: '/en/blog/crypto-liquidity-pool-explained',
     path: '/en/blog/crypto-liquidity-pool-explained',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogDailyLiquidityVsFixedTermDepositsRoute =
+  EnBlogDailyLiquidityVsFixedTermDepositsRouteImport.update({
+    id: '/en/blog/daily-liquidity-vs-fixed-term-deposits',
+    path: '/en/blog/daily-liquidity-vs-fixed-term-deposits',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogDeepfakesNvidiaMassiveSwingsRoute =
@@ -2116,6 +2130,7 @@ export interface FileRoutesByFullPath {
   '/blog/historia-1400-bitcoin-influencer-radio': typeof BlogHistoria1400BitcoinInfluencerRadioRoute
   '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico': typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
+  '/blog/liquidez-diaria-vs-plazos-fijos': typeof BlogLiquidezDiariaVsPlazosFijosRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
@@ -2224,6 +2239,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
   '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest': typeof EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
+  '/en/blog/daily-liquidity-vs-fixed-term-deposits': typeof EnBlogDailyLiquidityVsFixedTermDepositsRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/defi-safety-impermanent-loss-wallet-keys': typeof EnBlogDefiSafetyImpermanentLossWalletKeysRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
@@ -2420,6 +2436,7 @@ export interface FileRoutesByTo {
   '/blog/historia-1400-bitcoin-influencer-radio': typeof BlogHistoria1400BitcoinInfluencerRadioRoute
   '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico': typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
+  '/blog/liquidez-diaria-vs-plazos-fijos': typeof BlogLiquidezDiariaVsPlazosFijosRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
@@ -2528,6 +2545,7 @@ export interface FileRoutesByTo {
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
   '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest': typeof EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
+  '/en/blog/daily-liquidity-vs-fixed-term-deposits': typeof EnBlogDailyLiquidityVsFixedTermDepositsRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/defi-safety-impermanent-loss-wallet-keys': typeof EnBlogDefiSafetyImpermanentLossWalletKeysRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
@@ -2725,6 +2743,7 @@ export interface FileRoutesById {
   '/blog/historia-1400-bitcoin-influencer-radio': typeof BlogHistoria1400BitcoinInfluencerRadioRoute
   '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico': typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
+  '/blog/liquidez-diaria-vs-plazos-fijos': typeof BlogLiquidezDiariaVsPlazosFijosRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
@@ -2833,6 +2852,7 @@ export interface FileRoutesById {
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
   '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest': typeof EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
+  '/en/blog/daily-liquidity-vs-fixed-term-deposits': typeof EnBlogDailyLiquidityVsFixedTermDepositsRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   '/en/blog/defi-safety-impermanent-loss-wallet-keys': typeof EnBlogDefiSafetyImpermanentLossWalletKeysRoute
   '/en/blog/digital-dollars-on-your-phone': typeof EnBlogDigitalDollarsOnYourPhoneRoute
@@ -3031,6 +3051,7 @@ export interface FileRouteTypes {
     | '/blog/historia-1400-bitcoin-influencer-radio'
     | '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
     | '/blog/liquidez-concentrada'
+    | '/blog/liquidez-diaria-vs-plazos-fijos'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
@@ -3139,6 +3160,7 @@ export interface FileRouteTypes {
     | '/en/blog/cost-to-start-money-making-app'
     | '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
     | '/en/blog/crypto-liquidity-pool-explained'
+    | '/en/blog/daily-liquidity-vs-fixed-term-deposits'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/defi-safety-impermanent-loss-wallet-keys'
     | '/en/blog/digital-dollars-on-your-phone'
@@ -3335,6 +3357,7 @@ export interface FileRouteTypes {
     | '/blog/historia-1400-bitcoin-influencer-radio'
     | '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
     | '/blog/liquidez-concentrada'
+    | '/blog/liquidez-diaria-vs-plazos-fijos'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
@@ -3443,6 +3466,7 @@ export interface FileRouteTypes {
     | '/en/blog/cost-to-start-money-making-app'
     | '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
     | '/en/blog/crypto-liquidity-pool-explained'
+    | '/en/blog/daily-liquidity-vs-fixed-term-deposits'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/defi-safety-impermanent-loss-wallet-keys'
     | '/en/blog/digital-dollars-on-your-phone'
@@ -3639,6 +3663,7 @@ export interface FileRouteTypes {
     | '/blog/historia-1400-bitcoin-influencer-radio'
     | '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
     | '/blog/liquidez-concentrada'
+    | '/blog/liquidez-diaria-vs-plazos-fijos'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
@@ -3747,6 +3772,7 @@ export interface FileRouteTypes {
     | '/en/blog/cost-to-start-money-making-app'
     | '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
     | '/en/blog/crypto-liquidity-pool-explained'
+    | '/en/blog/daily-liquidity-vs-fixed-term-deposits'
     | '/en/blog/deepfakes-nvidia-massive-swings'
     | '/en/blog/defi-safety-impermanent-loss-wallet-keys'
     | '/en/blog/digital-dollars-on-your-phone'
@@ -3944,6 +3970,7 @@ export interface RootRouteChildren {
   BlogHistoria1400BitcoinInfluencerRadioRoute: typeof BlogHistoria1400BitcoinInfluencerRadioRoute
   BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute: typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   BlogLiquidezConcentradaRoute: typeof BlogLiquidezConcentradaRoute
+  BlogLiquidezDiariaVsPlazosFijosRoute: typeof BlogLiquidezDiariaVsPlazosFijosRoute
   BlogMejoresInteresesAhorroPuertoRicoRoute: typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   BlogMeteoraHistoriaYComoFuncionaRoute: typeof BlogMeteoraHistoriaYComoFuncionaRoute
   BlogMiedoCaidaBitcoinHoldearRoute: typeof BlogMiedoCaidaBitcoinHoldearRoute
@@ -4052,6 +4079,7 @@ export interface RootRouteChildren {
   EnBlogCostToStartMoneyMakingAppRoute: typeof EnBlogCostToStartMoneyMakingAppRoute
   EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute: typeof EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute
   EnBlogCryptoLiquidityPoolExplainedRoute: typeof EnBlogCryptoLiquidityPoolExplainedRoute
+  EnBlogDailyLiquidityVsFixedTermDepositsRoute: typeof EnBlogDailyLiquidityVsFixedTermDepositsRoute
   EnBlogDeepfakesNvidiaMassiveSwingsRoute: typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
   EnBlogDefiSafetyImpermanentLossWalletKeysRoute: typeof EnBlogDefiSafetyImpermanentLossWalletKeysRoute
   EnBlogDigitalDollarsOnYourPhoneRoute: typeof EnBlogDigitalDollarsOnYourPhoneRoute
@@ -4801,6 +4829,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/liquidez-concentrada'
       fullPath: '/blog/liquidez-concentrada'
       preLoaderRoute: typeof BlogLiquidezConcentradaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/liquidez-diaria-vs-plazos-fijos': {
+      id: '/blog/liquidez-diaria-vs-plazos-fijos'
+      path: '/blog/liquidez-diaria-vs-plazos-fijos'
+      fullPath: '/blog/liquidez-diaria-vs-plazos-fijos'
+      preLoaderRoute: typeof BlogLiquidezDiariaVsPlazosFijosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/mejores-intereses-ahorro-puerto-rico': {
@@ -5557,6 +5592,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/crypto-liquidity-pool-explained'
       fullPath: '/en/blog/crypto-liquidity-pool-explained'
       preLoaderRoute: typeof EnBlogCryptoLiquidityPoolExplainedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/daily-liquidity-vs-fixed-term-deposits': {
+      id: '/en/blog/daily-liquidity-vs-fixed-term-deposits'
+      path: '/en/blog/daily-liquidity-vs-fixed-term-deposits'
+      fullPath: '/en/blog/daily-liquidity-vs-fixed-term-deposits'
+      preLoaderRoute: typeof EnBlogDailyLiquidityVsFixedTermDepositsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/deepfakes-nvidia-massive-swings': {
@@ -6398,6 +6440,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute:
     BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute,
   BlogLiquidezConcentradaRoute: BlogLiquidezConcentradaRoute,
+  BlogLiquidezDiariaVsPlazosFijosRoute: BlogLiquidezDiariaVsPlazosFijosRoute,
   BlogMejoresInteresesAhorroPuertoRicoRoute:
     BlogMejoresInteresesAhorroPuertoRicoRoute,
   BlogMeteoraHistoriaYComoFuncionaRoute: BlogMeteoraHistoriaYComoFuncionaRoute,
@@ -6537,6 +6580,8 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute,
   EnBlogCryptoLiquidityPoolExplainedRoute:
     EnBlogCryptoLiquidityPoolExplainedRoute,
+  EnBlogDailyLiquidityVsFixedTermDepositsRoute:
+    EnBlogDailyLiquidityVsFixedTermDepositsRoute,
   EnBlogDeepfakesNvidiaMassiveSwingsRoute:
     EnBlogDeepfakesNvidiaMassiveSwingsRoute,
   EnBlogDefiSafetyImpermanentLossWalletKeysRoute:

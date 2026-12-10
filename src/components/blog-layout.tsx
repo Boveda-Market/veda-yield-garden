@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/liquidez-diaria-vs-plazos-fijos", toEn: "/en/blog/daily-liquidity-vs-fixed-term-deposits", date: "2026-12-09", minutes: 6, author: "sofia",
+    category: "Ahorro", categoryEn: "Savings",
+    title: "Liquidez diaria vs. plazos fijos: por qué no deberías congelar todos tus ahorros para buscar rendimiento",
+    titleEn: "Daily Liquidity vs. Fixed-Term Deposits: Why You Shouldn’t Lock Up All Your Savings for Returns",
+    desc: "Qué significa liquidez diaria, cómo Brasil usa «liquidez diária» para atraer ahorradores y qué comparar entre cuentas, plazos fijos y bóvedas inteligentes.",
+    descEn: "What daily liquidity means, how Brazil uses ‘liquidez diária’ to attract savers and what to compare across savings accounts, fixed terms and smart vaults.",
+  },
+  {
     to: "/blog/dolar-cripto-argentina-que-es-cotizacion-intereses", toEn: "/en/blog/crypto-dollar-argentina-what-it-is-rate-interest", date: "2026-12-09", minutes: 5, author: "sofia",
     category: "Ahorro", categoryEn: "Savings",
     title: "Dólar cripto en Argentina: qué es, cómo se cotiza y por qué dejarlo quieto no basta para proteger tus ahorros",
