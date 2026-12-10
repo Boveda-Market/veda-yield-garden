@@ -54,23 +54,37 @@ export function onlyAllowedPrograms(programIds: readonly string[], allowed: read
   return programIds.length > 0 && programIds.every((p) => allowed.includes(p));
 }
 
-/** Personal Telegram card after Autopilot re-centred a position. */
-/** Below this, harvested earnings are "centavos": the notice explains the reset without quoting a tiny amount. */
+/** Below this, the bell keeps its short summary; Telegram receipts show exact cents. */
 export const AUTOPILOT_SMALL_GAINS_USD = 0.5;
 
-/** True when the earnings folded into the vault are worth quoting as an exact amount. */
+/** True when the earnings folded into the vault are worth quoting in the bell. */
 export const gainsWorthQuoting = (gainsUsd: number | null | undefined): gainsUsd is number => typeof gainsUsd === "number" && Number.isFinite(gainsUsd) && gainsUsd >= AUTOPILOT_SMALL_GAINS_USD;
 
-/**
- * Personal Telegram card after an automatic rebalance. The rebalance also folds the pending earnings into the vault,
- * so the card says how much was added (or, for cents, that the counter restarts) and nobody thinks earnings vanished.
- */
-export function autopilotDoneText(vaultName: string, valueUsd: string | undefined, gainsUsd?: number | null, destination: "wallet" | "vault" = "vault") {
+export type RebalanceDirection = "up" | "down";
+export type RebalanceNotice = {
+  destination?: "wallet" | "vault";
+  direction?: RebalanceDirection | null;
+  gainsAddedUsd?: string | number | null;
+  gainsKeptUsd?: string | number | null;
+};
+
+const usdCents = (value: string | number | null | undefined) => {
+  if (value === null || value === undefined || value === "") return null;
+  const amount = Number(value);
+  return Number.isFinite(amount) && amount >= 0 ? amount.toFixed(2) : null;
+};
+
+/** Personal Telegram receipt: direction icon plus the exact split between reinvested and available earnings. */
+export function autopilotDoneText(vaultName: string, valueUsd: string | undefined, notice: RebalanceNotice = {}) {
+  const destination = notice.destination ?? "vault";
   const value = valueUsd && Number.isFinite(Number(valueUsd)) && Number(valueUsd) > 0 ? `$${Number(valueUsd).toFixed(2)}` : null;
-  return tgCard("🤖", `Piloto automático rebalanceó ${vaultName}`, [
+  const added = usdCents(notice.gainsAddedUsd), kept = usdCents(notice.gainsKeptUsd);
+  const arrow = notice.direction === "up" ? " ↗️" : notice.direction === "down" ? " ↘️" : "";
+  return tgCard("🤖", `Piloto automático rebalanceó ${vaultName}${arrow}`, [
     tgRow("🏦", "Bóveda", vaultName),
-    gainsWorthQuoting(gainsUsd) ? tgRow("💵", destination === "wallet" ? "Intereses disponibles" : "Intereses reinvertidos", `+$${gainsUsd.toFixed(2)}`) : destination === "wallet" ? "💵 Intereses convertidos a dólares digitales disponibles" : "💵 Intereses acumulados reinvertidos",
-    value ? tgRow("📊", "Posición activa", value) : null,
+    added !== null && kept !== null ? tgRow("🔄", "Comisiones reinvertidas", `+$${added}`) : destination === "wallet" ? "💵 Intereses convertidos a dólares digitales disponibles" : "💵 Intereses acumulados reinvertidos",
+    added !== null && kept !== null ? tgRow("💵", "Llegó a disponible", `+$${kept}`) : null,
+    value ? tgRow("📊", "Nueva posición activa", value) : null,
     tgRow("🎯", "Estado", "Centrada en el precio actual"),
     "",
     destination === "wallet" ? "✅ Tus intereses quedan en dólares digitales disponibles en tu billetera; no se reinvirtieron." : "✅ Tu contador de ganancias empieza desde cero porque esos dólares ya están rindiendo.",
@@ -83,6 +97,22 @@ export const vaultTag = (id: string) => ` ·v=${id}`;
 export const vaultFromResult = (r: string | null | undefined) => /·v=([a-z0-9]+)/.exec(r ?? "")?.[1] ?? null;
 /** Persist destination beside the existing result, so delayed confirmations keep the same receipt. */
 export const gainsDestinationFromResult = (r: string | null | undefined): "wallet" | "vault" => /·g=wallet\b/.test(r ?? "") ? "wallet" : "vault";
+export const rebalanceDirectionFromResult = (r: string | null | undefined): RebalanceDirection | null => /·d=up\b/.test(r ?? "") ? "up" : /·d=down\b/.test(r ?? "") ? "down" : null;
+export function rebalanceGainsFromResult(r: string | null | undefined): Pick<RebalanceNotice, "gainsAddedUsd" | "gainsKeptUsd"> {
+  const added = /·a=(\d+(?:\.\d{1,2})?)\b/.exec(r ?? "")?.[1] ?? null;
+  const kept = /·k=(\d+(?:\.\d{1,2})?)\b/.exec(r ?? "")?.[1] ?? null;
+  return { gainsAddedUsd: added, gainsKeptUsd: kept };
+}
+
+/** Server-written receipt metadata survives delayed confirmation without another schema field. */
+export function autopilotReceiptTag(details: RebalanceNotice & { vaultId: string }) {
+  const added = usdCents(details.gainsAddedUsd), kept = usdCents(details.gainsKeptUsd);
+  return vaultTag(details.vaultId)
+    + ` ·g=${details.destination ?? "vault"}`
+    + (details.direction ? ` ·d=${details.direction}` : "")
+    + (added !== null ? ` ·a=${added}` : "")
+    + (kept !== null ? ` ·k=${kept}` : "");
+}
 
 /** Range vaults (GTA6) run on Autopilot by default: turn it on only for wallets that never had a choice recorded; a wallet that switched it off stays off. */
 export function shouldAutoEnableAutopilot(opts: { hasRangePosition: boolean; enabled: boolean | null; enrolled?: boolean }) {

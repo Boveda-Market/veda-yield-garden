@@ -202,10 +202,25 @@ describe("Independent position autopilots", () => {
     const h = harness(); vi.mocked(fetch).mockRejectedValue(new Error("offline"));
     expect(await h.pass()).toBe(0); expect(h.enrollment['enabled']).toBe(true); expect(h.alert).not.toHaveBeenCalled();
   });
-  it("late confirmation is announced once and retains its gains destination", async () => {
-    const h = harness(); h.states.set("gta", pilot("gta", { state: "pending", last_signature: "old", last_valid_block_height: 1000, gains_destination: "wallet", last_gains_usd: 2 }));
+  it("late confirmation is announced once and retains its direction and exact split", async () => {
+    const h = harness(); h.states.set("gta", pilot("gta", { state: "pending", last_signature: "old", last_valid_block_height: 1000, gains_destination: "wallet", last_gains_usd: 2, last_result: "Enviada; confirmando… ·v=gta6 ·g=wallet ·d=down ·a=0.00 ·k=2.00" }));
     mocks.read.mockResolvedValue([]); expect(await h.pass()).toBe(1); expect(await h.pass(start + 60_000)).toBe(0);
-    expect(h.alert).toHaveBeenCalledTimes(1); expect(h.alert.mock.calls[0]?.[1]).toContain("Intereses disponibles");
+    expect(h.alert).toHaveBeenCalledTimes(1);
+    const text = h.alert.mock.calls[0]?.[1] as string;
+    expect(text).toContain("↘️"); expect(text).toContain("Llegó a disponible"); expect(text).toContain("+$2.00"); expect(text).toContain("+$0.00");
+  });
+  it("keeps the direction and exact earnings split in the confirmed Telegram receipt", async () => {
+    const h = harness();
+    mocks.read.mockResolvedValue([{ address: "trump", vaultId: "trump", outOfRange: true, locked: false }]);
+    mocks.quote.mockResolvedValue({ ...quote(), direction: "down", gainsAddedUsd: "0.00", gainsKeptUsd: "6.20" });
+    expect(await h.pass()).toBe(1);
+    const text = h.alert.mock.calls[0]?.[1] as string;
+    expect(text).toContain("↘️");
+    expect(text).toContain("Comisiones reinvertidas");
+    expect(text).toContain("+$0.00");
+    expect(text).toContain("Llegó a disponible");
+    expect(text).toContain("+$6.20");
+    expect(h.states.get("trump")?.last_result).toContain("·d=down ·a=0.00 ·k=6.20");
   });
   it("an ambiguous broadcast stays pending, with the signature stored before sending", async () => {
     const h = harness(); mocks.read.mockImplementation(async () => [{ address: "trump", vaultId: "trump", outOfRange: true, locked: false }]);

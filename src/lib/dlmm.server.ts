@@ -612,6 +612,7 @@ export async function simulateDlmmRebalance(connection: Connection, input: Withd
       usdcLeft: tokenAmount(usdcLeft.toString(), 6), tokenLeft: tokenAmount(tokenLeft.toString(), config.decimals),
       swapped: plan.amountIn === 0n ? "none" : plan.swapForY ? "token" : "usdc",
       bovedaFeeUsdc: tokenAmount(bovedaFee.toString(), 6), gainsAddedUsd: gainsAddedUsd.toFixed(2),
+      direction: fellBelow ? "down" : "up",
       ...(allocation ? { gainsKeptUsd: tokenAmount(allocation.gainsKept.toString(), 6) } : {}),
       message: allocation ? "Rebalanceo verificado: tus intereses se convierten a dólares digitales disponibles en tu billetera y tu posición vuelve a quedar centrada." : "Rebalanceo verificado: tus intereses se reinvierten y tu posición vuelve a quedar centrada.",
       ...(options.prepare ? { prepared: { transaction: Buffer.from(final.tx.serialize()).toString("base64"), expiresAt: startedAt + 45_000, lastValidBlockHeight: block.lastValidBlockHeight, wallet: input.wallet, position: input.position } } : {}),

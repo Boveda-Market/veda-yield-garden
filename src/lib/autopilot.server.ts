@@ -7,7 +7,7 @@ import { strategyCompanion } from "@/lib/strategy-autopilot";
 import { livePairs, type StrategyPair } from "@/lib/strategy-pairs";
 import type { MonitorRow } from "@/lib/status-monitor";
 import { AUTOPILOT_POLICY_ID, AUTOPILOT_PROGRAMS, AUTOPILOT_SIGNER_ID, PRIVY_APP_ID, privyWalletRpc } from "@/lib/privy-signer";
-import { AUTOPILOT_MEMO, AUTOPILOT_FEE_ATA, AUTOPILOT_MAX_IMPACT_PCT, AUTOPILOT_MAX_PER_RUN, autopilotAttemptKey, autopilotPositionDecision, autopilotDoneText, vaultTag, vaultFromResult, gainsDestinationFromResult, onlyAllowedPrograms, withFailure, type AutopilotRow } from "@/lib/autopilot";
+import { AUTOPILOT_MEMO, AUTOPILOT_FEE_ATA, AUTOPILOT_MAX_IMPACT_PCT, AUTOPILOT_MAX_PER_RUN, autopilotAttemptKey, autopilotPositionDecision, autopilotDoneText, autopilotReceiptTag, vaultFromResult, gainsDestinationFromResult, rebalanceDirectionFromResult, rebalanceGainsFromResult, onlyAllowedPrograms, withFailure, type AutopilotRow, type RebalanceNotice } from "@/lib/autopilot";
 
 type Db = { from: (t: string) => any };
 type Enrollment = AutopilotRow & { last_result?: string | null; wallet: string; privy_user_id: string; wallet_id: string };
@@ -81,11 +81,19 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
       };
       const confirmed = async (row: PositionPilot, valueUsd?: string) => {
         // Persist before notification: subsequent runs cannot announce the same receipt twice.
-        const result = "Rebalanceada" + vaultTag(row.vault_id) + ` ·g=${row.gains_destination}`;
+        const parsed = rebalanceGainsFromResult(row.last_result);
+        const legacy = row.last_gains_usd != null && Number.isFinite(Number(row.last_gains_usd)) ? Number(row.last_gains_usd) : null;
+        const notice: RebalanceNotice = {
+          destination: row.gains_destination,
+          direction: rebalanceDirectionFromResult(row.last_result),
+          gainsAddedUsd: parsed.gainsAddedUsd ?? (row.gains_destination === "vault" ? legacy : legacy !== null ? 0 : null),
+          gainsKeptUsd: parsed.gainsKeptUsd ?? (row.gains_destination === "wallet" ? legacy : legacy !== null ? 0 : null),
+        };
+        const result = "Rebalanceada" + autopilotReceiptTag({ vaultId: row.vault_id, ...notice });
         await save(row, { state: "confirmed", last_rebalance_at: iso, last_result: result });
         await saveWallet(e.wallet, { last_rebalance_at: iso, last_signature: row.last_signature, last_result: result, last_gains_usd: row.last_gains_usd });
         await clearClocks(row.position);
-        await opts.alert(e.privy_user_id, autopilotDoneText(opts.vaultName(row.vault_id), valueUsd, row.last_gains_usd != null ? Number(row.last_gains_usd) : null, row.gains_destination), { text: "👀 Ver Mi Billetera", url: "https://bovedamarket.app/wallet" }).catch(() => undefined);
+        await opts.alert(e.privy_user_id, autopilotDoneText(opts.vaultName(row.vault_id), valueUsd, notice), { text: "👀 Ver Mi Billetera", url: "https://bovedamarket.app/wallet" }).catch(() => undefined);
         done++;
       };
       const positions = await readDlmmPositions(connection, new PublicKey(e.wallet)).catch(() => null);
@@ -205,7 +213,14 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           if (owns.error || !owns.data) break;
           const signature = bs58.encode(signatureBytes);
           if (useCross && cross) await cross.bind(signature, tx.message.recentBlockhash, height);
-          await save(row, { state: "pending", last_signature: signature, blockhash: tx.message.recentBlockhash, last_valid_block_height: height, submitted_at: new Date().toISOString(), last_gains_usd: quote.gainsKeptUsd != null ? Number(quote.gainsKeptUsd) : quote.gainsAddedUsd != null ? Number(quote.gainsAddedUsd) : null, gains_destination: quote.gainsKeptUsd !== undefined ? "wallet" : "vault", last_result: "Enviada; confirmando…" + vaultTag(p.vaultId) });
+          const destination = quote.gainsKeptUsd !== undefined ? "wallet" as const : "vault" as const;
+          const notice: RebalanceNotice = {
+            destination,
+            direction: quote.direction ?? null,
+            gainsAddedUsd: quote.gainsAddedUsd ?? null,
+            gainsKeptUsd: quote.gainsKeptUsd ?? (quote.gainsAddedUsd != null ? 0 : null),
+          };
+          await save(row, { state: "pending", last_signature: signature, blockhash: tx.message.recentBlockhash, last_valid_block_height: height, submitted_at: new Date().toISOString(), last_gains_usd: quote.gainsKeptUsd != null ? Number(quote.gainsKeptUsd) : quote.gainsAddedUsd != null ? Number(quote.gainsAddedUsd) : null, gains_destination: destination, last_result: "Enviada; confirmando…" + autopilotReceiptTag({ vaultId: p.vaultId, ...notice }) });
           // Signature and validity are durable BEFORE sending; ambiguous sends stay pending.
           const bytes = Buffer.from(signed, "base64");
           await connection.sendRawTransaction(bytes, { skipPreflight: false, maxRetries: 3 }).catch(() => undefined);

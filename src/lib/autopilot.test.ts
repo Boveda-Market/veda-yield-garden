@@ -1,12 +1,17 @@
 import { describe, it, expect } from "vitest";
 
-import { rebalanceGainsUsd, autopilotNotice, gainsDestinationFromResult } from "./autopilot";
+import { rebalanceGainsUsd, autopilotNotice, gainsDestinationFromResult, rebalanceDirectionFromResult, rebalanceGainsFromResult, autopilotReceiptTag } from "./autopilot";
 describe("rebalance earnings destination", () => {
   it("retains the downward wallet destination across delayed confirmation records", () => {
     expect(gainsDestinationFromResult("[1] Sin confirmación ·v=btc ·g=wallet")).toBe("wallet");
     expect(gainsDestinationFromResult("Rebalanceada ·v=btc ·g=vault")).toBe("vault");
     const now = Date.parse("2026-11-24T16:00:00Z");
     expect(autopilotNotice({ enabled: true, enabledAt: null, lastRebalanceAt: new Date(now - 60_000).toISOString(), lastGainsUsd: 30, lastGainsDestination: "wallet" }, now)?.gainsDestination).toBe("wallet");
+  });
+  it("round-trips direction and both exact amounts in a delayed receipt", () => {
+    const tag = autopilotReceiptTag({ vaultId: "btc", destination: "wallet", direction: "down", gainsAddedUsd: 0, gainsKeptUsd: "6.20" });
+    expect(rebalanceDirectionFromResult(tag)).toBe("down");
+    expect(rebalanceGainsFromResult(tag)).toEqual({ gainsAddedUsd: "0.00", gainsKeptUsd: "6.20" });
   });
 });
 describe("rebalance absorbs wallet leftovers", () => {

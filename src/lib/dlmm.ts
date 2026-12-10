@@ -155,5 +155,7 @@ export type RebalanceResult = {
   gainsAddedUsd?: string;
   /** Protected net earnings delivered as available USDC on a downward range exit. */
   gainsKeptUsd?: string;
+  /** Direction in which the market price left the position's previous range. */
+  direction?: "up" | "down";
   prepared?: { transaction: string; expiresAt: number; lastValidBlockHeight: number; wallet: string; position: string };
 };

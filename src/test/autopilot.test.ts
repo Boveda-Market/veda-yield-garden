@@ -57,25 +57,40 @@ describe("Autopilot default for range vaults", () => {
 });
 
 describe("Autopilot rebalance notice explains the harvested earnings", () => {
-  it("quotes the exact amount from $0.50 up (Telegram and bell)", () => {
-    const text = autopilotDoneText("Bóveda GTA6", "250.00", 8.45);
+  it("uses only an up arrow and quotes the exact reinvested/available split", () => {
+    const text = autopilotDoneText("Bóveda GTA6", "250.00", { destination: "vault", direction: "up", gainsAddedUsd: 8.45, gainsKeptUsd: 0 });
+    expect(text).toContain("Piloto automático rebalanceó Bóveda GTA6 ↗️");
+    expect(text).toContain("Comisiones reinvertidas");
     expect(text).toContain("+$8.45");
+    expect(text).toContain("Llegó a disponible");
+    expect(text).toContain("+$0.00");
+    expect(text).toContain("Nueva posición activa");
+    expect(text).not.toContain("Movimiento");
     expect(text).toContain("empieza desde cero");
     expect(autopilotNotice({ enabled: true, enabledAt: null, lastRebalanceAt: ago(5), lastGainsUsd: 0.5 }, now)?.gainsUsd).toBe(0.5);
   });
-  it("uses the short reassuring message for cents or unknown amounts", () => {
-    for (const g of [0.49, 0, null, undefined]) {
-      const text = autopilotDoneText("Bóveda GTA6", "250.00", g);
+  it("uses only a down arrow and shows exact cents instead of hiding them", () => {
+    const text = autopilotDoneText("Bóveda GTA6", "250.00", { destination: "wallet", direction: "down", gainsAddedUsd: 0, gainsKeptUsd: 0.49 });
+    expect(text).toContain("Piloto automático rebalanceó Bóveda GTA6 ↘️");
+    expect(text).toContain("Comisiones reinvertidas");
+    expect(text).toContain("+$0.00");
+    expect(text).toContain("Llegó a disponible");
+    expect(text).toContain("+$0.49");
+    expect(text).not.toContain("Movimiento");
+    expect(autopilotNotice({ enabled: true, enabledAt: null, lastRebalanceAt: ago(5), lastGainsUsd: 0.2 }, now)?.gainsUsd).toBeNull();
+  });
+  it("keeps the short reassuring fallback when an old receipt has no amounts", () => {
+    for (const destination of ["vault", "wallet"] as const) {
+      const text = autopilotDoneText("Bóveda GTA6", "250.00", { destination });
       expect(text).toContain("No tienes que hacer ninguna acción");
       expect(text).not.toContain("+$");
     }
-    expect(autopilotNotice({ enabled: true, enabledAt: null, lastRebalanceAt: ago(5), lastGainsUsd: 0.2 }, now)?.gainsUsd).toBeNull();
   });
 });
 
 describe("Autopilot notice names the vault", () => {
   it("title and breakdown include the vault name and active value", () => {
-    const text = autopilotDoneText("Bóveda DCTY", "118.25", 0.6);
+    const text = autopilotDoneText("Bóveda DCTY", "118.25", { direction: "up", gainsAddedUsd: 0.6, gainsKeptUsd: 0 });
     expect(text).toContain("rebalanceó Bóveda DCTY");
     expect(text).toContain("$118.25");
   });

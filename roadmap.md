@@ -1,5 +1,9 @@
 # Roadmap
 
+## Avisos de Telegram del Piloto automático
+- [x] Mostrar solo ↗️/↘️ según la salida del rango y el desglose exacto entre comisiones reinvertidas y disponibles.
+- [x] Conservar dirección e importes durante confirmaciones tardías; 62 pruebas y compilación correctas, sin ejecutar movimientos reales.
+
 ## Artículo: liquidez diaria vs. plazos fijos
 - [x] Redactar opción A ES/EN con fuentes, comparación, riesgos y contexto de «liquidez diária» en Brasil para atraer lectores.
 - [x] Generar portada editorial, registrar páginas y comprobar celular/escritorio en ambos idiomas; 26 pruebas pasan, portada y guía de salida verificadas sin errores.

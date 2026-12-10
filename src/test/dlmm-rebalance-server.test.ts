@@ -76,6 +76,7 @@ describe("complete range rebalance preparation", () => {
       const f = fixture(id, false);
       const result = await simulateDlmmRebalance(f.connection, f.input, { prepare: true, maxImpactPct: 1.5 });
       expect(result.success).toBe(true);
+      expect(result.direction).toBe("down");
       expect(result.gainsAddedUsd).toBe("0.00");
       expect(Number(result.gainsKeptUsd)).toBe((30_000_000 - Number(f.bovedaFee)) / 1e6);
       expect(f.pool.swap).toHaveBeenCalledWith(expect.objectContaining({ inAmount: new BN("119500000") }));
@@ -91,6 +92,7 @@ describe("complete range rebalance preparation", () => {
       const f = fixture(id, true);
       const result = await simulateDlmmRebalance(f.connection, f.input, { prepare: true, maxImpactPct: 1.5 });
       expect(result.success).toBe(true);
+      expect(result.direction).toBe("up");
       expect(result.gainsKeptUsd).toBeUndefined();
       expect(Number(result.gainsAddedUsd)).toBeCloseTo((30_000_000 - Number(f.bovedaFee)) / 1e6, 2);
       expect(Number(result.valueUsd)).toBeGreaterThan(200);
@@ -102,6 +104,7 @@ describe("complete range rebalance preparation", () => {
       const f = fixture(id, false);
       const result = await simulateDlmmRebalance(f.connection, f.input, { prepare: true, reinvestFalling: true });
       expect(result.success).toBe(true);
+      expect(result.direction).toBe("down");
       expect(result.gainsKeptUsd).toBeUndefined();
       expect(Number(result.gainsAddedUsd)).toBeCloseTo((30_000_000 - Number(f.bovedaFee)) / 1e6, 2);
       expect(result.message).toContain("se reinvierten");
@@ -113,6 +116,7 @@ describe("complete range rebalance preparation", () => {
       const f = fixture(id, false);
       const result = await simulateDlmmRebalance(f.connection, f.input, { prepare: true, reinvestFalling: true });
       expect(result.success).toBe(true);
+      expect(result.direction).toBe("down");
       expect(result.gainsAddedUsd).toBe("0.00");
       expect(Number(result.gainsKeptUsd)).toBe((30_000_000 - Number(f.bovedaFee)) / 1e6);
     });
