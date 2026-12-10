@@ -1,5 +1,9 @@
 # Roadmap
 
+## Artículo: Money Market Account y bóvedas digitales
+- [x] Redactar opción C con fórmula AIDA en ES/EN, diferenciando cuenta bancaria, fondo money market y bóveda inteligente con fuentes oficiales y riesgos.
+- [x] Registrar portada editorial, páginas bilingües, catálogo y metadatos; navegación desde el blog, tabla móvil y lectura ES/EN verificadas en celular y escritorio, sin desbordes ni errores; 26 pruebas pasan y compilación correcta. Sin publicar.
+
 ## Avisos de Telegram del Piloto automático
 - [x] Mostrar solo ↗️/↘️ según la salida del rango y el desglose exacto entre comisiones reinvertidas y disponibles.
 - [x] Conservar dirección e importes durante confirmaciones tardías; 62 pruebas y compilación correctas, sin ejecutar movimientos reales.

@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/que-es-money-market-account-vs-bovedas-digitales", toEn: "/en/blog/what-is-a-money-market-account-vs-digital-vaults", date: "2026-12-10", minutes: 5, author: "sofia",
+    category: "Ahorro", categoryEn: "Savings",
+    title: "Qué es una Money Market Account y por qué la nueva generación prefiere bóvedas digitales desde el celular",
+    titleEn: "What Is a Money Market Account and Why People Are Choosing Digital Vaults on Their Phone",
+    desc: "Money Market Account, fondo money market o bóveda inteligente: diferencias en seguro FDIC, intereses, mínimos, acceso y riesgos, con un camino práctico desde $20.",
+    descEn: "Money Market Account, money market fund or smart vault: compare FDIC insurance, earnings, minimums, access and risks, with a practical path from $20.",
+  },
+  {
     to: "/blog/liquidez-diaria-vs-plazos-fijos", toEn: "/en/blog/daily-liquidity-vs-fixed-term-deposits", date: "2026-12-09", minutes: 6, author: "sofia",
     category: "Ahorro", categoryEn: "Savings",
     title: "Liquidez diaria vs. plazos fijos: por qué no deberías congelar todos tus ahorros para buscar rendimiento",

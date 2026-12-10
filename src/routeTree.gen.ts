@@ -115,6 +115,7 @@ import { Route as BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRouteI
 import { Route as BlogQueEsElPanYSnapPuertoRicoRouteImport } from './routes/blog/que-es-el-pan-y-snap-puerto-rico'
 import { Route as BlogQueEsGta6CoinRouteImport } from './routes/blog/que-es-gta6-coin'
 import { Route as BlogQueEsLiquidezDolaresCuentaAppRouteImport } from './routes/blog/que-es-liquidez-dolares-cuenta-app'
+import { Route as BlogQueEsMoneyMarketAccountVsBovedasDigitalesRouteImport } from './routes/blog/que-es-money-market-account-vs-bovedas-digitales'
 import { Route as BlogQueHacerDespuesDeGanarEnUnCasinoRouteImport } from './routes/blog/que-hacer-despues-de-ganar-en-un-casino'
 import { Route as BlogQuePasaConMiDineroSiBovedaDesapareceRouteImport } from './routes/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
 import { Route as BlogQuePidenParaUnPrestamoRapidoPuertoRicoRouteImport } from './routes/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
@@ -258,6 +259,7 @@ import { Route as EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRouteImport }
 import { Route as EnBlogTravelSavingsDominicanRepublicDollarsEurosRouteImport } from './routes/en/blog/travel-savings-dominican-republic-dollars-euros'
 import { Route as EnBlogUsDollarToColombianPesoRouteImport } from './routes/en/blog/us-dollar-to-colombian-peso'
 import { Route as EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRouteImport } from './routes/en/blog/what-happens-to-my-money-if-boveda-disappears'
+import { Route as EnBlogWhatIsAMoneyMarketAccountVsDigitalVaultsRouteImport } from './routes/en/blog/what-is-a-money-market-account-vs-digital-vaults'
 import { Route as EnBlogWhatIsGta6CoinRouteImport } from './routes/en/blog/what-is-gta6-coin'
 import { Route as EnBlogWhatIsLiquidityBankAccountAppRouteImport } from './routes/en/blog/what-is-liquidity-bank-account-app'
 import { Route as EnBlogWhatIsPanVsSnapPuertoRicoRouteImport } from './routes/en/blog/what-is-pan-vs-snap-puerto-rico'
@@ -905,6 +907,12 @@ const BlogQueEsLiquidezDolaresCuentaAppRoute =
   BlogQueEsLiquidezDolaresCuentaAppRouteImport.update({
     id: '/blog/que-es-liquidez-dolares-cuenta-app',
     path: '/blog/que-es-liquidez-dolares-cuenta-app',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogQueEsMoneyMarketAccountVsBovedasDigitalesRoute =
+  BlogQueEsMoneyMarketAccountVsBovedasDigitalesRouteImport.update({
+    id: '/blog/que-es-money-market-account-vs-bovedas-digitales',
+    path: '/blog/que-es-money-market-account-vs-bovedas-digitales',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogQueHacerDespuesDeGanarEnUnCasinoRoute =
@@ -1723,6 +1731,12 @@ const EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute =
     path: '/en/blog/what-happens-to-my-money-if-boveda-disappears',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogWhatIsAMoneyMarketAccountVsDigitalVaultsRoute =
+  EnBlogWhatIsAMoneyMarketAccountVsDigitalVaultsRouteImport.update({
+    id: '/en/blog/what-is-a-money-market-account-vs-digital-vaults',
+    path: '/en/blog/what-is-a-money-market-account-vs-digital-vaults',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogWhatIsGta6CoinRoute = EnBlogWhatIsGta6CoinRouteImport.update({
   id: '/en/blog/what-is-gta6-coin',
   path: '/en/blog/what-is-gta6-coin',
@@ -2144,6 +2158,7 @@ export interface FileRoutesByFullPath {
   '/blog/que-es-el-pan-y-snap-puerto-rico': typeof BlogQueEsElPanYSnapPuertoRicoRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
+  '/blog/que-es-money-market-account-vs-bovedas-digitales': typeof BlogQueEsMoneyMarketAccountVsBovedasDigitalesRoute
   '/blog/que-hacer-despues-de-ganar-en-un-casino': typeof BlogQueHacerDespuesDeGanarEnUnCasinoRoute
   '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   '/blog/que-piden-para-un-prestamo-rapido-puerto-rico': typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
@@ -2287,6 +2302,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/us-dollar-to-colombian-peso': typeof EnBlogUsDollarToColombianPesoRoute
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
+  '/en/blog/what-is-a-money-market-account-vs-digital-vaults': typeof EnBlogWhatIsAMoneyMarketAccountVsDigitalVaultsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-liquidity-bank-account-app': typeof EnBlogWhatIsLiquidityBankAccountAppRoute
   '/en/blog/what-is-pan-vs-snap-puerto-rico': typeof EnBlogWhatIsPanVsSnapPuertoRicoRoute
@@ -2450,6 +2466,7 @@ export interface FileRoutesByTo {
   '/blog/que-es-el-pan-y-snap-puerto-rico': typeof BlogQueEsElPanYSnapPuertoRicoRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
+  '/blog/que-es-money-market-account-vs-bovedas-digitales': typeof BlogQueEsMoneyMarketAccountVsBovedasDigitalesRoute
   '/blog/que-hacer-despues-de-ganar-en-un-casino': typeof BlogQueHacerDespuesDeGanarEnUnCasinoRoute
   '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   '/blog/que-piden-para-un-prestamo-rapido-puerto-rico': typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
@@ -2593,6 +2610,7 @@ export interface FileRoutesByTo {
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/us-dollar-to-colombian-peso': typeof EnBlogUsDollarToColombianPesoRoute
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
+  '/en/blog/what-is-a-money-market-account-vs-digital-vaults': typeof EnBlogWhatIsAMoneyMarketAccountVsDigitalVaultsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-liquidity-bank-account-app': typeof EnBlogWhatIsLiquidityBankAccountAppRoute
   '/en/blog/what-is-pan-vs-snap-puerto-rico': typeof EnBlogWhatIsPanVsSnapPuertoRicoRoute
@@ -2757,6 +2775,7 @@ export interface FileRoutesById {
   '/blog/que-es-el-pan-y-snap-puerto-rico': typeof BlogQueEsElPanYSnapPuertoRicoRoute
   '/blog/que-es-gta6-coin': typeof BlogQueEsGta6CoinRoute
   '/blog/que-es-liquidez-dolares-cuenta-app': typeof BlogQueEsLiquidezDolaresCuentaAppRoute
+  '/blog/que-es-money-market-account-vs-bovedas-digitales': typeof BlogQueEsMoneyMarketAccountVsBovedasDigitalesRoute
   '/blog/que-hacer-despues-de-ganar-en-un-casino': typeof BlogQueHacerDespuesDeGanarEnUnCasinoRoute
   '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   '/blog/que-piden-para-un-prestamo-rapido-puerto-rico': typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
@@ -2900,6 +2919,7 @@ export interface FileRoutesById {
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/us-dollar-to-colombian-peso': typeof EnBlogUsDollarToColombianPesoRoute
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
+  '/en/blog/what-is-a-money-market-account-vs-digital-vaults': typeof EnBlogWhatIsAMoneyMarketAccountVsDigitalVaultsRoute
   '/en/blog/what-is-gta6-coin': typeof EnBlogWhatIsGta6CoinRoute
   '/en/blog/what-is-liquidity-bank-account-app': typeof EnBlogWhatIsLiquidityBankAccountAppRoute
   '/en/blog/what-is-pan-vs-snap-puerto-rico': typeof EnBlogWhatIsPanVsSnapPuertoRicoRoute
@@ -3065,6 +3085,7 @@ export interface FileRouteTypes {
     | '/blog/que-es-el-pan-y-snap-puerto-rico'
     | '/blog/que-es-gta6-coin'
     | '/blog/que-es-liquidez-dolares-cuenta-app'
+    | '/blog/que-es-money-market-account-vs-bovedas-digitales'
     | '/blog/que-hacer-despues-de-ganar-en-un-casino'
     | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
     | '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
@@ -3208,6 +3229,7 @@ export interface FileRouteTypes {
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/us-dollar-to-colombian-peso'
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
+    | '/en/blog/what-is-a-money-market-account-vs-digital-vaults'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-liquidity-bank-account-app'
     | '/en/blog/what-is-pan-vs-snap-puerto-rico'
@@ -3371,6 +3393,7 @@ export interface FileRouteTypes {
     | '/blog/que-es-el-pan-y-snap-puerto-rico'
     | '/blog/que-es-gta6-coin'
     | '/blog/que-es-liquidez-dolares-cuenta-app'
+    | '/blog/que-es-money-market-account-vs-bovedas-digitales'
     | '/blog/que-hacer-despues-de-ganar-en-un-casino'
     | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
     | '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
@@ -3514,6 +3537,7 @@ export interface FileRouteTypes {
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/us-dollar-to-colombian-peso'
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
+    | '/en/blog/what-is-a-money-market-account-vs-digital-vaults'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-liquidity-bank-account-app'
     | '/en/blog/what-is-pan-vs-snap-puerto-rico'
@@ -3677,6 +3701,7 @@ export interface FileRouteTypes {
     | '/blog/que-es-el-pan-y-snap-puerto-rico'
     | '/blog/que-es-gta6-coin'
     | '/blog/que-es-liquidez-dolares-cuenta-app'
+    | '/blog/que-es-money-market-account-vs-bovedas-digitales'
     | '/blog/que-hacer-despues-de-ganar-en-un-casino'
     | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
     | '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
@@ -3820,6 +3845,7 @@ export interface FileRouteTypes {
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/us-dollar-to-colombian-peso'
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
+    | '/en/blog/what-is-a-money-market-account-vs-digital-vaults'
     | '/en/blog/what-is-gta6-coin'
     | '/en/blog/what-is-liquidity-bank-account-app'
     | '/en/blog/what-is-pan-vs-snap-puerto-rico'
@@ -3984,6 +4010,7 @@ export interface RootRouteChildren {
   BlogQueEsElPanYSnapPuertoRicoRoute: typeof BlogQueEsElPanYSnapPuertoRicoRoute
   BlogQueEsGta6CoinRoute: typeof BlogQueEsGta6CoinRoute
   BlogQueEsLiquidezDolaresCuentaAppRoute: typeof BlogQueEsLiquidezDolaresCuentaAppRoute
+  BlogQueEsMoneyMarketAccountVsBovedasDigitalesRoute: typeof BlogQueEsMoneyMarketAccountVsBovedasDigitalesRoute
   BlogQueHacerDespuesDeGanarEnUnCasinoRoute: typeof BlogQueHacerDespuesDeGanarEnUnCasinoRoute
   BlogQuePasaConMiDineroSiBovedaDesapareceRoute: typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute: typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
@@ -4127,6 +4154,7 @@ export interface RootRouteChildren {
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute: typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   EnBlogUsDollarToColombianPesoRoute: typeof EnBlogUsDollarToColombianPesoRoute
   EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute: typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
+  EnBlogWhatIsAMoneyMarketAccountVsDigitalVaultsRoute: typeof EnBlogWhatIsAMoneyMarketAccountVsDigitalVaultsRoute
   EnBlogWhatIsGta6CoinRoute: typeof EnBlogWhatIsGta6CoinRoute
   EnBlogWhatIsLiquidityBankAccountAppRoute: typeof EnBlogWhatIsLiquidityBankAccountAppRoute
   EnBlogWhatIsPanVsSnapPuertoRicoRoute: typeof EnBlogWhatIsPanVsSnapPuertoRicoRoute
@@ -4927,6 +4955,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/que-es-liquidez-dolares-cuenta-app'
       fullPath: '/blog/que-es-liquidez-dolares-cuenta-app'
       preLoaderRoute: typeof BlogQueEsLiquidezDolaresCuentaAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/que-es-money-market-account-vs-bovedas-digitales': {
+      id: '/blog/que-es-money-market-account-vs-bovedas-digitales'
+      path: '/blog/que-es-money-market-account-vs-bovedas-digitales'
+      fullPath: '/blog/que-es-money-market-account-vs-bovedas-digitales'
+      preLoaderRoute: typeof BlogQueEsMoneyMarketAccountVsBovedasDigitalesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/que-hacer-despues-de-ganar-en-un-casino': {
@@ -5930,6 +5965,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/what-is-a-money-market-account-vs-digital-vaults': {
+      id: '/en/blog/what-is-a-money-market-account-vs-digital-vaults'
+      path: '/en/blog/what-is-a-money-market-account-vs-digital-vaults'
+      fullPath: '/en/blog/what-is-a-money-market-account-vs-digital-vaults'
+      preLoaderRoute: typeof EnBlogWhatIsAMoneyMarketAccountVsDigitalVaultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/what-is-gta6-coin': {
       id: '/en/blog/what-is-gta6-coin'
       path: '/en/blog/what-is-gta6-coin'
@@ -6460,6 +6502,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogQueEsGta6CoinRoute: BlogQueEsGta6CoinRoute,
   BlogQueEsLiquidezDolaresCuentaAppRoute:
     BlogQueEsLiquidezDolaresCuentaAppRoute,
+  BlogQueEsMoneyMarketAccountVsBovedasDigitalesRoute:
+    BlogQueEsMoneyMarketAccountVsBovedasDigitalesRoute,
   BlogQueHacerDespuesDeGanarEnUnCasinoRoute:
     BlogQueHacerDespuesDeGanarEnUnCasinoRoute,
   BlogQuePasaConMiDineroSiBovedaDesapareceRoute:
@@ -6662,6 +6706,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogUsDollarToColombianPesoRoute: EnBlogUsDollarToColombianPesoRoute,
   EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute:
     EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute,
+  EnBlogWhatIsAMoneyMarketAccountVsDigitalVaultsRoute:
+    EnBlogWhatIsAMoneyMarketAccountVsDigitalVaultsRoute,
   EnBlogWhatIsGta6CoinRoute: EnBlogWhatIsGta6CoinRoute,
   EnBlogWhatIsLiquidityBankAccountAppRoute:
     EnBlogWhatIsLiquidityBankAccountAppRoute,

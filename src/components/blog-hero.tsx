@@ -8,6 +8,7 @@ import phoneCover from "@/assets/blog/ink-phone.jpg.asset.json";
 import poolCover from "@/assets/blog/ink-pool.jpg.asset.json";
 import privacyCover from "@/assets/blog/ink-privacy.jpg.asset.json";
 import swingsCover from "@/assets/blog/ink-swings.jpg.asset.json";
+import moneyMarketCover from "@/assets/blog/money-market-digital-vaults-cover.jpg.asset.json";
 import dailyLiquidityCover from "@/assets/blog/daily-liquidity-cover.jpg.asset.json";
 import cryptoDollarCover from "@/assets/blog/crypto-dollar-argentina-cover.jpg.asset.json";
 import bitcoinPriceCover from "@/assets/blog/bitcoin-price-volatility-cover.jpg.asset.json";
@@ -85,9 +86,10 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/que-es-money-market-account-vs-bovedas-digitales": "moneymarket",
   "/blog/liquidez-diaria-vs-plazos-fijos": "dailyliquidity",
   "/blog/dolar-cripto-argentina-que-es-cotizacion-intereses": "cryptodollar",
   "/blog/precio-bitcoin-volatilidad-comisiones-boveda": "bitcoinprice",
@@ -250,6 +252,13 @@ const COVERS: Record<Scene, Cover> = {
     altEn: "Ink-and-watercolor illustration: a person compares a personal key with an institutional reserve, both linked to Bitcoin, in front of a conceptual quantum computer.",
     capEs: "Escena conceptual: cambia quién coordina la custodia, no desaparece el riesgo criptográfico.",
     capEn: "Conceptual scene: custody coordination changes; cryptographic risk does not disappear.",
+  },
+  moneymarket: {
+    url: moneyMarketCover.url, width: 1672, height: 940,
+    altEs: "Ilustración en tinta y acuarela: una persona frente a un banco Money Market sostiene un celular con una bóveda transparente, monedas de dólar y una planta; un billete de $20 está sobre la mesa.",
+    altEn: "Ink-and-watercolor illustration: a person across from a Money Market bank holds a phone showing a transparent vault with dollar coins and a plant; a $20 bill rests on the table.",
+    capEs: "Escena conceptual: la comodidad del celular no cambia las protecciones ni los riesgos de cada producto.",
+    capEn: "Conceptual scene: phone convenience does not change each product’s protections or risks.",
   },
   dailyliquidity: {
     url: dailyLiquidityCover.url, width: 1920, height: 1008,
