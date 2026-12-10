@@ -57,13 +57,13 @@ describe("Autopilot default for range vaults", () => {
 });
 
 describe("Autopilot rebalance notice explains the harvested earnings", () => {
-  it("uses only an up arrow and quotes the exact reinvested/available split", () => {
+  it("uses only an up arrow and omits zero available earnings", () => {
     const text = autopilotDoneText("Bóveda GTA6", "250.00", { destination: "vault", direction: "up", gainsAddedUsd: 8.45, gainsKeptUsd: 0 });
     expect(text).toContain("Piloto automático rebalanceó Bóveda GTA6 ↗️");
     expect(text).toContain("Comisiones reinvertidas");
     expect(text).toContain("+$8.45");
-    expect(text).toContain("Llegó a disponible");
-    expect(text).toContain("+$0.00");
+    expect(text).not.toContain("Llegó a disponible");
+    expect(text).not.toContain("+$0.00");
     expect(text).toContain("Nueva posición activa");
     expect(text).not.toContain("Movimiento");
     expect(text).toContain("empieza desde cero");
@@ -85,6 +85,11 @@ describe("Autopilot rebalance notice explains the harvested earnings", () => {
       expect(text).toContain("No tienes que hacer ninguna acción");
       expect(text).not.toContain("+$");
     }
+  });
+  it("shows available earnings from one cent and hides amounts rounded to zero", () => {
+    const notice = { destination: "wallet" as const, direction: "down" as const, gainsAddedUsd: 0 };
+    expect(autopilotDoneText("Bóveda GTA6", "250.00", { ...notice, gainsKeptUsd: 0.01 })).toContain("+$0.01");
+    expect(autopilotDoneText("Bóveda GTA6", "250.00", { ...notice, gainsKeptUsd: 0.004 })).not.toContain("Llegó a disponible");
   });
 });
 

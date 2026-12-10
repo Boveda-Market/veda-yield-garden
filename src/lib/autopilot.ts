@@ -83,7 +83,7 @@ export function autopilotDoneText(vaultName: string, valueUsd: string | undefine
   return tgCard("🤖", `Piloto automático rebalanceó ${vaultName}${arrow}`, [
     tgRow("🏦", "Bóveda", vaultName),
     added !== null && kept !== null ? tgRow("🔄", "Comisiones reinvertidas", `+$${added}`) : destination === "wallet" ? "💵 Intereses convertidos a dólares digitales disponibles" : "💵 Intereses acumulados reinvertidos",
-    added !== null && kept !== null ? tgRow("💵", "Llegó a disponible", `+$${kept}`) : null,
+    added !== null && kept !== null && Number(kept) > 0 ? tgRow("💵", "Llegó a disponible", `+$${kept}`) : null,
     value ? tgRow("📊", "Nueva posición activa", value) : null,
     tgRow("🎯", "Estado", "Centrada en el precio actual"),
     "",
