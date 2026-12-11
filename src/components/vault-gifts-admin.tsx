@@ -2,11 +2,15 @@ import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2 } from "lucide-react";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
+import { useRealWallet } from "@/hooks/use-real-wallet";
+import { decimalToUnits } from "@/lib/onboarding";
+import { giftFundingShortfall } from "@/lib/gift-funding";
+import { BuyUsdc } from "@/components/buy-usdc";
 import { notify } from "@/lib/notify";
 import { confirmVaultGiftCancellation, confirmVaultGiftFunding, createVaultGift, listVaultGifts, prepareVaultGiftCancellation, prepareVaultGiftFunding, quoteVaultGift } from "@/lib/vault-gifts.functions";
 import { newVaultGiftClaimToken, type VaultGiftDto, type VaultGiftQuote, type VaultGiftReceipt } from "@/lib/vault-gifts";
 import trumpLogo from "@/assets/trump-logo.png";
-import { ArrowRight, Check, Copy, Gift, Mail, MessageCircle, Share2, ShieldCheck, Trash2 } from "lucide-react";
+import { ArrowRight, Check, Copy, CreditCard, Gift, Mail, MessageCircle, Share2, ShieldCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TapAmount } from "@/components/ui/tap-amount";
@@ -50,6 +54,8 @@ async function pollReceipt(check: () => Promise<VaultGiftReceipt>): Promise<Vaul
 export function VaultGiftsAdmin() {
   const t = useT();
   const session = useBovedaSession();
+  const wallet = useRealWallet(session.walletAddress);
+  const available = wallet.data?.success ? decimalToUnits(wallet.data.data.usdc, 6) : null;
   const quoteFn = useServerFn(quoteVaultGift), createFn = useServerFn(createVaultGift), listFn = useServerFn(listVaultGifts);
   const prepareFn = useServerFn(prepareVaultGiftFunding), confirmFn = useServerFn(confirmVaultGiftFunding);
   const prepareCancelFn = useServerFn(prepareVaultGiftCancellation), confirmCancelFn = useServerFn(confirmVaultGiftCancellation);
@@ -64,10 +70,18 @@ export function VaultGiftsAdmin() {
   const [sharing, setSharing] = useState<VaultGiftDto | null>(null);
   const [cancelling, setCancelling] = useState<VaultGiftDto | null>(null);
   const [cancelBusy, setCancelBusy] = useState(false);
+  const [buy, setBuy] = useState(0);
   const update = <K extends keyof GiftDraft>(key: K, value: GiftDraft[K]) => setDraft((previous) => ({ ...previous, [key]: value }));
   const valid = validGiftDraft(draft);
   const badEmail = draft.email.trim() !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim());
   const busy = step !== "idle";
+  const missing = giftFundingShortfall(quote ? BigInt(quote.totalMicro) : null, available);
+
+  useEffect(() => {
+    if (!open || done || busy) return;
+    const timer = setInterval(() => { void wallet.refetch(); }, 5000);
+    return () => clearInterval(timer);
+  }, [open, done, busy, wallet.refetch]);
 
   const refresh = useCallback(async () => { try { setGifts(await listFn({ data: {} })); } catch { /* list stays as last read */ } }, [listFn]);
   useEffect(() => { void refresh(); }, [refresh]);
@@ -78,12 +92,12 @@ export function VaultGiftsAdmin() {
     setQuote(null); setQuoteError(false);
     const timer = setTimeout(() => { quoteFn({ data: { vault: draft.vault, amount: draft.amount } }).then((q) => { if (live) setQuote(q); }).catch(() => { if (live) setQuoteError(true); }); }, 400);
     return () => { live = false; clearTimeout(timer); };
-  }, [open, done, draft.amount, draft.vault, quoteFn]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, done, draft.amount, draft.vault, quoteFn, available]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const start = () => { setDraft(initialGiftDraft()); setDone(null); setError(null); setStep("idle"); setOpen(true); };
 
   const send = async () => {
-    if (!valid || !quote || !session.walletAddress) return;
+    if (!valid || !quote || !session.walletAddress || missing !== 0n || busy) return;
     setError(null);
     try {
       setStep("creating");
@@ -166,11 +180,16 @@ export function VaultGiftsAdmin() {
             <dl className="grid gap-1 text-xs"><div className="flex justify-between gap-3"><dt>{t("Monto del regalo")}</dt><dd>{quote ? usd(quote.amountMicro) : "—"}</dd></div><div className="flex justify-between gap-3 text-muted-foreground"><dt>{t("Reserva de operaciones")}</dt><dd>{quote ? usd(quote.reserveChargeMicro) : "—"}</dd></div><div className="flex justify-between gap-3 text-muted-foreground"><dt>{t("Comisión de Bóveda")}</dt><dd>$0.00</dd></div><div className="flex justify-between gap-3 pt-1 font-semibold"><dt>{t("Total")}</dt><dd>{quote ? usd(quote.totalMicro) : valid && !quoteError ? <Loader2 size={14} className="animate-spin" aria-label={t("Cotizando…")} /> : "—"}</dd></div></dl>
             {quoteError && <p role="alert" className="text-xs text-destructive">{t("No se pudo cotizar ahora. Inténtalo de nuevo.")}</p>}
             {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
-            <Button disabled={!valid || !quote || busy || !session.walletAddress} className="min-h-11 w-full" onClick={() => void send()}>{busy ? <><Loader2 size={18} className="animate-spin" />{t(stepLabel)}</> : <><Gift size={18} />{quote ? t("Regalar {total}", { total: usd(quote.totalMicro) }) : t("Regalar")}</>}</Button>
+            {!busy && missing !== null && missing > 0n ? <>
+              <p role="status" className="text-xs text-muted-foreground">{t("Te faltan {amount} para enviar el regalo.", { amount: usd(missing) })}</p>
+              <Button className="min-h-11 w-full" onClick={() => { setError(null); setBuy((n) => n + 1); }}><CreditCard size={18} />{t("Añadir fondos")}</Button>
+            </> : <Button disabled={!valid || !quote || busy || !session.walletAddress || missing !== 0n} className="min-h-11 w-full" onClick={() => void send()}>{busy ? <><Loader2 size={18} className="animate-spin" />{t(stepLabel)}</> : missing === null && quote ? <><Loader2 size={18} className="animate-spin" />{t("Comprobando saldo…")}</> : <><Gift size={18} />{t("Enviar")}</>}</Button>}
           </div>
         </>}
       </ActionSheetContent>
     </Dialog>
+
+    {buy > 0 && <BuyUsdc auto={buy} {...(missing !== null && missing > 0n ? { needMicro: missing } : {})} />}
 
     <ShareSheet gift={sharing} onClose={() => setSharing(null)} />
 

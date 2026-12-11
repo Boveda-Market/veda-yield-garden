@@ -1,4 +1,6 @@
 export const gifts: Record<string, string> = {
+  "Te faltan {amount} para enviar el regalo.": "You need {amount} more to send the gift.",
+  "Comprobando saldo…": "Checking balance…",
   "Regalos": "Gifts",
   "Preparación y seguimiento privado": "Private preparation and tracking",
   "Regala una Bóveda": "Gift a Vault",

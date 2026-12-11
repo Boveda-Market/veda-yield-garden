@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Regalar una Bóveda — Fase 2
+- [x] Cambiar la autorización final a «Enviar» y conectar «Añadir fondos» al sistema existente cuando falten dólares; comprobar el total con reserva y refrescar saldo/cotización sin enviar automáticamente.
 - [x] Flujo real solo para la cuenta administradora: cotización en vivo, pago con una firma, Mis Regalos real, compartir y cancelación con reembolso (bloqueado también en el servidor).
 - [ ] Fase 3: página de reclamo /regalo (los enlaces aún no se pueden reclamar).
 - [x] Simplificar la vista privada: «Regala una Bóveda», instrucciones en tres pasos, solo Bitcoin/TRUMP, sin nota de tranquilidad y «Mis Regalos» oculto hasta guardar un ejemplo; explicar que el correo se abrirá desde la aplicación del usuario cuando exista el enlace real.
