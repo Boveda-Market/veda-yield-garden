@@ -88,3 +88,5 @@ use the editor.
 
 - GuideLayout accepts localized optional quick-answer content in place of its visible intro; guide-specific summaries stay in their lazy content module so other guides and startup bundles remain unchanged.
 - Gift funding closes the quote and returns to Billetera via BuyUsdc's optional completion callback; sending still requires explicit authorization and server checks.
+
+- Billetera uses compact owner-only gifts; the shortcut opens instructions/tracking without changing payment authorization.

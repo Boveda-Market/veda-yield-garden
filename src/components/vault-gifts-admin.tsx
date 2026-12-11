@@ -52,7 +52,7 @@ async function pollReceipt(check: () => Promise<VaultGiftReceipt>): Promise<Vaul
 }
 
 /** Owner-only live gifts (server re-verifies the admin account): real quote, one wallet signature, real custody and refunds. */
-export function VaultGiftsAdmin() {
+export function VaultGiftsAdmin({ compact = false }: { compact?: boolean }) {
   const t = useT();
   const navigate = useNavigate();
   const session = useBovedaSession();
@@ -64,6 +64,7 @@ export function VaultGiftsAdmin() {
   const [draft, setDraft] = useState<GiftDraft>(initialGiftDraft);
   const [gifts, setGifts] = useState<VaultGiftDto[]>([]);
   const [open, setOpen] = useState(false);
+  const [overviewOpen, setOverviewOpen] = useState(false);
   const [quote, setQuote] = useState<VaultGiftQuote | null>(null);
   const [quoteError, setQuoteError] = useState(false);
   const [step, setStep] = useState<Step>("idle");
@@ -97,7 +98,7 @@ export function VaultGiftsAdmin() {
     return () => { live = false; clearTimeout(timer); };
   }, [open, done, draft.amount, draft.vault, quoteFn, available]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const start = () => { setDraft(initialGiftDraft()); setDone(null); setError(null); setStep("idle"); setOpen(true); };
+  const start = () => { setOverviewOpen(false); setDraft(initialGiftDraft()); setDone(null); setError(null); setStep("idle"); setOpen(true); };
 
   const send = async () => {
     if (!valid || !quote || !session.walletAddress || missing !== 0n || busy) return;
@@ -137,10 +138,10 @@ export function VaultGiftsAdmin() {
 
   const stepLabel = step === "creating" ? "Preparando el regalo…" : step === "signing" ? "Autoriza en tu billetera…" : "Confirmando el pago…";
 
-  return <section className="space-y-5">
+  const overview = <>
     <header className="border-b border-border pb-5">
       <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-primary"><ShieldCheck size={15} />{t("Solo tu cuenta · Dinero real")}</p>
-      <h3 className="font-display text-2xl font-bold">{t("Regala una Bóveda")}</h3>
+      {!compact && <h3 className="font-display text-2xl font-bold">{t("Regala una Bóveda")}</h3>}
       <p className="mt-1 text-sm text-muted-foreground">{t("Regala una Bóveda desde $5 (más costos de red).")}</p>
       <ol className="mt-4 grid gap-2 text-sm leading-5 text-muted-foreground">
         <li className="flex gap-2"><span className="font-semibold text-primary">1.</span><p>{t("Elige el monto y la Bóveda: Bitcoin o TRUMP.")}</p></li>
@@ -154,9 +155,24 @@ export function VaultGiftsAdmin() {
       <ul className="mt-4 space-y-3">{gifts.map((gift) => <li key={gift.id} className="rounded-lg border border-border bg-card p-4">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3"><div className="min-w-0"><p className="break-words font-semibold">{gift.recipientEmail || t("Para alguien especial")}</p><p className="mt-1 text-xs text-muted-foreground">{t(gift.vaultId === "trump" ? "Bóveda TRUMP" : "Bóveda Bitcoin")} · {new Date(gift.createdAt).toLocaleDateString()}</p></div><p className="shrink-0 font-display text-xl font-bold tabular-nums">{usd(gift.amountMicro)}</p></div>
         <p className="mt-3 text-xs font-semibold text-muted-foreground">{t(STATUS[gift.status] ?? gift.status)}</p>
-        {canCancelGift(gift.status) && <div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" className="min-h-11" onClick={() => setSharing(gift)}><Share2 size={17} />{t("Compartir")}</Button><Button variant="ghost" className="min-h-11 text-destructive" onClick={() => setCancelling(gift)}><Trash2 size={16} />{t("Cancelar regalo")}</Button></div>}
+        {canCancelGift(gift.status) && <div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" className="min-h-11" onClick={() => { setOverviewOpen(false); setSharing(gift); }}><Share2 size={17} />{t("Compartir")}</Button><Button variant="ghost" className="min-h-11 text-destructive" onClick={() => { setOverviewOpen(false); setCancelling(gift); }}><Trash2 size={16} />{t("Cancelar regalo")}</Button></div>}
       </li>)}</ul>
     </div>}
+
+  </>;
+
+  return <section className={compact ? "min-w-0" : "space-y-5"}>
+    {compact ? <Button variant="ghost" aria-label={t("Regala una Bóveda")} aria-haspopup="dialog" onClick={() => setOverviewOpen(true)} className="group h-auto min-h-20 w-full justify-start gap-3 whitespace-normal rounded-lg border border-invite-2/50 bg-invite-surface p-4 text-left text-invite-foreground hover:bg-invite-surface hover:text-invite-foreground">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-invite-2/15 text-invite-2"><Gift aria-hidden className="size-6" /></span>
+      <span className="min-w-0 flex-1"><span className="block font-display text-lg font-extrabold">{t("Regala una Bóveda")}</span><span className="mt-0.5 block text-xs font-semibold leading-5 text-invite-muted">{t("Regala una Bóveda desde $5 (más costos de red).")}</span></span>
+      <ArrowRight aria-hidden className="shrink-0 text-invite-2 transition-transform group-hover:translate-x-0.5" />
+    </Button> : overview}
+    {compact && <Dialog open={overviewOpen} onOpenChange={setOverviewOpen}>
+      <ActionSheetContent closeLabel={t("Cerrar")}>
+        <DialogHeader className="pr-8 text-left"><DialogTitle>{t("Regala una Bóveda")}</DialogTitle><DialogDescription className="sr-only">{t("Preparación y seguimiento privado")}</DialogDescription></DialogHeader>
+        <div className="space-y-5">{overview}</div>
+      </ActionSheetContent>
+    </Dialog>}
 
     <Dialog open={open} onOpenChange={(value) => { if (!busy) setOpen(value); }}>
       <ActionSheetContent className="gap-2" closeLabel={t("Cerrar")}>
