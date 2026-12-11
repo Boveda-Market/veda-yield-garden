@@ -1,5 +1,10 @@
 # Roadmap
 
+## Regalar una Bóveda — Fase 1
+- [ ] Crear registros privados, cuentas individuales de custodia y códigos de reclamo irreversibles; montos desde $5 y sin vencimiento.
+- [ ] Cotizar y apartar la reserva nativa sin cargos de activación; verificar fondeo y cancelación en cadena, protegiendo la tesorería.
+- [ ] Mantener la función sin interfaz pública: el usuario decidió no modificar por ahora los textos existentes de autocustodia.
+
 ## Artículo: Money Market Account y bóvedas digitales
 - [x] Adaptar el artículo existente a opción B con BAB y títulos ES/EN, conservando direcciones, portada, fuentes y riesgos; lectura y navegación verificadas en web/celular en ambos idiomas, sin desbordes ni errores; 26 pruebas pasan y compilación correcta. Sin publicar.
 - [x] Redactar opción C con fórmula AIDA en ES/EN, diferenciando cuenta bancaria, fondo money market y bóveda inteligente con fuentes oficiales y riesgos.

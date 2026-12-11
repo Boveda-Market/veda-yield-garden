@@ -1,5 +1,6 @@
 import { FEE_WALLET } from "@/lib/fees";
 import { decideTopup } from "@/lib/treasury-topup";
+import { protectedGiftReserveMicro } from "@/lib/vault-gifts";
 
 const SOL = "So11111111111111111111111111111111111111112", USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 
@@ -22,10 +23,14 @@ export async function treasuryBalances(apiKey: string) {
   const usdcMicro = accts.value.reduce((a, x) => a + BigInt((x.account.data.parsed as { info: { tokenAmount: { amount: string } } }).info.tokenAmount.amount), 0n);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const db = supabaseAdmin as unknown as { from: (t: string) => any };
-  const { data, error } = await db.from("affiliate_earnings").select("commission_raw").eq("status", "pending").limit(10000);
-  if (error) throw new Error("pending read failed");
-  const pendingMicro = ((data ?? []) as { commission_raw: string }[]).reduce((a, r) => a + BigInt(r.commission_raw), 0n);
-  return { sol, usdcMicro, pendingMicro };
+  const [{ data, error }, { data: gifts, error: giftError }] = await Promise.all([
+    db.from("affiliate_earnings").select("commission_raw").eq("status", "pending").limit(10000),
+    db.from("vault_gifts").select("status, reserve_charge_micro").in("status", ["funding", "pending", "claiming", "cancelling", "review"]).limit(10000),
+  ]);
+  if (error || giftError) throw new Error("protected balances read failed");
+  const affiliatePendingMicro = ((data ?? []) as { commission_raw: string }[]).reduce((a, r) => a + BigInt(r.commission_raw), 0n);
+  const giftReserveMicro = protectedGiftReserveMicro((gifts ?? []) as { status: string; reserve_charge_micro: string }[]);
+  return { sol, usdcMicro, pendingMicro: affiliatePendingMicro + giftReserveMicro, giftReserveMicro };
 }
 
 /** Swaps `amountMicro` treasury dollars into network reserve, signed only by the treasury; simulated first, confirmed after. */
@@ -65,7 +70,7 @@ export async function runTreasuryTopup(opts: { lastAt: number | null; manual?: b
     const r = await swapTreasuryToSol(key, secret, d.amountMicro);
     let solAfter = b.sol + r.expectedLamports;
     try { solAfter = (await treasuryBalances(key)).sol; } catch { /* keep estimate */ }
-    return { done: true as const, amountMicro: d.amountMicro, signature: r.signature, receivedLamports: solAfter > b.sol ? solAfter - b.sol : r.expectedLamports, solBefore: b.sol, solAfter, usdcBefore: b.usdcMicro, pendingMicro: b.pendingMicro };
+    return { done: true as const, amountMicro: d.amountMicro, signature: r.signature, receivedLamports: solAfter > b.sol ? solAfter - b.sol : r.expectedLamports, solBefore: b.sol, solAfter, usdcBefore: b.usdcMicro, pendingMicro: b.pendingMicro, giftReserveMicro: b.giftReserveMicro };
   } catch (e) {
     console.error("treasury topup failed", e instanceof Error ? e.message : "unknown");
     return { done: false as const, reason: "error" };

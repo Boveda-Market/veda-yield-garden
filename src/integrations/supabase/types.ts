@@ -896,6 +896,106 @@ export type Database = {
         }
         Relationships: []
       }
+      vault_gifts: {
+        Row: {
+          amount_micro: string
+          cancel_blockhash: string | null
+          cancel_last_valid_block_height: number | null
+          cancel_signature: string | null
+          cancelled_at: string | null
+          claim_blockhash: string | null
+          claim_hash: string
+          claim_last_valid_block_height: number | null
+          claim_signature: string | null
+          claimed_at: string | null
+          claimed_by_privy_id: string | null
+          claimed_wallet: string | null
+          created_at: string
+          custody_wallet: string
+          funded_at: string | null
+          funding_blockhash: string | null
+          funding_last_valid_block_height: number | null
+          funding_signature: string | null
+          id: string
+          message: string
+          recipient_email: string | null
+          rent_lamports: string
+          reserve_charge_micro: string
+          reserve_lamports: string
+          reserve_market_micro: string
+          sender_privy_id: string
+          sender_wallet: string
+          status: string
+          updated_at: string
+          vault_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_micro: string
+          cancel_blockhash?: string | null
+          cancel_last_valid_block_height?: number | null
+          cancel_signature?: string | null
+          cancelled_at?: string | null
+          claim_blockhash?: string | null
+          claim_hash: string
+          claim_last_valid_block_height?: number | null
+          claim_signature?: string | null
+          claimed_at?: string | null
+          claimed_by_privy_id?: string | null
+          claimed_wallet?: string | null
+          created_at?: string
+          custody_wallet: string
+          funded_at?: string | null
+          funding_blockhash?: string | null
+          funding_last_valid_block_height?: number | null
+          funding_signature?: string | null
+          id: string
+          message?: string
+          recipient_email?: string | null
+          rent_lamports: string
+          reserve_charge_micro: string
+          reserve_lamports: string
+          reserve_market_micro: string
+          sender_privy_id: string
+          sender_wallet: string
+          status?: string
+          updated_at?: string
+          vault_id: string
+        }
+        Update: {
+          amount_micro?: string
+          cancel_blockhash?: string | null
+          cancel_last_valid_block_height?: number | null
+          cancel_signature?: string | null
+          cancelled_at?: string | null
+          claim_blockhash?: string | null
+          claim_hash?: string
+          claim_last_valid_block_height?: number | null
+          claim_signature?: string | null
+          claimed_at?: string | null
+          claimed_by_privy_id?: string | null
+          claimed_wallet?: string | null
+          created_at?: string
+          custody_wallet?: string
+          funded_at?: string | null
+          funding_blockhash?: string | null
+          funding_last_valid_block_height?: number | null
+          funding_signature?: string | null
+          id?: string
+          message?: string
+          recipient_email?: string | null
+          rent_lamports?: string
+          reserve_charge_micro?: string
+          reserve_lamports?: string
+          reserve_market_micro?: string
+          sender_privy_id?: string
+          sender_wallet?: string
+          status?: string
+          updated_at?: string
+          vault_id?: string
+        }
+        Relationships: []
+      }
       vault_tx_cache: {
         Row: {
           created_at: string

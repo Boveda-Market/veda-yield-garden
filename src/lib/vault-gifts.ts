@@ -1,0 +1,111 @@
+import { z } from "zod";
+import { GAS_VAULT_TARGET_LAMPORTS, refillCharge } from "@/lib/gas-refill";
+import { isDlmmVault, solanaAddressSchema } from "@/lib/solana-data";
+
+/** Gift rules approved by the owner: from $5, no expiry, and no $5/$2 activation charge. */
+export const GIFT_MIN_MICRO = 5_000_000n;
+export const GIFT_MAX_MICRO = 5_000_000_000n;
+export const GIFT_ACTIVATION_FEE_MICRO = 0n;
+
+export type VaultGiftStatus = "awaiting_funding" | "funding" | "pending" | "claiming" | "cancelling" | "claimed" | "cancelled" | "review";
+
+const amount = z.string().regex(/^\d+(\.\d{1,6})?$/, "Escribe un importe válido.");
+const vault = z.string().refine(isDlmmVault, "Esta bóveda aún no está disponible para regalos.");
+const id = z.string().uuid();
+const claimToken = z.string().regex(/^[A-Za-z0-9_-]{43,128}$/);
+const signature = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{64,90}$/);
+
+export const vaultGiftQuoteInput = z.object({ vault, amount }).strict();
+export const createVaultGiftInput = vaultGiftQuoteInput.extend({
+  id,
+  wallet: solanaAddressSchema,
+  claimToken,
+  message: z.string().max(280).default(""),
+  recipientEmail: z.string().trim().toLowerCase().email().max(254).optional(),
+}).strict();
+export const vaultGiftIdInput = z.object({ id }).strict();
+export const confirmVaultGiftInput = z.object({ id, signature }).strict();
+
+export function parseGiftAmount(value: string): bigint {
+  const parsed = amount.safeParse(value);
+  if (!parsed.success) throw new Error("Escribe un importe válido.");
+  const [whole = "0", fraction = ""] = parsed.data.split(".");
+  const micro = BigInt(whole) * 1_000_000n + BigInt(fraction.padEnd(6, "0"));
+  if (micro < GIFT_MIN_MICRO) throw new Error("El regalo mínimo es $5.");
+  if (micro > GIFT_MAX_MICRO) throw new Error("El regalo máximo es $5,000.");
+  return micro;
+}
+
+export function giftReserveLamports(vaultId: string): bigint {
+  if (!isDlmmVault(vaultId)) throw new Error("Esta bóveda aún no está disponible para regalos.");
+  return GAS_VAULT_TARGET_LAMPORTS;
+}
+
+export function giftQuoteBreakdown(amountMicro: bigint, reserveMarketMicro: bigint) {
+  if (amountMicro < GIFT_MIN_MICRO || amountMicro > GIFT_MAX_MICRO || reserveMarketMicro <= 0n) throw new Error("Cotización inválida");
+  const reserveChargeMicro = refillCharge(reserveMarketMicro);
+  return {
+    amountMicro,
+    reserveMarketMicro,
+    reserveChargeMicro,
+    activationFeeMicro: GIFT_ACTIVATION_FEE_MICRO,
+    totalMicro: amountMicro + reserveChargeMicro,
+  };
+}
+
+export function newVaultGiftClaimToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+export function canCancelGift(status: VaultGiftStatus): boolean {
+  return status === "pending";
+}
+
+export function giftFundingDeltasMatch(amountMicro: bigint, reserveChargeMicro: bigint, reserveLamports: bigint, delta: { senderMicro: bigint; custodyMicro: bigint; treasuryMicro: bigint; custodyLamports: bigint | null }): boolean {
+  return delta.senderMicro === -(amountMicro + reserveChargeMicro) && delta.custodyMicro === amountMicro && delta.treasuryMicro === reserveChargeMicro && delta.custodyLamports === reserveLamports;
+}
+
+export function giftCancellationDeltasMatch(amountMicro: bigint, reserveChargeMicro: bigint, reserveLamports: bigint, delta: { senderMicro: bigint; custodyMicro: bigint; treasuryMicro: bigint; custodyLamports: bigint | null }): boolean {
+  return delta.senderMicro === amountMicro + reserveChargeMicro && delta.custodyMicro === -amountMicro && delta.treasuryMicro === -reserveChargeMicro && delta.custodyLamports === -reserveLamports;
+}
+
+/** Confirmed gifts and ambiguous receipts keep their cancellation refund out of treasury self-refills. */
+export function protectedGiftReserveMicro(rows: readonly { status: string; reserve_charge_micro: string }[]): bigint {
+  return rows.reduce((sum, row) => sum + (["funding", "pending", "claiming", "cancelling", "review"].includes(row.status) ? BigInt(row.reserve_charge_micro) : 0n), 0n);
+}
+
+export type VaultGiftQuote = {
+  vaultId: string;
+  amountMicro: string;
+  reserveLamports: string;
+  rentLamports: string;
+  reserveMarketMicro: string;
+  reserveChargeMicro: string;
+  activationFeeMicro: string;
+  totalMicro: string;
+};
+
+export type VaultGiftDto = {
+  id: string;
+  vaultId: string;
+  amountMicro: string;
+  reserveLamports: string;
+  reserveChargeMicro: string;
+  totalMicro: string;
+  custodyWallet: string;
+  status: VaultGiftStatus;
+  message: string;
+  recipientEmail: string | null;
+  fundingSignature: string | null;
+  cancelSignature: string | null;
+  createdAt: string;
+  fundedAt: string | null;
+  cancelledAt: string | null;
+};
+
+export type VaultGiftReceipt =
+  | { state: "pending" | "expired" | "failed" | "review" }
+  | { state: "confirmed"; gift: VaultGiftDto };

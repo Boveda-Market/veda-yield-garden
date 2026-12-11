@@ -281,6 +281,27 @@
       "when": 1796732972309,
       "tag": "0039_strategy_autopilot_credits",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797027133956,
+      "tag": "0040_create_vault_gifts",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797027450469,
+      "tag": "0041_add_vault_gift_claiming_state",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797027502226,
+      "tag": "0042_add_vault_gift_funding_state",
+      "breakpoints": true
     }
   ]
 }

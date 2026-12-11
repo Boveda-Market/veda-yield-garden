@@ -27,7 +27,7 @@ export function decideTopup(input: { sol: bigint; usdcMicro: bigint; pendingMicr
 
 const usd = (m: bigint) => (Number(m) / 1e6).toFixed(2), sol = (l: bigint) => (Number(l) / 1e9).toFixed(4);
 /** Detailed operator alert after a successful refill: amounts, rate, reserve before/after, protected vs free dollars, signature. */
-export function topupAlertHtml(r: { amountMicro: bigint; receivedLamports: bigint; solBefore: bigint; solAfter: bigint; usdcBefore: bigint; pendingMicro: bigint; signature: string }) {
+export function topupAlertHtml(r: { amountMicro: bigint; receivedLamports: bigint; solBefore: bigint; solAfter: bigint; usdcBefore: bigint; pendingMicro: bigint; giftReserveMicro?: bigint; signature: string }) {
   const usdcAfter = r.usdcBefore - r.amountMicro;
   const rate = r.receivedLamports > 0n ? (Number(r.amountMicro) / 1e6) / (Number(r.receivedLamports) / 1e9) : 0;
   const free = freeDollarsMicro(usdcAfter, r.pendingMicro);
@@ -43,7 +43,8 @@ export function topupAlertHtml(r: { amountMicro: bigint; receivedLamports: bigin
     `• <b>Ahora:</b> ${sol(r.solAfter)} SOL (${status})`, "",
     "💵 <b>Balance USDC en Tesorería:</b>",
     `• <b>Saldo total:</b> $${usd(usdcAfter)} USDC`,
-    `• <b>Comisiones de afiliados protegidas:</b> $${usd(r.pendingMicro)} USDC`,
+    `• <b>Fondos comprometidos protegidos:</b> $${usd(r.pendingMicro)} USDC`,
+    ...(r.giftReserveMicro && r.giftReserveMicro > 0n ? [`• <b>Reembolsos de regalos incluidos:</b> $${usd(r.giftReserveMicro)} USDC`] : []),
     `• <b>Colchón de seguridad blindado:</b> $${usd(TOPUP_CUSHION_MICRO)} USDC`,
     `• <b>Dólares libres restantes:</b> $${usd(free > 0n ? free : 0n)} USDC`, "",
     "🔗 <b>Tx:</b>", `<code>${r.signature}</code>`,
