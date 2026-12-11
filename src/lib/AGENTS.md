@@ -97,3 +97,4 @@
 - Blog ideas «Tendencias de hoy» read Google Trends' public daily RSS server-side, operator-gated (payoutAdmin); chart links are plain trends.google.com explore URLs; no paid Trends API.
 
 - X threads (x-threads.*, /admin Blog section): AI drafts from the published article text + autocomplete conversation hints, link only in the last post (threadProblems), saved to Buffer only as a draft via its GraphQL API with BUFFER_ACCESS_TOKEN, then a Telegram alert; never auto-publish.
+- Live gifts are owner-testing only: quote/create/fund/cancel server fns call assertGiftAdmin (gift-admin.server.ts, Privy REST email/google match) besides the client display gate, because the claim page and public custody copy are not ready; the raw claim token stays only in the sender's browser.

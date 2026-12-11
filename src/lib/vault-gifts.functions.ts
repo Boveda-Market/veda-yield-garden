@@ -8,8 +8,9 @@ const unavailable = (action: string) => new Error(`No se pudo ${action}. No se m
 export const quoteVaultGift = createServerFn({ method: "POST" })
   .middleware([requirePrivyAuth])
   .inputValidator((input: unknown) => vaultGiftQuoteInput.parse(input))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     try {
+      await (await import("@/lib/gift-admin.server")).assertGiftAdmin(context.privyUserId);
       const { quoteGift } = await import("@/lib/vault-gifts.server");
       return await quoteGift(data.vault, data.amount);
     } catch { throw unavailable("cotizar el regalo"); }
@@ -20,6 +21,7 @@ export const createVaultGift = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => createVaultGiftInput.parse(input))
   .handler(async ({ data, context }) => {
     try {
+      await (await import("@/lib/gift-admin.server")).assertGiftAdmin(context.privyUserId);
       const { createGift } = await import("@/lib/vault-gifts.server");
       return await createGift(context.privyUserId, data);
     } catch { throw unavailable("crear el regalo"); }
@@ -38,6 +40,7 @@ export const prepareVaultGiftFunding = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => vaultGiftIdInput.parse(input))
   .handler(async ({ data, context }) => {
     try {
+      await (await import("@/lib/gift-admin.server")).assertGiftAdmin(context.privyUserId);
       const { prepareGiftFunding } = await import("@/lib/vault-gifts.server");
       return await prepareGiftFunding(context.privyUserId, data.id);
     } catch { throw unavailable("preparar el regalo"); }
@@ -56,6 +59,7 @@ export const prepareVaultGiftCancellation = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => vaultGiftIdInput.parse(input))
   .handler(async ({ data, context }) => {
     try {
+      await (await import("@/lib/gift-admin.server")).assertGiftAdmin(context.privyUserId);
       const { prepareGiftCancellation } = await import("@/lib/vault-gifts.server");
       return await prepareGiftCancellation(context.privyUserId, data.id);
     } catch { throw unavailable("preparar la cancelación"); }
