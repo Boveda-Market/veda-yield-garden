@@ -15,6 +15,7 @@ const AffiliatePayoutsAdmin = lazyWithReload(() => import("./affiliate-payouts-a
 const AffiliateVipAdmin = lazyWithReload(() => import("./affiliate-vip-admin").then((m) => ({ default: m.AffiliateVipAdmin })));
 const TelegramPublishAdmin = lazyWithReload(() => import("./telegram-publish-admin").then((m) => ({ default: m.TelegramPublishAdmin })));
 const SuggestionsAdmin = lazyWithReload(() => import("./suggestions-admin").then((m) => ({ default: m.SuggestionsAdmin })));
+const XThreadsAdmin = lazyWithReload(() => import("./x-threads-admin").then((m) => ({ default: m.XThreadsAdmin })));
 const BlogIdeasAdmin = lazyWithReload(() => import("./blog-ideas-admin").then((m) => ({ default: m.BlogIdeasAdmin })));
 const CardPreviewAdmin = lazyWithReload(() => import("./card-preview-admin").then((m) => ({ default: m.CardPreviewAdmin })));
 const WalletPolicyAdmin = lazyWithReload(() => import("./wallet-policy-admin").then((m) => ({ default: m.WalletPolicyAdmin })));
@@ -26,7 +27,7 @@ const SECTIONS = [
   { key: "usuarios", label: "Usuarios", hint: "Conectados, cuentas y embudo", icon: Users },
   { key: "negocio", label: "Finanzas y Afiliados", hint: "Tesorería, pagos y códigos VIP", icon: Wallet },
   { key: "comunicaciones", label: "Comunicaciones", hint: "Buzón, sugerencias y anuncios de Telegram", icon: Megaphone },
-  { key: "blog", label: "Blog", hint: "Ideas de temas con búsquedas reales", icon: PenLine },
+  { key: "blog", label: "Blog", hint: "Ideas de temas e hilos para X", icon: PenLine },
   { key: "seguridad", label: "Seguridad y Estado", hint: "Acceso de wallets y monitor", icon: ShieldCheck },
   { key: "vista", label: "Vista previa", hint: "Tarjetas y pasos tal como los ve el usuario", icon: Eye },
   { key: "simulador", label: "Simulador", hint: "Recorrido completo de un usuario nuevo", icon: Smartphone },
@@ -105,7 +106,7 @@ function OperatorPanel({ section, go, latest }: { section: Section; go: (s: stri
           {section === "usuarios" && <AdminUsers visitorsOnline={o?.onlineVisitors ?? null} />}
           {section === "negocio" && <div className={box}><Block title={t("Tesorería y pagos")}><AffiliatePayoutsAdmin /></Block><Block title={t("Códigos VIP y directorio")}><AffiliateVipAdmin /></Block></div>}
           {section === "comunicaciones" && <div className={box}><Block title={t("Sugerencias")}><SuggestionsAdmin /></Block><Block title={t("Canal de Telegram")}><TelegramPublishAdmin /></Block></div>}
-          {section === "blog" && <div className={box}><BlogIdeasAdmin /></div>}
+          {section === "blog" && <><div className={box}><BlogIdeasAdmin /></div><div className={box}><XThreadsAdmin /></div></>}
           {section === "seguridad" && <div className={box}><Block title={t("Control de acceso")}><WalletPolicyAdmin /></Block><Block title={t("Monitor del sistema")}><Link to="/status" className="flex items-center justify-between rounded-2xl border border-border bg-card p-5 hover:bg-secondary"><span className="flex items-center gap-2 font-medium"><Activity size={18} className="text-primary" />{t("Ver estado en vivo de los servicios")}</span><span aria-hidden>→</span></Link></Block></div>}
           {section === "vista" && <CardPreviewAdmin />}
           {section === "simulador" && <UserSimulatorAdmin />}
