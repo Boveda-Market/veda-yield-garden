@@ -33,6 +33,7 @@ export function HomeFooter() {
       <Link to="/privacidad">{t("Privacidad")}</Link>
     </nav>
     <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1"><AdvancedAccess /><SofiaRestore /></div>
+    <p className="mt-2 text-center"><a href="https://x.com/bovedamarket" target="_blank" rel="noopener noreferrer" className="text-primary underline">{t("X oficial: @bovedamarket")}</a></p>
     <p className="mt-2 text-center"><a href="mailto:solutions@bovedamarket.app" className="text-primary underline">solutions@bovedamarket.app</a></p>
     <p className="mt-2 text-center">© {new Date().getFullYear()} Bóveda Strategic Solutions</p>
   </footer>;

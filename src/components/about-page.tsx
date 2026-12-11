@@ -47,9 +47,10 @@ export function AboutPage() {
     <section className="mx-auto max-w-5xl px-5 py-9 sm:px-8 sm:py-12">
       <p className="text-xs font-semibold uppercase tracking-wide text-primary">{t("Contacto oficial")}</p>
       <h2 className="mt-3 font-display text-2xl font-bold">{t("Escríbenos")}</h2>
-      <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">{t("Para preguntas sobre el proyecto o ideas para mejorarlo, únete al grupo de Telegram o escríbenos por correo.")}</p>
+      <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">{t("Para preguntas sobre el proyecto o ideas para mejorarlo, únete al grupo de Telegram, síguenos en X o escríbenos por correo.")}</p>
       <div className="mt-5 flex flex-wrap gap-2">
         <Button asChild className="h-11"><a href="https://t.me/bovedamarket" target="_blank" rel="noopener noreferrer"><MessageCircle />{t("Unirme al grupo de Telegram")}<ArrowUpRight /></a></Button>
+        <Button asChild variant="outline" className="h-11"><a href="https://x.com/bovedamarket" target="_blank" rel="noopener noreferrer"><span aria-hidden className="font-bold">𝕏</span>{t("Seguir en X @bovedamarket")}<ArrowUpRight /></a></Button>
         <Button asChild variant="outline" className="h-11"><a href="mailto:admin@bovedamarket.app">admin@bovedamarket.app</a></Button>
       </div>
     </section>

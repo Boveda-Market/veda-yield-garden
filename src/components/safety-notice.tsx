@@ -6,22 +6,24 @@ import { useT } from "@/lib/i18n";
 import { shouldShowSafety } from "@/lib/safety-reminder";
 
 export const SUPPORT_URL = "https://t.me/bovedamarket";
+export const X_URL = "https://x.com/bovedamarket";
 export const SUPPORT_EMAIL = "admin@bovedamarket.app";
 const OLD_KEY = "boveda_security_notice_v1";
 const VISITS = "boveda_safety_visits";
 const SESSION = "boveda_safety_session";
 
-/** The single official safety notice: no social media, only Telegram + email, nobody writes first. */
+/** The single official safety notice: only X @bovedamarket as social media, Telegram + email, nobody writes first. */
 export function SafetyNotice({ className = "" }: { className?: string }) {
   const t = useT();
   return <div className={`space-y-3 text-sm leading-6 ${className}`}>
-    <p>🚫 <b>{t("Cero redes sociales:")}</b> {t("Bóveda Market no tiene cuentas en Instagram, X, TikTok, Facebook ni Discord.")}</p>
+    <p>🌐 <b>{t("Única red social oficial:")}</b> {t("En X somos únicamente @bovedamarket. No tenemos cuentas en Instagram, TikTok, Facebook, Discord ni WhatsApp.")}</p>
     <p>📢 <b>{t("Únicos canales oficiales:")}</b></p>
     <div className="grid gap-2">
       <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-xl border border-border bg-muted/50 px-3 py-2 font-semibold text-primary"><Send size={16} aria-hidden />t.me/bovedamarket</a>
+      <a href={X_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-xl border border-border bg-muted/50 px-3 py-2 font-semibold text-primary"><span aria-hidden className="w-4 text-center font-bold">𝕏</span>x.com/bovedamarket</a>
       <a href={`mailto:${SUPPORT_EMAIL}`} className="flex items-center gap-2 rounded-xl border border-border bg-muted/50 px-3 py-2 font-semibold text-primary"><Mail size={16} aria-hidden />{SUPPORT_EMAIL}</a>
     </div>
-    <p className="rounded-xl border border-primary/40 bg-primary/5 p-3">⚠️ <b>{t("Nadie del equipo te escribirá primero.")}</b> {t("Jamás te pediremos dinero, claves, códigos ni frases de recuperación. Si alguien te contacta diciendo ser de Bóveda Market, es una estafa.")}</p>
+    <p className="rounded-xl border border-primary/40 bg-primary/5 p-3">⚠️ <b>{t("Nadie del equipo te escribirá primero, tampoco por mensaje privado en X o Telegram.")}</b> {t("Jamás te pediremos dinero, claves, códigos ni frases de recuperación. Si alguien te contacta diciendo ser de Bóveda Market, es una estafa.")}</p>
   </div>;
 }
 
