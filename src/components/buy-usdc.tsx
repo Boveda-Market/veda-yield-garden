@@ -26,7 +26,7 @@ type Receipt = { added: bigint; total: bigint };
 const usdc = (v: bigint) => (Number(v) / 1e6).toFixed(2);
 
 /** One "Add funds" button: users with network reserve buy USDC directly; others get the starter card purchase (auto-activated by StartGuide). */
-export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, label }: { label?: string; resume?: Omit<ResumeDeposit, "at" | "baseline">; resumePlay?: Omit<ResumePlay, "at" | "baseline">; className?: string; only?: "SOL" | "USDC"; auto?: number; hot?: boolean; needMicro?: bigint | undefined }) {
+export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, label, onFinished }: { onFinished?: () => void; label?: string; resume?: Omit<ResumeDeposit, "at" | "baseline">; resumePlay?: Omit<ResumePlay, "at" | "baseline">; className?: string; only?: "SOL" | "USDC"; auto?: number; hot?: boolean; needMicro?: bigint | undefined }) {
   const t = useT();
   const navigate = useNavigate();
   const [transferring, setTransferring] = useState(false);
@@ -61,7 +61,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
     if (resume) saveResumeDeposit({ ...resume, baseline: before.usdc.toString() });
     if (resumePlay) saveResumePlay({ ...resumePlay, baseline: before.usdc.toString() });
   }
-  function finishTransfer() { setChoosing(false); setTransferring(false); setCbTransfer(false); setCbMenu(false); void queryClient.invalidateQueries(); if (resume || resumePlay) void navigate({ to: "/wallet" }); }
+  function finishTransfer() { setChoosing(false); setTransferring(false); setCbTransfer(false); setCbMenu(false); void queryClient.invalidateQueries(); if (onFinished) onFinished(); else if (resume || resumePlay) void navigate({ to: "/wallet" }); }
   /** Buy cbBTC or TRUMP on Coinbase straight into the user's wallet; Sofía's vault card picks it up when it lands. */
   async function buyCoin(asset: "BTC" | "TRUMP") {
     if (!address) return;
@@ -106,7 +106,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
       for (let i = 0; i < 60; i++) {
         await new Promise((r) => setTimeout(r, 5000));
         const now = await balances().catch(() => null);
-        if (now && now.usdc > before.usdc) { setReceipt({ added: now.usdc - before.usdc, total: now.usdc }); void queryClient.invalidateQueries(); if (provider === "coinbase") { void cbRecord().then(() => setCardUnlocked(true)).catch(() => {}); } break; }
+        if (now && now.usdc > before.usdc) { if (onFinished) onFinished(); else setReceipt({ added: now.usdc - before.usdc, total: now.usdc }); void queryClient.invalidateQueries(); if (provider === "coinbase") { void cbRecord().then(() => setCardUnlocked(true)).catch(() => {}); } break; }
       }
     } catch (e) {
       const m = e instanceof Error ? e.message : String(e);

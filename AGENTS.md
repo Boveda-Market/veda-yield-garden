@@ -87,4 +87,4 @@ use the editor.
 - Strategy Autopilot cross-compounding uses a service-only earned-credit journal and exact claim/swap deltas; persist signatures before broadcast and reconcile before reusing funds, so optional companion work cannot spend cash balances or duplicate a claim after interruption. Atomic companion conversion and in-range recovery remain under the existing restricted signer policy; paired rebalances fall back to normal when cross credit is unsafe.
 
 - GuideLayout accepts localized optional quick-answer content in place of its visible intro; guide-specific summaries stay in their lazy content module so other guides and startup bundles remain unchanged.
-- Owner-only gifts use the shared wallet read and add-funds sheet; sending remains an explicit tap with server-verified access and funds, because a displayed balance never authorizes payment.
+- Gift funding closes the quote and returns to Billetera via BuyUsdc's optional completion callback; sending still requires explicit authorization and server checks.

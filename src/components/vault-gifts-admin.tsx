@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { useNavigate } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { useRealWallet } from "@/hooks/use-real-wallet";
@@ -53,6 +54,7 @@ async function pollReceipt(check: () => Promise<VaultGiftReceipt>): Promise<Vaul
 /** Owner-only live gifts (server re-verifies the admin account): real quote, one wallet signature, real custody and refunds. */
 export function VaultGiftsAdmin() {
   const t = useT();
+  const navigate = useNavigate();
   const session = useBovedaSession();
   const wallet = useRealWallet(session.walletAddress);
   const available = wallet.data?.success ? decimalToUnits(wallet.data.data.usdc, 6) : null;
@@ -71,6 +73,7 @@ export function VaultGiftsAdmin() {
   const [cancelling, setCancelling] = useState<VaultGiftDto | null>(null);
   const [cancelBusy, setCancelBusy] = useState(false);
   const [buy, setBuy] = useState(0);
+  const [buyNeed, setBuyNeed] = useState<bigint | null>(null);
   const update = <K extends keyof GiftDraft>(key: K, value: GiftDraft[K]) => setDraft((previous) => ({ ...previous, [key]: value }));
   const valid = validGiftDraft(draft);
   const badEmail = draft.email.trim() !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim());
@@ -182,14 +185,14 @@ export function VaultGiftsAdmin() {
             {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
             {!busy && missing !== null && missing > 0n ? <>
               <p role="status" className="text-xs text-muted-foreground">{t("Te faltan {amount} para enviar el regalo.", { amount: usd(missing) })}</p>
-              <Button className="min-h-11 w-full" onClick={() => { setError(null); setBuy((n) => n + 1); }}><CreditCard size={18} />{t("Añadir fondos")}</Button>
+              <Button className="min-h-11 w-full" onClick={() => { setError(null); setBuyNeed(missing); setOpen(false); setBuy((n) => n + 1); }}><CreditCard size={18} />{t("Añadir fondos")}</Button>
             </> : <Button disabled={!valid || !quote || busy || !session.walletAddress || missing !== 0n} className="min-h-11 w-full" onClick={() => void send()}>{busy ? <><Loader2 size={18} className="animate-spin" />{t(stepLabel)}</> : missing === null && quote ? <><Loader2 size={18} className="animate-spin" />{t("Comprobando saldo…")}</> : <><Gift size={18} />{t("Enviar")}</>}</Button>}
           </div>
         </>}
       </ActionSheetContent>
     </Dialog>
 
-    {buy > 0 && <BuyUsdc auto={buy} {...(missing !== null && missing > 0n ? { needMicro: missing } : {})} />}
+    {buy > 0 && <BuyUsdc auto={buy} {...(buyNeed !== null && buyNeed > 0n ? { needMicro: buyNeed } : {})} onFinished={() => { setBuy(0); setOpen(false); void navigate({ to: "/wallet" }); }} />}
 
     <ShareSheet gift={sharing} onClose={() => setSharing(null)} />
 
