@@ -9,7 +9,7 @@ import { heliusConnection } from "@/lib/helius.server";
 import { assertReadableWallet, assertTradingWallet } from "@/lib/trade-guard.server";
 import { smallTxBudgetIxs } from "@/lib/compute-budget";
 import { USDC_MINT } from "@/lib/solana-data";
-import { canCancelGift, giftCancellationDeltasMatch, giftFundingDeltasMatch, giftQuoteBreakdown, giftReserveLamports, parseGiftAmount, createVaultGiftInput, type VaultGiftDto, type VaultGiftQuote, type VaultGiftReceipt, type VaultGiftStatus } from "@/lib/vault-gifts";
+import { canCancelGift, giftCancellationDeltasMatch, giftFundingDeltasMatch, giftQuoteBreakdown, giftReserveLamports, parseGiftAmount, shouldReleaseGiftFunding, createVaultGiftInput, type VaultGiftDto, type VaultGiftQuote, type VaultGiftReceipt, type VaultGiftStatus } from "@/lib/vault-gifts";
 
 const SOL_MINT = "So11111111111111111111111111111111111111112";
 const MAX_TX_VERSION = 1 as unknown as 0;
@@ -208,6 +208,43 @@ async function markReview(row: GiftRow, signatureField: "funding_signature" | "c
   } catch { /* best-effort */ }
 }
 
+/** Server-driven cleanup: unbroadcast attempts stop reserving treasury capacity after their lifetime expires. */
+export async function reconcileGiftFunding(apiKey: string): Promise<void> {
+  const { data: rows, error } = await supabaseAdmin.from("vault_gifts").select("id, sender_privy_id, status, funding_signature, funding_blockhash, funding_last_valid_block_height, updated_at").eq("status", "funding").order("updated_at", { ascending: true }).limit(25);
+  if (error) throw new Error("funding reconciliation read");
+  const pending = rows ?? [];
+  if (pending.length === 0) return;
+  const conn = heliusConnection(apiKey), now = Date.now();
+  const signed = pending.filter((row) => row.funding_signature && row.funding_blockhash && row.funding_last_valid_block_height !== null);
+  const currentHeight = signed.length ? await conn.getBlockHeight("confirmed") : 0;
+  const statuses = signed.length ? (await conn.getSignatureStatuses(signed.map((row) => row.funding_signature!), { searchTransactionHistory: true })).value : [];
+  const statusBySignature = new Map(signed.map((row, index) => [row.funding_signature!, statuses[index] ?? null]));
+  for (const row of pending) {
+    const signature = row.funding_signature;
+    if (signature && (!row.funding_blockhash || row.funding_last_valid_block_height === null)) continue;
+    const status = signature ? statusBySignature.get(signature) : null;
+    const lastValid = row.funding_last_valid_block_height ?? 0;
+    const blockhashValid = !signature || !row.funding_blockhash || currentHeight <= lastValid
+      ? true
+      : status ? false : (await conn.isBlockhashValid(row.funding_blockhash, { commitment: "confirmed" })).value;
+    const release = shouldReleaseGiftFunding({
+      hasSignature: !!signature,
+      updatedAt: row.updated_at,
+      transactionFound: !!status,
+      transactionFailed: !!status?.err,
+      blockhashValid,
+      currentHeight,
+      lastValidBlockHeight: lastValid,
+      now,
+    });
+    if (!release) continue;
+    let update = supabaseAdmin.from("vault_gifts").update({ status: "awaiting_funding", funding_blockhash: null, funding_last_valid_block_height: null, funding_signature: null, updated_at: new Date(now).toISOString() }).eq("id", row.id).eq("sender_privy_id", row.sender_privy_id).eq("status", "funding").eq("updated_at", row.updated_at);
+    update = signature ? update.eq("funding_signature", signature) : update.is("funding_signature", null);
+    const { error: releaseError } = await update;
+    if (releaseError) throw new Error("funding reconciliation release");
+  }
+}
+
 export async function prepareGiftFunding(privyUserId: string, id: string) {
   const row = await ownedGift(privyUserId, id);
   if (row.status !== "awaiting_funding") throw new Error("gift is not awaiting funding");
@@ -346,7 +383,7 @@ export async function confirmGiftCancellation(privyUserId: string, id: string, s
   const receipt = await receiptState(conn, signature, row.cancel_blockhash, row.cancel_last_valid_block_height);
   if (receipt.state !== "confirmed") {
     if (receipt.state === "expired" || receipt.state === "failed") {
-      const { error } = await supabaseAdmin.from("vault_gifts").update({ status: "pending", cancel_blockhash: null, cancel_last_valid_block_height: null, cancel_signature: null, updated_at: new Date().toISOString() }).eq("id", row.id).eq("sender_privy_id", privyUserId).eq("status", "cancelling");
+      const { error } = await supabaseAdmin.from("vault_gifts").update({ status: "pending", cancel_blockhash: null, cancel_last_valid_block_height: null, cancel_signature: null, updated_at: new Date().toISOString() }).eq("id", row.id).eq("sender_privy_id", privyUserId).eq("status", "cancelling").eq("cancel_signature", signature);
       if (error) throw new Error("cancellation retry reset");
     }
     return receipt;

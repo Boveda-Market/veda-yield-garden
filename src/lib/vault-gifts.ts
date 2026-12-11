@@ -73,6 +73,13 @@ export function giftCancellationDeltasMatch(amountMicro: bigint, reserveChargeMi
 }
 
 /** Confirmed gifts and ambiguous receipts keep their cancellation refund out of treasury self-refills. */
+export function shouldReleaseGiftFunding(input: { hasSignature: boolean; updatedAt: string; transactionFound: boolean; transactionFailed: boolean; blockhashValid: boolean; currentHeight: number; lastValidBlockHeight: number; now: number }): boolean {
+  if (!input.hasSignature) return input.now - Date.parse(input.updatedAt) >= 10 * 60_000;
+  if (input.transactionFailed) return true;
+  if (input.transactionFound) return false;
+  return input.currentHeight > input.lastValidBlockHeight && !input.blockhashValid;
+}
+
 export function protectedGiftReserveMicro(rows: readonly { status: string; reserve_charge_micro: string }[]): bigint {
   return rows.reduce((sum, row) => sum + (["funding", "pending", "claiming", "cancelling", "review"].includes(row.status) ? BigInt(row.reserve_charge_micro) : 0n), 0n);
 }

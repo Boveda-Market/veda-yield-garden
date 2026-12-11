@@ -1,9 +1,10 @@
 # Roadmap
 
 ## Regalar una Bóveda — Fase 1
-- [ ] Crear registros privados, cuentas individuales de custodia y códigos de reclamo irreversibles; montos desde $5 y sin vencimiento.
-- [ ] Cotizar y apartar la reserva nativa sin cargos de activación; verificar fondeo y cancelación en cadena, protegiendo la tesorería.
-- [ ] Mantener la función sin interfaz pública: el usuario decidió no modificar por ahora los textos existentes de autocustodia.
+- [x] Crear registros privados, cuentas individuales de custodia y códigos de reclamo irreversibles; montos desde $5 y sin vencimiento.
+- [x] Cotizar y apartar la reserva nativa sin cargos de activación; bloquear intentos por firma esperada, verificar fondeo/cancelación y proteger todas las obligaciones con limpieza automática de expirados.
+- [x] Mantener la función sin interfaz pública: el usuario decidió no modificar por ahora los textos existentes de autocustodia.
+- [x] Dos revisiones independientes de seguridad; 20 pruebas específicas y suite completa de 240 archivos/1,309 pruebas aprobadas, compilación correcta y cotización/agregado reales verificados. Sin firmas, transacciones reales ni publicación.
 
 ## Artículo: Money Market Account y bóvedas digitales
 - [x] Adaptar el artículo existente a opción B con BAB y títulos ES/EN, conservando direcciones, portada, fuentes y riesgos; lectura y navegación verificadas en web/celular en ambos idiomas, sin desbordes ni errores; 26 pruebas pasan y compilación correcta. Sin publicar.

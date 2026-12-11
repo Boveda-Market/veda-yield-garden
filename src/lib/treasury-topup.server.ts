@@ -1,6 +1,5 @@
 import { FEE_WALLET } from "@/lib/fees";
 import { decideTopup } from "@/lib/treasury-topup";
-import { protectedGiftReserveMicro } from "@/lib/vault-gifts";
 
 const SOL = "So11111111111111111111111111111111111111112", USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 
@@ -22,14 +21,16 @@ export async function treasuryBalances(apiKey: string) {
   const accts = await conn.getParsedTokenAccountsByOwner(owner, { mint: new PublicKey(USDC) }, "confirmed");
   const usdcMicro = accts.value.reduce((a, x) => a + BigInt((x.account.data.parsed as { info: { tokenAmount: { amount: string } } }).info.tokenAmount.amount), 0n);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const db = supabaseAdmin as unknown as { from: (t: string) => any };
-  const [{ data, error }, { data: gifts, error: giftError }] = await Promise.all([
+  const db = supabaseAdmin as unknown as { from: (t: string) => any; rpc: (name: string) => any };
+  const { reconcileGiftFunding } = await import("@/lib/vault-gifts.server");
+  await reconcileGiftFunding(apiKey);
+  const [{ data, error }, { data: giftReserve, error: giftError }] = await Promise.all([
     db.from("affiliate_earnings").select("commission_raw").eq("status", "pending").limit(10000),
-    db.from("vault_gifts").select("status, reserve_charge_micro").in("status", ["funding", "pending", "claiming", "cancelling", "review"]).limit(10000),
+    db.rpc("vault_gift_protected_reserve_micro"),
   ]);
-  if (error || giftError) throw new Error("protected balances read failed");
+  if (error || giftError || typeof giftReserve !== "string" || !/^\d+$/.test(giftReserve)) throw new Error("protected balances read failed");
   const affiliatePendingMicro = ((data ?? []) as { commission_raw: string }[]).reduce((a, r) => a + BigInt(r.commission_raw), 0n);
-  const giftReserveMicro = protectedGiftReserveMicro((gifts ?? []) as { status: string; reserve_charge_micro: string }[]);
+  const giftReserveMicro = BigInt(giftReserve);
   return { sol, usdcMicro, pendingMicro: affiliatePendingMicro + giftReserveMicro, giftReserveMicro };
 }
 

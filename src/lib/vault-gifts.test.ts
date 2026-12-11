@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canCancelGift, giftCancellationDeltasMatch, giftFundingDeltasMatch, giftQuoteBreakdown, giftReserveLamports, newVaultGiftClaimToken, parseGiftAmount, protectedGiftReserveMicro } from "@/lib/vault-gifts";
+import { canCancelGift, giftCancellationDeltasMatch, giftFundingDeltasMatch, giftQuoteBreakdown, giftReserveLamports, newVaultGiftClaimToken, parseGiftAmount, protectedGiftReserveMicro, shouldReleaseGiftFunding } from "@/lib/vault-gifts";
 
  describe("vault gift rules", () => {
   it("accepts exactly $5 and rejects smaller gifts", () => {
@@ -63,5 +63,20 @@ import { canCancelGift, giftCancellationDeltasMatch, giftFundingDeltasMatch, gif
       { status: "claimed", reserve_charge_micro: "1600" },
       { status: "cancelled", reserve_charge_micro: "3200" },
     ])).toBe(775n);
+  });
+
+  it("releases expired unbroadcast funding without releasing a live or observed transaction", () => {
+    const base = { hasSignature: true, updatedAt: new Date(1_000_000).toISOString(), transactionFound: false, transactionFailed: false, blockhashValid: false, currentHeight: 200, lastValidBlockHeight: 100, now: 1_000_000 };
+    expect(shouldReleaseGiftFunding(base)).toBe(true);
+    expect(shouldReleaseGiftFunding({ ...base, blockhashValid: true })).toBe(false);
+    expect(shouldReleaseGiftFunding({ ...base, currentHeight: 100 })).toBe(false);
+    expect(shouldReleaseGiftFunding({ ...base, transactionFound: true })).toBe(false);
+    expect(shouldReleaseGiftFunding({ ...base, transactionFound: true, transactionFailed: true })).toBe(true);
+  });
+
+  it("releases only stale preparations that never received a signed transaction", () => {
+    const base = { hasSignature: false, updatedAt: new Date(0).toISOString(), transactionFound: false, transactionFailed: false, blockhashValid: false, currentHeight: 200, lastValidBlockHeight: 100 };
+    expect(shouldReleaseGiftFunding({ ...base, now: 10 * 60_000 })).toBe(true);
+    expect(shouldReleaseGiftFunding({ ...base, now: 10 * 60_000 - 1 })).toBe(false);
   });
 });

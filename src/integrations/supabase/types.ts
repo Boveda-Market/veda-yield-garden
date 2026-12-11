@@ -1072,6 +1072,10 @@ export type Database = {
         Args: { _code: string; _privy_user_id: string }
         Returns: number
       }
+      vault_gift_protected_reserve_micro: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
