@@ -146,7 +146,7 @@ export function VaultGiftsAdmin({ compact = false, banner = false }: { compact?:
       <ol className="mt-4 grid gap-2 text-sm leading-5 text-muted-foreground">
         <li className="flex gap-2"><span className="font-semibold text-primary">1.</span><p>{t("Elige el monto y la Bóveda: Bitcoin o TRUMP.")}</p></li>
         <li className="flex gap-2"><span className="font-semibold text-primary">2.</span><p>{t("Comparte el enlace: por WhatsApp, mensaje o desde tu propio correo.")}</p></li>
-        <li className="flex gap-2"><span className="font-semibold text-primary">3.</span><p>{t("Tu amigo la reclama gratis: inicia sesión con Google y su Bóveda empieza a trabajar sin que pague nada.")}</p></li>
+        <li className="flex gap-2"><span className="font-semibold text-primary">3.</span><p>{t("Tu amigo la reclama gratis y queda vinculado a ti: cobras comisiones de por vida por sus operaciones.")}</p></li>
       </ol>
       <Button className="mt-4 min-h-11" onClick={start}><Gift size={18} />{t("Preparar regalo")}<ArrowRight size={16} /></Button>
     </header>
@@ -163,12 +163,12 @@ export function VaultGiftsAdmin({ compact = false, banner = false }: { compact?:
 
   return <section className={compact ? "min-w-0" : "space-y-5"}>
     {compact && banner ? <Button variant="ghost" aria-label={t("Regala una Bóveda")} aria-haspopup="dialog" onClick={() => setOverviewOpen(true)} className="gift-banner group relative h-auto min-h-36 w-full justify-start gap-4 overflow-hidden whitespace-normal rounded-lg border border-gift-gold/60 p-4 text-left text-gift-foreground hover:text-gift-foreground sm:px-5">
-      <span aria-hidden className="gift-banner-seal grid size-14 shrink-0 place-items-center rounded-lg border border-gift-gold/40 text-gift-gold sm:size-16"><Gift className="!size-8" strokeWidth={1.5} /></span>
+      <span aria-hidden className="gift-banner-seal grid size-11 shrink-0 place-items-center rounded-lg border border-gift-gold/40 text-gift-gold sm:size-16"><Gift className="!size-6 sm:!size-8" strokeWidth={1.5} /></span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[10px] font-bold uppercase text-gift-gold">{t("Regalo digital")}</span>
-        <span className="mt-1 block font-display text-xl font-extrabold sm:text-2xl">{t("Regala una Bóveda")}</span>
-        <span className="mt-1 block text-xs leading-5 text-gift-muted">{t("Desde $5 (más costos de red). Tu amigo la reclama gratis.")}</span>
-        <span className="mt-2 inline-flex items-center gap-2 text-xs font-bold text-gift-gold">{t("Preparar regalo")}<ArrowRight aria-hidden className="transition-transform motion-safe:group-hover:translate-x-1" /></span>
+        <span className="inline-flex items-center rounded-full border border-gift-gold/40 bg-gift-gold/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gift-gold">{t("Beneficio exclusivo")}</span>
+        <span className="mt-1.5 block font-display text-lg font-extrabold leading-6 sm:text-2xl sm:leading-7">{t("Tu amigo empieza gratis. Tú cobras el 60%.")}</span>
+        <span className="mt-1 block text-xs leading-5 text-gift-muted">{t("Regala una Bóveda desde $5 y recibe hasta el 60% de las comisiones generadas por sus operaciones para siempre.")}</span>
+        <span className="mt-2 inline-flex items-center gap-2 text-xs font-bold text-gift-gold">{t("Enviar regalo")}<ArrowRight aria-hidden className="transition-transform motion-safe:group-hover:translate-x-1" /></span>
       </span>
     </Button> : compact ? <Button variant="ghost" aria-label={t("Regala una Bóveda")} aria-haspopup="dialog" onClick={() => setOverviewOpen(true)} className="group h-auto min-h-20 w-full justify-start gap-3 whitespace-normal rounded-lg border border-invite-2/50 bg-invite-surface p-4 text-left text-invite-foreground hover:bg-invite-surface hover:text-invite-foreground">
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-invite-2/15 text-invite-2"><Gift aria-hidden className="size-6" /></span>
