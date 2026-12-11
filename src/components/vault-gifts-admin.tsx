@@ -52,7 +52,7 @@ async function pollReceipt(check: () => Promise<VaultGiftReceipt>): Promise<Vaul
 }
 
 /** Owner-only live gifts (server re-verifies the admin account): real quote, one wallet signature, real custody and refunds. */
-export function VaultGiftsAdmin({ compact = false }: { compact?: boolean }) {
+export function VaultGiftsAdmin({ compact = false, banner = false }: { compact?: boolean; banner?: boolean }) {
   const t = useT();
   const navigate = useNavigate();
   const session = useBovedaSession();
@@ -162,7 +162,15 @@ export function VaultGiftsAdmin({ compact = false }: { compact?: boolean }) {
   </>;
 
   return <section className={compact ? "min-w-0" : "space-y-5"}>
-    {compact ? <Button variant="ghost" aria-label={t("Regala una Bóveda")} aria-haspopup="dialog" onClick={() => setOverviewOpen(true)} className="group h-auto min-h-20 w-full justify-start gap-3 whitespace-normal rounded-lg border border-invite-2/50 bg-invite-surface p-4 text-left text-invite-foreground hover:bg-invite-surface hover:text-invite-foreground">
+    {compact && banner ? <Button variant="ghost" aria-label={t("Regala una Bóveda")} aria-haspopup="dialog" onClick={() => setOverviewOpen(true)} className="gift-banner group relative h-auto min-h-36 w-full justify-start gap-4 overflow-hidden whitespace-normal rounded-lg border border-gift-gold/60 p-4 text-left text-gift-foreground hover:text-gift-foreground sm:px-5">
+      <span aria-hidden className="gift-banner-seal grid size-14 shrink-0 place-items-center rounded-lg border border-gift-gold/40 text-gift-gold sm:size-16"><Gift className="!size-8" strokeWidth={1.5} /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[10px] font-bold uppercase text-gift-gold">{t("Regalo digital")}</span>
+        <span className="mt-1 block font-display text-xl font-extrabold sm:text-2xl">{t("Regala una Bóveda")}</span>
+        <span className="mt-1 block text-xs leading-5 text-gift-muted">{t("Desde $5 (más costos de red). Tu amigo la reclama gratis.")}</span>
+        <span className="mt-2 inline-flex items-center gap-2 text-xs font-bold text-gift-gold">{t("Preparar regalo")}<ArrowRight aria-hidden className="transition-transform motion-safe:group-hover:translate-x-1" /></span>
+      </span>
+    </Button> : compact ? <Button variant="ghost" aria-label={t("Regala una Bóveda")} aria-haspopup="dialog" onClick={() => setOverviewOpen(true)} className="group h-auto min-h-20 w-full justify-start gap-3 whitespace-normal rounded-lg border border-invite-2/50 bg-invite-surface p-4 text-left text-invite-foreground hover:bg-invite-surface hover:text-invite-foreground">
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-invite-2/15 text-invite-2"><Gift aria-hidden className="size-6" /></span>
       <span className="min-w-0 flex-1"><span className="block font-display text-lg font-extrabold">{t("Regala una Bóveda")}</span><span className="mt-0.5 block text-xs font-semibold leading-5 text-invite-muted">{t("Regala una Bóveda desde $5 (más costos de red).")}</span></span>
       <ArrowRight aria-hidden className="shrink-0 text-invite-2 transition-transform group-hover:translate-x-0.5" />

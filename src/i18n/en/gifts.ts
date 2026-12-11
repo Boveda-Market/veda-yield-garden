@@ -1,4 +1,6 @@
 export const gifts: Record<string, string> = {
+  "Regalo digital": "Digital gift",
+  "Desde $5 (más costos de red). Tu amigo la reclama gratis.": "From $5 (plus network costs). Your friend claims it for free.",
   "Te faltan {amount} para enviar el regalo.": "You need {amount} more to send the gift.",
   "Comprobando saldo…": "Checking balance…",
   "Regalos": "Gifts",

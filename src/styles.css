@@ -706,3 +706,23 @@ html.boveda-returning .boveda-returning-cover { display: contents; }
 @utility animate-guide-reveal { animation: guide-reveal 4.8s ease-out infinite; }
 @utility animate-guide-type { animation: guide-type 4.8s steps(18) infinite; }
 @utility animate-guide-coin { animation: guide-coin 4.8s ease-in-out infinite; }
+
+/* Owner-only vault gift announcement: fixed champagne accents remain legible in both themes. */
+:root {
+  --gift-surface: oklch(0.22 0.015 80);
+  --gift-foreground: oklch(0.97 0.015 85);
+  --gift-muted: oklch(0.83 0.025 85);
+  --gift-gold: oklch(0.85 0.13 85);
+  --gift-deep: oklch(0.29 0.04 75);
+  --gradient-gift-banner: linear-gradient(115deg, var(--gift-surface) 45%, var(--gift-deep));
+  --gradient-gift-seal: linear-gradient(135deg, color-mix(in oklab, var(--gift-gold) 20%, var(--gift-surface)), var(--gift-surface));
+  --shadow-gift-banner: 0 8px 24px -16px color-mix(in oklab, var(--gift-gold) 50%, transparent);
+}
+@theme inline {
+  --color-gift-surface: var(--gift-surface);
+  --color-gift-foreground: var(--gift-foreground);
+  --color-gift-muted: var(--gift-muted);
+  --color-gift-gold: var(--gift-gold);
+}
+.gift-banner, .gift-banner:hover { background: var(--gradient-gift-banner); box-shadow: var(--shadow-gift-banner); }
+.gift-banner-seal { background: var(--gradient-gift-seal); }

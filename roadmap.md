@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Regalar una Bóveda — Fase 2
+- [x] Reemplazar la rotación superior de Billetera por el banner dorado privado de regalos, sin duplicar el acceso; ocho pruebas pasan y apertura → instrucciones → cotización → recarga comprobadas en vista aislada web/celular ES/EN, Día/Noche, sin firmas reales.
 - [x] Compactar regalos en un botón estilizado encima de «Explorar Bóvedas», con instrucciones y seguimiento al abrirlo; acceso privado conservado, ocho pruebas pasan y recorrido aislado web/celular ES/EN comprobado sin firmas reales.
 - [x] Cerrar la cotización al añadir fondos y regresar a Billetera normal al terminar la recarga, sin reabrir ni enviar el regalo automáticamente.
 - [x] Cambiar la autorización final a «Enviar» y conectar «Añadir fondos» al sistema existente cuando falten dólares; comprobar el total con reserva y refrescar saldo/cotización sin enviar automáticamente.

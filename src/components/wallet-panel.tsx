@@ -46,7 +46,7 @@ import { WalletJourneyWelcome } from "@/components/wallet-journey";
 import { hasOwnFunds, isExploringAccount } from "@/lib/explore-state";
 import { VisitorWallet } from "@/components/visitor-views";
 import { ResumeDepositHost } from "@/components/resume-deposit-host";
-import { DobleShortcut, WalletHeroShortcuts } from "@/components/wallet-hero-shortcuts";
+import { DobleShortcut } from "@/components/wallet-hero-shortcuts";
 import { WeeklyAd } from "@/components/weekly-ad";
 
 import { IncomingFunds } from "./incoming-funds";
@@ -240,7 +240,7 @@ export function WalletPanel() {
     <ResumeDepositHost wallet={address} usdc={balances.data?.usdc} checkedAt={balances.dataUpdatedAt} onClose={() => void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] })} onPoll={pollWallet} />
     {/* New accounts at $0 explore first: the cards lead, the install reminder is skipped (they just saw the install step) and Face ID / first-deposit steps follow. */}
     {exploring && <><WalletJourneyWelcome visitor={false} /><ExploreCards journey /></>}
-    {!exploring && <WalletHeroShortcuts wallet={address} />}
+    <WalletGiftPreview banner />
     {!exploring && <WeeklyAd />}
     {!exploring && <InstallAppBanner />}
     <GasRefillCard sol={balances.data?.sol} usdc={balances.data?.usdc} onDone={() => void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] })} />
@@ -278,7 +278,6 @@ export function WalletPanel() {
       {balances.error && <p className="mt-2 text-sm text-destructive">{(balances.error as Error).message}</p>}
     </section>
 
-    <WalletGiftPreview />
 
     <section aria-label={t("Accesos rápidos")} className="grid gap-2">
       <Link to="/app" className="explore-ring cta-attn group block rounded-2xl p-[2px] transition-transform active:scale-[0.98]">
