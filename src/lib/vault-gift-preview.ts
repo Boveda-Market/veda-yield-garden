@@ -3,11 +3,9 @@ import { giftQuoteBreakdown, parseGiftAmount, canCancelGift, type VaultGiftStatu
 /** Presentation-only samples: never authorization, claim codes, or financial records. */
 export const GIFT_PREVIEW_MARKET_MICRO = 3_739_535n;
 export const GIFT_MESSAGE_LIMIT = 140;
-export const GIFT_OCCASIONS = ["start", "birthday", "bitcoin", "thanks"] as const;
-export type GiftOccasion = (typeof GIFT_OCCASIONS)[number];
-export type GiftDraft = { amount: string; vault: "btc" | "trump"; occasion: GiftOccasion; recipient: string; email: string; message: string };
+export type GiftDraft = { amount: string; vault: "btc" | "trump"; recipient: string; email: string; message: string };
 export type GiftPreview = GiftDraft & { id: string; amountMicro: string; totalMicro: string; status: VaultGiftStatus };
-export const initialGiftDraft = (): GiftDraft => ({ amount: "10", vault: "btc", occasion: "start", recipient: "", email: "", message: "" });
+export const initialGiftDraft = (): GiftDraft => ({ amount: "10", vault: "btc", recipient: "", email: "", message: "" });
 
 /** Display gate only, using the email from the Privy session; never authorizes money or private data access. */
 export function canViewGiftPreview(session: { ready: boolean; authenticated: boolean; email: string | null | undefined }): boolean {
