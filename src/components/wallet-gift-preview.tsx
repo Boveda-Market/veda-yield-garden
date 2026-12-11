@@ -1,0 +1,15 @@
+import { Suspense } from "react";
+import { useBovedaSession } from "@/hooks/use-boveda-session";
+import { lazyWithReload } from "@/lib/lazy-reload";
+import { canViewGiftPreview } from "@/lib/vault-gift-preview";
+import { useT } from "@/lib/i18n";
+
+const VaultGiftsAdmin = lazyWithReload(() => import("@/components/vault-gifts-admin").then((module) => ({ default: module.VaultGiftsAdmin })));
+
+/** Only the designated Privy account sees this presentation-only experience. No financial APIs are called. */
+export function WalletGiftPreview() {
+  const session = useBovedaSession();
+  const t = useT();
+  if (!canViewGiftPreview({ ready: session.ready, authenticated: session.authenticated, email: session.security?.email })) return null;
+  return <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">{t("Cargando…")}</p>}><VaultGiftsAdmin /></Suspense>;
+}

@@ -1,5 +1,14 @@
 # Roadmap
 
+## Regalar una Bóveda — Fase 2
+- [x] Mostrar la interfaz completa también en Billetera, exclusivamente para el correo de la sesión Privy del administrador indicado por el usuario; conservar ejemplos sin firmas ni fondos. Otra cuenta no ve los controles.
+- [x] Confirmación del usuario: mantener regalos solo en el panel privado por ahora; no modificar textos públicos.
+- [x] Explicar la diferencia entre la prueba privada y el acceso público, y por qué este último necesita aclarar la custodia temporal.
+- [x] Añadir preparación privada en el panel: monto desde $5, bóveda, tarjeta, dedicatoria y vista previa; sin crear regalos ni mover dinero antes de completar el reclamo.
+- [x] Mostrar desglose ilustrativo y seguimiento de ejemplo con cancelación, sin enlaces de reclamo inexistentes ni correos enviados.
+- [x] Verificar interacciones ES móvil/EN escritorio en una vista aislada, Día/Noche y 23 pruebas aprobadas; sin errores ni imágenes faltantes. Acceso con sesión Privy real no verificado; no se movió dinero.
+- [ ] Habilitar el recorrido real y compartir: depende del reclamo de Fase 3 y de autorización para distinguir públicamente la custodia temporal.
+
 ## Regalar una Bóveda — Fase 1
 - [x] Crear registros privados, cuentas individuales de custodia y códigos de reclamo irreversibles; montos desde $5 y sin vencimiento.
 - [x] Cotizar y apartar la reserva nativa sin cargos de activación; bloquear intentos por firma esperada, verificar fondeo/cancelación y proteger todas las obligaciones con limpieza automática de expirados.

@@ -3,13 +3,15 @@ import type { ReactNode } from "react";
 import { Suspense, useEffect, useState } from "react";
 import { ANNOUNCEMENTS, readPublished } from "@/lib/announcements";
 import { Link } from "@tanstack/react-router";
-import { Activity, Eye, PenLine, LayoutDashboard, Megaphone, ShieldCheck, Smartphone, Users, Wallet } from "lucide-react";
+import { Activity, Eye, Gift, PenLine, LayoutDashboard, Megaphone, ShieldCheck, Smartphone, Users, Wallet } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { AFFILIATE_PAYOUT_WALLET } from "@/lib/affiliate";
 import { lazyWithReload } from "@/lib/lazy-reload";
 import { TreasurySolAlert } from "./treasury-sol-alert";
 import { AdminOverviewCards, useAdminCounts } from "./admin-overview";
+import { WalletGiftPreview } from "./wallet-gift-preview";
+import { canViewGiftPreview } from "@/lib/vault-gift-preview";
 
 const AffiliatePayoutsAdmin = lazyWithReload(() => import("./affiliate-payouts-admin").then((m) => ({ default: m.AffiliatePayoutsAdmin })));
 const AffiliateVipAdmin = lazyWithReload(() => import("./affiliate-vip-admin").then((m) => ({ default: m.AffiliateVipAdmin })));
@@ -31,6 +33,7 @@ const SECTIONS = [
   { key: "seguridad", label: "Seguridad y Estado", hint: "Acceso de wallets y monitor", icon: ShieldCheck },
   { key: "vista", label: "Vista previa", hint: "Tarjetas y pasos tal como los ve el usuario", icon: Eye },
   { key: "simulador", label: "Simulador", hint: "Recorrido completo de un usuario nuevo", icon: Smartphone },
+  { key: "regalos", label: "Regalos", hint: "Preparación y seguimiento privado", icon: Gift },
 ] as const;
 type Section = (typeof SECTIONS)[number]["key"];
 const STORE = "boveda:admin-section";
@@ -69,6 +72,8 @@ function OperatorPanel({ section, go, latest }: { section: Section; go: (s: stri
   const t = useT();
   const session = useBovedaSession();
   const counts = useAdminCounts();
+  const giftAccess = canViewGiftPreview({ ready: session.ready, authenticated: session.authenticated, email: session.security?.email });
+  const visibleSections = SECTIONS.filter((item) => item.key !== "regalos" || giftAccess);
   const o = counts.overview;
   const badge: Partial<Record<Section, { n?: number; dot?: boolean; alert?: boolean }>> = {
     usuarios: o && o.onlineUsers > 0 ? { n: o.onlineUsers } : {},
@@ -79,7 +84,7 @@ function OperatorPanel({ section, go, latest }: { section: Section; go: (s: stri
   const Badge = ({ k }: { k: Section }) => { const b = badge[k]; if (!b || (!b.n && !b.dot)) return null; return b.n ? <span className={`ml-auto rounded-full px-1.5 text-[10px] font-bold tabular-nums ${b.alert ? "bg-destructive text-destructive-foreground" : "bg-primary text-primary-foreground"}`}>{b.n}</span> : <span aria-label={t("Nuevo")} className={`ml-auto h-2 w-2 rounded-full ${b.alert ? "bg-destructive" : "bg-primary"}`} />; };
   const w = session.walletAddress ?? "";
   const box = "space-y-8 [&_section]:mt-0 [&>section]:mt-0 [&>section]:border-t-0 [&>section]:pt-0 [&_section]:scroll-mt-20";
-  const current = SECTIONS.find((s) => s.key === section)!;
+  const current = visibleSections.find((s) => s.key === section) ?? SECTIONS[0];
   return <div className="mx-auto max-w-6xl pb-10 pt-4">
     <header className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
       <div><p className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary"><ShieldCheck size={14} />{t("Operador verificado")}</p><h1 className="mt-2 font-display text-2xl font-semibold sm:text-3xl">{t("Panel de Control")}</h1><p className="mt-1 font-mono text-xs text-muted-foreground">{t("Tesorería")} · {w.slice(0, 4)}…{w.slice(-4)}</p></div>
@@ -89,13 +94,13 @@ function OperatorPanel({ section, go, latest }: { section: Section; go: (s: stri
 
     {/* Phones: sticky, swipeable section chips. */}
     <nav aria-label={t("Secciones del panel")} className="sticky top-0 z-30 -mx-5 mt-3 border-b border-border bg-background/95 px-5 py-2 backdrop-blur lg:hidden">
-      <div className="flex gap-2 overflow-x-auto">{SECTIONS.map(({ key, label, icon: Icon }) => <button key={key} type="button" aria-current={section === key ? "page" : undefined} onClick={() => go(key)} className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${section === key ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground"}`}><Icon size={14} aria-hidden />{t(label)}<Badge k={key} /></button>)}</div>
+      <div className="flex gap-2 overflow-x-auto">{visibleSections.map(({ key, label, icon: Icon }) => <button key={key} type="button" aria-current={section === key ? "page" : undefined} onClick={() => go(key)} className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${section === key ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground"}`}><Icon size={14} aria-hidden />{t(label)}<Badge k={key} /></button>)}</div>
     </nav>
 
     <div className="mt-4 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
       {/* Desktop: fixed left menu. */}
       <nav aria-label={t("Secciones del panel")} className="hidden lg:block">
-        <ul className="sticky top-4 space-y-1">{SECTIONS.map(({ key, label, hint, icon: Icon }) => <li key={key}><button type="button" aria-current={section === key ? "page" : undefined} onClick={() => go(key)} className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm transition-colors ${section === key ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}><Icon size={17} aria-hidden /><span className="min-w-0"><span className="block truncate">{t(label)}</span><span className="block truncate text-[11px] font-normal text-muted-foreground">{t(hint)}</span></span><Badge k={key} /></button></li>)}</ul>
+        <ul className="sticky top-4 space-y-1">{visibleSections.map(({ key, label, hint, icon: Icon }) => <li key={key}><button type="button" aria-current={section === key ? "page" : undefined} onClick={() => go(key)} className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm transition-colors ${section === key ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}><Icon size={17} aria-hidden /><span className="min-w-0"><span className="block truncate">{t(label)}</span><span className="block truncate text-[11px] font-normal text-muted-foreground">{t(hint)}</span></span><Badge k={key} /></button></li>)}</ul>
       </nav>
 
       <main className="min-w-0">
@@ -110,6 +115,7 @@ function OperatorPanel({ section, go, latest }: { section: Section; go: (s: stri
           {section === "seguridad" && <div className={box}><Block title={t("Control de acceso")}><WalletPolicyAdmin /></Block><Block title={t("Monitor del sistema")}><Link to="/status" className="flex items-center justify-between rounded-2xl border border-border bg-card p-5 hover:bg-secondary"><span className="flex items-center gap-2 font-medium"><Activity size={18} className="text-primary" />{t("Ver estado en vivo de los servicios")}</span><span aria-hidden>→</span></Link></Block></div>}
           {section === "vista" && <CardPreviewAdmin />}
           {section === "simulador" && <UserSimulatorAdmin />}
+          {section === "regalos" && giftAccess && <WalletGiftPreview />}
         </Suspense>
       </main>
     </div>

@@ -16,6 +16,7 @@ import { homeSections } from "./en/home-sections";
 import { homeSavings } from "./en/home-savings";
 import { withdrawals } from "./en/withdrawals";
 import { strategies } from "./en/strategies";
+import { gifts } from "./en/gifts";
 
 /** English dictionary keyed by the original Spanish source text. Each area owns its own file. */
-export const en: Record<string, string> = { ...admin, ...common, ...app, ...realOps, ...account, ...pages, ...legal, ...extra, ...more, ...noTrial, ...rangeVaults, ...guides, ...about, ...emailLogin, ...homeSections, ...homeSavings, ...withdrawals, ...strategies };
+export const en: Record<string, string> = { ...admin, ...common, ...app, ...realOps, ...account, ...pages, ...legal, ...extra, ...more, ...noTrial, ...rangeVaults, ...guides, ...about, ...emailLogin, ...homeSections, ...homeSavings, ...withdrawals, ...strategies, ...gifts };

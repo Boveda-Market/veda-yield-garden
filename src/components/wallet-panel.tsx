@@ -1,4 +1,5 @@
 import { FundsKeptCard } from "@/components/funds-kept-card";
+import { WalletGiftPreview } from "@/components/wallet-gift-preview";
 import { AdvancedAutopilot } from "@/components/advanced-autopilot";
 import { TelegramAlerts } from "@/components/telegram-alerts";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
@@ -276,6 +277,8 @@ export function WalletPanel() {
       {buyOpen ? <BuyUsdc className="mt-5" auto={buyOpen} /> : null}
       {balances.error && <p className="mt-2 text-sm text-destructive">{(balances.error as Error).message}</p>}
     </section>
+
+    <WalletGiftPreview />
 
     <section aria-label={t("Accesos rápidos")} className="grid gap-2">
       <Link to="/app" className="explore-ring cta-attn group block rounded-2xl p-[2px] transition-transform active:scale-[0.98]">
