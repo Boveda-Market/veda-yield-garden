@@ -5,7 +5,7 @@ export const gifts: Record<string, string> = {
   "Activar Bóveda": "Activate Vault",
   "Recibiendo tu regalo…": "Receiving your gift…",
   "Activando tu Bóveda…": "Activating your Vault…",
-  "Entra con Google y tu Bóveda queda abierta sola: recibimos el regalo y lo depositamos por ti. Su valor puede subir o bajar.": "Sign in with Google and your Vault opens on its own: we receive the gift and deposit it for you. Its value can go up or down.",
+  "Entra con Google y luego toca «Continuar»: recibimos el regalo y abrimos tu Bóveda. Su valor puede subir o bajar.": "Sign in with Google, then tap “Continue”: we receive the gift and open your Vault. Its value can go up or down.",
   "Al continuar, autorizas recibir el regalo y depositarlo en tu Bóveda. Su valor puede subir o bajar.": "By continuing, you authorize receiving the gift and depositing it into your Vault. Its value may rise or fall.",
   "Activar mi Bóveda ahora": "Activate my Vault now",
   "Ver mi Billetera": "View my Wallet",

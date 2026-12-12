@@ -25,11 +25,14 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 describe("recipient gift journey", () => {
-  it("signing in with Google from the gift page receives and activates the gift with no extra tap", async () => {
+  it("signing in with Google from the gift page waits for one intentional tap before activating", async () => {
     const view = render(<GiftClaimPage />);
     fireEvent.click(await screen.findByRole("button", { name: "Continuar con Google" }));
     expect(mock.login).toHaveBeenCalledWith("google"); expect(mock.claim).not.toHaveBeenCalled();
     mock.authenticated = true; view.rerender(<GiftClaimPage />);
+    const go = await screen.findByRole("button", { name: "Activar mi Bóveda ahora" });
+    expect(mock.claim).not.toHaveBeenCalled();
+    fireEvent.click(go);
     await screen.findByText("¡Tu Bóveda está activa!");
     expect(mock.claim).toHaveBeenCalledTimes(1); expect(mock.deposit).toHaveBeenCalledWith({ data: { wallet: "friend-wallet", vaultId: "btc", amount: "10" } });
     expect(mock.sign).toHaveBeenCalledTimes(2); expect(mock.navigate).not.toHaveBeenCalled();

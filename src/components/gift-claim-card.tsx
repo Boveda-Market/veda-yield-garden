@@ -32,7 +32,7 @@ export function GiftClaimCard({ gift, authenticated, ready, canActivate, phase, 
       </ol>
       <WorkingLine text={t(phase === "claim" ? "Recibiendo tu regalo…" : "Activando tu Bóveda…")} />
     </div> : !authenticated ? <>
-      <p className="text-center text-sm text-muted-foreground">{t("Entra con Google y tu Bóveda queda abierta sola: recibimos el regalo y lo depositamos por ti. Su valor puede subir o bajar.")}</p>
+      <p className="text-center text-sm text-muted-foreground">{t("Entra con Google y luego toca «Continuar»: recibimos el regalo y abrimos tu Bóveda. Su valor puede subir o bajar.")}</p>
       <GoogleButton className="min-h-12 w-full" disabled={!ready} onClick={onGoogle}>{t("Continuar con Google")}</GoogleButton>
       <Button variant="ghost" disabled={!ready} onClick={onEmail}><Mail size={16} />{t("Usar mi correo")}</Button>
     </> : <>
