@@ -36,7 +36,7 @@ function GiftEnvelope({ draft }: { draft: GiftDraft }) {
 
 const LINK_KEY = "boveda-gift-link:";
 const savedToken = (id: string) => { try { return window.localStorage.getItem(LINK_KEY + id); } catch { return null; } };
-const claimUrl = (token: string) => `${window.location.origin}/regalo#c=${token}`;
+const claimUrl = (token: string, vaultId: string) => `${window.location.origin}/regalo?v=${vaultId === "trump" ? "trump" : "btc"}#c=${token}`;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const asDraft = (gift: VaultGiftDto): GiftDraft => ({ amount: (Number(gift.amountMicro) / 1e6).toString(), vault: gift.vaultId === "trump" ? "trump" : "btc", recipient: "", email: gift.recipientEmail ?? "", message: gift.message });
 const STATUS: Record<string, string> = { awaiting_funding: "Sin fondear", funding: "Confirmando pago…", pending: "Pendiente de reclamo", claiming: "Reclamando…", cancelling: "Cancelando…", claimed: "Reclamado", cancelled: "Cancelado · Reembolsado", review: "En revisión" };
@@ -138,7 +138,7 @@ export function VaultGiftsAdmin({ compact = false, banner = false, list = false 
 
   const stepLabel = step === "creating" ? "Preparando el regalo…" : step === "signing" ? "Autoriza en tu billetera…" : "Confirmando el pago…";
 
-  const copyLink = async (gift: VaultGiftDto) => { const token = savedToken(gift.id); if (!token) { notify("error", t("El enlace solo se guarda en el dispositivo donde creaste el regalo.")); return; } try { await navigator.clipboard.writeText(claimUrl(token)); notify("success", t("Enlace copiado")); } catch { notify("error", t("No se pudo copiar")); } };
+  const copyLink = async (gift: VaultGiftDto) => { const token = savedToken(gift.id); if (!token) { notify("error", t("El enlace solo se guarda en el dispositivo donde creaste el regalo.")); return; } try { await navigator.clipboard.writeText(claimUrl(token, gift.vaultId)); notify("success", t("Enlace copiado")); } catch { notify("error", t("No se pudo copiar")); } };
   const giftList = <ul className="mt-4 space-y-3">{gifts.map((gift) => <li key={gift.id} className="rounded-lg border border-border bg-card p-4">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3"><div className="min-w-0"><p className="break-words font-semibold">{gift.recipientEmail || t("Para alguien especial")}</p><p className="mt-1 text-xs text-muted-foreground">{t(gift.vaultId === "trump" ? "Bóveda TRUMP" : "Bóveda Bitcoin")} · {new Date(gift.createdAt).toLocaleDateString()}</p></div><p className="shrink-0 font-display text-xl font-bold tabular-nums">{usd(gift.amountMicro)}</p></div>
         <p className="mt-3 text-xs font-semibold text-muted-foreground">{t(STATUS[gift.status] ?? gift.status)}</p>
@@ -244,7 +244,7 @@ export function GiftListEmpty({ onStart }: { onStart?: () => void }) {
 function ShareSheet({ gift, onClose }: { gift: VaultGiftDto | null; onClose: () => void }) {
   const t = useT();
   const token = gift ? savedToken(gift.id) : null;
-  const url = token ? claimUrl(token) : null;
+  const url = token && gift ? claimUrl(token, gift.vaultId) : null;
   const text = gift && url ? t("Te regalé una Bóveda de {amount} en Bóveda Market 🎁 Reclámala gratis aquí: {url}", { amount: usd(gift.amountMicro), url }) : "";
   const subject = t("Te regalé una Bóveda 🎁");
   const vaultName = gift?.vaultId === "trump" ? t("la Bóveda TRUMP") : t("la Bóveda Bitcoin");
