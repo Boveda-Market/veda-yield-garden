@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Gift, Share2, ChevronRight, Copy, Check, Users, Wallet, Pencil, QrCode } from "lucide-react";
+import { Gift, Share2, ChevronRight, Copy, Check, Pencil, QrCode, Mail } from "lucide-react";
 import { Dialog, DialogTitle } from "@/components/ui/dialog";
 import { ActionSheetContent } from "@/components/ui/action-sheet";
 import { HOOK_TEXT, hookLink } from "@/lib/invite-hooks";
@@ -22,10 +22,10 @@ export function ShareButtons({ link, onCopied }: { link: string; onCopied?: () =
     await navigator.clipboard.writeText(`${text} ${link}`); onCopied?.();
   }
   const enc = encodeURIComponent;
-  return <div className="flex flex-wrap gap-2">
-    <Button size="sm" onClick={() => void share()}><Share2 size={14} />{t("Compartir")}</Button>
-    <Button size="sm" asChild className="bg-whatsapp text-brand-foreground hover:bg-whatsapp hover:brightness-110"><a href={`https://wa.me/?text=${enc(`${text} ${link}`)}`} target="_blank" rel="noopener noreferrer"><WaLogo />WhatsApp</a></Button>
-    <Button size="sm" asChild className="bg-telegram text-brand-foreground hover:bg-telegram hover:brightness-110"><a href={`https://t.me/share/url?url=${enc(link)}&text=${enc(text)}`} target="_blank" rel="noopener noreferrer"><TgLogo />Telegram</a></Button>
+  return <div className="col-span-full grid grid-cols-3 gap-2">
+    <Button size="sm" className="min-h-11" onClick={() => void share()}><Share2 size={14} />{t("Compartir")}</Button>
+    <Button size="sm" asChild className="min-h-11 bg-whatsapp text-brand-foreground hover:bg-whatsapp hover:brightness-110"><a href={`https://wa.me/?text=${enc(`${text} ${link}`)}`} target="_blank" rel="noopener noreferrer"><WaLogo />WhatsApp</a></Button>
+    <Button size="sm" asChild className="min-h-11 bg-telegram text-brand-foreground hover:bg-telegram hover:brightness-110"><a href={`https://t.me/share/url?url=${enc(link)}&text=${enc(text)}`} target="_blank" rel="noopener noreferrer"><TgLogo />Telegram</a></Button>
   </div>;
 }
 
@@ -65,7 +65,7 @@ const WaLogo = () => <svg viewBox="0 0 24 24" width="18" height="18" fill="curre
 const TgLogo = () => <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>;
 
 /** Modern "Invita y Gana" hero: 3 steps + one-tap copy/share, first thing on /invita. */
-export function InviteHero({ link, code, referred, pending, preview, onCopied, ready, missing, busy, onClaim, onSaveCode }: { onSaveCode?: (code: string) => Promise<string | null>; link: string; code: string; referred: number; pending: string; preview: boolean; onCopied?: () => void; ready?: boolean; missing?: string; busy?: boolean; onClaim?: () => void }) {
+export function InviteHero({ link, code, preview, onCopied, onSaveCode }: { onSaveCode?: (code: string) => Promise<string | null>; link: string; code: string; referred: number; pending: string; preview: boolean; onCopied?: () => void; ready?: boolean; missing?: string; busy?: boolean; onClaim?: () => void }) {
   const t = useT();
   const [copied, setCopied] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -79,43 +79,28 @@ export function InviteHero({ link, code, referred, pending, preview, onCopied, r
   async function share(msg: string, url: string) { if (navigator.share) { try { await navigator.share({ title: "Bóveda Market", text: msg, url }); } catch { /* cancelled */ } return; } try { await navigator.clipboard.writeText(`${msg} ${url}`); } catch { /* ignore */ } flash(); }
   const cleanDraft = normalizeCode(draft);
   async function save() { if (!cleanDraft) { setEditMsg(t("Usa de 4 a 16 letras o números, sin espacios.")); return; } if (!onSaveCode) return; setSaving(true); setEditMsg(null); const err = await onSaveCode(cleanDraft); setSaving(false); if (err) setEditMsg(err); else setEditOpen(false); }
-  const steps: [string, string][] = [[t("Copia tu enlace"), t("Ya está listo. Un toque y es tuyo.")], [t("Compártelo"), t("Con amigos y familia, por WhatsApp o Telegram.")], [t("Gana hasta 60%"), t("De las ganancias de cada movimiento, en dólares.")]];
-  return <section aria-labelledby="invite-hero" className="invite-ring rounded-3xl p-[2px]">
-    <div className="rounded-[22px] bg-[image:var(--gradient-invite-surface)] p-5 text-invite-foreground sm:p-7">
-      <span className="invite-cta inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wide text-invite-surface"><Gift size={12} aria-hidden />{t("Invita y Gana")}</span>
-      <h1 id="invite-hero" className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">{t("Comparte Bóveda Market y gana")} <span className="bg-[image:linear-gradient(90deg,var(--invite),var(--invite-2))] bg-clip-text text-transparent">{t("hasta 60%")}</span></h1>
-      <p className="mt-2 text-sm text-invite-muted">{t("A tus invitados no les cuesta nada extra.")}</p>
-      <ol className="mt-5 grid grid-cols-3 gap-2">{steps.map(([h, d], i) => <li key={h} className="rounded-2xl border border-invite/25 bg-invite-foreground/5 p-3">
-        <span className="invite-cta grid h-8 w-8 place-items-center rounded-full font-display text-sm font-black text-invite-surface">{i + 1}</span>
-        <p className="mt-2 text-sm font-bold leading-tight">{h}</p>
-        <p className="mt-1 text-[11px] leading-4 text-invite-muted">{d}</p>
-      </li>)}</ol>
-      <div className="mt-4 rounded-2xl border border-[#f7931a]/50 bg-[#f7931a]/10 p-[2px]">
-        <button type="button" onClick={() => void share(t(HOOK_TEXT.btc), hookLink(link, "btc"))} className="flex w-full items-center gap-3 rounded-[calc(1rem-2px)] px-3 py-2.5 text-left transition-transform active:scale-[0.98]">
-          <img src="/tokens/btc.svg" alt="Bitcoin" width={28} height={28} className="h-7 w-7 shrink-0" />
-          <span className="min-w-0 flex-1"><span className="block text-sm font-black">{t("Reserva estratégica de Bitcoin")} · <span className="text-[#f7931a]">{t("Con Sofía")}</span></span><span className="block text-[11px] text-invite-muted">{t("Empieza desde $20 sin intermediarios. Toca para compartir.")}</span></span>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#f7931a] px-2.5 py-1 text-[11px] font-black text-black"><Share2 size={12} aria-hidden />{t("Compartir")}</span>
-        </button>
-        <Link to="/portfolio" className="block px-3 pb-2 text-right text-[11px] font-semibold text-[#f7931a] hover:underline">{t("Ver pantalla de Sofía")} →</Link>
-      </div>
-      <div className="mt-3 rounded-2xl border border-invite/30 bg-invite-surface/60 p-3">
-        <div className="flex items-center justify-between gap-2"><p className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wide text-invite-muted">{t("Tu enlace")} · <span className="font-mono normal-case text-invite">{code}</span></p><button type="button" onClick={() => { setDraft(code); setEditMsg(null); setEditOpen(true); }} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-invite/40 px-3 text-xs font-bold hover:bg-invite/10"><Pencil size={12} aria-hidden />{t("Personalizar")}</button></div>
-                <button type="button" onClick={() => void copy()} className="invite-cta mt-3 flex h-14 w-full items-center justify-center gap-2 rounded-xl font-display text-lg font-extrabold text-invite-surface transition-transform active:scale-[0.98]">{copied ? <><Check size={20} />{t("¡Copiado!")}</> : <><Copy size={20} />{t("Copiar mi enlace")}</>}</button>
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          <a href={`https://wa.me/?text=${encodeURIComponent(`${text} ${link}`)}`} target="_blank" rel="noopener noreferrer" className="flex h-12 items-center justify-center gap-1.5 rounded-xl bg-whatsapp text-sm font-bold text-brand-foreground hover:brightness-110"><WaLogo />WhatsApp</a>
-          <button type="button" onClick={() => setQrOpen(true)} className="flex h-12 items-center justify-center gap-1.5 rounded-xl border border-invite/50 text-sm font-bold transition-colors hover:bg-invite/10"><QrCode size={18} aria-hidden />{t("Mostrar QR")}</button>
-          <button type="button" onClick={() => void share(text, link)} className="flex h-12 items-center justify-center gap-1.5 rounded-xl border border-invite/50 text-sm font-bold transition-colors hover:bg-invite/10"><Share2 size={18} aria-hidden />{t("Compartir")}</button>
-        </div>
-        <InviteQrSheet open={qrOpen} onOpenChange={setQrOpen} link={link} code={code} text={text} />
-      </div>
-      <dl className="mt-4 grid grid-cols-2 gap-2">
-        <div className="rounded-2xl bg-invite-foreground/5 p-3"><dt className="flex items-center gap-1 text-[11px] text-invite-muted"><Users size={12} />{t("Invitados")}</dt><dd className="font-display text-2xl font-extrabold">{referred}</dd></div>
-        <div className="rounded-2xl bg-invite-foreground/5 p-3"><dt className="flex items-center gap-1 text-[11px] text-invite-muted"><Wallet size={12} />{t("Ganado por cobrar")}</dt><dd className="font-display text-2xl font-extrabold text-invite">${pending}</dd></div>
-      </dl>
-      {ready && !preview ? <button type="button" disabled={busy} onClick={onClaim} className="invite-cta mt-3 flex h-14 w-full items-center justify-center gap-2 rounded-xl font-display text-lg font-extrabold text-invite-surface transition-transform active:scale-[0.98] disabled:opacity-60"><Wallet size={20} />{busy ? t("Enviando…") : `${t("Reclamar")} $${pending}`}</button>
-        : missing && <p className="mt-3 text-center text-xs text-invite-muted">{t("Reclamas desde $3. Te faltan")} ${missing}</p>}
-      {preview && <p className="mt-3 text-center text-xs text-invite-muted">{t("Vista de ejemplo: inicia sesión para obtener tu enlace real.")}</p>}
+  return <section aria-labelledby="invite-share-title" className="border-y border-border py-6">
+    <h2 id="invite-share-title" className="font-display text-xl font-bold">{t("Otras formas de invitar")}</h2>
+    <p className="mt-1 text-sm text-muted-foreground">{t("Comparte tu enlace sin regalar fondos.")}</p>
+    <div className="mt-4 flex items-center justify-between gap-2">
+      <p className="min-w-0 break-all text-xs text-muted-foreground">{t("Tu código")}: <span className="font-mono font-semibold text-foreground">{code}</span></p>
+      <Button variant="outline" size="sm" className="min-h-11" onClick={() => { setDraft(code); setEditMsg(null); setEditOpen(true); }}><Pencil size={14} />{t("Personalizar")}</Button>
     </div>
+    <p className="mt-2 break-all rounded-lg border border-border bg-muted/40 p-3 text-xs">{link}</p>
+    <Button className="mt-3 min-h-11 w-full" onClick={() => void copy()}>{copied ? <><Check size={18} />{t("¡Copiado!")}</> : <><Copy size={18} />{t("Copiar mi enlace")}</>}</Button>
+    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <ShareButtons link={link} onCopied={flash} />
+      <Button variant="outline" className="min-h-11" onClick={() => setQrOpen(true)}><QrCode size={18} />{t("Mostrar QR")}</Button>
+      <Button variant="outline" asChild className="min-h-11"><a href={`mailto:?subject=${encodeURIComponent("Bóveda Market")}&body=${encodeURIComponent(`${text}\n\n${link}`)}`}><Mail size={18} />{t("Enviar por correo")}</a></Button>
+    </div>
+    <InviteQrSheet open={qrOpen} onOpenChange={setQrOpen} link={link} code={code} text={text} />
+    <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-4">
+      <img src="/tokens/btc.svg" alt="Bitcoin" width={28} height={28} />
+      <span className="min-w-0 flex-1 text-sm font-semibold">{t("Reserva estratégica de Bitcoin")} · {t("Con Sofía")}</span>
+      <Button variant="outline" className="min-h-11" onClick={() => void share(t(HOOK_TEXT.btc), hookLink(link, "btc"))}><Share2 size={16} />{t("Compartir")}</Button>
+      <Button variant="link" asChild><Link to="/portfolio">{t("Ver pantalla de Sofía")} →</Link></Button>
+    </div>
+    {preview && <p className="mt-3 text-xs text-muted-foreground">{t("Vista de ejemplo: inicia sesión para obtener tu enlace real.")}</p>}
     <Dialog open={editOpen} onOpenChange={setEditOpen}>
       <ActionSheetContent>
         <DialogTitle className="font-display text-xl font-bold">{t("Personaliza tu enlace")}</DialogTitle>

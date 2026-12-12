@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n";
+import { WalletGiftPreview } from "@/components/wallet-gift-preview";
 import { InviteHero } from "@/components/invite-share";
 import { AffiliateHow } from "@/components/affiliate-how";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
@@ -70,23 +71,29 @@ export function AffiliatePanel() {
   const preview = !session.authenticated;
   if (preview && !dash) { setDash({ code: "EJEMPLO", shareBps: AFFILIATE_SHARE_BPS, referred: 3, subReferred: 2, pendingRaw: "1250000", paidRaw: "0", payoutWallet: null, joinedCode: false, earnings: [] }); setCustomCode("EJEMPLO"); }
   const link = dash ? `${window.location.origin}/?ref=${dash.code}` : "";
-  return <section className="pt-4" aria-labelledby="invite-hero">
+  return <section className="space-y-6 pt-4" aria-labelledby="invite-title">
+    <header>
+      <p className="text-xs font-bold uppercase text-primary">{t("Hasta 60% en comisiones")}</p>
+      <h1 id="invite-title" className="mt-2 font-display text-3xl font-bold">{t("Invita y gana")}</h1>
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("Elige cómo invitar a tus amigos y consulta tus ganancias aquí.")}</p>
+    </header>
+    <WalletGiftPreview banner />
     {!dash ? <p className="mt-4 text-sm text-muted-foreground">{message ?? t("Cargando…")}</p> : <>
       <InviteHero link={link} code={dash.code} referred={dash.referred} pending={(Number(dash.pendingRaw) / 1e6).toFixed(2)} preview={preview} busy={busy} ready={payoutProgress(BigInt(dash.pendingRaw)).ready} missing={(Number(payoutProgress(BigInt(dash.pendingRaw)).missingRaw) / 1e6).toFixed(2)} onClaim={() => void act(collect, "¡Cobro enviado a tu wallet!")} onSaveCode={async (value) => { if (preview) { setDash({ ...dash, code: value }); setMessage(t("Enlace de ejemplo actualizado. Inicia sesión para guardar el tuyo.")); return null; } try { const r = await saveCode({ data: { token: await token(), code: value } }); if (!r.success) return t(r.error ?? "No se pudo completar."); setMessage(t("Tu enlace se actualizó.")); await refresh(); return null; } catch { return t("No se pudo completar."); } }} />
       {dash.shareBps > AFFILIATE_SHARE_BPS && <p className="mt-3 text-center text-sm font-semibold">{t("Socio VIP")} · {dash.shareBps / 100}% {t("de las ganancias")}</p>}
       <h2 id="affiliate-title" className="mt-8 flex items-center gap-2 font-display text-xl font-semibold"><Users size={18} />{t("Tu panel")}</h2>
-      <dl className="mt-4 grid grid-cols-3 gap-3 text-sm">
+      <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
         <div className="rounded-xl border border-border p-3"><dt className="text-xs text-muted-foreground">{t("Invitados")}</dt><dd className="font-semibold">{dash.referred}</dd></div>
         <div className="rounded-xl border border-border p-3"><dt className="text-xs text-muted-foreground">{t("Red secundaria")} ({SUB_AFFILIATE_SHARE_BPS / 100}%)</dt><dd className="font-semibold">{dash.subReferred}</dd></div>
-        <div className="rounded-xl border border-border p-3"><dt className="text-xs text-muted-foreground">{t("Por cobrar")}</dt><dd className="font-semibold">{usdc(dash.pendingRaw)} USDC</dd></div>
-        <div className="rounded-xl border border-border p-3"><dt className="text-xs text-muted-foreground">{t("Pagado")}</dt><dd className="font-semibold">{usdc(dash.paidRaw)} USDC</dd></div>
+        <div className="rounded-xl border border-border p-3"><dt className="text-xs text-muted-foreground">{t("Por cobrar")}</dt><dd className="font-semibold">${usdc(dash.pendingRaw)}</dd></div>
+        <div className="rounded-xl border border-border p-3"><dt className="text-xs text-muted-foreground">{t("Pagado")}</dt><dd className="font-semibold">${usdc(dash.paidRaw)}</dd></div>
       </dl>
       {(() => { const p = payoutProgress(BigInt(dash.pendingRaw)); return <div className="mt-4 rounded-xl border border-border p-4">
         <div className="flex justify-between text-xs text-muted-foreground"><span>{t("Próximo pago")}</span><span className="font-semibold text-foreground">{usdc(dash.pendingRaw)} / {usdc(PAYOUT_MIN_MICRO.toString())} USDC</span></div>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={p.pct} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${p.pct}%` }} /></div>
         <p className="mt-2 text-xs text-muted-foreground">{p.ready ? t("¡Listo! Ya puedes cobrar tus ganancias.") : `${t("Te faltan")} ${usdc(p.missingRaw.toString())} USDC ${t("para tu próximo pago.")}`}</p>
         {p.ready && !preview && <div className="mt-3">
-          <p className="text-xs text-muted-foreground">{t("Recibes")} <span className="font-semibold text-foreground">{usdc(dash.pendingRaw)} USDC</span> · {t("la tarifa de red la pagas con tu SOL (≈0.003 SOL)")}</p>
+          <p className="text-xs text-muted-foreground">{t("Recibes")} <span className="font-semibold text-foreground">${usdc(dash.pendingRaw)}</span> · {t("la tarifa de red la pagas con tu SOL (≈0.003 SOL)")}</p>
           <Button className="mt-2 w-full" disabled={busy} onClick={() => void act(collect, "¡Cobro enviado a tu wallet!")}>{busy ? t("Enviando…") : t("Cobrar ganancias")}</Button>
         </div>}
       </div>; })()}

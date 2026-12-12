@@ -1,0 +1,36 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+const mock = vi.hoisted(() => ({ email: "locbassman@gmail.com", list: vi.fn(), quote: vi.fn(), clipboard: vi.fn(), create: vi.fn() }));
+vi.mock("@tanstack/react-start", async (original) => ({ ...await original<typeof import("@tanstack/react-start")>(), useServerFn: (fn: unknown) => fn }));
+vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn(), Link: ({ to, children }: { to: string; children: React.ReactNode }) => <a href={to}>{children}</a> }));
+vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ ready: true, authenticated: true, security: { email: mock.email }, walletAddress: "test-wallet", getAccessToken: async () => "test-token" }) }));
+vi.mock("@/hooks/use-real-wallet", () => ({ useRealWallet: () => ({ data: { success: true, data: { usdc: "0" } }, refetch: vi.fn() }) }));
+vi.mock("@/lib/vault-gifts.functions", () => ({ listVaultGifts: mock.list, quoteVaultGift: mock.quote, createVaultGift: mock.create, prepareVaultGiftFunding: vi.fn(), confirmVaultGiftFunding: vi.fn(), prepareVaultGiftCancellation: vi.fn(), confirmVaultGiftCancellation: vi.fn() }));
+vi.mock("@/lib/affiliate.functions", () => ({ getAffiliateDashboard: vi.fn(async () => ({ success: true, dashboard: { code: "ANGEL", shareBps: 5000, referred: 3, subReferred: 2, pendingRaw: "1250000", paidRaw: "0", payoutWallet: "test-wallet", joinedCode: false, earnings: [] } })), joinAffiliate: vi.fn(), savePayoutWallet: vi.fn(), customizeAffiliateCode: vi.fn(), cancelAffiliateClaim: vi.fn(), finalizeAffiliateClaim: vi.fn(), claimAffiliatePayout: vi.fn() }));
+vi.mock("@/components/buy-usdc", () => ({ BuyUsdc: () => null }));
+vi.mock("@/lib/back-close", () => ({ BackToClose: () => null }));
+vi.mock("@/lib/notify", () => ({ notify: vi.fn() }));
+vi.mock("@/lib/i18n", () => ({ useT: () => (text: string) => text }));
+import { AffiliatePanel } from "@/components/affiliate-panel";
+beforeEach(() => { vi.clearAllMocks(); mock.email = "locbassman@gmail.com"; mock.list.mockResolvedValue([]); mock.quote.mockResolvedValue({ amountMicro: "10000000", totalMicro: "13960000", reserveChargeMicro: "3960000" }); Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: mock.clipboard.mockResolvedValue(undefined) } }); });
+afterEach(cleanup);
+describe("private gifts in the invitation center", () => {
+  it("opens the administrator's live quote from Invita without creating a gift", async () => {
+    render(<AffiliatePanel />);
+    fireEvent.click(await screen.findByRole("button", { name: "Regala una Bóveda" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Preparar regalo" }));
+    await waitFor(() => expect(mock.quote).toHaveBeenCalledWith({ data: { vault: "btc", amount: "10" } }));
+    expect(mock.create).not.toHaveBeenCalled();
+  });
+  it("does not load private gift records for another account", async () => {
+    mock.email = "other@example.com"; render(<AffiliatePanel />);
+    await screen.findByRole("button", { name: "Copiar mi enlace" });
+    expect(mock.list).not.toHaveBeenCalled(); expect(mock.quote).not.toHaveBeenCalled();
+  });
+  it("copies the existing personalized invitation without creating a gift", async () => {
+    render(<AffiliatePanel />);
+    fireEvent.click(await screen.findByRole("button", { name: "Copiar mi enlace" }));
+    await waitFor(() => expect(mock.clipboard).toHaveBeenCalledWith(`${window.location.origin}/?ref=ANGEL`));
+    expect(mock.create).not.toHaveBeenCalled();
+  });
+});

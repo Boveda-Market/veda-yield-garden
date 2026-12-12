@@ -1,4 +1,8 @@
 export const gifts: Record<string, string> = {
+  "Invita a tus amigos y gana hasta 60% en comisiones": "Invite your friends and earn up to 60% in commissions",
+  "Elige cómo invitar a tus amigos y consulta tus ganancias aquí.": "Choose how to invite your friends and view your earnings here.",
+  "Otras formas de invitar": "Other ways to invite",
+  "Comparte tu enlace sin regalar fondos.": "Share your link without gifting funds.",
   "Abriendo tu regalo…": "Opening your gift…",
   "No pudimos abrir el regalo. Inténtalo de nuevo.": "We couldn’t open the gift. Please try again.",
   "No se pudo reclamar el regalo. No se movió dinero. Inténtalo de nuevo.": "The gift couldn’t be claimed. No money moved. Please try again.",

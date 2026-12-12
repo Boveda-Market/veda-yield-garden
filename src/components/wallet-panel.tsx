@@ -1,5 +1,5 @@
 import { FundsKeptCard } from "@/components/funds-kept-card";
-import { WalletGiftPreview } from "@/components/wallet-gift-preview";
+import { canViewGiftPreview } from "@/lib/vault-gift-preview";
 import { AdvancedAutopilot } from "@/components/advanced-autopilot";
 import { TelegramAlerts } from "@/components/telegram-alerts";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
@@ -240,7 +240,6 @@ export function WalletPanel() {
     <ResumeDepositHost wallet={address} usdc={balances.data?.usdc} checkedAt={balances.dataUpdatedAt} onClose={() => void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] })} onPoll={pollWallet} />
     {/* New accounts at $0 explore first: the cards lead, the install reminder is skipped (they just saw the install step) and Face ID / first-deposit steps follow. */}
     {exploring && <><WalletJourneyWelcome visitor={false} /><ExploreCards journey /></>}
-    <WalletGiftPreview banner />
     {!exploring && <WeeklyAd />}
     {!exploring && <InstallAppBanner />}
     <GasRefillCard sol={balances.data?.sol} usdc={balances.data?.usdc} onDone={() => void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] })} />
@@ -287,13 +286,15 @@ export function WalletPanel() {
           <ChevronRight size={18} className="shrink-0 text-explore transition-transform group-hover:translate-x-0.5" aria-hidden />
         </span>
       </Link>
-      <Link to="/invita" className="invite-ring cta-attn cta-glow-invite group block rounded-2xl p-[2px] transition-transform active:scale-[0.98]">
-        <span className="flex items-center gap-3 rounded-[14px] bg-[image:var(--gradient-invite-surface)] p-4 text-invite-foreground">
-          <span className="invite-cta grid h-11 w-11 shrink-0 place-items-center rounded-xl text-invite-surface"><span className="cta-wiggle"><Gift size={22} aria-hidden /></span></span>
-          <span className="min-w-0 flex-1"><span className="block font-display text-lg font-extrabold">{t("Comparte y Gana")}</span><span className="block text-xs font-semibold text-invite-muted">{t("Gana hasta 60% de las ganancias en dólares")}</span></span>
-          <ChevronRight size={18} className="shrink-0 text-invite transition-transform group-hover:translate-x-0.5" aria-hidden />
-        </span>
-      </Link>
+      <Button variant="ghost" asChild className="h-auto w-full justify-start whitespace-normal rounded-lg p-0">
+        <Link to="/invita" className={canViewGiftPreview({ ready: session.ready, authenticated: session.authenticated, email: session.security?.email }) ? "gift-banner group border border-gift-gold/50 text-gift-foreground hover:text-gift-foreground" : "invite-ring group text-invite-foreground"}>
+          <span className="flex w-full items-center gap-3 p-4">
+            <span className="gift-banner-seal grid size-11 shrink-0 place-items-center rounded-lg text-gift-gold"><Gift size={22} aria-hidden /></span>
+            <span className="min-w-0 flex-1"><span className="block font-display text-lg font-extrabold">{t(canViewGiftPreview({ ready: session.ready, authenticated: session.authenticated, email: session.security?.email }) ? "Regala una Bóveda" : "Comparte y Gana")}</span><span className="mt-0.5 block text-xs leading-5">{t("Invita a tus amigos y gana hasta 60% en comisiones")}</span></span>
+            <ChevronRight size={18} className="shrink-0" aria-hidden />
+          </span>
+        </Link>
+      </Button>
       <DobleShortcut />
     </section>
 

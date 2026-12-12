@@ -1,5 +1,10 @@
 # Roadmap
 
+## Centro de invitaciones
+- [x] Quitar el banner superior de Billetera y colocar el acceso dorado «Regala una Bóveda» hacia /invita, conservando la exclusividad de la cuenta administradora.
+- [x] Priorizar regalos en /invita, reunir enlace, WhatsApp, Telegram, correo y QR, y dejar el panel de ganancias debajo sin cambiar cobros.
+- [x] 31 pruebas específicas pasan; cotización privada y copia de enlace verificadas con sesión ficticia. Distribución comprobada en 360/390/1011 px, traducciones EN añadidas. El navegador real pide iniciar sesión: validación con la sesión Privy del administrador pendiente.
+
 ## Regalar una Bóveda — Fase 2
 - [x] Reemplazar la rotación superior de Billetera por el banner dorado privado de regalos, sin duplicar el acceso; ocho pruebas pasan y apertura → instrucciones → cotización → recarga comprobadas en vista aislada web/celular ES/EN, Día/Noche, sin firmas reales.
 - [x] Compactar regalos en un botón estilizado encima de «Explorar Bóvedas», con instrucciones y seguimiento al abrirlo; acceso privado conservado, ocho pruebas pasan y recorrido aislado web/celular ES/EN comprobado sin firmas reales.

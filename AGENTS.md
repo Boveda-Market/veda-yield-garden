@@ -89,5 +89,5 @@ use the editor.
 - GuideLayout accepts localized optional quick-answer content in place of its visible intro; guide-specific summaries stay in their lazy content module so other guides and startup bundles remain unchanged.
 - Gift funding closes the quote and returns to Billetera; sending still requires authorization and server checks.
 
-- Billetera uses one owner-only gold gift banner instead of its carousel; shared instructions/tracking preserve payment authorization.
+- /invita orders private gifts → sharing → earnings; Billetera links there to keep gift access private.
 - Gift claims follow src/lib/AGENTS.md.
