@@ -113,8 +113,9 @@ export async function quoteGift(vaultId: string, amount: string): Promise<VaultG
 export async function createGift(privyUserId: string, input: CreateGift): Promise<VaultGiftDto> {
   await assertTradingWallet(privyUserId, input.wallet);
   const { apiKey, secret } = config();
-  const { count, error: countError } = await supabaseAdmin.from("vault_gifts").select("id", { count: "exact", head: true }).eq("sender_privy_id", privyUserId).in("status", ["awaiting_funding", "funding", "pending", "claiming", "cancelling", "review"]);
-  if (countError || (count ?? 0) >= 25) throw new Error("too many active gifts");
+  const { data: open, error: countError } = await supabaseAdmin.from("vault_gifts").select("status, updated_at").eq("sender_privy_id", privyUserId).in("status", ["awaiting_funding", "funding", "pending", "claiming", "cancelling", "review"]).limit(200);
+  // Abandoned unfunded drafts hold no money, so they must not block new gifts.
+  if (countError || (open ?? []).filter((row) => !abandonedDraft(row)).length >= 25) throw new Error("too many active gifts");
   const [quote, custody, hash] = await Promise.all([
     reserveQuote(apiKey, input.vault, input.amount),
     giftSigner(secret, input.id),
@@ -154,8 +155,11 @@ export async function listGifts(privyUserId: string): Promise<VaultGiftDto[]> {
       return row;
     }
   }));
-  return rows.map(dto);
+  // An unfunded draft never moved money and offers no action; once abandoned it is hidden so «Mis Regalos» only shows gifts the sender can act on.
+  return rows.filter((row) => !abandonedDraft(row)).map(dto);
 }
+
+const abandonedDraft = (row: Pick<GiftRow, "status" | "updated_at">) => row.status === "awaiting_funding" && Date.now() - Date.parse(row.updated_at) >= 30 * 60_000;
 
 function readTokenAccount(encoded: { data: string[] } | null, expectedOwner: PublicKey): bigint {
   const data = encoded?.data[0];
