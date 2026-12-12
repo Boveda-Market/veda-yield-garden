@@ -90,7 +90,7 @@ export const prepareVaultGiftClaim = createServerFn({ method: "POST" })
     try {
       const { prepareGiftClaim } = await import("@/lib/vault-gifts.server");
       return await prepareGiftClaim(context.privyUserId, data.token, data.wallet);
-    } catch { throw unavailable("preparar el reclamo"); }
+    } catch (cause) { console.error("[gift-claim] prepare failed:", cause instanceof Error ? cause.message : "unknown"); throw unavailable("preparar el reclamo"); }
   });
 
 export const confirmVaultGiftClaim = createServerFn({ method: "POST" })

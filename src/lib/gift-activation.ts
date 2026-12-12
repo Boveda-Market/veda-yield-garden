@@ -26,7 +26,8 @@ export async function activateGift(journal: GiftActivationJournal, services: Gif
   if (!journal.claimConfirmed) {
     services.phase("claim");
     if (!journal.claimSignature) {
-      const prepared = await services.prepareClaim();
+      // Nothing was signed yet: a failed preparation is safe to retry, so report it as a claim failure.
+      const prepared = await services.prepareClaim().catch(() => { throw new GiftActivationError("claim"); });
       if (prepared.vaultId !== journal.vaultId || prepared.amountMicro !== journal.amountMicro) throw new GiftActivationError("claim");
       journal.claimSignature = prepared.signature; save();
       try { await services.sign(Uint8Array.from(prepared.transaction)); } catch { /* Confirm the expected treasury-payer signature even if the wallet response was lost. */ }
