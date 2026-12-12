@@ -25,6 +25,9 @@ export const createVaultGiftInput = vaultGiftQuoteInput.extend({
 }).strict();
 export const vaultGiftIdInput = z.object({ id }).strict();
 export const confirmVaultGiftInput = z.object({ id, signature }).strict();
+export const vaultGiftTokenInput = z.object({ token: claimToken }).strict();
+export const prepareVaultGiftClaimInput = z.object({ token: claimToken, wallet: solanaAddressSchema }).strict();
+export const confirmVaultGiftClaimInput = z.object({ token: claimToken, signature }).strict();
 
 export function parseGiftAmount(value: string): bigint {
   const parsed = amount.safeParse(value);
@@ -71,6 +74,19 @@ export function giftFundingDeltasMatch(amountMicro: bigint, reserveChargeMicro: 
 export function giftCancellationDeltasMatch(amountMicro: bigint, reserveChargeMicro: bigint, reserveLamports: bigint, delta: { senderMicro: bigint; custodyMicro: bigint; treasuryMicro: bigint; custodyLamports: bigint | null }): boolean {
   return delta.senderMicro === amountMicro + reserveChargeMicro && delta.custodyMicro === -amountMicro && delta.treasuryMicro === -reserveChargeMicro && delta.custodyLamports === -reserveLamports;
 }
+
+/** Claim receipt: the custody hands the exact dollars and the pre-paid native reserve to the friend, nothing else. */
+export function giftClaimDeltasMatch(amountMicro: bigint, reserveLamports: bigint, delta: { friendMicro: bigint; custodyMicro: bigint; treasuryMicro: bigint; custodyLamports: bigint | null; friendLamports: bigint | null }): boolean {
+  return delta.friendMicro === amountMicro && delta.custodyMicro === -amountMicro && delta.treasuryMicro === 0n && delta.custodyLamports === -reserveLamports && delta.friendLamports === reserveLamports;
+}
+
+/** What a link holder may see: never wallets, signatures or the sender's account id. */
+export type PublicGiftState = "pending" | "claiming" | "claimed" | "cancelled" | "unavailable";
+export function publicGiftState(status: VaultGiftStatus): PublicGiftState {
+  if (status === "pending" || status === "claiming" || status === "claimed" || status === "cancelled") return status;
+  return "unavailable";
+}
+export type PublicVaultGift = { state: PublicGiftState; vaultId: string; amountMicro: string; message: string; senderName: string; claimedByYou?: boolean };
 
 /** Confirmed gifts and ambiguous receipts keep their cancellation refund out of treasury self-refills. */
 export function shouldReleaseGiftFunding(input: { hasSignature: boolean; updatedAt: string; transactionFound: boolean; transactionFailed: boolean; blockhashValid: boolean; currentHeight: number; lastValidBlockHeight: number; now: number }): boolean {

@@ -90,3 +90,4 @@ use the editor.
 - Gift funding closes the quote and returns to Billetera; sending still requires authorization and server checks.
 
 - Billetera uses one owner-only gold gift banner instead of its carousel; shared instructions/tracking preserve payment authorization.
+- Gift claims follow src/lib/AGENTS.md.

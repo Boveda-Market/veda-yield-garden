@@ -240,7 +240,7 @@ function ShareSheet({ gift, onClose }: { gift: VaultGiftDto | null; onClose: () 
     <DialogHeader className="pr-8 text-left"><DialogTitle>{t("Compartir regalo")}</DialogTitle><DialogDescription>{t("Solo tu cuenta · Dinero real")}</DialogDescription></DialogHeader>
     {gift && <GiftEnvelope draft={asDraft(gift)} />}
     {url ? <p className="break-all rounded-md border border-border bg-muted/40 p-2 text-xs">{url}</p> : <p className="text-sm text-muted-foreground">{t("El enlace solo se guarda en el dispositivo donde creaste el regalo.")}</p>}
-    <p className="text-xs leading-4 text-muted-foreground">{t("La página para reclamar aún está en construcción: no envíes este enlace a nadie todavía.")}</p>
+    <p className="text-xs leading-4 text-muted-foreground">{t("Quien tenga este enlace puede reclamar el regalo: compártelo solo con tu amigo.")}</p>
     <div className="grid grid-cols-2 gap-2">
       <Button asChild={!!url} disabled={!url} variant="outline" className="min-h-11">{url ? <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer"><MessageCircle />WhatsApp</a> : <span><MessageCircle />WhatsApp</span>}</Button>
       <Button asChild={!!url} disabled={!url} variant="outline" className="min-h-11 whitespace-normal">{url ? <a href={`mailto:${encodeURIComponent(gift?.recipientEmail ?? "")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`}><Mail />{t("Enviar por correo")}</a> : <span><Mail />{t("Enviar por correo")}</span>}</Button>

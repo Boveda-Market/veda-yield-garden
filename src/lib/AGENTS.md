@@ -98,3 +98,4 @@
 
 - X threads (x-threads.*, /admin Blog section): AI drafts from the published article text + autocomplete conversation hints, link only in the last post (threadProblems), saved to Buffer only as a draft via its GraphQL API with BUFFER_ACCESS_TOKEN, then a Telegram alert; never auto-publish.
 - Live gifts are owner-testing only: quote/create/fund/cancel server fns call assertGiftAdmin (gift-admin.server.ts, Privy REST email/google match) besides the client display gate, because the claim page and public custody copy are not ready; the raw claim token stays only in the sender's browser.
+- Gift claims (/regalo#c=token, noindex): token-hash lookup returns public fields only; claim tx is treasury-paid, custody-signed and friend co-signed (memo signer), verified by exact deltas, links the referral (never replacing one) and hands off to the normal deposit card via saveResumeDeposit.

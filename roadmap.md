@@ -6,7 +6,7 @@
 - [x] Cerrar la cotización al añadir fondos y regresar a Billetera normal al terminar la recarga, sin reabrir ni enviar el regalo automáticamente.
 - [x] Cambiar la autorización final a «Enviar» y conectar «Añadir fondos» al sistema existente cuando falten dólares; comprobar el total con reserva y refrescar saldo/cotización sin enviar automáticamente.
 - [x] Flujo real solo para la cuenta administradora: cotización en vivo, pago con una firma, Mis Regalos real, compartir y cancelación con reembolso (bloqueado también en el servidor).
-- [ ] Fase 3: página de reclamo /regalo (los enlaces aún no se pueden reclamar).
+- [x] Fase 3: página /regalo con sobre que se abre, reclamo gratis con Google/correo (una firma del amigo, tesorería paga la red), vínculo de referido y apertura de la Bóveda en Billetera. Sin prueba con dinero real todavía.
 - [x] Simplificar la vista privada: «Regala una Bóveda», instrucciones en tres pasos, solo Bitcoin/TRUMP, sin nota de tranquilidad y «Mis Regalos» oculto hasta guardar un ejemplo; explicar que el correo se abrirá desde la aplicación del usuario cuando exista el enlace real.
 - [x] Mostrar la interfaz completa también en Billetera, exclusivamente para el correo de la sesión Privy del administrador indicado por el usuario; conservar ejemplos sin firmas ni fondos. Otra cuenta no ve los controles.
 - [x] Confirmación del usuario: mantener regalos solo en el panel privado por ahora; no modificar textos públicos.

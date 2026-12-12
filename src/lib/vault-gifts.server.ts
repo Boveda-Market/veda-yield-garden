@@ -1,4 +1,4 @@
-import { Keypair, PublicKey, SystemProgram, TransactionMessage, VersionedTransaction, type Connection, type VersionedTransactionResponse } from "@solana/web3.js";
+import { Keypair, PublicKey, SystemProgram, TransactionInstruction, TransactionMessage, VersionedTransaction, type Connection, type VersionedTransactionResponse } from "@solana/web3.js";
 import { AccountLayout, TOKEN_PROGRAM_ID, createAssociatedTokenAccountIdempotentInstruction, createCloseAccountInstruction, createTransferCheckedInstruction, getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Tables } from "@/integrations/supabase/types";
@@ -9,7 +9,7 @@ import { heliusConnection } from "@/lib/helius.server";
 import { assertReadableWallet, assertTradingWallet } from "@/lib/trade-guard.server";
 import { smallTxBudgetIxs } from "@/lib/compute-budget";
 import { USDC_MINT } from "@/lib/solana-data";
-import { canCancelGift, giftCancellationDeltasMatch, giftFundingDeltasMatch, giftQuoteBreakdown, giftReserveLamports, parseGiftAmount, shouldReleaseGiftFunding, createVaultGiftInput, type VaultGiftDto, type VaultGiftQuote, type VaultGiftReceipt, type VaultGiftStatus } from "@/lib/vault-gifts";
+import { canCancelGift, giftCancellationDeltasMatch, giftClaimDeltasMatch, publicGiftState, type PublicVaultGift, giftFundingDeltasMatch, giftQuoteBreakdown, giftReserveLamports, parseGiftAmount, shouldReleaseGiftFunding, createVaultGiftInput, type VaultGiftDto, type VaultGiftQuote, type VaultGiftReceipt, type VaultGiftStatus } from "@/lib/vault-gifts";
 
 const SOL_MINT = "So11111111111111111111111111111111111111112";
 const MAX_TX_VERSION = 1 as unknown as 0;
@@ -199,8 +199,8 @@ async function transactionSignature(tx: VersionedTransaction): Promise<string> {
   return (await import("bs58")).default.encode(signature);
 }
 
-async function markReview(row: GiftRow, signatureField: "funding_signature" | "cancel_signature", signature: string): Promise<void> {
-  const signatureUpdate = signatureField === "funding_signature" ? { funding_signature: signature } : { cancel_signature: signature };
+async function markReview(row: GiftRow, signatureField: "funding_signature" | "cancel_signature" | "claim_signature", signature: string): Promise<void> {
+  const signatureUpdate = signatureField === "funding_signature" ? { funding_signature: signature } : signatureField === "cancel_signature" ? { cancel_signature: signature } : { claim_signature: signature };
   await supabaseAdmin.from("vault_gifts").update({ ...signatureUpdate, status: "review", updated_at: new Date().toISOString() }).eq("id", row.id).eq("sender_privy_id", row.sender_privy_id).eq("status", row.status);
   try {
     const { treasuryAlert } = await import("@/lib/telegram.server");
@@ -326,7 +326,7 @@ export async function confirmGiftFunding(privyUserId: string, id: string, signat
 }
 
 export async function prepareGiftCancellation(privyUserId: string, id: string) {
-  const row = await ownedGift(privyUserId, id);
+  const row = await releaseStaleClaim(await ownedGift(privyUserId, id));
   if (!canCancelGift(row.status as VaultGiftStatus)) throw new Error("gift cannot be cancelled");
   const { data: locked, error: lockError } = await supabaseAdmin.from("vault_gifts").update({ status: "cancelling", cancel_blockhash: null, cancel_last_valid_block_height: null, cancel_signature: null, updated_at: new Date().toISOString() }).eq("id", row.id).eq("sender_privy_id", privyUserId).eq("status", "pending").select("*").maybeSingle();
   if (lockError || !locked) throw new Error("cancellation preparation lock");
@@ -405,4 +405,127 @@ export async function confirmGiftCancellation(privyUserId: string, id: string, s
   const { data, error } = await supabaseAdmin.from("vault_gifts").update({ status: "cancelled", cancelled_at: now, updated_at: now }).eq("id", row.id).eq("sender_privy_id", privyUserId).eq("status", "cancelling").eq("cancel_signature", signature).select("*").maybeSingle();
   if (error || !data) throw new Error("cancellation confirmation save");
   return { state: "confirmed", gift: dto(data) };
+}
+
+const MEMO_PROGRAM = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
+
+async function giftByToken(token: string): Promise<GiftRow | null> {
+  const { data, error } = await supabaseAdmin.from("vault_gifts").select("*").eq("claim_hash", await claimHash(token)).maybeSingle();
+  if (error) throw new Error("gift lookup");
+  return data;
+}
+
+/** An abandoned claim (never broadcast, expired or failed) goes back to pending so the friend can retry and the sender can still cancel. */
+async function releaseStaleClaim(row: GiftRow): Promise<GiftRow> {
+  if (row.status !== "claiming") return row;
+  const fresh = Date.now() - Date.parse(row.updated_at) < 3 * 60_000;
+  if (row.claim_signature && row.claim_blockhash && row.claim_last_valid_block_height !== null) {
+    const receipt = await receiptState(config().conn, row.claim_signature, row.claim_blockhash, row.claim_last_valid_block_height);
+    if (receipt.state !== "expired" && receipt.state !== "failed") return row;
+  } else if (fresh) return row;
+  let update = supabaseAdmin.from("vault_gifts").update({ status: "pending", claimed_by_privy_id: null, claimed_wallet: null, claim_signature: null, claim_blockhash: null, claim_last_valid_block_height: null, updated_at: new Date().toISOString() }).eq("id", row.id).eq("status", "claiming");
+  update = row.claim_signature ? update.eq("claim_signature", row.claim_signature) : update.is("claim_signature", null);
+  const { data, error } = await update.select("*").maybeSingle();
+  if (error) throw new Error("claim release");
+  return data ?? row;
+}
+
+async function senderName(privyUserId: string): Promise<string> {
+  const { data } = await supabaseAdmin.from("account_profiles").select("display_name").eq("privy_user_id", privyUserId).maybeSingle();
+  return (data?.display_name ?? "").trim().slice(0, 40);
+}
+
+export async function publicGift(token: string, viewer: string | null): Promise<PublicVaultGift> {
+  const found = await giftByToken(token);
+  if (!found) return { state: "unavailable", vaultId: "", amountMicro: "0", message: "", senderName: "" };
+  const row = await releaseStaleClaim(found);
+  return {
+    state: publicGiftState(row.status as VaultGiftStatus),
+    vaultId: row.vault_id,
+    amountMicro: row.amount_micro,
+    message: row.message,
+    senderName: await senderName(row.sender_privy_id),
+    ...(viewer && row.claimed_by_privy_id === viewer ? { claimedByYou: true } : {}),
+  };
+}
+
+export async function prepareGiftClaim(privyUserId: string, token: string, wallet: string) {
+  await assertTradingWallet(privyUserId, wallet);
+  const found = await giftByToken(token);
+  if (!found) throw new Error("gift not found");
+  const row = await releaseStaleClaim(found);
+  if (row.status !== "pending") throw new Error("gift is not claimable");
+  const { data: locked, error: lockError } = await supabaseAdmin.from("vault_gifts").update({ status: "claiming", claimed_by_privy_id: privyUserId, claimed_wallet: wallet, claim_signature: null, claim_blockhash: null, claim_last_valid_block_height: null, updated_at: new Date().toISOString() }).eq("id", row.id).eq("status", "pending").select("*").maybeSingle();
+  if (lockError || !locked) throw new Error("claim preparation lock");
+  try {
+    const { secret, conn } = config();
+    const treasury = await treasurySigner(secret), custody = await assertCustody(secret, row);
+    const friend = new PublicKey(wallet), friendAta = getAssociatedTokenAddressSync(USDC, friend), custodyAta = getAssociatedTokenAddressSync(USDC, custody.publicKey);
+    const amount = BigInt(row.amount_micro), reserve = BigInt(row.reserve_lamports);
+    const [custodyAccount, friendInfo, custodyLamports, friendLamports, treasuryLamports, lifetime] = await Promise.all([
+      getAccount(conn, custodyAta, "confirmed"), conn.getAccountInfo(friendAta, "confirmed"),
+      conn.getBalance(custody.publicKey, "confirmed"), conn.getBalance(friend, "confirmed"), conn.getBalance(TREASURY, "confirmed"), conn.getLatestBlockhash("confirmed"),
+    ]);
+    const friendBefore = friendInfo ? await getAccount(conn, friendAta, "confirmed") : null;
+    if (!custodyAccount.owner.equals(custody.publicKey) || !custodyAccount.mint.equals(USDC) || custodyAccount.isFrozen || custodyAccount.amount !== amount || BigInt(custodyLamports) !== reserve) throw new Error("custody balance mismatch");
+    if (friendBefore && (!friendBefore.owner.equals(friend) || !friendBefore.mint.equals(USDC) || friendBefore.isFrozen)) throw new Error("friend token mismatch");
+    const message = new TransactionMessage({ payerKey: treasury.publicKey, recentBlockhash: lifetime.blockhash, instructions: [
+      ...smallTxBudgetIxs(100_000),
+      new TransactionInstruction({ programId: MEMO_PROGRAM, keys: [{ pubkey: friend, isSigner: true, isWritable: false }], data: Buffer.from("Bóveda Market: regalo reclamado") }),
+      createAssociatedTokenAccountIdempotentInstruction(treasury.publicKey, friendAta, friend, USDC),
+      createTransferCheckedInstruction(custodyAta, USDC, friendAta, custody.publicKey, amount, 6),
+      SystemProgram.transfer({ fromPubkey: custody.publicKey, toPubkey: friend, lamports: reserve }),
+      createCloseAccountInstruction(custodyAta, treasury.publicKey, custody.publicKey),
+    ] }).compileToV0Message();
+    const tx = new VersionedTransaction(message);
+    tx.sign([treasury, custody]);
+    const signature = await transactionSignature(tx);
+    const simulation = await conn.simulateTransaction(tx, { sigVerify: false, replaceRecentBlockhash: true, accounts: { encoding: "base64", addresses: [friendAta.toBase58(), custodyAta.toBase58(), custody.publicKey.toBase58(), friend.toBase58(), TREASURY.toBase58()] } });
+    if (simulation.value.err) throw new Error("claim simulation failed");
+    const [afterFriendAta, afterCustodyAta, afterCustody, afterFriend, afterTreasury] = simulation.value.accounts ?? [];
+    if (!afterFriendAta || !afterFriend || !afterTreasury) throw new Error("claim readback missing");
+    const closed = (account: { lamports: number; data: string[] } | null | undefined) => !account || (account.lamports === 0 && !account.data[0]);
+    if (readTokenAccount(afterFriendAta, friend) !== (friendBefore?.amount ?? 0n) + amount) throw new Error("claim token delta mismatch");
+    if (!closed(afterCustodyAta) || !closed(afterCustody) || BigInt(afterFriend.lamports) - BigInt(friendLamports) !== reserve || BigInt(afterTreasury.lamports) < BigInt(treasuryLamports) - 20_000n) throw new Error("claim native delta mismatch");
+    const bytes = tx.serialize();
+    if (bytes.length > 1232) throw new Error("claim transaction too large");
+    const { data: saved, error } = await supabaseAdmin.from("vault_gifts").update({ claim_blockhash: lifetime.blockhash, claim_last_valid_block_height: lifetime.lastValidBlockHeight, claim_signature: signature, updated_at: new Date().toISOString() }).eq("id", row.id).eq("claimed_by_privy_id", privyUserId).eq("status", "claiming").is("claim_signature", null).select("*").maybeSingle();
+    if (error || !saved) throw new Error("claim preparation save");
+    return { transaction: Array.from(bytes), signature, vaultId: row.vault_id, amountMicro: row.amount_micro, baselineMicro: (friendBefore?.amount ?? 0n).toString() };
+  } catch (error) {
+    await supabaseAdmin.from("vault_gifts").update({ status: "pending", claimed_by_privy_id: null, claimed_wallet: null, claim_signature: null, claim_blockhash: null, claim_last_valid_block_height: null, updated_at: new Date().toISOString() }).eq("id", row.id).eq("claimed_by_privy_id", privyUserId).eq("status", "claiming").is("claim_signature", null);
+    throw error;
+  }
+}
+
+export async function confirmGiftClaim(privyUserId: string, token: string, signature: string): Promise<{ state: "pending" | "expired" | "failed" | "review" | "confirmed" }> {
+  const row = await giftByToken(token);
+  if (!row || row.claimed_by_privy_id !== privyUserId || row.claim_signature !== signature) throw new Error("gift is not awaiting this claim");
+  if (row.status === "claimed") return { state: "confirmed" };
+  if (row.status !== "claiming" || !row.claim_blockhash || row.claim_last_valid_block_height === null || !row.claimed_wallet) throw new Error("gift is not awaiting claim confirmation");
+  const { conn } = config();
+  const receipt = await receiptState(conn, signature, row.claim_blockhash, row.claim_last_valid_block_height);
+  if (receipt.state !== "confirmed") {
+    if (receipt.state === "expired" || receipt.state === "failed") await releaseStaleClaim(row);
+    return { state: receipt.state };
+  }
+  const common = commonReceipt(receipt.tx, row.claim_blockhash, row.custody_wallet);
+  const friendIndex = common?.accounts.indexOf(row.claimed_wallet) ?? -1;
+  const valid = common && friendIndex >= 0 && receipt.tx.transaction.message.isAccountSigner(friendIndex) && giftClaimDeltasMatch(BigInt(row.amount_micro), BigInt(row.reserve_lamports), {
+    friendMicro: tokenDelta(receipt.tx, row.claimed_wallet),
+    custodyMicro: tokenDelta(receipt.tx, row.custody_wallet),
+    treasuryMicro: tokenDelta(receipt.tx, FEE_WALLET),
+    custodyLamports: nativeDelta(receipt.tx, common.accounts, row.custody_wallet),
+    friendLamports: nativeDelta(receipt.tx, common.accounts, row.claimed_wallet),
+  });
+  if (!valid) {
+    await markReview(row, "claim_signature", signature);
+    return { state: "review" };
+  }
+  const now = new Date().toISOString();
+  const { error } = await supabaseAdmin.from("vault_gifts").update({ status: "claimed", claimed_at: now, updated_at: now }).eq("id", row.id).eq("status", "claiming").eq("claim_signature", signature);
+  if (error) throw new Error("claim confirmation save");
+  // Link the friend to whoever sent the gift, never replacing an earlier referral.
+  if (privyUserId !== row.sender_privy_id) await supabaseAdmin.from("referrals").insert({ referred_privy_id: privyUserId, affiliate_privy_id: row.sender_privy_id, wallet: row.claimed_wallet });
+  return { state: "confirmed" };
 }

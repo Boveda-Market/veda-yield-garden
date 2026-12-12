@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requirePrivyAuth } from "@/lib/privy-auth.middleware";
-import { confirmVaultGiftInput, createVaultGiftInput, vaultGiftIdInput, vaultGiftQuoteInput } from "@/lib/vault-gifts";
+import { confirmVaultGiftClaimInput, prepareVaultGiftClaimInput, vaultGiftTokenInput, confirmVaultGiftInput, createVaultGiftInput, vaultGiftIdInput, vaultGiftQuoteInput } from "@/lib/vault-gifts";
 
 const unavailable = (action: string) => new Error(`No se pudo ${action}. No se movió dinero. Inténtalo de nuevo.`);
 
@@ -71,4 +71,32 @@ export const confirmVaultGiftCancellation = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { confirmGiftCancellation } = await import("@/lib/vault-gifts.server");
     return confirmGiftCancellation(context.privyUserId, data.id, data.signature);
+  });
+
+/** Public: the 256-bit link secret is the only key, and the reply never carries wallets, signatures or account ids. */
+export const getVaultGiftByToken = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => vaultGiftTokenInput.parse(input))
+  .handler(async ({ data }) => {
+    const { setResponseHeader } = await import("@tanstack/react-start/server");
+    setResponseHeader("Cache-Control", "no-store");
+    const { publicGift } = await import("@/lib/vault-gifts.server");
+    return publicGift(data.token, null);
+  });
+
+export const prepareVaultGiftClaim = createServerFn({ method: "POST" })
+  .middleware([requirePrivyAuth])
+  .inputValidator((input: unknown) => prepareVaultGiftClaimInput.parse(input))
+  .handler(async ({ data, context }) => {
+    try {
+      const { prepareGiftClaim } = await import("@/lib/vault-gifts.server");
+      return await prepareGiftClaim(context.privyUserId, data.token, data.wallet);
+    } catch { throw unavailable("preparar el reclamo"); }
+  });
+
+export const confirmVaultGiftClaim = createServerFn({ method: "POST" })
+  .middleware([requirePrivyAuth])
+  .inputValidator((input: unknown) => confirmVaultGiftClaimInput.parse(input))
+  .handler(async ({ data, context }) => {
+    const { confirmGiftClaim } = await import("@/lib/vault-gifts.server");
+    return confirmGiftClaim(context.privyUserId, data.token, data.signature);
   });
