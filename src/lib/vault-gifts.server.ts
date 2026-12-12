@@ -498,8 +498,11 @@ export async function prepareGiftClaim(privyUserId: string, token: string, walle
   }
 }
 
-export async function confirmGiftClaim(privyUserId: string, token: string, signature: string): Promise<{ state: "pending" | "expired" | "failed" | "review" | "confirmed" }> {
+export async function confirmGiftClaim(privyUserId: string, token: string, signature: string): Promise<{ state: "pending" | "expired" | "failed" | "released" | "review" | "confirmed" }> {
   const row = await giftByToken(token);
+  // Only server-verified expiry/failure releases a prepared signature. A browser journal
+  // may still hold that obsolete attempt after the public lookup reconciles it.
+  if (row?.status === "pending" && row.claim_signature === null) return { state: "released" };
   if (!row || row.claimed_by_privy_id !== privyUserId || row.claim_signature !== signature) throw new Error("gift is not awaiting this claim");
   if (row.status === "claimed") return { state: "confirmed" };
   if (row.status !== "claiming" || !row.claim_blockhash || row.claim_last_valid_block_height === null || !row.claimed_wallet) throw new Error("gift is not awaiting claim confirmation");

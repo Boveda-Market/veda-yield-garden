@@ -1,5 +1,11 @@
 # Roadmap
 
+## Reclamo de regalos: acceso y activación encadenada
+- [x] Sobre abierto con acceso Google/correo y autorización única para recibir y activar, sin pasar por Billetera.
+- [x] Continuidad de reclamo → depósito verificado sin otra activación; conserva dos operaciones firmadas por el destinatario y evita repetir envíos inciertos. Recuperación de reclamo vencido corregida tras revisión.
+- [x] Capturas de tarjetas reales con datos de ejemplo en 360/390/1011 px, ES/EN, Día/Noche; botones visibles, sin desbordes ni errores. 19 pruebas pasan y compilación correcta; revisión independiente completada.
+- [ ] Verificación de una activación con dinero real: requiere sesión Privy del destinatario y regalo autorizado; no usar fondos del administrador para probar.
+
 ## Artículo: cinco regalos digitales de Navidad
 - [x] Redactar ES/EN con fuentes oficiales, enlaces internos y disponibilidad privada de regalos explícita; titular ajustado para no prometer ganancias ni tiempos garantizados. Trends respondió 429: sin cifras inventadas.
 - [x] Generar portada editorial 1200×630, registrar páginas y metadatos; 12 pruebas pasan y navegación desde el blog, portada, enlaces internos y lectura ES celular/EN escritorio comprobados sin desbordes ni errores.
