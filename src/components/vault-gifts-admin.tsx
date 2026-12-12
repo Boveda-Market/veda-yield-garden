@@ -234,6 +234,23 @@ function ShareSheet({ gift, onClose }: { gift: VaultGiftDto | null; onClose: () 
   const url = token ? claimUrl(token) : null;
   const text = gift && url ? t("Te regalé una Bóveda de {amount} en Bóveda Market 🎁 Reclámala gratis aquí: {url}", { amount: usd(gift.amountMicro), url }) : "";
   const subject = t("Te regalé una Bóveda 🎁");
+  const vaultName = gift?.vaultId === "trump" ? t("la Bóveda TRUMP") : t("la Bóveda Bitcoin");
+  const dedication = gift ? (gift.message.trim() || t(gift.vaultId === "trump" ? "Un comienzo en TRUMP." : "Un comienzo en Bitcoin.")) : "";
+  const emailBody = gift && url ? [
+    t("¡Hola!"), "",
+    t("Te envié una Bóveda de regalo con {amount} en {vault} para que comiences a generar rendimientos en dólares.", { amount: usd(gift.amountMicro), vault: vaultName }), "",
+    t("Dedicatoria:"), `«${dedication}»`, "",
+    t("👉 Reclámala gratis aquí:"), url, "",
+    t("¿Cómo funciona?"),
+    t("1. Abre el enlace (es gratis y no necesitas tarjeta)."),
+    t("2. Entra con tu cuenta de Google en segundos."),
+    t("3. Tu Bóveda queda abierta y generando rendimientos en dólares."), "",
+    "───────────────",
+    t("Aviso de seguridad y privacidad:"),
+    t("• Este enlace es de uso único y contiene un saldo reservado para ti."),
+    t("• Bóveda Market nunca te pedirá contraseñas, claves privadas ni dinero para retirar."),
+    t("Soporte oficial: solutions@bovedamarket.app · bovedamarket.app"),
+  ].join("\n") : "";
   const copy = async () => { if (!url) return; try { await navigator.clipboard.writeText(url); notify("success", t("Enlace copiado")); } catch { notify("error", t("No se pudo copiar")); } };
   const share = async () => { if (!url) return; if (navigator.share) { try { await navigator.share({ title: subject, text, url }); } catch { /* person closed the share menu */ } } else await copy(); };
   return <Dialog open={gift !== null} onOpenChange={(value) => { if (!value) onClose(); }}><ActionSheetContent closeLabel={t("Cerrar")}>
@@ -243,7 +260,7 @@ function ShareSheet({ gift, onClose }: { gift: VaultGiftDto | null; onClose: () 
     <p className="text-xs leading-4 text-muted-foreground">{t("Quien tenga este enlace puede reclamar el regalo: compártelo solo con tu amigo.")}</p>
     <div className="grid grid-cols-2 gap-2">
       <Button asChild={!!url} disabled={!url} variant="outline" className="min-h-11">{url ? <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer"><MessageCircle />WhatsApp</a> : <span><MessageCircle />WhatsApp</span>}</Button>
-      <Button asChild={!!url} disabled={!url} variant="outline" className="min-h-11 whitespace-normal">{url ? <a href={`mailto:${encodeURIComponent(gift?.recipientEmail ?? "")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`}><Mail />{t("Enviar por correo")}</a> : <span><Mail />{t("Enviar por correo")}</span>}</Button>
+      <Button asChild={!!url} disabled={!url} variant="outline" className="min-h-11 whitespace-normal">{url ? <a href={`mailto:${encodeURIComponent(gift?.recipientEmail ?? "")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`}><Mail />{t("Enviar por correo")}</a> : <span><Mail />{t("Enviar por correo")}</span>}</Button>
       <Button disabled={!url} variant="outline" className="min-h-11 whitespace-normal" onClick={() => void share()}><Share2 />{t("Compartir desde el celular")}</Button>
       <Button disabled={!url} variant="outline" className="min-h-11" onClick={() => void copy()}><Copy />{t("Copiar enlace")}</Button>
     </div>
