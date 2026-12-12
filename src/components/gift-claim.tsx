@@ -76,9 +76,11 @@ function ClaimFlow() {
     if (!token || !gift || !session.walletAddress || !key || runningRef.current || session.tradeBlock) return;
     runningRef.current = true;
     setError(null); setRunning(true);
-    const progress = journal ?? { wallet: session.walletAddress, vaultId: gift.vaultId, amountMicro: gift.amountMicro };
+    let progress: GiftActivationJournal = journal ?? { wallet: session.walletAddress, vaultId: gift.vaultId, amountMicro: gift.amountMicro };
     try {
-      const result = await activateGift(progress, {
+      // A just-created account can take a moment to register its wallet: retry a failed preparation
+      // silently (never after a claim was signed) before showing the retry message.
+      const run = () => activateGift(progress, {
         prepareClaim: () => prepare({ data: { token, wallet: progress.wallet } }),
         confirmClaim: signature => confirm({ data: { token, signature } }),
         prepareDeposit: (amount, vaultId, position) => {
@@ -87,10 +89,16 @@ function ClaimFlow() {
         },
         confirmDeposit: signature => confirmDeposit({ data: { signature } }),
         sign: bytes => session.signAndSend(bytes),
-        save: next => { sessionStorage.setItem(key, JSON.stringify(next)); setJournal(next); },
+        save: next => { sessionStorage.setItem(key, JSON.stringify(next)); setJournal(next); progress = next; },
         phase: setBusy,
         wait: () => wait(2500),
       });
+      let result: GiftActivationJournal;
+      try { result = await run(); } catch (first) {
+        if (!(first instanceof GiftActivationError && first.kind === "claim" && !progress.claimSignature)) throw first;
+        setBusy("claim"); await wait(2500);
+        result = await run();
+      }
       setJournal(result);
       for (const name of ["real-solana", "my-wallet", "my-wallet-tokens", "meteora-history"]) void queryClient.invalidateQueries({ queryKey: [name, progress.wallet] });
     } catch (cause) {
@@ -106,14 +114,14 @@ function ClaimFlow() {
 
   // One tap: signing in from this page (Google or email) is the authorization to receive and activate the gift.
   useEffect(() => {
-    if (!token || !gift || !session.authenticated || !session.walletAddress || session.tradeBlock || running || error || uncertain) return;
+    if (!token || !gift || !session.authenticated || !session.walletAddress || session.creatingWallet || session.tradeBlock || running || error || uncertain) return;
     if (!(gift.state === "pending" || journal?.claimSignature) || busy === "done") return;
     let at = 0;
     try { const saved = JSON.parse(sessionStorage.getItem(AUTO_KEY) ?? "null") as { token?: string; at?: number } | null; if (saved?.token === token) at = Number(saved.at) || 0; } catch { /* none */ }
     if (!at || Date.now() - at > AUTO_MS) return;
     try { sessionStorage.removeItem(AUTO_KEY); } catch { /* ignore */ }
     void claim();
-  }, [token, gift, session.authenticated, session.walletAddress, session.tradeBlock, running, error, uncertain, journal, busy]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [token, gift, session.authenticated, session.walletAddress, session.creatingWallet, session.tradeBlock, running, error, uncertain, journal, busy]); // eslint-disable-line react-hooks/exhaustive-deps
   const armAuto = () => { try { if (token) sessionStorage.setItem(AUTO_KEY, JSON.stringify({ token, at: Date.now() })); } catch { /* ignore */ } };
 
   if (!gift) return error ? <p role="alert" className="text-center text-sm text-destructive">{error}</p> : <p className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground"><Loader2 className="animate-spin motion-reduce:animate-none" size={16} />{t("Abriendo tu regalo…")}</p>;

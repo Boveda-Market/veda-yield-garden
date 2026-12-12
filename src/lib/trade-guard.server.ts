@@ -24,7 +24,9 @@ async function linkedWallets(privyUserId: string, fresh = false): Promise<Linked
 /** Server-side trading gate: only the caller's own Privy embedded wallet may operate; the treasury never trades. */
 export async function assertTradingWallet(privyUserId: string, wallet: string) {
   if (wallet === FEE_WALLET) throw new Error("Modo operador: la wallet de tesorería no puede operar en Bóveda Market.");
-  const reason = tradeBlockReason(wallet, FEE_WALLET, await linkedWallets(privyUserId));
+  let reason = tradeBlockReason(wallet, FEE_WALLET, await linkedWallets(privyUserId));
+  // A wallet created moments ago may be missing from a cached list: re-read once before refusing.
+  if (reason && reason !== "treasury") { try { reason = tradeBlockReason(wallet, FEE_WALLET, await linkedWallets(privyUserId, true)); } catch { /* keep */ } }
   if (reason === "treasury") throw new Error("Modo operador: la wallet de tesorería no puede operar en Bóveda Market.");
   if (reason === "external") { const { externalWalletsBlocked } = await import("@/lib/wallet-policy.server"); if (!(await externalWalletsBlocked())) return; }
   if (reason) throw new Error("Modo solo consulta: para operar, entra con Google, email o passkey y usa tu billetera protegida de Bóveda Market.");
