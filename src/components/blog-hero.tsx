@@ -184,7 +184,7 @@ const COVERS: Record<Scene, Cover> = {
     url: christmasGiftsCover.url, width: 1200, height: 630,
     altEs: "Ilustración en tinta y acuarela: una mano sostiene un celular con un sobre dorado junto a un libro, audífonos, un control de videojuegos, una entrada y chocolate caliente.",
     altEn: "Ink-and-watercolor illustration: a hand holds a phone displaying a golden envelope beside a book, headphones, a game controller, a ticket and hot chocolate.",
-    capEs: "Ideas ilustrativas de regalos digitales: no representa un regalo real ni intereses garantizados.",
+    capEs: "Ideas ilustrativas de regalos virtuales: no representa un regalo real ni intereses garantizados.",
     capEn: "Illustrative digital gift ideas: not a real gift or guaranteed interest.",
   },
   fedrate: {

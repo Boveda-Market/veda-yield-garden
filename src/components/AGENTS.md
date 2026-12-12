@@ -72,3 +72,4 @@
 - Catalog welcome reuses the default SofiaTour without creating or clearing deposit drafts; Bitcoin-specific onboarding starts in Billetera or an empty Mi Portafolio, and only its explicit catalog handoff opens the Bitcoin card, keeping exploration independent from funding.
 - Clarity masks the whole page (body data-clarity-mask) only while a session exists; signed-out visitors see only public copy, so their recordings stay readable while balances never reach Clarity.
 - Invita y Gana share banner promotes the Bitcoin reserve with Sofía (HOOK_TEXT.btc, links to /portfolio?ref=) instead of GTA6, because the owner wants invites to land on Sofía's «Empezar mi reserva».
+- Regala una Bóveda banner is visible to every signed-in account (WalletGiftPreview); only the designated gift-admin account gets the real flow, everyone else gets a «Muy pronto» card that moves no money, until the owner validates and opens it.

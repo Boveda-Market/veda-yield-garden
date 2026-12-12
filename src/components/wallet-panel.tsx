@@ -1,5 +1,4 @@
 import { FundsKeptCard } from "@/components/funds-kept-card";
-import { canViewGiftPreview } from "@/lib/vault-gift-preview";
 import { AdvancedAutopilot } from "@/components/advanced-autopilot";
 import { TelegramAlerts } from "@/components/telegram-alerts";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
@@ -287,10 +286,10 @@ export function WalletPanel() {
         </span>
       </Link>
       <Button variant="ghost" asChild className="h-auto w-full justify-start whitespace-normal rounded-lg p-0">
-        <Link to="/invita" className={canViewGiftPreview({ ready: session.ready, authenticated: session.authenticated, email: session.security?.email }) ? "gift-banner group border border-gift-gold/50 text-gift-foreground hover:text-gift-foreground" : "invite-ring group text-invite-foreground"}>
+        <Link to="/invita" className="gift-banner group border border-gift-gold/50 text-gift-foreground hover:text-gift-foreground">
           <span className="flex w-full items-center gap-3 p-4">
             <span className="gift-banner-seal grid size-11 shrink-0 place-items-center rounded-lg text-gift-gold"><Gift size={22} aria-hidden /></span>
-            <span className="min-w-0 flex-1"><span className="block font-display text-lg font-extrabold">{t(canViewGiftPreview({ ready: session.ready, authenticated: session.authenticated, email: session.security?.email }) ? "Regala una Bóveda" : "Comparte y Gana")}</span><span className="mt-0.5 block text-xs leading-5">{t("Invita a tus amigos y gana hasta 60% en comisiones")}</span></span>
+            <span className="min-w-0 flex-1"><span className="block font-display text-lg font-extrabold">{t("Regala una Bóveda")}</span><span className="mt-0.5 block text-xs leading-5">{t("Invita a tus amigos y gana hasta 60% en comisiones")}</span></span>
             <ChevronRight size={18} className="shrink-0" aria-hidden />
           </span>
         </Link>
