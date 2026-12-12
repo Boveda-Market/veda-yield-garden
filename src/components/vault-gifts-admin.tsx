@@ -52,7 +52,7 @@ async function pollReceipt(check: () => Promise<VaultGiftReceipt>): Promise<Vaul
 }
 
 /** Owner-only live gifts (server re-verifies the admin account): real quote, one wallet signature, real custody and refunds. */
-export function VaultGiftsAdmin({ compact = false, banner = false }: { compact?: boolean; banner?: boolean }) {
+export function VaultGiftsAdmin({ compact = false, banner = false, list = false }: { compact?: boolean; banner?: boolean; list?: boolean }) {
   const t = useT();
   const navigate = useNavigate();
   const session = useBovedaSession();
@@ -138,6 +138,13 @@ export function VaultGiftsAdmin({ compact = false, banner = false }: { compact?:
 
   const stepLabel = step === "creating" ? "Preparando el regalo…" : step === "signing" ? "Autoriza en tu billetera…" : "Confirmando el pago…";
 
+  const copyLink = async (gift: VaultGiftDto) => { const token = savedToken(gift.id); if (!token) { notify("error", t("El enlace solo se guarda en el dispositivo donde creaste el regalo.")); return; } try { await navigator.clipboard.writeText(claimUrl(token)); notify("success", t("Enlace copiado")); } catch { notify("error", t("No se pudo copiar")); } };
+  const giftList = <ul className="mt-4 space-y-3">{gifts.map((gift) => <li key={gift.id} className="rounded-lg border border-border bg-card p-4">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3"><div className="min-w-0"><p className="break-words font-semibold">{gift.recipientEmail || t("Para alguien especial")}</p><p className="mt-1 text-xs text-muted-foreground">{t(gift.vaultId === "trump" ? "Bóveda TRUMP" : "Bóveda Bitcoin")} · {new Date(gift.createdAt).toLocaleDateString()}</p></div><p className="shrink-0 font-display text-xl font-bold tabular-nums">{usd(gift.amountMicro)}</p></div>
+        <p className="mt-3 text-xs font-semibold text-muted-foreground">{t(STATUS[gift.status] ?? gift.status)}</p>
+        {canCancelGift(gift.status) && <div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" className="min-h-11" onClick={() => void copyLink(gift)}><Copy size={16} />{t("Copiar enlace")}</Button><Button variant="outline" className="min-h-11" onClick={() => { setOverviewOpen(false); setSharing(gift); }}><Share2 size={17} />{t("Compartir")}</Button><Button variant="ghost" className="min-h-11 text-destructive" onClick={() => { setOverviewOpen(false); setCancelling(gift); }}><Trash2 size={16} />{t("Cancelar regalo")}</Button></div>}
+      </li>)}</ul>;
+
   const overview = <>
     <header className="border-b border-border pb-5">
       <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-primary"><ShieldCheck size={15} />{t("Solo tu cuenta · Dinero real")}</p>
@@ -150,19 +157,15 @@ export function VaultGiftsAdmin({ compact = false, banner = false }: { compact?:
       </ol>
       <Button className="mt-4 min-h-11" onClick={start}><Gift size={18} />{t("Preparar regalo")}<ArrowRight size={16} /></Button>
     </header>
-    {gifts.length > 0 && <div>
+    {gifts.length > 0 && !list && <div>
       <h3 className="font-display text-lg font-semibold">{t("Mis Regalos")}</h3>
-      <ul className="mt-4 space-y-3">{gifts.map((gift) => <li key={gift.id} className="rounded-lg border border-border bg-card p-4">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3"><div className="min-w-0"><p className="break-words font-semibold">{gift.recipientEmail || t("Para alguien especial")}</p><p className="mt-1 text-xs text-muted-foreground">{t(gift.vaultId === "trump" ? "Bóveda TRUMP" : "Bóveda Bitcoin")} · {new Date(gift.createdAt).toLocaleDateString()}</p></div><p className="shrink-0 font-display text-xl font-bold tabular-nums">{usd(gift.amountMicro)}</p></div>
-        <p className="mt-3 text-xs font-semibold text-muted-foreground">{t(STATUS[gift.status] ?? gift.status)}</p>
-        {canCancelGift(gift.status) && <div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" className="min-h-11" onClick={() => { setOverviewOpen(false); setSharing(gift); }}><Share2 size={17} />{t("Compartir")}</Button><Button variant="ghost" className="min-h-11 text-destructive" onClick={() => { setOverviewOpen(false); setCancelling(gift); }}><Trash2 size={16} />{t("Cancelar regalo")}</Button></div>}
-      </li>)}</ul>
+      {giftList}
     </div>}
 
   </>;
 
   return <section className={compact ? "min-w-0" : "space-y-5"}>
-    {compact && banner ? <Button variant="ghost" aria-label={t("Regala una Bóveda")} aria-haspopup="dialog" onClick={() => setOverviewOpen(true)} className="gift-banner group relative h-auto min-h-36 w-full justify-start gap-4 overflow-hidden whitespace-normal rounded-lg border border-gift-gold/60 p-4 text-left text-gift-foreground hover:text-gift-foreground sm:px-5">
+    {list ? (gifts.length > 0 ? giftList : <GiftListEmpty onStart={start} />) : compact && banner ? <Button variant="ghost" aria-label={t("Regala una Bóveda")} aria-haspopup="dialog" onClick={() => setOverviewOpen(true)} className="gift-banner group relative h-auto min-h-36 w-full justify-start gap-4 overflow-hidden whitespace-normal rounded-lg border border-gift-gold/60 p-4 text-left text-gift-foreground hover:text-gift-foreground sm:px-5">
       <span aria-hidden className="gift-banner-seal grid size-11 shrink-0 place-items-center rounded-lg border border-gift-gold/40 text-gift-gold sm:size-16"><Gift className="!size-6 sm:!size-8" strokeWidth={1.5} /></span>
       <span className="min-w-0 flex-1">
         <span className="inline-flex items-center rounded-full border border-gift-gold/40 bg-gift-gold/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gift-gold">{t("Hasta 60% en comisiones")}</span>
@@ -175,7 +178,7 @@ export function VaultGiftsAdmin({ compact = false, banner = false }: { compact?:
       <span className="min-w-0 flex-1"><span className="block font-display text-lg font-extrabold">{t("Regala una Bóveda")}</span><span className="mt-0.5 block text-xs font-semibold leading-5 text-invite-muted">{t("Regala una Bóveda desde $5 (más costos de red).")}</span></span>
       <ArrowRight aria-hidden className="shrink-0 text-invite-2 transition-transform group-hover:translate-x-0.5" />
     </Button> : overview}
-    {compact && <Dialog open={overviewOpen} onOpenChange={setOverviewOpen}>
+    {compact && !list && <Dialog open={overviewOpen} onOpenChange={setOverviewOpen}>
       <ActionSheetContent closeLabel={t("Cerrar")}>
         <DialogHeader className="pr-8 text-left"><DialogTitle>{t("Regala una Bóveda")}</DialogTitle><DialogDescription className="sr-only">{t("Preparación y seguimiento privado")}</DialogDescription></DialogHeader>
         <div className="space-y-5">{overview}</div>
@@ -226,6 +229,16 @@ export function VaultGiftsAdmin({ compact = false, banner = false }: { compact?:
       <div data-sheet-actions className="grid grid-cols-1 gap-2"><Button variant="destructive" disabled={cancelBusy} className="min-h-11" onClick={() => { if (cancelling) void cancel(cancelling); }}>{cancelBusy ? <Loader2 className="animate-spin" /> : <Trash2 />}{t(cancelBusy ? "Cancelando…" : "Cancelar y reembolsar")}</Button><Button variant="outline" disabled={cancelBusy} className="min-h-11" onClick={() => setCancelling(null)}>{t("Mantener regalo")}</Button></div>
     </ActionSheetContent></Dialog>
   </section>;
+}
+
+export function GiftListEmpty({ onStart }: { onStart?: () => void }) {
+  const t = useT();
+  return <div className="rounded-lg border border-dashed border-border p-6 text-center">
+    <Gift aria-hidden className="mx-auto size-8 text-gift-gold" />
+    <p className="mt-2 font-semibold">{t("Aún no has enviado regalos")}</p>
+    <p className="mt-1 text-sm text-muted-foreground">{t("Aquí verás tus regalos pendientes con su enlace para copiar o compartir.")}</p>
+    {onStart && <Button className="mt-4 min-h-11" onClick={onStart}><Gift size={18} />{t("Preparar regalo")}</Button>}
+  </div>;
 }
 
 function ShareSheet({ gift, onClose }: { gift: VaultGiftDto | null; onClose: () => void }) {

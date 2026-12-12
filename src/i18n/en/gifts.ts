@@ -134,4 +134,7 @@ export const gifts: Record<string, string> = {
   "Elige Bitcoin o TRUMP y un monto desde $10.": "Choose Bitcoin or TRUMP and an amount from $10.",
   "Añade una dedicatoria y envía el enlace por WhatsApp o correo.": "Add a dedication and send the link by WhatsApp or email.",
   "Estamos preparando los últimos detalles de los regalos navideños. Muy pronto podrás enviar tu primera Bóveda desde aquí.": "We're putting the final touches on holiday gifts. Very soon you'll be able to send your first Vault from here.",
+  "Secciones de Invita y gana": "Invite and earn sections",
+  "Aún no has enviado regalos": "You haven't sent any gifts yet",
+  "Aquí verás tus regalos pendientes con su enlace para copiar o compartir.": "Your pending gifts will show here with their link to copy or share.",
 };

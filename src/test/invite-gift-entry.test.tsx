@@ -45,4 +45,13 @@ describe("private gifts in the invitation center", () => {
     expect(actions.getByRole("link", { name: "Enviar por correo" })).toBeVisible();
     expect(area.queryByRole("button", { name: "Copiar mi enlace" })).not.toBeInTheDocument();
   });
+  it("lists pending gifts in the Mis Regalos tab and copies the saved link", async () => {
+    mock.list.mockResolvedValue([{ id: "g1", vaultId: "btc", amountMicro: "10000000", totalMicro: "13960000", reserveChargeMicro: "3960000", status: "pending", message: "", recipientEmail: null, createdAt: new Date().toISOString(), fundedAt: null, cancelledAt: null }]);
+    window.localStorage.setItem("boveda-gift-link:g1", "tok");
+    render(<AffiliatePanel />);
+    fireEvent.click(await screen.findByRole("tab", { name: "Mis Regalos" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Copiar enlace" }));
+    await waitFor(() => expect(mock.clipboard).toHaveBeenCalledWith(`${window.location.origin}/regalo#c=tok`));
+    expect(mock.create).not.toHaveBeenCalled();
+  });
 });

@@ -11,14 +11,16 @@ import { ActionSheetContent } from "@/components/ui/action-sheet";
 const VaultGiftsAdmin = lazyWithReload(() => import("@/components/vault-gifts-admin").then((module) => ({ default: module.VaultGiftsAdmin })));
 
 /** The designated account gets the real gift flow; everyone else sees the same banner with a "coming soon" card that moves no money. Servers verify financial access separately. */
-export function WalletGiftPreview({ banner = false }: { banner?: boolean }) {
+export function WalletGiftPreview({ banner = false, list = false }: { banner?: boolean; list?: boolean }) {
   const session = useBovedaSession();
   const t = useT();
   if (canViewGiftPreview({ ready: session.ready, authenticated: session.authenticated, email: session.security?.email })) {
-    return <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">{t("Cargando…")}</p>}><VaultGiftsAdmin compact banner={banner} /></Suspense>;
+    return <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">{t("Cargando…")}</p>}><VaultGiftsAdmin compact banner={banner} list={list} /></Suspense>;
   }
-  return <GiftComingSoon />;
+  return list ? <GiftListEmptyLazy /> : <GiftComingSoon />;
 }
+
+const GiftListEmptyLazy = lazyWithReload(() => import("@/components/vault-gifts-admin").then((module) => ({ default: () => <module.GiftListEmpty /> })));
 
 function GiftComingSoon() {
   const t = useT();

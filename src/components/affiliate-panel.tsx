@@ -40,6 +40,7 @@ export function AffiliatePanel() {
   const [payout, setPayout] = useState("");
   const [busy, setBusy] = useState(false);
   const [editingPayout, setEditingPayout] = useState(false);
+  const [tab, setTab] = useState<"invite" | "gifts">("invite");
 
   async function token() { const value = await session.getAccessToken?.(); if (!value) throw new Error(); return value; }
   async function refresh() {
@@ -77,6 +78,10 @@ export function AffiliatePanel() {
       <h1 id="invite-title" className="mt-2 font-display text-3xl font-bold">{t("Invita y gana")}</h1>
       <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("Elige cómo invitar a tus amigos y consulta tus ganancias aquí.")}</p>
     </header>
+    <div role="tablist" aria-label={t("Secciones de Invita y gana")} className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-muted/40 p-1">
+      {(["invite", "gifts"] as const).map((key) => <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`min-h-11 rounded-md px-2 text-sm font-semibold transition-colors ${tab === key ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>{t(key === "invite" ? "Invita y gana" : "Mis Regalos")}</button>)}
+    </div>
+    {tab === "gifts" ? <div role="tabpanel" aria-label={t("Mis Regalos")}><WalletGiftPreview list /></div> : <>
     <WalletGiftPreview banner />
     {!dash ? <p className="mt-4 text-sm text-muted-foreground">{message ?? t("Cargando…")}</p> : <>
       <InviteHero link={link} code={dash.code} referred={dash.referred} pending={(Number(dash.pendingRaw) / 1e6).toFixed(2)} preview={preview} busy={busy} ready={payoutProgress(BigInt(dash.pendingRaw)).ready} missing={(Number(payoutProgress(BigInt(dash.pendingRaw)).missingRaw) / 1e6).toFixed(2)} onClaim={() => void act(collect, "¡Cobro enviado a tu wallet!")} onSaveCode={async (value) => { if (preview) { setDash({ ...dash, code: value }); setMessage(t("Enlace de ejemplo actualizado. Inicia sesión para guardar el tuyo.")); return null; } try { const r = await saveCode({ data: { token: await token(), code: value } }); if (!r.success) return t(r.error ?? "No se pudo completar."); setMessage(t("Tu enlace se actualizó.")); await refresh(); return null; } catch { return t("No se pudo completar."); } }} />
@@ -119,5 +124,6 @@ export function AffiliatePanel() {
       </form>
     </>}
     {dash && message && <p role="status" className="mt-4 text-sm text-muted-foreground">{message}</p>}
+    </>}
   </section>;
 }
