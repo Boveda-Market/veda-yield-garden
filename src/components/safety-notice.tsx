@@ -4,9 +4,10 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n";
 import { shouldShowSafety } from "@/lib/safety-reminder";
+import { X_URL } from "@/components/social-links";
 
 export const SUPPORT_URL = "https://t.me/bovedamarket";
-export const X_URL = "https://x.com/bovedamarket";
+export { X_URL };
 export const SUPPORT_EMAIL = "admin@bovedamarket.app";
 const OLD_KEY = "boveda_security_notice_v1";
 const VISITS = "boveda_safety_visits";

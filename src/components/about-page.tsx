@@ -2,8 +2,10 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight, Eye, MessageCircle, SlidersHorizontal } from "lucide-react";
 import office from "@/assets/boveda-office.png.asset.json";
 import { BrandLogo } from "@/components/brand-logo";
+import { GithubMark, GITHUB_REPO_URL } from "@/components/github-link";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
+import { THREADS_HANDLE, THREADS_URL, ThreadsMark, X_HANDLE, X_URL } from "@/components/social-links";
 
 const PRINCIPLES = [
   { icon: Eye, title: "Claridad antes de confirmar", text: "El monto y el destino de tu dinero deben estar claros antes de dar el siguiente paso." },
@@ -43,6 +45,31 @@ export function AboutPage() {
           <p className="mt-2 text-sm leading-6 text-muted-foreground">{t(text)}</p>
         </div>)}</div>
       </div>
+    </section>
+    <section className="mx-auto max-w-5xl px-5 py-9 sm:px-8 sm:py-12">
+      <p className="text-xs font-semibold uppercase tracking-wide text-primary">{t("Quién está detrás")}</p>
+      <h2 className="mt-3 font-display text-2xl font-bold">{t("Una cuenta oficial, un desarrollador en público")}</h2>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <div className="rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2">
+            <span aria-hidden className="text-lg font-bold text-primary">𝕏</span>
+            <h3 className="font-display text-base font-semibold">{t("Cuenta oficial del producto")}</h3>
+          </div>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("Lanzamientos, métricas y estado de las bóvedas.")}</p>
+          <p className="mt-1 text-sm font-semibold">{X_HANDLE}</p>
+          <Button asChild variant="outline" className="mt-4 h-11"><a href={X_URL} target="_blank" rel="noopener noreferrer">{t("Seguir en X @bovedamarket")}<ArrowUpRight /></a></Button>
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2">
+            <ThreadsMark size={18} className="text-primary" />
+            <h3 className="font-display text-base font-semibold">{t("Desarrollo de Bóveda Market")}</h3>
+          </div>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("Cómo se construye la app: decisiones de producto, pruebas y lo que cambia cada semana.")}</p>
+          <p className="mt-1 text-sm font-semibold">{THREADS_HANDLE}</p>
+          <Button asChild variant="outline" className="mt-4 h-11"><a href={THREADS_URL} target="_blank" rel="noopener noreferrer">{t("Seguir en Threads @yoelbass")}<ArrowUpRight /></a></Button>
+        </div>
+      </div>
+      <Button asChild variant="outline" className="mt-4 h-11"><a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer"><GithubMark size={16} />{t("Código abierto del proyecto")}<ArrowUpRight /></a></Button>
     </section>
     <section className="mx-auto max-w-5xl px-5 py-9 sm:px-8 sm:py-12">
       <p className="text-xs font-semibold uppercase tracking-wide text-primary">{t("Contacto oficial")}</p>
