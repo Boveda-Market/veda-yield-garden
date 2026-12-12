@@ -7,6 +7,13 @@ export const GIFT_MIN_MICRO = 5_000_000n;
 export const GIFT_MAX_MICRO = 5_000_000_000n;
 export const GIFT_ACTIVATION_FEE_MICRO = 0n;
 
+/** Network cost the treasury pays for a claim or cancellation: up to 3 signatures (treasury, custody, friend)
+ * at 5,000 lamports each, the 10,000-lamport priority tip and a small margin. */
+export const GIFT_TREASURY_FEE_ALLOWANCE_LAMPORTS = 30_000n;
+export function giftTreasuryFeeWithinAllowance(beforeLamports: bigint, afterLamports: bigint): boolean {
+  return afterLamports >= beforeLamports - GIFT_TREASURY_FEE_ALLOWANCE_LAMPORTS;
+}
+
 export type VaultGiftStatus = "awaiting_funding" | "funding" | "pending" | "claiming" | "cancelling" | "claimed" | "cancelled" | "review";
 
 const amount = z.string().regex(/^\d+(\.\d{1,6})?$/, "Escribe un importe válido.");

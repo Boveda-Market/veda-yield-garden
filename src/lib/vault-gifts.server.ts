@@ -9,7 +9,7 @@ import { heliusConnection } from "@/lib/helius.server";
 import { assertReadableWallet, assertTradingWallet } from "@/lib/trade-guard.server";
 import { smallTxBudgetIxs } from "@/lib/compute-budget";
 import { USDC_MINT } from "@/lib/solana-data";
-import { canCancelGift, giftCancellationDeltasMatch, giftClaimDeltasMatch, publicGiftState, type PublicVaultGift, giftFundingDeltasMatch, giftQuoteBreakdown, giftReserveLamports, parseGiftAmount, shouldReleaseGiftFunding, createVaultGiftInput, type VaultGiftDto, type VaultGiftQuote, type VaultGiftReceipt, type VaultGiftStatus } from "@/lib/vault-gifts";
+import { canCancelGift, GIFT_TREASURY_FEE_ALLOWANCE_LAMPORTS, giftTreasuryFeeWithinAllowance, giftCancellationDeltasMatch, giftClaimDeltasMatch, publicGiftState, type PublicVaultGift, giftFundingDeltasMatch, giftQuoteBreakdown, giftReserveLamports, parseGiftAmount, shouldReleaseGiftFunding, createVaultGiftInput, type VaultGiftDto, type VaultGiftQuote, type VaultGiftReceipt, type VaultGiftStatus } from "@/lib/vault-gifts";
 
 const SOL_MINT = "So11111111111111111111111111111111111111112";
 const MAX_TX_VERSION = 1 as unknown as 0;
@@ -362,7 +362,7 @@ export async function prepareGiftCancellation(privyUserId: string, id: string) {
     const closed = (account: { lamports: number; data: string[] } | null | undefined) => !account || (account.lamports === 0 && !account.data[0]);
     const treasuryNativeDelta = BigInt(afterTreasuryNative.lamports) - BigInt(treasuryLamports);
     if (readTokenAccount(afterSender, sender) !== (senderBefore?.amount ?? 0n) + amount + charge || readTokenAccount(afterTreasuryAta, TREASURY) !== treasuryAccount.amount - charge) throw new Error("cancellation token delta mismatch");
-    if (!closed(afterCustodyAta) || !closed(afterCustody) || treasuryNativeDelta < reserve - 20_000n || treasuryNativeDelta > reserve + rent) throw new Error("cancellation native delta mismatch");
+    if (!closed(afterCustodyAta) || !closed(afterCustody) || treasuryNativeDelta < reserve - GIFT_TREASURY_FEE_ALLOWANCE_LAMPORTS || treasuryNativeDelta > reserve + rent) throw new Error("cancellation native delta mismatch");
     const bytes = tx.serialize();
     if (bytes.length > 1232) throw new Error("cancellation transaction too large");
     const { data: saved, error } = await supabaseAdmin.from("vault_gifts").update({ cancel_blockhash: lifetime.blockhash, cancel_last_valid_block_height: lifetime.lastValidBlockHeight, cancel_signature: signature, updated_at: new Date().toISOString() }).eq("id", row.id).eq("sender_privy_id", privyUserId).eq("status", "cancelling").is("cancel_signature", null).select("*").maybeSingle();
@@ -486,7 +486,7 @@ export async function prepareGiftClaim(privyUserId: string, token: string, walle
     if (!afterFriendAta || !afterFriend || !afterTreasury) throw new Error("claim readback missing");
     const closed = (account: { lamports: number; data: string[] } | null | undefined) => !account || (account.lamports === 0 && !account.data[0]);
     if (readTokenAccount(afterFriendAta, friend) !== (friendBefore?.amount ?? 0n) + amount) throw new Error("claim token delta mismatch");
-    if (!closed(afterCustodyAta) || !closed(afterCustody) || BigInt(afterFriend.lamports) - BigInt(friendLamports) !== reserve || BigInt(afterTreasury.lamports) < BigInt(treasuryLamports) - 20_000n) throw new Error("claim native delta mismatch");
+    if (!closed(afterCustodyAta) || !closed(afterCustody) || BigInt(afterFriend.lamports) - BigInt(friendLamports) !== reserve || !giftTreasuryFeeWithinAllowance(BigInt(treasuryLamports), BigInt(afterTreasury.lamports))) throw new Error("claim native delta mismatch");
     const bytes = tx.serialize();
     if (bytes.length > 1232) throw new Error("claim transaction too large");
     const { data: saved, error } = await supabaseAdmin.from("vault_gifts").update({ claim_blockhash: lifetime.blockhash, claim_last_valid_block_height: lifetime.lastValidBlockHeight, claim_signature: signature, updated_at: new Date().toISOString() }).eq("id", row.id).eq("claimed_by_privy_id", privyUserId).eq("status", "claiming").is("claim_signature", null).select("*").maybeSingle();

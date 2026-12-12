@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { giftClaimDeltasMatch, publicGiftState } from "@/lib/vault-gifts";
+import { giftClaimDeltasMatch, giftTreasuryFeeWithinAllowance, publicGiftState } from "@/lib/vault-gifts";
 
 const ok = { friendMicro: 5_000_000n, custodyMicro: -5_000_000n, treasuryMicro: 0n, custodyLamports: -65_000_000n, friendLamports: 65_000_000n };
 describe("gift claim", () => {
@@ -12,5 +12,14 @@ describe("gift claim", () => {
   it("never exposes internal states to link holders", () => {
     for (const s of ["awaiting_funding", "funding", "cancelling", "review"] as const) expect(publicGiftState(s)).toBe("unavailable");
     expect(publicGiftState("pending")).toBe("pending");
+  });
+});
+
+describe("treasury network cost on claim", () => {
+  it("accepts the real cost of a 3-signature claim with priority tip (25,000 lamports)", () => {
+    expect(giftTreasuryFeeWithinAllowance(1_000_000n, 975_000n)).toBe(true);
+  });
+  it("rejects a claim that drains more than the allowance from the treasury", () => {
+    expect(giftTreasuryFeeWithinAllowance(1_000_000n, 969_999n)).toBe(false);
   });
 });
