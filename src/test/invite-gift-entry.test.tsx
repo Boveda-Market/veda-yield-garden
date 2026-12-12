@@ -22,10 +22,10 @@ describe("private gifts in the invitation center", () => {
     await waitFor(() => expect(mock.quote).toHaveBeenCalledWith({ data: { vault: "btc", amount: "10" } }));
     expect(mock.create).not.toHaveBeenCalled();
   });
-  it("does not load private gift records for another account", async () => {
+  it("loads the live gift flow for any signed-in account", async () => {
     mock.email = "other@example.com"; render(<AffiliatePanel />);
     await screen.findByRole("button", { name: "Copiar" });
-    expect(mock.list).not.toHaveBeenCalled(); expect(mock.quote).not.toHaveBeenCalled();
+    await waitFor(() => expect(mock.list).toHaveBeenCalled());
   });
   it("copies the existing personalized invitation without creating a gift", async () => {
     render(<AffiliatePanel />);

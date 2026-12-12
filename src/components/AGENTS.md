@@ -72,7 +72,7 @@
 - Catalog welcome reuses the default SofiaTour without creating or clearing deposit drafts; Bitcoin-specific onboarding starts in Billetera or an empty Mi Portafolio, and only its explicit catalog handoff opens the Bitcoin card, keeping exploration independent from funding.
 - Clarity masks the whole page (body data-clarity-mask) only while a session exists; signed-out visitors see only public copy, so their recordings stay readable while balances never reach Clarity.
 - Invita y Gana share banner promotes the Bitcoin reserve with Sofía (HOOK_TEXT.btc, links to /portfolio?ref=) instead of GTA6, because the owner wants invites to land on Sofía's «Empezar mi reserva».
-- Regala una Bóveda banner is visible to every signed-in account (WalletGiftPreview); only the designated gift-admin account gets the real flow, everyone else gets a «Muy pronto» card that moves no money, until the owner validates and opens it.
+- Regala una Bóveda is live for every signed-in account: the golden banner sits at the top of Billetera (WalletGiftPreview banner) and the bottom shortcut leads to /invita.
 - Invita has two tabs (Invita y gana / Mis Regalos); pending gifts are listed there with copy/share/cancel, and Billetera shows no pending-gift indicator (owner declined it).
 
 - Gift claim page: after Google/email sign-in, «Recibir mi regalo» performs and confirms only the claim; a 100% progress state then reveals «Continuar y activar mi Bóveda» for the separate deposit. Each operation has a journal-driven progress bar, never an automatic retry or chained second signature; saved signatures are only rechecked, never resent blindly.

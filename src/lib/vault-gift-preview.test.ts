@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { canViewGiftPreview, cancelGiftPreview, createGiftPreview, initialGiftDraft, previewGiftQuote, validGiftDraft } from "@/lib/vault-gift-preview";
 
 describe("private gift preparation", () => {
-  it("shows the interface only to the designated signed-in administrator", () => {
+  it("shows the gift flow to any signed-in account", () => {
     expect(canViewGiftPreview({ ready: true, authenticated: true, email: "locbassman@gmail.com" })).toBe(true);
-    expect(canViewGiftPreview({ ready: true, authenticated: true, email: "other@example.com" })).toBe(false);
+    expect(canViewGiftPreview({ ready: true, authenticated: true, email: "other@example.com" })).toBe(true);
     expect(canViewGiftPreview({ ready: true, authenticated: false, email: "locbassman@gmail.com" })).toBe(false);
     expect(canViewGiftPreview({ ready: false, authenticated: true, email: "locbassman@gmail.com" })).toBe(false);
-    expect(canViewGiftPreview({ ready: true, authenticated: true, email: null })).toBe(false);
+    expect(canViewGiftPreview({ ready: true, authenticated: true, email: null })).toBe(true);
   });
   it("accepts a $5 gift and rejects an amount below the approved minimum", () => {
     expect(previewGiftQuote("5").amountMicro).toBe(5_000_000n);

@@ -7,9 +7,9 @@ export type GiftDraft = { amount: string; vault: "btc" | "trump"; recipient: str
 export type GiftPreview = GiftDraft & { id: string; amountMicro: string; totalMicro: string; status: VaultGiftStatus };
 export const initialGiftDraft = (): GiftDraft => ({ amount: "10", vault: "btc", recipient: "", email: "", message: "" });
 
-/** Display gate only, using the email from the Privy session; never authorizes money or private data access. */
+/** Display gate only: any signed-in account sees the real gift flow; servers verify every money action. */
 export function canViewGiftPreview(session: { ready: boolean; authenticated: boolean; email: string | null | undefined }): boolean {
-  return session.ready && session.authenticated && session.email?.trim().toLowerCase() === "locbassman@gmail.com";
+  return session.ready && session.authenticated;
 }
 
 export function previewGiftQuote(amount: string) {
