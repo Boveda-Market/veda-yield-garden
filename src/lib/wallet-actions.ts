@@ -27,8 +27,16 @@ export function spendable(balance: bigint, asset: WalletAsset) {
   return balance > SOL_RESERVE_LAMPORTS ? balance - SOL_RESERVE_LAMPORTS : 0n;
 }
 
+export const SELF_SEND_ERROR = "Elige otra dirección: no puedes enviarte fondos a esta misma billetera.";
+
+/** Classifies the destination before the send button can prepare a transaction. */
+export function sendDestinationIssue(from: string, to: string): "invalid" | "self" | null {
+  if (!solanaAddressSchema.safeParse(to).success) return "invalid";
+  return from === to ? "self" : null;
+}
+
 export const sendInput = z.object({ from: solanaAddressSchema, to: solanaAddressSchema, asset: z.string().refine((s) => SWAP_TOKENS.some((x) => x.symbol === s)), amount: z.bigint().positive().max(18_446_744_073_709_551_615n), fee: z.bigint().nonnegative().optional() })
-  .refine((v) => v.from !== v.to, { message: "La dirección de destino es tu propia wallet." });
+  .refine((v) => v.from !== v.to, { message: SELF_SEND_ERROR });
 
 /** Builds an unsigned SOL or USDC transfer; the connected wallet signs and sends it. */
 export async function buildTransfer(input: z.infer<typeof sendInput>): Promise<Uint8Array> {

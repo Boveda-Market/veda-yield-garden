@@ -32,13 +32,12 @@ import { getRealWallet } from "@/lib/solana.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MASK, useContacts, useHideBalances } from "@/lib/preferences";
-import { buildSwap, buildTransfer, spendable, toBaseUnits, type SwapQuote, type WalletAsset } from "@/lib/wallet-actions";
+import { buildSwap, buildTransfer, SELF_SEND_ERROR, sendDestinationIssue, spendable, toBaseUnits, type SwapQuote, type WalletAsset } from "@/lib/wallet-actions";
 import { WalletSwap } from "@/components/wallet-swap";
 import { WalletTokenPicker } from "@/components/wallet-token-picker";
 import { swapToken } from "@/lib/wallet-actions";
 import { EXTRA_TOKENS, useWalletPrices, useWalletTokens } from "@/hooks/use-wallet-extras";
 import { walletExtrasUsd } from "@/lib/wallet-holdings";
-import { solanaAddressSchema } from "@/lib/solana-data";
 import { decimalToUnits, PAYOUT_MOVE_MIN_USD } from "@/lib/onboarding";
 import { ExploreCards } from "@/components/explore-cards";
 import { WalletJourneyWelcome } from "@/components/wallet-journey";
@@ -166,7 +165,8 @@ export function WalletPanel() {
   const units = toBaseUnits(amount, asset);
   const max = balance === undefined ? 0n : spendable(balance, asset);
   const amountError = amount && (!units ? t("Monto no válido") : units > max ? t("Saldo insuficiente") : null);
-  const toError = tab === "send" && to && !solanaAddressSchema.safeParse(to).success ? t("Dirección no válida") : null;
+  const destinationIssue = tab === "send" && to ? sendDestinationIssue(address, to) : null;
+  const toError = destinationIssue === "self" ? t(SELF_SEND_ERROR) : destinationIssue === "invalid" ? t("Dirección no válida") : null;
   const reset = () => { setAmount(""); setTo(""); };
   const refresh = () => setTimeout(() => { void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] }); void queryClient.invalidateQueries({ queryKey: ["my-wallet-tokens", address] }); }, 4000);
   const fail = (e: unknown) => setMessage(e instanceof Error ? e.message : t("No se pudo completar la operación."));
@@ -320,8 +320,7 @@ export function WalletPanel() {
         </div>
         <div><label className="text-xs text-muted-foreground">{t("Dirección de destino")}</label><Input className="mt-1" placeholder={t("Pega la dirección aquí")} value={to} onChange={(e) => setTo(e.target.value.trim())} />
           {contacts.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{contacts.map((c) => <button key={c.address} type="button" onClick={() => setTo(c.address)} className={`rounded-full border px-3 py-1 text-xs ${to === c.address ? "border-primary bg-primary/10" : "border-border"}`}>{c.name} · {c.address.slice(0, 4)}…{c.address.slice(-4)}</button>)}</div>}
-          {toError ? <p className="mt-1 text-sm text-destructive">{toError}</p> : to && <p className="mt-1 flex items-center gap-1 text-xs text-primary"><CheckCircle2 size={12} />{t("Dirección válida")}: {to.slice(0, 4)}…{to.slice(-4)}</p>}
-          {to && to === address && <p className="mt-1 text-xs text-destructive">{t("Esta es tu propia dirección.")}</p>}</div>
+          {toError ? <p className="mt-1 text-sm text-destructive">{toError}</p> : to && <p className="mt-1 flex items-center gap-1 text-xs text-primary"><CheckCircle2 size={12} />{t("Dirección válida")}: {to.slice(0, 4)}…{to.slice(-4)}</p>}</div>
         <div><label className="text-xs text-muted-foreground">{t("Monto")}</label><TapAmount className="mt-1" label={t("Monto")} suffix={asset} value={amount} onChange={(v) => setAmount(v.replace(",", ".").replace(/[^\d.]/g, ""))} />
           <div className="mt-2 grid grid-cols-4 gap-2">{([25n, 50n, 75n, 100n] as const).map((p) => <Button key={String(p)} size="sm" variant="outline" onClick={() => setPct(p)}>{p === 100n ? t("Máx") : `${p}%`}</Button>)}</div>
           {amountError && <p className="mt-1 text-sm text-destructive">{amountError}</p>}{asset === "SOL" && <p className="mt-1 text-xs text-muted-foreground">{t("Guardamos 0.01 SOL para pagar los costos de red.")}</p>}</div>
