@@ -1,5 +1,10 @@
 # Roadmap
 
+## Artículo: cinco regalos digitales de Navidad
+- [x] Redactar ES/EN con fuentes oficiales, enlaces internos y disponibilidad privada de regalos explícita; titular ajustado para no prometer ganancias ni tiempos garantizados. Trends respondió 429: sin cifras inventadas.
+- [x] Generar portada editorial 1200×630, registrar páginas y metadatos; 12 pruebas pasan y navegación desde el blog, portada, enlaces internos y lectura ES celular/EN escritorio comprobados sin desbordes ni errores.
+- [ ] Publicar el artículo autorizado y comprobar su dirección pública.
+
 ## Centro de invitaciones
 - [x] Compactar enlace/copiar y los cinco accesos para compartir, actualizar el banner a $10 y evitar que Sofía tape los controles; 12 pruebas pasan y copiar/QR se verificaron con datos ficticios en 360/390/1011 px, ES/EN, sin desbordes. La sesión Privy real del administrador sigue pendiente.
 - [x] Quitar el banner superior de Billetera y colocar el acceso dorado «Regala una Bóveda» hacia /invita, conservando la exclusividad de la cuenta administradora.

@@ -104,6 +104,7 @@ import { Route as BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRouteImport } fro
 import { Route as BlogLiquidezConcentradaRouteImport } from './routes/blog/liquidez-concentrada'
 import { Route as BlogLiquidezDiariaVsPlazosFijosRouteImport } from './routes/blog/liquidez-diaria-vs-plazos-fijos'
 import { Route as BlogMejoresInteresesAhorroPuertoRicoRouteImport } from './routes/blog/mejores-intereses-ahorro-puerto-rico'
+import { Route as BlogMejoresRegalosDigitalesNavidadRouteImport } from './routes/blog/mejores-regalos-digitales-navidad'
 import { Route as BlogMeteoraHistoriaYComoFuncionaRouteImport } from './routes/blog/meteora-historia-y-como-funciona'
 import { Route as BlogMiedoCaidaBitcoinHoldearRouteImport } from './routes/blog/miedo-caida-bitcoin-holdear'
 import { Route as BlogMitoHacerseMillonarioCriptoLeyesRouteImport } from './routes/blog/mito-hacerse-millonario-cripto-leyes'
@@ -192,6 +193,7 @@ import { Route as EnBlogAnotherCompanyCollectingDebtPuertoRicoRouteImport } from
 import { Route as EnBlogAppDepositInsurancePuertoRicoRouteImport } from './routes/en/blog/app-deposit-insurance-puerto-rico'
 import { Route as EnBlogApplyForPanOnlineOrInPersonRouteImport } from './routes/en/blog/apply-for-pan-online-or-in-person'
 import { Route as EnBlogAthMovilOrDigitalDollarsRouteImport } from './routes/en/blog/ath-movil-or-digital-dollars'
+import { Route as EnBlogBestDigitalChristmasGiftsRouteImport } from './routes/en/blog/best-digital-christmas-gifts'
 import { Route as EnBlogBestSavingsInterestPuertoRicoRouteImport } from './routes/en/blog/best-savings-interest-puerto-rico'
 import { Route as EnBlogBinanceHackKeysRouteImport } from './routes/en/blog/binance-hack-keys'
 import { Route as EnBlogBitcoinAtmsExpensiveRiskyRouteImport } from './routes/en/blog/bitcoin-atms-expensive-risky'
@@ -846,6 +848,12 @@ const BlogMejoresInteresesAhorroPuertoRicoRoute =
     path: '/blog/mejores-intereses-ahorro-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogMejoresRegalosDigitalesNavidadRoute =
+  BlogMejoresRegalosDigitalesNavidadRouteImport.update({
+    id: '/blog/mejores-regalos-digitales-navidad',
+    path: '/blog/mejores-regalos-digitales-navidad',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogMeteoraHistoriaYComoFuncionaRoute =
   BlogMeteoraHistoriaYComoFuncionaRouteImport.update({
     id: '/blog/meteora-historia-y-como-funciona',
@@ -1332,6 +1340,12 @@ const EnBlogAthMovilOrDigitalDollarsRoute =
   EnBlogAthMovilOrDigitalDollarsRouteImport.update({
     id: '/en/blog/ath-movil-or-digital-dollars',
     path: '/en/blog/ath-movil-or-digital-dollars',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogBestDigitalChristmasGiftsRoute =
+  EnBlogBestDigitalChristmasGiftsRouteImport.update({
+    id: '/en/blog/best-digital-christmas-gifts',
+    path: '/en/blog/best-digital-christmas-gifts',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogBestSavingsInterestPuertoRicoRoute =
@@ -2167,6 +2181,7 @@ export interface FileRoutesByFullPath {
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/liquidez-diaria-vs-plazos-fijos': typeof BlogLiquidezDiariaVsPlazosFijosRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
+  '/blog/mejores-regalos-digitales-navidad': typeof BlogMejoresRegalosDigitalesNavidadRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
@@ -2255,6 +2270,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/app-deposit-insurance-puerto-rico': typeof EnBlogAppDepositInsurancePuertoRicoRoute
   '/en/blog/apply-for-pan-online-or-in-person': typeof EnBlogApplyForPanOnlineOrInPersonRoute
   '/en/blog/ath-movil-or-digital-dollars': typeof EnBlogAthMovilOrDigitalDollarsRoute
+  '/en/blog/best-digital-christmas-gifts': typeof EnBlogBestDigitalChristmasGiftsRoute
   '/en/blog/best-savings-interest-puerto-rico': typeof EnBlogBestSavingsInterestPuertoRicoRoute
   '/en/blog/binance-hack-keys': typeof EnBlogBinanceHackKeysRoute
   '/en/blog/bitcoin-atms-expensive-risky': typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
@@ -2478,6 +2494,7 @@ export interface FileRoutesByTo {
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/liquidez-diaria-vs-plazos-fijos': typeof BlogLiquidezDiariaVsPlazosFijosRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
+  '/blog/mejores-regalos-digitales-navidad': typeof BlogMejoresRegalosDigitalesNavidadRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
@@ -2566,6 +2583,7 @@ export interface FileRoutesByTo {
   '/en/blog/app-deposit-insurance-puerto-rico': typeof EnBlogAppDepositInsurancePuertoRicoRoute
   '/en/blog/apply-for-pan-online-or-in-person': typeof EnBlogApplyForPanOnlineOrInPersonRoute
   '/en/blog/ath-movil-or-digital-dollars': typeof EnBlogAthMovilOrDigitalDollarsRoute
+  '/en/blog/best-digital-christmas-gifts': typeof EnBlogBestDigitalChristmasGiftsRoute
   '/en/blog/best-savings-interest-puerto-rico': typeof EnBlogBestSavingsInterestPuertoRicoRoute
   '/en/blog/binance-hack-keys': typeof EnBlogBinanceHackKeysRoute
   '/en/blog/bitcoin-atms-expensive-risky': typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
@@ -2790,6 +2808,7 @@ export interface FileRoutesById {
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/liquidez-diaria-vs-plazos-fijos': typeof BlogLiquidezDiariaVsPlazosFijosRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
+  '/blog/mejores-regalos-digitales-navidad': typeof BlogMejoresRegalosDigitalesNavidadRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
@@ -2878,6 +2897,7 @@ export interface FileRoutesById {
   '/en/blog/app-deposit-insurance-puerto-rico': typeof EnBlogAppDepositInsurancePuertoRicoRoute
   '/en/blog/apply-for-pan-online-or-in-person': typeof EnBlogApplyForPanOnlineOrInPersonRoute
   '/en/blog/ath-movil-or-digital-dollars': typeof EnBlogAthMovilOrDigitalDollarsRoute
+  '/en/blog/best-digital-christmas-gifts': typeof EnBlogBestDigitalChristmasGiftsRoute
   '/en/blog/best-savings-interest-puerto-rico': typeof EnBlogBestSavingsInterestPuertoRicoRoute
   '/en/blog/binance-hack-keys': typeof EnBlogBinanceHackKeysRoute
   '/en/blog/bitcoin-atms-expensive-risky': typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
@@ -3103,6 +3123,7 @@ export interface FileRouteTypes {
     | '/blog/liquidez-concentrada'
     | '/blog/liquidez-diaria-vs-plazos-fijos'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
+    | '/blog/mejores-regalos-digitales-navidad'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
@@ -3191,6 +3212,7 @@ export interface FileRouteTypes {
     | '/en/blog/app-deposit-insurance-puerto-rico'
     | '/en/blog/apply-for-pan-online-or-in-person'
     | '/en/blog/ath-movil-or-digital-dollars'
+    | '/en/blog/best-digital-christmas-gifts'
     | '/en/blog/best-savings-interest-puerto-rico'
     | '/en/blog/binance-hack-keys'
     | '/en/blog/bitcoin-atms-expensive-risky'
@@ -3414,6 +3436,7 @@ export interface FileRouteTypes {
     | '/blog/liquidez-concentrada'
     | '/blog/liquidez-diaria-vs-plazos-fijos'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
+    | '/blog/mejores-regalos-digitales-navidad'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
@@ -3502,6 +3525,7 @@ export interface FileRouteTypes {
     | '/en/blog/app-deposit-insurance-puerto-rico'
     | '/en/blog/apply-for-pan-online-or-in-person'
     | '/en/blog/ath-movil-or-digital-dollars'
+    | '/en/blog/best-digital-christmas-gifts'
     | '/en/blog/best-savings-interest-puerto-rico'
     | '/en/blog/binance-hack-keys'
     | '/en/blog/bitcoin-atms-expensive-risky'
@@ -3725,6 +3749,7 @@ export interface FileRouteTypes {
     | '/blog/liquidez-concentrada'
     | '/blog/liquidez-diaria-vs-plazos-fijos'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
+    | '/blog/mejores-regalos-digitales-navidad'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
@@ -3813,6 +3838,7 @@ export interface FileRouteTypes {
     | '/en/blog/app-deposit-insurance-puerto-rico'
     | '/en/blog/apply-for-pan-online-or-in-person'
     | '/en/blog/ath-movil-or-digital-dollars'
+    | '/en/blog/best-digital-christmas-gifts'
     | '/en/blog/best-savings-interest-puerto-rico'
     | '/en/blog/binance-hack-keys'
     | '/en/blog/bitcoin-atms-expensive-risky'
@@ -4037,6 +4063,7 @@ export interface RootRouteChildren {
   BlogLiquidezConcentradaRoute: typeof BlogLiquidezConcentradaRoute
   BlogLiquidezDiariaVsPlazosFijosRoute: typeof BlogLiquidezDiariaVsPlazosFijosRoute
   BlogMejoresInteresesAhorroPuertoRicoRoute: typeof BlogMejoresInteresesAhorroPuertoRicoRoute
+  BlogMejoresRegalosDigitalesNavidadRoute: typeof BlogMejoresRegalosDigitalesNavidadRoute
   BlogMeteoraHistoriaYComoFuncionaRoute: typeof BlogMeteoraHistoriaYComoFuncionaRoute
   BlogMiedoCaidaBitcoinHoldearRoute: typeof BlogMiedoCaidaBitcoinHoldearRoute
   BlogMitoHacerseMillonarioCriptoLeyesRoute: typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
@@ -4125,6 +4152,7 @@ export interface RootRouteChildren {
   EnBlogAppDepositInsurancePuertoRicoRoute: typeof EnBlogAppDepositInsurancePuertoRicoRoute
   EnBlogApplyForPanOnlineOrInPersonRoute: typeof EnBlogApplyForPanOnlineOrInPersonRoute
   EnBlogAthMovilOrDigitalDollarsRoute: typeof EnBlogAthMovilOrDigitalDollarsRoute
+  EnBlogBestDigitalChristmasGiftsRoute: typeof EnBlogBestDigitalChristmasGiftsRoute
   EnBlogBestSavingsInterestPuertoRicoRoute: typeof EnBlogBestSavingsInterestPuertoRicoRoute
   EnBlogBinanceHackKeysRoute: typeof EnBlogBinanceHackKeysRoute
   EnBlogBitcoinAtmsExpensiveRiskyRoute: typeof EnBlogBitcoinAtmsExpensiveRiskyRoute
@@ -4921,6 +4949,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogMejoresInteresesAhorroPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/mejores-regalos-digitales-navidad': {
+      id: '/blog/mejores-regalos-digitales-navidad'
+      path: '/blog/mejores-regalos-digitales-navidad'
+      fullPath: '/blog/mejores-regalos-digitales-navidad'
+      preLoaderRoute: typeof BlogMejoresRegalosDigitalesNavidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/meteora-historia-y-como-funciona': {
       id: '/blog/meteora-historia-y-como-funciona'
       path: '/blog/meteora-historia-y-como-funciona'
@@ -5535,6 +5570,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/ath-movil-or-digital-dollars'
       fullPath: '/en/blog/ath-movil-or-digital-dollars'
       preLoaderRoute: typeof EnBlogAthMovilOrDigitalDollarsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/best-digital-christmas-gifts': {
+      id: '/en/blog/best-digital-christmas-gifts'
+      path: '/en/blog/best-digital-christmas-gifts'
+      fullPath: '/en/blog/best-digital-christmas-gifts'
+      preLoaderRoute: typeof EnBlogBestDigitalChristmasGiftsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/best-savings-interest-puerto-rico': {
@@ -6548,6 +6590,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogLiquidezDiariaVsPlazosFijosRoute: BlogLiquidezDiariaVsPlazosFijosRoute,
   BlogMejoresInteresesAhorroPuertoRicoRoute:
     BlogMejoresInteresesAhorroPuertoRicoRoute,
+  BlogMejoresRegalosDigitalesNavidadRoute:
+    BlogMejoresRegalosDigitalesNavidadRoute,
   BlogMeteoraHistoriaYComoFuncionaRoute: BlogMeteoraHistoriaYComoFuncionaRoute,
   BlogMiedoCaidaBitcoinHoldearRoute: BlogMiedoCaidaBitcoinHoldearRoute,
   BlogMitoHacerseMillonarioCriptoLeyesRoute:
@@ -6657,6 +6701,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogApplyForPanOnlineOrInPersonRoute:
     EnBlogApplyForPanOnlineOrInPersonRoute,
   EnBlogAthMovilOrDigitalDollarsRoute: EnBlogAthMovilOrDigitalDollarsRoute,
+  EnBlogBestDigitalChristmasGiftsRoute: EnBlogBestDigitalChristmasGiftsRoute,
   EnBlogBestSavingsInterestPuertoRicoRoute:
     EnBlogBestSavingsInterestPuertoRicoRoute,
   EnBlogBinanceHackKeysRoute: EnBlogBinanceHackKeysRoute,

@@ -10,6 +10,7 @@ import privacyCover from "@/assets/blog/ink-privacy.jpg.asset.json";
 import swingsCover from "@/assets/blog/ink-swings.jpg.asset.json";
 import moneyMarketCover from "@/assets/blog/money-market-digital-vaults-cover.jpg.asset.json";
 import fedRateCover from "@/assets/blog/fed-rate-hike-savings-cover.jpg.asset.json";
+import christmasGiftsCover from "@/assets/blog/digital-christmas-gifts.jpg.asset.json";
 import dailyLiquidityCover from "@/assets/blog/daily-liquidity-cover.jpg.asset.json";
 import cryptoDollarCover from "@/assets/blog/crypto-dollar-argentina-cover.jpg.asset.json";
 import bitcoinPriceCover from "@/assets/blog/bitcoin-price-volatility-cover.jpg.asset.json";
@@ -87,9 +88,10 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/mejores-regalos-digitales-navidad": "christmasgifts",
   "/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales": "fedrate",
   "/blog/que-es-money-market-account-vs-bovedas-digitales": "moneymarket",
   "/blog/liquidez-diaria-vs-plazos-fijos": "dailyliquidity",
@@ -178,6 +180,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  christmasgifts: {
+    url: christmasGiftsCover.url, width: 1200, height: 630,
+    altEs: "Ilustración en tinta y acuarela: una mano sostiene un celular con un sobre dorado junto a un libro, audífonos, un control de videojuegos, una entrada y chocolate caliente.",
+    altEn: "Ink-and-watercolor illustration: a hand holds a phone displaying a golden envelope beside a book, headphones, a game controller, a ticket and hot chocolate.",
+    capEs: "Ideas ilustrativas de regalos digitales: no representa un regalo real ni intereses garantizados.",
+    capEn: "Illustrative digital gift ideas: not a real gift or guaranteed interest.",
+  },
   fedrate: {
     url: fedRateCover.url, width: 1792, height: 1008,
     altEs: "Ilustración en tinta y acuarela: una persona revisa un estado de cuenta en la mesa de su casa junto a un café, un periódico con una flecha ascendente y un celular con una bóveda transparente.",

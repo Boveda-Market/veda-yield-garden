@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/mejores-regalos-digitales-navidad", toEn: "/en/blog/best-digital-christmas-gifts", date: "2026-12-12", minutes: 6, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "5 regalos de Navidad digitales para enviar en minutos (y uno que puede generar intereses)",
+    titleEn: "5 Digital Christmas Gifts to Send in Minutes (and One That Can Earn Interest)",
+    desc: "¿Sin regalo de Navidad? Cinco ideas digitales de última hora: audiolibros, juegos, apps, experiencias y Regala una Bóveda, actualmente en prueba privada.",
+    descEn: "Missing a Christmas gift? Five last-minute digital ideas: audiobooks, games, apps, experiences and Gift a Vault, currently in private testing.",
+  },
+  {
     to: "/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales", toEn: "/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars", date: "2026-12-10", minutes: 5, author: "sofia",
     category: "Ahorro", categoryEn: "Savings",
     title: "La Fed subió las tasas: por qué tu tarjeta puede cobrarte más antes de que tus ahorros paguen mejor",
