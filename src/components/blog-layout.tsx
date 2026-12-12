@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/plan-401k-bloqueado-retiro-puerto-rico", toEn: "/en/blog/401k-blackout-retirement-savings", date: "2026-12-12", minutes: 6, author: "sofia",
+    category: "Ahorro", categoryEn: "Savings",
+    title: "¿Tu plan 401(k) es realmente tuyo? Lo que el bloqueo de Liberty Energy revela sobre tu dinero de retiro",
+    titleEn: "Is Your 401(k) Really Yours? What Liberty Energy’s Blackout Reveals About Your Retirement Money",
+    desc: "Un incidente en el gestor de registros dejó a empleados sin poder mover su 401(k) y sin fecha de regreso. Qué es un periodo de bloqueo, qué revisar en tu plan y cómo diversificar el acceso a tu dinero.",
+    descEn: "A record-keeper incident left employees unable to move their 401(k), with no return date. What a blackout period is, what to check in your plan and how to diversify access to your money.",
+  },
+  {
     to: "/blog/mejores-regalos-digitales-navidad", toEn: "/en/blog/best-digital-christmas-gifts", date: "2026-12-12", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "5 regalos de Navidad virtuales para enviar en minutos (y uno que puede generar intereses)",
