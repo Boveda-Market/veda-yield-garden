@@ -25,15 +25,20 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 describe("recipient gift journey", () => {
-  it("Google access alone never claims or deposits; the activation button authorizes both", async () => {
+  it("signing in with Google from the gift page receives and activates the gift with no extra tap", async () => {
     const view = render(<GiftClaimPage />);
     fireEvent.click(await screen.findByRole("button", { name: "Continuar con Google" }));
     expect(mock.login).toHaveBeenCalledWith("google"); expect(mock.claim).not.toHaveBeenCalled();
     mock.authenticated = true; view.rerender(<GiftClaimPage />);
-    fireEvent.click(await screen.findByRole("button", { name: "Activar mi Bóveda ahora" }));
     await screen.findByText("¡Tu Bóveda está activa!");
     expect(mock.claim).toHaveBeenCalledTimes(1); expect(mock.deposit).toHaveBeenCalledWith({ data: { wallet: "friend-wallet", vaultId: "btc", amount: "10" } });
     expect(mock.sign).toHaveBeenCalledTimes(2); expect(mock.navigate).not.toHaveBeenCalled();
+  });
+  it("an already signed-in visitor activates with the single button", async () => {
+    mock.authenticated = true; render(<GiftClaimPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Activar mi Bóveda ahora" }));
+    await screen.findByText("¡Tu Bóveda está activa!");
+    expect(mock.claim).toHaveBeenCalledTimes(1);
   });
   it("does not re-claim or pay another activation when deposit preparation fails", async () => {
     mock.authenticated = true; mock.deposit.mockResolvedValueOnce({ success: false }); render(<GiftClaimPage />);

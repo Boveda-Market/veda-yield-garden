@@ -15,6 +15,8 @@ import type { PublicVaultGift } from "@/lib/vault-gifts";
 
 
 const TOKEN_KEY = "boveda:gift-claim-token";
+const AUTO_KEY = "boveda:gift-auto-activate";
+const AUTO_MS = 10 * 60 * 1000;
 const TOKEN_RE = /^[A-Za-z0-9_-]{43,128}$/;
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -102,6 +104,18 @@ function ClaimFlow() {
     } finally { runningRef.current = false; setRunning(false); }
   }
 
+  // One tap: signing in from this page (Google or email) is the authorization to receive and activate the gift.
+  useEffect(() => {
+    if (!token || !gift || !session.authenticated || !session.walletAddress || session.tradeBlock || running || error || uncertain) return;
+    if (!(gift.state === "pending" || journal?.claimSignature) || busy === "done") return;
+    let at = 0;
+    try { const saved = JSON.parse(sessionStorage.getItem(AUTO_KEY) ?? "null") as { token?: string; at?: number } | null; if (saved?.token === token) at = Number(saved.at) || 0; } catch { /* none */ }
+    if (!at || Date.now() - at > AUTO_MS) return;
+    try { sessionStorage.removeItem(AUTO_KEY); } catch { /* ignore */ }
+    void claim();
+  }, [token, gift, session.authenticated, session.walletAddress, session.tradeBlock, running, error, uncertain, journal, busy]); // eslint-disable-line react-hooks/exhaustive-deps
+  const armAuto = () => { try { if (token) sessionStorage.setItem(AUTO_KEY, JSON.stringify({ token, at: Date.now() })); } catch { /* ignore */ } };
+
   if (!gift) return error ? <p role="alert" className="text-center text-sm text-destructive">{error}</p> : <p className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground"><Loader2 className="animate-spin motion-reduce:animate-none" size={16} />{t("Abriendo tu regalo…")}</p>;
 
   if (gift.state === "unavailable" || gift.state === "cancelled" || (gift.state === "claimed" && busy !== "done" && !journal?.claimSignature)) {
@@ -122,6 +136,6 @@ function ClaimFlow() {
   return <GiftClaimCard gift={shownGift} authenticated={session.authenticated} ready={session.ready}
     canActivate={!!session.walletAddress && !session.tradeBlock && !running && !uncertain && (gift.state === "pending" || !!journal?.claimSignature)}
     phase={busy === "claim" || busy === "deposit" ? busy : "idle"} error={error}
-    onGoogle={() => session.login("google")} onEmail={() => session.login("email")}
+    onGoogle={() => { armAuto(); session.login("google"); }} onEmail={() => { armAuto(); session.login("email"); }}
     onActivate={() => void claim()} onWallet={() => void navigate({ to: "/wallet" })} />;
 }
