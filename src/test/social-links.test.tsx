@@ -13,14 +13,14 @@ import { THREADS_HANDLE, THREADS_URL, X_HANDLE, X_URL } from "@/components/socia
 afterEach(cleanup);
 
 describe("official profiles shown to users", () => {
-  it("links About, the legal pages and the three official profiles in the app footer", () => {
+  it("links About, the legal pages and the official profiles in the app footer, without Threads", () => {
     render(<AppFooterLinks />);
     expect(screen.getByRole("link", { name: "Sobre Bóveda Market" })).toHaveAttribute("href", "/about");
     expect(screen.getByRole("link", { name: "Términos y condiciones" })).toHaveAttribute("href", "/terminos");
     expect(screen.getByRole("link", { name: "Política de privacidad" })).toHaveAttribute("href", "/privacidad");
-    expect(screen.getByRole("link", { name: `Threads ${THREADS_HANDLE}` })).toHaveAttribute("href", THREADS_URL);
     expect(screen.getByRole("link", { name: `X ${X_HANDLE}` })).toHaveAttribute("href", X_URL);
     expect(screen.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", GITHUB_REPO_URL);
+    expect(screen.queryByRole("link", { name: `Threads ${THREADS_HANDLE}` })).toBeNull();
   });
 
   it("keeps the exact official addresses", () => {
