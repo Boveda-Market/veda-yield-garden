@@ -109,6 +109,7 @@ import { Route as BlogMeteoraHistoriaYComoFuncionaRouteImport } from './routes/b
 import { Route as BlogMiedoCaidaBitcoinHoldearRouteImport } from './routes/blog/miedo-caida-bitcoin-holdear'
 import { Route as BlogMitoHacerseMillonarioCriptoLeyesRouteImport } from './routes/blog/mito-hacerse-millonario-cripto-leyes'
 import { Route as BlogPiscinaDeLiquidezExplicadaRouteImport } from './routes/blog/piscina-de-liquidez-explicada'
+import { Route as BlogPlan401kBloqueadoRetiroPuertoRicoRouteImport } from './routes/blog/plan-401k-bloqueado-retiro-puerto-rico'
 import { Route as BlogPorQueElAprEsTanAltoRouteImport } from './routes/blog/por-que-el-apr-es-tan-alto'
 import { Route as BlogPrecioBitcoinVolatilidadComisionesBovedaRouteImport } from './routes/blog/precio-bitcoin-volatilidad-comisiones-boveda'
 import { Route as BlogPrestamoRapidoNoLoQuemesBitcoinRouteImport } from './routes/blog/prestamo-rapido-no-lo-quemes-bitcoin'
@@ -189,6 +190,7 @@ import { Route as GuiasTransferirDesdeRobinhoodRouteImport } from './routes/guia
 import { Route as GuiasTransferirDesdeVenmoRouteImport } from './routes/guias/transferir-desde-venmo'
 import { Route as GuiasVerificarPosicionMeteoraRouteImport } from './routes/guias/verificar-posicion-meteora'
 import { Route as EnBlogIndexRouteImport } from './routes/en/blog/index'
+import { Route as EnBlog401kBlackoutRetirementSavingsRouteImport } from './routes/en/blog/401k-blackout-retirement-savings'
 import { Route as EnBlogAnotherCompanyCollectingDebtPuertoRicoRouteImport } from './routes/en/blog/another-company-collecting-debt-puerto-rico'
 import { Route as EnBlogAppDepositInsurancePuertoRicoRouteImport } from './routes/en/blog/app-deposit-insurance-puerto-rico'
 import { Route as EnBlogApplyForPanOnlineOrInPersonRouteImport } from './routes/en/blog/apply-for-pan-online-or-in-person'
@@ -878,6 +880,12 @@ const BlogPiscinaDeLiquidezExplicadaRoute =
     path: '/blog/piscina-de-liquidez-explicada',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogPlan401kBloqueadoRetiroPuertoRicoRoute =
+  BlogPlan401kBloqueadoRetiroPuertoRicoRouteImport.update({
+    id: '/blog/plan-401k-bloqueado-retiro-puerto-rico',
+    path: '/blog/plan-401k-bloqueado-retiro-puerto-rico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogPorQueElAprEsTanAltoRoute =
   BlogPorQueElAprEsTanAltoRouteImport.update({
     id: '/blog/por-que-el-apr-es-tan-alto',
@@ -1318,6 +1326,12 @@ const EnBlogIndexRoute = EnBlogIndexRouteImport.update({
   path: '/en/blog/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnBlog401kBlackoutRetirementSavingsRoute =
+  EnBlog401kBlackoutRetirementSavingsRouteImport.update({
+    id: '/en/blog/401k-blackout-retirement-savings',
+    path: '/en/blog/401k-blackout-retirement-savings',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogAnotherCompanyCollectingDebtPuertoRicoRoute =
   EnBlogAnotherCompanyCollectingDebtPuertoRicoRouteImport.update({
     id: '/en/blog/another-company-collecting-debt-puerto-rico',
@@ -2186,6 +2200,7 @@ export interface FileRoutesByFullPath {
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
   '/blog/piscina-de-liquidez-explicada': typeof BlogPiscinaDeLiquidezExplicadaRoute
+  '/blog/plan-401k-bloqueado-retiro-puerto-rico': typeof BlogPlan401kBloqueadoRetiroPuertoRicoRoute
   '/blog/por-que-el-apr-es-tan-alto': typeof BlogPorQueElAprEsTanAltoRoute
   '/blog/precio-bitcoin-volatilidad-comisiones-boveda': typeof BlogPrecioBitcoinVolatilidadComisionesBovedaRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
@@ -2266,6 +2281,7 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/en/': typeof EnIndexRoute
   '/guias/': typeof GuiasIndexRoute
+  '/en/blog/401k-blackout-retirement-savings': typeof EnBlog401kBlackoutRetirementSavingsRoute
   '/en/blog/another-company-collecting-debt-puerto-rico': typeof EnBlogAnotherCompanyCollectingDebtPuertoRicoRoute
   '/en/blog/app-deposit-insurance-puerto-rico': typeof EnBlogAppDepositInsurancePuertoRicoRoute
   '/en/blog/apply-for-pan-online-or-in-person': typeof EnBlogApplyForPanOnlineOrInPersonRoute
@@ -2499,6 +2515,7 @@ export interface FileRoutesByTo {
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
   '/blog/piscina-de-liquidez-explicada': typeof BlogPiscinaDeLiquidezExplicadaRoute
+  '/blog/plan-401k-bloqueado-retiro-puerto-rico': typeof BlogPlan401kBloqueadoRetiroPuertoRicoRoute
   '/blog/por-que-el-apr-es-tan-alto': typeof BlogPorQueElAprEsTanAltoRoute
   '/blog/precio-bitcoin-volatilidad-comisiones-boveda': typeof BlogPrecioBitcoinVolatilidadComisionesBovedaRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
@@ -2579,6 +2596,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/en': typeof EnIndexRoute
   '/guias': typeof GuiasIndexRoute
+  '/en/blog/401k-blackout-retirement-savings': typeof EnBlog401kBlackoutRetirementSavingsRoute
   '/en/blog/another-company-collecting-debt-puerto-rico': typeof EnBlogAnotherCompanyCollectingDebtPuertoRicoRoute
   '/en/blog/app-deposit-insurance-puerto-rico': typeof EnBlogAppDepositInsurancePuertoRicoRoute
   '/en/blog/apply-for-pan-online-or-in-person': typeof EnBlogApplyForPanOnlineOrInPersonRoute
@@ -2813,6 +2831,7 @@ export interface FileRoutesById {
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
   '/blog/piscina-de-liquidez-explicada': typeof BlogPiscinaDeLiquidezExplicadaRoute
+  '/blog/plan-401k-bloqueado-retiro-puerto-rico': typeof BlogPlan401kBloqueadoRetiroPuertoRicoRoute
   '/blog/por-que-el-apr-es-tan-alto': typeof BlogPorQueElAprEsTanAltoRoute
   '/blog/precio-bitcoin-volatilidad-comisiones-boveda': typeof BlogPrecioBitcoinVolatilidadComisionesBovedaRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
@@ -2893,6 +2912,7 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/en/': typeof EnIndexRoute
   '/guias/': typeof GuiasIndexRoute
+  '/en/blog/401k-blackout-retirement-savings': typeof EnBlog401kBlackoutRetirementSavingsRoute
   '/en/blog/another-company-collecting-debt-puerto-rico': typeof EnBlogAnotherCompanyCollectingDebtPuertoRicoRoute
   '/en/blog/app-deposit-insurance-puerto-rico': typeof EnBlogAppDepositInsurancePuertoRicoRoute
   '/en/blog/apply-for-pan-online-or-in-person': typeof EnBlogApplyForPanOnlineOrInPersonRoute
@@ -3128,6 +3148,7 @@ export interface FileRouteTypes {
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
     | '/blog/piscina-de-liquidez-explicada'
+    | '/blog/plan-401k-bloqueado-retiro-puerto-rico'
     | '/blog/por-que-el-apr-es-tan-alto'
     | '/blog/precio-bitcoin-volatilidad-comisiones-boveda'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
@@ -3208,6 +3229,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/en/'
     | '/guias/'
+    | '/en/blog/401k-blackout-retirement-savings'
     | '/en/blog/another-company-collecting-debt-puerto-rico'
     | '/en/blog/app-deposit-insurance-puerto-rico'
     | '/en/blog/apply-for-pan-online-or-in-person'
@@ -3441,6 +3463,7 @@ export interface FileRouteTypes {
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
     | '/blog/piscina-de-liquidez-explicada'
+    | '/blog/plan-401k-bloqueado-retiro-puerto-rico'
     | '/blog/por-que-el-apr-es-tan-alto'
     | '/blog/precio-bitcoin-volatilidad-comisiones-boveda'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
@@ -3521,6 +3544,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/en'
     | '/guias'
+    | '/en/blog/401k-blackout-retirement-savings'
     | '/en/blog/another-company-collecting-debt-puerto-rico'
     | '/en/blog/app-deposit-insurance-puerto-rico'
     | '/en/blog/apply-for-pan-online-or-in-person'
@@ -3754,6 +3778,7 @@ export interface FileRouteTypes {
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
     | '/blog/piscina-de-liquidez-explicada'
+    | '/blog/plan-401k-bloqueado-retiro-puerto-rico'
     | '/blog/por-que-el-apr-es-tan-alto'
     | '/blog/precio-bitcoin-volatilidad-comisiones-boveda'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
@@ -3834,6 +3859,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/en/'
     | '/guias/'
+    | '/en/blog/401k-blackout-retirement-savings'
     | '/en/blog/another-company-collecting-debt-puerto-rico'
     | '/en/blog/app-deposit-insurance-puerto-rico'
     | '/en/blog/apply-for-pan-online-or-in-person'
@@ -4068,6 +4094,7 @@ export interface RootRouteChildren {
   BlogMiedoCaidaBitcoinHoldearRoute: typeof BlogMiedoCaidaBitcoinHoldearRoute
   BlogMitoHacerseMillonarioCriptoLeyesRoute: typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
   BlogPiscinaDeLiquidezExplicadaRoute: typeof BlogPiscinaDeLiquidezExplicadaRoute
+  BlogPlan401kBloqueadoRetiroPuertoRicoRoute: typeof BlogPlan401kBloqueadoRetiroPuertoRicoRoute
   BlogPorQueElAprEsTanAltoRoute: typeof BlogPorQueElAprEsTanAltoRoute
   BlogPrecioBitcoinVolatilidadComisionesBovedaRoute: typeof BlogPrecioBitcoinVolatilidadComisionesBovedaRoute
   BlogPrestamoRapidoNoLoQuemesBitcoinRoute: typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
@@ -4148,6 +4175,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   EnIndexRoute: typeof EnIndexRoute
   GuiasIndexRoute: typeof GuiasIndexRoute
+  EnBlog401kBlackoutRetirementSavingsRoute: typeof EnBlog401kBlackoutRetirementSavingsRoute
   EnBlogAnotherCompanyCollectingDebtPuertoRicoRoute: typeof EnBlogAnotherCompanyCollectingDebtPuertoRicoRoute
   EnBlogAppDepositInsurancePuertoRicoRoute: typeof EnBlogAppDepositInsurancePuertoRicoRoute
   EnBlogApplyForPanOnlineOrInPersonRoute: typeof EnBlogApplyForPanOnlineOrInPersonRoute
@@ -4984,6 +5012,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogPiscinaDeLiquidezExplicadaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/plan-401k-bloqueado-retiro-puerto-rico': {
+      id: '/blog/plan-401k-bloqueado-retiro-puerto-rico'
+      path: '/blog/plan-401k-bloqueado-retiro-puerto-rico'
+      fullPath: '/blog/plan-401k-bloqueado-retiro-puerto-rico'
+      preLoaderRoute: typeof BlogPlan401kBloqueadoRetiroPuertoRicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/por-que-el-apr-es-tan-alto': {
       id: '/blog/por-que-el-apr-es-tan-alto'
       path: '/blog/por-que-el-apr-es-tan-alto'
@@ -5542,6 +5577,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog'
       fullPath: '/en/blog/'
       preLoaderRoute: typeof EnBlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/401k-blackout-retirement-savings': {
+      id: '/en/blog/401k-blackout-retirement-savings'
+      path: '/en/blog/401k-blackout-retirement-savings'
+      fullPath: '/en/blog/401k-blackout-retirement-savings'
+      preLoaderRoute: typeof EnBlog401kBlackoutRetirementSavingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/another-company-collecting-debt-puerto-rico': {
@@ -6597,6 +6639,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogMitoHacerseMillonarioCriptoLeyesRoute:
     BlogMitoHacerseMillonarioCriptoLeyesRoute,
   BlogPiscinaDeLiquidezExplicadaRoute: BlogPiscinaDeLiquidezExplicadaRoute,
+  BlogPlan401kBloqueadoRetiroPuertoRicoRoute:
+    BlogPlan401kBloqueadoRetiroPuertoRicoRoute,
   BlogPorQueElAprEsTanAltoRoute: BlogPorQueElAprEsTanAltoRoute,
   BlogPrecioBitcoinVolatilidadComisionesBovedaRoute:
     BlogPrecioBitcoinVolatilidadComisionesBovedaRoute,
@@ -6694,6 +6738,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   EnIndexRoute: EnIndexRoute,
   GuiasIndexRoute: GuiasIndexRoute,
+  EnBlog401kBlackoutRetirementSavingsRoute:
+    EnBlog401kBlackoutRetirementSavingsRoute,
   EnBlogAnotherCompanyCollectingDebtPuertoRicoRoute:
     EnBlogAnotherCompanyCollectingDebtPuertoRicoRoute,
   EnBlogAppDepositInsurancePuertoRicoRoute:
