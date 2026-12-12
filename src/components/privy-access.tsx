@@ -61,7 +61,6 @@ function SessionBridge({ children }: { children: ReactNode }) {
   const loginFailed = () => setError(t("No se pudo iniciar sesión. Inténtalo de nuevo o prueba con otro método (Google, email o billetera)."));
   const [emailOpen, setEmailOpen] = useState(false);
   const { sendCode, loginWithCode } = useLoginWithEmail();
-  useEffect(() => { if (authenticated) setEmailOpen(false); }, [authenticated]);
   // Email uses the native Bóveda card; wallet linking/MFA retain Privy's secure UI.
   const { initOAuth } = useLoginWithOAuth({ onComplete: () => setError(null), onError: loginFailed });
   // Cancelling the phone sensor is a normal choice (e.g. to switch to Google): stay silent.
@@ -259,7 +258,7 @@ function SessionBridge({ children }: { children: ReactNode }) {
   // Share this single session with every screen (the engine lives in the root and survives navigation).
   useEffect(() => { publishSession(value); });
   useEffect(() => () => publishSession(null), []);
-  return <BovedaSessionContext.Provider value={value}>{children}{emailOpen && <EmailLoginSheet open={emailOpen} onOpenChange={(open) => { setEmailOpen(open); if (!open) { try { sessionStorage.removeItem("boveda:auth-pending"); } catch { /* ignore */ } } }} sendCode={sendCode} loginWithCode={loginWithCode} />}<IdleLogout active={ready && authenticated} signedOut={ready && !authenticated} onLogout={doLogout} /></BovedaSessionContext.Provider>;
+  return <BovedaSessionContext.Provider value={value}>{children}{emailOpen && <EmailLoginSheet open={emailOpen} onOpenChange={(open) => { setEmailOpen(open); if (!open) { try { sessionStorage.removeItem("boveda:auth-pending"); } catch { /* ignore */ } } }} sendCode={sendCode} loginWithCode={loginWithCode} authenticated={authenticated} security={value.security!} />}<IdleLogout active={ready && authenticated} signedOut={ready && !authenticated} onLogout={doLogout} /></BovedaSessionContext.Provider>;
 }
 
 export default function PrivyAccess({ children }: { children: ReactNode }) {
