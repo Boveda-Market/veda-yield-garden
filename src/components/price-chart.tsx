@@ -349,12 +349,14 @@ function OddsDuel({ series, odds, reference, referenceLabel }: { series: OddsPoi
   const head = a.from + (a.to - a.from) * ease(Math.min(1, (performance.now() - a.at) / 1000));
   const nowMs = Date.now();
   const t0 = series[0]!.t, span = Math.max(30_000, nowMs - t0);
-  const toX = (ms: number) => ((ms - (nowMs - span)) / span) * W;
+  // Keep the live heads centered; only observed history occupies the left half.
+  const headX = W / 2;
+  const toX = (ms: number) => ((ms - (nowMs - span)) / span) * headX;
   const y = (share: number) => PAD + (1 - Math.max(0.02, Math.min(0.98, share))) * (H - PAD * 2);
   const raw: [number, number][] = series.map((p) => [toX(p.t), p.up]);
   if (raw.length === 1) raw.unshift([0, raw[0]![1]]);
   raw[raw.length - 1] = [raw[raw.length - 1]![0], head];
-  raw.push([W, head]);
+  raw.push([headX, head]);
   const up = raw.map(([x, v]) => [x, y(v)] as [number, number]);
   const down = raw.map(([x, v]) => [x, y(1 - v)] as [number, number]);
   const dUp = smoothPath(up), dDown = smoothPath(down);
@@ -385,7 +387,7 @@ function OddsDuel({ series, odds, reference, referenceLabel }: { series: OddsPoi
           <line x1="0" x2={W} y1={mid} y2={mid} className="text-strike" stroke="currentColor" strokeDasharray="9 4" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
         {([[eu, "bg-primary", upWins], [ed, "bg-destructive", !upWins]] as const).map(([e, bg, lead], i) => (
-          <span key={i} className={`pointer-events-none absolute h-2.5 w-2.5 -translate-y-1/2 translate-x-1/2 rounded-full ${bg}`} style={{ top: `${(e[1] / H) * 100}%`, right: "4px" }}>
+          <span key={i} className={`pointer-events-none absolute h-2.5 w-2.5 -translate-y-1/2 -translate-x-1/2 rounded-full ${bg}`} style={{ top: `${(e[1] / H) * 100}%`, left: `${(e[0] / W) * 100}%` }}>
             {lead && <span className={`absolute inset-0 animate-ping rounded-full ${bg} opacity-60`} />}
           </span>
         ))}
