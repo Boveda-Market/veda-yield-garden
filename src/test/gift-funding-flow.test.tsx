@@ -24,23 +24,30 @@ import { VaultGiftsAdmin } from "@/components/vault-gifts-admin";
 
 beforeEach(() => {
   vi.clearAllMocks(); localStorage.clear(); mock.balance = "0";
-  mock.quote.mockResolvedValue({ amountMicro: "5000000", reserveChargeMicro: "3960000", totalMicro: "8960000" });
+  mock.quote.mockResolvedValue({ amountMicro: "10000000", reserveChargeMicro: "3960000", totalMicro: "13960000" });
   mock.list.mockResolvedValue([]);
   mock.create.mockResolvedValue({ id: "test-gift" });
   mock.prepare.mockResolvedValue({ transaction: [1, 2, 3] });
   mock.sign.mockResolvedValue("test-signature");
-  mock.confirm.mockResolvedValue({ state: "confirmed", gift: { id: "test-gift", amountMicro: "5000000", totalMicro: "8960000", vaultId: "btc", message: "" } });
+  mock.confirm.mockResolvedValue({ state: "confirmed", gift: { id: "test-gift", amountMicro: "10000000", totalMicro: "13960000", vaultId: "btc", message: "" } });
 });
 afterEach(cleanup);
 
 async function openGift() {
   fireEvent.click(screen.getByRole("button", { name: "Preparar regalo" }));
-  fireEvent.click(screen.getByRole("button", { name: "$5" }));
+  fireEvent.click(screen.getByRole("button", { name: "$10" }));
 }
 
 describe("gift funding and direct authorization", () => {
+  it("quotes the $10, $25, $50 and $100 quick amounts", async () => {
+    render(<VaultGiftsAdmin />); await openGift();
+    for (const amount of [10, 25, 50, 100]) {
+      fireEvent.click(screen.getByRole("button", { name: `$${amount}`, exact: true }));
+      await waitFor(() => expect(mock.quote).toHaveBeenLastCalledWith({ data: { vault: "btc", amount: String(amount) } }));
+    }
+  });
   it("opens funding for the missing total without creating or signing a gift", async () => {
-    mock.balance = "8";
+    mock.balance = "13";
     render(<VaultGiftsAdmin />); await openGift();
     fireEvent.click(await screen.findByRole("button", { name: "Añadir fondos" }));
     expect(mock.buy).toHaveBeenCalledWith(expect.objectContaining({ auto: 1, needMicro: 960_000n }));
@@ -49,20 +56,20 @@ describe("gift funding and direct authorization", () => {
   it("refreshes the quote after funds arrive but only sends after the user's authorization", async () => {
     const view = render(<VaultGiftsAdmin />); await openGift();
     await screen.findByRole("button", { name: "Añadir fondos" });
-    mock.balance = "8.96"; view.rerender(<VaultGiftsAdmin />);
+    mock.balance = "13.96"; view.rerender(<VaultGiftsAdmin />);
     const send = await screen.findByRole("button", { name: "Enviar" });
     await waitFor(() => expect(send).toBeEnabled());
     expect(mock.create).not.toHaveBeenCalled(); expect(mock.sign).not.toHaveBeenCalled();
     fireEvent.click(send);
     await waitFor(() => expect(mock.confirm).toHaveBeenCalledWith({ data: { id: "test-gift", signature: "test-signature" } }));
     expect(mock.sign).toHaveBeenCalledTimes(1);
-    expect(mock.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ amount: "5", wallet: "test-wallet" }) }));
+    expect(mock.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ amount: "10", wallet: "test-wallet" }) }));
   });
   it("closes the gift quote and returns to the normal wallet after funding without sending", async () => {
     const view = render(<VaultGiftsAdmin />); await openGift();
     fireEvent.click(await screen.findByRole("button", { name: "Añadir fondos" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    mock.balance = "8.96"; view.rerender(<VaultGiftsAdmin />);
+    mock.balance = "13.96"; view.rerender(<VaultGiftsAdmin />);
     fireEvent.click(screen.getByRole("button", { name: "Complete funding" }));
     expect(mock.navigate).toHaveBeenCalledWith({ to: "/wallet" });
     expect(screen.queryByRole("button", { name: "Enviar" })).not.toBeInTheDocument();
