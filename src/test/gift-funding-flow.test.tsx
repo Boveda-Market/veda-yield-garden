@@ -42,7 +42,7 @@ describe("gift funding and direct authorization", () => {
   it("quotes the $10, $25, $50 and $100 quick amounts", async () => {
     render(<VaultGiftsAdmin />); await openGift();
     for (const amount of [10, 25, 50, 100]) {
-      fireEvent.click(screen.getByRole("button", { name: `$${amount}`, exact: true }));
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(`^\\$${amount}$`) }));
       await waitFor(() => expect(mock.quote).toHaveBeenLastCalledWith({ data: { vault: "btc", amount: String(amount) } }));
     }
   });
