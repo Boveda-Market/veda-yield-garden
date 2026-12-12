@@ -165,10 +165,10 @@ export function VaultGiftsAdmin({ compact = false, banner = false }: { compact?:
     {compact && banner ? <Button variant="ghost" aria-label={t("Regala una Bóveda")} aria-haspopup="dialog" onClick={() => setOverviewOpen(true)} className="gift-banner group relative h-auto min-h-36 w-full justify-start gap-4 overflow-hidden whitespace-normal rounded-lg border border-gift-gold/60 p-4 text-left text-gift-foreground hover:text-gift-foreground sm:px-5">
       <span aria-hidden className="gift-banner-seal grid size-11 shrink-0 place-items-center rounded-lg border border-gift-gold/40 text-gift-gold sm:size-16"><Gift className="!size-6 sm:!size-8" strokeWidth={1.5} /></span>
       <span className="min-w-0 flex-1">
-        <span className="inline-flex items-center rounded-full border border-gift-gold/40 bg-gift-gold/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gift-gold">{t("Beneficio exclusivo")}</span>
-        <span className="mt-1.5 block font-display text-lg font-extrabold leading-6 sm:text-2xl sm:leading-7">{t("Tu amigo empieza gratis. Tú cobras el 60%.")}</span>
-        <span className="mt-1 block text-xs leading-5 text-gift-muted">{t("Regala una Bóveda desde $5 y recibe hasta el 60% de las comisiones generadas por sus operaciones para siempre.")}</span>
-        <span className="mt-2 inline-flex items-center gap-2 text-xs font-bold text-gift-gold">{t("Enviar regalo")}<ArrowRight aria-hidden className="transition-transform motion-safe:group-hover:translate-x-1" /></span>
+        <span className="inline-flex items-center rounded-full border border-gift-gold/40 bg-gift-gold/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gift-gold">{t("Hasta 60% en comisiones")}</span>
+        <span className="mt-1.5 block font-display text-lg font-extrabold leading-6 sm:text-2xl sm:leading-7">{t("Regala una Bóveda")}</span>
+        <span className="mt-1 block text-xs leading-5 text-gift-muted">{t("Inicia a tu amigo desde $5. Él la reclama gratis y tú cobras hasta el 60% de las comisiones de su cuenta de por vida.")}</span>
+        <span className="mt-2 inline-flex items-center gap-2 text-xs font-bold text-gift-gold">{t("Regalar y ganar comisiones")}<ArrowRight aria-hidden className="transition-transform motion-safe:group-hover:translate-x-1" /></span>
       </span>
     </Button> : compact ? <Button variant="ghost" aria-label={t("Regala una Bóveda")} aria-haspopup="dialog" onClick={() => setOverviewOpen(true)} className="group h-auto min-h-20 w-full justify-start gap-3 whitespace-normal rounded-lg border border-invite-2/50 bg-invite-surface p-4 text-left text-invite-foreground hover:bg-invite-surface hover:text-invite-foreground">
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-invite-2/15 text-invite-2"><Gift aria-hidden className="size-6" /></span>
