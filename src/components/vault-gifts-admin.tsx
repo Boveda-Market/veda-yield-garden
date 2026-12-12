@@ -89,6 +89,13 @@ export function VaultGiftsAdmin({ compact = false, banner = false, list = false 
 
   const refresh = useCallback(async () => { try { setGifts(await listFn({ data: {} })); } catch { /* list stays as last read */ } }, [listFn]);
   useEffect(() => { void refresh(); }, [refresh]);
+  // While a gift is mid-cancel or mid-claim, re-read so an expired attempt returns to «Pendiente» (with its buttons) without reloading.
+  const transitional = gifts.some((g) => g.status === "cancelling" || g.status === "claiming" || g.status === "funding");
+  useEffect(() => {
+    if (!transitional || cancelBusy) return;
+    const timer = setInterval(() => { void refresh(); }, 15_000);
+    return () => clearInterval(timer);
+  }, [transitional, cancelBusy, refresh]);
 
   useEffect(() => {
     if (!open || done || !validGiftDraft(draft)) { setQuote(null); return; }

@@ -146,7 +146,15 @@ export async function createGift(privyUserId: string, input: CreateGift): Promis
 export async function listGifts(privyUserId: string): Promise<VaultGiftDto[]> {
   const { data, error } = await supabaseAdmin.from("vault_gifts").select("*").eq("sender_privy_id", privyUserId).order("created_at", { ascending: false }).limit(50);
   if (error) throw new Error("gift list");
-  return (data ?? []).map(dto);
+  // Stuck attempts (signature never landed and its blockhash expired) go back to pending here, so the sender sees the cancel button again instead of a frozen «Cancelando…».
+  const rows = await Promise.all((data ?? []).map(async (row) => {
+    if (row.status !== "cancelling" && row.status !== "claiming") return row;
+    try { return await releaseStaleCancellation(await releaseStaleClaim(row)); } catch (e) {
+      console.error("[gift-list] reconcile failed:", e instanceof Error ? e.message : e);
+      return row;
+    }
+  }));
+  return rows.map(dto);
 }
 
 function readTokenAccount(encoded: { data: string[] } | null, expectedOwner: PublicKey): bigint {
