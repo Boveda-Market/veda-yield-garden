@@ -96,11 +96,15 @@ export function InviteHero({ link, code, preview, onCopied, onSaveCode }: { onSa
       <Button variant="outline" asChild aria-label={t("Enviar por correo")} className="min-h-11 min-w-0 px-2"><a href={`mailto:?subject=${encodeURIComponent("Bóveda Market")}&body=${encodeURIComponent(`${text}\n\n${link}`)}`}><Mail size={18} /><span>{t("Correo")}</span></a></Button>
     </div>
     <InviteQrSheet open={qrOpen} onOpenChange={setQrOpen} link={link} code={code} text={text} />
-    <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-4">
-      <img src="/tokens/btc.svg" alt="Bitcoin" width={28} height={28} />
-      <span className="min-w-0 flex-1 text-sm font-semibold">{t("Reserva estratégica de Bitcoin")} · {t("Con Sofía")}</span>
+    <div className="mt-5 border-t border-border pt-4">
+      <div className="flex items-center gap-3">
+        <img src="/tokens/btc.svg" alt="Bitcoin" width={28} height={28} className="shrink-0" />
+        <p className="min-w-0 text-sm font-semibold leading-5">{t("Reserva estratégica de Bitcoin")} · {t("Con Sofía")}</p>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
       <Button variant="outline" className="min-h-11" onClick={() => void share(t(HOOK_TEXT.btc), hookLink(link, "btc"))}><Share2 size={16} />{t("Compartir")}</Button>
       <Button variant="link" asChild><Link to="/portfolio">{t("Ver pantalla de Sofía")} →</Link></Button>
+    </div>
     </div>
     {preview && <p className="mt-3 text-xs text-muted-foreground">{t("Vista de ejemplo: inicia sesión para obtener tu enlace real.")}</p>}
     <Dialog open={editOpen} onOpenChange={setEditOpen}>
