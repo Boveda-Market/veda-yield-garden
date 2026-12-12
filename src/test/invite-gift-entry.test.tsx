@@ -51,7 +51,7 @@ describe("private gifts in the invitation center", () => {
     render(<AffiliatePanel />);
     fireEvent.click(await screen.findByRole("tab", { name: "Mis Regalos" }));
     fireEvent.click(await screen.findByRole("button", { name: "Copiar enlace" }));
-    await waitFor(() => expect(mock.clipboard).toHaveBeenCalledWith(`${window.location.origin}/regalo#c=tok`));
+    await waitFor(() => expect(mock.clipboard).toHaveBeenCalledWith(`${window.location.origin}/regalo?v=btc#c=tok`));
     expect(mock.create).not.toHaveBeenCalled();
   });
 });

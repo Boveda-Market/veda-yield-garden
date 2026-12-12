@@ -70,6 +70,11 @@ export function newVaultGiftClaimToken(): string {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+/** A prepared refund that never landed may be retried only once the network says it expired or failed; one without a stored attempt is freed after 3 minutes. */
+export function staleGiftCancellation(receipt: "pending" | "confirmed" | "expired" | "failed" | null, ageMs: number): boolean {
+  return receipt === null ? ageMs >= 3 * 60_000 : receipt === "expired" || receipt === "failed";
+}
+
 export function canCancelGift(status: VaultGiftStatus): boolean {
   return status === "pending";
 }

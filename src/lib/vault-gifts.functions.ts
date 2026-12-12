@@ -62,7 +62,12 @@ export const prepareVaultGiftCancellation = createServerFn({ method: "POST" })
       await (await import("@/lib/gift-admin.server")).assertGiftAdmin(context.privyUserId);
       const { prepareGiftCancellation } = await import("@/lib/vault-gifts.server");
       return await prepareGiftCancellation(context.privyUserId, data.id);
-    } catch { throw unavailable("preparar la cancelación"); }
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      console.error(`[gift-cancel] prepare failed: ${reason}`);
+      if (reason === "cancellation in progress") throw new Error("Tu cancelación anterior todavía se está procesando. Espera un minuto e inténtalo de nuevo. No se movió dinero.");
+      throw unavailable("preparar la cancelación");
+    }
   });
 
 export const confirmVaultGiftCancellation = createServerFn({ method: "POST" })

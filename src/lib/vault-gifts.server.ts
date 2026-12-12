@@ -9,7 +9,7 @@ import { heliusConnection } from "@/lib/helius.server";
 import { assertReadableWallet, assertTradingWallet } from "@/lib/trade-guard.server";
 import { smallTxBudgetIxs } from "@/lib/compute-budget";
 import { USDC_MINT } from "@/lib/solana-data";
-import { canCancelGift, GIFT_TREASURY_FEE_ALLOWANCE_LAMPORTS, giftTreasuryFeeWithinAllowance, giftCancellationDeltasMatch, giftClaimDeltasMatch, publicGiftState, type PublicVaultGift, giftFundingDeltasMatch, giftQuoteBreakdown, giftReserveLamports, parseGiftAmount, shouldReleaseGiftFunding, createVaultGiftInput, type VaultGiftDto, type VaultGiftQuote, type VaultGiftReceipt, type VaultGiftStatus } from "@/lib/vault-gifts";
+import { canCancelGift, staleGiftCancellation, GIFT_TREASURY_FEE_ALLOWANCE_LAMPORTS, giftTreasuryFeeWithinAllowance, giftCancellationDeltasMatch, giftClaimDeltasMatch, publicGiftState, type PublicVaultGift, giftFundingDeltasMatch, giftQuoteBreakdown, giftReserveLamports, parseGiftAmount, shouldReleaseGiftFunding, createVaultGiftInput, type VaultGiftDto, type VaultGiftQuote, type VaultGiftReceipt, type VaultGiftStatus } from "@/lib/vault-gifts";
 
 const SOL_MINT = "So11111111111111111111111111111111111111112";
 const MAX_TX_VERSION = 1 as unknown as 0;
@@ -325,8 +325,23 @@ export async function confirmGiftFunding(privyUserId: string, id: string, signat
   return { state: "confirmed", gift: dto(data) };
 }
 
+/** A cancellation that was prepared but never landed (wallet closed, signing failed) goes back to pending once its blockhash expires, so the sender can retry. */
+async function releaseStaleCancellation(row: GiftRow): Promise<GiftRow> {
+  if (row.status !== "cancelling") return row;
+  const attempt = row.cancel_signature && row.cancel_blockhash && row.cancel_last_valid_block_height !== null
+    ? (await receiptState(config().conn, row.cancel_signature, row.cancel_blockhash, row.cancel_last_valid_block_height)).state
+    : null;
+  if (!staleGiftCancellation(attempt, Date.now() - Date.parse(row.updated_at))) return row;
+  let update = supabaseAdmin.from("vault_gifts").update({ status: "pending", cancel_blockhash: null, cancel_last_valid_block_height: null, cancel_signature: null, updated_at: new Date().toISOString() }).eq("id", row.id).eq("status", "cancelling");
+  update = row.cancel_signature ? update.eq("cancel_signature", row.cancel_signature) : update.is("cancel_signature", null);
+  const { data, error } = await update.select("*").maybeSingle();
+  if (error) throw new Error("cancellation release");
+  return data ?? row;
+}
+
 export async function prepareGiftCancellation(privyUserId: string, id: string) {
-  const row = await releaseStaleClaim(await ownedGift(privyUserId, id));
+  const row = await releaseStaleCancellation(await releaseStaleClaim(await ownedGift(privyUserId, id)));
+  if (row.status === "cancelling") throw new Error("cancellation in progress");
   if (!canCancelGift(row.status as VaultGiftStatus)) throw new Error("gift cannot be cancelled");
   const { data: locked, error: lockError } = await supabaseAdmin.from("vault_gifts").update({ status: "cancelling", cancel_blockhash: null, cancel_last_valid_block_height: null, cancel_signature: null, updated_at: new Date().toISOString() }).eq("id", row.id).eq("sender_privy_id", privyUserId).eq("status", "pending").select("*").maybeSingle();
   if (lockError || !locked) throw new Error("cancellation preparation lock");
@@ -346,6 +361,8 @@ export async function prepareGiftCancellation(privyUserId: string, id: string) {
     if (senderBefore && (!senderBefore.owner.equals(sender) || !senderBefore.mint.equals(USDC) || senderBefore.isFrozen)) throw new Error("sender token mismatch");
     const message = new TransactionMessage({ payerKey: treasury.publicKey, recentBlockhash: lifetime.blockhash, instructions: [
       ...smallTxBudgetIxs(100_000),
+      // The sender's wallet must co-sign: it is the person authorizing the refund, and a wallet that is not a required signer cannot sign at all.
+      new TransactionInstruction({ programId: MEMO_PROGRAM, keys: [{ pubkey: sender, isSigner: true, isWritable: false }], data: Buffer.from("Bóveda Market: regalo cancelado") }),
       createAssociatedTokenAccountIdempotentInstruction(treasury.publicKey, senderAta, sender, USDC),
       createTransferCheckedInstruction(custodyAta, USDC, senderAta, custody.publicKey, amount, 6),
       createTransferCheckedInstruction(TREASURY_USDC, USDC, senderAta, treasury.publicKey, charge, 6),
@@ -389,9 +406,9 @@ export async function confirmGiftCancellation(privyUserId: string, id: string, s
     return receipt;
   }
   const common = commonReceipt(receipt.tx, row.cancel_blockhash, row.custody_wallet);
-  const custodyIndex = common?.accounts.indexOf(row.custody_wallet) ?? -1;
+  const custodyIndex = common?.accounts.indexOf(row.custody_wallet) ?? -1, senderIndex = common?.accounts.indexOf(row.sender_wallet) ?? -1;
   const amount = BigInt(row.amount_micro), charge = BigInt(row.reserve_charge_micro), reserve = BigInt(row.reserve_lamports);
-  const valid = common && custodyIndex >= 0 && receipt.tx.transaction.message.isAccountSigner(custodyIndex) && giftCancellationDeltasMatch(amount, charge, reserve, {
+  const valid = common && custodyIndex >= 0 && senderIndex >= 0 && receipt.tx.transaction.message.isAccountSigner(custodyIndex) && receipt.tx.transaction.message.isAccountSigner(senderIndex) && giftCancellationDeltasMatch(amount, charge, reserve, {
     senderMicro: tokenDelta(receipt.tx, row.sender_wallet),
     custodyMicro: tokenDelta(receipt.tx, row.custody_wallet),
     treasuryMicro: tokenDelta(receipt.tx, FEE_WALLET),
