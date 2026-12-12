@@ -1,4 +1,5 @@
 import { FundsKeptCard } from "@/components/funds-kept-card";
+import { WalletGiftPreview } from "@/components/wallet-gift-preview";
 import { AdvancedAutopilot } from "@/components/advanced-autopilot";
 import { TelegramAlerts } from "@/components/telegram-alerts";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
