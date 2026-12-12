@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Centro de invitaciones
+- [x] Compactar enlace/copiar y los cinco accesos para compartir, actualizar el banner a $10 y evitar que Sofía tape los controles; 12 pruebas pasan y copiar/QR se verificaron con datos ficticios en 360/390/1011 px, ES/EN, sin desbordes. La sesión Privy real del administrador sigue pendiente.
 - [x] Quitar el banner superior de Billetera y colocar el acceso dorado «Regala una Bóveda» hacia /invita, conservando la exclusividad de la cuenta administradora.
 - [x] Priorizar regalos en /invita, reunir enlace, WhatsApp, Telegram, correo y QR, y dejar el panel de ganancias debajo sin cambiar cobros.
 - [x] 31 pruebas específicas pasan; cotización privada y copia de enlace verificadas con sesión ficticia. Distribución comprobada en 360/390/1011 px, traducciones EN añadidas. El navegador real pide iniciar sesión: validación con la sesión Privy del administrador pendiente.

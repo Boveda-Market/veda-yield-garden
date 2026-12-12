@@ -27,7 +27,7 @@ export const gifts: Record<string, string> = {
   "Gratis para ti: la reserva de operaciones ya viene pagada.": "Free for you: the operations reserve is already paid.",
   "Regalo digital": "Digital gift",
   "Hasta 60% en comisiones": "Up to 60% in commissions",
-  "Inicia a tu amigo desde $5. Él la reclama gratis y tú cobras hasta el 60% de las comisiones de su cuenta de por vida.": "Start your friend off from $5. They claim it for free and you earn up to 60% of the commissions on their account, for life.",
+  "Inicia a tu amigo desde $10. Él la reclama gratis y tú cobras hasta el 60% de las comisiones de su cuenta de por vida.": "Start your friend off from $10. They claim it for free and you earn up to 60% of the commissions on their account, for life.",
   "Regalar y ganar comisiones": "Gift and earn commissions",
   "Desde $5 (más costos de red). Tu amigo la reclama gratis.": "From $5 (plus network costs). Your friend claims it for free.",
   "Te faltan {amount} para enviar el regalo.": "You need {amount} more to send the gift.",

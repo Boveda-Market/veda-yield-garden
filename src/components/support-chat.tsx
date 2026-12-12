@@ -80,7 +80,10 @@ export function SupportChat() {
     return () => window.removeEventListener("resize", onResize);
   }, []);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs, busy, notice]);
-  if (NO_SOFIA.has(pathname.replace(/\/$/, "") || "/") || HIDDEN.some((p) => pathname.startsWith(p))) return null;
+  const cleanPath = pathname.replace(/\/$/, "") || "/";
+  if (NO_SOFIA.has(cleanPath) || HIDDEN.some((p) => pathname.startsWith(p))) return null;
+  // Invitaciones needs every control unobstructed; the menu still opens the same chat.
+  const floatingHidden = cleanPath === "/invita";
 
   const send = async (q: string) => {
     const question = q.trim().slice(0, CHAT_MAX_CHARS);
@@ -108,7 +111,7 @@ export function SupportChat() {
 
   return <>
     {/* Headset icon: the universal "someone here to help you" sign, in Sofía's own lavender so it never reads as a money button. */}
-    {!hidden && !tourActive && <div className="fixed bottom-24 right-4 z-30 h-12 w-12 sm:bottom-6 sm:right-6"
+    {!hidden && !tourActive && !floatingHidden && <div className="fixed bottom-24 right-4 z-30 h-12 w-12 sm:bottom-6 sm:right-6"
       style={position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined}>
       <Button type="button" variant="ghost" size="icon" aria-label={c.hide} title={c.hide}
         onClick={() => { setOpen(false); dismissFloatingSofia(); }}

@@ -22,11 +22,11 @@ export function ShareButtons({ link, onCopied }: { link: string; onCopied?: () =
     await navigator.clipboard.writeText(`${text} ${link}`); onCopied?.();
   }
   const enc = encodeURIComponent;
-  return <div className="col-span-full grid grid-cols-3 gap-2">
-    <Button size="sm" className="min-h-11" onClick={() => void share()}><Share2 size={14} />{t("Compartir")}</Button>
-    <Button size="sm" asChild className="min-h-11 bg-whatsapp text-brand-foreground hover:bg-whatsapp hover:brightness-110"><a href={`https://wa.me/?text=${enc(`${text} ${link}`)}`} target="_blank" rel="noopener noreferrer"><WaLogo />WhatsApp</a></Button>
-    <Button size="sm" asChild className="min-h-11 bg-telegram text-brand-foreground hover:bg-telegram hover:brightness-110"><a href={`https://t.me/share/url?url=${enc(link)}&text=${enc(text)}`} target="_blank" rel="noopener noreferrer"><TgLogo />Telegram</a></Button>
-  </div>;
+  return <>
+    <Button size="sm" className="min-h-11 min-w-0 px-2" onClick={() => void share()}><Share2 size={14} />{t("Compartir")}</Button>
+    <Button size="sm" asChild className="min-h-11 min-w-0 bg-whatsapp px-2 text-brand-foreground hover:bg-whatsapp hover:brightness-110"><a href={`https://wa.me/?text=${enc(`${text} ${link}`)}`} target="_blank" rel="noopener noreferrer"><WaLogo />WhatsApp</a></Button>
+    <Button size="sm" asChild className="min-h-11 min-w-0 bg-telegram px-2 text-brand-foreground hover:bg-telegram hover:brightness-110"><a href={`https://t.me/share/url?url=${enc(link)}&text=${enc(text)}`} target="_blank" rel="noopener noreferrer"><TgLogo />Telegram</a></Button>
+  </>;
 }
 
 /** Highlighted "Invite and earn" card for Mi Billetera. */
@@ -53,7 +53,7 @@ export function InvitePromoCard() {
     </div>
     {code && <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm"><span className="text-muted-foreground">{t("Tu código")}: <span className="font-mono font-semibold text-foreground">{code}</span></span>{pending && <span className="text-muted-foreground">{t("Por cobrar")}: <span className="font-semibold text-foreground">{pending} USDC</span></span>}</div>}
     <div className="mt-4 flex flex-wrap items-center gap-2">
-      {link && <ShareButtons link={link} onCopied={() => setCopied(true)} />}
+      {link && <div className="grid w-full grid-cols-3 gap-2"><ShareButtons link={link} onCopied={() => setCopied(true)} /></div>}
       <Button size="sm" variant="ghost" asChild><Link to="/invita">{t("Ver mi panel")}<ChevronRight size={14} /></Link></Button>
     </div>
     {copied && <p role="status" className="mt-2 text-xs text-muted-foreground">{t("Enlace copiado.")}</p>}
@@ -79,19 +79,21 @@ export function InviteHero({ link, code, preview, onCopied, onSaveCode }: { onSa
   async function share(msg: string, url: string) { if (navigator.share) { try { await navigator.share({ title: "Bóveda Market", text: msg, url }); } catch { /* cancelled */ } return; } try { await navigator.clipboard.writeText(`${msg} ${url}`); } catch { /* ignore */ } flash(); }
   const cleanDraft = normalizeCode(draft);
   async function save() { if (!cleanDraft) { setEditMsg(t("Usa de 4 a 16 letras o números, sin espacios.")); return; } if (!onSaveCode) return; setSaving(true); setEditMsg(null); const err = await onSaveCode(cleanDraft); setSaving(false); if (err) setEditMsg(err); else setEditOpen(false); }
-  return <section aria-labelledby="invite-share-title" className="border-y border-border py-6">
+  return <section aria-labelledby="invite-share-title" className="border-y border-border py-5">
     <h2 id="invite-share-title" className="font-display text-xl font-bold">{t("Otras formas de invitar")}</h2>
     <p className="mt-1 text-sm text-muted-foreground">{t("Comparte tu enlace sin regalar fondos.")}</p>
-    <div className="mt-4 flex items-center justify-between gap-2">
+    <div className="mt-3 flex items-center justify-between gap-2">
       <p className="min-w-0 break-all text-xs text-muted-foreground">{t("Tu código")}: <span className="font-mono font-semibold text-foreground">{code}</span></p>
-      <Button variant="outline" size="sm" className="min-h-11" onClick={() => { setDraft(code); setEditMsg(null); setEditOpen(true); }}><Pencil size={14} />{t("Personalizar")}</Button>
+      <Button variant="outline" size="sm" className="min-h-11 shrink-0" onClick={() => { setDraft(code); setEditMsg(null); setEditOpen(true); }}><Pencil size={14} />{t("Personalizar")}</Button>
     </div>
-    <p className="mt-2 break-all rounded-lg border border-border bg-muted/40 p-3 text-xs">{link}</p>
-    <Button className="mt-3 min-h-11 w-full" onClick={() => void copy()}>{copied ? <><Check size={18} />{t("¡Copiado!")}</> : <><Copy size={18} />{t("Copiar mi enlace")}</>}</Button>
-    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+    <div className="mt-2 flex min-h-12 items-center overflow-hidden rounded-lg border border-border bg-muted/40">
+      <p title={link} className="min-w-0 flex-1 truncate px-3 text-xs text-muted-foreground">{link}</p>
+      <Button variant="ghost" aria-live="polite" className="h-11 shrink-0 rounded-none border-l border-border px-3" onClick={() => void copy()}>{copied ? <><Check size={18} />{t("¡Copiado!")}</> : <><Copy size={18} />{t("Copiar")}</>}</Button>
+    </div>
+    <div role="group" aria-label={t("Compartir")} className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
       <ShareButtons link={link} onCopied={flash} />
-      <Button variant="outline" className="min-h-11" onClick={() => setQrOpen(true)}><QrCode size={18} />{t("Mostrar QR")}</Button>
-      <Button variant="outline" asChild className="min-h-11"><a href={`mailto:?subject=${encodeURIComponent("Bóveda Market")}&body=${encodeURIComponent(`${text}\n\n${link}`)}`}><Mail size={18} />{t("Enviar por correo")}</a></Button>
+      <Button variant="outline" aria-label={t("Mostrar QR")} className="min-h-11 min-w-0 px-2" onClick={() => setQrOpen(true)}><QrCode size={18} /><span className="sm:hidden">QR</span><span className="hidden sm:inline">{t("Mostrar QR")}</span></Button>
+      <Button variant="outline" asChild aria-label={t("Enviar por correo")} className="min-h-11 min-w-0 px-2"><a href={`mailto:?subject=${encodeURIComponent("Bóveda Market")}&body=${encodeURIComponent(`${text}\n\n${link}`)}`}><Mail size={18} /><span>{t("Correo")}</span></a></Button>
     </div>
     <InviteQrSheet open={qrOpen} onOpenChange={setQrOpen} link={link} code={code} text={text} />
     <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-4">

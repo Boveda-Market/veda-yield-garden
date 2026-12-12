@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mock = vi.hoisted(() => ({ email: "locbassman@gmail.com", list: vi.fn(), quote: vi.fn(), clipboard: vi.fn(), create: vi.fn() }));
 vi.mock("@tanstack/react-start", async (original) => ({ ...await original<typeof import("@tanstack/react-start")>(), useServerFn: (fn: unknown) => fn }));
@@ -24,13 +24,25 @@ describe("private gifts in the invitation center", () => {
   });
   it("does not load private gift records for another account", async () => {
     mock.email = "other@example.com"; render(<AffiliatePanel />);
-    await screen.findByRole("button", { name: "Copiar mi enlace" });
+    await screen.findByRole("button", { name: "Copiar" });
     expect(mock.list).not.toHaveBeenCalled(); expect(mock.quote).not.toHaveBeenCalled();
   });
   it("copies the existing personalized invitation without creating a gift", async () => {
     render(<AffiliatePanel />);
-    fireEvent.click(await screen.findByRole("button", { name: "Copiar mi enlace" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Copiar" }));
     await waitFor(() => expect(mock.clipboard).toHaveBeenCalledWith(`${window.location.origin}/?ref=ANGEL`));
     expect(mock.create).not.toHaveBeenCalled();
+  });
+  it("keeps all five sharing actions available without a separate large copy button", async () => {
+    render(<AffiliatePanel />);
+    await screen.findByRole("button", { name: "Copiar" });
+    const area = within(screen.getByRole("region", { name: "Otras formas de invitar" }));
+    const actions = within(area.getByRole("group", { name: "Compartir" }));
+    expect(actions.getByRole("button", { name: "Compartir" })).toBeVisible();
+    expect(actions.getByRole("link", { name: "WhatsApp" })).toBeVisible();
+    expect(actions.getByRole("link", { name: "Telegram" })).toBeVisible();
+    expect(actions.getByRole("button", { name: "Mostrar QR" })).toBeVisible();
+    expect(actions.getByRole("link", { name: "Enviar por correo" })).toBeVisible();
+    expect(area.queryByRole("button", { name: "Copiar mi enlace" })).not.toBeInTheDocument();
   });
 });

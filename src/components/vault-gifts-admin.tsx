@@ -167,7 +167,7 @@ export function VaultGiftsAdmin({ compact = false, banner = false }: { compact?:
       <span className="min-w-0 flex-1">
         <span className="inline-flex items-center rounded-full border border-gift-gold/40 bg-gift-gold/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gift-gold">{t("Hasta 60% en comisiones")}</span>
         <span className="mt-1.5 block font-display text-lg font-extrabold leading-6 sm:text-2xl sm:leading-7">{t("Regala una Bóveda")}</span>
-        <span className="mt-1 block text-xs leading-5 text-gift-muted">{t("Inicia a tu amigo desde $5. Él la reclama gratis y tú cobras hasta el 60% de las comisiones de su cuenta de por vida.")}</span>
+        <span className="mt-1 block text-xs leading-5 text-gift-muted">{t("Inicia a tu amigo desde $10. Él la reclama gratis y tú cobras hasta el 60% de las comisiones de su cuenta de por vida.")}</span>
         <span className="mt-2 inline-flex items-center gap-2 text-xs font-bold text-gift-gold">{t("Regalar y ganar comisiones")}<ArrowRight aria-hidden className="transition-transform motion-safe:group-hover:translate-x-1" /></span>
       </span>
     </Button> : compact ? <Button variant="ghost" aria-label={t("Regala una Bóveda")} aria-haspopup="dialog" onClick={() => setOverviewOpen(true)} className="group h-auto min-h-20 w-full justify-start gap-3 whitespace-normal rounded-lg border border-invite-2/50 bg-invite-surface p-4 text-left text-invite-foreground hover:bg-invite-surface hover:text-invite-foreground">
