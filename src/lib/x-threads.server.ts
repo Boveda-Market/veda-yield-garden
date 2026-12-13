@@ -69,7 +69,7 @@ async function xChannelId() {
 export async function sendThreadToBuffer(posts: string[], title: string) {
   const channelId = await xChannelId();
   const d = await buffer(`mutation($input: CreatePostInput!) { createPost(input: $input) { __typename ... on PostActionSuccess { post { id } } ... on InvalidInputError { message } ... on UnexpectedError { message } } }`, {
-    input: { channelId, text: posts[0], saveToDraft: true, mode: "addToQueue", schedulingType: "automatic", aiAssisted: true, assets: [], metadata: { twitter: { thread: posts.slice(1).map((text) => ({ text, assets: [] })) } } },
+    input: { channelId, text: posts[0], saveToDraft: true, mode: "addToQueue", schedulingType: "automatic", aiAssisted: true, assets: [], metadata: { twitter: { thread: posts.map((text) => ({ text, assets: [] })) } } },
   }) as { createPost?: { __typename: string; message?: string } };
   if (d.createPost?.__typename !== "PostActionSuccess") throw new Error(`Buffer createPost: ${d.createPost?.__typename} ${d.createPost?.message ?? ""}`);
   const chat = process.env["TELEGRAM_ALERT_CHAT_ID"];
