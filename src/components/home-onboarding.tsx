@@ -8,10 +8,10 @@ import { guidesIndexHref } from "@/components/guide-layout";
 import { EntryAccess } from "@/components/entry-access";
 import { PoweredBy, brandArticleHref } from "@/components/powered-by";
 import { VerifyPoolsLink } from "@/components/meteora-verify";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import { clearWalletJourney } from "@/lib/wallet-journey";
 import { clearPendingDeposit } from "@/lib/resume-deposit";
-import { engageHomeVariant, type HERO_VARIANTS, type HomeRotationSlug, type HomeRotationSource } from "@/lib/hero-variants";
+import { engageHomeVariant, HERO_VARIANTS, ROTATING_HOME_SLUGS, heroIndex, type HomeRotationSlug, type HomeRotationSource } from "@/lib/hero-variants";
 import trumpLogo from "@/assets/trump-logo.png";
 import gtaTitle from "@/assets/gta6-vault-title.png";
 import gtaTitleEn from "@/assets/gta6-vault-title-en.png";
@@ -21,6 +21,26 @@ function TrustLine() {
   // The badges explain themselves inside Bóveda: each one opens the article that covers that provider.
   const { lang } = useI18n();
   return <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center"><PoweredBy brand="meteora" to={brandArticleHref("meteora", lang)} /><PoweredBy brand="privy" to={brandArticleHref("privy", lang)} label="Secured by" /></div>;
+}
+
+/** Reserve the largest ES/EN headline and description before browser preferences settle.
+ * Invisible sizing text is excluded from accessibility; only the chosen copy is announced. */
+function StableWelcomeCopy({ title, sub, stable }: { title: string; sub: string; stable: boolean }) {
+  const { t } = useI18n();
+  const candidates = stable ? ROTATING_HOME_SLUGS.flatMap((slug) => {
+    const hero = HERO_VARIANTS[heroIndex(slug)]!;
+    return (["es", "en"] as const).map((lang) => ({ title: translate(lang, hero.title), sub: translate(lang, hero.sub) }));
+  }) : [];
+  return <div className="w-full min-w-0">
+    <div className="grid">
+      {candidates.map((copy, i) => <span key={i} aria-hidden="true" className="invisible col-start-1 row-start-1 font-display text-2xl font-bold leading-tight sm:text-4xl">{copy.title}</span>)}
+      <h1 className="col-start-1 row-start-1 font-display text-2xl font-bold leading-tight sm:text-4xl">{t(title)}</h1>
+    </div>
+    <div className="mx-auto mt-2 grid max-w-md text-sm leading-5 text-muted-foreground">
+      {candidates.map((copy, i) => <span key={i} aria-hidden="true" className="invisible col-start-1 row-start-1">{copy.sub}</span>)}
+      <p className="col-start-1 row-start-1">{t(sub)}</p>
+    </div>
+  </div>;
 }
 
 /** Campaign identity stays on the first screen; explanations and authentication are separate steps. */
@@ -46,9 +66,9 @@ export function WelcomeFold({ hero, homeSlug, source = "direct" }: { hero: (type
   const title = hero.theme === "trump" ? "Hold $Trump Coin, gana intereses" : hero.theme === "gta6" ? "Hold GTA6 Coin, gana intereses" : hero.theme === "bitcoin" ? "Hold Bitcoin, gana intereses" : hero.theme === "doble" ? "Doble o Nada" : customReserve || hero.theme === "compound" || hero.theme === "btcsave" || hero.theme === "bold" ? hero.title : hero.theme === "own" ? "Dale una nueva función a tus monedas" : hero.theme === "calm" ? "Deja la gestión al Piloto Automático" : "Bóvedas inteligentes";
   const sub = customReserve || hero.theme === "bold" ? hero.sub : hero.theme === "btcsave" ? "Ahorras en Bitcoin y lo que generan las comisiones queda en tu billetera, no en la nuestra." : hero.theme === "doble" ? "Predicciones en dólares. Conoce cómo funcionan antes de participar." : hero.theme === "compound" ? "Reinvertir puede aumentar los intereses futuros con el tiempo." : hero.theme === "own" ? "Conecta tus monedas con la liquidez de pools públicos." : hero.theme === "bitcoin" || hero.theme === "trump" || hero.theme === "gta6" ? "Abrimos una posición de liquidez concentrada. El Piloto Automático la mantiene en rango, rebalancea y hace auto-compound por ti." : "Bóvedas inteligentes y reinversión automática, sin vigilar gráficas.";
   return <section className="welcome-palette mx-auto flex min-h-[calc(100svh-132px)] max-w-xl flex-col items-center justify-center gap-3 pb-5 pt-2 text-center sm:gap-5" aria-label={t("Descubre Bóveda Market")}>
-    <img src={image} alt={alt} className={hero.theme === "gta6" || hero.theme === "doble" ? "h-12 w-auto max-w-[220px] object-contain sm:h-20" : "h-12 w-12 object-contain sm:h-20 sm:w-20"} />
-    <div><h1 className="font-display text-2xl font-bold leading-tight sm:text-4xl">{t(title)}</h1><p className="mx-auto mt-2 max-w-md text-sm leading-5 text-muted-foreground">{t(sub)}</p></div>
-    <div className="w-full max-w-sm"><Button asChild className="welcome-sofia h-13 w-full text-base font-bold"><Link to="/wallet" onClick={openApp}>{t("Abrir el App")}<ArrowRight size={18} /></Link></Button>{showStartMessage && <div className="mt-3 space-y-1"><p className="text-sm leading-5 text-foreground">{t("Empieza tu reserva desde $20. Entra con Google, sin descargar nada.")}</p><p className="text-xs leading-4 text-muted-foreground">{t("Intereses variables. Puedes perder capital.")}</p></div>}<div className="mt-3"><TrustLine /></div><nav aria-label={t("Información legal")} className="flex flex-wrap items-center justify-center gap-1"><Button asChild variant="link" className="h-11 px-1 text-xs text-muted-foreground"><Link to={guidesIndexHref(lang)}>{t("Guías")}</Link></Button><span aria-hidden className="text-muted-foreground">·</span><Button asChild variant="link" className="h-11 px-1 text-xs text-muted-foreground"><Link to="/terminos">{t("Términos y condiciones")}</Link></Button><span aria-hidden className="text-muted-foreground">·</span><Button asChild variant="link" className="h-11 px-1 text-xs text-muted-foreground"><Link to="/privacidad">{t("Privacidad")}</Link></Button><span aria-hidden className="text-muted-foreground">·</span><span className="inline-flex h-11 items-center px-1 text-xs text-muted-foreground"><AdvancedAccess /></span></nav><p data-welcome-disclaimer className="text-[11px] leading-4 text-muted-foreground">{"\n"}</p></div>
+    <img src={image} alt={alt} width={hero.theme === "gta6" ? (lang === "en" ? 935 : 1074) : hero.theme === "doble" ? 900 : 80} height={hero.theme === "gta6" ? (lang === "en" ? 233 : 228) : hero.theme === "doble" ? 286 : 80} fetchPriority="high" className={hero.theme === "gta6" || hero.theme === "doble" ? "h-12 w-auto max-w-[220px] object-contain sm:h-20" : "h-12 w-12 object-contain sm:h-20 sm:w-20"} />
+    <StableWelcomeCopy title={title} sub={sub} stable={!!homeSlug} />
+    <div className="w-full max-w-sm"><Button asChild className="welcome-sofia h-13 w-full text-base font-bold"><Link to="/wallet" onClick={openApp}>{t("Abrir el App")}<ArrowRight size={18} /></Link></Button>{showStartMessage && <div className="mt-3 min-h-16 space-y-1"><p className="text-sm leading-5 text-foreground">{t("Empieza tu reserva desde $20. Entra con Google, sin descargar nada.")}</p><p className="text-xs leading-4 text-muted-foreground">{t("Intereses variables. Puedes perder capital.")}</p></div>}<div className="mt-3"><TrustLine /></div><nav aria-label={t("Información legal")} className="flex min-h-22 flex-wrap items-center justify-center gap-x-1 sm:min-h-11"><Button asChild variant="link" className="h-11 px-1 text-xs text-muted-foreground"><Link to={guidesIndexHref(lang)}>{t("Guías")}</Link></Button><span aria-hidden className="text-muted-foreground">·</span><Button asChild variant="link" className="h-11 px-1 text-xs text-muted-foreground"><Link to="/terminos">{t("Términos y condiciones")}</Link></Button><span aria-hidden className="text-muted-foreground">·</span><Button asChild variant="link" className="h-11 px-1 text-xs text-muted-foreground"><Link to="/privacidad">{t("Privacidad")}</Link></Button><span aria-hidden className="hidden text-muted-foreground sm:inline">·</span><span className="inline-flex h-11 basis-full items-center justify-center px-1 text-xs text-muted-foreground sm:basis-auto"><AdvancedAccess /></span></nav><p data-welcome-disclaimer className="text-[11px] leading-4 text-muted-foreground">{"\n"}</p></div>
   </section>;
 }
 

@@ -76,3 +76,5 @@
 - Invita has two tabs (Invita y gana / Mis Regalos); pending gifts are listed there with copy/share/cancel, and Billetera shows no pending-gift indicator (owner declined it).
 
 - Gift claim page: after Google/email sign-in, «Recibir mi regalo» performs and confirms only the claim; a 100% progress state then reveals «Continuar y activar mi Bóveda» for the separate deposit. Each operation has a journal-driven progress bar, never an automatic retry or chained second signature; saved signatures are only rechecked, never resent blindly.
+
+- WelcomeFold reserves the maximum ES/EN rotating headline and description in an aria-hidden sizing grid, plus stable legal-link rows, so saved variant and language hydration do not move the primary action; keep rotation and authorization unchanged.
