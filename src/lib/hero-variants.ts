@@ -1,4 +1,4 @@
-/** Home headlines. Every version has its own address; the main page rotates among four approved versions. */
+/** Home headlines. Every version has its own address; the main page shows the fixed approved version. */
 export type HeroTheme = "gta6" | "doble" | "trump" | "calm" | "bitcoin" | "smart" | "own" | "compound" | "btcsave" | "bold" | "reserve" | "private" | "accessible";
 export type HeroVariant = { title: string; sub: string; theme?: HeroTheme; cta?: string };
 
@@ -40,8 +40,8 @@ export const GTA6_HERO = HERO_VARIANTS.findIndex((v) => v.theme === "gta6");
 export const GTA6_HEROES = HERO_VARIANTS.map((v, i) => (v.theme === "gta6" ? i : -1)).filter((i) => i >= 0);
 export const GTA6_HERO_SHARE = 1 / 3;
 
-export const DEFAULT_HERO = heroIndex("gana-dinero");
-export const ROTATING_HOME_SLUGS = ["reserva-bitcoin", "reserva-privada", "reserva-accesible", "gana-dinero"] as const;
+export const DEFAULT_HERO = heroIndex("reserva-accesible");
+export const ROTATING_HOME_SLUGS = ["reserva-accesible"] as const;
 export type HomeRotationSlug = (typeof ROTATING_HOME_SLUGS)[number];
 export type HomeRotationSource = "rotation" | "direct";
 export type HomeRotationState = { slug: HomeRotationSlug; assignedAt: number; engaged: boolean; source: HomeRotationSource };

@@ -14,7 +14,7 @@ describe("homepage rotation browser storage", () => {
 
   it("pins the main action without counting account access as a second engagement", () => {
     selectHomeRotation(10_000, 0);
-    const engaged = engageHomeVariant("reserva-bitcoin", "rotation");
+    const engaged = engageHomeVariant("reserva-accesible", "rotation");
     expect(engaged.engaged).toBe(true);
     expect(engageStoredHomeVariant()).toEqual({ state: engaged, changed: false });
   });

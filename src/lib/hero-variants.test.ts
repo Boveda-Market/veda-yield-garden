@@ -30,26 +30,25 @@ describe("homepage rotation", () => {
     expect(legacyHeroRedirect("?ref=AB")).toBeNull();
   });
 
-  it("assigns 25% of new visits to each of exactly four versions", () => {
-    expect(ROTATING_HOME_SLUGS).toHaveLength(4);
+  it("assigns all new visits to the fixed version", () => {
+    expect(ROTATING_HOME_SLUGS).toHaveLength(1);
     expect(HERO_WEIGHTS.reduce((a, b) => a + b, 0)).toBe(1);
-    for (const slug of ROTATING_HOME_SLUGS) expect(HERO_WEIGHTS[heroIndex(slug)]).toBe(0.25);
-    expect(resolveHomeRotation(null, 1_000, 0).slug).toBe("reserva-bitcoin");
-    expect(resolveHomeRotation(null, 1_000, 0.25).slug).toBe("reserva-privada");
+    expect(HERO_WEIGHTS[heroIndex("reserva-accesible")]).toBe(1);
+    expect(resolveHomeRotation(null, 1_000, 0).slug).toBe("reserva-accesible");
     expect(resolveHomeRotation(null, 1_000, 0.5).slug).toBe("reserva-accesible");
-    expect(resolveHomeRotation(null, 1_000, 0.75).slug).toBe("gana-dinero");
+    expect(resolveHomeRotation(null, 1_000, 0.99).slug).toBe("reserva-accesible");
   });
 
   it("keeps the same version and assignment time on reloads within 30 minutes", () => {
-    const raw = saved("reserva-privada", 10_000);
+    const raw = saved("reserva-accesible", 10_000);
     expect(resolveHomeRotation(raw, 10_000 + HOME_ROTATION_MS - 1, 0)).toEqual(parseHomeRotation(raw));
   });
 
-  it("rotates after 30 minutes without repeating the version just seen", () => {
-    const raw = saved("reserva-bitcoin", 10_000);
+  it("keeps the fixed version after the rotation window", () => {
+    const raw = saved("reserva-accesible", 10_000);
     for (const rand of [0, 0.3, 0.6, 0.99, 1]) {
       const next = resolveHomeRotation(raw, 10_000 + HOME_ROTATION_MS, rand);
-      expect(next.slug).not.toBe("reserva-bitcoin");
+      expect(next.slug).toBe("reserva-accesible");
       expect(next.assignedAt).toBe(10_000 + HOME_ROTATION_MS);
       expect(next.engaged).toBe(false);
     }
@@ -62,8 +61,8 @@ describe("homepage rotation", () => {
   });
 
   it("pins a version chosen from a dedicated campaign address", () => {
-    const engaged = engageHomeRotation(null, "reserva-privada", 50_000, "direct");
-    expect(engaged).toEqual({ slug: "reserva-privada", assignedAt: 50_000, engaged: true, source: "direct" });
+    const engaged = engageHomeRotation(null, "reserva-accesible", 50_000, "direct");
+    expect(engaged).toEqual({ slug: "reserva-accesible", assignedAt: 50_000, engaged: true, source: "direct" });
   });
 
   it("rejects invalid or obsolete stored values instead of showing another campaign", () => {

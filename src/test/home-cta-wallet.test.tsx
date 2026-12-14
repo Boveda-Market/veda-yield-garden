@@ -27,7 +27,7 @@ afterEach(cleanup);
 function renderFold() {
   return render(
     <LanguageProvider forced="es">
-      <WelcomeFold hero={{ title: "Crea tu propia reserva de Bitcoin.", sub: "Reserva personal desde $20.", theme: "reserve", cta: "Crear mi reserva personal" }} homeSlug="reserva-bitcoin" source="direct" />
+      <WelcomeFold hero={{ title: "Crea tu propia reserva de Bitcoin.", sub: "Reserva personal desde $20.", theme: "reserve", cta: "Crear mi reserva personal" }} homeSlug="reserva-accesible" source="direct" />
     </LanguageProvider>,
   );
 }
@@ -44,6 +44,6 @@ describe("home main action", () => {
     renderFold();
     fireEvent.click(screen.getByRole("link", { name: /Abrir el App/ }));
     expect(clearWalletJourney).toHaveBeenCalledOnce();
-    expect(engageHomeVariant).toHaveBeenCalledWith("reserva-bitcoin", "direct");
+    expect(engageHomeVariant).toHaveBeenCalledWith("reserva-accesible", "direct");
   });
 });
