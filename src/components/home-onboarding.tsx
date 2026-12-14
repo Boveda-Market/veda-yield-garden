@@ -18,9 +18,9 @@ import gtaTitleEn from "@/assets/gta6-vault-title-en.png";
 import dobleLogo from "@/assets/doble-o-nada-logo.png";
 
 function TrustLine() {
-  // The badges explain themselves inside Bóveda: each one opens the article that covers that provider.
+  // The homepage keeps only Privy attribution, linked to its explanatory article.
   const { lang } = useI18n();
-  return <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center"><PoweredBy brand="meteora" to={brandArticleHref("meteora", lang)} /><PoweredBy brand="privy" to={brandArticleHref("privy", lang)} label="Secured by" /></div>;
+  return <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center"><PoweredBy brand="privy" to={brandArticleHref("privy", lang)} label="Secured by" /></div>;
 }
 
 /** Reserve the largest ES/EN headline and description before browser preferences settle.
