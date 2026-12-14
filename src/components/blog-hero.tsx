@@ -9,6 +9,7 @@ import poolCover from "@/assets/blog/ink-pool.jpg.asset.json";
 import privacyCover from "@/assets/blog/ink-privacy.jpg.asset.json";
 import swingsCover from "@/assets/blog/ink-swings.jpg.asset.json";
 import moneyMarketCover from "@/assets/blog/money-market-digital-vaults-cover.jpg.asset.json";
+import reservesCover from "@/assets/blog/bitcoin-reserves-editorial.jpg.asset.json";
 import llcPrivacyCover from "@/assets/blog/llc-wyoming-privacy.jpg.asset.json";
 import blackout401kCover from "@/assets/blog/retiro-401k-bloqueo.jpg.asset.json";
 import fedRateCover from "@/assets/blog/fed-rate-hike-savings-cover.jpg.asset.json";
@@ -90,9 +91,10 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "institutionalreserve" | "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/reservas-bitcoin-gobiernos-empresas-personal": "institutionalreserve",
   "/blog/llc-wyoming-vs-puerto-rico-privacidad": "llcprivacy",
   "/blog/plan-401k-bloqueado-retiro-puerto-rico": "blackout401k",
   "/blog/mejores-regalos-digitales-navidad": "christmasgifts",
@@ -184,6 +186,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  institutionalreserve: {
+    url: reservesCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una mujer planifica sus ahorros junto a frascos y una pequeña caja fuerte con una moneda de Bitcoin; al fondo, un edificio público, montañas y oficinas.",
+    altEn: "Ink-and-watercolor illustration: a woman plans savings beside jars and a small safe with a Bitcoin coin; a government building, mountains and offices appear behind her.",
+    capEs: "Escena conceptual sobre reservas personales, públicas y empresariales; no representa tenencias reales ni protección garantizada.",
+    capEn: "Conceptual scene about personal, public and corporate reserves; not actual holdings or guaranteed protection.",
+  },
   llcprivacy: {
     url: llcPrivacyCover.url, width: 1792, height: 1008,
     altEs: "Ilustración en tinta y acuarela: una mujer trabaja en su laptop en la mesa de la cocina; a un lado, una lupa examina la foto de una casa en un registro público; al otro, un sobre cerrado con candado y un sello de montañas y llanuras.",

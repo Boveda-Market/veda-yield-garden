@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/reservas-bitcoin-gobiernos-empresas-personal", toEn: "/en/blog/bitcoin-reserves-governments-companies-personal", date: "2026-12-14", minutes: 8, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Si los gobiernos y las empresas crean reservas de Bitcoin, ¿qué puedes aprender para la tuya?",
+    titleEn: "Governments and Companies Are Building Bitcoin Reserves: What Can You Learn for Your Own?",
+    desc: "La reserva de Estados Unidos, las propuestas del Congreso y los casos de El Salvador, Bután y empresas privadas: qué está confirmado y cómo pensar una reserva personal sin promesas ni prisas.",
+    descEn: "The U.S. reserve, congressional proposals and examples from El Salvador, Bhutan and private companies: what is confirmed and how to consider a personal reserve without promises or pressure.",
+  },
+  {
     to: "/blog/llc-wyoming-vs-puerto-rico-privacidad", toEn: "/en/blog/wyoming-llc-vs-puerto-rico-privacy", date: "2026-12-14", minutes: 6, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "Tu dirección en Google por abrir un negocio: la privacidad de una LLC en Wyoming frente a Puerto Rico",

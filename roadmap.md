@@ -1,5 +1,11 @@
 # Roadmap
 
+## Artículo: reservas públicas, empresariales y personales de Bitcoin
+- [x] Verificar fuentes, distinguir orden ejecutiva/propuesta/ley y corregir el borrador financiero; generar portada y páginas ES/EN con enlaces internos.
+- [x] Lectura, portada, metadatos y enlaces comprobados ES/EN en celular y escritorio; ocho pruebas pasan, compilación correcta y revisión independiente sin hallazgos.
+- [ ] Publicar el artículo autorizado y comprobar su disponibilidad pública.
+
+
 ## Reclamo de regalos: acceso y activación encadenada
 - [x] Sobre abierto con acceso Google/correo y autorización única para recibir y activar, sin pasar por Billetera.
 - [x] Continuidad de reclamo → depósito verificado sin otra activación; conserva dos operaciones firmadas por el destinatario y evita repetir envíos inciertos. Recuperación de reclamo vencido corregida tras revisión.
