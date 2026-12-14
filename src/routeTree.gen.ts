@@ -34,6 +34,7 @@ import { Route as NotificacionesRouteImport } from './routes/notificaciones'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as PruebaRouteImport } from './routes/prueba'
+import { Route as RegalaBitcoinRouteImport } from './routes/regala-bitcoin'
 import { Route as RegaloRouteImport } from './routes/regalo'
 import { Route as ReservaAccesibleRouteImport } from './routes/reserva-accesible'
 import { Route as ReservaBitcoinRouteImport } from './routes/reserva-bitcoin'
@@ -147,6 +148,7 @@ import { Route as EnCompoundInterestRouteImport } from './routes/en/compound-int
 import { Route as EnDobleONadaRouteImport } from './routes/en/doble-o-nada'
 import { Route as EnFaqRouteImport } from './routes/en/faq'
 import { Route as EnGetStartedRouteImport } from './routes/en/get-started'
+import { Route as EnGiftBitcoinRouteImport } from './routes/en/gift-bitcoin'
 import { Route as EnGta6RouteImport } from './routes/en/gta6'
 import { Route as EnMakeMoneyRouteImport } from './routes/en/make-money'
 import { Route as EnPrivacyRouteImport } from './routes/en/privacy'
@@ -450,6 +452,11 @@ const PrivacidadRoute = PrivacidadRouteImport.update({
 const PruebaRoute = PruebaRouteImport.update({
   id: '/prueba',
   path: '/prueba',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegalaBitcoinRoute = RegalaBitcoinRouteImport.update({
+  id: '/regala-bitcoin',
+  path: '/regala-bitcoin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegaloRoute = RegaloRouteImport.update({
@@ -1097,6 +1104,11 @@ const EnFaqRoute = EnFaqRouteImport.update({
 const EnGetStartedRoute = EnGetStartedRouteImport.update({
   id: '/en/get-started',
   path: '/en/get-started',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnGiftBitcoinRoute = EnGiftBitcoinRouteImport.update({
+  id: '/en/gift-bitcoin',
+  path: '/en/gift-bitcoin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnGta6Route = EnGta6RouteImport.update({
@@ -2154,6 +2166,7 @@ export interface FileRoutesByFullPath {
   '/portfolio': typeof PortfolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/prueba': typeof PruebaRoute
+  '/regala-bitcoin': typeof RegalaBitcoinRoute
   '/regalo': typeof RegaloRoute
   '/reserva-accesible': typeof ReservaAccesibleRoute
   '/reserva-bitcoin': typeof ReservaBitcoinRoute
@@ -2265,6 +2278,7 @@ export interface FileRoutesByFullPath {
   '/en/doble-o-nada': typeof EnDobleONadaRoute
   '/en/faq': typeof EnFaqRoute
   '/en/get-started': typeof EnGetStartedRoute
+  '/en/gift-bitcoin': typeof EnGiftBitcoinRoute
   '/en/gta6': typeof EnGta6Route
   '/en/make-money': typeof EnMakeMoneyRoute
   '/en/privacy': typeof EnPrivacyRoute
@@ -2473,6 +2487,7 @@ export interface FileRoutesByTo {
   '/portfolio': typeof PortfolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/prueba': typeof PruebaRoute
+  '/regala-bitcoin': typeof RegalaBitcoinRoute
   '/regalo': typeof RegaloRoute
   '/reserva-accesible': typeof ReservaAccesibleRoute
   '/reserva-bitcoin': typeof ReservaBitcoinRoute
@@ -2584,6 +2599,7 @@ export interface FileRoutesByTo {
   '/en/doble-o-nada': typeof EnDobleONadaRoute
   '/en/faq': typeof EnFaqRoute
   '/en/get-started': typeof EnGetStartedRoute
+  '/en/gift-bitcoin': typeof EnGiftBitcoinRoute
   '/en/gta6': typeof EnGta6Route
   '/en/make-money': typeof EnMakeMoneyRoute
   '/en/privacy': typeof EnPrivacyRoute
@@ -2793,6 +2809,7 @@ export interface FileRoutesById {
   '/portfolio': typeof PortfolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/prueba': typeof PruebaRoute
+  '/regala-bitcoin': typeof RegalaBitcoinRoute
   '/regalo': typeof RegaloRoute
   '/reserva-accesible': typeof ReservaAccesibleRoute
   '/reserva-bitcoin': typeof ReservaBitcoinRoute
@@ -2904,6 +2921,7 @@ export interface FileRoutesById {
   '/en/doble-o-nada': typeof EnDobleONadaRoute
   '/en/faq': typeof EnFaqRoute
   '/en/get-started': typeof EnGetStartedRoute
+  '/en/gift-bitcoin': typeof EnGiftBitcoinRoute
   '/en/gta6': typeof EnGta6Route
   '/en/make-money': typeof EnMakeMoneyRoute
   '/en/privacy': typeof EnPrivacyRoute
@@ -3114,6 +3132,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/privacidad'
     | '/prueba'
+    | '/regala-bitcoin'
     | '/regalo'
     | '/reserva-accesible'
     | '/reserva-bitcoin'
@@ -3225,6 +3244,7 @@ export interface FileRouteTypes {
     | '/en/doble-o-nada'
     | '/en/faq'
     | '/en/get-started'
+    | '/en/gift-bitcoin'
     | '/en/gta6'
     | '/en/make-money'
     | '/en/privacy'
@@ -3433,6 +3453,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/privacidad'
     | '/prueba'
+    | '/regala-bitcoin'
     | '/regalo'
     | '/reserva-accesible'
     | '/reserva-bitcoin'
@@ -3544,6 +3565,7 @@ export interface FileRouteTypes {
     | '/en/doble-o-nada'
     | '/en/faq'
     | '/en/get-started'
+    | '/en/gift-bitcoin'
     | '/en/gta6'
     | '/en/make-money'
     | '/en/privacy'
@@ -3752,6 +3774,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/privacidad'
     | '/prueba'
+    | '/regala-bitcoin'
     | '/regalo'
     | '/reserva-accesible'
     | '/reserva-bitcoin'
@@ -3863,6 +3886,7 @@ export interface FileRouteTypes {
     | '/en/doble-o-nada'
     | '/en/faq'
     | '/en/get-started'
+    | '/en/gift-bitcoin'
     | '/en/gta6'
     | '/en/make-money'
     | '/en/privacy'
@@ -4072,6 +4096,7 @@ export interface RootRouteChildren {
   PortfolioRoute: typeof PortfolioRoute
   PrivacidadRoute: typeof PrivacidadRoute
   PruebaRoute: typeof PruebaRoute
+  RegalaBitcoinRoute: typeof RegalaBitcoinRoute
   RegaloRoute: typeof RegaloRoute
   ReservaAccesibleRoute: typeof ReservaAccesibleRoute
   ReservaBitcoinRoute: typeof ReservaBitcoinRoute
@@ -4183,6 +4208,7 @@ export interface RootRouteChildren {
   EnDobleONadaRoute: typeof EnDobleONadaRoute
   EnFaqRoute: typeof EnFaqRoute
   EnGetStartedRoute: typeof EnGetStartedRoute
+  EnGiftBitcoinRoute: typeof EnGiftBitcoinRoute
   EnGta6Route: typeof EnGta6Route
   EnMakeMoneyRoute: typeof EnMakeMoneyRoute
   EnPrivacyRoute: typeof EnPrivacyRoute
@@ -4541,6 +4567,13 @@ declare module '@tanstack/react-router' {
       path: '/prueba'
       fullPath: '/prueba'
       preLoaderRoute: typeof PruebaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/regala-bitcoin': {
+      id: '/regala-bitcoin'
+      path: '/regala-bitcoin'
+      fullPath: '/regala-bitcoin'
+      preLoaderRoute: typeof RegalaBitcoinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/regalo': {
@@ -5332,6 +5365,13 @@ declare module '@tanstack/react-router' {
       path: '/en/get-started'
       fullPath: '/en/get-started'
       preLoaderRoute: typeof EnGetStartedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/gift-bitcoin': {
+      id: '/en/gift-bitcoin'
+      path: '/en/gift-bitcoin'
+      fullPath: '/en/gift-bitcoin'
+      preLoaderRoute: typeof EnGiftBitcoinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/gta6': {
@@ -6616,6 +6656,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortfolioRoute: PortfolioRoute,
   PrivacidadRoute: PrivacidadRoute,
   PruebaRoute: PruebaRoute,
+  RegalaBitcoinRoute: RegalaBitcoinRoute,
   RegaloRoute: RegaloRoute,
   ReservaAccesibleRoute: ReservaAccesibleRoute,
   ReservaBitcoinRoute: ReservaBitcoinRoute,
@@ -6780,6 +6821,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnDobleONadaRoute: EnDobleONadaRoute,
   EnFaqRoute: EnFaqRoute,
   EnGetStartedRoute: EnGetStartedRoute,
+  EnGiftBitcoinRoute: EnGiftBitcoinRoute,
   EnGta6Route: EnGta6Route,
   EnMakeMoneyRoute: EnMakeMoneyRoute,
   EnPrivacyRoute: EnPrivacyRoute,

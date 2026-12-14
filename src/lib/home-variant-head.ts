@@ -2,7 +2,7 @@ import { SITE_URL } from "@/lib/seo-lang";
 import { shareMeta } from "@/lib/share-meta";
 
 /** Head for a home version at its own address (/bitcoin, /gta6…): self canonical, own title/description, Bitcoin share banner. */
-export function homeVariantHead(o: { path: string; title: string; description: string; lang?: "es" | "en"; alternates?: { es: string; en: string } }) {
+export function homeVariantHead(o: { path: string; title: string; description: string; lang?: "es" | "en"; alternates?: { es: string; en: string }; shareImage?: boolean }) {
   const url = SITE_URL + o.path;
   const en = o.lang === "en";
   const links: { rel: string; href: string; hrefLang?: string }[] = [{ rel: "canonical", href: url }];
@@ -14,7 +14,7 @@ export function homeVariantHead(o: { path: string; title: string; description: s
       { property: "og:type", content: "website" }, { property: "og:url", content: url },
       { property: "og:locale", content: en ? "en_US" : "es_ES" },
       // Sharing this page shows the Bitcoin banner instead of a blank card.
-      ...shareMeta(en ? "en" : "es"),
+      ...(o.shareImage === false ? [] : shareMeta(en ? "en" : "es")),
     ],
     links,
   };

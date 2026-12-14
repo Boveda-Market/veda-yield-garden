@@ -46,4 +46,13 @@ describe("home main action", () => {
     expect(clearWalletJourney).toHaveBeenCalledOnce();
     expect(engageHomeVariant).toHaveBeenCalledWith("reserva-accesible", "direct");
   });
+
+  it("takes the gift page action directly to Regala una Bóveda", () => {
+    render(
+      <LanguageProvider forced="es">
+        <WelcomeFold hero={{ title: "Asegura el futuro de un ser querido con su propia reserva de Bitcoin.", sub: "Regala una reserva desde $10.", theme: "gift", cta: "Regalar una reserva" }} />
+      </LanguageProvider>,
+    );
+    expect(screen.getByRole("link", { name: /Regalar una reserva/ })).toHaveAttribute("href", "/invita");
+  });
 });

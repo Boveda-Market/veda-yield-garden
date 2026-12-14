@@ -27,7 +27,7 @@ const COPY = {
 const HIDDEN = ["/admin"];
 /** Home versions (ES + EN) and the sign-in screens show no assistant (user request). */
 const NO_SOFIA = new Set(["/", "/en", "/acceso", "/en/sign-in", ...HERO_SLUGS.map((s) => `/${s}`),
-  ...["clasica", "gta6", "trump", "doble-o-nada", "sin-ansiedad", "bitcoin", "smart-vaults", "bring-your-coins", "compound-interest"].map((s) => `/en/${s}`)]);
+  ...["clasica", "gta6", "trump", "doble-o-nada", "sin-ansiedad", "bitcoin", "smart-vaults", "bring-your-coins", "compound-interest", "gift-bitcoin"].map((s) => `/en/${s}`)]);
 
 /** While Sofía is hidden, the home footer keeps one quiet way to bring her back — no account needed. */
 export function SofiaRestore() {

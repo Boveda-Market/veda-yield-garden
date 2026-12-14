@@ -1,5 +1,5 @@
 /** Home headlines. Every version has its own address; the main page shows the fixed approved version. */
-export type HeroTheme = "gta6" | "doble" | "trump" | "calm" | "bitcoin" | "smart" | "own" | "compound" | "btcsave" | "bold" | "reserve" | "private" | "accessible";
+export type HeroTheme = "gta6" | "doble" | "trump" | "calm" | "bitcoin" | "smart" | "own" | "compound" | "btcsave" | "bold" | "reserve" | "private" | "accessible" | "gift";
 export type HeroVariant = { title: string; sub: string; theme?: HeroTheme; cta?: string };
 
 export const HERO_VARIANTS: readonly HeroVariant[] = [
@@ -17,10 +17,11 @@ export const HERO_VARIANTS: readonly HeroVariant[] = [
   { title: "Crea tu propia reserva de Bitcoin.", sub: "Los gobiernos y corporaciones acumulan Bitcoin. Con Bóveda Market utilizamos Bitcoin de Coinbase para activar tu reserva personal desde $20 en dólares digitales (USDC): totalmente descentralizado y generando intereses con cada movimiento del mercado.", theme: "reserve", cta: "Crear mi reserva personal" },
   { title: "Tu reserva privada de Bitcoin. Sin intermediarios, sin bancos y a tu nombre.", sub: "Protegida por tu propia huella digital y acceso con Google. Empiezas en segundos y retiras cuando quieras.", theme: "private", cta: "Crear mi reserva privada" },
   { title: "No necesitas comprar un Bitcoin entero para tener tu propia reserva.", sub: "Comienza desde $20. Entras con tu correo de Google, añades saldo en dólares y el sistema arma tu reserva privada que genera intereses las 24 horas del día.", theme: "accessible", cta: "Empezar con $20" },
+  { title: "Asegura el futuro de un ser querido con su propia reserva de Bitcoin.", sub: "Regálale una reserva privada que genera intereses desde $10 (más costos de red). Tu familiar o amigo la reclama gratis con su correo de Google, sin descargar aplicaciones ni tener experiencia previa.", theme: "gift", cta: "Regalar una reserva" },
 ];
 
 /** Own address of each home version (same order as HERO_VARIANTS). Append only: old ?v=N links depend on this order. */
-export const HERO_SLUGS = ["clasica", "gta6", "trump", "doble-o-nada", "sin-ansiedad", "bitcoin", "bovedas-inteligentes", "trae-tus-monedas", "interes-compuesto", "intereses-tuyos", "gana-dinero", "reserva-bitcoin", "reserva-privada", "reserva-accesible"] as const;
+export const HERO_SLUGS = ["clasica", "gta6", "trump", "doble-o-nada", "sin-ansiedad", "bitcoin", "bovedas-inteligentes", "trae-tus-monedas", "interes-compuesto", "intereses-tuyos", "gana-dinero", "reserva-bitcoin", "reserva-privada", "reserva-accesible", "regala-bitcoin"] as const;
 export type HeroSlug = (typeof HERO_SLUGS)[number];
 export const heroIndex = (slug: HeroSlug) => HERO_SLUGS.indexOf(slug);
 

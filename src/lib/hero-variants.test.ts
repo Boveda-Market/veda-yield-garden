@@ -21,6 +21,7 @@ describe("homepage rotation", () => {
     expect(HERO_SLUGS[idx("reserve")]).toBe("reserva-bitcoin");
     expect(HERO_SLUGS[idx("private")]).toBe("reserva-privada");
     expect(HERO_SLUGS[idx("accessible")]).toBe("reserva-accesible");
+    expect(HERO_SLUGS[idx("gift")]).toBe("regala-bitcoin");
   });
 
   it("keeps old campaign redirects and referral parameters", () => {
