@@ -1,6 +1,5 @@
 /** English strings for the homepage, wallet, portfolio, operation dialogs, affiliates and account redesigns. */
 export const extra: Record<string, string> = {
-  "Empieza tu reserva desde $20. Entra con Google, sin descargar nada.": "Start your reserve from $20. Sign in with Google, no download needed.",
   "Intereses variables. Puedes perder capital.": "Interest varies. You may lose capital.",
   "Con Sofía": "With Sofía",
   "Reserva estratégica de Bitcoin": "Strategic Bitcoin reserve",
