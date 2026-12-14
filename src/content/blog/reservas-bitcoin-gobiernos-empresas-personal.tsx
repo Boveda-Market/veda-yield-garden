@@ -72,12 +72,6 @@ function Body({ en }: { en: boolean }) {
           "Yes, some governments and companies hold Bitcoin as a reserve. That does not mean you should copy their balance sheets or that your money is protected from price drops. The useful lesson is different: decide what money you need today, what you can set aside for the long term and which risks you can tolerate.",
         )}
       </p>
-      <p className="text-sm text-muted-foreground">
-        {t(
-          "Verificación editorial: 14 de diciembre de 2026. Los ejemplos tienen fechas y fuentes; no son un ranking en tiempo real. Fórmula editorial: PAS (problema, agitación y solución).",
-          "Editorial verification: December 14, 2026. Examples have dates and sources; this is not a live ranking. Editorial framework: PAS (problem, agitation and solution).",
-        )}
-      </p>
       <h2>
         {t(
           "El problema: confundir un titular político con un plan de ahorro",
