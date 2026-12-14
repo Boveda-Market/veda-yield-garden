@@ -3,7 +3,8 @@
 ## Artículo: reservas públicas, empresariales y personales de Bitcoin
 - [x] Verificar fuentes, distinguir orden ejecutiva/propuesta/ley y corregir el borrador financiero; generar portada y páginas ES/EN con enlaces internos.
 - [x] Lectura, portada, metadatos y enlaces comprobados ES/EN en celular y escritorio; ocho pruebas pasan, compilación correcta y revisión independiente sin hallazgos.
-- [ ] Publicar el artículo autorizado y comprobar su disponibilidad pública.
+- [x] Solicitar la publicación autorizada; el servicio programó el despliegue.
+- [ ] Confirmar disponibilidad pública tras finalizar el despliegue: la solicitud de publicación no confirma que haya terminado.
 
 
 ## Reclamo de regalos: acceso y activación encadenada
