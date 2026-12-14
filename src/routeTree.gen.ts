@@ -103,6 +103,7 @@ import { Route as BlogHistoria1400BitcoinInfluencerRadioRouteImport } from './ro
 import { Route as BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRouteImport } from './routes/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
 import { Route as BlogLiquidezConcentradaRouteImport } from './routes/blog/liquidez-concentrada'
 import { Route as BlogLiquidezDiariaVsPlazosFijosRouteImport } from './routes/blog/liquidez-diaria-vs-plazos-fijos'
+import { Route as BlogLlcWyomingVsPuertoRicoPrivacidadRouteImport } from './routes/blog/llc-wyoming-vs-puerto-rico-privacidad'
 import { Route as BlogMejoresInteresesAhorroPuertoRicoRouteImport } from './routes/blog/mejores-intereses-ahorro-puerto-rico'
 import { Route as BlogMejoresRegalosDigitalesNavidadRouteImport } from './routes/blog/mejores-regalos-digitales-navidad'
 import { Route as BlogMeteoraHistoriaYComoFuncionaRouteImport } from './routes/blog/meteora-historia-y-como-funciona'
@@ -275,6 +276,7 @@ import { Route as EnBlogWhatIsSelfCustodyCryptoRouteImport } from './routes/en/b
 import { Route as EnBlogWhatToDoAfterWinningAtACasinoRouteImport } from './routes/en/blog/what-to-do-after-winning-at-a-casino'
 import { Route as EnBlogWhyIsTheAprSoHighRouteImport } from './routes/en/blog/why-is-the-apr-so-high'
 import { Route as EnBlogWithdrawBitcoinToCashAppRouteImport } from './routes/en/blog/withdraw-bitcoin-to-cash-app'
+import { Route as EnBlogWyomingLlcVsPuertoRicoPrivacyRouteImport } from './routes/en/blog/wyoming-llc-vs-puerto-rico-privacy'
 import { Route as EnGuidesIndexRouteImport } from './routes/en/guides/index'
 import { Route as EnGuidesAddDollarsWithCoinbaseRouteImport } from './routes/en/guides/add-dollars-with-coinbase'
 import { Route as EnGuidesAvoidInvestmentScamsRouteImport } from './routes/en/guides/avoid-investment-scams'
@@ -842,6 +844,12 @@ const BlogLiquidezDiariaVsPlazosFijosRoute =
   BlogLiquidezDiariaVsPlazosFijosRouteImport.update({
     id: '/blog/liquidez-diaria-vs-plazos-fijos',
     path: '/blog/liquidez-diaria-vs-plazos-fijos',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogLlcWyomingVsPuertoRicoPrivacidadRoute =
+  BlogLlcWyomingVsPuertoRicoPrivacidadRouteImport.update({
+    id: '/blog/llc-wyoming-vs-puerto-rico-privacidad',
+    path: '/blog/llc-wyoming-vs-puerto-rico-privacidad',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogMejoresInteresesAhorroPuertoRicoRoute =
@@ -1831,6 +1839,12 @@ const EnBlogWithdrawBitcoinToCashAppRoute =
     path: '/en/blog/withdraw-bitcoin-to-cash-app',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogWyomingLlcVsPuertoRicoPrivacyRoute =
+  EnBlogWyomingLlcVsPuertoRicoPrivacyRouteImport.update({
+    id: '/en/blog/wyoming-llc-vs-puerto-rico-privacy',
+    path: '/en/blog/wyoming-llc-vs-puerto-rico-privacy',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnGuidesIndexRoute = EnGuidesIndexRouteImport.update({
   id: '/en/guides/',
   path: '/en/guides/',
@@ -2194,6 +2208,7 @@ export interface FileRoutesByFullPath {
   '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico': typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/liquidez-diaria-vs-plazos-fijos': typeof BlogLiquidezDiariaVsPlazosFijosRoute
+  '/blog/llc-wyoming-vs-puerto-rico-privacidad': typeof BlogLlcWyomingVsPuertoRicoPrivacidadRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/mejores-regalos-digitales-navidad': typeof BlogMejoresRegalosDigitalesNavidadRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -2366,6 +2381,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/what-to-do-after-winning-at-a-casino': typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
   '/en/blog/why-is-the-apr-so-high': typeof EnBlogWhyIsTheAprSoHighRoute
   '/en/blog/withdraw-bitcoin-to-cash-app': typeof EnBlogWithdrawBitcoinToCashAppRoute
+  '/en/blog/wyoming-llc-vs-puerto-rico-privacy': typeof EnBlogWyomingLlcVsPuertoRicoPrivacyRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -2509,6 +2525,7 @@ export interface FileRoutesByTo {
   '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico': typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/liquidez-diaria-vs-plazos-fijos': typeof BlogLiquidezDiariaVsPlazosFijosRoute
+  '/blog/llc-wyoming-vs-puerto-rico-privacidad': typeof BlogLlcWyomingVsPuertoRicoPrivacidadRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/mejores-regalos-digitales-navidad': typeof BlogMejoresRegalosDigitalesNavidadRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -2681,6 +2698,7 @@ export interface FileRoutesByTo {
   '/en/blog/what-to-do-after-winning-at-a-casino': typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
   '/en/blog/why-is-the-apr-so-high': typeof EnBlogWhyIsTheAprSoHighRoute
   '/en/blog/withdraw-bitcoin-to-cash-app': typeof EnBlogWithdrawBitcoinToCashAppRoute
+  '/en/blog/wyoming-llc-vs-puerto-rico-privacy': typeof EnBlogWyomingLlcVsPuertoRicoPrivacyRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -2825,6 +2843,7 @@ export interface FileRoutesById {
   '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico': typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/liquidez-diaria-vs-plazos-fijos': typeof BlogLiquidezDiariaVsPlazosFijosRoute
+  '/blog/llc-wyoming-vs-puerto-rico-privacidad': typeof BlogLlcWyomingVsPuertoRicoPrivacidadRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/mejores-regalos-digitales-navidad': typeof BlogMejoresRegalosDigitalesNavidadRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -2997,6 +3016,7 @@ export interface FileRoutesById {
   '/en/blog/what-to-do-after-winning-at-a-casino': typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
   '/en/blog/why-is-the-apr-so-high': typeof EnBlogWhyIsTheAprSoHighRoute
   '/en/blog/withdraw-bitcoin-to-cash-app': typeof EnBlogWithdrawBitcoinToCashAppRoute
+  '/en/blog/wyoming-llc-vs-puerto-rico-privacy': typeof EnBlogWyomingLlcVsPuertoRicoPrivacyRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -3142,6 +3162,7 @@ export interface FileRouteTypes {
     | '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
     | '/blog/liquidez-concentrada'
     | '/blog/liquidez-diaria-vs-plazos-fijos'
+    | '/blog/llc-wyoming-vs-puerto-rico-privacidad'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/mejores-regalos-digitales-navidad'
     | '/blog/meteora-historia-y-como-funciona'
@@ -3314,6 +3335,7 @@ export interface FileRouteTypes {
     | '/en/blog/what-to-do-after-winning-at-a-casino'
     | '/en/blog/why-is-the-apr-so-high'
     | '/en/blog/withdraw-bitcoin-to-cash-app'
+    | '/en/blog/wyoming-llc-vs-puerto-rico-privacy'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
     | '/en/guides/bitcoin-coinbase-cash-app'
@@ -3457,6 +3479,7 @@ export interface FileRouteTypes {
     | '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
     | '/blog/liquidez-concentrada'
     | '/blog/liquidez-diaria-vs-plazos-fijos'
+    | '/blog/llc-wyoming-vs-puerto-rico-privacidad'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/mejores-regalos-digitales-navidad'
     | '/blog/meteora-historia-y-como-funciona'
@@ -3629,6 +3652,7 @@ export interface FileRouteTypes {
     | '/en/blog/what-to-do-after-winning-at-a-casino'
     | '/en/blog/why-is-the-apr-so-high'
     | '/en/blog/withdraw-bitcoin-to-cash-app'
+    | '/en/blog/wyoming-llc-vs-puerto-rico-privacy'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
     | '/en/guides/bitcoin-coinbase-cash-app'
@@ -3772,6 +3796,7 @@ export interface FileRouteTypes {
     | '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
     | '/blog/liquidez-concentrada'
     | '/blog/liquidez-diaria-vs-plazos-fijos'
+    | '/blog/llc-wyoming-vs-puerto-rico-privacidad'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/mejores-regalos-digitales-navidad'
     | '/blog/meteora-historia-y-como-funciona'
@@ -3944,6 +3969,7 @@ export interface FileRouteTypes {
     | '/en/blog/what-to-do-after-winning-at-a-casino'
     | '/en/blog/why-is-the-apr-so-high'
     | '/en/blog/withdraw-bitcoin-to-cash-app'
+    | '/en/blog/wyoming-llc-vs-puerto-rico-privacy'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
     | '/en/guides/bitcoin-coinbase-cash-app'
@@ -4088,6 +4114,7 @@ export interface RootRouteChildren {
   BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute: typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   BlogLiquidezConcentradaRoute: typeof BlogLiquidezConcentradaRoute
   BlogLiquidezDiariaVsPlazosFijosRoute: typeof BlogLiquidezDiariaVsPlazosFijosRoute
+  BlogLlcWyomingVsPuertoRicoPrivacidadRoute: typeof BlogLlcWyomingVsPuertoRicoPrivacidadRoute
   BlogMejoresInteresesAhorroPuertoRicoRoute: typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   BlogMejoresRegalosDigitalesNavidadRoute: typeof BlogMejoresRegalosDigitalesNavidadRoute
   BlogMeteoraHistoriaYComoFuncionaRoute: typeof BlogMeteoraHistoriaYComoFuncionaRoute
@@ -4260,6 +4287,7 @@ export interface RootRouteChildren {
   EnBlogWhatToDoAfterWinningAtACasinoRoute: typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
   EnBlogWhyIsTheAprSoHighRoute: typeof EnBlogWhyIsTheAprSoHighRoute
   EnBlogWithdrawBitcoinToCashAppRoute: typeof EnBlogWithdrawBitcoinToCashAppRoute
+  EnBlogWyomingLlcVsPuertoRicoPrivacyRoute: typeof EnBlogWyomingLlcVsPuertoRicoPrivacyRoute
   EnGuidesAddDollarsWithCoinbaseRoute: typeof EnGuidesAddDollarsWithCoinbaseRoute
   EnGuidesAvoidInvestmentScamsRoute: typeof EnGuidesAvoidInvestmentScamsRoute
   EnGuidesBitcoinCoinbaseCashAppRoute: typeof EnGuidesBitcoinCoinbaseCashAppRoute
@@ -4968,6 +4996,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/liquidez-diaria-vs-plazos-fijos'
       fullPath: '/blog/liquidez-diaria-vs-plazos-fijos'
       preLoaderRoute: typeof BlogLiquidezDiariaVsPlazosFijosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/llc-wyoming-vs-puerto-rico-privacidad': {
+      id: '/blog/llc-wyoming-vs-puerto-rico-privacidad'
+      path: '/blog/llc-wyoming-vs-puerto-rico-privacidad'
+      fullPath: '/blog/llc-wyoming-vs-puerto-rico-privacidad'
+      preLoaderRoute: typeof BlogLlcWyomingVsPuertoRicoPrivacidadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/mejores-intereses-ahorro-puerto-rico': {
@@ -6174,6 +6209,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogWithdrawBitcoinToCashAppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/wyoming-llc-vs-puerto-rico-privacy': {
+      id: '/en/blog/wyoming-llc-vs-puerto-rico-privacy'
+      path: '/en/blog/wyoming-llc-vs-puerto-rico-privacy'
+      fullPath: '/en/blog/wyoming-llc-vs-puerto-rico-privacy'
+      preLoaderRoute: typeof EnBlogWyomingLlcVsPuertoRicoPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/guides/': {
       id: '/en/guides/'
       path: '/en/guides'
@@ -6630,6 +6672,8 @@ const rootRouteChildren: RootRouteChildren = {
     BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute,
   BlogLiquidezConcentradaRoute: BlogLiquidezConcentradaRoute,
   BlogLiquidezDiariaVsPlazosFijosRoute: BlogLiquidezDiariaVsPlazosFijosRoute,
+  BlogLlcWyomingVsPuertoRicoPrivacidadRoute:
+    BlogLlcWyomingVsPuertoRicoPrivacidadRoute,
   BlogMejoresInteresesAhorroPuertoRicoRoute:
     BlogMejoresInteresesAhorroPuertoRicoRoute,
   BlogMejoresRegalosDigitalesNavidadRoute:
@@ -6877,6 +6921,8 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogWhatToDoAfterWinningAtACasinoRoute,
   EnBlogWhyIsTheAprSoHighRoute: EnBlogWhyIsTheAprSoHighRoute,
   EnBlogWithdrawBitcoinToCashAppRoute: EnBlogWithdrawBitcoinToCashAppRoute,
+  EnBlogWyomingLlcVsPuertoRicoPrivacyRoute:
+    EnBlogWyomingLlcVsPuertoRicoPrivacyRoute,
   EnGuidesAddDollarsWithCoinbaseRoute: EnGuidesAddDollarsWithCoinbaseRoute,
   EnGuidesAvoidInvestmentScamsRoute: EnGuidesAvoidInvestmentScamsRoute,
   EnGuidesBitcoinCoinbaseCashAppRoute: EnGuidesBitcoinCoinbaseCashAppRoute,

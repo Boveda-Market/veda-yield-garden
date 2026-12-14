@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/llc-wyoming-vs-puerto-rico-privacidad", toEn: "/en/blog/wyoming-llc-vs-puerto-rico-privacy", date: "2026-12-14", minutes: 6, author: "sofia",
+    category: "Seguridad", categoryEn: "Security",
+    title: "Tu dirección en Google por abrir un negocio: la privacidad de una LLC en Wyoming frente a Puerto Rico",
+    titleEn: "Your Home Address on Google for Opening a Business: Wyoming LLC Privacy vs. Puerto Rico",
+    desc: "Qué datos quedan públicos al registrar una LLC, cómo funciona el anonimato de Wyoming con agente registrado, cuánto cuesta y cuándo Puerto Rico sigue siendo obligatorio.",
+    descEn: "What data becomes public when you register an LLC, how Wyoming anonymity works with a registered agent, what it costs and when Puerto Rico is still required.",
+  },
+  {
     to: "/blog/plan-401k-bloqueado-retiro-puerto-rico", toEn: "/en/blog/401k-blackout-retirement-savings", date: "2026-12-12", minutes: 6, author: "sofia",
     category: "Ahorro", categoryEn: "Savings",
     title: "¿Tu plan 401(k) es realmente tuyo? Lo que el bloqueo de Liberty Energy revela sobre tu dinero de retiro",

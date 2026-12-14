@@ -9,6 +9,7 @@ import poolCover from "@/assets/blog/ink-pool.jpg.asset.json";
 import privacyCover from "@/assets/blog/ink-privacy.jpg.asset.json";
 import swingsCover from "@/assets/blog/ink-swings.jpg.asset.json";
 import moneyMarketCover from "@/assets/blog/money-market-digital-vaults-cover.jpg.asset.json";
+import llcPrivacyCover from "@/assets/blog/llc-wyoming-privacy.jpg.asset.json";
 import blackout401kCover from "@/assets/blog/retiro-401k-bloqueo.jpg.asset.json";
 import fedRateCover from "@/assets/blog/fed-rate-hike-savings-cover.jpg.asset.json";
 import christmasGiftsCover from "@/assets/blog/digital-christmas-gifts.jpg.asset.json";
@@ -89,9 +90,10 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/llc-wyoming-vs-puerto-rico-privacidad": "llcprivacy",
   "/blog/plan-401k-bloqueado-retiro-puerto-rico": "blackout401k",
   "/blog/mejores-regalos-digitales-navidad": "christmasgifts",
   "/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales": "fedrate",
@@ -182,6 +184,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  llcprivacy: {
+    url: llcPrivacyCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una mujer trabaja en su laptop en la mesa de la cocina; a un lado, una lupa examina la foto de una casa en un registro público; al otro, un sobre cerrado con candado y un sello de montañas y llanuras.",
+    altEn: "Ink-and-watercolor illustration: a woman works on her laptop at the kitchen table; on one side a magnifying glass examines a house photo on a public registry; on the other, an envelope sealed with a padlock and a mountains-and-plains stamp.",
+    capEs: "Escena ilustrativa sobre privacidad corporativa; no representa a una persona ni a un registro real.",
+    capEn: "Illustrative scene about business privacy; not a real person or registry.",
+  },
   blackout401k: {
     url: blackout401kCover.url, width: 1792, height: 1008,
     altEs: "Ilustración en tinta y acuarela: un trabajador puertorriqueño mira preocupado un celular con un candado sobre su plan de retiro, junto a una carta con el sello «BLACKOUT» y una pequeña bóveda transparente con su llave puesta.",
