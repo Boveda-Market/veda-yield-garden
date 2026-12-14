@@ -126,6 +126,7 @@ import { Route as BlogQuePidenParaUnPrestamoRapidoPuertoRicoRouteImport } from '
 import { Route as BlogQueSignificaScamLikelyEstafasDefiRouteImport } from './routes/blog/que-significa-scam-likely-estafas-defi'
 import { Route as BlogRepararCreditoGratisPuertoRicoRouteImport } from './routes/blog/reparar-credito-gratis-puerto-rico'
 import { Route as BlogReservaEstrategicaBitcoinDesde20DolaresRouteImport } from './routes/blog/reserva-estrategica-bitcoin-desde-20-dolares'
+import { Route as BlogReservasBitcoinGobiernosEmpresasPersonalRouteImport } from './routes/blog/reservas-bitcoin-gobiernos-empresas-personal'
 import { Route as BlogRetirarBitcoinACashAppRouteImport } from './routes/blog/retirar-bitcoin-a-cash-app'
 import { Route as BlogSeguridadDefiPerdidaImpermanenteLlavesRouteImport } from './routes/blog/seguridad-defi-perdida-impermanente-llaves'
 import { Route as BlogSenalesEstafaPrestamoPuertoRicoRouteImport } from './routes/blog/senales-estafa-prestamo-puerto-rico'
@@ -204,6 +205,7 @@ import { Route as EnBlogBitcoinFearAndHoldingRouteImport } from './routes/en/blo
 import { Route as EnBlogBitcoinPriceVolatilityVaultFeesRouteImport } from './routes/en/blog/bitcoin-price-volatility-vault-fees'
 import { Route as EnBlogBitcoinPrivacy35CentsRouteImport } from './routes/en/blog/bitcoin-privacy-35-cents'
 import { Route as EnBlogBitcoinQuantumComputerSafetyRouteImport } from './routes/en/blog/bitcoin-quantum-computer-safety'
+import { Route as EnBlogBitcoinReservesGovernmentsCompaniesPersonalRouteImport } from './routes/en/blog/bitcoin-reserves-governments-companies-personal'
 import { Route as EnBlogBitcoinToUsDollarExchangeRouteImport } from './routes/en/blog/bitcoin-to-us-dollar-exchange'
 import { Route as EnBlogBitcoinVsCbbtcQuantumSecurityRouteImport } from './routes/en/blog/bitcoin-vs-cbbtc-quantum-security'
 import { Route as EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20RouteImport } from './routes/en/blog/bitcoin-without-crypto-know-how-reserve-from-20'
@@ -983,6 +985,12 @@ const BlogReservaEstrategicaBitcoinDesde20DolaresRoute =
     path: '/blog/reserva-estrategica-bitcoin-desde-20-dolares',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogReservasBitcoinGobiernosEmpresasPersonalRoute =
+  BlogReservasBitcoinGobiernosEmpresasPersonalRouteImport.update({
+    id: '/blog/reservas-bitcoin-gobiernos-empresas-personal',
+    path: '/blog/reservas-bitcoin-gobiernos-empresas-personal',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogRetirarBitcoinACashAppRoute =
   BlogRetirarBitcoinACashAppRouteImport.update({
     id: '/blog/retirar-bitcoin-a-cash-app',
@@ -1409,6 +1417,12 @@ const EnBlogBitcoinQuantumComputerSafetyRoute =
   EnBlogBitcoinQuantumComputerSafetyRouteImport.update({
     id: '/en/blog/bitcoin-quantum-computer-safety',
     path: '/en/blog/bitcoin-quantum-computer-safety',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogBitcoinReservesGovernmentsCompaniesPersonalRoute =
+  EnBlogBitcoinReservesGovernmentsCompaniesPersonalRouteImport.update({
+    id: '/en/blog/bitcoin-reserves-governments-companies-personal',
+    path: '/en/blog/bitcoin-reserves-governments-companies-personal',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogBitcoinToUsDollarExchangeRoute =
@@ -2231,6 +2245,7 @@ export interface FileRoutesByFullPath {
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/reparar-credito-gratis-puerto-rico': typeof BlogRepararCreditoGratisPuertoRicoRoute
   '/blog/reserva-estrategica-bitcoin-desde-20-dolares': typeof BlogReservaEstrategicaBitcoinDesde20DolaresRoute
+  '/blog/reservas-bitcoin-gobiernos-empresas-personal': typeof BlogReservasBitcoinGobiernosEmpresasPersonalRoute
   '/blog/retirar-bitcoin-a-cash-app': typeof BlogRetirarBitcoinACashAppRoute
   '/blog/seguridad-defi-perdida-impermanente-llaves': typeof BlogSeguridadDefiPerdidaImpermanenteLlavesRoute
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
@@ -2309,6 +2324,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/bitcoin-price-volatility-vault-fees': typeof EnBlogBitcoinPriceVolatilityVaultFeesRoute
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
   '/en/blog/bitcoin-quantum-computer-safety': typeof EnBlogBitcoinQuantumComputerSafetyRoute
+  '/en/blog/bitcoin-reserves-governments-companies-personal': typeof EnBlogBitcoinReservesGovernmentsCompaniesPersonalRoute
   '/en/blog/bitcoin-to-us-dollar-exchange': typeof EnBlogBitcoinToUsDollarExchangeRoute
   '/en/blog/bitcoin-vs-cbbtc-quantum-security': typeof EnBlogBitcoinVsCbbtcQuantumSecurityRoute
   '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20': typeof EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route
@@ -2548,6 +2564,7 @@ export interface FileRoutesByTo {
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/reparar-credito-gratis-puerto-rico': typeof BlogRepararCreditoGratisPuertoRicoRoute
   '/blog/reserva-estrategica-bitcoin-desde-20-dolares': typeof BlogReservaEstrategicaBitcoinDesde20DolaresRoute
+  '/blog/reservas-bitcoin-gobiernos-empresas-personal': typeof BlogReservasBitcoinGobiernosEmpresasPersonalRoute
   '/blog/retirar-bitcoin-a-cash-app': typeof BlogRetirarBitcoinACashAppRoute
   '/blog/seguridad-defi-perdida-impermanente-llaves': typeof BlogSeguridadDefiPerdidaImpermanenteLlavesRoute
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
@@ -2626,6 +2643,7 @@ export interface FileRoutesByTo {
   '/en/blog/bitcoin-price-volatility-vault-fees': typeof EnBlogBitcoinPriceVolatilityVaultFeesRoute
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
   '/en/blog/bitcoin-quantum-computer-safety': typeof EnBlogBitcoinQuantumComputerSafetyRoute
+  '/en/blog/bitcoin-reserves-governments-companies-personal': typeof EnBlogBitcoinReservesGovernmentsCompaniesPersonalRoute
   '/en/blog/bitcoin-to-us-dollar-exchange': typeof EnBlogBitcoinToUsDollarExchangeRoute
   '/en/blog/bitcoin-vs-cbbtc-quantum-security': typeof EnBlogBitcoinVsCbbtcQuantumSecurityRoute
   '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20': typeof EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route
@@ -2866,6 +2884,7 @@ export interface FileRoutesById {
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   '/blog/reparar-credito-gratis-puerto-rico': typeof BlogRepararCreditoGratisPuertoRicoRoute
   '/blog/reserva-estrategica-bitcoin-desde-20-dolares': typeof BlogReservaEstrategicaBitcoinDesde20DolaresRoute
+  '/blog/reservas-bitcoin-gobiernos-empresas-personal': typeof BlogReservasBitcoinGobiernosEmpresasPersonalRoute
   '/blog/retirar-bitcoin-a-cash-app': typeof BlogRetirarBitcoinACashAppRoute
   '/blog/seguridad-defi-perdida-impermanente-llaves': typeof BlogSeguridadDefiPerdidaImpermanenteLlavesRoute
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
@@ -2944,6 +2963,7 @@ export interface FileRoutesById {
   '/en/blog/bitcoin-price-volatility-vault-fees': typeof EnBlogBitcoinPriceVolatilityVaultFeesRoute
   '/en/blog/bitcoin-privacy-35-cents': typeof EnBlogBitcoinPrivacy35CentsRoute
   '/en/blog/bitcoin-quantum-computer-safety': typeof EnBlogBitcoinQuantumComputerSafetyRoute
+  '/en/blog/bitcoin-reserves-governments-companies-personal': typeof EnBlogBitcoinReservesGovernmentsCompaniesPersonalRoute
   '/en/blog/bitcoin-to-us-dollar-exchange': typeof EnBlogBitcoinToUsDollarExchangeRoute
   '/en/blog/bitcoin-vs-cbbtc-quantum-security': typeof EnBlogBitcoinVsCbbtcQuantumSecurityRoute
   '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20': typeof EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route
@@ -3185,6 +3205,7 @@ export interface FileRouteTypes {
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/reparar-credito-gratis-puerto-rico'
     | '/blog/reserva-estrategica-bitcoin-desde-20-dolares'
+    | '/blog/reservas-bitcoin-gobiernos-empresas-personal'
     | '/blog/retirar-bitcoin-a-cash-app'
     | '/blog/seguridad-defi-perdida-impermanente-llaves'
     | '/blog/senales-estafa-prestamo-puerto-rico'
@@ -3263,6 +3284,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-price-volatility-vault-fees'
     | '/en/blog/bitcoin-privacy-35-cents'
     | '/en/blog/bitcoin-quantum-computer-safety'
+    | '/en/blog/bitcoin-reserves-governments-companies-personal'
     | '/en/blog/bitcoin-to-us-dollar-exchange'
     | '/en/blog/bitcoin-vs-cbbtc-quantum-security'
     | '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20'
@@ -3502,6 +3524,7 @@ export interface FileRouteTypes {
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/reparar-credito-gratis-puerto-rico'
     | '/blog/reserva-estrategica-bitcoin-desde-20-dolares'
+    | '/blog/reservas-bitcoin-gobiernos-empresas-personal'
     | '/blog/retirar-bitcoin-a-cash-app'
     | '/blog/seguridad-defi-perdida-impermanente-llaves'
     | '/blog/senales-estafa-prestamo-puerto-rico'
@@ -3580,6 +3603,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-price-volatility-vault-fees'
     | '/en/blog/bitcoin-privacy-35-cents'
     | '/en/blog/bitcoin-quantum-computer-safety'
+    | '/en/blog/bitcoin-reserves-governments-companies-personal'
     | '/en/blog/bitcoin-to-us-dollar-exchange'
     | '/en/blog/bitcoin-vs-cbbtc-quantum-security'
     | '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20'
@@ -3819,6 +3843,7 @@ export interface FileRouteTypes {
     | '/blog/que-significa-scam-likely-estafas-defi'
     | '/blog/reparar-credito-gratis-puerto-rico'
     | '/blog/reserva-estrategica-bitcoin-desde-20-dolares'
+    | '/blog/reservas-bitcoin-gobiernos-empresas-personal'
     | '/blog/retirar-bitcoin-a-cash-app'
     | '/blog/seguridad-defi-perdida-impermanente-llaves'
     | '/blog/senales-estafa-prestamo-puerto-rico'
@@ -3897,6 +3922,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-price-volatility-vault-fees'
     | '/en/blog/bitcoin-privacy-35-cents'
     | '/en/blog/bitcoin-quantum-computer-safety'
+    | '/en/blog/bitcoin-reserves-governments-companies-personal'
     | '/en/blog/bitcoin-to-us-dollar-exchange'
     | '/en/blog/bitcoin-vs-cbbtc-quantum-security'
     | '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20'
@@ -4137,6 +4163,7 @@ export interface RootRouteChildren {
   BlogQueSignificaScamLikelyEstafasDefiRoute: typeof BlogQueSignificaScamLikelyEstafasDefiRoute
   BlogRepararCreditoGratisPuertoRicoRoute: typeof BlogRepararCreditoGratisPuertoRicoRoute
   BlogReservaEstrategicaBitcoinDesde20DolaresRoute: typeof BlogReservaEstrategicaBitcoinDesde20DolaresRoute
+  BlogReservasBitcoinGobiernosEmpresasPersonalRoute: typeof BlogReservasBitcoinGobiernosEmpresasPersonalRoute
   BlogRetirarBitcoinACashAppRoute: typeof BlogRetirarBitcoinACashAppRoute
   BlogSeguridadDefiPerdidaImpermanenteLlavesRoute: typeof BlogSeguridadDefiPerdidaImpermanenteLlavesRoute
   BlogSenalesEstafaPrestamoPuertoRicoRoute: typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
@@ -4215,6 +4242,7 @@ export interface RootRouteChildren {
   EnBlogBitcoinPriceVolatilityVaultFeesRoute: typeof EnBlogBitcoinPriceVolatilityVaultFeesRoute
   EnBlogBitcoinPrivacy35CentsRoute: typeof EnBlogBitcoinPrivacy35CentsRoute
   EnBlogBitcoinQuantumComputerSafetyRoute: typeof EnBlogBitcoinQuantumComputerSafetyRoute
+  EnBlogBitcoinReservesGovernmentsCompaniesPersonalRoute: typeof EnBlogBitcoinReservesGovernmentsCompaniesPersonalRoute
   EnBlogBitcoinToUsDollarExchangeRoute: typeof EnBlogBitcoinToUsDollarExchangeRoute
   EnBlogBitcoinVsCbbtcQuantumSecurityRoute: typeof EnBlogBitcoinVsCbbtcQuantumSecurityRoute
   EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route: typeof EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route
@@ -5159,6 +5187,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogReservaEstrategicaBitcoinDesde20DolaresRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/reservas-bitcoin-gobiernos-empresas-personal': {
+      id: '/blog/reservas-bitcoin-gobiernos-empresas-personal'
+      path: '/blog/reservas-bitcoin-gobiernos-empresas-personal'
+      fullPath: '/blog/reservas-bitcoin-gobiernos-empresas-personal'
+      preLoaderRoute: typeof BlogReservasBitcoinGobiernosEmpresasPersonalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/retirar-bitcoin-a-cash-app': {
       id: '/blog/retirar-bitcoin-a-cash-app'
       path: '/blog/retirar-bitcoin-a-cash-app'
@@ -5703,6 +5738,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/bitcoin-quantum-computer-safety'
       fullPath: '/en/blog/bitcoin-quantum-computer-safety'
       preLoaderRoute: typeof EnBlogBitcoinQuantumComputerSafetyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/bitcoin-reserves-governments-companies-personal': {
+      id: '/en/blog/bitcoin-reserves-governments-companies-personal'
+      path: '/en/blog/bitcoin-reserves-governments-companies-personal'
+      fullPath: '/en/blog/bitcoin-reserves-governments-companies-personal'
+      preLoaderRoute: typeof EnBlogBitcoinReservesGovernmentsCompaniesPersonalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/bitcoin-to-us-dollar-exchange': {
@@ -6711,6 +6753,8 @@ const rootRouteChildren: RootRouteChildren = {
     BlogRepararCreditoGratisPuertoRicoRoute,
   BlogReservaEstrategicaBitcoinDesde20DolaresRoute:
     BlogReservaEstrategicaBitcoinDesde20DolaresRoute,
+  BlogReservasBitcoinGobiernosEmpresasPersonalRoute:
+    BlogReservasBitcoinGobiernosEmpresasPersonalRoute,
   BlogRetirarBitcoinACashAppRoute: BlogRetirarBitcoinACashAppRoute,
   BlogSeguridadDefiPerdidaImpermanenteLlavesRoute:
     BlogSeguridadDefiPerdidaImpermanenteLlavesRoute,
@@ -6802,6 +6846,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogBitcoinPrivacy35CentsRoute: EnBlogBitcoinPrivacy35CentsRoute,
   EnBlogBitcoinQuantumComputerSafetyRoute:
     EnBlogBitcoinQuantumComputerSafetyRoute,
+  EnBlogBitcoinReservesGovernmentsCompaniesPersonalRoute:
+    EnBlogBitcoinReservesGovernmentsCompaniesPersonalRoute,
   EnBlogBitcoinToUsDollarExchangeRoute: EnBlogBitcoinToUsDollarExchangeRoute,
   EnBlogBitcoinVsCbbtcQuantumSecurityRoute:
     EnBlogBitcoinVsCbbtcQuantumSecurityRoute,
