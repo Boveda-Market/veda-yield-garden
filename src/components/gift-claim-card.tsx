@@ -1,10 +1,10 @@
-import { Check, Gift, Mail, ShieldCheck, Sparkles } from "lucide-react";
+import { Check, Mail, ShieldCheck, Sparkles } from "lucide-react";
+import { DigitalGiftCard } from "@/components/digital-gift-card";
 import { ActionSuccess } from "@/components/action-success";
 import { Button } from "@/components/ui/button";
 import { GoogleButton } from "@/components/google-button";
 import { useT } from "@/lib/i18n";
 import type { PublicVaultGift } from "@/lib/vault-gifts";
-import trumpLogo from "@/assets/trump-logo.png";
 
 function GiftProgressBar({ value, text, label }: { value: number; text: string; label: string }) {
   return (
@@ -67,7 +67,6 @@ export function GiftClaimCard({
   onWallet: () => void;
 }) {
   const t = useT();
-  const vaultName = t(gift.vaultId === "trump" ? "Bóveda TRUMP" : "Bóveda Bitcoin");
   const amount = `$${(Number(gift.amountMicro) / 1e6).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const busy = phase !== "idle";
   const progress =
@@ -88,32 +87,18 @@ export function GiftClaimCard({
         };
   return (
     <section className="flex w-full flex-col gap-4" aria-label={t("Tu regalo")}>
-      <div className="gift-banner relative isolate overflow-hidden rounded-lg border border-gift-gold/60 px-6 py-7 text-center text-gift-foreground">
-        <span
-          aria-hidden
-          className="gift-banner-seal mx-auto grid size-14 place-items-center rounded-full border border-gift-gold/40 text-gift-gold"
-        >
-          <Gift size={28} strokeWidth={1.5} />
-        </span>
-        <p className="mt-4 text-sm text-gift-muted">
-          {t("{name} te envió un regalo", { name: gift.senderName || t("Un amigo") })}
-        </p>
-        <h1 className="mt-2 font-display text-4xl font-extrabold tabular-nums">{amount}</h1>
-        <p className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-gift-gold">
-          <img
-            src={gift.vaultId === "trump" ? trumpLogo : "/tokens/btc.svg"}
-            alt=""
-            width={22}
-            height={22}
-            className="size-[22px] shrink-0 object-contain"
-          />
-          {vaultName}
-        </p>
-        <p className="mt-4 break-words text-base leading-6">
-          {gift.message.trim() ||
-            t(gift.vaultId === "trump" ? "Un comienzo en TRUMP." : "Un comienzo en Bitcoin.")}
-        </p>
-      </div>
+      <h1 className="text-center font-display text-xl font-bold">
+        {t("Te regalaron un nuevo comienzo")}
+      </h1>
+      <DigitalGiftCard
+        amount={amount}
+        vaultId={gift.vaultId}
+        sender={gift.senderName || t("Un amigo")}
+        message={
+          gift.message.trim() ||
+          t(gift.vaultId === "trump" ? "Un comienzo en TRUMP." : "Un comienzo en Bitcoin.")
+        }
+      />
       {busy ? (
         <div className="grid gap-3">
           <ol aria-label={t("Progreso de tu regalo")} className="grid grid-cols-2 gap-2 text-xs">

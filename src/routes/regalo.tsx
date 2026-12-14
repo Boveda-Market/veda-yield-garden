@@ -10,8 +10,8 @@ export const Route = createFileRoute("/regalo")({
   validateSearch: (search: Record<string, unknown>): { v?: string } => (typeof search["v"] === "string" ? { v: search["v"] } : {}),
   head: ({ match }) => {
     const trump = match.search.v === "trump";
-    const title = trump ? "🎁 Te regalaron una Bóveda TRUMP" : "🎁 Te regalaron una Bóveda Bitcoin";
-    const description = "Alguien te regaló una Bóveda. Ábrela y reclámala gratis en segundos.";
+    const title = trump ? "🎁 Una tarjeta de regalo para tu Bóveda TRUMP" : "🎁 Una tarjeta de regalo para tu reserva de Bitcoin";
+    const description = "Recibe tu tarjeta de regalo digital y después activa tu Bóveda. El dinero no genera intereses mientras espera.";
     const image = SITE_URL + (trump ? trumpPreview : btcPreview).url;
     return { meta: [
       { title },

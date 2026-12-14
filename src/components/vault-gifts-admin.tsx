@@ -1,3 +1,4 @@
+import { DigitalGiftCard } from "@/components/digital-gift-card";
 import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useNavigate } from "@tanstack/react-router";
@@ -25,13 +26,22 @@ const usd = (micro: bigint | string) => `$${(Number(micro) / 1e6).toLocaleString
 
 function GiftEnvelope({ draft }: { draft: GiftDraft }) {
   const t = useT();
-  return <figure aria-label={t("Vista previa del regalo")} className="relative isolate overflow-hidden rounded-lg border border-invite-2/60 bg-invite-surface px-4 py-3 text-invite-foreground">
-    <svg aria-hidden viewBox="0 0 400 200" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 -z-10 h-full w-full text-invite-2/15"><path d="M0 0 200 112 400 0M0 200 160 105M400 200 240 105" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
-    <div className="flex items-start justify-between gap-3"><p className="max-w-[75%] break-words text-xs text-invite-muted">{draft.recipient.trim() ? t("Para {name}", { name: draft.recipient.trim() }) : t("Para alguien especial")}</p><Gift size={20} className="shrink-0 text-invite-2" /></div>
-    <p className="mt-1 font-display text-3xl font-bold tabular-nums">${/^\d+(\.\d{0,6})?$/.test(draft.amount) ? Number(draft.amount).toLocaleString("en-US", { maximumFractionDigits: 2 }) : "—"}</p>
-    <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-invite-2"><img src={draft.vault === "btc" ? "/tokens/btc.svg" : trumpLogo} alt="" width={16} height={16} />{t(draft.vault === "btc" ? "Bóveda Bitcoin" : "Bóveda TRUMP")}</p>
-    <figcaption className="mt-2 min-h-5 break-words text-sm leading-5">{draft.message.trim() || t(draft.vault === "btc" ? "Un comienzo en Bitcoin." : "Un comienzo en TRUMP.")}</figcaption>
-  </figure>;
+  return (
+    <DigitalGiftCard
+      compact
+      amount={
+        /^\d+(\.\d{0,6})?$/.test(draft.amount)
+          ? `$${Number(draft.amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+          : "$—"
+      }
+      vaultId={draft.vault}
+      recipient={draft.recipient.trim()}
+      message={
+        draft.message.trim() ||
+        t(draft.vault === "btc" ? "Un comienzo en Bitcoin." : "Un comienzo en TRUMP.")
+      }
+    />
+  );
 }
 
 const LINK_KEY = "boveda-gift-link:";
@@ -155,8 +165,8 @@ export function VaultGiftsAdmin({ compact = false, banner = false, list = false 
   const overview = <>
     <header className="border-b border-border pb-5">
       <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-primary"><ShieldCheck size={15} />{t("Solo tu cuenta · Dinero real")}</p>
-      {!compact && <h3 className="font-display text-2xl font-bold">{t("Regala una Bóveda")}</h3>}
-      <p className="mt-1 text-sm text-muted-foreground">{t("Regala una Bóveda desde $5 (más costos de red).")}</p>
+      {!compact && <h3 className="font-display text-2xl font-bold">{t("Regala una tarjeta digital")}</h3>}
+      <p className="mt-1 text-sm text-muted-foreground">{t("Envía una tarjeta de regalo digital desde $5 (más costos de red).")}</p>
       <ol className="mt-4 grid gap-2 text-sm leading-5 text-muted-foreground">
         <li className="flex gap-2"><span className="font-semibold text-primary">1.</span><p>{t("Elige el monto y la Bóveda: Bitcoin o TRUMP.")}</p></li>
         <li className="flex gap-2"><span className="font-semibold text-primary">2.</span><p>{t("Comparte el enlace: por WhatsApp, mensaje o desde tu propio correo.")}</p></li>
@@ -172,29 +182,29 @@ export function VaultGiftsAdmin({ compact = false, banner = false, list = false 
   </>;
 
   return <section className={compact ? "min-w-0" : "space-y-5"}>
-    {list ? (gifts.length > 0 ? giftList : <GiftListEmpty onStart={start} />) : compact && banner ? <Button variant="ghost" aria-label={t("Regala una Bóveda")} aria-haspopup="dialog" onClick={() => setOverviewOpen(true)} className="gift-banner group relative h-auto min-h-36 w-full justify-start gap-4 overflow-hidden whitespace-normal rounded-lg border border-gift-gold/60 p-4 text-left text-gift-foreground hover:text-gift-foreground sm:px-5">
+    {list ? (gifts.length > 0 ? giftList : <GiftListEmpty onStart={start} />) : compact && banner ? <Button variant="ghost" aria-label={t("Regala una tarjeta digital")} aria-haspopup="dialog" onClick={() => setOverviewOpen(true)} className="gift-banner group relative h-auto min-h-36 w-full justify-start gap-4 overflow-hidden whitespace-normal rounded-lg border border-gift-gold/60 p-4 text-left text-gift-foreground hover:text-gift-foreground sm:px-5">
       <span aria-hidden className="gift-banner-seal grid size-11 shrink-0 place-items-center rounded-lg border border-gift-gold/40 text-gift-gold sm:size-16"><Gift className="!size-6 sm:!size-8" strokeWidth={1.5} /></span>
       <span className="min-w-0 flex-1">
         <span className="inline-flex items-center rounded-full border border-gift-gold/40 bg-gift-gold/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gift-gold">{t("Hasta 60% en comisiones")}</span>
-        <span className="mt-1.5 block font-display text-lg font-extrabold leading-6 sm:text-2xl sm:leading-7">{t("Regala una Bóveda")}</span>
+        <span className="mt-1.5 block font-display text-lg font-extrabold leading-6 sm:text-2xl sm:leading-7">{t("Regala una tarjeta digital")}</span>
         <span className="mt-1 block text-xs leading-5 text-gift-muted">{t("Inicia a tu amigo desde $10. Él la reclama gratis y tú cobras hasta el 60% de las comisiones de su cuenta de por vida.")}</span>
         <span className="mt-2 inline-flex items-center gap-2 text-xs font-bold text-gift-gold">{t("Regalar y ganar comisiones")}<ArrowRight aria-hidden className="transition-transform motion-safe:group-hover:translate-x-1" /></span>
       </span>
-    </Button> : compact ? <Button variant="ghost" aria-label={t("Regala una Bóveda")} aria-haspopup="dialog" onClick={() => setOverviewOpen(true)} className="group h-auto min-h-20 w-full justify-start gap-3 whitespace-normal rounded-lg border border-invite-2/50 bg-invite-surface p-4 text-left text-invite-foreground hover:bg-invite-surface hover:text-invite-foreground">
+    </Button> : compact ? <Button variant="ghost" aria-label={t("Regala una tarjeta digital")} aria-haspopup="dialog" onClick={() => setOverviewOpen(true)} className="group h-auto min-h-20 w-full justify-start gap-3 whitespace-normal rounded-lg border border-invite-2/50 bg-invite-surface p-4 text-left text-invite-foreground hover:bg-invite-surface hover:text-invite-foreground">
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-invite-2/15 text-invite-2"><Gift aria-hidden className="size-6" /></span>
-      <span className="min-w-0 flex-1"><span className="block font-display text-lg font-extrabold">{t("Regala una Bóveda")}</span><span className="mt-0.5 block text-xs font-semibold leading-5 text-invite-muted">{t("Regala una Bóveda desde $5 (más costos de red).")}</span></span>
+      <span className="min-w-0 flex-1"><span className="block font-display text-lg font-extrabold">{t("Regala una tarjeta digital")}</span><span className="mt-0.5 block text-xs font-semibold leading-5 text-invite-muted">{t("Envía una tarjeta de regalo digital desde $5 (más costos de red).")}</span></span>
       <ArrowRight aria-hidden className="shrink-0 text-invite-2 transition-transform group-hover:translate-x-0.5" />
     </Button> : overview}
     {compact && !list && <Dialog open={overviewOpen} onOpenChange={setOverviewOpen}>
       <ActionSheetContent closeLabel={t("Cerrar")}>
-        <DialogHeader className="pr-8 text-left"><DialogTitle>{t("Regala una Bóveda")}</DialogTitle><DialogDescription className="sr-only">{t("Preparación y seguimiento privado")}</DialogDescription></DialogHeader>
+        <DialogHeader className="pr-8 text-left"><DialogTitle>{t("Regala una tarjeta digital")}</DialogTitle><DialogDescription className="sr-only">{t("Preparación y seguimiento privado")}</DialogDescription></DialogHeader>
         <div className="space-y-5">{overview}</div>
       </ActionSheetContent>
     </Dialog>}
 
     <Dialog open={open} onOpenChange={(value) => { if (!busy) setOpen(value); }}>
       <ActionSheetContent className="gap-2" closeLabel={t("Cerrar")}>
-        <DialogHeader className="pr-8 text-left"><DialogTitle>{t(done ? "¡Regalo listo!" : "Regala una Bóveda")}</DialogTitle><DialogDescription>{t("Solo tu cuenta · Dinero real")}</DialogDescription></DialogHeader>
+        <DialogHeader className="pr-8 text-left"><DialogTitle>{t(done ? "¡Regalo listo!" : "Regala una tarjeta digital")}</DialogTitle><DialogDescription>{t("Solo tu cuenta · Dinero real")}</DialogDescription></DialogHeader>
         {done ? <>
           <div className="flex items-center gap-2 text-sm font-semibold text-primary"><Check size={20} />{t("Pagado {total}. El regalo espera a tu amigo.", { total: usd(done.totalMicro) })}</div>
           <GiftEnvelope draft={asDraft(done)} />
@@ -252,19 +262,19 @@ function ShareSheet({ gift, onClose }: { gift: VaultGiftDto | null; onClose: () 
   const t = useT();
   const token = gift ? savedToken(gift.id) : null;
   const url = token && gift ? claimUrl(token, gift.vaultId) : null;
-  const text = gift && url ? t("Te regalé una Bóveda de {amount} en Bóveda Market 🎁 Reclámala gratis aquí: {url}", { amount: usd(gift.amountMicro), url }) : "";
-  const subject = t("Te regalé una Bóveda 🎁");
+  const text = gift && url ? t("Te envié una tarjeta de regalo de {amount} en Bóveda Market 🎁 Recíbela gratis aquí: {url}", { amount: usd(gift.amountMicro), url }) : "";
+  const subject = t("Una tarjeta de regalo para ti 🎁");
   const vaultName = gift?.vaultId === "trump" ? t("la Bóveda TRUMP") : t("la Bóveda Bitcoin");
   const dedication = gift ? (gift.message.trim() || t(gift.vaultId === "trump" ? "Un comienzo en TRUMP." : "Un comienzo en Bitcoin.")) : "";
   const emailBody = gift && url ? [
     t("¡Hola!"), "",
-    t("Te envié una Bóveda de regalo con {amount} en {vault} para que comiences a generar rendimientos en dólares.", { amount: usd(gift.amountMicro), vault: vaultName }), "",
+    t("Te envié una tarjeta de regalo digital de {amount} para activar {vault}. El dinero espera en dólares; todavía no genera intereses.", { amount: usd(gift.amountMicro), vault: vaultName }), "",
     t("Dedicatoria:"), `«${dedication}»`, "",
     t("👉 Reclámala gratis aquí:"), url, "",
     t("¿Cómo funciona?"),
     t("1. Abre el enlace (es gratis y no necesitas tarjeta)."),
     t("2. Entra con tu cuenta de Google en segundos."),
-    t("3. Tu Bóveda queda abierta y generando rendimientos en dólares."), "",
+    t("3. Recibe tu regalo y después elige continuar para activar tu Bóveda. Los intereses son variables y puedes perder capital."), "",
     "───────────────",
     t("Aviso de seguridad y privacidad:"),
     t("• Este enlace es de uso único y contiene un saldo reservado para ti."),

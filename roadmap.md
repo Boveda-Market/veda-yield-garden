@@ -4,7 +4,7 @@
 - [x] Verificar fuentes, distinguir orden ejecutiva/propuesta/ley y corregir el borrador financiero; generar portada y páginas ES/EN con enlaces internos.
 - [x] Lectura, portada, metadatos y enlaces comprobados ES/EN en celular y escritorio; ocho pruebas pasan, compilación correcta y revisión independiente sin hallazgos.
 - [x] Solicitar la publicación autorizada; el servicio programó el despliegue.
-- [ ] Confirmar disponibilidad pública tras finalizar el despliegue: la solicitud de publicación no confirma que haya terminado.
+- [x] Confirmar disponibilidad pública: el artículo devuelve HTTP 200.
 
 
 ## Reclamo de regalos: acceso y activación encadenada
@@ -218,3 +218,7 @@
 - [x] Incorporar el borrador aprobado ES/EN con fuentes, enlaces y portada editorial.
 - [x] Verificar navegación y lectura ES/EN en celular/escritorio: portada, metadatos, entrada desde Blog y salida enlazada, sin desbordes ni errores; 26 pruebas pasan.
 - [x] Solicitar publicación del artículo aprobado; finalización de despliegue no comprobada.
+
+## Tarjeta de regalo digital
+- [x] Presentación compartida para portada, envío y recepción; textos ES/EN sin cambiar custodia, permisos o firmas.
+- [x] 47 pruebas de regalos y portada aprobadas; portada ES/EN comprobada en celular y computadora, sin desbordes ni cambio a la portada principal. Recepción y activación con dinero real no verificadas: requieren regalo y sesión Privy autorizados.

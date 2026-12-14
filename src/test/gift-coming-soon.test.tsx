@@ -1,17 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 
-const session = { ready: true, authenticated: true, security: { email: "friend@example.com" } };
+const session = { ready: true, authenticated: false, security: { email: "friend@example.com" } };
 vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => session }));
 vi.mock("@/components/vault-gifts-admin", () => ({ VaultGiftsAdmin: () => <p>flujo real</p> }));
 
 import { WalletGiftPreview } from "@/components/wallet-gift-preview";
 
-describe("Regala una Bóveda para todos", () => {
-  it("other accounts see the banner and a coming-soon card, never the real flow", () => {
+describe("Regala una tarjeta digital para todos", () => {
+  it("signed-out visitors see the informational card, never the real flow", () => {
     render(<WalletGiftPreview banner />);
-    fireEvent.click(screen.getByRole("button", { name: "Regala una Bóveda" }));
-    expect(screen.getByText(/Muy pronto podrás enviar tu primera Bóveda/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Regala una tarjeta digital" }));
+    expect(screen.getByText(/Muy pronto podrás enviar la tuya/)).toBeTruthy();
     expect(screen.queryByText("flujo real")).toBeNull();
   });
 });

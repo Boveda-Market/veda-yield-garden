@@ -50,9 +50,9 @@ describe("home main action", () => {
   it("takes the gift page action directly to Regala una Bóveda", () => {
     render(
       <LanguageProvider forced="es">
-        <WelcomeFold hero={{ title: "Asegura el futuro de un ser querido con su propia reserva de Bitcoin.", sub: "Regala una reserva desde $10.", theme: "gift", cta: "Regalar una reserva" }} />
+        <WelcomeFold hero={{ title: "Asegura el futuro de un ser querido con su propia reserva de Bitcoin.", sub: "Regala una reserva desde $10.", theme: "gift", cta: "Regalar una tarjeta" }} />
       </LanguageProvider>,
     );
-    expect(screen.getByRole("link", { name: /Regalar una reserva/ })).toHaveAttribute("href", "/invita");
+    expect(screen.getByRole("link", { name: /Regalar una tarjeta/ })).toHaveAttribute("href", "/invita");
   });
 });

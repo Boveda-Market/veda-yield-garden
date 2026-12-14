@@ -1,5 +1,31 @@
 /** English strings for the homepage, wallet, portfolio, operation dialogs, affiliates and account redesigns. */
 export const extra: Record<string, string> = {
+  "Tarjeta de regalo digital": "Digital gift card",
+  "Ejemplo de tarjeta de regalo": "Gift card example",
+  Ejemplo: "Example",
+  "Para tu Bóveda TRUMP": "For your TRUMP vault",
+  "Para tu reserva de Bitcoin": "For your Bitcoin reserve",
+  "De {name}": "From {name}",
+  "Te regalaron un nuevo comienzo": "You received a new beginning",
+  "Regala una tarjeta digital": "Give a digital gift card",
+  "Regalar una tarjeta": "Give a gift card",
+  "Envía una tarjeta de regalo digital desde $5 (más costos de red).":
+    "Send a digital gift card from $5 (plus network costs).",
+  "Estamos preparando las tarjetas de regalo digitales. Muy pronto podrás enviar la tuya desde aquí.":
+    "We are preparing digital gift cards. Soon you will be able to send yours from here.",
+  "Regala una tarjeta digital. Un comienzo en Bitcoin.":
+    "Give a digital gift card. A new beginning in Bitcoin.",
+  "Desde $10 (más costos de red). Añade una dedicatoria y comparte el enlace. Tu ser querido recibe los dólares gratis y después puede activar su reserva, sin descargar nada.":
+    "From $10 (plus network costs). Add a personal message and share the link. Your loved one receives the dollars for free and can then activate their reserve, with no download.",
+  "Te envié una tarjeta de regalo de {amount} en Bóveda Market 🎁 Recíbela gratis aquí: {url}":
+    "I sent you a {amount} gift card on Bóveda Market 🎁 Receive it for free here: {url}",
+  "Una tarjeta de regalo para ti 🎁": "A gift card for you 🎁",
+  "Te envié una tarjeta de regalo digital de {amount} para activar {vault}. El dinero espera en dólares; todavía no genera intereses.":
+    "I sent you a {amount} digital gift card to activate {vault}. The money waits in dollars; it is not earning interest yet.",
+  "3. Recibe tu regalo y después elige continuar para activar tu Bóveda. Los intereses son variables y puedes perder capital.":
+    "3. Receive your gift, then choose to continue to activate your vault. Interest varies and you may lose capital.",
+
+
   "Intereses variables. Puedes perder capital.": "Interest varies. You may lose capital.",
   "Con Sofía": "With Sofía",
   "Reserva estratégica de Bitcoin": "Strategic Bitcoin reserve",
