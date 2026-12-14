@@ -81,6 +81,10 @@ export const gifts: Record<string, string> = {
   "Inicia a tu amigo desde $10. Él la reclama gratis y tú cobras hasta el 60% de las comisiones de su cuenta de por vida.":
     "Start your friend off from $10. They claim it for free and you earn up to 60% of the commissions on their account, for life.",
   "Regalar y ganar comisiones": "Gift and earn commissions",
+  "Regala una reserva personal estratégica de Bitcoin": "Give a strategic personal Bitcoin reserve",
+  "Obsequia desde $10 una reserva en Bóveda Market que genera intereses continuos. Tu amigo la activa gratis con su correo y tú cobras hasta el 60% de sus comisiones de por vida.":
+    "Gift a Bóveda Market reserve from $10 that earns continuous interest. Your friend activates it for free with their email and you earn up to 60% of their commissions for life.",
+  "Regalar reserva estratégica": "Give a strategic reserve",
   "Desde $5 (más costos de red). Tu amigo la reclama gratis.":
     "From $5 (plus network costs). Your friend claims it for free.",
   "Te faltan {amount} para enviar el regalo.": "You need {amount} more to send the gift.",

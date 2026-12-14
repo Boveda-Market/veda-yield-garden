@@ -17,7 +17,7 @@ afterEach(cleanup);
 describe("private gifts in the invitation center", () => {
   it("opens the administrator's live quote from Invita without creating a gift", async () => {
     render(<AffiliatePanel />);
-    fireEvent.click(await screen.findByRole("button", { name: "Regala una tarjeta digital" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Regala una reserva personal estratégica de Bitcoin" }));
     fireEvent.click(await screen.findByRole("button", { name: "Preparar regalo" }));
     await waitFor(() => expect(mock.quote).toHaveBeenCalledWith({ data: { vault: "btc", amount: "10" } }));
     expect(mock.create).not.toHaveBeenCalled();

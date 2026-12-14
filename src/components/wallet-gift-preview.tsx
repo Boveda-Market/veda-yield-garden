@@ -31,13 +31,13 @@ function GiftComingSoon() {
     t("Tu amigo la reclama gratis y queda vinculado a ti: cobras comisiones de por vida por sus operaciones."),
   ];
   return <>
-    <Button variant="ghost" aria-label={t("Regala una tarjeta digital")} aria-haspopup="dialog" onClick={() => setOpen(true)} className="gift-banner group relative h-auto min-h-36 w-full justify-start gap-4 overflow-hidden whitespace-normal rounded-lg border border-gift-gold/60 p-4 text-left text-gift-foreground hover:text-gift-foreground sm:px-5">
+    <Button variant="ghost" aria-label={t("Regala una reserva personal estratégica de Bitcoin")} aria-haspopup="dialog" onClick={() => setOpen(true)} className="gift-banner group relative h-auto min-h-36 w-full justify-start gap-4 overflow-hidden whitespace-normal rounded-lg border border-gift-gold/60 p-4 text-left text-gift-foreground hover:text-gift-foreground sm:px-5">
       <span aria-hidden className="gift-banner-seal grid size-11 shrink-0 place-items-center rounded-lg border border-gift-gold/40 text-gift-gold sm:size-16"><Gift className="!size-6 sm:!size-8" strokeWidth={1.5} /></span>
       <span className="min-w-0 flex-1">
         <span className="inline-block rounded-full border border-gift-gold/50 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-gift-gold">{t("Hasta 60% en comisiones")}</span>
-        <span className="mt-1.5 block font-display text-xl font-extrabold leading-tight">{t("Regala una tarjeta digital")}</span>
-        <span className="mt-1 block text-sm leading-5 text-gift-muted">{t("Inicia a tu amigo desde $10. Él la reclama gratis y tú cobras hasta el 60% de las comisiones de su cuenta de por vida.")}</span>
-        <span className="mt-2 block text-sm font-bold text-gift-gold">{t("Regalar y ganar comisiones")} →</span>
+        <span className="mt-1.5 block font-display text-xl font-extrabold leading-tight">{t("Regala una reserva personal estratégica de Bitcoin")}</span>
+        <span className="mt-1 block text-sm leading-5 text-gift-muted">{t("Obsequia desde $10 una reserva en Bóveda Market que genera intereses continuos. Tu amigo la activa gratis con su correo y tú cobras hasta el 60% de sus comisiones de por vida.")}</span>
+        <span className="mt-2 block text-sm font-bold text-gift-gold">{t("Regalar reserva estratégica")} →</span>
       </span>
     </Button>
     <Dialog open={open} onOpenChange={setOpen}>
