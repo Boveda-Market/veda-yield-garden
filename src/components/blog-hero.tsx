@@ -10,6 +10,7 @@ import privacyCover from "@/assets/blog/ink-privacy.jpg.asset.json";
 import swingsCover from "@/assets/blog/ink-swings.jpg.asset.json";
 import moneyMarketCover from "@/assets/blog/money-market-digital-vaults-cover.jpg.asset.json";
 import reservesCover from "@/assets/blog/bitcoin-reserves-editorial.jpg.asset.json";
+import predictionLeverageCover from "@/assets/blog/prediction-markets-vs-leverage.jpg.asset.json";
 import llcPrivacyCover from "@/assets/blog/llc-wyoming-privacy.jpg.asset.json";
 import blackout401kCover from "@/assets/blog/retiro-401k-bloqueo.jpg.asset.json";
 import fedRateCover from "@/assets/blog/fed-rate-hike-savings-cover.jpg.asset.json";
@@ -91,9 +92,10 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "institutionalreserve" | "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "predictionleverage" | "institutionalreserve" | "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/mercados-de-prediccion-vs-apalancamiento": "predictionleverage",
   "/blog/reservas-bitcoin-gobiernos-empresas-personal": "institutionalreserve",
   "/blog/llc-wyoming-vs-puerto-rico-privacidad": "llcprivacy",
   "/blog/plan-401k-bloqueado-retiro-puerto-rico": "blackout401k",
@@ -186,6 +188,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  predictionleverage: {
+    url: predictionLeverageCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una mujer pensativa en una mesa compara un reloj de arena con dos tarjetas de flecha arriba y flecha abajo y una pila corta de monedas, frente a una palanca que levanta una torre alta de monedas que se tambalea y deja caer algunas.",
+    altEn: "Ink-and-watercolor illustration: a thoughtful woman at a table compares an hourglass with two up-arrow and down-arrow cards and a short stack of coins against a lever lifting a tall, wobbling tower of coins that drops a few.",
+    capEs: "Escena conceptual: un resultado al final del tiempo frente a una posición amplificada; en ambas puedes perder todo lo que pones.",
+    capEn: "Conceptual scene: a result at the end of the clock versus an amplified position; in both you can lose everything you put in.",
+  },
   institutionalreserve: {
     url: reservesCover.url, width: 1792, height: 1008,
     altEs: "Ilustración en tinta y acuarela: una mujer planifica sus ahorros junto a frascos y una pequeña caja fuerte con una moneda de Bitcoin; al fondo, un edificio público, montañas y oficinas.",

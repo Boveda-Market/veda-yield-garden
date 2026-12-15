@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/mercados-de-prediccion-vs-apalancamiento", toEn: "/en/blog/prediction-markets-vs-leveraged-trading", date: "2026-12-15", minutes: 6, author: "research",
+    category: "Investigación y protocolos", categoryEn: "Research & protocols",
+    title: "Mercados de predicción vs. trading con apalancamiento: ¿dónde está realmente el riesgo?",
+    titleEn: "Prediction Markets vs. Leveraged Trading: Where Is the Risk, Really?",
+    desc: "En los dos puedes perder todo lo que pones, pero no de la misma forma. Cómo se decide una ronda de predicción, qué es una liquidación y tres preguntas antes de elegir.",
+    descEn: "In both you can lose everything you put in, but not in the same way. How a prediction round is decided, what a liquidation is and three questions before choosing.",
+  },
+  {
     to: "/blog/reservas-bitcoin-gobiernos-empresas-personal", toEn: "/en/blog/bitcoin-reserves-governments-companies-personal", date: "2026-12-14", minutes: 8, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Si los gobiernos y las empresas crean reservas de Bitcoin, ¿qué puedes aprender para la tuya?",

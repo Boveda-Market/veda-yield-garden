@@ -107,6 +107,7 @@ import { Route as BlogLiquidezDiariaVsPlazosFijosRouteImport } from './routes/bl
 import { Route as BlogLlcWyomingVsPuertoRicoPrivacidadRouteImport } from './routes/blog/llc-wyoming-vs-puerto-rico-privacidad'
 import { Route as BlogMejoresInteresesAhorroPuertoRicoRouteImport } from './routes/blog/mejores-intereses-ahorro-puerto-rico'
 import { Route as BlogMejoresRegalosDigitalesNavidadRouteImport } from './routes/blog/mejores-regalos-digitales-navidad'
+import { Route as BlogMercadosDePrediccionVsApalancamientoRouteImport } from './routes/blog/mercados-de-prediccion-vs-apalancamiento'
 import { Route as BlogMeteoraHistoriaYComoFuncionaRouteImport } from './routes/blog/meteora-historia-y-como-funciona'
 import { Route as BlogMiedoCaidaBitcoinHoldearRouteImport } from './routes/blog/miedo-caida-bitcoin-holdear'
 import { Route as BlogMitoHacerseMillonarioCriptoLeyesRouteImport } from './routes/blog/mito-hacerse-millonario-cripto-leyes'
@@ -250,6 +251,7 @@ import { Route as EnBlogMeteoraHistoryAndHowItWorksRouteImport } from './routes/
 import { Route as EnBlogMinimumBalanceFeeBankPuertoRicoRouteImport } from './routes/en/blog/minimum-balance-fee-bank-puerto-rico'
 import { Route as EnBlogMinimumToStartBitcoinRouteImport } from './routes/en/blog/minimum-to-start-bitcoin'
 import { Route as EnBlogMythGettingRichOvernightCryptoLawsRouteImport } from './routes/en/blog/myth-getting-rich-overnight-crypto-laws'
+import { Route as EnBlogPredictionMarketsVsLeveragedTradingRouteImport } from './routes/en/blog/prediction-markets-vs-leveraged-trading'
 import { Route as EnBlogQuickLoanDontBurnItBitcoinRouteImport } from './routes/en/blog/quick-loan-dont-burn-it-bitcoin'
 import { Route as EnBlogQuickLoanRequirementsPuertoRicoRouteImport } from './routes/en/blog/quick-loan-requirements-puerto-rico'
 import { Route as EnBlogRepairCreditFreePuertoRicoRouteImport } from './routes/en/blog/repair-credit-free-puerto-rico'
@@ -871,6 +873,12 @@ const BlogMejoresRegalosDigitalesNavidadRoute =
   BlogMejoresRegalosDigitalesNavidadRouteImport.update({
     id: '/blog/mejores-regalos-digitales-navidad',
     path: '/blog/mejores-regalos-digitales-navidad',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogMercadosDePrediccionVsApalancamientoRoute =
+  BlogMercadosDePrediccionVsApalancamientoRouteImport.update({
+    id: '/blog/mercados-de-prediccion-vs-apalancamiento',
+    path: '/blog/mercados-de-prediccion-vs-apalancamiento',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogMeteoraHistoriaYComoFuncionaRoute =
@@ -1689,6 +1697,12 @@ const EnBlogMythGettingRichOvernightCryptoLawsRoute =
     path: '/en/blog/myth-getting-rich-overnight-crypto-laws',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogPredictionMarketsVsLeveragedTradingRoute =
+  EnBlogPredictionMarketsVsLeveragedTradingRouteImport.update({
+    id: '/en/blog/prediction-markets-vs-leveraged-trading',
+    path: '/en/blog/prediction-markets-vs-leveraged-trading',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogQuickLoanDontBurnItBitcoinRoute =
   EnBlogQuickLoanDontBurnItBitcoinRouteImport.update({
     id: '/en/blog/quick-loan-dont-burn-it-bitcoin',
@@ -2238,6 +2252,7 @@ export interface FileRoutesByFullPath {
   '/blog/llc-wyoming-vs-puerto-rico-privacidad': typeof BlogLlcWyomingVsPuertoRicoPrivacidadRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/mejores-regalos-digitales-navidad': typeof BlogMejoresRegalosDigitalesNavidadRoute
+  '/blog/mercados-de-prediccion-vs-apalancamiento': typeof BlogMercadosDePrediccionVsApalancamientoRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
@@ -2381,6 +2396,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/minimum-balance-fee-bank-puerto-rico': typeof EnBlogMinimumBalanceFeeBankPuertoRicoRoute
   '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
+  '/en/blog/prediction-markets-vs-leveraged-trading': typeof EnBlogPredictionMarketsVsLeveragedTradingRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   '/en/blog/quick-loan-requirements-puerto-rico': typeof EnBlogQuickLoanRequirementsPuertoRicoRoute
   '/en/blog/repair-credit-free-puerto-rico': typeof EnBlogRepairCreditFreePuertoRicoRoute
@@ -2559,6 +2575,7 @@ export interface FileRoutesByTo {
   '/blog/llc-wyoming-vs-puerto-rico-privacidad': typeof BlogLlcWyomingVsPuertoRicoPrivacidadRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/mejores-regalos-digitales-navidad': typeof BlogMejoresRegalosDigitalesNavidadRoute
+  '/blog/mercados-de-prediccion-vs-apalancamiento': typeof BlogMercadosDePrediccionVsApalancamientoRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
@@ -2702,6 +2719,7 @@ export interface FileRoutesByTo {
   '/en/blog/minimum-balance-fee-bank-puerto-rico': typeof EnBlogMinimumBalanceFeeBankPuertoRicoRoute
   '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
+  '/en/blog/prediction-markets-vs-leveraged-trading': typeof EnBlogPredictionMarketsVsLeveragedTradingRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   '/en/blog/quick-loan-requirements-puerto-rico': typeof EnBlogQuickLoanRequirementsPuertoRicoRoute
   '/en/blog/repair-credit-free-puerto-rico': typeof EnBlogRepairCreditFreePuertoRicoRoute
@@ -2881,6 +2899,7 @@ export interface FileRoutesById {
   '/blog/llc-wyoming-vs-puerto-rico-privacidad': typeof BlogLlcWyomingVsPuertoRicoPrivacidadRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/mejores-regalos-digitales-navidad': typeof BlogMejoresRegalosDigitalesNavidadRoute
+  '/blog/mercados-de-prediccion-vs-apalancamiento': typeof BlogMercadosDePrediccionVsApalancamientoRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
@@ -3024,6 +3043,7 @@ export interface FileRoutesById {
   '/en/blog/minimum-balance-fee-bank-puerto-rico': typeof EnBlogMinimumBalanceFeeBankPuertoRicoRoute
   '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
+  '/en/blog/prediction-markets-vs-leveraged-trading': typeof EnBlogPredictionMarketsVsLeveragedTradingRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   '/en/blog/quick-loan-requirements-puerto-rico': typeof EnBlogQuickLoanRequirementsPuertoRicoRoute
   '/en/blog/repair-credit-free-puerto-rico': typeof EnBlogRepairCreditFreePuertoRicoRoute
@@ -3204,6 +3224,7 @@ export interface FileRouteTypes {
     | '/blog/llc-wyoming-vs-puerto-rico-privacidad'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/mejores-regalos-digitales-navidad'
+    | '/blog/mercados-de-prediccion-vs-apalancamiento'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
@@ -3347,6 +3368,7 @@ export interface FileRouteTypes {
     | '/en/blog/minimum-balance-fee-bank-puerto-rico'
     | '/en/blog/minimum-to-start-bitcoin'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
+    | '/en/blog/prediction-markets-vs-leveraged-trading'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
     | '/en/blog/quick-loan-requirements-puerto-rico'
     | '/en/blog/repair-credit-free-puerto-rico'
@@ -3525,6 +3547,7 @@ export interface FileRouteTypes {
     | '/blog/llc-wyoming-vs-puerto-rico-privacidad'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/mejores-regalos-digitales-navidad'
+    | '/blog/mercados-de-prediccion-vs-apalancamiento'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
@@ -3668,6 +3691,7 @@ export interface FileRouteTypes {
     | '/en/blog/minimum-balance-fee-bank-puerto-rico'
     | '/en/blog/minimum-to-start-bitcoin'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
+    | '/en/blog/prediction-markets-vs-leveraged-trading'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
     | '/en/blog/quick-loan-requirements-puerto-rico'
     | '/en/blog/repair-credit-free-puerto-rico'
@@ -3846,6 +3870,7 @@ export interface FileRouteTypes {
     | '/blog/llc-wyoming-vs-puerto-rico-privacidad'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/mejores-regalos-digitales-navidad'
+    | '/blog/mercados-de-prediccion-vs-apalancamiento'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
@@ -3989,6 +4014,7 @@ export interface FileRouteTypes {
     | '/en/blog/minimum-balance-fee-bank-puerto-rico'
     | '/en/blog/minimum-to-start-bitcoin'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
+    | '/en/blog/prediction-markets-vs-leveraged-trading'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
     | '/en/blog/quick-loan-requirements-puerto-rico'
     | '/en/blog/repair-credit-free-puerto-rico'
@@ -4168,6 +4194,7 @@ export interface RootRouteChildren {
   BlogLlcWyomingVsPuertoRicoPrivacidadRoute: typeof BlogLlcWyomingVsPuertoRicoPrivacidadRoute
   BlogMejoresInteresesAhorroPuertoRicoRoute: typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   BlogMejoresRegalosDigitalesNavidadRoute: typeof BlogMejoresRegalosDigitalesNavidadRoute
+  BlogMercadosDePrediccionVsApalancamientoRoute: typeof BlogMercadosDePrediccionVsApalancamientoRoute
   BlogMeteoraHistoriaYComoFuncionaRoute: typeof BlogMeteoraHistoriaYComoFuncionaRoute
   BlogMiedoCaidaBitcoinHoldearRoute: typeof BlogMiedoCaidaBitcoinHoldearRoute
   BlogMitoHacerseMillonarioCriptoLeyesRoute: typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
@@ -4311,6 +4338,7 @@ export interface RootRouteChildren {
   EnBlogMinimumBalanceFeeBankPuertoRicoRoute: typeof EnBlogMinimumBalanceFeeBankPuertoRicoRoute
   EnBlogMinimumToStartBitcoinRoute: typeof EnBlogMinimumToStartBitcoinRoute
   EnBlogMythGettingRichOvernightCryptoLawsRoute: typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
+  EnBlogPredictionMarketsVsLeveragedTradingRoute: typeof EnBlogPredictionMarketsVsLeveragedTradingRoute
   EnBlogQuickLoanDontBurnItBitcoinRoute: typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   EnBlogQuickLoanRequirementsPuertoRicoRoute: typeof EnBlogQuickLoanRequirementsPuertoRicoRoute
   EnBlogRepairCreditFreePuertoRicoRoute: typeof EnBlogRepairCreditFreePuertoRicoRoute
@@ -5078,6 +5106,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/mejores-regalos-digitales-navidad'
       fullPath: '/blog/mejores-regalos-digitales-navidad'
       preLoaderRoute: typeof BlogMejoresRegalosDigitalesNavidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/mercados-de-prediccion-vs-apalancamiento': {
+      id: '/blog/mercados-de-prediccion-vs-apalancamiento'
+      path: '/blog/mercados-de-prediccion-vs-apalancamiento'
+      fullPath: '/blog/mercados-de-prediccion-vs-apalancamiento'
+      preLoaderRoute: typeof BlogMercadosDePrediccionVsApalancamientoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/meteora-historia-y-como-funciona': {
@@ -6081,6 +6116,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogMythGettingRichOvernightCryptoLawsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/prediction-markets-vs-leveraged-trading': {
+      id: '/en/blog/prediction-markets-vs-leveraged-trading'
+      path: '/en/blog/prediction-markets-vs-leveraged-trading'
+      fullPath: '/en/blog/prediction-markets-vs-leveraged-trading'
+      preLoaderRoute: typeof EnBlogPredictionMarketsVsLeveragedTradingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/quick-loan-dont-burn-it-bitcoin': {
       id: '/en/blog/quick-loan-dont-burn-it-bitcoin'
       path: '/en/blog/quick-loan-dont-burn-it-bitcoin'
@@ -6761,6 +6803,8 @@ const rootRouteChildren: RootRouteChildren = {
     BlogMejoresInteresesAhorroPuertoRicoRoute,
   BlogMejoresRegalosDigitalesNavidadRoute:
     BlogMejoresRegalosDigitalesNavidadRoute,
+  BlogMercadosDePrediccionVsApalancamientoRoute:
+    BlogMercadosDePrediccionVsApalancamientoRoute,
   BlogMeteoraHistoriaYComoFuncionaRoute: BlogMeteoraHistoriaYComoFuncionaRoute,
   BlogMiedoCaidaBitcoinHoldearRoute: BlogMiedoCaidaBitcoinHoldearRoute,
   BlogMitoHacerseMillonarioCriptoLeyesRoute:
@@ -6960,6 +7004,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogMinimumToStartBitcoinRoute: EnBlogMinimumToStartBitcoinRoute,
   EnBlogMythGettingRichOvernightCryptoLawsRoute:
     EnBlogMythGettingRichOvernightCryptoLawsRoute,
+  EnBlogPredictionMarketsVsLeveragedTradingRoute:
+    EnBlogPredictionMarketsVsLeveragedTradingRoute,
   EnBlogQuickLoanDontBurnItBitcoinRoute: EnBlogQuickLoanDontBurnItBitcoinRoute,
   EnBlogQuickLoanRequirementsPuertoRicoRoute:
     EnBlogQuickLoanRequirementsPuertoRicoRoute,

@@ -1,5 +1,9 @@
 # Roadmap
 
+## Artículo: mercados de predicción vs. apalancamiento
+- [ ] Artículo ES/EN con fuentes verificadas, portada y enlaces desde la guía y dos artículos; comprobar, publicar y confirmar disponibilidad pública.
+- [ ] Hilo de X y post de Threads entregados en el chat.
+
 ## Artículo: reservas públicas, empresariales y personales de Bitcoin
 - [x] Verificar fuentes, distinguir orden ejecutiva/propuesta/ley y corregir el borrador financiero; generar portada y páginas ES/EN con enlaces internos.
 - [x] Lectura, portada, metadatos y enlaces comprobados ES/EN en celular y escritorio; ocho pruebas pasan, compilación correcta y revisión independiente sin hallazgos.
