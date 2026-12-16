@@ -1,4 +1,4 @@
-import "../lib/buffer-polyfill";
+import { installBufferPolyfill } from "../lib/buffer-polyfill";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -11,6 +11,8 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 
+// Keep initialization reachable in optimized bundles, before any account screen renders.
+installBufferPolyfill();
 const APP_PATHS = ["/app", "/portfolio", "/mercados", "/wallet", "/invita", "/cuenta", "/seguridad", "/notificaciones", "/actividad", "/admin"];
 import { useEffect, type ReactNode } from "react";
 
@@ -115,7 +117,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "apple-touch-icon", href: "/icon-512.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Manrope:wght@400;500;600&display=swap" },
+      // Slow font downloads must not replace already-painted text and move the first screen.
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Manrope:wght@400;500;600&display=optional" },
       {
         rel: "stylesheet",
         href: appCss,

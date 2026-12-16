@@ -3,6 +3,7 @@ import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 import { installDomGuard } from "./lib/dom-guard";
 import { installBackClose } from "./lib/back-close";
+import { installBufferPolyfill } from "./lib/buffer-polyfill";
 
 // Client-only: keeps translator/extension DOM edits from crashing React with a blank screen.
 if (typeof window !== "undefined") installDomGuard();
@@ -10,6 +11,8 @@ if (typeof window !== "undefined") installDomGuard();
 if (typeof window !== "undefined") installBackClose();
 
 export const getRouter = () => {
+  // Also cover direct entries and client navigation without relying on a side-effect import.
+  installBufferPolyfill();
   // One client per request: a module-level QueryClient leaks cached data between SSR requests.
   const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 10_000, gcTime: 5 * 60_000, refetchOnWindowFocus: false, retry: 1 } } });
 

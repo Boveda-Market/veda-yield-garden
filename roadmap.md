@@ -1,5 +1,10 @@
 # Roadmap
 
+## Carga inicial y Buffer
+- [x] Inicialización explícita de Buffer en raíz y arranque; prueba de paquete optimizado sin Buffer nativo aprobada.
+- [x] Eliminada precarga del acceso; fuentes con display optional para evitar sustituciones tardías. Portada → Billetera y entrada directa a Portafolio comprobadas ES/EN en 390×844 y 1280×1800, sin errores y con suma local de saltos 0. La pantalla de espera ya estaba fija y las imágenes ya tenían dimensiones; no se alteraron.
+- [x] Compilación correcta y 11 pruebas aprobadas. Guardado sin publicar; la reducción de las métricas de visitantes reales requiere publicación y nuevas mediciones. No se verificó una cuenta Privy con fondos ni se movió dinero.
+
 ## Artículo: mercados de predicción vs. apalancamiento
 - [x] Artículo ES/EN con fuentes verificadas, portada y enlaces desde la guía y dos artículos; 9 pruebas pasan, lectura y enlaces comprobados en celular y escritorio; publicado y disponible (HTTP 200 en ambas direcciones).
 - [x] Hilo de X y post de Threads entregados en el chat para que el usuario los suba; no se enviaron a las redes.
