@@ -5,7 +5,7 @@ import { DetailsToggle } from "@/components/ui/details-toggle";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
 import { Crosshair, LoaderCircle, Siren } from "lucide-react";
-import { VAULTS } from "@/lib/vaults";
+import { findVault } from "@/lib/vaults";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ActionSheetContent } from "@/components/ui/action-sheet";
@@ -43,7 +43,7 @@ export function RangeUrgentBanner({ positions, openFor }: { positions: ChainPosi
   const out = positions.filter(needsRebalance);
   if (!out.length) return null;
   return <div className="grid gap-3">{out.map((p) => {
-    const name = VAULTS.find((v) => v.id === p.vaultId)?.name;
+    const name = findVault(p.vaultId)?.name;
     return <section key={p.address} role="alert" aria-label={t("Bóveda fuera de rango")} className="rounded-2xl border-2 border-destructive/50 bg-destructive/10 p-4">
       <div className="flex items-start gap-3">
         <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-destructive/15 text-destructive"><Siren size={20} aria-hidden /><span className="absolute right-0 top-0 h-2.5 w-2.5 animate-ping rounded-full bg-destructive motion-reduce:animate-none" aria-hidden /></span>

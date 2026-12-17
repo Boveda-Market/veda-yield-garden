@@ -16,7 +16,7 @@ import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { useAffiliateReport } from "@/hooks/use-affiliate-report";
 import { sweepLeftovers } from "@/lib/sweep-leftovers";
 import { vaultSymbol, type OperableVault } from "@/lib/solana-data";
-import { VAULTS } from "@/lib/vaults";
+import { findVault } from "@/lib/vaults";
 import { useT } from "@/lib/i18n";
 import { sumUsd } from "@/lib/multi-close";
 
@@ -44,7 +44,7 @@ export function MultiCloseSheet({ wallet, positions, onClose, together = false }
   const [percent, setPercent] = useState<number>(100);
   const netRef = useRef(0);
   const patch = (pos: string, p: Partial<Row>) => setRows((rs) => rs.map((r) => r.position === pos ? { ...r, ...p } : r));
-  const name = (id: OperableVault) => t(VAULTS.find((v) => v.id === id)?.name ?? vaultSymbol(id));
+  const name = (id: OperableVault) => t(findVault(id)?.name ?? vaultSymbol(id));
 
   // Quotes load on open (and again when the share changes), all in parallel; stale answers are ignored.
   useEffect(() => {

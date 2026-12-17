@@ -9,7 +9,7 @@ export const depositAmountSchema = z.string().regex(/^\d{1,5}(\.\d{1,6})?$/).ref
 
 export const simulationInput = z.object({
   wallet: solanaAddressSchema,
-  vaultId: z.enum(["sol", "met", "gta6", "dcty", "trump", "btc"]),
+  vaultId: z.enum(["sol", "met", "gta6", "dcty", "trump", "btc", "nvda"]),
   amount: depositAmountSchema,
   position: solanaAddressSchema.optional(),
   /** Moving between vaults: no Bóveda Market entry fee. */

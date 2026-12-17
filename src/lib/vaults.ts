@@ -24,6 +24,18 @@ export const VAULTS: Vault[] = [
 ];
 
 /**
+ * Operator-only pilot vaults: never in VAULTS, so they stay out of the public catalog, home, sitemap, agents API and announcements.
+ * Screens add them only for an operator session; the server refuses every operation and read for other wallets.
+ */
+export const OPERATOR_PILOT_VAULTS: Vault[] = [
+  { id: "nvda", name: "Bóveda NVIDIA", pair: "NVDAx/USDC", pool: "8Xx3VeN92DsZksHs2nXMiJUcR5JBofqmbXqacoeUTj2g", apy: 0, risk: "Alto", badge: "🧪 Piloto privado · Rango Activo", blurb: "Intereses impulsados por el volumen de NVDAx, la acción tokenizada de NVIDIA que se intercambia las 24 horas, incluso cuando Wall Street está cerrado. Tu dinero trabaja concentrado en la zona más activa de intercambio: mientras el precio esté en rango, cosechas a máxima velocidad. Si el mercado se mueve fuerte, el piloto automático rebalancea y reinvierte tus ganancias para mantenerte en la jugada.", note: "Piloto privado: solo tu cuenta de operador la ve. NVDAx es una acción tokenizada de xStocks (Backed); su emisor puede pausar o congelar la moneda y su precio sigue al de la acción de NVIDIA.", links: { web: "https://xstocks.fi/", gmgn: "https://gmgn.ai/sol/token/bvdapp_Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh" } },
+];
+export const isPilotVaultCard = (id: string) => OPERATOR_PILOT_VAULTS.some((v) => v.id === id);
+/** Public vaults plus operator pilots: only for resolving a vault the person already holds or was shown. */
+export const ALL_VAULTS: Vault[] = [...VAULTS, ...OPERATOR_PILOT_VAULTS];
+export const findVault = (id: string | null | undefined) => ALL_VAULTS.find((v) => v.id === id);
+
+/**
  * Display order of the vault buttons: Bitcoin and TRUMP first, side by side,
  * then the rest. Keep in sync with the vaults below.
  */

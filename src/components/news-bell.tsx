@@ -10,7 +10,7 @@ import { usePredictAlerts, type PredictAlert, type RefundAlert } from "@/hooks/u
 import type { RangeAlert } from "@/hooks/use-range-alerts";
 import { useAutopilot } from "@/components/autopilot-toggle";
 import { autopilotNotice } from "@/lib/autopilot";
-import { VAULTS } from "@/lib/vaults";
+import { findVault } from "@/lib/vaults";
 import { coinLabel } from "@/lib/coin-label";
 import { ANNOUNCEMENTS, DISMISSED_KEY, SEEN_KEY, announcementSections, latestAnnouncementId, shortDate, type Announcement, type AnnouncementKind } from "@/lib/announcements";
 
@@ -90,7 +90,7 @@ export function NewsList({ onNavigate, predict = [], refunds = [], ranges = [], 
   const dismiss = (id: string) => writeDismissed([...new Set([...dismissed, id])]);
   const clearAll = () => { setShowAll(false); writeDismissed(ANNOUNCEMENTS.map((a) => a.id)); };
   const latest = latestAnnouncementId();
-  const apName = autopilot?.vaultId ? VAULTS.find((v) => v.id === autopilot.vaultId)?.name ?? null : null;
+  const apName = autopilot?.vaultId ? findVault(autopilot.vaultId)?.name ?? null : null;
   return <div className="mt-2">
     {items.length > 0 && !showAll && <div className="mb-2 flex justify-end">
       <button type="button" onClick={clearAll} className="text-xs font-medium text-muted-foreground hover:text-foreground">{t("Borrar todas")}</button>

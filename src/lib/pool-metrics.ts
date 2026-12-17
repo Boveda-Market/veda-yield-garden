@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { CHAIN_POOLS } from "@/lib/solana-data";
+import { ALL_POOLS } from "@/lib/solana-data";
 
 /** Public read-only host for a pool: concentrated-liquidity pools publish on their own data API. */
 export function poolDataHost(address: string) {
-  return CHAIN_POOLS.some((p) => p.pool === address && p.kind === "dlmm") ? "dlmm.datapi.meteora.ag" : "damm-v2.datapi.meteora.ag";
+  return ALL_POOLS.some((p) => p.pool === address && p.kind === "dlmm") ? "dlmm.datapi.meteora.ag" : "damm-v2.datapi.meteora.ag";
 }
 
 const candle = z.object({ close: z.number().finite().positive() });

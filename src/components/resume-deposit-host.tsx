@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { RefreshCw } from "lucide-react";
 import { useT } from "@/lib/i18n";
-import { VAULTS, type Vault } from "@/lib/vaults";
+import { VAULTS, findVault, type Vault } from "@/lib/vaults";
 import { isOperableVault } from "@/lib/solana-data";
 import { clearResumeDeposit, clearPendingDeposit, peekPendingDeposit, peekResumeDeposit, peekResumePlay, resumeStep } from "@/lib/resume-deposit";
 import { DepositSimulation } from "@/components/deposit-simulation";
@@ -26,12 +26,12 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, onClose, onPoll }: 
     if (deposit || strategy) return;
     if (readStrategyJournal(wallet, localStorage)) { setStrategy("20"); return; }
     let dep = peekResumeDeposit();
-    const v = dep ? VAULTS.find((x) => x.id === dep?.vaultId) : undefined;
+    const v = dep ? findVault(dep?.vaultId) : undefined;
     if (dep && dep.vaultId !== STRATEGY_ID && (!v || !isOperableVault(v.id))) { clearResumeDeposit(); dep = null; }
     const play = peekResumePlay();
     // Sign-in can land here too; no funds/authorization assumed from a visitor's saved intent.
     const pending = !dep && !play ? peekPendingDeposit() : null;
-    const pendingVault = pending ? VAULTS.find((x) => x.id === pending.vaultId) : undefined;
+    const pendingVault = pending ? findVault(pending.vaultId) : undefined;
     if (pending?.vaultId === STRATEGY_ID) { setWaitingFor(null); setStrategy(pending.amount); return; }
     if (pending && pendingVault && isOperableVault(pendingVault.id)) {
       setWaitingFor(null); setDeposit({ vault: pendingVault, amount: pending.amount }); return;

@@ -19,7 +19,7 @@ import { useAffiliateReport } from "@/hooks/use-affiliate-report";
 import { pilotDepositStatus, preparePilotDeposit } from "@/lib/pilot-deposit.functions";
 import { prepareRealRebalance } from "@/lib/rebalance.functions";
 import { decimalToUnits, unitsToDecimal } from "@/lib/onboarding";
-import { PILOT_VAULTS, pilotInput, type PilotStatus } from "@/lib/pilot-deposit";
+import { DEPOSIT_VAULTS, pilotInput, type PilotStatus } from "@/lib/pilot-deposit";
 
 type Step = "idle" | "preparing" | "signing" | "confirming" | "done" | "error";
 const labels: Record<Step, string> = { idle: "", preparing: "Preparando tu depósito…", signing: "Aprueba en tu billetera…", confirming: "Aprobado. Confirmando tu depósito…", done: "", error: "" };
@@ -48,7 +48,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
   const [message, setMessage] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
   const [status, setStatus] = useState<PilotStatus | null>(null);
-  const eligible = (PILOT_VAULTS as readonly string[]).includes(vaultId);
+  const eligible = (DEPOSIT_VAULTS as readonly string[]).includes(vaultId);
   const busy = step === "preparing" || step === "signing" || step === "confirming";
   const depositMicro = decimalToUnits(amount.replace(/,/g, "") || "0", 6) ?? undefined;
   const valid = pilotInput.safeParse({ wallet: walletAddress, vaultId, amount, ...(position ? { position } : {}), ...(migrate ? { migrate: true } : {}) });

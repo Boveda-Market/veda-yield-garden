@@ -1,4 +1,4 @@
-import { CHAIN_POOLS } from "./solana-data";
+import { ALL_POOLS } from "./solana-data";
 import type { MeteoraRecord } from "./meteora-history";
 
 /**
@@ -19,7 +19,7 @@ type Prices = Record<string, number | null | undefined>;
 /** Today's dollar value (micro) of a signed raw token amount in a validated pool; null when its price is unknown. */
 function tokenMicro(pool: string, raw: bigint, prices: Prices) {
   if (raw === 0n) return 0n;
-  const cfg = CHAIN_POOLS.find((p) => p.pool === pool), price = prices[pool];
+  const cfg = ALL_POOLS.find((p) => p.pool === pool), price = prices[pool];
   if (!cfg || price == null || !Number.isFinite(price) || price <= 0) return null;
   return (raw * BigInt(Math.round(price * 1_000_000))) / 10n ** BigInt(cfg.decimals);
 }

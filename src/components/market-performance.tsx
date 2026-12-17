@@ -1,6 +1,6 @@
 import { Check, Copy } from "lucide-react";
 import { MetricHelpGrid, type MetricTile } from "@/components/metric-help";
-import { CHAIN_POOLS } from "@/lib/solana-data";
+import { ALL_POOLS } from "@/lib/solana-data";
 import { PoolAddressRow } from "@/components/pool-address-row";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -64,7 +64,7 @@ export function MarketPerformance({ vault }: { vault: Vault }) {
   const rawSym = stats.data?.baseSymbol ?? m?.symbolX ?? vault.pair.split("/")[0];
   const coin = coinLabel(rawSym, vault.pair.split("/")[0] ?? "");
   const symbol = coin ? `$${coin}` : rawSym;
-  const mint = CHAIN_POOLS.find((p) => p.id === vault.id)?.mint;
+  const mint = ALL_POOLS.find((p) => p.id === vault.id)?.mint;
   const [copied, setCopied] = useState(false);
   const liquidity = useQuery({ ...tokenLiquidityOptions(mint ?? ""), enabled: !!mint });
   const liq = liquidity.data;

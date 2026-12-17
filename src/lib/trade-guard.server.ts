@@ -56,3 +56,17 @@ export async function assertReadableWallet(privyUserId: string, wallet: string) 
   readable.set(key, Date.now());
   if (readable.size > 5000) readable.delete(readable.keys().next().value!);
 }
+
+let operatorWallets: { set: Set<string>; at: number } | null = null;
+/** True only for wallets linked to an operator account (never the treasury). Fail-closed; keeps the last verified list if a refresh fails. */
+export async function isOperatorWallet(wallet: string) {
+  if (wallet === FEE_WALLET) return false;
+  if (!operatorWallets || Date.now() - operatorWallets.at > TTL) {
+    try {
+      const { OPERATOR_PRIVY_IDS } = await import("./operators");
+      const lists = await Promise.all(OPERATOR_PRIVY_IDS.map((id) => linkedWallets(id)));
+      operatorWallets = { set: new Set(lists.flat().flatMap((a) => (a.address ? [a.address] : []))), at: Date.now() };
+    } catch { /* keep the last verified list */ }
+  }
+  return operatorWallets?.set.has(wallet) ?? false;
+}

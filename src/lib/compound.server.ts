@@ -6,7 +6,7 @@ import { CpAmm } from "@meteora-ag/cp-amm-sdk/dist/index.js";
 import { ownsPositionNft } from "@/lib/position-ownership.server";
 import { prepareDlmmCompound } from "@/lib/dlmm.server";
 import { heliusConnection } from "@/lib/solana-read.server";
-import { CHAIN_POOLS, USDC_MINT, tokenAmount } from "@/lib/solana-data";
+import { ALL_POOLS, USDC_MINT, tokenAmount } from "@/lib/solana-data";
 import { compactDepositInstructions } from "@/lib/compact-deposit";
 import { computeBudgetIxs, computeLimit } from "@/lib/compute-budget";
 import { compoundLiquidity, compoundSpendValid, type CompoundInput, type CompoundResult } from "@/lib/compound";
@@ -18,7 +18,7 @@ export async function prepareCompound(apiKey: string, input: CompoundInput): Pro
   try {
     const connection = heliusConnection(apiKey);
     if (await connection.getGenesisHash() !== "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d") return fail("La conexión no corresponde a la red principal.");
-    const config = CHAIN_POOLS.find((p) => p.id === input.vaultId);
+    const config = ALL_POOLS.find((p) => p.id === input.vaultId);
     if (!config) return fail("Bóveda no válida.");
     if (config.kind === "dlmm") return prepareDlmmCompound(connection, input);
     const owner = new PublicKey(input.wallet), position = new PublicKey(input.position), usdc = new PublicKey(USDC_MINT);

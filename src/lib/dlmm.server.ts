@@ -1,9 +1,9 @@
 import BN from "bn.js";
 import { Buffer } from "buffer";
 import { ComputeBudgetProgram, Keypair, PublicKey, TransactionMessage, VersionedTransaction, type AccountInfo, type AddressLookupTableAccount, type Connection, TransactionInstruction } from "@solana/web3.js";
-import { AccountLayout, ExtensionType, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID, createAssociatedTokenAccountIdempotentInstruction, createTransferCheckedInstruction, getAccount, getAssociatedTokenAddressSync, getExtensionTypes, getMint } from "@solana/spl-token";
+import { AccountLayout, ExtensionType, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID, createAssociatedTokenAccountIdempotentInstruction, createTransferCheckedInstruction, getAccount, getAssociatedTokenAddressSync, getExtensionTypes, getMint, getTransferHook, getPausableConfig, getDefaultAccountState, AccountState, type Mint } from "@solana/spl-token";
 import { loadDlmmSdk } from "@/lib/dlmm-sdk.server";
-import { CHAIN_POOLS, USDC_MINT, tokenAmount, type ChainPoolConfig, type ChainPosition } from "@/lib/solana-data";
+import { ALL_POOLS, USDC_MINT, tokenAmount, type ChainPoolConfig, type ChainPosition } from "@/lib/solana-data";
 import { FEE_WALLET, harvestFee } from "@/lib/fees";
 import { compactDepositInstructions, dropExistingAtaCreates } from "@/lib/compact-deposit";
 import { computeBudgetIxs, computeLimit, MAX_COMPUTE_UNITS, networkFeeOf, PRIORITY_MICRO_LAMPORTS, recentAutopilotPriority } from "@/lib/compute-budget";
@@ -22,19 +22,36 @@ type Sdk = Awaited<ReturnType<typeof loadDlmmSdk>>;
 type Pool = Awaited<ReturnType<Sdk["DLMM"]["create"]>>;
 type DlmmConfig = Extract<ChainPoolConfig, { kind: "dlmm" }>;
 
-export const dlmmConfigs = () => CHAIN_POOLS.filter((p): p is DlmmConfig => p.kind === "dlmm");
+export const dlmmConfigs = () => ALL_POOLS.filter((p): p is DlmmConfig => p.kind === "dlmm");
 export const dlmmConfig = (id: string) => dlmmConfigs().find((p) => p.id === id) ?? null;
 
 /** Token program of the vault token: classic SPL unless the config marks it Token-2022 (validated extensions only). */
 export const xProgram = (config: DlmmConfig) => ("tokenProgram" in config && config.tokenProgram === "token2022" ? TOKEN_2022_PROGRAM_ID : TOKEN_PROGRAM_ID);
+/** Most SOL a new wallet account of the vault token may lock. The pilot token's accounts carry issuer extensions, so its cap is the largest size the token program can ask for (478 bytes). */
+const xAtaRent = (config: DlmmConfig) => ("pilot" in config ? 4_217_760n : xProgram(config).equals(TOKEN_2022_PROGRAM_ID) ? 2_074_080n : 2_039_280n);
 /** Wallet account of the vault token, derived with its own token program. */
 const xAta = (config: DlmmConfig, owner: PublicKey) => getAssociatedTokenAddressSync(new PublicKey(config.mint), owner, false, xProgram(config));
 /** Token-2022 extensions that never change amounts or transfers (name/logo only). Anything else (fees, hooks, freeze defaults…) blocks the vault. */
 export const SAFE_TOKEN_2022_EXTENSIONS: readonly ExtensionType[] = [ExtensionType.MetadataPointer, ExtensionType.TokenMetadata];
 export const token2022ExtensionsSafe = (types: readonly ExtensionType[]) => types.every((t) => SAFE_TOKEN_2022_EXTENSIONS.includes(t));
+/**
+ * Operator pilot only (NVDAx xStock): the issuer-control extensions this token is known to carry. None of them changes
+ * transferred amounts while the live state below holds; a transfer fee or any other extension still blocks the vault.
+ */
+export const PILOT_TOKEN_2022_EXTENSIONS: readonly ExtensionType[] = [...SAFE_TOKEN_2022_EXTENSIONS, ExtensionType.PermanentDelegate, ExtensionType.DefaultAccountState, ExtensionType.ScaledUiAmountConfig, ExtensionType.PausableConfig, ExtensionType.ConfidentialTransferMint, ExtensionType.TransferHook];
+/** Pure decision shared by tests: known extensions only, no hook program installed, not paused, new accounts usable. */
+export const pilotMintSafe = (m: { types: readonly ExtensionType[]; hookProgram: string | null; paused: boolean; defaultState: number | null }) =>
+  m.types.every((t) => PILOT_TOKEN_2022_EXTENSIONS.includes(t)) && m.hookProgram === null && !m.paused && (m.defaultState === null || m.defaultState === AccountState.Initialized);
+const pilotMintState = (mint: Mint) => {
+  const hook = getTransferHook(mint)?.programId;
+  return { types: getExtensionTypes(mint.tlvData), hookProgram: hook && !hook.equals(PublicKey.default) ? hook.toBase58() : null, paused: getPausableConfig(mint)?.paused ?? false, defaultState: getDefaultAccountState(mint)?.state ?? null };
+};
+const isPilot = (config: DlmmConfig) => "pilot" in config && config.pilot === true;
 
 /** Opens the exact configured pool and re-validates mints, token programs, status and absence of farm rewards. */
-async function openPool(connection: Connection, config: DlmmConfig): Promise<{ sdk: Sdk; pool: Pool } | null> {
+async function openPool(connection: Connection, config: DlmmConfig, wallet: string): Promise<{ sdk: Sdk; pool: Pool } | null> {
+  // Operator pilots exist only for wallets linked to an operator account, whatever the caller sent.
+  if (isPilot(config)) { const { isOperatorWallet } = await import("@/lib/trade-guard.server"); if (!(await isOperatorWallet(wallet))) return null; }
   const sdk = await loadDlmmSdk();
   const pool = await sdk.DLMM.create(connection, new PublicKey(config.pool));
   const lb = pool.lbPair;
@@ -46,7 +63,9 @@ async function openPool(connection: Connection, config: DlmmConfig): Promise<{ s
   if (xProgram(config).equals(TOKEN_2022_PROGRAM_ID)) {
     // Live re-check: a transfer fee, hook or any other new extension would make amounts unverifiable.
     const mint = await getMint(connection, lb.tokenXMint, "confirmed", TOKEN_2022_PROGRAM_ID).catch(() => null);
-    if (!mint || mint.decimals !== config.decimals || mint.freezeAuthority || !token2022ExtensionsSafe(getExtensionTypes(mint.tlvData))) return null;
+    if (!mint || mint.decimals !== config.decimals) return null;
+    // The pilot token is issuer-controlled (freeze authority disclosed on its card); everything else must stay metadata-only and unfreezable.
+    if (isPilot(config) ? !pilotMintSafe(pilotMintState(mint)) : (mint.freezeAuthority !== null || !token2022ExtensionsSafe(getExtensionTypes(mint.tlvData)))) return null;
   }
   return { sdk, pool };
 }
@@ -73,8 +92,10 @@ async function ownedPosition(connection: Connection, sdk: Sdk, pool: Pool, owner
 /** Positions the wallet owns in validated concentrated-liquidity vaults (amounts in integer token units). */
 export async function readDlmmPositions(connection: Connection, wallet: PublicKey): Promise<ChainPosition[]> {
   const out: ChainPosition[] = [];
+  const pilotOk = dlmmConfigs().some(isPilot) ? await import("@/lib/trade-guard.server").then((m) => m.isOperatorWallet(wallet.toBase58())) : false;
   for (const config of dlmmConfigs()) {
-    const opened = await openPool(connection, config);
+    if (isPilot(config) && !pilotOk) continue;
+    const opened = await openPool(connection, config, wallet.toBase58());
     if (!opened) throw new Error("Pool no válido");
     const { activeBin, userPositions } = await opened.pool.getPositionsByUserAndLbPair(wallet);
     for (const p of userPositions) {
@@ -125,7 +146,7 @@ export async function simulateDlmmDeposit(connection: Connection, input: Simulat
     if (await connection.getGenesisHash() !== MAINNET) return result(false, "La conexión no corresponde a la red principal.");
     const config = dlmmConfig(input.vaultId);
     if (!config) return result(false, "Bóveda no válida.");
-    const opened = await openPool(connection, config);
+    const opened = await openPool(connection, config, input.wallet);
     if (!opened) return result(false, "Los tokens o programas de este pool no están validados.");
     const { sdk, pool } = opened;
     const owner = new PublicKey(input.wallet), usdc = new PublicKey(USDC_MINT), mintX = new PublicKey(config.mint);
@@ -225,7 +246,7 @@ export async function simulateDlmmDeposit(connection: Connection, input: Simulat
     }
     // Network budget: only the refundable position, a missing token account and fees may cost reserve.
     const spent = BigInt(before[0]?.lamports ?? 0) - BigInt(ownerAccount?.lamports ?? 0);
-    const allowed = rent + (before[1] ? 0n : xProgram(config).equals(TOKEN_2022_PROGRAM_ID) ? 2_074_080n : 2_039_280n) + (feeBefore === null && amounts.fee > 0n ? 2_039_280n : 0n) + 200_000n;
+    const allowed = rent + (before[1] ? 0n : xAtaRent(config)) + (feeBefore === null && amounts.fee > 0n ? 2_039_280n : 0n) + 200_000n;
     const budgetVerified = spent <= allowed;
     const verified = feeVerified && positionVerified && budgetVerified;
     const prepared = verified && options.preparePilot ? (() => { if (positionKey) transaction.sign([positionKey]); return { transaction: Buffer.from(transaction.serialize()).toString("base64"), lastValidBlockHeight: block.lastValidBlockHeight, position: positionAddress.toBase58() }; })() : undefined;
@@ -245,7 +266,7 @@ export async function simulateDlmmHarvest(connection: Connection, input: Withdra
     if (await connection.getGenesisHash() !== MAINNET) return fail("La conexión no corresponde a la red principal.");
     const config = dlmmConfig(input.vaultId);
     if (!config) return fail("Bóveda no válida.");
-    const opened = await openPool(connection, config);
+    const opened = await openPool(connection, config, input.wallet);
     if (!opened) return fail("Los tokens o programas de este pool no están validados.");
     const { sdk, pool } = opened;
     const owner = new PublicKey(input.wallet), position = new PublicKey(input.position), usdc = new PublicKey(USDC_MINT), mintX = new PublicKey(config.mint);
@@ -328,7 +349,7 @@ export async function simulateDlmmWithdrawal(connection: Connection, input: With
     if (!Number.isInteger(percent) || percent < 1 || percent > 100) return fail("Porcentaje de retiro no válido.");
     const config = dlmmConfig(input.vaultId);
     if (!config) return fail("Bóveda no válida.");
-    const opened = await openPool(connection, config);
+    const opened = await openPool(connection, config, input.wallet);
     if (!opened) return fail("Los tokens o programas de este pool no están validados.");
     const { sdk, pool } = opened;
     const owner = new PublicKey(input.wallet), position = new PublicKey(input.position), usdc = new PublicKey(USDC_MINT), mintX = new PublicKey(config.mint);
@@ -438,7 +459,7 @@ export async function prepareDlmmCompound(connection: Connection, input: Compoun
     if (await connection.getGenesisHash() !== MAINNET) return fail("La conexión no corresponde a la red principal.");
     const config = dlmmConfig(input.vaultId);
     if (!config) return fail("Bóveda no válida.");
-    const opened = await openPool(connection, config);
+    const opened = await openPool(connection, config, input.wallet);
     if (!opened) return fail("Los tokens o programas de este pool no están validados.");
     const { sdk, pool } = opened;
     const owner = new PublicKey(input.wallet), position = new PublicKey(input.position), usdc = new PublicKey(USDC_MINT), mintX = new PublicKey(config.mint);
@@ -497,7 +518,7 @@ export async function simulateDlmmRebalance(connection: Connection, input: Withd
     if (await connection.getGenesisHash() !== MAINNET) return fail("La conexión no corresponde a la red principal.");
     const config = dlmmConfig(input.vaultId);
     if (!config) return fail("Esta bóveda no admite rebalanceo.");
-    const opened = await openPool(connection, config);
+    const opened = await openPool(connection, config, input.wallet);
     if (!opened) return fail("Los tokens o programas de este pool no están validados.");
     const { sdk, pool } = opened;
     const owner = new PublicKey(input.wallet), position = new PublicKey(input.position), usdc = new PublicKey(USDC_MINT), mintX = new PublicKey(config.mint);
@@ -627,7 +648,7 @@ export async function simulateStrategyCreditDeposit(connection: Connection, inpu
   try {
     if (await connection.getGenesisHash() !== MAINNET) return null;
     const config = dlmmConfig(input.vaultId), owner = new PublicKey(input.wallet), position = new PublicKey(input.position);
-    const opened = config ? await openPool(connection, config) : null;
+    const opened = config ? await openPool(connection, config, input.wallet) : null;
     if (!config || !opened) return null;
     const { pool, sdk } = opened;
     const owned = await ownedPosition(connection, sdk, pool, owner, position);
@@ -680,7 +701,7 @@ export async function simulateStrategyFeeHarvest(connection: Connection, input: 
   try {
     if (await connection.getGenesisHash() !== MAINNET) return null;
     const config = dlmmConfig(input.vaultId);
-    const opened = config ? await openPool(connection, config) : null;
+    const opened = config ? await openPool(connection, config, input.wallet) : null;
     if (!config || !opened) return null;
     const { sdk, pool } = opened;
     const owner = new PublicKey(input.wallet), position = new PublicKey(input.position);

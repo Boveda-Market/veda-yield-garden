@@ -10,7 +10,7 @@ import { usePositionRows } from "@/hooks/use-position-rows";
 import { MASK, useHideBalances } from "@/lib/preferences";
 import { formatUsd } from "@/lib/position-value";
 import { canHarvest } from "@/lib/harvest";
-import { VAULTS } from "@/lib/vaults";
+import { ALL_VAULTS } from "@/lib/vaults";
 import { totalEarned } from "@/lib/total-earned";
 import { sinceDeposit } from "@/lib/since-deposit";
 import { Button } from "./ui/button";
@@ -29,7 +29,7 @@ export function PortfolioSummary({ wallet, cashUsd, solLamports, positions, posi
   const held = useWalletExtrasUsd(wallet, solLamports);
   const { rows, totalFees, top } = usePositionRows(positions);
   const plays = predictionsMicro === null ? 0 : Number(predictionsMicro) / 1e6;
-  const byVault = VAULTS.map((v) => {
+  const byVault = ALL_VAULTS.map((v) => {
     const mine = rows.filter((r) => r.p.vaultId === v.id);
     return { id: v.id, label: t(v.name), value: mine.reduce((s, r) => s + (r.value ?? 0), 0), apr: mine[0]?.apr ?? null };
   }).filter((x) => x.value > 0);

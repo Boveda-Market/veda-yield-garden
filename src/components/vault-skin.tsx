@@ -7,7 +7,7 @@ import dctyLogo from "@/assets/dcty-logo.png";
 import trumpLogo from "@/assets/trump-logo.png";
 
 /** CSS skin that re-colours the shared high-octane (--hot) tokens per vault; GTA6 keeps the default sunset palette. */
-export const vaultSkin = (id: string | undefined) => (id === "dcty" ? "vault-dcty" : id === "trump" ? "vault-trump" : id === "btc" ? "vault-btc" : "");
+export const vaultSkin = (id: string | undefined) => (id === "dcty" ? "vault-dcty" : id === "trump" ? "vault-trump" : id === "btc" ? "vault-btc" : id === "nvda" ? "vault-nvda" : "");
 
 /** DacityCoin night city: neon skyline over the water with a pink speedboat crossing (original art, no game assets). */
 export function DctySkyline() {
@@ -44,6 +44,31 @@ export function BitcoinBlocks() {
   </svg>;
 }
 
+/** NVIDIA pilot: a processor with circuit traces running off the card (original vector art, no brand logo). */
+export function NvdaCircuit() {
+  const pins = [0, 1, 2, 3, 4];
+  return <svg aria-hidden="true" viewBox="0 0 400 100" preserveAspectRatio="xMaxYMid slice" className="pointer-events-none absolute inset-0 h-full w-full opacity-50">
+    <g fill="none" stroke="var(--hot-surface)" strokeOpacity="0.6" strokeWidth="1.5" strokeLinecap="round">
+      {pins.map((i) => <path key={`l${i}`} d={`M292 ${30 + i * 10} H${250 - i * 14} V${i % 2 ? 100 : 0}`} />)}
+      {pins.map((i) => <path key={`r${i}`} d={`M348 ${30 + i * 10} H${372 + i * 6}`} />)}
+      {pins.map((i) => <path key={`t${i}`} d={`M${300 + i * 10} 22 V${6 + (i % 2) * 6}`} />)}
+      {pins.map((i) => <path key={`b${i}`} d={`M${300 + i * 10} 78 V${90 + (i % 2) * 6}`} />)}
+    </g>
+    <rect x="292" y="22" width="56" height="56" rx="8" fill="var(--hot-surface)" fillOpacity="0.85" stroke="var(--hot)" strokeOpacity="0.8" strokeWidth="2" />
+    <rect x="304" y="34" width="32" height="32" rx="4" fill="var(--hot)" fillOpacity="0.28" stroke="var(--hot-2)" strokeOpacity="0.7" />
+    {pins.map((i) => <circle key={`n${i}`} cx={250 - i * 14} cy={i % 2 ? 96 : 4} r="2" fill="var(--hot-2)" fillOpacity="0.7" />)}
+  </svg>;
+}
+
+/** Small processor mark for the NVIDIA pilot title (original art; the coin has no bundled logo). */
+function ChipMark() {
+  return <svg aria-hidden="true" viewBox="0 0 40 40" className="h-[115%] w-auto shrink-0 drop-shadow-[0_0_10px_var(--hot)]">
+    <g stroke="var(--hot-2)" strokeWidth="2.5" strokeLinecap="round">{[12, 20, 28].map((p) => <path key={p} d={`M${p} 2 V8 M${p} 32 V38 M2 ${p} H8 M32 ${p} H38`} />)}</g>
+    <rect x="7" y="7" width="26" height="26" rx="5" fill="var(--hot-surface)" stroke="var(--hot)" strokeWidth="2.5" />
+    <rect x="14" y="14" width="12" height="12" rx="2" fill="var(--hot)" />
+  </svg>;
+}
+
 /** Per-vault title lettering used by banners, cards and the deposit sheet. */
 export function VaultTitle({ vault, className = "h-8 sm:h-9" }: { vault: Pick<Vault, "id" | "name">; className?: string }) {
   const t = useT();
@@ -56,6 +81,11 @@ export function VaultTitle({ vault, className = "h-8 sm:h-9" }: { vault: Pick<Va
   if (vault.id === "btc") return <span className={`flex items-center gap-1.5 ${className}`}>
     <img src="/tokens/btc.svg" alt="" aria-hidden width={160} height={160} className="h-[115%] w-auto shrink-0 rounded-full ring-2 ring-hot-2 drop-shadow-[0_0_10px_var(--hot)]" />
     <span className="-rotate-2 whitespace-nowrap font-display text-[1.35em] font-black italic uppercase leading-none tracking-tight text-hot-foreground [text-shadow:0_2px_0_var(--hot-surface),0_0_8px_var(--hot-surface)]">{lang === "en" ? <><span className="text-hot [text-shadow:0_2px_0_var(--hot-surface),0_0_10px_var(--hot-surface)]">Bitcoin</span> Vault</> : <>Bóveda <span className="text-hot [text-shadow:0_2px_0_var(--hot-surface),0_0_10px_var(--hot-surface)]">Bitcoin</span></>}</span>
+    <span className="sr-only">{t(vault.name)}</span>
+  </span>;
+  if (vault.id === "nvda") return <span className={`flex items-center gap-1.5 ${className}`}>
+    <ChipMark />
+    <span className="-rotate-2 whitespace-nowrap font-display text-[1.35em] font-black italic uppercase leading-none tracking-tight text-hot-foreground [text-shadow:0_2px_0_var(--hot-surface),0_0_8px_var(--hot-surface)]">{lang === "en" ? <><span className="text-hot-surface [text-shadow:0_1px_0_var(--hot-2)]">NVIDIA</span> Vault</> : <>Bóveda <span className="text-hot-surface [text-shadow:0_1px_0_var(--hot-2)]">NVIDIA</span></>}</span>
     <span className="sr-only">{t(vault.name)}</span>
   </span>;
   if (vault.id === "dcty") return <span className={`flex items-center gap-1.5 ${className}`}>

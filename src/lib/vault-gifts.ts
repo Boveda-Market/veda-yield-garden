@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { GAS_VAULT_TARGET_LAMPORTS, refillCharge } from "@/lib/gas-refill";
-import { isDlmmVault, solanaAddressSchema } from "@/lib/solana-data";
+import { isDlmmVault as isRangeVault, isPilotVault, solanaAddressSchema } from "@/lib/solana-data";
 
 /** Gift rules approved by the owner: from $5, no expiry, and no $5/$2 activation charge. */
 export const GIFT_MIN_MICRO = 5_000_000n;
@@ -17,6 +17,7 @@ export function giftTreasuryFeeWithinAllowance(beforeLamports: bigint, afterLamp
 export type VaultGiftStatus = "awaiting_funding" | "funding" | "pending" | "claiming" | "cancelling" | "claimed" | "cancelled" | "review";
 
 const amount = z.string().regex(/^\d+(\.\d{1,6})?$/, "Escribe un importe válido.");
+const isDlmmVault = (id: string) => isRangeVault(id) && !isPilotVault(id);
 const vault = z.string().refine(isDlmmVault, "Esta bóveda aún no está disponible para regalos.");
 const id = z.string().uuid();
 const claimToken = z.string().regex(/^[A-Za-z0-9_-]{43,128}$/);

@@ -50,7 +50,7 @@ export const prepareGasRefill = createServerFn({ method: "POST" })
         const { readRealWallet } = await import("@/lib/solana-read.server");
         const facts = await readRealWallet(key, data.wallet);
         if (!facts.positionsComplete) return { success: false, error: "No se pudieron verificar tus bóvedas. Inténtalo de nuevo." };
-        const { VAULTS } = await import("@/lib/vaults");
+        const { VAULTS, findVault } = await import("@/lib/vaults");
         const btc = VAULTS.find((v) => v.id === "btc"), trump = VAULTS.find((v) => v.id === "trump");
         if (!btc || !trump) throw new Error("strategy pools");
         // Read full bounded history and fail closed rather than charge from incomplete facts.
@@ -103,10 +103,10 @@ export const prepareGasRefill = createServerFn({ method: "POST" })
           const { data: rows } = await supabaseAdmin.from("vault_tx_cache").select("records").eq("wallet", data.wallet).limit(2000);
           past = usedPools((rows ?? []).flatMap((r) => Array.isArray(r.records) ? (r.records as { kind?: string; pool?: string }[]) : []));
         } catch { past = []; }
-        const { VAULTS } = await import("@/lib/vaults");
+        const { VAULTS, findVault } = await import("@/lib/vaults");
         // A vault open right now is already opened: adding money to it never pays activation.
         past = [...new Set([...past, ...VAULTS.filter((v) => openVaultIds.includes(v.id)).map((v) => v.pool)])];
-        const pool = data.vault ? VAULTS.find((v) => v.id === data.vault)?.pool : undefined;
+        const pool = data.vault ? findVault(data.vault)?.pool : undefined;
         kind = activationKindFor(open, past, pool, !!data.migrate);
         if (kind !== "reopen" && pool) {
           try { past = [...new Set([...past, ...(await deepUsedPools(key, data.wallet, pool))])]; kind = activationKindFor(open, past, pool, !!data.migrate); } catch { /* keep the cached decision */ }

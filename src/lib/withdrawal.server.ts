@@ -6,7 +6,7 @@ import { CpAmm } from "@meteora-ag/cp-amm-sdk/dist/index.js";
 import { currentActivationPoint } from "@/lib/chain-clock.server";
 import { ownsPositionNft } from "@/lib/position-ownership.server";
 import { heliusConnection } from "@/lib/solana-read.server";
-import { CHAIN_POOLS, USDC_MINT, tokenAmount } from "@/lib/solana-data";
+import { ALL_POOLS, USDC_MINT, tokenAmount } from "@/lib/solana-data";
 import { FEE_WALLET } from "@/lib/fees";
 import { compactDepositInstructions, dropExistingAtaCreates } from "@/lib/compact-deposit";
 import { computeBudgetIxs, computeLimit, MAX_COMPUTE_UNITS, networkFeeOf } from "@/lib/compute-budget";
@@ -30,7 +30,7 @@ export async function simulateWithdrawal(apiKey: string, input: WithdrawalInput 
     if (await connection.getGenesisHash() !== "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d") return fail("La conexión no corresponde a la red principal.");
     const percent = input.percent ?? 100, full = percent === 100;
     if (!Number.isInteger(percent) || percent < 1 || percent > 100) return fail("Porcentaje de retiro no válido.");
-    const config = CHAIN_POOLS.find((p) => p.id === input.vaultId);
+    const config = ALL_POOLS.find((p) => p.id === input.vaultId);
     if (!config) return fail("Bóveda no válida.");
     if (config.kind === "dlmm") return simulateDlmmWithdrawal(connection, input, options);
     const owner = new PublicKey(input.wallet), position = new PublicKey(input.position), usdc = new PublicKey(USDC_MINT);

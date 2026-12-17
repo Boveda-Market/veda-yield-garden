@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CHAIN_POOLS, realWalletInput, tokenAmount, vaultDecimals } from "./solana-data";
+import { ALL_POOLS, realWalletInput, tokenAmount, vaultDecimals } from "./solana-data";
 
 export const meteoraHistoryInput = realWalletInput.extend({ before: z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{64,88}$/).optional() }).strict();
 export type MeteoraRecord = { id: string; signature: string; at: number | null; slot: number; pool: string; position: string; kind: "deposit" | "withdraw" | "harvest" | "close"; tokenRaw: string; usdcRaw: string; auto?: boolean };
@@ -9,7 +9,7 @@ export type MeteoraHistoryPage = { records: MeteoraRecord[]; flows?: import("./s
 
 export function meteoraMetrics(records: MeteoraRecord[]) {
   const unique = [...new Map(records.map((row) => [row.id, row])).values()];
-  const totals = CHAIN_POOLS.map((pool) => {
+  const totals = ALL_POOLS.map((pool) => {
     const rows = unique.filter((row) => row.pool === pool.pool);
     const sum = (kind: MeteoraRecord["kind"], field: "tokenRaw" | "usdcRaw") => rows.filter((row) => row.kind === kind).reduce((total, row) => total + BigInt(row[field]), 0n);
     return { ...pool, depositToken: sum("deposit", "tokenRaw"), depositUsdc: sum("deposit", "usdcRaw"), harvestToken: sum("harvest", "tokenRaw"), harvestUsdc: sum("harvest", "usdcRaw"), withdrawToken: sum("withdraw", "tokenRaw"), withdrawUsdc: sum("withdraw", "usdcRaw"), count: rows.length };

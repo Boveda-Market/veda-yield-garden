@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CHAIN_POOLS } from "./solana-data";
+import { ALL_POOLS } from "./solana-data";
 
 const poolSchema = z.object({
   chainId: z.string(),
@@ -65,7 +65,7 @@ export async function fetchPoolStats(address: string, signal?: AbortSignal) {
  * the source omits the address. Unknown vaults get no price.
  */
 export function vaultTokenPrice(stats: { baseSymbol: string; baseAddress?: string | null; price: number | null } | null | undefined, vaultId: string) {
-  const cfg = CHAIN_POOLS.find((c) => c.id === vaultId);
+  const cfg = ALL_POOLS.find((c) => c.id === vaultId);
   if (!stats || !cfg) return null;
   const same = stats.baseAddress ? stats.baseAddress === cfg.mint : stats.baseSymbol.toUpperCase().includes(cfg.symbol.toUpperCase());
   return same ? stats.price : null;
@@ -87,7 +87,7 @@ export function parseMeteoraPoolPrice(data: unknown, poolAddress: string, mint: 
 }
 
 export async function fetchMeteoraPoolPrice(vaultId: string, signal?: AbortSignal) {
-  const cfg = CHAIN_POOLS.find((c) => c.id === vaultId);
+  const cfg = ALL_POOLS.find((c) => c.id === vaultId);
   if (!cfg) return null;
   const host = cfg.kind === "dlmm" ? "dlmm.datapi.meteora.ag" : "damm-v2.datapi.meteora.ag";
   const response = await fetch(`https://${host}/pools/${encodeURIComponent(cfg.pool)}`, { signal: signal ?? null });

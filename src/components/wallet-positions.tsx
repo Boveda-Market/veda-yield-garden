@@ -10,7 +10,7 @@ import { coinLabel } from "@/lib/coin-label";
 import { poolYieldOptions } from "@/lib/pool-yield";
 import { estimateUsd, formatUsd } from "@/lib/position-value";
 import { earningRatePerMs } from "@/lib/live-earnings";
-import { VAULTS } from "@/lib/vaults";
+import { findVault } from "@/lib/vaults";
 import { isDlmmVault, isOperableVault, type ChainPosition, type OperableVault } from "@/lib/solana-data";
 import { Button } from "@/components/ui/button";
 import { TokenIcon, hasTokenLogo } from "@/components/token-icon";
@@ -62,7 +62,7 @@ export function WalletPositions({ wallet, only, bare }: { wallet: string; only?:
   const all: ChainPosition[] = query.data?.success ? query.data.data.positions : [];
   const positions = only ? all.filter((p) => p.vaultId === only) : all;
   const paired = pairedAddresses(useStrategyPairs(wallet, all));
-  const pools = positions.map((p) => VAULTS.find((v) => v.id === p.vaultId)?.pool ?? null);
+  const pools = positions.map((p) => findVault(p.vaultId)?.pool ?? null);
   const stats = useQueries({ queries: pools.map((pool) => ({ queryKey: ["dexscreener-pool-stats", pool], queryFn: ({ signal }: { signal: AbortSignal }) => fetchPoolStats(pool as string, signal), enabled: Boolean(pool), staleTime: 60_000, retry: 1 })) });
   const yields = useQueries({ queries: pools.map((pool) => ({ ...poolYieldOptions(pool ?? ""), enabled: Boolean(pool) })) });
   const since = useMemo(() => Date.now(), [positions.length]);
@@ -72,7 +72,7 @@ export function WalletPositions({ wallet, only, bare }: { wallet: string; only?:
   const [multi, setMulti] = useState(false);
   const closable = positions.filter((p) => supported(p.vaultId) && !p.locked && !paired.has(p.address)).map((p) => ({ position: p.address, vaultId: p.vaultId as Supported }));
   if (positions.length === 0) return null;
-  const addVault = addTo ? VAULTS.find((v) => v.id === addTo.vaultId) : undefined;
+  const addVault = addTo ? findVault(addTo.vaultId) : undefined;
   return <section aria-label={t("Tus posiciones abiertas")} className={bare ? "" : "rounded-2xl border border-border bg-card p-4"}>
     {!bare && <div className="flex items-center justify-between gap-2"><h3 className="font-display text-base font-semibold">{t("Tus posiciones abiertas")} · {positions.length}</h3><Link to="/portfolio" className="text-xs font-medium text-primary">{t("Ver en portafolio")}</Link></div>}
     {closable.length >= 2 && <Button variant="outline" size="sm" className={bare ? "mb-3 w-full" : "mt-3 w-full"} onClick={() => setMulti(true)}><ArrowDownToLine size={14} />{t("Cerrar varias")}</Button>}
@@ -82,7 +82,7 @@ export function WalletPositions({ wallet, only, bare }: { wallet: string; only?:
       const value = estimateUsd(p.tokenAmount, p.usdcAmount, price);
       const fees = estimateUsd(p.feeTokenAmount, p.feeUsdcAmount, price);
       const apr = yields[i]?.data?.apr ?? null;
-      const v = VAULTS.find((x) => x.id === p.vaultId);
+      const v = findVault(p.vaultId);
       const ok = supported(p.vaultId);
       const hot = Boolean(v?.badge);
       return <li key={p.address} className={hot ? `hot-ring rounded-xl p-[2px] shadow-[var(--shadow-hot)] ${vaultSkin(p.vaultId)}` : "rounded-xl border border-border bg-background/40 p-3"}><div className={hot ? "relative overflow-hidden rounded-[calc(0.75rem-2px)] bg-card p-3" : ""}>{hot && <div className="pointer-events-none absolute inset-0 opacity-40" aria-hidden>{p.vaultId === "dcty" ? <DctySkyline /> : p.vaultId === "trump" ? <TrumpFlag /> : null}</div>}<div className="relative">

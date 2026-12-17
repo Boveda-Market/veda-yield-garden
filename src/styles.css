@@ -514,6 +514,23 @@ html.boveda-returning .boveda-returning-cover { display: contents; }
   --gradient-hot-surface: radial-gradient(110% 90% at 100% 0%, oklch(0.72 0.17 60 / 0.42), transparent 55%), radial-gradient(90% 80% at 0% 100%, oklch(0.6 0.17 45 / 0.3), transparent 60%), linear-gradient(var(--hot-surface), var(--hot-surface));
   --shadow-hot: 0 18px 50px -18px oklch(0.72 0.17 60 / 0.7);
 }
+/* NVIDIA pilot skin (operator-only): signal green on near-black graphite. Same in Día and Noche. */
+.vault-nvda {
+  --hot: #76b900;
+  --hot-2: oklch(0.88 0.19 128);
+  --hot-3: oklch(0.52 0.14 150);
+  --hot-surface: oklch(0.16 0.015 140);
+  --hot-foreground: oklch(0.98 0.01 130);
+  --hot-muted: oklch(0.8 0.03 135);
+  --hot-buy: oklch(0.86 0.19 130);
+  --hot-sell: oklch(0.68 0.2 30);
+  --gradient-hot: linear-gradient(100deg, oklch(0.52 0.14 150), #76b900 50%, oklch(0.88 0.19 128));
+  --gradient-hot-surface: radial-gradient(110% 90% at 100% 0%, oklch(0.7 0.19 130 / 0.38), transparent 55%), radial-gradient(90% 80% at 0% 100%, oklch(0.52 0.14 150 / 0.3), transparent 60%), linear-gradient(var(--hot-surface), var(--hot-surface));
+  --shadow-hot: 0 18px 50px -18px oklch(0.7 0.19 130 / 0.7);
+}
+.vault-nvda.nvda-pill {
+  background-image: radial-gradient(70% 140% at 100% 50%, oklch(0.7 0.19 130 / 0.5), transparent 60%), repeating-linear-gradient(0deg, transparent 0 9px, oklch(0.98 0.01 130 / 0.06) 9px 10px), repeating-linear-gradient(90deg, transparent 0 9px, oklch(0.98 0.01 130 / 0.06) 9px 10px), linear-gradient(var(--hot-surface), var(--hot-surface));
+}
 .vault-btc.btc-pill {
   background-image: radial-gradient(70% 140% at 100% 50%, oklch(0.72 0.17 60 / 0.55), transparent 60%), repeating-linear-gradient(90deg, transparent 0 18px, oklch(0.98 0.01 80 / 0.07) 18px 20px), linear-gradient(var(--hot-surface), var(--hot-surface));
 }

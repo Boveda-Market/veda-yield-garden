@@ -6,7 +6,7 @@ import { isDlmmVault, isOperableVault } from "@/lib/solana-data";
 import { Link } from "@tanstack/react-router";
 import { ArrowDownToLine, Plus, Repeat, ExternalLink, Sprout, Vault as VaultIcon } from "lucide-react";
 import { useT } from "@/lib/i18n";
-import { VAULTS } from "@/lib/vaults";
+import { VAULTS, findVault } from "@/lib/vaults";
 import { formatUsd } from "@/lib/position-value";
 import { coinLabel } from "@/lib/coin-label";
 import { usePositionRows } from "@/hooks/use-position-rows";
@@ -45,7 +45,7 @@ export function RealPositions({ positions, onAction, onDeposit, onMigrate, onRot
     {showHarvestBanner && top && totalFees >= 0.5 && <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-primary/40 bg-primary/10 p-5"><div><p className="text-sm text-muted-foreground">{t("Ganancias listas para cosechar")}</p><p className="mt-1 font-display text-2xl font-semibold text-primary">≈ {formatUsd(totalFees)}</p><p className="mt-1 text-xs text-muted-foreground">{t("Envíalas a tu wallet sin tocar tu depósito.")}</p></div><Button onClick={() => onAction(top.p, "harvest")}><Sprout size={16} />{t("Cosechar ahora")}</Button></div>}
     {!bare && <h2 className="font-display text-lg font-semibold">{t("Mis posiciones")}</h2>}
     <div className={bare ? "grid gap-4" : `mt-4 grid gap-4 ${rows.length > 1 ? "md:grid-cols-2" : ""}`}>{[...rows].sort((a, b) => (b.value ?? -1) - (a.value ?? -1)).map(({ p, value, fees, apr }) => {
-      const vault = VAULTS.find((v) => v.id === p.vaultId);
+      const vault = findVault(p.vaultId);
       const hot = Boolean(vault?.badge);
       const inPair = paired?.has(p.address) ?? false;
       const body = <>
@@ -113,7 +113,7 @@ export function VaultMiniCards({ positions, onOpen, onOpenStrategy, pairs = [] }
       </span>
     </button>;
   })}{rows.map(({ p, value, fees }) => {
-    const vault = VAULTS.find((v) => v.id === p.vaultId);
+    const vault = findVault(p.vaultId);
     const hot = Boolean(vault?.badge);
     return <button key={p.address} type="button" onClick={() => (onOpen ? onOpen(p.address) : go(p.address))} className={`flex w-[44%] min-w-[9.5rem] shrink-0 snap-start flex-col rounded-xl border bg-card px-3 py-2 text-left transition hover:bg-secondary md:w-auto md:min-w-0 ${hot ? `border-hot/60 shadow-[var(--shadow-hot)] ${vaultSkin(p.vaultId)}` : "border-border"}`}>
       <span className="flex items-center justify-between gap-1.5"><span className="truncate text-sm font-bold">{vault ? t(vault.name).replace(/^Bóveda /, "").replace(/ Vault$/i, "") : `${p.symbol}/USDC`}</span><span className="flex shrink-0 items-center gap-1 rounded-full bg-background/80 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide text-foreground"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live shadow-[0_0_6px_var(--live)] motion-reduce:animate-none" />Live</span></span>

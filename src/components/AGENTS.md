@@ -80,3 +80,4 @@
 - WelcomeFold reserves the maximum ES/EN rotating headline and description in an aria-hidden sizing grid, plus stable legal-link rows, so saved variant and language hydration do not move the primary action; keep rotation and authorization unchanged.
 
 - Digital gift cards share read-only DigitalGiftCard across landing, sender and claim; it never infers activation, interest or spendable balance, keeping presentation separate from financial authorization.
+- Operator pilot vaults (e.g. Bóveda NVIDIA, skin .vault-nvda, NvdaCircuit art) join the Bóvedas catalog in real-overview.tsx only when isOperatorSession; position screens resolve them with findVault, and HotVaultCard shows the private-pilot notice. Never add them to home, banners, rotations or public lists while they are pilots.

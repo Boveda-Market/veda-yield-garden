@@ -1,7 +1,7 @@
 import { Buffer } from "buffer";
 import { PublicKey, type ParsedTransactionWithMeta } from "@solana/web3.js";
 import { CP_AMM_PROGRAM_ID, cpAmmCoder } from "@meteora-ag/cp-amm-sdk/dist/index.js";
-import { CHAIN_POOLS } from "./solana-data";
+import { ALL_POOLS } from "./solana-data";
 import { heliusConnection, MAX_TX_VERSION } from "./solana-read.server";
 import type { MeteoraHistoryPage, MeteoraRecord } from "./meteora-history";
 import { tokenDelta, type VaultFlow } from "./since-deposit";
@@ -40,7 +40,7 @@ export function decodeDlmmRecords(events: { id: string; data: Buffer }[], wallet
     const liquidity = tag === DLMM_ADD_LIQUIDITY || tag === DLMM_REMOVE_LIQUIDITY;
     if (key(liquidity ? 32 : 64) !== wallet) continue;
     const pool = key(0);
-    if (!CHAIN_POOLS.some((c) => c.kind === "dlmm" && c.pool === pool)) continue;
+    if (!ALL_POOLS.some((c) => c.kind === "dlmm" && c.pool === pool)) continue;
     if (tag === DLMM_REBALANCING) { if (d.length < 148) continue; parsed.push({ id, tag, pool, position: key(32), x: d.readBigUInt64LE(132), y: d.readBigUInt64LE(140) }); }
     else parsed.push({ id, tag, pool, position: key(liquidity ? 64 : 32), x: d.readBigUInt64LE(96), y: d.readBigUInt64LE(104) });
   }
@@ -81,7 +81,7 @@ export function decodeMeteoraRecords(tx: ParsedTransactionWithMeta, wallet: stri
       if (address(data["owner"]) !== wallet) continue;
       const pool = address(data["pool"]);
       // Token-2022 event extension accounting remains deliberately unavailable.
-      if (!CHAIN_POOLS.some((config) => config.pool === pool)) continue;
+      if (!ALL_POOLS.some((config) => config.pool === pool)) continue;
       const kind = event.name === "EvtClaimPositionFee" ? "harvest" : event.name === "EvtClosePosition" ? "close" : data["change_type"] === 0 ? "deposit" : data["change_type"] === 1 ? "withdraw" : null;
       if (!kind) throw new Error("Cambio de liquidez desconocido");
       records.push({ id: `${signature}:${group.index}:${index}`, signature, at: tx.blockTime ? tx.blockTime * 1000 : null, slot: tx.slot, pool, position: address(data["position"]), kind,
@@ -105,7 +105,7 @@ export function decodeVaultFlow(tx: ParsedTransactionWithMeta, wallet: string, s
     if (data.length < 128 || data.subarray(0, 8).toString("hex") !== "e445a52e51cb9a1d") continue;
     const tag = data.subarray(8, 16).toString("hex"), d = data.subarray(16);
     const key = (o: number) => new PublicKey(d.subarray(o, o + 32)).toBase58();
-    if (!CHAIN_POOLS.some((c) => c.kind === "dlmm" && c.pool === key(0))) continue;
+    if (!ALL_POOLS.some((c) => c.kind === "dlmm" && c.pool === key(0))) continue;
     if (tag === DLMM_ADD_LIQUIDITY && key(32) === wallet) add = true;
     else if (tag === DLMM_REMOVE_LIQUIDITY && key(32) === wallet) remove = true;
     else if (tag === DLMM_REBALANCING && key(64) === wallet) rebalance = true;
@@ -113,7 +113,7 @@ export function decodeVaultFlow(tx: ParsedTransactionWithMeta, wallet: string, s
   if (!add && !remove && !rebalance && records.length === 0) return null;
   const { preTokenBalances: pre, postTokenBalances: post } = tx.meta;
   const cash = tokenDelta(pre, post, wallet, USDC_MINT) + tokenDelta(pre, post, FEE_WALLET, USDC_MINT);
-  const tokens = CHAIN_POOLS.map((p) => ({ pool: p.pool, raw: tokenDelta(pre, post, wallet, p.mint).toString() })).filter((t) => t.raw !== "0");
+  const tokens = ALL_POOLS.map((p) => ({ pool: p.pool, raw: tokenDelta(pre, post, wallet, p.mint).toString() })).filter((t) => t.raw !== "0");
   return { signature, slot: tx.slot, at: tx.blockTime ? tx.blockTime * 1000 : null, cashMicro: cash.toString(), tokens,
     harvestOnly: !add && !remove && !rebalance && records.length > 0 && records.every((r) => r.kind === "harvest"),
     hasWithdraw: remove || records.some((r) => r.kind === "withdraw" || r.kind === "close") };

@@ -6,7 +6,7 @@ import { getAssociatedTokenAddressSync, getAccount, TOKEN_PROGRAM_ID, AccountLay
 import { FEE_WALLET } from "@/lib/fees";
 import { CpAmm, derivePositionAddress, cpAmmCoder } from "@meteora-ag/cp-amm-sdk/dist/index.js";
 import { heliusConnection } from "@/lib/solana-read.server";
-import { CHAIN_POOLS, USDC_MINT, solanaAddressSchema } from "@/lib/solana-data";
+import { ALL_POOLS, USDC_MINT, solanaAddressSchema } from "@/lib/solana-data";
 import { simulationAmounts, simulationDisplay, type SimulationInput, type SimulationResult, type SimulationStage } from "@/lib/deposit-simulation";
 import { compactDepositInstructions } from "@/lib/compact-deposit";
 import { computeBudgetIxs, computeLimit, MAX_COMPUTE_UNITS } from "@/lib/compute-budget";
@@ -45,7 +45,7 @@ export async function simulateDeposit(apiKey: string, input: SimulationInput, op
   try {
     const connection = heliusConnection(apiKey);
     if (await connection.getGenesisHash() !== "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d") return result(false, "La conexión no corresponde a Solana Mainnet.");
-    const config = CHAIN_POOLS.find((pool) => pool.id === input.vaultId);
+    const config = ALL_POOLS.find((pool) => pool.id === input.vaultId);
     if (!config) return result(false, "Bóveda no válida.");
     if (config.kind === "dlmm") return simulateDlmmDeposit(connection, input, options);
     const owner = new PublicKey(input.wallet);
