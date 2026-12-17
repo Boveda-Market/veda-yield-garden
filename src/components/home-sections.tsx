@@ -16,9 +16,9 @@ const CALM: Flow = {
   ],
   howTitle: "¿De dónde salen los intereses?",
   how: [
-    ["Alguien compra o vende", "Pasa miles de veces al día, suba o baje el precio."],
-    ["Paga una comisión pequeña", "Como el cobro de una casa de cambio."],
-    ["La comisión se reparte", "Va a las personas con dinero en la bóveda, como tú."],
+    ["Tu dinero abre o amplía una posición en Meteora", "Bóveda Market abre una posición de liquidez a tu nombre en un pool de Meteora o añade fondos a la que ya tienes."],
+    ["Los intercambios generan comisiones", "Cada intercambio de las monedas de ese pool paga una comisión por la operación."],
+    ["Tu posición recibe una parte", "Meteora asigna una parte de esas comisiones a tu liquidez activa. Eso genera los intereses: son variables, no garantizados. El valor de tu posición también puede bajar."],
   ],
 };
 
@@ -33,9 +33,9 @@ const FLOWS: Record<string, Flow> = {
     ],
     howTitle: "¿De dónde salen los intereses?",
     how: [
-      ["Mucha gente compra y vende Trump Coin", "Es uno de los mercados más activos del día."],
-      ["Cada operación paga una comisión", "Pequeña, como en una casa de cambio."],
-      ["Tu bóveda cobra su parte", "Muchas operaciones pequeñas suman intereses continuos."],
+      ["Tu dinero abre o amplía una posición en Meteora", "Bóveda Market abre una posición de liquidez a tu nombre en un pool de Meteora o añade fondos a la que ya tienes."],
+      ["Los intercambios generan comisiones", "Cuando alguien cambia dólares por Trump Coin, o al revés, en ese pool, paga una comisión por la operación."],
+      ["Tu posición recibe una parte", "Meteora asigna una parte de esas comisiones a tu liquidez activa. Eso genera los intereses: son variables, no garantizados. El valor de tu posición también puede bajar."],
     ],
   },
   gta6: {
@@ -59,9 +59,9 @@ const FLOWS: Record<string, Flow> = {
     ],
     howTitle: "¿De dónde salen los intereses?",
     how: [
-      ["El hype mueve el mercado", "La comunidad compra y vende GTA6 Coin todo el día."],
-      ["Cada movimiento paga comisión", "Aunque el precio suba o baje."],
-      ["La casa cobra", "Las comisiones llegan a quienes tienen dinero en la bóveda."],
+      ["Tu dinero abre o amplía una posición en Meteora", "Bóveda Market abre una posición de liquidez a tu nombre en un pool de Meteora o añade fondos a la que ya tienes."],
+      ["Los intercambios generan comisiones", "Cuando alguien cambia dólares por GTA6 Coin, o al revés, en ese pool, paga una comisión por la operación."],
+      ["Tu posición recibe una parte", "Meteora asigna una parte de esas comisiones a tu liquidez activa. Eso genera los intereses: son variables, no garantizados. El valor de tu posición también puede bajar."],
     ],
   },
   doble: {

@@ -30,9 +30,9 @@ const COMPARE = [
 ] as const;
 
 const HOW = [
-  ["Alguien cambia dólares por Bitcoin", "Pasa miles de veces al día, suba o baje el precio."],
-  ["Paga una comisión pequeña", "Como el cobro de una casa de cambio."],
-  ["La comisión se reparte", "Va a las personas con dinero en la bóveda, como tú."],
+  ["Tu dinero abre o amplía una posición en Meteora", "Bóveda Market abre una posición de liquidez a tu nombre en un pool de Meteora o añade fondos a la que ya tienes."],
+  ["Los intercambios generan comisiones", "Cuando alguien cambia dólares por Bitcoin, o al revés, en ese pool, paga una comisión por la operación."],
+  ["Tu posición recibe una parte", "Meteora asigna una parte de esas comisiones a tu liquidez activa. Eso genera los intereses: son variables, no garantizados. El valor de tu posición también puede bajar."],
 ] as const;
 
 /** Extra blocks for the Bitcoin home version: hold vs. hype coins vs. vault and where the interest comes from. */
