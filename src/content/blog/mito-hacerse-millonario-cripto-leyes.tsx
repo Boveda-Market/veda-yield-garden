@@ -65,7 +65,7 @@ const ES = <>
   <section><h2>¿Y qué papel tienen las bóvedas inteligentes?</h2>
     <p>En una bóveda inteligente aportas activos a una reserva que facilita intercambios. La actividad de esa reserva genera intereses variables para quienes aportan liquidez. <strong>Es un mecanismo distinto de esperar únicamente una subida, no una alternativa sin riesgo.</strong></p>
     <p>El valor de tu posición puede caer y los intereses pueden no compensar esa caída. Bóveda Market es la interfaz intermediaria: conecta y automatiza la gestión, no custodia tus fondos ni garantiza resultados.</p>
-    <p>El Piloto Automático, cuando está habilitado y se cumplen sus condiciones, puede ajustar la posición, reinvertir ganancias en subidas o pasarlas a dólares disponibles en bajadas. No evita las pérdidas de capital ni convierte una inversión en empleo. Antes de decidir, lee <Link to="/guias/ganar-intereses-bitcoin">Cómo funcionan los intereses en la bóveda inteligente Bitcoin</Link> y <Link to="/guias/invertir-sin-estafas">Cómo invertir sin caer en estafas</Link>.</p>
+    <p>El Piloto Automático, cuando está habilitado y se cumplen sus condiciones, puede ajustar la posición y reinvertir las ganancias en la misma bóveda, suba o baje el precio. No evita las pérdidas de capital ni convierte una inversión en empleo. Antes de decidir, lee <Link to="/guias/ganar-intereses-bitcoin">Cómo funcionan los intereses en la bóveda inteligente Bitcoin</Link> y <Link to="/guias/invertir-sin-estafas">Cómo invertir sin caer en estafas</Link>.</p>
   </section>
 
   <section><h2>El plan de Sofía: primero tranquilidad, después inversión</h2>
@@ -132,7 +132,7 @@ const EN = <>
   <section><h2>Where do smart vaults fit?</h2>
     <p>In a smart vault, you contribute assets to a reserve that facilitates trades. The reserve's activity generates variable interest for liquidity providers. <strong>This is a different mechanism from relying solely on a price rise, not a risk-free alternative.</strong></p>
     <p>Your position can fall in value and interest may not offset that decline. Bóveda Market is the intermediary interface: it connects and automates management, does not hold your funds and does not guarantee results.</p>
-    <p>When enabled and its conditions are met, Autopilot can adjust the position, reinvest earnings during rises or move earnings to available dollars during declines. It does not prevent capital losses or turn an investment into a job. Before deciding, read <Link to="/en/guides/earn-interest-on-bitcoin">How interest works in the Bitcoin smart vault</Link> and <Link to="/en/guides/avoid-investment-scams">How to avoid investment scams</Link>.</p>
+    <p>When enabled and its conditions are met, Autopilot can adjust the position and reinvest earnings in the same vault, whether the price rises or falls. It does not prevent capital losses or turn an investment into a job. Before deciding, read <Link to="/en/guides/earn-interest-on-bitcoin">How interest works in the Bitcoin smart vault</Link> and <Link to="/en/guides/avoid-investment-scams">How to avoid investment scams</Link>.</p>
   </section>
 
   <section><h2>Sofía's plan: stability first, investing later</h2>
