@@ -21,7 +21,7 @@ import { useQuery, useQueries, useQueryClient } from "@tanstack/react-query";
 import { fetchDailyCloses } from "@/lib/pool-candles";
 import { changeOverDaysUsd } from "@/lib/position-value";
 import { useServerFn } from "@tanstack/react-start";
-import { Copy, KeyRound, Send, ArrowLeft, ArrowLeftRight, RefreshCw, CreditCard, QrCode, CheckCircle2, ShieldAlert, ChevronDown, ChevronRight } from "lucide-react";
+import { Copy, KeyRound, Send, ArrowLeft, ArrowLeftRight, RefreshCw, CreditCard, CheckCircle2, ShieldAlert, ChevronDown, ChevronRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Banknote, Vault } from "lucide-react";
 import { OfframpButton } from "@/components/offramp-dialog";
@@ -47,6 +47,7 @@ import { VisitorWallet } from "@/components/visitor-views";
 import { ResumeDepositHost } from "@/components/resume-deposit-host";
 import { DobleShortcut } from "@/components/wallet-hero-shortcuts";
 import { WeeklyAd } from "@/components/weekly-ad";
+import { ActionTile, WalletActionGrid } from "@/components/wallet-action-grid";
 
 import { IncomingFunds } from "./incoming-funds";
 import { BuyUsdc } from "@/components/buy-usdc";
@@ -225,12 +226,6 @@ export function WalletPanel() {
     const fraction = (value % scale).toString().padStart(decimals, "0").replace(/0+$/, "");
     setAmount(`${value / scale}${fraction ? `.${fraction}` : ""}`);
   };
-  const quick = [
-    { icon: CreditCard, label: t("Depositar dólares"), on: () => setBuyOpen((v) => v + 1) },
-    { icon: ArrowLeftRight, label: t("Cambiar"), on: () => openSwap("USDC") },
-    { icon: Send, label: t("Enviar"), on: () => openSend("USDC") },
-    { icon: QrCode, label: t("Recibir"), on: () => setReceiveOpen(true) },
-  ];
 
   return <div className="mx-auto max-w-2xl space-y-5">
     <div className="flex items-center justify-between gap-3">
@@ -240,15 +235,10 @@ export function WalletPanel() {
     <ResumeDepositHost wallet={address} usdc={balances.data?.usdc} checkedAt={balances.dataUpdatedAt} onClose={() => void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] })} onPoll={pollWallet} />
     {/* New accounts at $0 explore first: the cards lead, the install reminder is skipped (they just saw the install step) and Face ID / first-deposit steps follow. */}
     {exploring && <><WalletJourneyWelcome visitor={false} /><ExploreCards journey /></>}
-    <WalletGiftPreview banner />
-    {!exploring && <WeeklyAd />}
-    {!exploring && <InstallAppBanner />}
     <GasRefillCard sol={balances.data?.sol} usdc={balances.data?.usdc} onDone={() => void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] })} />
     <PendingClaims />
     <WalletRangeBanner wallet={address} />
 
-    <AdvancedAutopilot reminder onOpen={() => { const panel = document.getElementById("wallet-advanced"); if (panel instanceof HTMLDetailsElement) { panel.open = true; panel.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); } }} />
-    {session.beginnerGuides !== true && <TelegramAlerts />}
     <section className="rounded-3xl border border-border bg-card p-6">
       <div className="flex items-center justify-between"><p className="text-sm text-muted-foreground">{vaultPositions.length > 0 || held.total >= 0.01 ? t("Balance total") : t("Balance en USDC")}</p><Button variant="ghost" size="sm" onClick={() => { void balances.refetch(); void extra.refetch(); void prices.refetch(); void queryClient.invalidateQueries({ queryKey: ["real-solana", address] }); void queryClient.invalidateQueries({ queryKey: ["predict-positions", address] }); }} aria-label={t("Actualizar")}><RefreshCw size={16} /></Button></div>
       <div className="mt-1 flex items-center gap-2">{balances.data?.usdc !== undefined && (hidden || working !== null) ? <p className="font-display text-4xl">{hidden ? MASK : <AnimatedMoney value={(Number(balances.data.usdc) / 1e6) + held.total + (working ?? 0) + totalFees} ratePerMs={liveRate} />}</p> : <BalanceLoading />}<button type="button" onClick={() => setHidden(!hidden)} aria-label={hidden ? t("Mostrar saldos") : t("Ocultar saldos")} className="rounded-full p-2 text-muted-foreground hover:bg-muted">{hidden ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
@@ -273,31 +263,27 @@ export function WalletPanel() {
       {vaultPositions.length > 0 && working === null && <p className="mt-1 text-xs text-muted-foreground">{t("Calculando el valor de tus bóvedas…")}</p>}
       {vaultPositions.length > 0 && partialWorking && <p className="mt-1 text-xs text-muted-foreground"><RefreshCw size={12} className="mr-1 inline animate-spin align-[-1px]" />{t("Buscando el precio de algunas bóvedas; el total se actualiza solo.")}</p>}
       <button type="button" aria-label={t("Copiar dirección")} onClick={() => { void navigator.clipboard.writeText(address).then(() => { setCopied(true); notify("success", t("Dirección copiada")); setTimeout(() => setCopied(false), 2000); }).catch(() => setReceiveOpen(true)); }} className="mt-2 inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground hover:text-foreground"><code>{address.slice(0, 4)}…{address.slice(-4)}</code>{copied ? <CheckCircle2 size={12} className="text-primary" /> : <Copy size={12} />}</button>
-      <div className="mt-5 grid grid-cols-5 gap-1 sm:gap-2">{quick.slice(0, 1).concat([]).map((q) => <button key={q.label} type="button" onClick={q.on} className="flex flex-col items-center gap-1.5 text-center text-xs"><span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform hover:scale-105"><q.icon size={20} /></span>{q.label}</button>)}<OfframpButton wallet={address} trial={false} trigger={(open) => <button type="button" onClick={open} className="flex flex-col items-center gap-1.5 text-center text-xs"><span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform hover:scale-105"><Banknote size={20} /></span>{t("Retirar")}</button>} />{quick.slice(1).map((q) => <button key={q.label} type="button" onClick={q.on} className="flex flex-col items-center gap-1.5 text-center text-xs"><span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform hover:scale-105"><q.icon size={20} /></span>{q.label}</button>)}</div>
       {buyOpen ? <BuyUsdc className="mt-5" auto={buyOpen} /> : null}
       {balances.error && <p className="mt-2 text-sm text-destructive">{(balances.error as Error).message}</p>}
     </section>
 
 
-    <section aria-label={t("Accesos rápidos")} className="grid gap-2">
-      <Link to="/app" className="explore-ring cta-attn group block rounded-2xl p-[2px] transition-transform active:scale-[0.98]">
-        <span className="flex items-center gap-3 rounded-[14px] bg-[image:var(--gradient-explore-surface)] p-4 text-explore-foreground">
-          <span className="explore-cta grid h-11 w-11 shrink-0 place-items-center rounded-xl text-explore-surface"><span className="cta-wiggle"><Vault size={22} aria-hidden /></span></span>
-          <span className="min-w-0 flex-1"><span className="block font-display text-lg font-extrabold">{t("Explorar Bóvedas")}</span><span className="block text-xs font-semibold text-explore-muted">{t("Elige una bóveda y pon tus dólares a trabajar")}</span></span>
-          <ChevronRight size={18} className="shrink-0 text-explore transition-transform group-hover:translate-x-0.5" aria-hidden />
-        </span>
-      </Link>
-      <Button variant="ghost" asChild className="h-auto w-full justify-start whitespace-normal rounded-lg p-0">
-        <Link to="/invita" className="gift-banner group border border-gift-gold/50 text-gift-foreground hover:text-gift-foreground">
-          <span className="flex w-full items-center gap-3 p-4">
-            <span className="gift-banner-seal grid size-11 shrink-0 place-items-center rounded-lg text-gift-gold"><Gift size={22} aria-hidden /></span>
-            <span className="min-w-0 flex-1"><span className="block font-display text-lg font-extrabold">{t("Regala una tarjeta digital")}</span><span className="mt-0.5 block text-xs leading-5">{t("Invita a tus amigos y gana hasta 60% en comisiones")}</span></span>
-            <ChevronRight size={18} className="shrink-0" aria-hidden />
-          </span>
-        </Link>
-      </Button>
-      <DobleShortcut />
-    </section>
+    <WalletActionGrid onQr={() => setReceiveOpen(true)}>
+      <ActionTile icon={CreditCard} label={t("Depositar dólares")} onClick={() => setBuyOpen((v) => v + 1)} />
+      <OfframpButton wallet={address} trial={false} trigger={(open) => <ActionTile icon={Banknote} label={t("Retirar")} onClick={open} />} />
+      <ActionTile icon={Vault} label={t("Bóvedas")} to="/app" />
+      <ActionTile icon={Send} label={t("Enviar")} onClick={() => openSend("USDC")} />
+      <ActionTile icon={ArrowLeftRight} label={t("Cambiar")} onClick={() => openSwap("USDC")} />
+      <ActionTile icon={Gift} label={t("Regalar")} to="/invita" />
+    </WalletActionGrid>
+
+    {/* Promotions and reminders sit below the actions so balance and buttons stay in the phone's first view. */}
+    <WalletGiftPreview banner />
+    {!exploring && <WeeklyAd />}
+    {!exploring && <InstallAppBanner />}
+    <AdvancedAutopilot reminder onOpen={() => { const panel = document.getElementById("wallet-advanced"); if (panel instanceof HTMLDetailsElement) { panel.open = true; panel.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); } }} />
+    {session.beginnerGuides !== true && <TelegramAlerts />}
+    <DobleShortcut />
 
     {address === AFFILIATE_PAYOUT_WALLET && <Link to="/invita" hash="tesoreria" className="flex items-center gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4 hover:bg-primary/15">
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><ShieldCheck size={20} aria-hidden /></span>

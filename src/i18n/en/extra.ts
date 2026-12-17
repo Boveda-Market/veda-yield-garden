@@ -318,6 +318,8 @@ export const extra: Record<string, string> = {
   "unos segundos": "a few seconds",
   // Wallet quick access cards
   "Accesos rápidos": "Quick access",
+  "Regalar": "Gift",
+  "Recibir con mi código QR": "Receive with my QR code",
   "Genera rendimiento diario": "Earn daily yield",
   "Predicciones BTC, ETH, SOL": "BTC, ETH, SOL predictions",
   "Tus ganancias y estadísticas": "Your earnings and stats",
