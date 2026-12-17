@@ -39,7 +39,7 @@ const HOW = [
 export function BitcoinSections() {
   const t = useT();
   return <>
-    <section aria-label={t("¿De dónde salen los intereses?")} className="mb-4 py-8">
+    <section aria-label={t("¿De dónde salen los intereses?")} className="mb-4 pb-8 pt-4">
       <h2 className="font-display text-2xl font-bold">{t("¿De dónde salen los intereses?")}</h2>
       <ol className="mt-5 grid gap-3 sm:grid-cols-3">{HOW.map(([h, d], i) => <li key={h} className="rounded-2xl border border-border bg-card p-4"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary font-display text-sm font-bold text-primary-foreground">{i + 1}</span><h3 className="mt-3 font-display font-bold">{t(h)}</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">{t(d)}</p></li>)}</ol>
     </section>
