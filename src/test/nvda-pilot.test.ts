@@ -4,7 +4,9 @@ import { CHAIN_POOLS, OPERATOR_PILOT_POOLS, isDlmmVault, isOperableVault, isPilo
 import { OPERATOR_PILOT_VAULTS, VAULTS, VAULT_DISPLAY_ORDER, findVault } from "@/lib/vaults";
 import { DEPOSIT_VAULTS, PILOT_VAULTS } from "@/lib/pilot-deposit";
 import { vaultGiftQuoteInput } from "@/lib/vault-gifts";
-import { PILOT_TOKEN_2022_EXTENSIONS, pilotMintSafe, token2022ExtensionsSafe } from "@/lib/dlmm.server";
+import { readFileSync } from "node:fs";
+import { PublicKey } from "@solana/web3.js";
+import { PILOT_TOKEN_2022_EXTENSIONS, pilotMintSafe, pilotMintState, token2022ExtensionsSafe } from "@/lib/dlmm.server";
 import { isOperatorWallet } from "@/lib/trade-guard.server";
 import { agentDepositInput } from "@/lib/agent-access";
 import { OPERATOR_PRIVY_IDS, isPilotOperatorSession } from "@/lib/operators";
@@ -55,5 +57,24 @@ describe("Bóveda NVIDIA: operator-only pilot", () => {
     delete process.env["PRIVY_APP_SECRET"];
     try { expect(await isOperatorWallet("9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin")).toBe(false); }
     finally { if (saved !== undefined) process.env["PRIVY_APP_SECRET"] = saved; }
+  });
+  // The token's extension list as stored on-chain: [type u16][length u16][data] repeated.
+  const tlv = (entries: [ExtensionType, Buffer][]) => Buffer.concat(entries.map(([type, data]) => { const head = Buffer.alloc(4); head.writeUInt16LE(type, 0); head.writeUInt16LE(data.length, 2); return Buffer.concat([head, data]); }));
+  const authority = new PublicKey("9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin").toBuffer();
+  const state = (hook: Buffer, paused: number, account: number) => pilotMintState({ tlvData: tlv([[ExtensionType.TransferHook, hook], [ExtensionType.PausableConfig, Buffer.concat([authority, Buffer.from([paused])])], [ExtensionType.DefaultAccountState, Buffer.from([account])]]) });
+  it("reads the live token state: no hook installed, not paused, new accounts usable", () => {
+    const s = state(Buffer.concat([authority, Buffer.alloc(32)]), 0, 1);
+    expect(s).toMatchObject({ hookProgram: null, paused: false, defaultState: 1 });
+    expect(pilotMintSafe(s)).toBe(true);
+  });
+  it("blocks the pilot when the issuer pauses, installs a hook or freezes new accounts", () => {
+    expect(pilotMintSafe(state(Buffer.concat([authority, Buffer.alloc(32)]), 1, 1))).toBe(false);
+    expect(pilotMintSafe(state(Buffer.concat([authority, authority]), 0, 1))).toBe(false);
+    expect(pilotMintSafe(state(Buffer.concat([authority, Buffer.alloc(32)]), 0, 2))).toBe(false);
+    expect(pilotMintSafe(state(Buffer.alloc(10), 0, 1))).toBe(false);
+  });
+  it("never imports the token library readers that crash vault reads on the published app", () => {
+    const source = readFileSync("src/lib/dlmm.server.ts", "utf8").split("\n").filter((l) => l.startsWith("import ")).join("\n");
+    for (const name of ["getTransferHook", "getPausableConfig", "getDefaultAccountState"]) expect(source).not.toContain(name);
   });
 });

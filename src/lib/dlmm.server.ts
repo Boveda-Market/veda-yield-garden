@@ -1,7 +1,7 @@
 import BN from "bn.js";
 import { Buffer } from "buffer";
 import { ComputeBudgetProgram, Keypair, PublicKey, TransactionMessage, VersionedTransaction, type AccountInfo, type AddressLookupTableAccount, type Connection, TransactionInstruction } from "@solana/web3.js";
-import { AccountLayout, ExtensionType, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID, createAssociatedTokenAccountIdempotentInstruction, createTransferCheckedInstruction, getAccount, getAssociatedTokenAddressSync, getExtensionTypes, getMint, getTransferHook, getPausableConfig, getDefaultAccountState, AccountState, type Mint } from "@solana/spl-token";
+import { AccountLayout, ExtensionType, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID, createAssociatedTokenAccountIdempotentInstruction, createTransferCheckedInstruction, getAccount, getAssociatedTokenAddressSync, getExtensionTypes, getMint, getExtensionData, type Mint } from "@solana/spl-token";
 import { loadDlmmSdk } from "@/lib/dlmm-sdk.server";
 import { ALL_POOLS, USDC_MINT, tokenAmount, type ChainPoolConfig, type ChainPosition } from "@/lib/solana-data";
 import { FEE_WALLET, harvestFee } from "@/lib/fees";
@@ -39,12 +39,23 @@ export const token2022ExtensionsSafe = (types: readonly ExtensionType[]) => type
  * transferred amounts while the live state below holds; a transfer fee or any other extension still blocks the vault.
  */
 export const PILOT_TOKEN_2022_EXTENSIONS: readonly ExtensionType[] = [...SAFE_TOKEN_2022_EXTENSIONS, ExtensionType.PermanentDelegate, ExtensionType.DefaultAccountState, ExtensionType.ScaledUiAmountConfig, ExtensionType.PausableConfig, ExtensionType.ConfidentialTransferMint, ExtensionType.TransferHook];
+/** Token account states as stored on-chain (1 = usable, 2 = frozen). */
+const ACCOUNT_INITIALIZED = 1, ACCOUNT_FROZEN = 2;
 /** Pure decision shared by tests: known extensions only, no hook program installed, not paused, new accounts usable. */
 export const pilotMintSafe = (m: { types: readonly ExtensionType[]; hookProgram: string | null; paused: boolean; defaultState: number | null }) =>
-  m.types.every((t) => PILOT_TOKEN_2022_EXTENSIONS.includes(t)) && m.hookProgram === null && !m.paused && (m.defaultState === null || m.defaultState === AccountState.Initialized);
-const pilotMintState = (mint: Mint) => {
-  const hook = getTransferHook(mint)?.programId;
-  return { types: getExtensionTypes(mint.tlvData), hookProgram: hook && !hook.equals(PublicKey.default) ? hook.toBase58() : null, paused: getPausableConfig(mint)?.paused ?? false, defaultState: getDefaultAccountState(mint)?.state ?? null };
+  m.types.every((t) => PILOT_TOKEN_2022_EXTENSIONS.includes(t)) && m.hookProgram === null && !m.paused && (m.defaultState === null || m.defaultState === ACCOUNT_INITIALIZED);
+// Decoded by hand from the raw extension bytes: importing the token library's own readers (getTransferHook,
+// getPausableConfig, getDefaultAccountState) splits it into a second server chunk that loads in a circle and
+// crashes every vault read on the published app ("publicKey is not a function").
+export const pilotMintState = (mint: Pick<Mint, "tlvData">) => {
+  const hookData = getExtensionData(ExtensionType.TransferHook, mint.tlvData);
+  // TransferHook: authority (32 bytes) + program id (32 bytes); a malformed entry counts as an installed hook.
+  const hookProgram = hookData === null ? null : hookData.length < 64 ? "invalid" : new PublicKey(hookData.subarray(32, 64)).equals(PublicKey.default) ? null : new PublicKey(hookData.subarray(32, 64)).toBase58();
+  // PausableConfig: authority (32 bytes) + paused flag (1 byte); a malformed entry counts as paused.
+  const pause = getExtensionData(ExtensionType.PausableConfig, mint.tlvData);
+  // DefaultAccountState: one byte; a malformed entry counts as frozen.
+  const state = getExtensionData(ExtensionType.DefaultAccountState, mint.tlvData);
+  return { types: getExtensionTypes(mint.tlvData), hookProgram, paused: pause === null ? false : pause.length < 33 || pause[32] !== 0, defaultState: state === null ? null : state.length >= 1 ? (state[0] ?? ACCOUNT_FROZEN) : ACCOUNT_FROZEN };
 };
 const isPilot = (config: DlmmConfig) => "pilot" in config && config.pilot === true;
 
