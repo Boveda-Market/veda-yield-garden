@@ -51,8 +51,6 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
   const { PublicKey, VersionedTransaction } = await import("@solana/web3.js");
   const { readDlmmPositions, simulateDlmmRebalance, dlmmConfig } = await import("@/lib/dlmm.server");
   const { rangeKey } = await import("@/lib/dlmm");
-  const { autopilotFallingReinvestOn } = await import("@/lib/autopilot-policy.server");
-  const fallingReinvest = await autopilotFallingReinvestOn();
   const iso = new Date(now).toISOString();
   const saveWallet = (wallet: string, patch: Record<string, unknown>) => db.from("autopilot_enrollments").update({ ...patch, updated_at: iso }).eq("wallet", wallet);
   let done = 0, attempts = 0;
@@ -182,9 +180,9 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           const cross = credits ? await credits.forRebalance(p, companion).catch(() => null) : null;
           // Pair earnings use exact durable deltas, never the general sweep's entire wallet balance.
           const swept = vaultMint && !hasPending && !paired.has(p.address) && !credits?.reserved() ? await autopilotSweep(connection, { wallet: e.wallet, walletId: e.wallet_id, vaultMint, appSecret, seed, stillEnabled }).catch(() => 0n) : 0n;
-          const baseOptions = { prepare: true, maxImpactPct: AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, absorbWalletToken: true, absorbUsdc: swept, reinvestFalling: fallingReinvest, adaptiveSlippage: true, adaptivePriority: true };
+          const baseOptions = { prepare: true, maxImpactPct: AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, absorbWalletToken: true, absorbUsdc: swept, adaptiveSlippage: true, adaptivePriority: true };
           let useCross = !!cross;
-          let quote = await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, cross ? { ...baseOptions, absorbUsdc: cross.credit, absorbUsdcFloor: cross.floor, reinvestFalling: true } : baseOptions).catch(() => null);
+          let quote = await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, cross ? { ...baseOptions, absorbUsdc: cross.credit, absorbUsdcFloor: cross.floor } : baseOptions).catch(() => null);
           // Optional earnings must not stop a safe normal rebalance; leave their durable credit for recovery.
           if (cross && (!quote?.success || !quote.prepared) && Date.now() < (opts.deadline ?? Infinity)) {
             useCross = false;
@@ -213,14 +211,15 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           if (owns.error || !owns.data) break;
           const signature = bs58.encode(signatureBytes);
           if (useCross && cross) await cross.bind(signature, tx.message.recentBlockhash, height);
-          const destination = quote.gainsKeptUsd !== undefined ? "wallet" as const : "vault" as const;
+          // Net earnings always join the re-centred position; "wallet" survives only in receipts written before this rule.
+          const destination = "vault" as const;
           const notice: RebalanceNotice = {
             destination,
             direction: quote.direction ?? null,
             gainsAddedUsd: quote.gainsAddedUsd ?? null,
-            gainsKeptUsd: quote.gainsKeptUsd ?? (quote.gainsAddedUsd != null ? 0 : null),
+            gainsKeptUsd: quote.gainsAddedUsd != null ? 0 : null,
           };
-          await save(row, { state: "pending", last_signature: signature, blockhash: tx.message.recentBlockhash, last_valid_block_height: height, submitted_at: new Date().toISOString(), last_gains_usd: quote.gainsKeptUsd != null ? Number(quote.gainsKeptUsd) : quote.gainsAddedUsd != null ? Number(quote.gainsAddedUsd) : null, gains_destination: destination, last_result: "Enviada; confirmando…" + autopilotReceiptTag({ vaultId: p.vaultId, ...notice }) });
+          await save(row, { state: "pending", last_signature: signature, blockhash: tx.message.recentBlockhash, last_valid_block_height: height, submitted_at: new Date().toISOString(), last_gains_usd: quote.gainsAddedUsd != null ? Number(quote.gainsAddedUsd) : null, gains_destination: destination, last_result: "Enviada; confirmando…" + autopilotReceiptTag({ vaultId: p.vaultId, ...notice }) });
           // Signature and validity are durable BEFORE sending; ambiguous sends stay pending.
           const bytes = Buffer.from(signed, "base64");
           await connection.sendRawTransaction(bytes, { skipPreflight: false, maxRetries: 3 }).catch(() => undefined);

@@ -10,12 +10,6 @@ export const DLMM_MAX_SWAP_IMPACT_PCT = 3;
 /** Removal has no on-chain minimum: the exit fee and swap floor use this share of the simulated release. */
 export const DLMM_EXIT_MIN_PCT = 98;
 
-/** Only these vaults may compound harvested earnings on a downward exit, and only while the operator enables it. */
-export const REINVEST_FALLING_VAULTS = ["btc", "trump"] as const;
-export function reinvestFallingGains(vaultId: string, operatorEnabled: boolean) {
-  return operatorEnabled && REINVEST_FALLING_VAULTS.some((id) => id === vaultId);
-}
-
 /** Automatic swap tolerance: calm conditions start at 0.5%; impact and recent pool volatility can raise it to 1.5%. */
 export const AUTOPILOT_SLIPPAGE_MIN_BPS = 50;
 export const AUTOPILOT_SLIPPAGE_MAX_BPS = 150;
@@ -89,8 +83,8 @@ export function feesToUsdcSwapPlan(x: bigint, y: bigint, baseX: bigint, baseY: b
 }
 
 /**
- * Price rose above the range: the base capital still re-centres 50/50, but every harvested gain ends as the vault token
- * (USDC side sized to half the base value, the rest buys token in-pool). One swap, net direction.
+ * Every range exit, above or below: the base capital re-centres 50/50 and every harvested gain goes back into the vault
+ * as the vault token (USDC side sized to half the base value, the rest buys or stays token in-pool). One swap, net direction.
  */
 export function feesToTokenSwapPlan(x: bigint, y: bigint, baseX: bigint, baseY: bigint, price: number, includeSmallGains = false): { swapForY: boolean; amountIn: bigint } {
   if (!(price > 0) || !Number.isFinite(price)) return { swapForY: true, amountIn: 0n };
@@ -102,24 +96,6 @@ export function feesToTokenSwapPlan(x: bigint, y: bigint, baseX: bigint, baseY: 
   }
   const inX = BigInt(Math.floor((targetY - yValue) / price));
   return { swapForY: true, amountIn: inX > x ? x : inX };
-}
-
-/** Downward exit: one sale includes ALL fee tokens; only conservative principal is re-deposited. */
-export function fallingRebalancePlan(baseX: bigint, baseY: bigint, gainsX: bigint, price: number) {
-  if (!(price > 0) || !Number.isFinite(price) || baseX < 0n || baseY < 0n || gainsX < 0n) throw new Error("Invalid falling rebalance amounts");
-  const safeX = baseX * 995n / 1000n, safeY = baseY * 995n / 1000n;
-  // Below the entire range, principal is token-heavy. Fail closed if a stale read says otherwise.
-  if (Number(safeX) * price < Number(safeY)) throw new Error("Falling position is not token-heavy");
-  const targetX = BigInt(Math.floor((Number(safeX) * price + Number(safeY)) / 2 / price));
-  const soldBaseX = safeX - targetX;
-  return { swapForY: true as const, amountIn: soldBaseX + gainsX, soldBaseX, gainsX, depositX: targetX, baseY: safeY };
-}
-
-/** Allocate the protected sale proceeds proportionally, keeping earnings OUT of the new position. */
-export function fallingRebalanceAllocation(plan: ReturnType<typeof fallingRebalancePlan>, outMin: bigint, netFeeY: bigint) {
-  if (outMin < 0n || netFeeY < 0n) throw new Error("Invalid falling rebalance proceeds");
-  const gainProceeds = plan.amountIn > 0n ? outMin * plan.gainsX / plan.amountIn : 0n;
-  return { depositX: plan.depositX * 99n / 100n, depositY: (plan.baseY + outMin - gainProceeds) * 99n / 100n, gainsKept: netFeeY + gainProceeds };
 }
 
 /** Personal alert text when a range position has been out of range for 10 minutes. */
@@ -153,8 +129,6 @@ export type RebalanceResult = {
   bovedaFeeUsdc?: string;
   /** Earnings (both tokens, after Bóveda Market's fee) folded into the new range, in dollars at the active price. */
   gainsAddedUsd?: string;
-  /** Protected net earnings delivered as available USDC on a downward range exit. */
-  gainsKeptUsd?: string;
   /** Direction in which the market price left the position's previous range. */
   direction?: "up" | "down";
   prepared?: { transaction: string; expiresAt: number; lastValidBlockHeight: number; wallet: string; position: string };

@@ -7,11 +7,10 @@ import { runAutopilot } from "@/lib/autopilot.server";
 import type { PositionPilot } from "@/lib/autopilot-receipt.server";
 import type { MonitorRow } from "@/lib/status-monitor";
 
-const mocks = vi.hoisted(() => ({ read: vi.fn(), quote: vi.fn(), sign: vi.fn(), reinvest: vi.fn(), sweep: vi.fn(), credits: vi.fn() }));
+const mocks = vi.hoisted(() => ({ read: vi.fn(), quote: vi.fn(), sign: vi.fn(), sweep: vi.fn(), credits: vi.fn() }));
 vi.mock("@/lib/strategy-autopilot.server", () => ({ strategyCreditController: mocks.credits }));
 vi.mock("@/lib/dlmm.server", () => ({ readDlmmPositions: mocks.read, simulateDlmmRebalance: mocks.quote, dlmmConfig: () => null }));
 vi.mock("@/lib/autopilot-sweep.server", () => ({ autopilotSweep: mocks.sweep }));
-vi.mock("@/lib/autopilot-policy.server", () => ({ autopilotFallingReinvestOn: mocks.reinvest }));
 vi.mock("@/lib/privy-signer", async original => ({ ...await original<typeof import("@/lib/privy-signer")>(), privyWalletRpc: mocks.sign }));
 
 const owner = Keypair.fromSeed(new Uint8Array(32).fill(7));
@@ -96,7 +95,6 @@ beforeEach(() => {
     signed.sign([owner]);
     return { data: { signed_transaction: Buffer.from(signed.serialize()).toString("base64") } };
   });
-  mocks.reinvest.mockResolvedValue(true);
   mocks.credits.mockResolvedValue(null);
 });
 
@@ -107,7 +105,7 @@ describe("Independent position autopilots", () => {
     mocks.credits.mockResolvedValue({ forRebalance, reserved: () => true }); mocks.quote.mockResolvedValue(quote());
     expect(await h.pass()).toBe(1);
     expect(forRebalance.mock.calls[0]?.[1]?.address).toBe("trump");
-    expect(mocks.quote.mock.calls[0]?.[2]).toMatchObject({ absorbUsdc: 500_000n, absorbUsdcFloor: 20_000_000n, reinvestFalling: true });
+    expect(mocks.quote.mock.calls[0]?.[2]).toMatchObject({ absorbUsdc: 500_000n, absorbUsdcFloor: 20_000_000n });
     expect(bind).toHaveBeenCalledTimes(1); expect(mocks.sweep).not.toHaveBeenCalled();
   });
   it("companion failure does not prevent the normal Bitcoin rebalance", async () => {
@@ -159,7 +157,7 @@ describe("Independent position autopilots", () => {
     expect(h.states.get("gta")?.state).toBe("failed"); expect(h.states.get("trump")?.state).toBe("confirmed");
     expect(h.alert).toHaveBeenCalledTimes(1);
     expect(h.persisted.has(autopilotAttemptKey("gta"))).toBe(true);
-    expect(mocks.quote.mock.calls[1]?.[2]).toMatchObject({ maxImpactPct: 1.5, reinvestFalling: true, adaptiveSlippage: true, adaptivePriority: true });
+    expect(mocks.quote.mock.calls[1]?.[2]).toMatchObject({ maxImpactPct: 1.5, adaptiveSlippage: true, adaptivePriority: true });
   });
   it("retains the five-minute retry per position across reloads", async () => {
     const h = harness(); mocks.read.mockImplementation(async () => [{ address: "gta", vaultId: "gta6", outOfRange: true, locked: false }]);
@@ -212,15 +210,15 @@ describe("Independent position autopilots", () => {
   it("keeps the direction and exact earnings split in the confirmed Telegram receipt", async () => {
     const h = harness();
     mocks.read.mockResolvedValue([{ address: "trump", vaultId: "trump", outOfRange: true, locked: false }]);
-    mocks.quote.mockResolvedValue({ ...quote(), direction: "down", gainsAddedUsd: "0.00", gainsKeptUsd: "6.20" });
+    mocks.quote.mockResolvedValue({ ...quote(), direction: "down", gainsAddedUsd: "6.20" });
     expect(await h.pass()).toBe(1);
     const text = h.alert.mock.calls[0]?.[1] as string;
     expect(text).toContain("↘️");
     expect(text).toContain("Comisiones reinvertidas");
-    expect(text).toContain("+$0.00");
-    expect(text).toContain("Llegó a disponible");
     expect(text).toContain("+$6.20");
-    expect(h.states.get("trump")?.last_result).toContain("·d=down ·a=0.00 ·k=6.20");
+    expect(text).not.toContain("Llegó a disponible");
+    expect(h.states.get("trump")?.last_result).toContain("·g=vault ·d=down ·a=6.20 ·k=0.00");
+    expect(h.states.get("trump")?.gains_destination).toBe("vault");
   });
   it("an ambiguous broadcast stays pending, with the signature stored before sending", async () => {
     const h = harness(); mocks.read.mockImplementation(async () => [{ address: "trump", vaultId: "trump", outOfRange: true, locked: false }]);

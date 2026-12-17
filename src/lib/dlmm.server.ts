@@ -16,7 +16,7 @@ import { rebalanceGainsUsd } from "@/lib/autopilot";
 import { strategyFeesMicro, strategyCompanionWorthIt } from "@/lib/strategy-autopilot";
 import { compoundSpendValid, type CompoundInput, type CompoundResult } from "@/lib/compound";
 import type { RebalanceResult } from "@/lib/dlmm";
-import { dlmmRange, dlmmSlippagePct, binsMoved, rebalanceSwapPlan, fallingRebalancePlan, fallingRebalanceAllocation, feesToTokenSwapPlan, reinvestFallingGains, autopilotSlippageBps, DLMM_MIN_SOL_LAMPORTS, DLMM_MAX_SWAP_IMPACT_PCT, DLMM_EXIT_MIN_PCT } from "@/lib/dlmm";
+import { dlmmRange, dlmmSlippagePct, binsMoved, rebalanceSwapPlan, feesToTokenSwapPlan, autopilotSlippageBps, DLMM_MIN_SOL_LAMPORTS, DLMM_MAX_SWAP_IMPACT_PCT, DLMM_EXIT_MIN_PCT } from "@/lib/dlmm";
 
 type Sdk = Awaited<ReturnType<typeof loadDlmmSdk>>;
 type Pool = Awaited<ReturnType<Sdk["DLMM"]["create"]>>;
@@ -486,10 +486,10 @@ export type { RebalanceResult } from "@/lib/dlmm";
 /**
  * One-signature 50/50 rebalance of an owner-verified range position: claim fees, remove all liquidity,
  * swap half the excess side inside the same pool, then re-centre the same position on the current price
- * with principal only on protected downward exits (net earnings stay as USDC), or principal + earnings otherwise.
+ * with principal + net earnings, whichever side the price left the range (earnings are never left as wallet USDC).
  * Tiered harvest fee on claimed USDC only goes to the fee ATA; prior wallet balances are protected.
  */
-export async function simulateDlmmRebalance(connection: Connection, input: WithdrawalInput, options: { prepare?: boolean; maxImpactPct?: number; memo?: string; absorbWalletToken?: boolean; absorbUsdc?: bigint; absorbUsdcFloor?: bigint; reinvestFalling?: boolean; adaptiveSlippage?: boolean; adaptivePriority?: boolean } = {}): Promise<RebalanceResult> {
+export async function simulateDlmmRebalance(connection: Connection, input: WithdrawalInput, options: { prepare?: boolean; maxImpactPct?: number; memo?: string; absorbWalletToken?: boolean; absorbUsdc?: bigint; absorbUsdcFloor?: bigint; adaptiveSlippage?: boolean; adaptivePriority?: boolean } = {}): Promise<RebalanceResult> {
   const startedAt = Date.now();
   let stage = "Lectura de posición";
   const fail = (message: string): RebalanceResult => ({ success: false, message });
@@ -521,12 +521,9 @@ export async function simulateDlmmRebalance(connection: Connection, input: Withd
     // Autopilot: leftover vault tokens already in the wallet join the re-centred position (never USDC, never SOL).
     const absorbedX = options.absorbWalletToken ? xBefore : 0n;
     // Autopilot: USDC just converted from verified leftovers joins too (capped to what the wallet holds).
-    // Downward exits keep earnings available unless the operator enabled compounding for BTC/TRUMP.
     const fellBelow = active < data.lowerBinId;
-    const reinvestFalling = reinvestFallingGains(input.vaultId, options.reinvestFalling === true);
-    const compoundEarnings = !fellBelow || reinvestFalling;
-    if (options.absorbUsdcFloor !== undefined && (!compoundEarnings || usdcBefore < options.absorbUsdcFloor + (options.absorbUsdc ?? 0n))) return fail("Las ganancias reservadas no están disponibles; el rebalanceo normal puede continuar sin ellas.");
-    const absorbedY = compoundEarnings && options.absorbUsdc && options.absorbUsdc > 0n ? (options.absorbUsdc < usdcBefore ? options.absorbUsdc : usdcBefore) : 0n;
+    if (options.absorbUsdcFloor !== undefined && usdcBefore < options.absorbUsdcFloor + (options.absorbUsdc ?? 0n)) return fail("Las ganancias reservadas no están disponibles; el rebalanceo normal puede continuar sin ellas.");
+    const absorbedY = options.absorbUsdc && options.absorbUsdc > 0n ? (options.absorbUsdc < usdcBefore ? options.absorbUsdc : usdcBefore) : 0n;
     const x = xAll + absorbedX, y = yAll - bovedaFee + absorbedY;
     if (await connection.getBalance(owner) < 10_000_000) return fail("Necesitas un poco más de reserva de operaciones para rebalancear.");
 
@@ -535,10 +532,9 @@ export async function simulateDlmmRebalance(connection: Connection, input: Withd
     const removals = await pool.removeLiquidity({ user: owner, position, fromBinId: data.lowerBinId, toBinId: data.upperBinId, bps: new BN(10_000), shouldClaimAndClose: false });
     if (claims.length > 1 || removals.length !== 1) return fail("Este rebalanceo necesitaría varias firmas; no se preparó.");
     // Withdrawn amounts are SDK estimates; keep a small margin so the swap never touches prior wallet balances.
-    // Protected downward exits sell every fee token; operator-enabled BTC/TRUMP compounding uses the upward plan.
+    // Upward and downward exits share one plan: net earnings always join the re-centred position.
     const baseX = rawFloor(data.totalXAmount), baseY = rawFloor(data.totalYAmount);
-    const falling = fellBelow && !reinvestFalling ? fallingRebalancePlan(baseX, baseY, BigInt(data.feeX.toString()) + absorbedX, price) : null;
-    const plan = falling ?? feesToTokenSwapPlan(x * 995n / 1000n, y * 995n / 1000n, baseX * 995n / 1000n, baseY * 995n / 1000n, price, options.absorbUsdcFloor !== undefined);
+    const plan = feesToTokenSwapPlan(x * 995n / 1000n, y * 995n / 1000n, baseX * 995n / 1000n, baseY * 995n / 1000n, price, options.absorbUsdcFloor !== undefined);
     let swapIxs: TransactionInstruction[] = [], outMin = 0n;
     if (plan.amountIn > 0n) {
       stage = "Cotización del intercambio";
@@ -555,9 +551,8 @@ export async function simulateDlmmRebalance(connection: Connection, input: Withd
       const swapTx = await pool.swap({ inToken, outToken, inAmount: amount, minOutAmount: quote.minOutAmount, lbPair: pool.pubkey, user: owner, binArraysPubkey: quote.binArraysPubkey });
       swapIxs = stripBudget(swapTx.instructions);
     }
-    const allocation = falling ? fallingRebalanceAllocation(falling, outMin, BigInt(data.feeY.toString()) - bovedaFee) : null;
-    const depX = allocation?.depositX ?? (plan.swapForY ? x - plan.amountIn : x + outMin) * 99n / 100n;
-    const depY = allocation?.depositY ?? (plan.swapForY ? y + outMin : y - plan.amountIn) * 99n / 100n;
+    const depX = (plan.swapForY ? x - plan.amountIn : x + outMin) * 99n / 100n;
+    const depY = (plan.swapForY ? y + outMin : y - plan.amountIn) * 99n / 100n;
     if (depX <= 0n && depY <= 0n) return fail("El saldo es demasiado pequeño para rebalancear.");
     stage = "Nuevo rango centrado";
     // Snapshot of the same position after the removal: no liquidity and no fees left.
@@ -600,12 +595,12 @@ export async function simulateDlmmRebalance(connection: Connection, input: Withd
     const solSpent = BigInt(before[3]?.lamports ?? 0) - BigInt(final.accounts[3]?.lamports ?? 0);
     const newAtaRent = [0, 1].reduce((sum, i) => sum + BigInt(before[i] ? 0 : final.accounts[i]?.lamports ?? 0), 0n);
     const feeDelta = before[4] ? tokenBalance(final.accounts[4], usdc, new PublicKey(FEE_WALLET)) - tokenBalance(asSim(before[4]), usdc, new PublicKey(FEE_WALLET)) : 0n;
-    const checks = { range: rangeOk, fee: feeDelta === bovedaFee, balances: usdcLeft >= 0n && tokenLeft >= 0n, earnings: !allocation || usdcLeft >= allocation.gainsKept, budget: solSpent <= final.networkFee + newAtaRent + 2_000_000n };
+    const checks = { range: rangeOk, fee: feeDelta === bovedaFee, balances: usdcLeft >= 0n && tokenLeft >= 0n, budget: solSpent <= final.networkFee + newAtaRent + 2_000_000n };
     const success = Object.values(checks).every(Boolean);
     if (!success) { log("rebalance", "checks", JSON.stringify({ ...checks, solSpent: solSpent.toString() })); return fail("El rebalanceo no superó todas las comprobaciones. No se pidió ninguna firma."); }
     if (options.prepare && Date.now() - startedAt > 45_000) return fail("La preparación tardó demasiado. Repite la revisión.");
     const valueUsd = (Number(depX) * price + Number(depY)) / 1e6;
-    const gainsAddedUsd = allocation ? 0 : rebalanceGainsUsd(BigInt(data.feeX.toString()), BigInt(data.feeY.toString()), absorbedX, price, bovedaFee) + Number(absorbedY) / 1e6;
+    const gainsAddedUsd = rebalanceGainsUsd(BigInt(data.feeX.toString()), BigInt(data.feeY.toString()), absorbedX, price, bovedaFee) + Number(absorbedY) / 1e6;
     return {
       success: true, tokenSymbol: config.symbol, valueUsd: valueUsd.toFixed(2),
       feesUsdc: tokenAmount(data.feeY.toString(), 6), feesToken: tokenAmount(data.feeX.toString(), config.decimals),
@@ -613,8 +608,7 @@ export async function simulateDlmmRebalance(connection: Connection, input: Withd
       swapped: plan.amountIn === 0n ? "none" : plan.swapForY ? "token" : "usdc",
       bovedaFeeUsdc: tokenAmount(bovedaFee.toString(), 6), gainsAddedUsd: gainsAddedUsd.toFixed(2),
       direction: fellBelow ? "down" : "up",
-      ...(allocation ? { gainsKeptUsd: tokenAmount(allocation.gainsKept.toString(), 6) } : {}),
-      message: allocation ? "Rebalanceo verificado: tus intereses se convierten a dólares digitales disponibles en tu billetera y tu posición vuelve a quedar centrada." : "Rebalanceo verificado: tus intereses se reinvierten y tu posición vuelve a quedar centrada.",
+      message: "Rebalanceo verificado: tus intereses se reinvierten y tu posición vuelve a quedar centrada.",
       ...(options.prepare ? { prepared: { transaction: Buffer.from(final.tx.serialize()).toString("base64"), expiresAt: startedAt + 45_000, lastValidBlockHeight: block.lastValidBlockHeight, wallet: input.wallet, position: input.position } } : {}),
     };
   } catch (error) {

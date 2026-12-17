@@ -61,7 +61,7 @@ export function CompoundSimulator() {
 
 const RULES = [
   { icon: ArrowUpRight, title: "Si sale por arriba: reinvierte", body: "El Piloto Automático suma las ganancias netas a la misma bóveda inteligente. Esos intereses también pueden generar nuevos intereses." },
-  { icon: ArrowDownRight, title: "Si sale por abajo: deja dólares disponibles", body: "Las ganancias cosechadas se convierten a dólares disponibles en tu billetera, sin reinvertirlas en esa bajada. El capital de la bóveda sigue expuesto al mercado." },
+  { icon: ArrowDownRight, title: "Si sale por abajo: también reinvierte", body: "Las ganancias cosechadas vuelven a la misma bóveda y siguen trabajando. El capital y esas ganancias siguen expuestos al mercado." },
   { icon: CircleDollarSign, title: "Dentro del rango: acumula intereses", body: "Las compras y ventas pueden generar intereses mientras tu posición está activa. El Piloto no reinvierte por cada movimiento del precio." },
 ];
 

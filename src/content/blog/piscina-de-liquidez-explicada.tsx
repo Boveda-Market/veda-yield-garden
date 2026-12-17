@@ -52,7 +52,7 @@ const ES = <>
 
   <section><h2>Cómo lo simplifica una bóveda inteligente</h2>
     <p>En Bóveda Market, una bóveda inteligente es tu propia posición en una piscina de liquidez, abierta desde tu celular con dólares y sin programar nada. Bóveda Market es solo la interfaz intermediaria: no custodia tu dinero y no garantiza resultados.</p>
-    <p>El Piloto Automático, si lo activas y se cumplen sus condiciones, recentra tu posición cuando el precio sale del rango, reinvierte ganancias en las subidas y pasa ganancias a dólares disponibles en las bajadas. No elimina las pérdidas, pero te ahorra vigilar la gráfica todo el día. Para empezar, lee <Link to="/guias/ganar-intereses-bitcoin">Cómo funcionan los intereses en la bóveda Bitcoin</Link> y <Link to="/guias/que-es-usdc">Qué son los dólares digitales</Link>.</p>
+    <p>El Piloto Automático, si lo activas y se cumplen sus condiciones, recentra tu posición cuando el precio sale del rango y reinvierte las ganancias en la misma bóveda, suba o baje el precio. No elimina las pérdidas, pero te ahorra vigilar la gráfica todo el día. Para empezar, lee <Link to="/guias/ganar-intereses-bitcoin">Cómo funcionan los intereses en la bóveda Bitcoin</Link> y <Link to="/guias/que-es-usdc">Qué son los dólares digitales</Link>.</p>
   </section>
 
   <section><h2>Antes de aportar tu primer dólar</h2>
@@ -106,7 +106,7 @@ const EN = <>
 
   <section><h2>How a smart vault makes it simple</h2>
     <p>At Bóveda Market, a smart vault is your own position in a liquidity pool, opened from your phone with dollars and no coding. Bóveda Market is only the intermediary interface: it does not hold your money and does not guarantee results.</p>
-    <p>Autopilot, if you turn it on and its conditions are met, recenters your position when the price leaves the range, reinvests earnings on the way up and moves earnings to available dollars on the way down. It doesn't eliminate losses, but it saves you from watching the chart all day. To get started, read <Link to="/en/guides/earn-interest-on-bitcoin">How interest works in the Bitcoin vault</Link>.</p>
+    <p>Autopilot, if you turn it on and its conditions are met, recenters your position when the price leaves the range and reinvests earnings in the same vault, whether the price rises or falls. It doesn't eliminate losses, but it saves you from watching the chart all day. To get started, read <Link to="/en/guides/earn-interest-on-bitcoin">How interest works in the Bitcoin vault</Link>.</p>
   </section>
 
   <section><h2>Before you add your first dollar</h2>

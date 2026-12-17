@@ -59,26 +59,14 @@ describe("autopilot fees go in as dollars", () => {
 });
 
 import { feesToTokenSwapPlan } from "./dlmm";
-import { fallingRebalancePlan, fallingRebalanceAllocation, reinvestFallingGains, autopilotSlippageBps } from "./dlmm";
-describe("downward exits sell earnings without compounding them", () => {
-  it("sells all 20 fee coins and keeps their proceeds plus $10 cash earnings outside the principal", () => {
-    const plan = fallingRebalancePlan(200_000_000n, 0n, 20_000_000n, 1);
-    expect(plan.amountIn).toBe(119_500_000n);
-    expect(plan.gainsX).toBe(20_000_000n);
-    expect(fallingRebalanceAllocation(plan, 119_500_000n, 10_000_000n)).toEqual({ depositX: 98_505_000n, depositY: 98_505_000n, gainsKept: 30_000_000n });
+import { autopilotSlippageBps } from "./dlmm";
+describe("downward exits put every harvested gain back into the vault", () => {
+  it("sells only enough coins to re-centre and keeps the 20 fee coins plus $10 cash earnings inside", () => {
+    // base 200 coins below the range; fees 20 coins + $10 → dollar side 100, so 90 coins are sold and 130 stay
+    expect(feesToTokenSwapPlan(220_000_000n, 10_000_000n, 200_000_000n, 0n, 1)).toEqual({ swapForY: true, amountIn: 90_000_000n });
   });
-  it("keeps net dollar earnings and allocates swap costs to coin earnings proportionally", () => {
-    const plan = fallingRebalancePlan(200_000_000n, 0n, 20_000_000n, 1);
-    expect(fallingRebalanceAllocation(plan, 107_550_000n, 9_700_000n).gainsKept).toBe(27_700_000n);
-  });
-  it("does not skip selling tiny fee-token amounts", () => {
-    const plan = fallingRebalancePlan(200n, 199n, 1n, 1);
-    expect(plan.amountIn).toBe(2n);
-    expect(fallingRebalanceAllocation(plan, 2n, 0n).gainsKept).toBe(1n);
-  });
-  it("rejects invalid prices and a dollar-heavy downward snapshot", () => {
-    expect(() => fallingRebalancePlan(100n, 0n, 1n, NaN)).toThrow();
-    expect(() => fallingRebalancePlan(0n, 100n, 1n, 1)).toThrow();
+  it("does not skip tiny earnings", () => {
+    expect(feesToTokenSwapPlan(201n, 0n, 200n, 0n, 1)).toEqual({ swapForY: true, amountIn: 100n });
   });
 });
 describe("autopilot fees go in as token when price rose", () => {
@@ -89,17 +77,6 @@ describe("autopilot fees go in as token when price rose", () => {
   it("keeps token fees as token", () => {
     // base 100 X + 100 Y; fees 20 X → USDC already at target, no swap
     expect(feesToTokenSwapPlan(120n, 100n, 100n, 100n, 1).amountIn).toBe(0n);
-  });
-});
-
-describe("operator-controlled downward compounding", () => {
-  it("applies only to Bitcoin and TRUMP while enabled", () => {
-    expect(reinvestFallingGains("btc", true)).toBe(true);
-    expect(reinvestFallingGains("trump", true)).toBe(true);
-    expect(reinvestFallingGains("gta6", true)).toBe(false);
-    expect(reinvestFallingGains("dcty", true)).toBe(false);
-    expect(reinvestFallingGains("btc", false)).toBe(false);
-    expect(reinvestFallingGains("trump", false)).toBe(false);
   });
 });
 

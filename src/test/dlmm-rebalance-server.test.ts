@@ -59,7 +59,7 @@ function fixture(id: string, above: boolean, corruptCash = false) {
     getLatestBlockhash: async () => ({ blockhash: USDC_MINT, lastValidBlockHeight: 100 }),
     getRecentPrioritizationFees: async () => [{ slot: 1, prioritizationFee: 100_000 }],
     simulateTransaction: async () => {
-      const cash = corruptCash ? cashBefore + 1n : cashBefore + baseY + feeY - bovedaFee + (swapForY ? swapIn : -swapIn) - depositY;
+      const cash = corruptCash ? cashBefore - 1n : cashBefore + baseY + feeY - bovedaFee + (swapForY ? swapIn : -swapIn) - depositY;
       const coin = coinBefore + baseX + feeX + (swapForY ? -swapIn : swapIn) - depositX;
       const after = [tokenAccount(cash, usdc, owner), tokenAccount(coin, token, owner, tokenProgram), positionAccount, { owner, lamports: 29_995_000, data: Buffer.alloc(0) }, tokenAccount(bovedaFee, usdc, feeOwner)];
       return { value: { err: null, unitsConsumed: 100_000, accounts: after.map((a) => ({ owner: a.owner.toBase58(), lamports: a.lamports, data: [a.data.toString("base64"), "base64"] })) } };
@@ -72,15 +72,17 @@ function fixture(id: string, above: boolean, corruptCash = false) {
 beforeEach(() => vi.resetAllMocks());
 describe("complete range rebalance preparation", () => {
   for (const id of ["gta6", "dcty", "trump", "btc"]) {
-    it(`${id}: sells all harvested coins on a downward exit and reserves the net dollars`, async () => {
+    it(`${id}: compounds net harvested earnings on a downward exit, leaving none as available dollars`, async () => {
       const f = fixture(id, false);
       const result = await simulateDlmmRebalance(f.connection, f.input, { prepare: true, maxImpactPct: 1.5 });
       expect(result.success).toBe(true);
       expect(result.direction).toBe("down");
-      expect(result.gainsAddedUsd).toBe("0.00");
-      expect(Number(result.gainsKeptUsd)).toBe((30_000_000 - Number(f.bovedaFee)) / 1e6);
-      expect(f.pool.swap).toHaveBeenCalledWith(expect.objectContaining({ inAmount: new BN("119500000") }));
-      expect(f.pool.simulateRebalancePositionWithBalancedStrategy).toHaveBeenCalledWith(expect.anything(), expect.anything(), 0, new BN("98505000"), new BN("98505000"), expect.anything(), expect.anything());
+      expect(Number(result.gainsAddedUsd)).toBeCloseTo((30_000_000 - Number(f.bovedaFee)) / 1e6, 2);
+      expect(result).not.toHaveProperty("gainsKeptUsd");
+      expect(result.message).toContain("se reinvierten");
+      // $200 capital + $30 earnings go back in; only the safety margin (about 1%) stays as leftover.
+      expect(Number(result.valueUsd)).toBeGreaterThan(225);
+      expect(Number(result.usdcLeft)).toBeLessThan(2);
       expect(result.prepared?.wallet).toBe(f.input.wallet);
       if (!result.prepared) throw new Error("Missing verified transaction");
       const tx = VersionedTransaction.deserialize(Buffer.from(result.prepared.transaction, "base64"));
@@ -93,32 +95,10 @@ describe("complete range rebalance preparation", () => {
       const result = await simulateDlmmRebalance(f.connection, f.input, { prepare: true, maxImpactPct: 1.5 });
       expect(result.success).toBe(true);
       expect(result.direction).toBe("up");
-      expect(result.gainsKeptUsd).toBeUndefined();
+      expect(result).not.toHaveProperty("gainsKeptUsd");
       expect(Number(result.gainsAddedUsd)).toBeCloseTo((30_000_000 - Number(f.bovedaFee)) / 1e6, 2);
       expect(Number(result.valueUsd)).toBeGreaterThan(200);
       expect(f.send).not.toHaveBeenCalled();
-    });
-  }
-  for (const id of ["btc", "trump"]) {
-    it(`${id}: compounds net earnings on a downward exit only when the operator enables it`, async () => {
-      const f = fixture(id, false);
-      const result = await simulateDlmmRebalance(f.connection, f.input, { prepare: true, reinvestFalling: true });
-      expect(result.success).toBe(true);
-      expect(result.direction).toBe("down");
-      expect(result.gainsKeptUsd).toBeUndefined();
-      expect(Number(result.gainsAddedUsd)).toBeCloseTo((30_000_000 - Number(f.bovedaFee)) / 1e6, 2);
-      expect(result.message).toContain("se reinvierten");
-      expect(f.send).not.toHaveBeenCalled();
-    });
-  }
-  for (const id of ["gta6", "dcty"]) {
-    it(`${id}: keeps downward earnings available even if the shared option is true`, async () => {
-      const f = fixture(id, false);
-      const result = await simulateDlmmRebalance(f.connection, f.input, { prepare: true, reinvestFalling: true });
-      expect(result.success).toBe(true);
-      expect(result.direction).toBe("down");
-      expect(result.gainsAddedUsd).toBe("0.00");
-      expect(Number(result.gainsKeptUsd)).toBe((30_000_000 - Number(f.bovedaFee)) / 1e6);
     });
   }
   it("re-quotes an automatic rebalance with 0.5% tolerance in calm conditions", async () => {
@@ -128,12 +108,12 @@ describe("complete range rebalance preparation", () => {
       tolerances.push(slippageBps.toNumber());
       return { priceImpact: new BN(0), minOutAmount: amount, binArraysPubkey: [] };
     });
-    const result = await simulateDlmmRebalance(f.connection, f.input, { prepare: true, reinvestFalling: true, adaptiveSlippage: true, adaptivePriority: true });
+    const result = await simulateDlmmRebalance(f.connection, f.input, { prepare: true, adaptiveSlippage: true, adaptivePriority: true });
     expect(result.success).toBe(true);
     expect(tolerances).toEqual([100, 50]);
     expect(f.send).not.toHaveBeenCalled();
   });
-  it("refuses signable bytes if the final cash balance does not retain the downward earnings", async () => {
+  it("refuses signable bytes if the rebalance would spend dollars the wallet already had", async () => {
     const f = fixture("trump", false, true);
     const result = await simulateDlmmRebalance(f.connection, f.input, { prepare: true });
     expect(result.success).toBe(false);
