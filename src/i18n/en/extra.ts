@@ -87,6 +87,7 @@ export const extra: Record<string, string> = {
   "Hacer el tour guiado con Sofía": "Take the guided tour with Sophia",
   "Crear billetera y empezar mi reserva": "Create wallet and start my reserve",
   "Empezar mi reserva": "Start my reserve",
+  "Oprime para comenzar": "Tap to begin",
   "Continuar con mi reserva": "Continue with my reserve",
   "Activar mi reserva": "Activate my reserve",
   "Revisando tus fondos…": "Checking your funds…",

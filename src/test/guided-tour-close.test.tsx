@@ -78,7 +78,7 @@ describe("closing Sofía's guided tour", () => {
 
   it("returns to Mi Billetera when the reserve tour is closed away from Billetera", () => {
     render(<WalletJourneyWelcome />);
-    fireEvent.click(screen.getByRole("button", { name: "Empezar mi reserva" }));
+    fireEvent.click(screen.getByRole("button", { name: "Oprime para comenzar" }));
     fireEvent.click(screen.getByRole("button", { name: "Cerrar tour" }));
     expect(mock.navigate).toHaveBeenCalledWith({ to: "/wallet" });
   });
@@ -86,7 +86,7 @@ describe("closing Sofía's guided tour", () => {
   it("leaves the person in Mi Billetera when they close the reserve tour there", () => {
     window.history.replaceState({}, "", "/wallet");
     render(<WalletJourneyWelcome />);
-    fireEvent.click(screen.getByRole("button", { name: "Empezar mi reserva" }));
+    fireEvent.click(screen.getByRole("button", { name: "Oprime para comenzar" }));
     fireEvent.click(screen.getByRole("button", { name: "Cerrar tour" }));
     expect(mock.navigate).not.toHaveBeenCalled();
   });

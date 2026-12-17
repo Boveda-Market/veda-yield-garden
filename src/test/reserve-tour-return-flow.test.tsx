@@ -14,7 +14,7 @@ afterEach(cleanup);
 describe("returning to the reserve welcome from the article", () => {
   it("reopens step two after returning to the original screen", () => {
     const first = render(<WalletJourneyWelcome />);
-    fireEvent.click(screen.getByRole("button", { name: "Empezar mi reserva" }));
+    fireEvent.click(screen.getByRole("button", { name: "Oprime para comenzar" }));
     fireEvent.click(screen.getByRole("button", { name: "Leer artículo" }));
     first.unmount();
     render(<WalletJourneyWelcome />);
@@ -26,7 +26,7 @@ describe("returning to the reserve welcome from the article", () => {
     render(<WalletJourneyWelcome />);
     fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
     expect(screen.queryByRole("dialog")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Empezar mi reserva" }));
+    fireEvent.click(screen.getByRole("button", { name: "Oprime para comenzar" }));
     expect(screen.getByRole("dialog").dataset["step"]).toBe("0");
   });
 });

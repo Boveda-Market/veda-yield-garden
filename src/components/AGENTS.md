@@ -71,7 +71,7 @@
 
 - Catalog welcome reuses the default SofiaTour without creating or clearing deposit drafts; Bitcoin-specific onboarding starts in Billetera or an empty Mi Portafolio, and only its explicit catalog handoff opens the Bitcoin card, keeping exploration independent from funding.
 - Clarity masks the whole page (body data-clarity-mask) only while a session exists; signed-out visitors see only public copy, so their recordings stay readable while balances never reach Clarity.
-- Invita y Gana share banner promotes the Bitcoin reserve with Sofía (HOOK_TEXT.btc, links to /portfolio?ref=) instead of GTA6, because the owner wants invites to land on Sofía's «Empezar mi reserva».
+- Invita y Gana share banner promotes the Bitcoin reserve with Sofía (HOOK_TEXT.btc, links to /portfolio?ref=) instead of GTA6, because the owner wants invites to land on Sofía's «Oprime para comenzar».
 - Billetera leads with balance, then WalletActionGrid (wallet-action-grid.tsx, shared with VisitorWallet): large two-column action tiles plus one full-width QR receive button, so the main actions stay in the phone's first view; promotions and reminders (gift banner, weekly ad, install, Autopilot, Telegram, Doble o Nada) render below it, while urgent money notices stay above the balance. VisitorWallet shows no balance placeholder: the welcome card and ExploreCards lead, with the WalletActionGrid tiles below them. The gift flow is live for every signed-in account via the Regalar tile (/invita) and the golden WalletGiftPreview banner.
 - Invita has two tabs (Invita y gana / Mis Regalos); pending gifts are listed there with copy/share/cancel, and Billetera shows no pending-gift indicator (owner declined it).
 

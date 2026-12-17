@@ -17,7 +17,7 @@ describe("WalletJourneyWelcome", () => {
 
   it("offers the guided reserve tour to visitors", () => {
     render(<WalletJourneyWelcome />);
-    fireEvent.click(screen.getByRole("button", { name: "Empezar mi reserva" }));
+    fireEvent.click(screen.getByRole("button", { name: "Oprime para comenzar" }));
     expect(screen.getByRole("dialog", { name: "Tour con Sofía" })).toBeInTheDocument();
     expect(mock.navigate).not.toHaveBeenCalled();
   });

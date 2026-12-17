@@ -16,7 +16,7 @@ vi.mock("@/components/app-tour", () => ({
 
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); vi.clearAllMocks(); window.history.replaceState({}, "", "/wallet"); });
 afterEach(cleanup);
-const finish = () => { fireEvent.click(screen.getByRole("button", { name: "Empezar mi reserva" })); fireEvent.click(screen.getByRole("button", { name: /^Continuar$/ })); };
+const finish = () => { fireEvent.click(screen.getByRole("button", { name: "Oprime para comenzar" })); fireEvent.click(screen.getByRole("button", { name: /^Continuar$/ })); };
 
 describe("first-reserve visitor handoff", () => {
   it("keeps exactly three guide steps", () => { expect(WALLET_STATIONS).toHaveLength(3); });
