@@ -5,3 +5,7 @@ export const OPERATOR_PRIVY_IDS: readonly string[] = ["did:privy:cmw7ztn3j01hd0g
 
 export const isOperatorSession = (s: { walletAddress?: string | null; userId?: string | null } | null | undefined) =>
   !!s && (s.walletAddress === AFFILIATE_PAYOUT_WALLET || (!!s.userId && OPERATOR_PRIVY_IDS.includes(s.userId)));
+
+/** Operator pilot vaults: only operator accounts trading from their own wallet, mirroring the server's isOperatorWallet (the treasury never trades). */
+export const isPilotOperatorSession = (s: { walletAddress?: string | null; userId?: string | null } | null | undefined) =>
+  !!s && !!s.userId && OPERATOR_PRIVY_IDS.includes(s.userId) && !!s.walletAddress && s.walletAddress !== AFFILIATE_PAYOUT_WALLET;

@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { pilotInput } from "@/lib/pilot-deposit";
+import { PILOT_VAULTS, pilotInput } from "@/lib/pilot-deposit";
 
 /** Agents never choose destinations, programs, fees, slippage or migration exemptions. */
-export const agentDepositInput = pilotInput.omit({ migrate: true }).strict();
+/** Public vaults only: operator pilot vaults are never reachable through the agents API. */
+export const agentDepositInput = pilotInput.omit({ migrate: true }).extend({ vaultId: z.enum(PILOT_VAULTS) }).strict();
 export const agentBearer = z.string().min(20).max(12000);
 export const AGENT_COMPOSE_LIMIT = 4;
 export const AGENT_WINDOW_MS = 60_000;

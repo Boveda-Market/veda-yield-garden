@@ -23,7 +23,7 @@ import { usePositionRows } from "@/hooks/use-position-rows";
 import { Button } from "@/components/ui/button";
 import { NeonLoader, Skeleton } from "@/components/neon-loader";
 import { VAULTS, OPERATOR_PILOT_VAULTS, findVault, vaultRank, type Vault } from "@/lib/vaults";
-import { isOperatorSession } from "@/lib/operators";
+import { isPilotOperatorSession } from "@/lib/operators";
 import { Suspense, useEffect, useState } from "react";
 
 import { peekSessionPendingDeposit, savePendingDeposit, clearPendingDeposit, clearResumeDeposit } from "@/lib/resume-deposit";
@@ -71,7 +71,7 @@ export function RealOverview({ walletAddress, onDetails, portfolioOnly = false }
   const [migrating, setMigrating] = useState(false);
   const session = useBovedaSession();
   // Operator-only pilot vaults join the catalog for an operator session; nobody else ever receives them.
-  const catalog = isOperatorSession(session) ? [...VAULTS, ...OPERATOR_PILOT_VAULTS] : VAULTS;
+  const catalog = isPilotOperatorSession(session) ? [...VAULTS, ...OPERATOR_PILOT_VAULTS] : VAULTS;
   const [loginFor, setLoginFor] = useState<Vault | null>(null);
   // Restore the intent, not an old quote or permission; also survives a closed ordinary tab.
   useEffect(() => {

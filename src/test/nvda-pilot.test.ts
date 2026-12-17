@@ -6,6 +6,9 @@ import { DEPOSIT_VAULTS, PILOT_VAULTS } from "@/lib/pilot-deposit";
 import { vaultGiftQuoteInput } from "@/lib/vault-gifts";
 import { PILOT_TOKEN_2022_EXTENSIONS, pilotMintSafe, token2022ExtensionsSafe } from "@/lib/dlmm.server";
 import { isOperatorWallet } from "@/lib/trade-guard.server";
+import { agentDepositInput } from "@/lib/agent-access";
+import { OPERATOR_PRIVY_IDS, isPilotOperatorSession } from "@/lib/operators";
+import { FEE_WALLET } from "@/lib/fees";
 
 const live = { types: [ExtensionType.MetadataPointer, ExtensionType.PermanentDelegate, ExtensionType.DefaultAccountState, ExtensionType.ScaledUiAmountConfig, ExtensionType.PausableConfig, ExtensionType.ConfidentialTransferMint, ExtensionType.TransferHook, ExtensionType.TokenMetadata], hookProgram: null, paused: false, defaultState: 1 };
 
@@ -22,6 +25,14 @@ describe("Bóveda NVIDIA: operator-only pilot", () => {
     expect((DEPOSIT_VAULTS as readonly string[]).includes("nvda")).toBe(true);
     expect(findVault("nvda")?.pool).toBe(OPERATOR_PILOT_POOLS[0].pool);
     expect(OPERATOR_PILOT_VAULTS.map((v) => v.id)).toEqual(OPERATOR_PILOT_POOLS.map((p) => p.id));
+  });
+  it("is refused by the agents API and hidden from the treasury session", () => {
+    const w = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin";
+    expect(agentDepositInput.safeParse({ wallet: w, vaultId: "btc", amount: "25" }).success).toBe(true);
+    expect(agentDepositInput.safeParse({ wallet: w, vaultId: "nvda", amount: "25" }).success).toBe(false);
+    expect(isPilotOperatorSession({ userId: OPERATOR_PRIVY_IDS[0]!, walletAddress: w })).toBe(true);
+    expect(isPilotOperatorSession({ userId: OPERATOR_PRIVY_IDS[0]!, walletAddress: FEE_WALLET })).toBe(false);
+    expect(isPilotOperatorSession({ userId: "did:privy:someone", walletAddress: w })).toBe(false);
   });
   it("cannot be gifted", () => {
     expect(vaultGiftQuoteInput.safeParse({ vault: "btc", amount: "25" }).success).toBe(true);

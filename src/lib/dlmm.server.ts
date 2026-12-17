@@ -96,6 +96,8 @@ export async function readDlmmPositions(connection: Connection, wallet: PublicKe
   for (const config of dlmmConfigs()) {
     if (isPilot(config) && !pilotOk) continue;
     const opened = await openPool(connection, config, wallet.toBase58());
+    // A paused or changed pilot token only hides the pilot position; it never breaks the read of public vaults.
+    if (!opened && isPilot(config)) continue;
     if (!opened) throw new Error("Pool no válido");
     const { activeBin, userPositions } = await opened.pool.getPositionsByUserAndLbPair(wallet);
     for (const p of userPositions) {
