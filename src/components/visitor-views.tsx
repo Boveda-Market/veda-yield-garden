@@ -13,6 +13,7 @@ export function VisitorWallet() {
   return <div className="mx-auto max-w-2xl space-y-5" data-testid="visitor-wallet">
     <h1 className="font-display text-3xl font-semibold">{t("Billetera")}</h1>
     <WalletJourneyWelcome />
+    <ExploreCards journey />
     <WalletActionGrid onQr={() => setLogin(true)}>
       <ActionTile icon={CreditCard} label={t("Depositar dólares")} onClick={() => setLogin(true)} />
       <ActionTile icon={Banknote} label={t("Retirar")} onClick={() => setLogin(true)} />
@@ -21,7 +22,6 @@ export function VisitorWallet() {
       <ActionTile icon={ArrowLeftRight} label={t("Cambiar")} onClick={() => setLogin(true)} />
       <ActionTile icon={Gift} label={t("Regalar")} onClick={() => setLogin(true)} />
     </WalletActionGrid>
-    <ExploreCards journey />
     <LoginSheet open={login} onOpenChange={setLogin} title={t("Entra para usar tu Billetera")} />
   </div>;
 }
