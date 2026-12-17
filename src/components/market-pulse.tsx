@@ -1,12 +1,12 @@
 import { useQueries } from "@tanstack/react-query";
 import { Activity } from "lucide-react";
 import { useT } from "@/lib/i18n";
-import { VAULTS } from "@/lib/vaults";
+import { findVault } from "@/lib/vaults";
 import { fetchPoolStats, vaultTokenPrice } from "@/lib/pool-stats";
 import { formatCoinPrice } from "@/lib/format-price";
 import { TokenIcon } from "@/components/token-icon";
 
-const NAMES: Record<string, { name: string; symbol: string }> = { btc: { name: "Bitcoin", symbol: "BTC" }, trump: { name: "Trump Coin", symbol: "TRUMP" }, gta6: { name: "GTA6 Coin", symbol: "GTA6" } };
+const NAMES: Record<string, { name: string; symbol: string }> = { btc: { name: "Bitcoin", symbol: "BTC" }, trump: { name: "Trump Coin", symbol: "TRUMP" }, gta6: { name: "GTA6 Coin", symbol: "GTA6" }, nvda: { name: "NVIDIA", symbol: "NVDAx" } };
 const usd = (v: number) => (v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `$${(v / 1e3).toFixed(1)}k` : `$${Math.round(v)}`);
 
 function Pill({ label, v }: { label: string; v: number | null }) {
@@ -18,7 +18,7 @@ function Pill({ label, v }: { label: string; v: number | null }) {
 /** Market pulse without charts: current price, 1h/6h/24h change and today's activity from the shared DexScreener cache. */
 export function MarketPulse({ vaults, title }: { vaults: string[]; title?: string }) {
   const t = useT();
-  const list = vaults.map((id) => ({ id, pool: VAULTS.find((v) => v.id === id)?.pool ?? "" }));
+  const list = vaults.map((id) => ({ id, pool: findVault(id)?.pool ?? "" }));
   const q = useQueries({ queries: list.map(({ pool }) => ({ queryKey: ["dexscreener-pool-stats", pool], queryFn: ({ signal }: { signal: AbortSignal }) => fetchPoolStats(pool, signal), enabled: Boolean(pool), staleTime: 60_000, refetchInterval: 60_000, retry: 1 })) });
   return <div data-testid="market-pulse" data-sofia="market" className="min-w-0 py-2">
     <p className="flex items-center gap-1.5 text-xs font-semibold"><Activity size={13} className="text-primary" aria-hidden />{title ?? t("Pulso del mercado")}</p>
