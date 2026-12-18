@@ -24,6 +24,9 @@ import { canHarvest } from "@/lib/harvest";
 import { HotBanner } from "./hot-vault-card";
 import { HotZoneMeter } from "./hot-zone-meter";
 import { vaultSkin } from "./vault-skin";
+import { useMeteoraHistory } from "@/hooks/use-meteora-history";
+import { vaultPnl } from "@/lib/vault-pnl";
+import { PersonalPnl } from "./personal-pnl";
 
 import { useAutopilot } from "@/components/autopilot-toggle";
 import { showManualCompound } from "@/lib/autopilot";
@@ -85,9 +88,19 @@ export function PortfolioEmpty() {
 }
 
 /** Compact grid of open vaults (capital + earnings); «Ver más» scrolls to that vault's full card. Renders nothing when there are none. */
-export function VaultMiniCards({ positions, onOpen, onOpenStrategy, pairs = [] }: { positions: ChainPosition[]; onOpen?: (address: string) => void; onOpenStrategy?: (btcAddress: string) => void; pairs?: readonly { btc: ChainPosition; trump: ChainPosition }[] }) {
+export function VaultMiniCards({ positions, wallet = null, positionsComplete = false, onOpen, onOpenStrategy, pairs = [] }: { positions: ChainPosition[]; wallet?: string | null; positionsComplete?: boolean; onOpen?: (address: string) => void; onOpenStrategy?: (btcAddress: string) => void; pairs?: readonly { btc: ChainPosition; trump: ChainPosition }[] }) {
   const t = useT();
   const all = usePositionRows(positions).rows;
+  const history = useMeteoraHistory(wallet, Boolean(wallet));
+  const prices = { ...history.poolPrices, ...Object.fromEntries(all.filter((r) => r.pool && r.price != null).map((r) => [r.pool, r.price])) };
+  const pnlFor = (addresses: string[]) => {
+    const mine = all.filter((r) => addresses.includes(r.p.address));
+    const pools = mine.map((r) => r.pool).filter((p): p is string => Boolean(p));
+    // Never assign a vault's lifetime cash flows to just one of several positions.
+    const isolated = all.every((r) => !pools.includes(r.pool ?? "") || addresses.includes(r.p.address));
+    const value = mine.length === addresses.length && mine.every((r) => r.value != null && r.fees != null) ? mine.reduce((s, r) => s + (r.value ?? 0) + (r.fees ?? 0), 0) : null;
+    return vaultPnl(pools, history.flows, history.records, prices, value, history.complete && positionsComplete && isolated);
+  };
   const paired = new Set(pairs.flatMap((p) => [p.btc.address, p.trump.address]));
   // A strategy is one card: summed value/earnings; tapping it jumps to its joint card (add, harvest, withdraw).
   const sum = (xs: (number | null | undefined)[]) => xs.some((x) => x == null) ? null : xs.reduce<number>((a, x) => a + (x ?? 0), 0);
@@ -110,6 +123,7 @@ export function VaultMiniCards({ positions, onOpen, onOpenStrategy, pairs = [] }
         <span className="flex items-center justify-between gap-1.5"><span className="flex min-w-0 items-center gap-1.5"><span className="flex shrink-0 -space-x-1.5"><TokenIcon symbol="BTC" size={16} /><TokenIcon symbol="TRUMP" size={16} /></span><span className="truncate text-sm font-bold">Bitcoin + TRUMP</span></span><span className="flex shrink-0 items-center gap-1 rounded-full bg-background/80 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide text-foreground"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live shadow-[0_0_6px_var(--live)] motion-reduce:animate-none" />Live</span></span>
         <span className="mt-1 flex items-baseline justify-between gap-1"><span className="whitespace-nowrap font-display text-base font-semibold tabular-nums">{s.value === null ? "—" : `≈ ${formatUsd(s.value)}`}</span><span className="shrink-0 text-[11px] font-semibold text-muted-foreground">{pb === null ? t("Estrategia") : `${pb}% · ${100 - pb}%`}</span></span>
         <span className="flex items-center justify-between gap-1"><span className="truncate text-[11px] font-semibold tabular-nums text-primary">{s.fees === null ? t("Consultando…") : `+${formatUsd(s.fees)} ${t("por cosechar")}`}</span><span className="shrink-0 text-[11px] font-semibold text-muted-foreground">{t("Manejar")} →</span></span>
+        <PersonalPnl result={pnlFor(pairs.filter((pr) => pr.btc.address === s.key).flatMap((pr) => [pr.btc.address, pr.trump.address]))} />
       </span>
     </button>;
   })}{rows.map(({ p, value, fees }) => {
@@ -119,6 +133,7 @@ export function VaultMiniCards({ positions, onOpen, onOpenStrategy, pairs = [] }
       <span className="flex items-center justify-between gap-1.5"><span className="truncate text-sm font-bold">{vault ? t(vault.name).replace(/^Bóveda /, "").replace(/ Vault$/i, "") : `${p.symbol}/USDC`}</span><span className="flex shrink-0 items-center gap-1 rounded-full bg-background/80 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide text-foreground"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live shadow-[0_0_6px_var(--live)] motion-reduce:animate-none" />Live</span></span>
       <span className="mt-1 flex items-baseline justify-between gap-1"><span className="whitespace-nowrap font-display text-base font-semibold tabular-nums">{value === null ? "—" : `≈ ${formatUsd(value)}`}</span><span className="shrink-0 text-[11px] font-semibold text-muted-foreground">{t("Ver más")} {onOpen ? "→" : "↓"}</span></span>
       <span className="truncate text-[11px] font-semibold tabular-nums text-primary">{fees === null ? t("Consultando…") : `+${formatUsd(fees)} ${t("por cosechar")}`}</span>
+      <PersonalPnl result={pnlFor([p.address])} />
     </button>;
   })}</div>;
 }

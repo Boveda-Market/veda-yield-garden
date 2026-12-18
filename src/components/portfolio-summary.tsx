@@ -42,7 +42,7 @@ export function PortfolioSummary({ wallet, cashUsd, solLamports, positions, posi
   const pnl = history.pnl ? Number(history.pnl.replace(/,/g, "")) : null;
   // «Desde que depositaste»: only with complete history, complete positions and every vault valued; otherwise unavailable.
   const valued = rows.every((r) => r.value != null);
-  const since = history.complete && positionsComplete && valued && history.flows.length > 0 ? sinceDeposit(history.flows, history.records, history.poolPrices, BigInt(Math.round((vaultTotal + totalFees) * 1e6))) : null;
+  const since = history.complete && positionsComplete && valued && rows.every((r) => r.fees != null) && history.flows.length > 0 ? sinceDeposit(history.flows, history.records, history.poolPrices, BigInt(Math.round((vaultTotal + totalFees) * 1e6))) : null;
   // «Intereses pagados» percent is over «Total depositado»; unavailable while that number is unavailable.
   const earned = totalEarned(pnl, totalFees, since ? Number(since.depositedMicro) / 1e6 : 0);
   const showSince = vaultTotal > 0 || history.flows.length > 0;
@@ -95,9 +95,10 @@ function SinceDepositTile({ balance, since, loading, money, hidden }: { balance:
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div><p className="flex items-center gap-1.5 text-xs text-muted-foreground"><PiggyBank size={14} />{t("Total depositado")}</p>
         <p className="mt-1 font-display text-2xl font-semibold tabular-nums">{since ? money(Math.max(deposited ?? 0, 0)) : loading ? t("Calculando…") : "—"}</p></div>
-      {since && change !== null && <div className="text-right"><p className="flex items-center justify-end gap-1.5 text-xs text-muted-foreground">{t("Cambio")}<HelpTip label={t("¿Qué es el cambio?")}>{t("El cambio incluye lo que tienes hoy en bóvedas y lo que ya cosechaste.")}</HelpTip></p>
+      <div className="text-right"><p className="flex items-center justify-end gap-1.5 text-xs text-muted-foreground">{t("PNL estimado total")}<HelpTip label={t("¿Qué incluye el PNL estimado?")}>{t("Incluye el valor de tus bóvedas, los intereses pendientes y los ya retirados sin reinvertir, menos tu dinero depositado. Las monedas de movimientos anteriores se valoran al precio actual: no es un rendimiento neto exacto ni el cambio del mercado. No incluye tu saldo disponible ni Doble o Nada.")}</HelpTip></p>
+        {since && change !== null ? <>
         <p className="flex items-baseline justify-end gap-2"><span className={`font-display text-2xl font-bold tabular-nums ${tone}`}>{hidden ? money(change) : `${up ? "+" : "−"}${money(Math.abs(change))}`}</span>
-          {since.percent !== null && !hidden && <span className={`rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${up ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive"}`}>{up ? "+" : "−"}{Math.abs(since.percent).toFixed(1)}%</span>}</p></div>}
+          {since.percent !== null && !hidden && <span className={`rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${up ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive"}`}>{up ? "+" : "−"}{Math.abs(since.percent).toFixed(2)}%</span>}</p></> : <p className="mt-1 font-display text-2xl font-semibold text-muted-foreground">{loading ? t("Calculando…") : "—"}</p>}</div>
     </div>
     {(!since || (deposited ?? 0) <= 0) && <p className="mt-2 text-xs leading-5 text-muted-foreground">{since
       ? (deposited ?? 0) <= 0 ? t("Ya recuperaste todo lo que depositaste.") : null

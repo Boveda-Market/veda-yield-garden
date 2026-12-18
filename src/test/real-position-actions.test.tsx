@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { WITHDRAWAL_PILOT } from "@/lib/withdrawal";
 
 const mocks = vi.hoisted(() => ({ positions: [] as object[] }));
+vi.mock("@/hooks/use-meteora-history", () => ({ useMeteoraHistory: () => ({ flows: [], records: [], poolPrices: {}, complete: false }) }));
 vi.mock("@tanstack/react-router", () => ({ Link: ({ children }: { children: unknown }) => children, useRouter: () => null, useNavigate: () => vi.fn() }));
 vi.mock("@tanstack/react-start", async (orig) => ({ ...(await orig<object>()), useServerFn: (fn: unknown) => fn }));
 vi.mock("@/hooks/use-boveda-session", async (orig) => ({ ...(await orig<object>()), useBovedaSession: () => ({ authenticated: true, ready: true, login: vi.fn() }) }));

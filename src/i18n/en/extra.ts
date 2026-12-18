@@ -2360,4 +2360,8 @@ export const extra: Record<string, string> = {
   "movidos": "traded",
   "intercambios": "trades",
   "Más movimiento significa más comisiones para las bóvedas. Es una referencia del mercado, no tu rendimiento.": "More activity means more fees for the vaults. It's a market reference, not your return.",
+  "PNL estimado": "Estimated PNL",
+  "PNL estimado total": "Total estimated PNL",
+  "¿Qué incluye el PNL estimado?": "What does estimated PNL include?",
+  "Incluye el valor de tus bóvedas, los intereses pendientes y los ya retirados sin reinvertir, menos tu dinero depositado. Las monedas de movimientos anteriores se valoran al precio actual: no es un rendimiento neto exacto ni el cambio del mercado. No incluye tu saldo disponible ni Doble o Nada.": "Includes your vault value, pending interest and interest already withdrawn without reinvesting, minus your deposited money. Coins from previous transactions are valued at today's price: this is not an exact net return or the market price change. It excludes your available balance and Double or Nothing.",
 };

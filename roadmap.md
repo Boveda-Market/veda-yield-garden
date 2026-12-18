@@ -1,5 +1,10 @@
 # Roadmap
 
+## PNL personal en Portafolio
+- [x] PNL estimado en tarjetas de bóvedas/estrategias y resumen, separado de intereses y pulso público; historial ambiguo o incompleto queda no disponible.
+- [x] 19 pruebas aprobadas y compilación correcta; tarjetas/resumen comprobados con datos ilustrativos en 360/390 px y escritorio, ES/EN, Día/Noche. Revisión independiente sin hallazgos; protección adicional para rebalanceos sin eventos. No se verificó la sesión Privy real ni se movieron fondos. Publicación pendiente de autorización.
+
+
 ## Acceso en dos pasos
 - [x] Tres botones reales, con «Entrar con email» primero, abren las mismas opciones de acceso sin iniciar sesión automáticamente.
 - [x] Los tres botones, opciones visibles sin desplazamiento, regreso y cierre comprobados en 360/390 px y escritorio, ES/EN y Día/Noche; 15 pruebas pasan y compilación correcta. Sin iniciar una sesión real ni mover fondos.

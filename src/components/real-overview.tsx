@@ -138,7 +138,7 @@ export function RealOverview({ walletAddress, onDetails, portfolioOnly = false }
       <div className="flex items-center justify-between gap-3"><h1 className="font-display text-xl font-semibold sm:text-2xl">{t("Mi Portafolio")}</h1>{refresh}</div>
       {!walletAddress && !visitor && <p className="mt-3 text-sm text-muted-foreground">{t("Conecta tu wallet para ver tu portafolio.")}</p>}
       {errors}
-      {data && <VaultMiniCards positions={data.positions} pairs={strategyPairs} onOpen={(addr) => { setStratReturn(null); setPortPick(addr); }} onOpenStrategy={setStratPick} />}
+      {data && <VaultMiniCards wallet={walletAddress} positionsComplete={data.positionsComplete} positions={data.positions} pairs={strategyPairs} onOpen={(addr) => { setStratReturn(null); setPortPick(addr); }} onOpenStrategy={setStratPick} />}
     </section> : <section aria-label={t("Bóvedas de rendimiento")} className="pb-1 pt-1">
       <div className="flex items-center justify-between gap-3"><h1 className="font-display text-2xl font-semibold">{t("Estrategias de ahorro")}</h1>{refresh}</div>
       <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">{t("Tus dólares digitales, con una estrategia. Tú tienes el control.")}</p>
