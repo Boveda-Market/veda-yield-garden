@@ -1,5 +1,9 @@
 # Roadmap
 
+## Acceso en dos pasos
+- [x] Tres botones reales, con «Entrar con email» primero, abren las mismas opciones de acceso sin iniciar sesión automáticamente.
+- [x] Los tres botones, opciones visibles sin desplazamiento, regreso y cierre comprobados en 360/390 px y escritorio, ES/EN y Día/Noche; 15 pruebas pasan y compilación correcta. Sin iniciar una sesión real ni mover fondos.
+
 ## Carga inicial y Buffer
 - [x] Inicialización explícita de Buffer en raíz y arranque; prueba de paquete optimizado sin Buffer nativo aprobada.
 - [x] Eliminada precarga del acceso; fuentes con display optional para evitar sustituciones tardías. Portada → Billetera y entrada directa a Portafolio comprobadas ES/EN en 390×844 y 1280×1800, sin errores y con suma local de saltos 0. La pantalla de espera ya estaba fija y las imágenes ya tenían dimensiones; no se alteraron.

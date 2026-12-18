@@ -51,7 +51,7 @@ export function WalletJourneyWelcome({ visitor = true }: { visitor?: boolean }) 
     <Button size="lg" {...(visitor ? { "data-journey": "access" } : {})} className="sofia-fab mt-4 min-h-12 w-full whitespace-normal text-sofia-foreground" onClick={visitor ? () => setOpen(true) : explore}><Headset size={18} className="shrink-0" />{t(visitor ? "Oprime para comenzar" : "Activar mi reserva")}<ArrowRight size={16} className="shrink-0" /></Button>
     {!visitor && <p data-journey="access" className="mt-2 text-center text-xs text-muted-foreground">{t("Tu billetera está activa. Abre tu primera bóveda o explora antes de depositar.")}</p>}
     <SofiaTour guideName="reserve" open={open} onClose={closeTour} stations={WALLET_STATIONS} onFinish={visitor ? beginAccess : explore} finishLabel={t("Continuar")} initialStep={initialStep} onArticleOpen={(step) => saveReserveTourReturn(window.location.pathname, step)} />
-    <LoginSheet open={login} onOpenChange={accessChanged} preferGoogle title={t("Crea tu cuenta inteligente")} body={t("Continúa con Google para crear tu cuenta y tu billetera digital. Sofía te estará esperando en Billetera para activar tu primera reserva de Bitcoin.")} />
+    <LoginSheet open={login} onOpenChange={accessChanged} preferGoogle title={t("Crea tu cuenta inteligente")} body={t("Elige por dónde comenzar. Sofía te acompañará para activar tu primera reserva de Bitcoin.")} />
   </section>;
 }
 
