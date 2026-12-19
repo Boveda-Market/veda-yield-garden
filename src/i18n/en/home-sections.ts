@@ -17,6 +17,7 @@ export const homeSections: Record<string, string> = {
   "Cuando alguien cambia dólares por Trump Coin, o al revés, en ese pool, paga una comisión por la operación.": "When someone swaps dollars for Trump Coin, or vice versa, in that pool, they pay a trading fee.",
   "Cuando alguien cambia dólares por GTA6 Coin, o al revés, en ese pool, paga una comisión por la operación.": "When someone swaps dollars for GTA6 Coin, or vice versa, in that pool, they pay a trading fee.",
   "Tu posición recibe una parte": "Your position earns a share",
+  "Meteora asigna una parte de esas comisiones a tu liquidez activa.": "Meteora allocates a share of those fees to your active liquidity.",
   "Meteora asigna una parte de esas comisiones a tu liquidez activa. Eso genera los intereses: son variables, no garantizados. El valor de tu posición también puede bajar.": "Meteora allocates a share of those fees to your active liquidity. This generates interest: it varies and is not guaranteed. Your position's value can also fall.",
   "Alguien compra o vende": "Someone buys or sells",
   "Pasa miles de veces al día, suba o baje el precio.": "It happens thousands of times a day, whether the price rises or falls.",
