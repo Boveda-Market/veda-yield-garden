@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/meteora-directo-vs-boveda", toEn: "/en/blog/meteora-direct-vs-boveda", date: "2026-12-19", minutes: 7, author: "sofia",
+    category: "Investigación y protocolos", categoryEn: "Research & protocols",
+    title: "¿Hacerlo tú mismo o automatizarlo? Qué cambia realmente entre configurar Meteora a mano y usar Bóveda",
+    titleEn: "Do it yourself or automate? What really changes between configuring Meteora manually and using Bóveda",
+    desc: "El mismo mercado, dos formas de gestionarlo: acceso, preparación de fondos, rangos y reinversión. Qué simplifica Bóveda y qué riesgos siguen contigo.",
+    descEn: "The same market, two ways to manage it: access, funding, ranges and reinvestment. What Bóveda simplifies and which risks remain.",
+  },
+  {
     to: "/blog/minar-bitcoin-en-casa-vs-boveda", toEn: "/en/blog/home-bitcoin-mining-vs-vault", date: "2026-12-19", minutes: 8, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "La trampa de minar Bitcoin en casa: transformadores, calor y paneles solares frente a una bóveda digital",

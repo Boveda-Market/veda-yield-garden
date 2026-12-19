@@ -108,6 +108,7 @@ import { Route as BlogLlcWyomingVsPuertoRicoPrivacidadRouteImport } from './rout
 import { Route as BlogMejoresInteresesAhorroPuertoRicoRouteImport } from './routes/blog/mejores-intereses-ahorro-puerto-rico'
 import { Route as BlogMejoresRegalosDigitalesNavidadRouteImport } from './routes/blog/mejores-regalos-digitales-navidad'
 import { Route as BlogMercadosDePrediccionVsApalancamientoRouteImport } from './routes/blog/mercados-de-prediccion-vs-apalancamiento'
+import { Route as BlogMeteoraDirectoVsBovedaRouteImport } from './routes/blog/meteora-directo-vs-boveda'
 import { Route as BlogMeteoraHistoriaYComoFuncionaRouteImport } from './routes/blog/meteora-historia-y-como-funciona'
 import { Route as BlogMiedoCaidaBitcoinHoldearRouteImport } from './routes/blog/miedo-caida-bitcoin-holdear'
 import { Route as BlogMinarBitcoinEnCasaVsBovedaRouteImport } from './routes/blog/minar-bitcoin-en-casa-vs-boveda'
@@ -249,6 +250,7 @@ import { Route as EnBlogInvestInStockMarketFromPuertoRicoRouteImport } from './r
 import { Route as EnBlogIsTrumpOffering5000DollarsRouteImport } from './routes/en/blog/is-trump-offering-5000-dollars'
 import { Route as EnBlogJobUncertaintySavingBitcoinAutopilotRouteImport } from './routes/en/blog/job-uncertainty-saving-bitcoin-autopilot'
 import { Route as EnBlogLoanScamWarningSignsPuertoRicoRouteImport } from './routes/en/blog/loan-scam-warning-signs-puerto-rico'
+import { Route as EnBlogMeteoraDirectVsBovedaRouteImport } from './routes/en/blog/meteora-direct-vs-boveda'
 import { Route as EnBlogMeteoraHistoryAndHowItWorksRouteImport } from './routes/en/blog/meteora-history-and-how-it-works'
 import { Route as EnBlogMinimumBalanceFeeBankPuertoRicoRouteImport } from './routes/en/blog/minimum-balance-fee-bank-puerto-rico'
 import { Route as EnBlogMinimumToStartBitcoinRouteImport } from './routes/en/blog/minimum-to-start-bitcoin'
@@ -881,6 +883,12 @@ const BlogMercadosDePrediccionVsApalancamientoRoute =
   BlogMercadosDePrediccionVsApalancamientoRouteImport.update({
     id: '/blog/mercados-de-prediccion-vs-apalancamiento',
     path: '/blog/mercados-de-prediccion-vs-apalancamiento',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogMeteoraDirectoVsBovedaRoute =
+  BlogMeteoraDirectoVsBovedaRouteImport.update({
+    id: '/blog/meteora-directo-vs-boveda',
+    path: '/blog/meteora-directo-vs-boveda',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogMeteoraHistoriaYComoFuncionaRoute =
@@ -1687,6 +1695,12 @@ const EnBlogLoanScamWarningSignsPuertoRicoRoute =
     path: '/en/blog/loan-scam-warning-signs-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogMeteoraDirectVsBovedaRoute =
+  EnBlogMeteoraDirectVsBovedaRouteImport.update({
+    id: '/en/blog/meteora-direct-vs-boveda',
+    path: '/en/blog/meteora-direct-vs-boveda',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogMeteoraHistoryAndHowItWorksRoute =
   EnBlogMeteoraHistoryAndHowItWorksRouteImport.update({
     id: '/en/blog/meteora-history-and-how-it-works',
@@ -2267,6 +2281,7 @@ export interface FileRoutesByFullPath {
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/mejores-regalos-digitales-navidad': typeof BlogMejoresRegalosDigitalesNavidadRoute
   '/blog/mercados-de-prediccion-vs-apalancamiento': typeof BlogMercadosDePrediccionVsApalancamientoRoute
+  '/blog/meteora-directo-vs-boveda': typeof BlogMeteoraDirectoVsBovedaRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/minar-bitcoin-en-casa-vs-boveda': typeof BlogMinarBitcoinEnCasaVsBovedaRoute
@@ -2408,6 +2423,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/loan-scam-warning-signs-puerto-rico': typeof EnBlogLoanScamWarningSignsPuertoRicoRoute
+  '/en/blog/meteora-direct-vs-boveda': typeof EnBlogMeteoraDirectVsBovedaRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   '/en/blog/minimum-balance-fee-bank-puerto-rico': typeof EnBlogMinimumBalanceFeeBankPuertoRicoRoute
   '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
@@ -2592,6 +2608,7 @@ export interface FileRoutesByTo {
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/mejores-regalos-digitales-navidad': typeof BlogMejoresRegalosDigitalesNavidadRoute
   '/blog/mercados-de-prediccion-vs-apalancamiento': typeof BlogMercadosDePrediccionVsApalancamientoRoute
+  '/blog/meteora-directo-vs-boveda': typeof BlogMeteoraDirectoVsBovedaRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/minar-bitcoin-en-casa-vs-boveda': typeof BlogMinarBitcoinEnCasaVsBovedaRoute
@@ -2733,6 +2750,7 @@ export interface FileRoutesByTo {
   '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/loan-scam-warning-signs-puerto-rico': typeof EnBlogLoanScamWarningSignsPuertoRicoRoute
+  '/en/blog/meteora-direct-vs-boveda': typeof EnBlogMeteoraDirectVsBovedaRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   '/en/blog/minimum-balance-fee-bank-puerto-rico': typeof EnBlogMinimumBalanceFeeBankPuertoRicoRoute
   '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
@@ -2918,6 +2936,7 @@ export interface FileRoutesById {
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/mejores-regalos-digitales-navidad': typeof BlogMejoresRegalosDigitalesNavidadRoute
   '/blog/mercados-de-prediccion-vs-apalancamiento': typeof BlogMercadosDePrediccionVsApalancamientoRoute
+  '/blog/meteora-directo-vs-boveda': typeof BlogMeteoraDirectoVsBovedaRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
   '/blog/minar-bitcoin-en-casa-vs-boveda': typeof BlogMinarBitcoinEnCasaVsBovedaRoute
@@ -3059,6 +3078,7 @@ export interface FileRoutesById {
   '/en/blog/is-trump-offering-5000-dollars': typeof EnBlogIsTrumpOffering5000DollarsRoute
   '/en/blog/job-uncertainty-saving-bitcoin-autopilot': typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   '/en/blog/loan-scam-warning-signs-puerto-rico': typeof EnBlogLoanScamWarningSignsPuertoRicoRoute
+  '/en/blog/meteora-direct-vs-boveda': typeof EnBlogMeteoraDirectVsBovedaRoute
   '/en/blog/meteora-history-and-how-it-works': typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   '/en/blog/minimum-balance-fee-bank-puerto-rico': typeof EnBlogMinimumBalanceFeeBankPuertoRicoRoute
   '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
@@ -3245,6 +3265,7 @@ export interface FileRouteTypes {
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/mejores-regalos-digitales-navidad'
     | '/blog/mercados-de-prediccion-vs-apalancamiento'
+    | '/blog/meteora-directo-vs-boveda'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/minar-bitcoin-en-casa-vs-boveda'
@@ -3386,6 +3407,7 @@ export interface FileRouteTypes {
     | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/loan-scam-warning-signs-puerto-rico'
+    | '/en/blog/meteora-direct-vs-boveda'
     | '/en/blog/meteora-history-and-how-it-works'
     | '/en/blog/minimum-balance-fee-bank-puerto-rico'
     | '/en/blog/minimum-to-start-bitcoin'
@@ -3570,6 +3592,7 @@ export interface FileRouteTypes {
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/mejores-regalos-digitales-navidad'
     | '/blog/mercados-de-prediccion-vs-apalancamiento'
+    | '/blog/meteora-directo-vs-boveda'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/minar-bitcoin-en-casa-vs-boveda'
@@ -3711,6 +3734,7 @@ export interface FileRouteTypes {
     | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/loan-scam-warning-signs-puerto-rico'
+    | '/en/blog/meteora-direct-vs-boveda'
     | '/en/blog/meteora-history-and-how-it-works'
     | '/en/blog/minimum-balance-fee-bank-puerto-rico'
     | '/en/blog/minimum-to-start-bitcoin'
@@ -3895,6 +3919,7 @@ export interface FileRouteTypes {
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/mejores-regalos-digitales-navidad'
     | '/blog/mercados-de-prediccion-vs-apalancamiento'
+    | '/blog/meteora-directo-vs-boveda'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
     | '/blog/minar-bitcoin-en-casa-vs-boveda'
@@ -4036,6 +4061,7 @@ export interface FileRouteTypes {
     | '/en/blog/is-trump-offering-5000-dollars'
     | '/en/blog/job-uncertainty-saving-bitcoin-autopilot'
     | '/en/blog/loan-scam-warning-signs-puerto-rico'
+    | '/en/blog/meteora-direct-vs-boveda'
     | '/en/blog/meteora-history-and-how-it-works'
     | '/en/blog/minimum-balance-fee-bank-puerto-rico'
     | '/en/blog/minimum-to-start-bitcoin'
@@ -4221,6 +4247,7 @@ export interface RootRouteChildren {
   BlogMejoresInteresesAhorroPuertoRicoRoute: typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   BlogMejoresRegalosDigitalesNavidadRoute: typeof BlogMejoresRegalosDigitalesNavidadRoute
   BlogMercadosDePrediccionVsApalancamientoRoute: typeof BlogMercadosDePrediccionVsApalancamientoRoute
+  BlogMeteoraDirectoVsBovedaRoute: typeof BlogMeteoraDirectoVsBovedaRoute
   BlogMeteoraHistoriaYComoFuncionaRoute: typeof BlogMeteoraHistoriaYComoFuncionaRoute
   BlogMiedoCaidaBitcoinHoldearRoute: typeof BlogMiedoCaidaBitcoinHoldearRoute
   BlogMinarBitcoinEnCasaVsBovedaRoute: typeof BlogMinarBitcoinEnCasaVsBovedaRoute
@@ -4362,6 +4389,7 @@ export interface RootRouteChildren {
   EnBlogIsTrumpOffering5000DollarsRoute: typeof EnBlogIsTrumpOffering5000DollarsRoute
   EnBlogJobUncertaintySavingBitcoinAutopilotRoute: typeof EnBlogJobUncertaintySavingBitcoinAutopilotRoute
   EnBlogLoanScamWarningSignsPuertoRicoRoute: typeof EnBlogLoanScamWarningSignsPuertoRicoRoute
+  EnBlogMeteoraDirectVsBovedaRoute: typeof EnBlogMeteoraDirectVsBovedaRoute
   EnBlogMeteoraHistoryAndHowItWorksRoute: typeof EnBlogMeteoraHistoryAndHowItWorksRoute
   EnBlogMinimumBalanceFeeBankPuertoRicoRoute: typeof EnBlogMinimumBalanceFeeBankPuertoRicoRoute
   EnBlogMinimumToStartBitcoinRoute: typeof EnBlogMinimumToStartBitcoinRoute
@@ -5141,6 +5169,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/mercados-de-prediccion-vs-apalancamiento'
       fullPath: '/blog/mercados-de-prediccion-vs-apalancamiento'
       preLoaderRoute: typeof BlogMercadosDePrediccionVsApalancamientoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/meteora-directo-vs-boveda': {
+      id: '/blog/meteora-directo-vs-boveda'
+      path: '/blog/meteora-directo-vs-boveda'
+      fullPath: '/blog/meteora-directo-vs-boveda'
+      preLoaderRoute: typeof BlogMeteoraDirectoVsBovedaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/meteora-historia-y-como-funciona': {
@@ -6130,6 +6165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogLoanScamWarningSignsPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/meteora-direct-vs-boveda': {
+      id: '/en/blog/meteora-direct-vs-boveda'
+      path: '/en/blog/meteora-direct-vs-boveda'
+      fullPath: '/en/blog/meteora-direct-vs-boveda'
+      preLoaderRoute: typeof EnBlogMeteoraDirectVsBovedaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/meteora-history-and-how-it-works': {
       id: '/en/blog/meteora-history-and-how-it-works'
       path: '/en/blog/meteora-history-and-how-it-works'
@@ -6847,6 +6889,7 @@ const rootRouteChildren: RootRouteChildren = {
     BlogMejoresRegalosDigitalesNavidadRoute,
   BlogMercadosDePrediccionVsApalancamientoRoute:
     BlogMercadosDePrediccionVsApalancamientoRoute,
+  BlogMeteoraDirectoVsBovedaRoute: BlogMeteoraDirectoVsBovedaRoute,
   BlogMeteoraHistoriaYComoFuncionaRoute: BlogMeteoraHistoriaYComoFuncionaRoute,
   BlogMiedoCaidaBitcoinHoldearRoute: BlogMiedoCaidaBitcoinHoldearRoute,
   BlogMinarBitcoinEnCasaVsBovedaRoute: BlogMinarBitcoinEnCasaVsBovedaRoute,
@@ -7041,6 +7084,7 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogJobUncertaintySavingBitcoinAutopilotRoute,
   EnBlogLoanScamWarningSignsPuertoRicoRoute:
     EnBlogLoanScamWarningSignsPuertoRicoRoute,
+  EnBlogMeteoraDirectVsBovedaRoute: EnBlogMeteoraDirectVsBovedaRoute,
   EnBlogMeteoraHistoryAndHowItWorksRoute:
     EnBlogMeteoraHistoryAndHowItWorksRoute,
   EnBlogMinimumBalanceFeeBankPuertoRicoRoute:

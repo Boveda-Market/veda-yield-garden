@@ -10,6 +10,7 @@ import privacyCover from "@/assets/blog/ink-privacy.jpg.asset.json";
 import swingsCover from "@/assets/blog/ink-swings.jpg.asset.json";
 import moneyMarketCover from "@/assets/blog/money-market-digital-vaults-cover.jpg.asset.json";
 import reservesCover from "@/assets/blog/bitcoin-reserves-editorial.jpg.asset.json";
+import manualCover from "@/assets/blog/manual-vs-vault.jpg.asset.json";
 import miningCover from "@/assets/blog/home-mining-vs-liquidity.jpg.asset.json";
 import predictionLeverageCover from "@/assets/blog/prediction-markets-vs-leverage.jpg.asset.json";
 import llcPrivacyCover from "@/assets/blog/llc-wyoming-privacy.jpg.asset.json";
@@ -93,9 +94,10 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "homemining" | "predictionleverage" | "institutionalreserve" | "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "manualvault" | "homemining" | "predictionleverage" | "institutionalreserve" | "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/meteora-directo-vs-boveda": "manualvault",
   "/blog/minar-bitcoin-en-casa-vs-boveda": "homemining",
   "/blog/mercados-de-prediccion-vs-apalancamiento": "predictionleverage",
   "/blog/reservas-bitcoin-gobiernos-empresas-personal": "institutionalreserve",
@@ -190,6 +192,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  manualvault: {
+    url: manualCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: un hombre revisa una computadora y notas en una mesa llena de cables, mientras una mujer usa un celular junto a una pequeña caja fuerte y una llave; dos caminos llegan a un cuenco de monedas.",
+    altEn: "Ink-and-watercolor illustration: a man checks a laptop and notes at a desk full of cables, while a woman uses a phone beside a small safe and a key; two paths lead to a bowl of coins.",
+    capEs: "Comparación conceptual: dos formas de gestionar liquidez en el mismo mercado. Simplificar el trabajo no garantiza ganancias ni elimina riesgos.",
+    capEn: "Conceptual comparison: two ways to manage liquidity in the same market. Simplifying the work does not guarantee profits or remove risk.",
+  },
   homemining: {
     url: miningCover.url, width: 1792, height: 1008,
     altEs: "Ilustración en tinta y acuarela: equipos de minería y ventilación en un cuarto doméstico, junto a una mesa con celular, una bóveda ilustrada y una llave.",

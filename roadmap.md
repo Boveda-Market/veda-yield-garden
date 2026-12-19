@@ -1,5 +1,10 @@
 # Roadmap
 
+## Artículo: Meteora directo vs. Bóveda
+- [x] Verificar mecanismo y preparar artículo ES/EN, portada y enlaces internos con el párrafo aprobado.
+- [x] 17 pruebas aprobadas y compilación correcta; portada, párrafo aprobado, enlaces y blog → artículo comprobados en ES celular y EN escritorio.
+- [ ] Publicación: pendiente de solicitud explícita.
+
 ## Artículo evergreen: minería doméstica y bóvedas
 - [x] Fuentes oficiales de consumo, cbBTC y estafas; portada editorial original.
 - [x] Artículo ES/EN, enlaces recíprocos, riesgos y metadatos.
