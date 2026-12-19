@@ -32,7 +32,7 @@ describe("English coverage", () => {
     const missing: string[] = [];
     for (const f of files("src")) for (const m of readFileSync(f, "utf8").matchAll(re)) {
       const key = JSON.parse(`"${m[1]}"`) as string;
-      if (!(key in en)) missing.push(`${f}: ${key}`);
+      if (key.trim() && !en[key]?.trim()) missing.push(`${f}: ${key}`);
     }
     expect(missing).toEqual([]);
   });
