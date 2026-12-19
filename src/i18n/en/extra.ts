@@ -2332,7 +2332,7 @@ export const extra: Record<string, string> = {
   "Tu reserva privada de Bitcoin. Sin intermediarios, sin bancos y a tu nombre.": "Your private Bitcoin reserve. No intermediaries, no banks, and in your name.",
   "Protegida por tu propia huella digital y acceso con Google. Empiezas en segundos y retiras cuando quieras.": "Protected by your own fingerprint and Google access. Get started in seconds and withdraw whenever you want.",
   "Crear mi reserva privada": "Create my private reserve",
-  "No necesitas comprar un Bitcoin entero para tener tu propia reserva.": "You don't need to buy a whole Bitcoin to have your own reserve.",
+  "No necesitas comprar un Bitcoin entero para tener tu propia reserva.": "You don't need to buy a whole Bitcoin to have your personal strategic reserve.",
   "Comienza desde $20. Entras con tu correo de Google, añades saldo en dólares y el sistema arma tu reserva privada que genera intereses las 24 horas del día.": "Start from $20. Sign in with your Google email, add funds in dollars, and the system builds your private reserve, generating interest 24 hours a day.",
   "Empezar con $20": "Start with $20",
   "Asegura el futuro de un ser querido con su propia reserva de Bitcoin.": "Help secure a loved one's future with their own Bitcoin reserve.",
