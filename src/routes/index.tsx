@@ -203,13 +203,13 @@ export function Landing({ variant }: { variant?: number } = {}) {
       <section className="py-12">
         <div className="rounded-3xl border border-primary/40 bg-gradient-to-br from-primary/15 via-card to-card p-6 sm:p-8">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground"><Gift size={20} /></span>
-          <h2 className="mt-4 font-display text-2xl font-bold">{t("Programa de socios")}</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{t("Cualquier usuario puede ser socio. Cada socio recibe en USDC una parte de los cargos de las operaciones de sus invitados, sin costo extra para ellos.")}</p>
+          <h2 className="mt-4 font-display text-2xl font-bold">{t("Regala una reserva y recibe hasta el 60% en comisiones")}</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{t("Comparte el hábito del ahorro inteligente. Obsequia a un amigo una reserva personal estratégica en Bóveda Market y recibe una parte de las comisiones de las operaciones de tus invitados, sin costo extra para ellos.")}</p>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-            <li className="rounded-2xl border border-border bg-card p-4"><p className="font-display text-2xl font-bold text-primary">50%</p><p className="text-sm text-muted-foreground">{t("de los cargos de invitados directos")}</p></li>
-            <li className="rounded-2xl border border-border bg-card p-4"><p className="font-display text-2xl font-bold text-primary">10%</p><p className="text-sm text-muted-foreground">{t("de los cargos del segundo nivel")}</p></li>
+            <li className="rounded-2xl border border-border bg-card p-4"><p className="font-display text-lg font-bold text-primary">{t("Un regalo con propósito")}</p><p className="text-sm text-muted-foreground">{t("Tu amigo recibe una tarjeta digital y puede activar su reserva para generar intereses variables.")}</p></li>
+            <li className="rounded-2xl border border-border bg-card p-4"><p className="font-display text-lg font-bold text-primary">{t("Ganancias en dólares")}</p><p className="text-sm text-muted-foreground">{t("Acumulas ganancias por las operaciones con comisión de tus invitados, según las condiciones del programa.")}</p></li>
           </ul>
-          <Button asChild className="mt-5"><Link to="/invita">{t("Obtener mi enlace")}<ArrowRight size={16} /></Link></Button>
+          <Button asChild className="mt-5"><Link to="/invita">{t("Regalar una reserva")}<ArrowRight size={16} /></Link></Button>
         </div>
       </section>
 
