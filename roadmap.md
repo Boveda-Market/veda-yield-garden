@@ -1,5 +1,11 @@
 # Roadmap
 
+## Artículo evergreen: minería doméstica y bóvedas
+- [x] Fuentes oficiales de consumo, cbBTC y estafas; portada editorial original.
+- [x] Artículo ES/EN, enlaces recíprocos, riesgos y metadatos.
+- [x] 14 pruebas aprobadas; blog → artículo, portada, enlaces y lectura ES celular/EN escritorio comprobados.
+- [ ] Publicación: pendiente de autorización explícita.
+
 ## PNL personal en Portafolio
 - [x] PNL estimado en tarjetas de bóvedas/estrategias y resumen, separado de intereses y pulso público; historial ambiguo o incompleto queda no disponible.
 - [x] 19 pruebas aprobadas y compilación correcta; tarjetas/resumen comprobados con datos ilustrativos en 360/390 px y escritorio, ES/EN, Día/Noche. Revisión independiente sin hallazgos; protección adicional para rebalanceos sin eventos. No se verificó la sesión Privy real ni se movieron fondos. Publicación pendiente de autorización.

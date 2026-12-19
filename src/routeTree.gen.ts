@@ -110,6 +110,7 @@ import { Route as BlogMejoresRegalosDigitalesNavidadRouteImport } from './routes
 import { Route as BlogMercadosDePrediccionVsApalancamientoRouteImport } from './routes/blog/mercados-de-prediccion-vs-apalancamiento'
 import { Route as BlogMeteoraHistoriaYComoFuncionaRouteImport } from './routes/blog/meteora-historia-y-como-funciona'
 import { Route as BlogMiedoCaidaBitcoinHoldearRouteImport } from './routes/blog/miedo-caida-bitcoin-holdear'
+import { Route as BlogMinarBitcoinEnCasaVsBovedaRouteImport } from './routes/blog/minar-bitcoin-en-casa-vs-boveda'
 import { Route as BlogMitoHacerseMillonarioCriptoLeyesRouteImport } from './routes/blog/mito-hacerse-millonario-cripto-leyes'
 import { Route as BlogPiscinaDeLiquidezExplicadaRouteImport } from './routes/blog/piscina-de-liquidez-explicada'
 import { Route as BlogPlan401kBloqueadoRetiroPuertoRicoRouteImport } from './routes/blog/plan-401k-bloqueado-retiro-puerto-rico'
@@ -239,6 +240,7 @@ import { Route as EnBlogFromGoldReserveToBitcoinReserveRouteImport } from './rou
 import { Route as EnBlogFromMicroloansToMicroSavingsRouteImport } from './routes/en/blog/from-microloans-to-micro-savings'
 import { Route as EnBlogGoodbyeCashPuertoRicoPennyLawRouteImport } from './routes/en/blog/goodbye-cash-puerto-rico-penny-law'
 import { Route as EnBlogHighYieldSavingsPuertoRicoRouteImport } from './routes/en/blog/high-yield-savings-puerto-rico'
+import { Route as EnBlogHomeBitcoinMiningVsVaultRouteImport } from './routes/en/blog/home-bitcoin-mining-vs-vault'
 import { Route as EnBlogHomeBuyingAssistancePuertoRicoRouteImport } from './routes/en/blog/home-buying-assistance-puerto-rico'
 import { Route as EnBlogHowBitcoinVaultWorksRouteImport } from './routes/en/blog/how-bitcoin-vault-works'
 import { Route as EnBlogHowMuchSavingsLoseToInflationRouteImport } from './routes/en/blog/how-much-savings-lose-to-inflation'
@@ -891,6 +893,12 @@ const BlogMiedoCaidaBitcoinHoldearRoute =
   BlogMiedoCaidaBitcoinHoldearRouteImport.update({
     id: '/blog/miedo-caida-bitcoin-holdear',
     path: '/blog/miedo-caida-bitcoin-holdear',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogMinarBitcoinEnCasaVsBovedaRoute =
+  BlogMinarBitcoinEnCasaVsBovedaRouteImport.update({
+    id: '/blog/minar-bitcoin-en-casa-vs-boveda',
+    path: '/blog/minar-bitcoin-en-casa-vs-boveda',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogMitoHacerseMillonarioCriptoLeyesRoute =
@@ -1625,6 +1633,12 @@ const EnBlogHighYieldSavingsPuertoRicoRoute =
     path: '/en/blog/high-yield-savings-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogHomeBitcoinMiningVsVaultRoute =
+  EnBlogHomeBitcoinMiningVsVaultRouteImport.update({
+    id: '/en/blog/home-bitcoin-mining-vs-vault',
+    path: '/en/blog/home-bitcoin-mining-vs-vault',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogHomeBuyingAssistancePuertoRicoRoute =
   EnBlogHomeBuyingAssistancePuertoRicoRouteImport.update({
     id: '/en/blog/home-buying-assistance-puerto-rico',
@@ -2255,6 +2269,7 @@ export interface FileRoutesByFullPath {
   '/blog/mercados-de-prediccion-vs-apalancamiento': typeof BlogMercadosDePrediccionVsApalancamientoRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
+  '/blog/minar-bitcoin-en-casa-vs-boveda': typeof BlogMinarBitcoinEnCasaVsBovedaRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
   '/blog/piscina-de-liquidez-explicada': typeof BlogPiscinaDeLiquidezExplicadaRoute
   '/blog/plan-401k-bloqueado-retiro-puerto-rico': typeof BlogPlan401kBloqueadoRetiroPuertoRicoRoute
@@ -2384,6 +2399,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/goodbye-cash-puerto-rico-penny-law': typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
+  '/en/blog/home-bitcoin-mining-vs-vault': typeof EnBlogHomeBitcoinMiningVsVaultRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-bitcoin-vault-works': typeof EnBlogHowBitcoinVaultWorksRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
@@ -2578,6 +2594,7 @@ export interface FileRoutesByTo {
   '/blog/mercados-de-prediccion-vs-apalancamiento': typeof BlogMercadosDePrediccionVsApalancamientoRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
+  '/blog/minar-bitcoin-en-casa-vs-boveda': typeof BlogMinarBitcoinEnCasaVsBovedaRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
   '/blog/piscina-de-liquidez-explicada': typeof BlogPiscinaDeLiquidezExplicadaRoute
   '/blog/plan-401k-bloqueado-retiro-puerto-rico': typeof BlogPlan401kBloqueadoRetiroPuertoRicoRoute
@@ -2707,6 +2724,7 @@ export interface FileRoutesByTo {
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/goodbye-cash-puerto-rico-penny-law': typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
+  '/en/blog/home-bitcoin-mining-vs-vault': typeof EnBlogHomeBitcoinMiningVsVaultRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-bitcoin-vault-works': typeof EnBlogHowBitcoinVaultWorksRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
@@ -2902,6 +2920,7 @@ export interface FileRoutesById {
   '/blog/mercados-de-prediccion-vs-apalancamiento': typeof BlogMercadosDePrediccionVsApalancamientoRoute
   '/blog/meteora-historia-y-como-funciona': typeof BlogMeteoraHistoriaYComoFuncionaRoute
   '/blog/miedo-caida-bitcoin-holdear': typeof BlogMiedoCaidaBitcoinHoldearRoute
+  '/blog/minar-bitcoin-en-casa-vs-boveda': typeof BlogMinarBitcoinEnCasaVsBovedaRoute
   '/blog/mito-hacerse-millonario-cripto-leyes': typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
   '/blog/piscina-de-liquidez-explicada': typeof BlogPiscinaDeLiquidezExplicadaRoute
   '/blog/plan-401k-bloqueado-retiro-puerto-rico': typeof BlogPlan401kBloqueadoRetiroPuertoRicoRoute
@@ -3031,6 +3050,7 @@ export interface FileRoutesById {
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/goodbye-cash-puerto-rico-penny-law': typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
+  '/en/blog/home-bitcoin-mining-vs-vault': typeof EnBlogHomeBitcoinMiningVsVaultRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-bitcoin-vault-works': typeof EnBlogHowBitcoinVaultWorksRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
@@ -3227,6 +3247,7 @@ export interface FileRouteTypes {
     | '/blog/mercados-de-prediccion-vs-apalancamiento'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
+    | '/blog/minar-bitcoin-en-casa-vs-boveda'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
     | '/blog/piscina-de-liquidez-explicada'
     | '/blog/plan-401k-bloqueado-retiro-puerto-rico'
@@ -3356,6 +3377,7 @@ export interface FileRouteTypes {
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/goodbye-cash-puerto-rico-penny-law'
     | '/en/blog/high-yield-savings-puerto-rico'
+    | '/en/blog/home-bitcoin-mining-vs-vault'
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-bitcoin-vault-works'
     | '/en/blog/how-much-savings-lose-to-inflation'
@@ -3550,6 +3572,7 @@ export interface FileRouteTypes {
     | '/blog/mercados-de-prediccion-vs-apalancamiento'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
+    | '/blog/minar-bitcoin-en-casa-vs-boveda'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
     | '/blog/piscina-de-liquidez-explicada'
     | '/blog/plan-401k-bloqueado-retiro-puerto-rico'
@@ -3679,6 +3702,7 @@ export interface FileRouteTypes {
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/goodbye-cash-puerto-rico-penny-law'
     | '/en/blog/high-yield-savings-puerto-rico'
+    | '/en/blog/home-bitcoin-mining-vs-vault'
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-bitcoin-vault-works'
     | '/en/blog/how-much-savings-lose-to-inflation'
@@ -3873,6 +3897,7 @@ export interface FileRouteTypes {
     | '/blog/mercados-de-prediccion-vs-apalancamiento'
     | '/blog/meteora-historia-y-como-funciona'
     | '/blog/miedo-caida-bitcoin-holdear'
+    | '/blog/minar-bitcoin-en-casa-vs-boveda'
     | '/blog/mito-hacerse-millonario-cripto-leyes'
     | '/blog/piscina-de-liquidez-explicada'
     | '/blog/plan-401k-bloqueado-retiro-puerto-rico'
@@ -4002,6 +4027,7 @@ export interface FileRouteTypes {
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/goodbye-cash-puerto-rico-penny-law'
     | '/en/blog/high-yield-savings-puerto-rico'
+    | '/en/blog/home-bitcoin-mining-vs-vault'
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-bitcoin-vault-works'
     | '/en/blog/how-much-savings-lose-to-inflation'
@@ -4197,6 +4223,7 @@ export interface RootRouteChildren {
   BlogMercadosDePrediccionVsApalancamientoRoute: typeof BlogMercadosDePrediccionVsApalancamientoRoute
   BlogMeteoraHistoriaYComoFuncionaRoute: typeof BlogMeteoraHistoriaYComoFuncionaRoute
   BlogMiedoCaidaBitcoinHoldearRoute: typeof BlogMiedoCaidaBitcoinHoldearRoute
+  BlogMinarBitcoinEnCasaVsBovedaRoute: typeof BlogMinarBitcoinEnCasaVsBovedaRoute
   BlogMitoHacerseMillonarioCriptoLeyesRoute: typeof BlogMitoHacerseMillonarioCriptoLeyesRoute
   BlogPiscinaDeLiquidezExplicadaRoute: typeof BlogPiscinaDeLiquidezExplicadaRoute
   BlogPlan401kBloqueadoRetiroPuertoRicoRoute: typeof BlogPlan401kBloqueadoRetiroPuertoRicoRoute
@@ -4326,6 +4353,7 @@ export interface RootRouteChildren {
   EnBlogFromMicroloansToMicroSavingsRoute: typeof EnBlogFromMicroloansToMicroSavingsRoute
   EnBlogGoodbyeCashPuertoRicoPennyLawRoute: typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   EnBlogHighYieldSavingsPuertoRicoRoute: typeof EnBlogHighYieldSavingsPuertoRicoRoute
+  EnBlogHomeBitcoinMiningVsVaultRoute: typeof EnBlogHomeBitcoinMiningVsVaultRoute
   EnBlogHomeBuyingAssistancePuertoRicoRoute: typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   EnBlogHowBitcoinVaultWorksRoute: typeof EnBlogHowBitcoinVaultWorksRoute
   EnBlogHowMuchSavingsLoseToInflationRoute: typeof EnBlogHowMuchSavingsLoseToInflationRoute
@@ -5127,6 +5155,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/miedo-caida-bitcoin-holdear'
       fullPath: '/blog/miedo-caida-bitcoin-holdear'
       preLoaderRoute: typeof BlogMiedoCaidaBitcoinHoldearRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/minar-bitcoin-en-casa-vs-boveda': {
+      id: '/blog/minar-bitcoin-en-casa-vs-boveda'
+      path: '/blog/minar-bitcoin-en-casa-vs-boveda'
+      fullPath: '/blog/minar-bitcoin-en-casa-vs-boveda'
+      preLoaderRoute: typeof BlogMinarBitcoinEnCasaVsBovedaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/mito-hacerse-millonario-cripto-leyes': {
@@ -6032,6 +6067,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogHighYieldSavingsPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/home-bitcoin-mining-vs-vault': {
+      id: '/en/blog/home-bitcoin-mining-vs-vault'
+      path: '/en/blog/home-bitcoin-mining-vs-vault'
+      fullPath: '/en/blog/home-bitcoin-mining-vs-vault'
+      preLoaderRoute: typeof EnBlogHomeBitcoinMiningVsVaultRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/home-buying-assistance-puerto-rico': {
       id: '/en/blog/home-buying-assistance-puerto-rico'
       path: '/en/blog/home-buying-assistance-puerto-rico'
@@ -6807,6 +6849,7 @@ const rootRouteChildren: RootRouteChildren = {
     BlogMercadosDePrediccionVsApalancamientoRoute,
   BlogMeteoraHistoriaYComoFuncionaRoute: BlogMeteoraHistoriaYComoFuncionaRoute,
   BlogMiedoCaidaBitcoinHoldearRoute: BlogMiedoCaidaBitcoinHoldearRoute,
+  BlogMinarBitcoinEnCasaVsBovedaRoute: BlogMinarBitcoinEnCasaVsBovedaRoute,
   BlogMitoHacerseMillonarioCriptoLeyesRoute:
     BlogMitoHacerseMillonarioCriptoLeyesRoute,
   BlogPiscinaDeLiquidezExplicadaRoute: BlogPiscinaDeLiquidezExplicadaRoute,
@@ -6983,6 +7026,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogGoodbyeCashPuertoRicoPennyLawRoute:
     EnBlogGoodbyeCashPuertoRicoPennyLawRoute,
   EnBlogHighYieldSavingsPuertoRicoRoute: EnBlogHighYieldSavingsPuertoRicoRoute,
+  EnBlogHomeBitcoinMiningVsVaultRoute: EnBlogHomeBitcoinMiningVsVaultRoute,
   EnBlogHomeBuyingAssistancePuertoRicoRoute:
     EnBlogHomeBuyingAssistancePuertoRicoRoute,
   EnBlogHowBitcoinVaultWorksRoute: EnBlogHowBitcoinVaultWorksRoute,

@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/minar-bitcoin-en-casa-vs-boveda", toEn: "/en/blog/home-bitcoin-mining-vs-vault", date: "2026-12-19", minutes: 8, author: "sofia",
+    category: "Seguridad", categoryEn: "Security",
+    title: "La trampa de minar Bitcoin en casa: transformadores, calor y paneles solares frente a una bóveda digital",
+    titleEn: "The home Bitcoin mining trap: transformers, heat and solar panels versus a digital vault",
+    desc: "El costo real de un ASIC, qué cambia al generar intereses con cbBTC y cómo reconocer estafas de pig butchering. Una bóveda no mina Bitcoin ni garantiza ganancias.",
+    descEn: "The real cost of an ASIC, what changes when earning interest with cbBTC and how to recognize pig butchering scams. A vault does not mine Bitcoin or guarantee profits.",
+  },
+  {
     to: "/blog/mercados-de-prediccion-vs-apalancamiento", toEn: "/en/blog/prediction-markets-vs-leveraged-trading", date: "2026-12-15", minutes: 6, author: "research",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
     title: "Mercados de predicción vs. trading con apalancamiento: ¿dónde está realmente el riesgo?",
