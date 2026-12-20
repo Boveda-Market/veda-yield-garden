@@ -70,3 +70,23 @@ export async function isOperatorWallet(wallet: string) {
   }
   return operatorWallets?.set.has(wallet) ?? false;
 }
+
+const giftedPilots = new Set<string>();
+/**
+ * Operator pilot vaults open for operator wallets and for a wallet that received that exact vault as a confirmed gift.
+ * Fail-closed: an unreadable record means no access. A confirmed gift never un-claims, so only positive answers are remembered.
+ */
+export async function pilotVaultAccess(wallet: string, vaultId: string) {
+  if (wallet === FEE_WALLET) return false;
+  if (await isOperatorWallet(wallet)) return true;
+  const key = `${vaultId}:${wallet}`;
+  if (giftedPilots.has(key)) return true;
+  try {
+    const [{ supabaseAdmin }, { giftOpensVault }] = await Promise.all([import("@/integrations/supabase/client.server"), import("./gift-vaults")]);
+    const { data, error } = await supabaseAdmin.from("vault_gifts").select("status").eq("claimed_wallet", wallet).eq("vault_id", vaultId).eq("status", "claimed").limit(1);
+    if (error || !(data ?? []).some((row) => giftOpensVault(row.status))) return false;
+  } catch { return false; }
+  if (giftedPilots.size > 5000) giftedPilots.clear();
+  giftedPilots.add(key);
+  return true;
+}

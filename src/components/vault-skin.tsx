@@ -61,8 +61,8 @@ export function NvdaCircuit() {
 }
 
 /** Small processor mark for the NVIDIA pilot title (original art; the coin has no bundled logo). */
-function ChipMark() {
-  return <svg aria-hidden="true" viewBox="0 0 40 40" className="h-[115%] w-auto shrink-0 drop-shadow-[0_0_10px_var(--hot)]">
+export function ChipMark({ className = "h-[115%] w-auto shrink-0 drop-shadow-[0_0_10px_var(--hot)]" }: { className?: string }) {
+  return <svg aria-hidden="true" viewBox="0 0 40 40" className={className}>
     <g stroke="var(--hot-2)" strokeWidth="2.5" strokeLinecap="round">{[12, 20, 28].map((p) => <path key={p} d={`M${p} 2 V8 M${p} 32 V38 M2 ${p} H8 M32 ${p} H38`} />)}</g>
     <rect x="7" y="7" width="26" height="26" rx="5" fill="var(--hot-surface)" stroke="var(--hot)" strokeWidth="2.5" />
     <rect x="14" y="14" width="12" height="12" rx="2" fill="var(--hot)" />

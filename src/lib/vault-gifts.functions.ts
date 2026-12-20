@@ -11,7 +11,7 @@ export const quoteVaultGift = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     try {
       const { quoteGift } = await import("@/lib/vault-gifts.server");
-      return await quoteGift(data.vault, data.amount);
+      return await quoteGift(context.privyUserId, data.vault, data.amount);
     } catch { throw unavailable("cotizar el regalo"); }
   });
 

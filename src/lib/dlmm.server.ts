@@ -61,8 +61,8 @@ const isPilot = (config: DlmmConfig) => "pilot" in config && config.pilot === tr
 
 /** Opens the exact configured pool and re-validates mints, token programs, status and absence of farm rewards. */
 async function openPool(connection: Connection, config: DlmmConfig, wallet: string): Promise<{ sdk: Sdk; pool: Pool } | null> {
-  // Operator pilots exist only for wallets linked to an operator account, whatever the caller sent.
-  if (isPilot(config)) { const { isOperatorWallet } = await import("@/lib/trade-guard.server"); if (!(await isOperatorWallet(wallet))) return null; }
+  // Pilots exist only for operator wallets and for a wallet that received this vault as a confirmed gift, whatever the caller sent.
+  if (isPilot(config)) { const { pilotVaultAccess } = await import("@/lib/trade-guard.server"); if (!(await pilotVaultAccess(wallet, config.id))) return null; }
   const sdk = await loadDlmmSdk();
   const pool = await sdk.DLMM.create(connection, new PublicKey(config.pool));
   const lb = pool.lbPair;
@@ -103,11 +103,9 @@ async function ownedPosition(connection: Connection, sdk: Sdk, pool: Pool, owner
 /** Positions the wallet owns in validated concentrated-liquidity vaults (amounts in integer token units). */
 export async function readDlmmPositions(connection: Connection, wallet: PublicKey): Promise<ChainPosition[]> {
   const out: ChainPosition[] = [];
-  const pilotOk = dlmmConfigs().some(isPilot) ? await import("@/lib/trade-guard.server").then((m) => m.isOperatorWallet(wallet.toBase58())) : false;
   for (const config of dlmmConfigs()) {
-    if (isPilot(config) && !pilotOk) continue;
     const opened = await openPool(connection, config, wallet.toBase58());
-    // A paused or changed pilot token only hides the pilot position; it never breaks the read of public vaults.
+    // A wallet without pilot access, or a paused or changed pilot token, only hides the pilot position; it never breaks the read of public vaults.
     if (!opened && isPilot(config)) continue;
     if (!opened) throw new Error("Pool no válido");
     const { activeBin, userPositions } = await opened.pool.getPositionsByUserAndLbPair(wallet);

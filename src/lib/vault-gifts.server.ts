@@ -9,6 +9,8 @@ import { heliusConnection } from "@/lib/helius.server";
 import { assertReadableWallet, assertTradingWallet } from "@/lib/trade-guard.server";
 import { smallTxBudgetIxs } from "@/lib/compute-budget";
 import { USDC_MINT } from "@/lib/solana-data";
+import { canSendGiftVault } from "@/lib/gift-vaults";
+import { OPERATOR_PRIVY_IDS } from "@/lib/operators";
 import { canCancelGift, staleGiftCancellation, GIFT_TREASURY_FEE_ALLOWANCE_LAMPORTS, giftTreasuryFeeWithinAllowance, giftCancellationDeltasMatch, giftClaimDeltasMatch, publicGiftState, type PublicVaultGift, giftFundingDeltasMatch, giftQuoteBreakdown, giftReserveLamports, parseGiftAmount, shouldReleaseGiftFunding, createVaultGiftInput, type VaultGiftDto, type VaultGiftQuote, type VaultGiftReceipt, type VaultGiftStatus } from "@/lib/vault-gifts";
 
 const SOL_MINT = "So11111111111111111111111111111111111111112";
@@ -104,13 +106,20 @@ async function reserveQuote(apiKey: string, vaultId: string, amountText: string)
   };
 }
 
-export async function quoteGift(vaultId: string, amount: string): Promise<VaultGiftQuote> {
+/** Pilot vaults are sent only from an operator account, whatever the browser offered. */
+function assertGiftSender(privyUserId: string, vaultId: string) {
+  if (!canSendGiftVault(vaultId, OPERATOR_PRIVY_IDS.includes(privyUserId))) throw new Error("gift vault unavailable");
+}
+
+export async function quoteGift(privyUserId: string, vaultId: string, amount: string): Promise<VaultGiftQuote> {
+  assertGiftSender(privyUserId, vaultId);
   const apiKey = process.env["HELIUS_API_KEY"];
   if (!apiKey) throw new Error("gift configuration");
   return reserveQuote(apiKey, vaultId, amount);
 }
 
 export async function createGift(privyUserId: string, input: CreateGift): Promise<VaultGiftDto> {
+  assertGiftSender(privyUserId, input.vault);
   await assertTradingWallet(privyUserId, input.wallet);
   const { apiKey, secret } = config();
   const { data: open, error: countError } = await supabaseAdmin.from("vault_gifts").select("status, updated_at").eq("sender_privy_id", privyUserId).in("status", ["awaiting_funding", "funding", "pending", "claiming", "cancelling", "review"]).limit(200);

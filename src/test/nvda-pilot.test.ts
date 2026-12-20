@@ -1,4 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Stand-in for the private gift records: answers only the filters the access rule sends.
+const giftRows = vi.hoisted(() => ({ value: [] as { claimed_wallet: string; vault_id: string; status: string }[], fail: false }));
+vi.mock("@/integrations/supabase/client.server", () => ({
+  supabaseAdmin: { from: () => {
+    const filters: Record<string, string> = {};
+    const query = {
+      select: () => query,
+      eq: (column: string, value: string) => { filters[column] = value; return query; },
+      limit: async () => giftRows.fail ? { data: null, error: { message: "down" } } : { data: giftRows.value.filter((row) => Object.entries(filters).every(([k, v]) => (row as Record<string, string>)[k] === v)), error: null },
+    };
+    return query;
+  } },
+}));
 import { ExtensionType } from "@solana/spl-token";
 import { CHAIN_POOLS, OPERATOR_PILOT_POOLS, isDlmmVault, isOperableVault, isPilotVault } from "@/lib/solana-data";
 import { OPERATOR_PILOT_VAULTS, VAULTS, VAULT_DISPLAY_ORDER, findVault } from "@/lib/vaults";
@@ -7,14 +21,15 @@ import { vaultGiftQuoteInput } from "@/lib/vault-gifts";
 import { readFileSync } from "node:fs";
 import { PublicKey } from "@solana/web3.js";
 import { PILOT_TOKEN_2022_EXTENSIONS, pilotMintSafe, pilotMintState, token2022ExtensionsSafe } from "@/lib/dlmm.server";
-import { isOperatorWallet } from "@/lib/trade-guard.server";
+import { isOperatorWallet, pilotVaultAccess } from "@/lib/trade-guard.server";
+import { canSendGiftVault, giftOpensVault, giftVaultsFor } from "@/lib/gift-vaults";
 import { agentOpenApi } from "@/lib/agent-openapi";
 import { OPERATOR_PRIVY_IDS, isPilotOperatorSession } from "@/lib/operators";
 import { FEE_WALLET } from "@/lib/fees";
 
 const live = { types: [ExtensionType.MetadataPointer, ExtensionType.PermanentDelegate, ExtensionType.DefaultAccountState, ExtensionType.ScaledUiAmountConfig, ExtensionType.PausableConfig, ExtensionType.ConfidentialTransferMint, ExtensionType.TransferHook, ExtensionType.TokenMetadata], hookProgram: null, paused: false, defaultState: 1 };
 
-describe("Bóveda NVIDIA: operator-only pilot", () => {
+describe("Bóveda NVIDIA: operator and gift-only pilot", () => {
   it("stays out of every public list", () => {
     expect(VAULTS.some((v) => v.id === "nvda")).toBe(false);
     expect(CHAIN_POOLS.some((p) => (p.id as string) === "nvda")).toBe(false);
@@ -36,9 +51,32 @@ describe("Bóveda NVIDIA: operator-only pilot", () => {
     expect(isPilotOperatorSession({ userId: OPERATOR_PRIVY_IDS[0]!, walletAddress: FEE_WALLET })).toBe(false);
     expect(isPilotOperatorSession({ userId: "did:privy:someone", walletAddress: w })).toBe(false);
   });
-  it("cannot be gifted", () => {
-    expect(vaultGiftQuoteInput.safeParse({ vault: "btc", amount: "25" }).success).toBe(true);
-    expect(vaultGiftQuoteInput.safeParse({ vault: "nvda", amount: "25" }).success).toBe(false);
+  it("can be sent as a gift only by an operator account", () => {
+    expect(vaultGiftQuoteInput.safeParse({ vault: "nvda", amount: "25" }).success).toBe(true);
+    expect(canSendGiftVault("nvda", true)).toBe(true);
+    expect(canSendGiftVault("nvda", false)).toBe(false);
+    expect(canSendGiftVault("btc", false) && canSendGiftVault("trump", false)).toBe(true);
+    expect(giftVaultsFor(false)).toEqual(["btc", "trump"]);
+    expect(giftVaultsFor(true)).toEqual(["btc", "trump", "nvda"]);
+  });
+  it("opens for a recipient only once the gift arrival is confirmed", () => {
+    expect(giftOpensVault("claimed")).toBe(true);
+    for (const status of ["awaiting_funding", "funding", "pending", "claiming", "cancelling", "cancelled", "review"]) expect(giftOpensVault(status)).toBe(false);
+  });
+  it("opens for a non-operator wallet only with its own confirmed gift of that vault", async () => {
+    const saved = process.env["PRIVY_APP_SECRET"];
+    delete process.env["PRIVY_APP_SECRET"];
+    try {
+      const friend = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin", stranger = "4Nd1mBQtrMJVYVfKf2PJy9NZUZdTAsp7D4xWLs4gDB4T";
+      giftRows.value = [];
+      expect(await pilotVaultAccess(friend, "nvda")).toBe(false);
+      giftRows.value = [{ claimed_wallet: friend, vault_id: "nvda", status: "claimed" }, { claimed_wallet: stranger, vault_id: "btc", status: "claimed" }];
+      expect(await pilotVaultAccess(friend, "nvda")).toBe(true);
+      expect(await pilotVaultAccess(stranger, "nvda")).toBe(false);
+      giftRows.fail = true;
+      expect(await pilotVaultAccess(stranger, "nvda")).toBe(false);
+      expect(await pilotVaultAccess(FEE_WALLET, "nvda")).toBe(false);
+    } finally { giftRows.fail = false; giftRows.value = []; if (saved !== undefined) process.env["PRIVY_APP_SECRET"] = saved; }
   });
   it("accepts the token only with its known issuer controls in a usable state", () => {
     expect(pilotMintSafe(live)).toBe(true);

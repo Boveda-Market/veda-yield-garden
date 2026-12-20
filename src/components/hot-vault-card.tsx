@@ -79,7 +79,7 @@ export function HotVaultCard({ vault, owned, ownedLink, hasPosition, depositDisa
           <div className="mt-1 flex h-1.5 overflow-hidden rounded-full bg-hot-foreground/10"><div className="bg-hot-buy transition-all" style={{ width: `${buys / total! * 100}%` }} /><div className="flex-1 bg-hot-sell" /></div>
         </div>}
         <TokenLinks vault={vault} />
-        {isPilotVaultCard(vault.id) && <p data-pilot-notice="" className="mt-2 rounded-lg border border-hot/50 bg-hot/10 px-2 py-1.5 text-[11px] font-semibold leading-snug text-hot-foreground">🧪 {t("Piloto privado: solo tu cuenta de operador ve esta bóveda. El emisor de la moneda puede pausarla o congelarla.")}</p>}
+        {isPilotVaultCard(vault.id) && <p data-pilot-notice="" className="mt-2 rounded-lg border border-hot/50 bg-hot/10 px-2 py-1.5 text-[11px] font-semibold leading-snug text-hot-foreground">🎁 {t("Bóveda exclusiva: por ahora solo se abre con una tarjeta de regalo. El emisor de la moneda puede pausarla o congelarla.")}</p>}
         <p className="mt-1.5 text-[10px] leading-snug text-hot-muted">{t("El valor de tu posición cambia con las compras y ventas rápidas del mercado.")}</p>
         {!hasPosition && <ol className="mt-3 hidden flex-wrap gap-1.5">{steps.map(([icon, label]) => <li key={label} className="flex items-center gap-1 rounded-full bg-hot-surface/60 px-2.5 py-1 text-[11px] font-bold">{icon} {t(label)}</li>)}</ol>}
         {ownedLink}

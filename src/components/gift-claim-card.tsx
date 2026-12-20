@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { GoogleButton } from "@/components/google-button";
 import { useT } from "@/lib/i18n";
 import type { PublicVaultGift } from "@/lib/vault-gifts";
+import { giftVaultCopy, giftVaultId } from "@/lib/gift-vaults";
 
 function GiftProgressBar({ value, text, label }: { value: number; text: string; label: string }) {
   return (
@@ -94,11 +95,15 @@ export function GiftClaimCard({
         amount={amount}
         vaultId={gift.vaultId}
         sender={gift.senderName || t("Un amigo")}
-        message={
-          gift.message.trim() ||
-          t(gift.vaultId === "trump" ? "Un comienzo en TRUMP." : "Un comienzo en Bitcoin.")
-        }
+        message={gift.message.trim() || t(giftVaultCopy(gift.vaultId).start)}
       />
+      {giftVaultId(gift.vaultId) === "nvda" && (
+        <p className="rounded-lg border border-border bg-muted p-3 text-center text-xs leading-5 text-muted-foreground">
+          {t(
+            "NVDAx es una acción tokenizada de NVIDIA: su precio sigue al de la acción y su emisor puede pausar o congelar la moneda.",
+          )}
+        </p>
+      )}
       {busy ? (
         <div className="grid gap-3">
           <ol aria-label={t("Progreso de tu regalo")} className="grid grid-cols-2 gap-2 text-xs">
@@ -237,7 +242,7 @@ export function GiftClaimReceipt({
         details={[
           {
             label: t("Destino"),
-            value: t(vaultId === "trump" ? "Bóveda TRUMP" : "Bóveda Bitcoin"),
+            value: t(giftVaultCopy(vaultId).name),
           },
         ]}
         doneLabel={t("Ver mi Portafolio")}

@@ -1,6 +1,29 @@
 import { Gift } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import trumpLogo from "@/assets/trump-logo.png";
+import { ChipMark } from "@/components/vault-skin";
+import { giftVaultCopy, giftVaultId } from "@/lib/gift-vaults";
+
+/** Coin mark of a gift vault: official logos for Bitcoin and TRUMP, the original processor art for NVIDIA. */
+export function GiftVaultIcon({ vaultId, size = 20 }: { vaultId: string; size?: number }) {
+  const id = giftVaultId(vaultId);
+  if (id === "nvda")
+    return (
+      <span className="vault-nvda inline-flex shrink-0" style={{ width: size, height: size }}>
+        <ChipMark className="size-full" />
+      </span>
+    );
+  return (
+    <img
+      src={id === "trump" ? trumpLogo : "/tokens/btc.svg"}
+      alt=""
+      width={size}
+      height={size}
+      className="shrink-0 object-contain"
+      style={{ width: size, height: size }}
+    />
+  );
+}
 
 /** Read-only gift presentation; never infers funding, activation or spendable balance. */
 export function DigitalGiftCard({
@@ -46,14 +69,8 @@ export function DigitalGiftCard({
       </p>
       <div className="mt-3 flex items-center justify-between gap-3 border-t border-gift-gold/25 pt-3">
         <p className="flex items-center gap-2 text-xs font-semibold text-gift-gold">
-          <img
-            src={vaultId === "trump" ? trumpLogo : "/tokens/btc.svg"}
-            alt=""
-            width={20}
-            height={20}
-            className="size-5 shrink-0 object-contain"
-          />
-          {t(vaultId === "trump" ? "Para tu Bóveda TRUMP" : "Para tu reserva de Bitcoin")}
+          <GiftVaultIcon vaultId={vaultId} />
+          {t(giftVaultCopy(vaultId).forYou)}
         </p>
         {illustration && (
           <span className="text-[10px] font-semibold text-gift-muted">{t("Ejemplo")}</span>

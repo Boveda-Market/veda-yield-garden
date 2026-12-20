@@ -24,6 +24,7 @@ import {
   prepareVaultGiftClaim,
 } from "@/lib/vault-gifts.functions";
 import type { PublicVaultGift } from "@/lib/vault-gifts";
+import { isGiftVaultId } from "@/lib/gift-vaults";
 
 const TOKEN_KEY = "boveda:gift-claim-token";
 const TOKEN_RE = /^[A-Za-z0-9_-]{43,128}$/;
@@ -93,7 +94,7 @@ function ClaimFlow() {
       const j = saved as GiftActivationJournal;
       if (
         j.wallet !== session.walletAddress ||
-        !["btc", "trump"].includes(j.vaultId) ||
+        !isGiftVaultId(j.vaultId) ||
         !/^\d+$/.test(j.amountMicro)
       )
         return;
@@ -121,7 +122,7 @@ function ClaimFlow() {
       prepareClaim: () => prepare({ data: { token, wallet: progress.wallet } }),
       confirmClaim: (signature) => confirm({ data: { token, signature } }),
       prepareDeposit: (amount, vaultId, position) => {
-        if (vaultId !== "btc" && vaultId !== "trump") throw new Error("Unsupported gift vault");
+        if (!isGiftVaultId(vaultId)) throw new Error("Unsupported gift vault");
         return prepareDeposit({
           data: { wallet: progress.wallet, vaultId, amount, ...(position ? { position } : {}) },
         });

@@ -1,4 +1,6 @@
-import { DigitalGiftCard } from "@/components/digital-gift-card";
+import { DigitalGiftCard, GiftVaultIcon } from "@/components/digital-gift-card";
+import { giftVaultCopy, giftVaultId, giftVaultsFor } from "@/lib/gift-vaults";
+import { isPilotOperatorSession } from "@/lib/operators";
 import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useNavigate } from "@tanstack/react-router";
@@ -11,7 +13,6 @@ import { BuyUsdc } from "@/components/buy-usdc";
 import { notify } from "@/lib/notify";
 import { confirmVaultGiftCancellation, confirmVaultGiftFunding, createVaultGift, listVaultGifts, prepareVaultGiftCancellation, prepareVaultGiftFunding, quoteVaultGift } from "@/lib/vault-gifts.functions";
 import { newVaultGiftClaimToken, type VaultGiftDto, type VaultGiftQuote, type VaultGiftReceipt } from "@/lib/vault-gifts";
-import trumpLogo from "@/assets/trump-logo.png";
 import { ArrowRight, Check, Copy, CreditCard, Gift, Mail, MessageCircle, Share2, ShieldCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,19 +37,16 @@ function GiftEnvelope({ draft }: { draft: GiftDraft }) {
       }
       vaultId={draft.vault}
       recipient={draft.recipient.trim()}
-      message={
-        draft.message.trim() ||
-        t(draft.vault === "btc" ? "Un comienzo en Bitcoin." : "Un comienzo en TRUMP.")
-      }
+      message={draft.message.trim() || t(giftVaultCopy(draft.vault).start)}
     />
   );
 }
 
 const LINK_KEY = "boveda-gift-link:";
 const savedToken = (id: string) => { try { return window.localStorage.getItem(LINK_KEY + id); } catch { return null; } };
-const claimUrl = (token: string, vaultId: string) => `${window.location.origin}/regalo?v=${vaultId === "trump" ? "trump" : "btc"}#c=${token}`;
+const claimUrl = (token: string, vaultId: string) => `${window.location.origin}/regalo?v=${giftVaultId(vaultId)}#c=${token}`;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const asDraft = (gift: VaultGiftDto): GiftDraft => ({ amount: (Number(gift.amountMicro) / 1e6).toString(), vault: gift.vaultId === "trump" ? "trump" : "btc", recipient: "", email: gift.recipientEmail ?? "", message: gift.message });
+const asDraft = (gift: VaultGiftDto): GiftDraft => ({ amount: (Number(gift.amountMicro) / 1e6).toString(), vault: giftVaultId(gift.vaultId), recipient: "", email: gift.recipientEmail ?? "", message: gift.message });
 const STATUS: Record<string, string> = { awaiting_funding: "Sin fondear", funding: "Confirmando pago…", pending: "Pendiente de reclamo", claiming: "Reclamando…", cancelling: "Cancelando…", claimed: "Reclamado", cancelled: "Cancelado · Reembolsado", review: "En revisión" };
 type Step = "idle" | "creating" | "signing" | "confirming";
 
@@ -72,6 +70,8 @@ export function VaultGiftsAdmin({ compact = false, banner = false, list = false 
   const prepareFn = useServerFn(prepareVaultGiftFunding), confirmFn = useServerFn(confirmVaultGiftFunding);
   const prepareCancelFn = useServerFn(prepareVaultGiftCancellation), confirmCancelFn = useServerFn(confirmVaultGiftCancellation);
   const [draft, setDraft] = useState<GiftDraft>(initialGiftDraft);
+  // Display only: the server refuses a pilot vault from any non-operator account.
+  const vaultChoices = giftVaultsFor(isPilotOperatorSession(session));
   const [gifts, setGifts] = useState<VaultGiftDto[]>([]);
   const [open, setOpen] = useState(false);
   const [overviewOpen, setOverviewOpen] = useState(false);
@@ -157,7 +157,7 @@ export function VaultGiftsAdmin({ compact = false, banner = false, list = false 
 
   const copyLink = async (gift: VaultGiftDto) => { const token = savedToken(gift.id); if (!token) { notify("error", t("El enlace solo se guarda en el dispositivo donde creaste el regalo.")); return; } try { await navigator.clipboard.writeText(claimUrl(token, gift.vaultId)); notify("success", t("Enlace copiado")); } catch { notify("error", t("No se pudo copiar")); } };
   const giftList = <ul className="mt-4 space-y-3">{gifts.map((gift) => <li key={gift.id} className="rounded-lg border border-border bg-card p-4">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3"><div className="min-w-0"><p className="break-words font-semibold">{gift.recipientEmail || t("Para alguien especial")}</p><p className="mt-1 text-xs text-muted-foreground">{t(gift.vaultId === "trump" ? "Bóveda TRUMP" : "Bóveda Bitcoin")} · {new Date(gift.createdAt).toLocaleDateString()}</p></div><p className="shrink-0 font-display text-xl font-bold tabular-nums">{usd(gift.amountMicro)}</p></div>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3"><div className="min-w-0"><p className="break-words font-semibold">{gift.recipientEmail || t("Para alguien especial")}</p><p className="mt-1 text-xs text-muted-foreground">{t(giftVaultCopy(gift.vaultId).name)} · {new Date(gift.createdAt).toLocaleDateString()}</p></div><p className="shrink-0 font-display text-xl font-bold tabular-nums">{usd(gift.amountMicro)}</p></div>
         <p className="mt-3 text-xs font-semibold text-muted-foreground">{t(STATUS[gift.status] ?? gift.status)}</p>
         {canCancelGift(gift.status) && <div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" className="min-h-11" onClick={() => void copyLink(gift)}><Copy size={16} />{t("Copiar enlace")}</Button><Button variant="outline" className="min-h-11" onClick={() => { setOverviewOpen(false); setSharing(gift); }}><Share2 size={17} />{t("Compartir")}</Button><Button variant="ghost" className="min-h-11 text-destructive" onClick={() => { setOverviewOpen(false); setCancelling(gift); }}><Trash2 size={16} />{t("Cancelar regalo")}</Button></div>}
       </li>)}</ul>;
@@ -215,7 +215,8 @@ export function VaultGiftsAdmin({ compact = false, banner = false, list = false 
             <div className="mt-2 grid grid-cols-4 gap-2">{[10, 25, 50, 100].map((amount) => <Button key={amount} disabled={busy} variant={draft.amount === String(amount) ? "default" : "outline"} className="min-h-11" aria-pressed={draft.amount === String(amount)} onClick={() => update("amount", String(amount))}>${amount}</Button>)}</div>
             {!valid && !badEmail && <p role="alert" className="mt-1 text-xs text-destructive">{t("Importe entre $5 y $5,000, con hasta 6 decimales.")}</p>}
           </div>
-          <div role="radiogroup" aria-label={t("Elige la bóveda")} className="grid grid-cols-2 gap-2">{(["btc", "trump"] as const).map((vault) => <Button key={vault} disabled={busy} role="radio" aria-checked={draft.vault === vault} className="min-h-11 px-2 text-xs" variant={draft.vault === vault ? "secondary" : "outline"} onClick={() => update("vault", vault)}><img src={vault === "btc" ? "/tokens/btc.svg" : trumpLogo} alt="" width={18} height={18} />{t(vault === "btc" ? "Bóveda Bitcoin" : "Bóveda TRUMP")}</Button>)}</div>
+          <div role="radiogroup" aria-label={t("Elige la bóveda")} className={`grid gap-2 ${vaultChoices.length > 2 ? "grid-cols-3" : "grid-cols-2"}`}>{vaultChoices.map((vault) => <Button key={vault} disabled={busy} role="radio" aria-checked={draft.vault === vault} className="min-h-11 px-2 text-xs" variant={draft.vault === vault ? "secondary" : "outline"} onClick={() => update("vault", vault)}><GiftVaultIcon vaultId={vault} size={18} />{vaultChoices.length > 2 ? t(giftVaultCopy(vault).name).replace(/^Bóveda /, "").replace(/ Vault$/i, "") : t(giftVaultCopy(vault).name)}</Button>)}</div>
+          {draft.vault === "nvda" && <p className="text-xs leading-5 text-muted-foreground">{t("NVDAx es una acción tokenizada de NVIDIA: su precio sigue al de la acción y su emisor puede pausar o congelar la moneda.")}</p>}
           <details className="border-y border-border py-2"><summary className="min-h-8 cursor-pointer text-sm font-semibold">{t("Personalizar")}</summary><div className="mt-2 grid gap-2">
             <Input aria-label={t("Nombre del destinatario (opcional)")} placeholder={t("Nombre del destinatario (opcional)")} value={draft.recipient} maxLength={60} onChange={(event) => update("recipient", event.target.value)} />
             <Input type="email" aria-label={t("Correo del destinatario (opcional)")} placeholder={t("Correo del destinatario (opcional)")} value={draft.email} maxLength={254} onChange={(event) => update("email", event.target.value)} aria-invalid={badEmail} />
@@ -264,8 +265,8 @@ function ShareSheet({ gift, onClose }: { gift: VaultGiftDto | null; onClose: () 
   const url = token && gift ? claimUrl(token, gift.vaultId) : null;
   const text = gift && url ? t("Te envié una tarjeta de regalo de {amount} en Bóveda Market 🎁 Recíbela gratis aquí: {url}", { amount: usd(gift.amountMicro), url }) : "";
   const subject = t("Una tarjeta de regalo para ti 🎁");
-  const vaultName = gift?.vaultId === "trump" ? t("la Bóveda TRUMP") : t("la Bóveda Bitcoin");
-  const dedication = gift ? (gift.message.trim() || t(gift.vaultId === "trump" ? "Un comienzo en TRUMP." : "Un comienzo en Bitcoin.")) : "";
+  const vaultName = t(giftVaultCopy(gift?.vaultId).theName);
+  const dedication = gift ? (gift.message.trim() || t(giftVaultCopy(gift.vaultId).start)) : "";
   const emailBody = gift && url ? [
     t("¡Hola!"), "",
     t("Te envié una tarjeta de regalo digital de {amount} para activar {vault}. El dinero espera en dólares; todavía no genera intereses.", { amount: usd(gift.amountMicro), vault: vaultName }), "",

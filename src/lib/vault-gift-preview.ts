@@ -1,9 +1,10 @@
+import type { GiftVaultId } from "@/lib/gift-vaults";
 import { giftQuoteBreakdown, parseGiftAmount, canCancelGift, type VaultGiftStatus } from "@/lib/vault-gifts";
 
 /** Presentation-only samples: never authorization, claim codes, or financial records. */
 export const GIFT_PREVIEW_MARKET_MICRO = 3_739_535n;
 export const GIFT_MESSAGE_LIMIT = 140;
-export type GiftDraft = { amount: string; vault: "btc" | "trump"; recipient: string; email: string; message: string };
+export type GiftDraft = { amount: string; vault: GiftVaultId; recipient: string; email: string; message: string };
 export type GiftPreview = GiftDraft & { id: string; amountMicro: string; totalMicro: string; status: VaultGiftStatus };
 export const initialGiftDraft = (): GiftDraft => ({ amount: "10", vault: "btc", recipient: "", email: "", message: "" });
 
