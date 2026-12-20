@@ -11,7 +11,7 @@ export function InitialSyncVeil({ pending, children }: { pending: boolean; child
     if (!pending) setReleased(true);
   }, [pending]);
   useEffect(() => {
-    const timer = setTimeout(() => setReleased(true), 3000);
+    const timer = setTimeout(() => setReleased(true), 6000);
     return () => clearTimeout(timer);
   }, []);
   useEffect(() => {

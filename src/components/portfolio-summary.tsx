@@ -17,10 +17,12 @@ import { Button } from "./ui/button";
 import { MarketPulse } from "@/components/market-pulse";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
+import { useEffect } from "react";
+
 const COLORS = ["bg-primary", "bg-chart-1", "bg-chart-2", "bg-chart-4", "bg-chart-3", "bg-chart-5"];
 
 /** Visual performance board: capital split by vault/plays, weighted APR, pending, harvested PNL and in/out volume. */
-export function PortfolioSummary({ wallet, cashUsd, solLamports, positions, positionsComplete, predictionsMicro, onHarvest, onHarvestAll }: { wallet: string | null; cashUsd?: number | null; solLamports?: bigint | undefined; positions: ChainPosition[]; positionsComplete: boolean; predictionsMicro: bigint | null; onHarvest: (p: ChainPosition) => void; onHarvestAll?: (ps: ChainPosition[]) => void }) {
+export function PortfolioSummary({ wallet, cashUsd, solLamports, positions, positionsComplete, predictionsMicro, onHarvest, onHarvestAll, onInitialPendingChange }: { wallet: string | null; cashUsd?: number | null; solLamports?: bigint | undefined; positions: ChainPosition[]; positionsComplete: boolean; predictionsMicro: bigint | null; onHarvest: (p: ChainPosition) => void; onHarvestAll?: (ps: ChainPosition[]) => void; onInitialPendingChange?: (pending: boolean) => void }) {
   const t = useT();
   const [hidden] = useHideBalances();
   const money = (n: number | null) => n === null ? "—" : hidden ? MASK : formatUsd(n);
@@ -47,6 +49,10 @@ export function PortfolioSummary({ wallet, cashUsd, solLamports, positions, posi
   const earned = totalEarned(pnl, totalFees, since ? Number(since.depositedMicro) / 1e6 : 0);
   const showSince = vaultTotal > 0 || history.flows.length > 0;
   const sinceLoading = !history.complete && (history.query.isFetching || history.query.hasNextPage) && history.pages.length < MAX_HISTORY_PAGES && !history.query.isError;
+  // Readiness follows the rendered totals, not just the wallet request or lazy module.
+  // Missing valuations stay unavailable; the veil deadline prevents a blocked screen.
+  const initialPending = cashUsd == null || !positionsComplete || !valued || rows.some((r) => r.fees == null) || held.pending || history.query.isPending || sinceLoading || (history.ready && history.pnl == null && !history.query.isError);
+  useEffect(() => { onInitialPendingChange?.(initialPending); }, [initialPending, onInitialPendingChange]);
   const tile = "rounded-2xl border border-border bg-card p-4";
   const label = "flex items-center gap-1.5 text-xs text-muted-foreground";
   const loading = history.query.isFetching ? t("Calculando…") : "—";

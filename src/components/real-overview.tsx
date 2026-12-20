@@ -25,7 +25,7 @@ import { Button } from "@/components/ui/button";
 import { NeonLoader, Skeleton } from "@/components/neon-loader";
 import { VAULTS, OPERATOR_PILOT_VAULTS, findVault, vaultRank, type Vault } from "@/lib/vaults";
 import { isPilotOperatorSession } from "@/lib/operators";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 
 import { peekSessionPendingDeposit, savePendingDeposit, clearPendingDeposit, clearResumeDeposit } from "@/lib/resume-deposit";
 import { lazyWithReload } from "@/lib/lazy-reload";
@@ -71,6 +71,10 @@ export function RealOverview({ walletAddress, onDetails, portfolioOnly = false }
   const [depositAmount, setDepositAmount] = useState("");
   const [migrating, setMigrating] = useState(false);
   const session = useBovedaSession();
+  const [summarySync, setSummarySync] = useState<{ wallet: string | null; pending: boolean } | null>(null);
+  const onSummaryPendingChange = useCallback((pending: boolean) => {
+    setSummarySync({ wallet: walletAddress, pending });
+  }, [walletAddress]);
   // Operator-only pilot vaults join the catalog for an operator session; nobody else ever receives them.
   const catalog = isPilotOperatorSession(session) ? [...VAULTS, ...OPERATOR_PILOT_VAULTS] : VAULTS;
   const [loginFor, setLoginFor] = useState<Vault | null>(null);
@@ -134,7 +138,7 @@ export function RealOverview({ walletAddress, onDetails, portfolioOnly = false }
   const errors = <>{query.data && !query.data.success && <p role="alert" className="mt-3 text-sm text-destructive">{query.data.error}</p>}
       {query.isError && <p role="alert" className="mt-3 text-sm text-destructive">{t("No se pudo consultar la red. Inténtalo de nuevo.")}</p>}
       {data && !data.positionsComplete && <p role="status" className="mt-3 text-sm text-muted-foreground">{t("La consulta de posiciones está incompleta. No se puede concluir que no tengas posiciones.")}</p>}</>;
-  return <InitialSyncVeil key={walletAddress ?? "visitor"} pending={portfolioOnly && !!walletAddress && (query.isPending || (query.isPlaceholderData && query.isFetching) || positionPricesLoading)}>
+  return <InitialSyncVeil key={walletAddress ?? "visitor"} pending={portfolioOnly && !!walletAddress && (query.isPending || (query.isPlaceholderData && query.isFetching) || positionPricesLoading || Boolean(data && !data.positionsComplete) || (!showExplore && (summarySync?.wallet !== walletAddress || summarySync.pending)))}>
     {portfolioOnly ? <section aria-label={t("Resumen del portafolio")} className="pb-1 pt-1">
       <div className="flex items-center justify-between gap-3"><h1 className="font-display text-xl font-semibold sm:text-2xl">{t("Mi Portafolio")}</h1>{refresh}</div>
       {!walletAddress && !visitor && <p className="mt-3 text-sm text-muted-foreground">{t("Conecta tu wallet para ver tu portafolio.")}</p>}
@@ -146,7 +150,7 @@ export function RealOverview({ walletAddress, onDetails, portfolioOnly = false }
       {errors}
     </section>}
     {portfolioOnly && showExplore && <><WalletJourneyWelcome visitor={visitor} />{visitor && <VisitorBtcChart />}<ExploreCards onPortfolio journey /></>}
-    {portfolioOnly && walletAddress && !exploring && <Suspense fallback={<div className="mt-6 space-y-4"><Skeleton className="h-64" /><Skeleton className="h-28" /></div>}><PortfolioSummary wallet={walletAddress} cashUsd={data ? Number(data.usdc) : null} solLamports={data ? decimalToUnits(data.sol, 9) ?? undefined : undefined} positions={data?.positions ?? []} positionsComplete={Boolean(data?.positionsComplete)} predictionsMicro={predictionsMicro} onHarvest={(p) => openPositionAction(p, "harvest")} onHarvestAll={(ps) => setHarvestAll(ps.filter((p) => isOperableVault(p.vaultId)).map((p) => ({ position: p.address, vaultId: p.vaultId as OperableVault })))} /></Suspense>}
+    {portfolioOnly && walletAddress && !exploring && <Suspense fallback={<div className="mt-6 space-y-4"><Skeleton className="h-64" /><Skeleton className="h-28" /></div>}><PortfolioSummary onInitialPendingChange={onSummaryPendingChange} wallet={walletAddress} cashUsd={data ? Number(data.usdc) : null} solLamports={data ? decimalToUnits(data.sol, 9) ?? undefined : undefined} positions={data?.positions ?? []} positionsComplete={Boolean(data?.positionsComplete)} predictionsMicro={predictionsMicro} onHarvest={(p) => openPositionAction(p, "harvest")} onHarvestAll={(ps) => setHarvestAll(ps.filter((p) => isOperableVault(p.vaultId)).map((p) => ({ position: p.address, vaultId: p.vaultId as OperableVault })))} /></Suspense>}
     {portfolioOnly && data && <MigrateBanner positions={data.positions.filter((p) => !paired.has(p.address))} onMigrate={migrate} />}
     {data?.positionsComplete && <StrategyPortfolio wallet={walletAddress} positions={data.positions} show={stratPick} onHide={() => setStratPick(null)} onOpenPosition={(addr) => { setStratReturn(stratPick); setStratPick(null); setPortPick(addr); }} onChanged={() => void query.refetch()} />}
     {portfolioOnly && tab !== "vaults" && predictions.items.length > 0 && <section aria-label={t("Predicciones abiertas")} className="border-b border-border py-8"><OpenPredictions state={predictions} /></section>}

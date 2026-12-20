@@ -22,11 +22,20 @@ describe("Velo inicial de Billetera y Portafolio", () => {
     expect(screen.queryByTestId("initial-sync-veil")).not.toBeInTheDocument();
     expect(screen.getByText("Depositar").parentElement).not.toHaveAttribute("inert");
   });
-  it("libera la pantalla después de tres segundos aunque la consulta siga pendiente", () => {
+  it("libera la pantalla después de seis segundos aunque la consulta siga pendiente", () => {
     render(<InitialSyncVeil pending>{content}</InitialSyncVeil>);
-    advance(2999);
+    advance(5999);
     expect(screen.getByTestId("initial-sync-veil")).toHaveClass("opacity-100");
     advance(1);
+    expect(screen.getByTestId("initial-sync-veil")).toHaveClass("opacity-0");
+    advance(300);
+    expect(screen.queryByTestId("initial-sync-veil")).not.toBeInTheDocument();
+  });
+  it("sigue cubriendo después de tres segundos hasta que los totales estén listos", () => {
+    const view = render(<InitialSyncVeil pending>{content}</InitialSyncVeil>);
+    advance(4500);
+    expect(screen.getByTestId("initial-sync-veil")).toHaveClass("opacity-100");
+    view.rerender(<InitialSyncVeil pending={false}>{content}</InitialSyncVeil>);
     expect(screen.getByTestId("initial-sync-veil")).toHaveClass("opacity-0");
     advance(300);
     expect(screen.queryByTestId("initial-sync-veil")).not.toBeInTheDocument();

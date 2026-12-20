@@ -32,5 +32,5 @@ export function useWalletTokens(address: string | null | undefined) {
 export function useWalletExtrasUsd(address: string | null | undefined, solLamports: bigint | undefined) {
   const prices = useWalletPrices();
   const tokens = useWalletTokens(address);
-  return walletExtrasUsd(solLamports, EXTRA_TOKENS.map((x) => ({ symbol: x.symbol, decimals: x.decimals, raw: tokens.data?.[x.symbol] })), prices.data ?? {});
+  return { ...walletExtrasUsd(solLamports, EXTRA_TOKENS.map((x) => ({ symbol: x.symbol, decimals: x.decimals, raw: tokens.data?.[x.symbol] })), prices.data ?? {}), pending: prices.isPending || tokens.isPending };
 }

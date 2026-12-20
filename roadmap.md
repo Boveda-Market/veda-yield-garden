@@ -1,8 +1,8 @@
 # Roadmap
 
 ## Velo de carga inicial
-- [x] Velo suave con círculo de carga en Billetera y Mi Portafolio; salida gradual, límite de tres segundos y sin reaparecer en refrescos posteriores. No cambia saldos ni operaciones.
-- [x] Siete pruebas del velo y dos de traducciones aprobadas; vista aislada comprobada en ES celular/Día y EN escritorio/Noche, sin errores. Compilación correcta.
+- [x] Velo suave con círculo de carga en Billetera y Mi Portafolio; salida gradual, espera de los totales e historial del resumen y límite de seis segundos y sin reaparecer en refrescos posteriores. No cambia saldos ni operaciones.
+- [x] Doce pruebas del velo, espera del resumen y traducciones aprobadas. Comprobación aislada en 390/1280 px: sigue cubriendo a los 4.5 segundos, termina al llegar los totales, no reaparece y se libera a los seis segundos. Billetera pública abre sin velo; compilación correcta y revisión independiente sin hallazgos.
 - [ ] Comprobación después del acceso con la sesión Privy real: requiere la sesión del usuario; no se movieron fondos. Publicación pendiente de autorización.
 
 ## Agentes de IA: solo lectura
