@@ -15,13 +15,13 @@ vi.mock("@/integrations/supabase/client.server", () => ({
 }));
 import { ExtensionType } from "@solana/spl-token";
 import { CHAIN_POOLS, OPERATOR_PILOT_POOLS, isDlmmVault, isOperableVault, isPilotVault } from "@/lib/solana-data";
-import { OPERATOR_PILOT_VAULTS, VAULTS, VAULT_DISPLAY_ORDER, findVault } from "@/lib/vaults";
+import { OPERATOR_PILOT_VAULTS, VAULTS, VAULT_DISPLAY_ORDER, findVault, pilotVaultVisible } from "@/lib/vaults";
 import { DEPOSIT_VAULTS, PILOT_VAULTS } from "@/lib/pilot-deposit";
 import { vaultGiftQuoteInput } from "@/lib/vault-gifts";
 import { readFileSync } from "node:fs";
 import { PublicKey } from "@solana/web3.js";
 import { PILOT_TOKEN_2022_EXTENSIONS, pilotMintSafe, pilotMintState, token2022ExtensionsSafe } from "@/lib/dlmm.server";
-import { isOperatorWallet, pilotVaultAccess } from "@/lib/trade-guard.server";
+import { isOperatorWallet, openPilotVaults, pilotVaultAccess } from "@/lib/trade-guard.server";
 import { canSendGiftVault, giftOpensVault, giftVaultsFor } from "@/lib/gift-vaults";
 import { agentOpenApi } from "@/lib/agent-openapi";
 import { OPERATOR_PRIVY_IDS, isPilotOperatorSession } from "@/lib/operators";
@@ -62,6 +62,25 @@ describe("Bóveda NVIDIA: operator and gift-only pilot", () => {
   it("opens for a recipient only once the gift arrival is confirmed", () => {
     expect(giftOpensVault("claimed")).toBe(true);
     for (const status of ["awaiting_funding", "funding", "pending", "claiming", "cancelling", "cancelled", "review"]) expect(giftOpensVault(status)).toBe(false);
+  });
+  it("shows in the Bóvedas list of a recipient before any deposit, and of nobody else", async () => {
+    const saved = process.env["PRIVY_APP_SECRET"];
+    delete process.env["PRIVY_APP_SECRET"];
+    try {
+      const friend = "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU", stranger = "4Nd1mBQtrMJVYVfKf2PJy9NZUZdTAsp7D4xWLs4gDB4T";
+      giftRows.value = [{ claimed_wallet: friend, vault_id: "nvda", status: "pending" }];
+      expect(await openPilotVaults(friend)).toEqual([]);
+      giftRows.value = [{ claimed_wallet: friend, vault_id: "nvda", status: "claimed" }];
+      expect(await openPilotVaults(friend)).toEqual(["nvda"]);
+      expect(await openPilotVaults(stranger)).toEqual([]);
+      expect(await openPilotVaults(FEE_WALLET)).toEqual([]);
+    } finally { giftRows.value = []; if (saved !== undefined) process.env["PRIVY_APP_SECRET"] = saved; }
+    // Received but not yet activated: the vault is listed so the gift can still be opened later.
+    expect(pilotVaultVisible("nvda", false, { positions: [], pilotVaults: ["nvda"] })).toBe(true);
+    expect(pilotVaultVisible("nvda", false, { positions: [{ vaultId: "nvda" }] })).toBe(true);
+    expect(pilotVaultVisible("nvda", true, null)).toBe(true);
+    expect(pilotVaultVisible("nvda", false, { positions: [{ vaultId: "btc" }] })).toBe(false);
+    expect(pilotVaultVisible("nvda", false, null)).toBe(false);
   });
   it("opens for a non-operator wallet only with its own confirmed gift of that vault", async () => {
     const saved = process.env["PRIVY_APP_SECRET"];

@@ -60,15 +60,6 @@ export function NvdaCircuit() {
   </svg>;
 }
 
-/** Small processor mark for the NVIDIA pilot title (original art; the coin has no bundled logo). */
-export function ChipMark({ className = "h-[115%] w-auto shrink-0 drop-shadow-[0_0_10px_var(--hot)]" }: { className?: string }) {
-  return <svg aria-hidden="true" viewBox="0 0 40 40" className={className}>
-    <g stroke="var(--hot-2)" strokeWidth="2.5" strokeLinecap="round">{[12, 20, 28].map((p) => <path key={p} d={`M${p} 2 V8 M${p} 32 V38 M2 ${p} H8 M32 ${p} H38`} />)}</g>
-    <rect x="7" y="7" width="26" height="26" rx="5" fill="var(--hot-surface)" stroke="var(--hot)" strokeWidth="2.5" />
-    <rect x="14" y="14" width="12" height="12" rx="2" fill="var(--hot)" />
-  </svg>;
-}
-
 /** Per-vault title lettering used by banners, cards and the deposit sheet. */
 export function VaultTitle({ vault, className = "h-8 sm:h-9" }: { vault: Pick<Vault, "id" | "name">; className?: string }) {
   const t = useT();
@@ -84,7 +75,7 @@ export function VaultTitle({ vault, className = "h-8 sm:h-9" }: { vault: Pick<Va
     <span className="sr-only">{t(vault.name)}</span>
   </span>;
   if (vault.id === "nvda") return <span className={`flex items-center gap-1.5 ${className}`}>
-    <ChipMark />
+    <img src="/tokens/nvda.svg" alt="" aria-hidden width={160} height={160} className="h-[115%] w-auto shrink-0 rounded-full ring-2 ring-hot-2 drop-shadow-[0_0_10px_var(--hot)]" />
     <span className="-rotate-2 whitespace-nowrap font-display text-[1.35em] font-black italic uppercase leading-none tracking-tight text-hot-foreground [text-shadow:0_2px_0_var(--hot-surface),0_0_8px_var(--hot-surface)]">{lang === "en" ? <><span className="text-hot-surface [text-shadow:0_1px_0_var(--hot-2)]">NVIDIA</span> Vault</> : <>Bóveda <span className="text-hot-surface [text-shadow:0_1px_0_var(--hot-2)]">NVIDIA</span></>}</span>
     <span className="sr-only">{t(vault.name)}</span>
   </span>;

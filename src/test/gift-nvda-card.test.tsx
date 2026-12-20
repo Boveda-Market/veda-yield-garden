@@ -19,6 +19,12 @@ describe("NVIDIA gift card for the recipient", () => {
     expect(screen.getByText(/su emisor puede pausar o congelar la moneda/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Recibir mi regalo" })).toBeTruthy();
   });
+  it("shows the official logo of each gift vault", () => {
+    const { container, unmount } = render(card("nvda"));
+    expect(container.querySelector('img[src="/tokens/nvda.svg"]')).toBeTruthy();
+    unmount();
+    expect(render(card("btc")).container.querySelector('img[src="/tokens/btc.svg"]')).toBeTruthy();
+  });
   it("keeps Bitcoin gifts free of the NVIDIA warning", () => {
     render(card("btc"));
     expect(screen.getByText("Para tu reserva de Bitcoin")).toBeTruthy();

@@ -101,9 +101,11 @@ async function ownedPosition(connection: Connection, sdk: Sdk, pool: Pool, owner
 }
 
 /** Positions the wallet owns in validated concentrated-liquidity vaults (amounts in integer token units). */
-export async function readDlmmPositions(connection: Connection, wallet: PublicKey): Promise<ChainPosition[]> {
+export async function readDlmmPositions(connection: Connection, wallet: PublicKey, verifiedPilots?: readonly string[]): Promise<ChainPosition[]> {
   const out: ChainPosition[] = [];
   for (const config of dlmmConfigs()) {
+    // A caller that already asked which pilots this wallet may open skips the rest without asking again; this never grants access (openPool still checks).
+    if (isPilot(config) && verifiedPilots && !verifiedPilots.includes(config.id)) continue;
     const opened = await openPool(connection, config, wallet.toBase58());
     // A wallet without pilot access, or a paused or changed pilot token, only hides the pilot position; it never breaks the read of public vaults.
     if (!opened && isPilot(config)) continue;

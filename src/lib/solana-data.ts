@@ -71,6 +71,8 @@ export type RealWalletData = {
   sol: string;
   positions: ChainPosition[];
   positionsComplete: boolean;
+  /** Pilot vaults this wallet may open (operator, or a confirmed gift of that vault); display only, every operation re-checks on the server. */
+  pilotVaults?: string[];
   checkedAt: string;
 };
 

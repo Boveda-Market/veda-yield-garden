@@ -90,3 +90,10 @@ export async function pilotVaultAccess(wallet: string, vaultId: string) {
   giftedPilots.add(key);
   return true;
 }
+
+/** Pilot vaults this wallet may open (operator, or recipient of a confirmed gift), so its Bóvedas list can show them; empty for everyone else. */
+export async function openPilotVaults(wallet: string): Promise<string[]> {
+  const { OPERATOR_PILOT_POOLS } = await import("./solana-data");
+  const allowed = await Promise.all(OPERATOR_PILOT_POOLS.map((pool) => pilotVaultAccess(wallet, pool.id)));
+  return OPERATOR_PILOT_POOLS.filter((_, i) => allowed[i] === true).map((pool) => pool.id);
+}
