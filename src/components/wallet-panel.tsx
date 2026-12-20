@@ -1,4 +1,5 @@
 import { FundsKeptCard } from "@/components/funds-kept-card";
+import { InitialSyncVeil } from "@/components/initial-sync-veil";
 import { WalletGiftPreview } from "@/components/wallet-gift-preview";
 import { AdvancedAutopilot } from "@/components/advanced-autopilot";
 import { TelegramAlerts } from "@/components/telegram-alerts";
@@ -227,7 +228,7 @@ export function WalletPanel() {
     setAmount(`${value / scale}${fraction ? `.${fraction}` : ""}`);
   };
 
-  return <div className="mx-auto max-w-2xl space-y-5">
+  return <InitialSyncVeil key={address} pending={balances.isPending || vaults.isPending || (vaults.isPlaceholderData && vaults.isFetching) || extra.isPending || prices.isPending || pricesLoading}><div className="mx-auto max-w-2xl space-y-5">
     <div className="flex items-center justify-between gap-3">
       <h1 className="font-display text-3xl font-semibold">{t("Billetera")}</h1>
       <ReportProblem trigger={(open) => <button type="button" onClick={open} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"><LifeBuoy size={14} className="text-primary" />{t("Reportar")}</button>} />
@@ -343,5 +344,5 @@ export function WalletPanel() {
         <IncomingFunds onClose={() => setReceiveOpen(false)} />
       </ActionSheetContent>
     </Dialog>
-  </div>;
+  </div></InitialSyncVeil>;
 }

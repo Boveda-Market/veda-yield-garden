@@ -1,4 +1,5 @@
 import { CoinArrivalCard } from "@/components/coin-arrival";
+import { InitialSyncVeil } from "@/components/initial-sync-veil";
 import { HarvestAllDialog, type HarvestTarget } from "@/components/harvest-all-dialog";
 import { decimalToUnits } from "@/lib/onboarding";
 import { vaultSkin } from "@/components/vault-skin";
@@ -125,7 +126,7 @@ export function RealOverview({ walletAddress, onDetails, portfolioOnly = false }
   // Visitors without an account explore Mi Portafolio the same way: welcome + explore cards, no empty chart or history.
   const visitor = !walletAddress && session.ready && !session.authenticated;
   const showExplore = exploring || visitor;
-  const { rows: feeRows } = usePositionRows(data?.positions ?? []);
+  const { rows: feeRows, loading: positionPricesLoading } = usePositionRows(data?.positions ?? []);
   const feesOf = (address: string) => feeRows.find((r) => r.p.address === address)?.fees ?? null;
   const unavailable = query.isFetching ? t("Consultando…") : t("No disponible");
   const predictionsMicro = predictions.items.every((x) => x.valueMicro !== null) ? predictions.items.reduce((sum, x) => sum + BigInt(x.valueMicro ?? "0"), 0n) : null;
@@ -133,7 +134,7 @@ export function RealOverview({ walletAddress, onDetails, portfolioOnly = false }
   const errors = <>{query.data && !query.data.success && <p role="alert" className="mt-3 text-sm text-destructive">{query.data.error}</p>}
       {query.isError && <p role="alert" className="mt-3 text-sm text-destructive">{t("No se pudo consultar la red. Inténtalo de nuevo.")}</p>}
       {data && !data.positionsComplete && <p role="status" className="mt-3 text-sm text-muted-foreground">{t("La consulta de posiciones está incompleta. No se puede concluir que no tengas posiciones.")}</p>}</>;
-  return <>
+  return <InitialSyncVeil key={walletAddress ?? "visitor"} pending={portfolioOnly && !!walletAddress && (query.isPending || (query.isPlaceholderData && query.isFetching) || positionPricesLoading)}>
     {portfolioOnly ? <section aria-label={t("Resumen del portafolio")} className="pb-1 pt-1">
       <div className="flex items-center justify-between gap-3"><h1 className="font-display text-xl font-semibold sm:text-2xl">{t("Mi Portafolio")}</h1>{refresh}</div>
       {!walletAddress && !visitor && <p className="mt-3 text-sm text-muted-foreground">{t("Conecta tu wallet para ver tu portafolio.")}</p>}
@@ -177,5 +178,5 @@ export function RealOverview({ walletAddress, onDetails, portfolioOnly = false }
         <Button variant="outline" onClick={() => setUnavailableAction(null)}>{t("Volver a mis posiciones")}</Button>
       </DialogContent>
     </Dialog>
-  </>;
+  </InitialSyncVeil>;
 }

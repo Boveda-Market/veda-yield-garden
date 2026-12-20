@@ -1,5 +1,10 @@
 # Roadmap
 
+## Velo de carga inicial
+- [x] Velo suave con círculo de carga en Billetera y Mi Portafolio; salida gradual, límite de tres segundos y sin reaparecer en refrescos posteriores. No cambia saldos ni operaciones.
+- [x] Siete pruebas del velo y dos de traducciones aprobadas; vista aislada comprobada en ES celular/Día y EN escritorio/Noche, sin errores. Compilación correcta.
+- [ ] Comprobación después del acceso con la sesión Privy real: requiere la sesión del usuario; no se movieron fondos. Publicación pendiente de autorización.
+
 ## Agentes de IA: solo lectura
 - [x] Retirada la preparación de depósitos para agentes; manifiesto, OpenAPI, guía y llms.txt declaran solo lectura.
 - [ ] Publicación: hasta publicar, el sitio público sigue aceptando la preparación anterior.
