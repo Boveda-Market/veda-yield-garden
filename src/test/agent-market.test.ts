@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { agentMarketResponse, createMarketReader } from "@/lib/agent-market.server";
 import { VAULTS } from "@/lib/vaults";
 import { agentOpenApi } from "@/lib/agent-openapi";
-import { agentDepositInput } from "@/lib/agent-access";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 function mockMarketFetch(wrongPool = false) {
@@ -66,19 +65,5 @@ describe("public agent market rules", () => {
       expect((await agentMarketResponse(new Request(`https://bovedamarket.app/api/public/agent/vaults?${query}`))).status).toBe(400);
     }
     expect(fetch).not.toHaveBeenCalled();
-  });
-  it("publishes reads as public but requires a Privy session for composition", () => {
-    expect(agentOpenApi.security).toEqual([]);
-    expect(agentOpenApi.paths["/api/public/agent/compose"].post.security).toEqual([{ PrivySession: [] }]);
-    expect(agentOpenApi.components.schemas.PreparedDeposit.properties.sent).toEqual({ const: false });
-    expect(agentOpenApi.components.schemas.PreparedDeposit.properties.walletSignatureRequired).toEqual({ const: true });
-  });
-  it("retains composition amount bounds and rejects agent-selected slippage", () => {
-    const base = { wallet: "So11111111111111111111111111111111111111112", vaultId: "btc" };
-    expect(agentDepositInput.safeParse({ ...base, amount: "0.50" }).success).toBe(true);
-    expect(agentDepositInput.safeParse({ ...base, amount: "5000" }).success).toBe(true);
-    expect(agentDepositInput.safeParse({ ...base, amount: "0.49" }).success).toBe(false);
-    expect(agentDepositInput.safeParse({ ...base, amount: "5000.01" }).success).toBe(false);
-    expect(agentDepositInput.safeParse({ ...base, amount: "20", slippage: 1.5 }).success).toBe(false);
   });
 });

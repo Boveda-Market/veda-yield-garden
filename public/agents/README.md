@@ -1,6 +1,6 @@
 # Bóveda Market · Integración de agentes
 
-Integración independiente y de lectura pública. No afiliada ni incorporada al catálogo oficial de SendAI. No concede acceso al código, a cuentas privadas ni al firmante del piloto.
+Integración independiente y de solo lectura. Bóveda Market está pensada para personas: los agentes pueden consultar datos públicos, pero no depositar, retirar, preparar, firmar ni enviar operaciones. Todo movimiento de dinero lo hace una persona dentro de la app. No afiliada ni incorporada al catálogo oficial de SendAI. No concede acceso al código, a cuentas privadas ni al firmante del piloto.
 
 ## Consultar primero
 
@@ -32,13 +32,9 @@ const catalog = await readBovedaMarkets({ vault_id: 'btc' });
 
 La acción `BOVEDA_PUBLIC_MARKETS` ignora la billetera del agente: solo consulta información pública. No deposita, importa llaves, firma ni envía. Para Claude u otros clientes MCP, agrega la dirección MCP en un cliente que admita Streamable HTTP; no necesitas autorizar cuentas para estas lecturas.
 
-## Preparación protegida de depósitos
+## Solo lectura
 
-`POST /api/public/agent/compose` requiere una sesión Privy existente en `Authorization: Bearer <access-token>` y una billetera vinculada que pertenezca a esa sesión. No es una llave de API ni un flujo OAuth para Custom GPTs; importar OpenAPI no concede autorización. El token debe obtenerse mediante el inicio de sesión oficial, nunca pedirse por chat o incluirse en instrucciones.
-
-Entrada JSON: `wallet`, `vaultId`, `amount` (cadena de dólares entre 0.50 y 5000), `position` opcional y propio. Se rechazan campos adicionales, llaves, destinos, programas o deslizamiento manual. Límite existente: 4 preparaciones por minuto por sujeto autenticado por instancia, una a la vez.
-
-Revisa `amountUsd`, `serviceUsd`, `depositUsd`, `position` y la transacción fresca antes de firmar. `walletSignatureRequired: true` y `sent: false`: el servidor no firma como dueño ni envía. Una posición nueva puede llevar la firma efímera del NFT. La transacción vence en `lastValidBlockHeight`; prepara una nueva en vez de ampliar el deslizamiento. La firma propia o una delegación explícita y limitada debe gestionarse fuera de esta API. Nunca se reutiliza el firmante del piloto.
+No existe ninguna ruta para preparar, firmar o enviar operaciones. La antigua preparación de depósitos fue retirada y responde `read_only`. No se aceptan sesiones, llaves ni tokens; nunca los pidas ni los incluyas en instrucciones. No automatices la app en nombre de una persona.
 
 ## Publicación y registros externos
 

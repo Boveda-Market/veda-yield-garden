@@ -1,5 +1,9 @@
 # Roadmap
 
+## Agentes de IA: solo lectura
+- [x] Retirada la preparación de depósitos para agentes; manifiesto, OpenAPI, guía y llms.txt declaran solo lectura.
+- [ ] Publicación: hasta publicar, el sitio público sigue aceptando la preparación anterior.
+
 ## Artículo: Meteora directo vs. Bóveda
 - [x] Verificar mecanismo y preparar artículo ES/EN, portada y enlaces internos con el párrafo aprobado.
 - [x] 17 pruebas aprobadas y compilación correcta; portada, párrafo aprobado, enlaces y blog → artículo comprobados en ES celular y EN escritorio.

@@ -1,2 +1,2 @@
-- Agent routes verify a Privy session and linked-wallet ownership before reusing the shared deposit simulation; they never import keys, invoke delegated signers, broadcast, accept program/destination/slippage overrides or access private account records, so autonomy does not widen wallet permissions.
-- Keep responses no-store and failures sanitized; per-Worker limits bound resource use but are not a distributed rate-limit guarantee.
+- Agent routes are read-only by owner decision (Bóveda Market is operated by people): they serve public market data and documents only; no route verifies a session, prepares, simulates, signs or broadcasts, and /compose stays only to answer `read_only` (410) to earlier integrations.
+- Keep failures sanitized; per-Worker limits bound resource use but are not a distributed rate-limit guarantee.

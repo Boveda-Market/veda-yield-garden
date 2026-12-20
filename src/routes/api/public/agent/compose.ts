@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { agentReadOnly } from "@/lib/agent-access";
 
+// Retired: kept only so earlier integrations receive a clear read-only answer instead of a missing page.
 export const Route = createFileRoute("/api/public/agent/compose")({
   staticData: { sitemap: false },
-  server: { handlers: { POST: async ({ request }) => {
-    const { composeAgentDeposit } = await import("@/lib/agent-access.server");
-    return composeAgentDeposit(request);
-  } } },
+  server: { handlers: { GET: () => agentReadOnly(), POST: () => agentReadOnly() } },
 });

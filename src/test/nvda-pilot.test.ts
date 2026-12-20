@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { PublicKey } from "@solana/web3.js";
 import { PILOT_TOKEN_2022_EXTENSIONS, pilotMintSafe, pilotMintState, token2022ExtensionsSafe } from "@/lib/dlmm.server";
 import { isOperatorWallet } from "@/lib/trade-guard.server";
-import { agentDepositInput } from "@/lib/agent-access";
+import { agentOpenApi } from "@/lib/agent-openapi";
 import { OPERATOR_PRIVY_IDS, isPilotOperatorSession } from "@/lib/operators";
 import { FEE_WALLET } from "@/lib/fees";
 
@@ -28,10 +28,10 @@ describe("Bóveda NVIDIA: operator-only pilot", () => {
     expect(findVault("nvda")?.pool).toBe(OPERATOR_PILOT_POOLS[0].pool);
     expect(OPERATOR_PILOT_VAULTS.map((v) => v.id)).toEqual(OPERATOR_PILOT_POOLS.map((p) => p.id));
   });
-  it("is refused by the agents API and hidden from the treasury session", () => {
+  it("is absent from the agents API and hidden from the treasury session", () => {
     const w = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin";
-    expect(agentDepositInput.safeParse({ wallet: w, vaultId: "btc", amount: "25" }).success).toBe(true);
-    expect(agentDepositInput.safeParse({ wallet: w, vaultId: "nvda", amount: "25" }).success).toBe(false);
+    expect(JSON.stringify(agentOpenApi)).toContain('"btc"');
+    expect(JSON.stringify(agentOpenApi)).not.toContain('"nvda"');
     expect(isPilotOperatorSession({ userId: OPERATOR_PRIVY_IDS[0]!, walletAddress: w })).toBe(true);
     expect(isPilotOperatorSession({ userId: OPERATOR_PRIVY_IDS[0]!, walletAddress: FEE_WALLET })).toBe(false);
     expect(isPilotOperatorSession({ userId: "did:privy:someone", walletAddress: w })).toBe(false);
