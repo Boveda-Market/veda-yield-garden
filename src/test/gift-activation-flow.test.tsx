@@ -8,6 +8,7 @@ const mock = vi.hoisted(() => ({
   navigate: vi.fn(),
   invalidate: vi.fn(),
   lookup: vi.fn(),
+  resume: vi.fn(),
   claim: vi.fn(),
   confirm: vi.fn(),
   deposit: vi.fn(),
@@ -38,6 +39,7 @@ vi.mock("@/hooks/use-boveda-session", () => ({
 }));
 vi.mock("@/lib/vault-gifts.functions", () => ({
   getVaultGiftByToken: mock.lookup,
+  resumeVaultGiftClaim: mock.resume,
   prepareVaultGiftClaim: mock.claim,
   confirmVaultGiftClaim: mock.confirm,
 }));
@@ -58,6 +60,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
   mock.authenticated = false;
+  mock.resume.mockResolvedValue(null);
   window.history.replaceState({}, "", `/regalo#c=${"a".repeat(43)}`);
   mock.lookup.mockResolvedValue({
     state: "pending",
@@ -79,6 +82,75 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 describe("recipient gift journey", () => {
+  it.each(["btc", "trump", "nvda"])("resumes a received %s gift after losing tab progress, without receiving it twice", async (vaultId) => {
+    mock.authenticated = true;
+    mock.lookup.mockResolvedValue({ state: "claimed", vaultId, amountMicro: "10000000", senderName: "Ángel", message: "Un regalo" });
+    mock.resume.mockResolvedValue({ wallet: "friend-wallet", vaultId, amountMicro: "10000000", claimSignature: "claim-signature", claimConfirmed: true, recoveredClaim: true });
+    render(<GiftClaimPage />);
+    const activate = await screen.findByRole("button", { name: "Continuar y activar mi Bóveda" });
+    await waitFor(() => expect(activate).toBeEnabled());
+    expect(mock.claim).not.toHaveBeenCalled();
+    expect(mock.deposit).not.toHaveBeenCalled();
+    fireEvent.click(activate);
+    await screen.findByText("¡Tu Bóveda está activa!");
+    expect(mock.deposit).toHaveBeenCalledWith({ data: { wallet: "friend-wallet", vaultId, amount: "10" } });
+    expect(mock.sign).toHaveBeenCalledTimes(1);
+  });
+  it("shows login for a claimed gift before verifying the returning recipient", async () => {
+    mock.lookup.mockResolvedValue({ state: "claimed", vaultId: "btc", amountMicro: "10000000", senderName: "Ángel", message: "" });
+    render(<GiftClaimPage />);
+    await screen.findByRole("button", { name: "Continuar con Google" });
+    expect(mock.resume).not.toHaveBeenCalled();
+  });
+  it("does not give another account access to a claimed gift", async () => {
+    mock.authenticated = true;
+    mock.lookup.mockResolvedValue({ state: "claimed", vaultId: "btc", amountMicro: "10000000", senderName: "Ángel", message: "" });
+    render(<GiftClaimPage />);
+    await screen.findByText("Este regalo ya fue reclamado.");
+    expect(mock.deposit).not.toHaveBeenCalled();
+    expect(mock.sign).not.toHaveBeenCalled();
+  });
+  it("retains an uncertain deposit when recovering the claim", async () => {
+    mock.authenticated = true;
+    sessionStorage.setItem(`boveda:gift-activation:friend-wallet:${"a".repeat(43)}`, JSON.stringify({ wallet: "friend-wallet", vaultId: "btc", amountMicro: "10000000", claimSignature: "claim-signature", depositAttempted: true }));
+    mock.lookup.mockResolvedValue({ state: "claimed", vaultId: "btc", amountMicro: "10000000", senderName: "Ángel", message: "" });
+    mock.resume.mockResolvedValue({ wallet: "friend-wallet", vaultId: "btc", amountMicro: "10000000", claimSignature: "claim-signature", claimConfirmed: true, recoveredClaim: true });
+    render(<GiftClaimPage />);
+    const activate = await screen.findByRole("button", { name: "Continuar y activar mi Bóveda" });
+    await waitFor(() => expect(activate).toBeEnabled());
+    fireEvent.click(activate);
+    await screen.findByText("No pudimos verificar la última autorización. Revisa tu Billetera antes de volver a depositar.");
+    expect(mock.deposit).not.toHaveBeenCalled();
+    expect(mock.sign).not.toHaveBeenCalled();
+  });
+  it("keeps the recovered-vault safeguard even with a claim-only local journal", async () => {
+    mock.authenticated = true;
+    sessionStorage.setItem(`boveda:gift-activation:friend-wallet:${"a".repeat(43)}`, JSON.stringify({ wallet: "friend-wallet", vaultId: "btc", amountMicro: "10000000", claimSignature: "claim-signature" }));
+    mock.lookup.mockResolvedValue({ state: "claimed", vaultId: "btc", amountMicro: "10000000", senderName: "Ángel", message: "" });
+    mock.resume.mockResolvedValue({ wallet: "friend-wallet", vaultId: "btc", amountMicro: "10000000", claimSignature: "claim-signature", claimConfirmed: true, recoveredClaim: true });
+    mock.deposit.mockResolvedValue({ success: false, existingPosition: "already-open" });
+    render(<GiftClaimPage />);
+    const activate = await screen.findByRole("button", { name: "Continuar y activar mi Bóveda" });
+    await waitFor(() => expect(activate).toBeEnabled());
+    fireEvent.click(activate);
+    await screen.findByText("No pudimos verificar la última autorización. Revisa tu Billetera antes de volver a depositar.");
+    expect(mock.deposit).toHaveBeenCalledTimes(1);
+    expect(mock.sign).not.toHaveBeenCalled();
+  });
+  it("checks a saved deposit receipt instead of signing the gift again", async () => {
+    mock.authenticated = true;
+    sessionStorage.setItem(`boveda:gift-activation:friend-wallet:${"a".repeat(43)}`, JSON.stringify({ wallet: "friend-wallet", vaultId: "btc", amountMicro: "10000000", claimSignature: "claim-signature", depositAttempted: true, depositSignature: "previous-deposit" }));
+    mock.lookup.mockResolvedValue({ state: "claimed", vaultId: "btc", amountMicro: "10000000", senderName: "Ángel", message: "" });
+    mock.resume.mockResolvedValue({ wallet: "friend-wallet", vaultId: "btc", amountMicro: "10000000", claimSignature: "claim-signature", claimConfirmed: true, recoveredClaim: true });
+    render(<GiftClaimPage />);
+    const activate = await screen.findByRole("button", { name: "Continuar y activar mi Bóveda" });
+    await waitFor(() => expect(activate).toBeEnabled());
+    fireEvent.click(activate);
+    await screen.findByText("¡Tu Bóveda está activa!");
+    expect(mock.status).toHaveBeenCalledWith({ data: { signature: "previous-deposit" } });
+    expect(mock.deposit).not.toHaveBeenCalled();
+    expect(mock.sign).not.toHaveBeenCalled();
+  });
   it("waits for sign-in, then separates receiving and activating into two intentional actions", async () => {
     const view = render(<GiftClaimPage />);
     fireEvent.click(await screen.findByRole("button", { name: "Continuar con Google" }));

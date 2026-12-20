@@ -5,6 +5,8 @@ export type GiftActivationJournal = {
   amountMicro: string;
   claimSignature?: string;
   claimConfirmed?: boolean;
+  /** Restored without a local deposit receipt: never silently add to an already open vault. */
+  recoveredClaim?: boolean;
   depositAttempted?: boolean;
   depositSignature?: string;
   depositConfirmed?: boolean;
@@ -93,6 +95,8 @@ export async function activateGift(
       if (journal.depositAttempted) throw new GiftActivationError("uncertain");
       const amount = giftAmountText(journal.amountMicro);
       let prepared = await services.prepareDeposit(amount, journal.vaultId);
+      if (!prepared.success && prepared.existingPosition && journal.recoveredClaim)
+        throw new GiftActivationError("uncertain");
       if (!prepared.success && prepared.existingPosition)
         prepared = await services.prepareDeposit(
           amount,

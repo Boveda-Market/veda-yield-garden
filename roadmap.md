@@ -1,5 +1,10 @@
 # Roadmap
 
+## Retomar la activación de regalos
+- [x] Recuperar el reclamo confirmado desde el enlace con la cuenta y billetera originales; conservar la activación gratuita y bloquear repeticiones inciertas. La recuperación nunca añade automáticamente otro depósito a una bóveda ya abierta sin recibo local.
+- [x] 39 pruebas de destinatario, continuidad, Bitcoin/TRUMP/NVIDIA y traducciones aprobadas; compilación correcta y hallazgo de revisión corregido con prueba de regresión. Enlace sin código comprobado ES/EN en 390/1280 px; recuperación autenticada ejercitada con sesiones simuladas, sin mover fondos.
+- [ ] Activación real y publicación: requieren la sesión del destinatario y autorización.
+
 ## Velo de carga inicial
 - [x] Velo suave con círculo de carga en Billetera y Mi Portafolio; salida gradual, espera de los totales e historial del resumen y límite de seis segundos y sin reaparecer en refrescos posteriores. No cambia saldos ni operaciones.
 - [x] Doce pruebas del velo, espera del resumen y traducciones aprobadas. Comprobación aislada en 390/1280 px: sigue cubriendo a los 4.5 segundos, termina al llegar los totales, no reaparece y se libera a los seis segundos. Billetera pública abre sin velo; compilación correcta y revisión independiente sin hallazgos.

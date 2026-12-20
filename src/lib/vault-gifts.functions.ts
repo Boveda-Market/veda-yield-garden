@@ -94,6 +94,16 @@ export const prepareVaultGiftClaim = createServerFn({ method: "POST" })
     } catch (cause) { console.error("[gift-claim] prepare failed:", cause instanceof Error ? cause.message : "unknown"); throw unavailable("preparar el reclamo"); }
   });
 
+export const resumeVaultGiftClaim = createServerFn({ method: "POST" })
+  .middleware([requirePrivyAuth])
+  .inputValidator((input: unknown) => prepareVaultGiftClaimInput.parse(input))
+  .handler(async ({ data, context }) => {
+    const { setResponseHeader } = await import("@tanstack/react-start/server");
+    setResponseHeader("Cache-Control", "private, no-store");
+    const { resumeGiftClaim } = await import("@/lib/vault-gifts.server");
+    return resumeGiftClaim(context.privyUserId, data.token, data.wallet);
+  });
+
 export const confirmVaultGiftClaim = createServerFn({ method: "POST" })
   .middleware([requirePrivyAuth])
   .inputValidator((input: unknown) => confirmVaultGiftClaimInput.parse(input))

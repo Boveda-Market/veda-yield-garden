@@ -22,6 +22,7 @@ import {
   confirmVaultGiftClaim,
   getVaultGiftByToken,
   prepareVaultGiftClaim,
+  resumeVaultGiftClaim,
 } from "@/lib/vault-gifts.functions";
 import type { PublicVaultGift } from "@/lib/vault-gifts";
 import { isGiftVaultId } from "@/lib/gift-vaults";
@@ -69,6 +70,7 @@ function ClaimFlow() {
   const navigate = useNavigate();
   const session = useBovedaSession();
   const lookup = useServerFn(getVaultGiftByToken),
+    resume = useServerFn(resumeVaultGiftClaim),
     prepare = useServerFn(prepareVaultGiftClaim),
     confirm = useServerFn(confirmVaultGiftClaim);
   const [token] = useState(readToken);
@@ -105,6 +107,33 @@ function ClaimFlow() {
     }
   }, [key, session.walletAddress]);
   const [error, setError] = useState<string | null>(null);
+  const [recovery, setRecovery] = useState<{ key: string; allowed: boolean } | null>(null);
+  const recoveryKey = key && session.authenticated ? `${session.userId ?? ""}:${key}` : null;
+
+  useEffect(() => {
+    if (!token || !key || !recoveryKey || !session.walletAddress || session.tradeBlock) return;
+    let cancelled = false;
+    const wallet = session.walletAddress;
+    setRecovery(null);
+    resume({ data: { token, wallet } }).then((restored) => {
+      if (cancelled) return;
+      if (restored) {
+        setJournal((saved) => {
+          // Keep any uncertain/submitted deposit, but trust only the server's claim fields.
+          const next = { ...saved, ...restored };
+          try { sessionStorage.setItem(key, JSON.stringify(next)); } catch { /* Recovery works without storage. */ }
+          return next;
+        });
+      }
+      setRecovery({ key: recoveryKey, allowed: !!restored });
+    }, () => {
+      if (!cancelled) {
+        setRecovery({ key: recoveryKey, allowed: false });
+        setError(t("No pudimos abrir el regalo. Inténtalo de nuevo."));
+      }
+    });
+    return () => { cancelled = true; };
+  }, [token, key, recoveryKey, session.walletAddress, session.tradeBlock, resume, t]);
 
   useEffect(() => {
     if (!token) {
@@ -194,6 +223,7 @@ function ClaimFlow() {
 
   async function activate() {
     if (!journal?.claimConfirmed || runningRef.current || session.tradeBlock) return;
+    if (gift?.state === "claimed" && (recovery?.key !== recoveryKey || !recovery?.allowed)) return;
     runningRef.current = true;
     setError(null);
     setUncertain(false);
@@ -243,7 +273,8 @@ function ClaimFlow() {
   if (
     gift.state === "unavailable" ||
     gift.state === "cancelled" ||
-    (gift.state === "claimed" && busy !== "done" && !journal?.claimSignature)
+    (gift.state === "claimed" && session.authenticated && recovery?.key === recoveryKey &&
+      !recovery.allowed && busy !== "done")
   ) {
     const text =
       gift.state === "cancelled"
@@ -300,7 +331,8 @@ function ClaimFlow() {
         !journal?.claimConfirmed &&
         (gift.state === "pending" || !!journal?.claimSignature)
       }
-      canActivate={readyToContinue && !!journal?.claimConfirmed}
+      canActivate={readyToContinue && !!journal?.claimConfirmed &&
+        (gift.state !== "claimed" || (recovery?.key === recoveryKey && recovery.allowed))}
       phase={busy === "claim" || busy === "deposit" ? busy : "idle"}
       error={error}
       onGoogle={() => session.login("google")}

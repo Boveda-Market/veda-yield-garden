@@ -30,6 +30,13 @@ function setup(
 }
 
 describe("two-step gift claim and vault activation", () => {
+  it("does not add a recovered gift to an already open vault without a saved receipt", async () => {
+    const { journal, services } = setup({ wallet: "friend", vaultId: "btc", amountMicro: "10000000", claimConfirmed: true, recoveredClaim: true });
+    services.prepareDeposit.mockImplementation(async () => ({ success: false, existingPosition: "already-open" }));
+    await expect(activateGift(journal, services)).rejects.toMatchObject({ kind: "uncertain" });
+    expect(services.prepareDeposit).toHaveBeenCalledTimes(1);
+    expect(services.sign).not.toHaveBeenCalled();
+  });
   it("receives the $10 gift without preparing or signing the vault deposit", async () => {
     const { journal, services } = setup();
     const result = await claimGift(journal, services);

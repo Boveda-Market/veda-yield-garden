@@ -487,6 +487,22 @@ export async function publicGift(token: string, viewer: string | null): Promise<
   };
 }
 
+/** Private recovery: the link alone never proves ownership or permits another claim. */
+export async function resumeGiftClaim(privyUserId: string, token: string, wallet: string) {
+  await assertTradingWallet(privyUserId, wallet);
+  const row = await giftByToken(token);
+  if (!row || row.claimed_by_privy_id !== privyUserId || row.claimed_wallet !== wallet ||
+      row.status !== "claimed" || !row.claim_signature) return null;
+  return {
+    wallet: row.claimed_wallet,
+    vaultId: row.vault_id,
+    amountMicro: row.amount_micro,
+    claimSignature: row.claim_signature,
+    claimConfirmed: true,
+    recoveredClaim: true,
+  };
+}
+
 export async function prepareGiftClaim(privyUserId: string, token: string, wallet: string) {
   await assertTradingWallet(privyUserId, wallet);
   const found = await giftByToken(token);
