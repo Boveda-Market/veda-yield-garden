@@ -32,7 +32,16 @@ export const rangeAlertTimes = createServerFn({ method: "POST" })
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { rangeKey } = await import("@/lib/dlmm");
       const db = supabaseAdmin as unknown as { from: (t: string) => any };
-      const { data: rows } = await db.from("system_service_status").select("service, first_down_at").in("service", data.positions.map(rangeKey));
+      // Alert times are returned only for positions the chain says this wallet owns.
+      const key = process.env["HELIUS_API_KEY"];
+      if (!key) return {};
+      const { heliusConnection } = await import("@/lib/solana-read.server");
+      const { positionsOwnedBy } = await import("@/lib/range-owner.server");
+      const { PublicKey } = await import("@solana/web3.js");
+      const requested = [...new Set(data.positions)];
+      const owned = positionsOwnedBy(data.wallet, requested, await heliusConnection(key).getMultipleAccountsInfo(requested.map((p) => new PublicKey(p))));
+      if (!owned.length) return {};
+      const { data: rows } = await db.from("system_service_status").select("service, first_down_at").in("service", owned.map(rangeKey));
       return Object.fromEntries(((rows ?? []) as { service: string; first_down_at: string | null }[]).filter((r) => r.first_down_at).map((r) => [r.service.slice(6), r.first_down_at!]));
     } catch { return {}; }
   });
