@@ -21,6 +21,7 @@ import { coinbaseOnrampStatus, recordCoinbaseOnramp, startCoinbaseBuy } from "@/
 import { SofiaGuide } from "@/components/sofia-guide";
 import { FIRST_FUND_METHOD_STEPS, FIRST_FUND_BUY_STEPS } from "@/lib/sofia-guide";
 import { readWalletJourney } from "@/lib/wallet-journey";
+import { MoneygramCash, useMoneygramAccess } from "@/components/moneygram-cash";
 
 type Receipt = { added: bigint; total: bigint };
 const usdc = (v: bigint) => (Number(v) / 1e6).toFixed(2);
@@ -40,6 +41,8 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
   const [choosing, setChoosing] = useState(false);
   const [cbMenu, setCbMenu] = useState(false);
   const [cbTransfer, setCbTransfer] = useState(false);
+  const [cashIn, setCashIn] = useState(false);
+  const cashOffered = useMoneygramAccess(session.walletAddress, choosing && session.authenticated).data?.available === true;
   const cbBuy = useServerFn(startCoinbaseBuy);
   const cbStatus = useServerFn(coinbaseOnrampStatus);
   const cbRecord = useServerFn(recordCoinbaseOnramp);
@@ -55,7 +58,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
     if (!r.success) throw new Error(r.error);
     return { sol: decimalToUnits(r.data.sol, 9) ?? 0n, usdc: decimalToUnits(r.data.usdc, 6) ?? 0n };
   }
-  function add() { setError(null); setReceipt(null); setTransferring(false); setCbMenu(false); setCbTransfer(false); setChoosing(true); }
+  function add() { setError(null); setReceipt(null); setTransferring(false); setCbMenu(false); setCbTransfer(false); setCashIn(false); setChoosing(true); }
   async function rememberTransfer() {
     const before = await balances();
     if (resume) saveResumeDeposit({ ...resume, baseline: before.usdc.toString() });
@@ -120,8 +123,8 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
     </div>}
     <Dialog open={choosing} onOpenChange={(v) => { if (!incomingBusy) setChoosing(v); }}><ActionSheetContent closeLabel={t("Cerrar")}>
       <SofiaGuide reserveClose steps={cbMenu ? FIRST_FUND_BUY_STEPS : FIRST_FUND_METHOD_STEPS} stage={cbMenu ? "funding-buy" : "funding-method"} autoStart={resume?.vaultId === "btc" && readWalletJourney() === "deposit"} blocked={transferring || incomingBusy || waiting}>
-      <DialogHeader><div className="flex items-center gap-1">{cbMenu && <Button size="icon" variant="ghost" aria-label={t("Cambiar método de depósito")} className="-ml-2 size-8 shrink-0" onClick={() => setCbMenu(false)}><ArrowLeft size={18} /></Button>}<DialogTitle>{t("Depositar dólares")}</DialogTitle></div><DialogDescription>{t("Compra dólares o transfiérelos desde otra app.")}</DialogDescription></DialogHeader>
-      {transferring ? <IncomingFunds {...(cbTransfer ? { initialSource: "coinbase" as const } : {})} onClose={finishTransfer} onStart={rememberTransfer} onBusy={setIncomingBusy} onBackToOptions={() => { setIncomingBusy(false); setTransferring(false); setCbTransfer(false); }} {...(resume || resumePlay ? { onContinue: finishTransfer } : {})} {...(needMicro ? { initialAmount: (Number(needMicro) / 1e6).toFixed(2) } : {})} /> : cbMenu ? <div className="grid gap-3">
+      <DialogHeader><div className="flex items-center gap-1">{(cbMenu || cashIn) && <Button size="icon" variant="ghost" aria-label={t("Cambiar método de depósito")} className="-ml-2 size-8 shrink-0" onClick={() => { setCbMenu(false); setCashIn(false); }}><ArrowLeft size={18} /></Button>}<DialogTitle>{t("Depositar dólares")}</DialogTitle></div><DialogDescription>{t("Compra dólares o transfiérelos desde otra app.")}</DialogDescription></DialogHeader>
+      {cashIn ? <MoneygramCash wallet={address} flow="cash-in" onBusyChange={setIncomingBusy} onClose={() => { setIncomingBusy(false); setCashIn(false); setChoosing(false); void queryClient.invalidateQueries(); }} /> : transferring ? <IncomingFunds {...(cbTransfer ? { initialSource: "coinbase" as const } : {})} onClose={finishTransfer} onStart={rememberTransfer} onBusy={setIncomingBusy} onBackToOptions={() => { setIncomingBusy(false); setTransferring(false); setCbTransfer(false); }} {...(resume || resumePlay ? { onContinue: finishTransfer } : {})} {...(needMicro ? { initialAmount: (Number(needMicro) / 1e6).toFixed(2) } : {})} /> : cbMenu ? <div className="grid gap-3">
         <Button data-sofia="first-buy" variant="outline" type="button" onClick={() => void pay("coinbase")} className="h-auto whitespace-normal grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border p-3 text-left text-sm transition-colors hover:bg-muted"><img src="/brands/coinbase.svg" alt="" width={32} height={32} className="size-8 shrink-0 rounded-md" /><span className="min-w-0"><span className="block font-semibold">{t("Comprar dólares")}</span><span className="block text-xs text-muted-foreground">{t("Compra directa de USDC (1 USDC ≈ $1). El monto se escribe en dólares.")}</span></span></Button>
         {([["BTC", "Comprar Bitcoin (cbBTC)", "Llega directo a tu cuenta y Sofía te ayuda a depositarlo en la Bóveda Bitcoin."], ["TRUMP", "Comprar TRUMP", "Llega directo a tu cuenta y Sofía te ayuda a depositarlo en la Bóveda TRUMP."]] as const).map(([asset, title, desc]) => <button key={asset} type="button" data-testid={`coinbase-buy-${asset.toLowerCase()}`} onClick={() => void buyCoin(asset)} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border p-3 text-left text-sm transition-colors hover:bg-muted"><TokenIcon symbol={asset} size={32} /><span className="min-w-0"><span className="block font-semibold">{t(title)}</span><span className="block text-xs text-muted-foreground">{t(desc)}</span></span></button>)}
         <CoinbaseCoinsOption wallet={address} />
@@ -133,6 +136,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
           <span className="text-xs text-muted-foreground">{t("Compra dólares, envíalos desde tu Coinbase o trae cbBTC y TRUMP.")}</span></span>
         </Button>
         <Button variant="outline" className="h-auto justify-start gap-3 rounded-lg p-4 text-left" onClick={() => { setTransferring(true); window.__lovableEvents?.track?.("project.deposit_method_selected", { method: "transfer", list: "methods" }); }}><img src="/brands/venmo.svg" alt="" className="size-8 rounded-md" /><span className="min-w-0 whitespace-normal"><span className="block font-semibold">{t("Transferir desde otra app")}</span><span className="text-xs text-muted-foreground">Venmo, PayPal, Coinbase…</span></span></Button>
+        {cashOffered && <Button variant="outline" className="h-auto justify-start gap-3 rounded-lg p-4 text-left" onClick={() => { setCashIn(true); window.__lovableEvents?.track?.("project.deposit_method_selected", { method: "moneygram_cash", list: "methods" }); }}><img src="/brands/moneygram.svg" alt="" className="size-8 rounded-md" /><span className="min-w-0 whitespace-normal"><span className="block font-semibold">{t("Depositar efectivo")}</span><span className="text-xs text-muted-foreground">{t("Entrega tu efectivo en una tienda MoneyGram.")}</span></span></Button>}
         {session.buyUsdc && <>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("O paga con")}</p>
           <div className="grid grid-cols-3 gap-2">

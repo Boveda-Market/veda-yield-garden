@@ -578,6 +578,64 @@ export type Database = {
         }
         Relationships: []
       }
+      moneygram_transactions: {
+        Row: {
+          created_at: string
+          flow: string
+          gross_units: number
+          id: string
+          mgi_id: string | null
+          net_units: number
+          notified: string | null
+          prepared_at: string | null
+          privy_user_id: string
+          ramps_id: string | null
+          sandbox: boolean
+          session_id: string
+          signature: string | null
+          status: string
+          updated_at: string
+          wallet: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          flow: string
+          gross_units?: number
+          id?: string
+          mgi_id?: string | null
+          net_units?: number
+          notified?: string | null
+          prepared_at?: string | null
+          privy_user_id: string
+          ramps_id?: string | null
+          sandbox: boolean
+          session_id: string
+          signature?: string | null
+          status?: string
+          updated_at?: string
+          wallet: string
+        }
+        Update: {
+          created_at?: string
+          flow?: string
+          gross_units?: number
+          id?: string
+          mgi_id?: string | null
+          net_units?: number
+          notified?: string | null
+          prepared_at?: string | null
+          privy_user_id?: string
+          ramps_id?: string | null
+          sandbox?: boolean
+          session_id?: string
+          signature?: string | null
+          status?: string
+          updated_at?: string
+          wallet?: string
+        }
+        Relationships: []
+      }
       monitor_job_progress: {
         Row: {
           cursor_value: string | null

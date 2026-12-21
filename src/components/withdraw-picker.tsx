@@ -3,19 +3,21 @@ import { Link } from "@tanstack/react-router";
 import { BookOpen, Clock } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { guideHref, guidesIndexHref } from "@/components/guide-layout";
-import { WITHDRAW_BRANDS, WITHDRAW_ORDER, type WithdrawOption } from "@/lib/withdraw-brands";
+import { WITHDRAW_BRANDS, withdrawOrder, type WithdrawOption } from "@/lib/withdraw-brands";
 
 const tint = (color: string) => ({ "--svc": color } as CSSProperties);
 function tag(o: WithdrawOption, t: (s: string) => string) {
   if (o === "bank") return t("Banco");
+  if (o === "moneygram") return t("Efectivo");
   return WITHDRAW_BRANDS[o].coin === "USDC" ? t("Dólares") : WITHDRAW_BRANDS[o].coin;
 }
 
 /** Brand-tinted tiles: the Coinbase offramp leads as the recommended full-width card, the rest keep logo and color. */
-export function WithdrawPicker({ onPick, disabled }: { onPick: (o: WithdrawOption) => void; disabled?: boolean }) {
+export function WithdrawPicker({ onPick, disabled, cash = false }: { onPick: (o: WithdrawOption) => void; disabled?: boolean; cash?: boolean }) {
   const { t } = useI18n();
-  const featured = WITHDRAW_ORDER.filter((o) => o === "bank");
-  const rest = WITHDRAW_ORDER.filter((o) => o !== "bank");
+  const order = withdrawOrder(cash);
+  const featured = order.filter((o) => o === "bank");
+  const rest = order.filter((o) => o !== "bank");
   return <div data-sofia="destination" role="list" aria-label={t("Destino")} className="grid gap-2">
     {featured.map((o) => { const b = WITHDRAW_BRANDS[o]; return <button role="listitem" key={o} type="button" disabled={disabled} onClick={() => onPick(o)} style={tint(b.color)}
       className="flex w-full items-center gap-3 rounded-xl border-2 border-(--svc) bg-[color-mix(in_oklab,var(--svc)_8%,var(--card))] px-3 py-3 text-left transition focus-visible:outline-2 focus-visible:outline-(--svc) disabled:opacity-50">
@@ -38,7 +40,7 @@ export function WithdrawPicker({ onPick, disabled }: { onPick: (o: WithdrawOptio
 export function WithdrawBrandHeader({ option, onChange, disabled }: { option: WithdrawOption; onChange: () => void; disabled?: boolean }) {
   const { t, lang } = useI18n();
   const b = WITHDRAW_BRANDS[option];
-  const guide: Parameters<typeof guideHref>[0] | null = option === "bank" ? null : option === "cashapp" ? "/guias/retirar-cash-app-bitcoin" : (`/guias/retirar-${option}` as Parameters<typeof guideHref>[0]);
+  const guide: Parameters<typeof guideHref>[0] | null = option === "bank" || option === "moneygram" ? null : option === "cashapp" ? "/guias/retirar-cash-app-bitcoin" : (`/guias/retirar-${option}` as Parameters<typeof guideHref>[0]);
   return <div style={tint(b.color)} className="grid gap-2 rounded-xl border-2 border-(--svc) bg-[color-mix(in_oklab,var(--svc)_8%,var(--card))] p-3">
     <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
       <img src={b.logo} alt="" width={40} height={40} className="size-10 rounded-xl ring-1 ring-border" />
@@ -47,7 +49,7 @@ export function WithdrawBrandHeader({ option, onChange, disabled }: { option: Wi
       <button type="button" onClick={onChange} disabled={disabled} className="shrink-0 rounded-full border border-border bg-background px-3 py-1 text-xs font-medium disabled:opacity-50">{t("Cambiar destino")}</button>
     </div>
     {<div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-      <span className="rounded-full bg-background px-2 py-0.5"><span className="text-muted-foreground">{t("Moneda")}:</span> <strong>{option === "bank" ? t("Dólares") : b.coin}</strong></span>
+      <span className="rounded-full bg-background px-2 py-0.5"><span className="text-muted-foreground">{t("Moneda")}:</span> <strong>{option === "bank" ? t("Dólares") : t(b.coin)}</strong></span>
       <span className="rounded-full bg-background px-2 py-0.5"><span className="text-muted-foreground">{t("Red")}:</span> <strong>{t(b.network)}</strong></span>
       {guide && <Link data-sofia="guide" to={guideHref(guide, lang)} target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 font-medium underline"><BookOpen size={13} />{t("Guía paso a paso")}</Link>}
     </div>}

@@ -265,3 +265,10 @@
 ## Tarjeta de regalo digital
 - [x] Presentación compartida para portada, envío y recepción; textos ES/EN sin cambiar custodia, permisos o firmas.
 - [x] 47 pruebas de regalos y portada aprobadas; portada ES/EN comprobada en celular y computadora, sin desbordes ni cambio a la portada principal. Recepción y activación con dinero real no verificadas: requieren regalo y sesión Privy autorizados.
+
+## Efectivo con MoneyGram
+- [x] Retirar → MoneyGram (efectivo en tienda) y Depositar → «Depositar efectivo», ventana oficial de MoneyGram, firma de la billetera y avisos por Telegram; visible solo para el operador mientras la llave sea de prueba.
+- [x] Receptor de avisos verificado en `/api/public/moneygram/webhook`; 17 pruebas de reglas y recorrido pasan.
+- [ ] Guardar la llave secreta de prueba (MONEYGRAM_SECRET_KEY): espera al usuario.
+- [ ] Probar un retiro y un depósito de prueba con la llave: no verificado contra MoneyGram todavía.
+- [ ] Registrar el aviso con el dominio propio, aprobar KYB y cambiar a la llave real: espera a MoneyGram.
