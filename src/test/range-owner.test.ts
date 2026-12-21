@@ -11,7 +11,8 @@ const account = (owner: PublicKey, program = DLMM) => {
 
 describe("range alert times are limited to the caller's own positions", () => {
   const me = Keypair.generate().publicKey, other = Keypair.generate().publicKey;
-  const [mine, theirs, fake, missing] = [0, 1, 2, 3].map(() => Keypair.generate().publicKey.toBase58());
+  const id = () => Keypair.generate().publicKey.toBase58();
+  const mine = id(), theirs = id(), fake = id(), missing = id();
 
   it("drops positions owned by another wallet, by another program, or not found", () => {
     const infos = [account(me), account(other), account(me, Keypair.generate().publicKey), null];
