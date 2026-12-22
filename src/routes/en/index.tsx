@@ -3,8 +3,8 @@ import { langLinks } from "@/lib/seo-lang";
 import { shareMeta } from "@/lib/share-meta";
 import { Landing } from "../index";
 
-const TITLE = "Bóveda Market — Earn dollar interest without trading";
-const DESC = "Explore vaults to earn variable interest with digital dollars without trading. Bóveda Market does not hold your funds; you can lose capital.";
+const TITLE = "Bóveda Market — Build your Bitcoin reserve and earn interest";
+const DESC = "Build your personal Bitcoin reserve in minutes. Earn variable interest with Autopilot and keep control of your funds. You can lose capital.";
 export const Route = createFileRoute("/en/")({ staticData: { sitemap: true },
   head: () => ({ meta: [
     { title: TITLE }, { name: "description", content: DESC },
