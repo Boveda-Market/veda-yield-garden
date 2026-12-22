@@ -37,13 +37,13 @@ export function VisitorBtcChart({ coin = "btc" }: { coin?: ChartCoin } = {}) {
   const color = up ? "var(--primary)" : "var(--destructive)";
   const cap = coin !== "btc" || btc?.marketCap == null ? null : btc.marketCap >= 1e12 ? `$${(btc.marketCap / 1e12).toLocaleString("es-MX", { maximumFractionDigits: 2 })} ${t("billones")}` : `$${Math.round(btc.marketCap / 1e9).toLocaleString("es-MX")} ${t("mil millones")}`;
   return <section aria-label={`${t("Gráfica de")} ${name}`} className="mt-2 rounded-3xl border border-border bg-card p-4" data-testid="visitor-btc-chart">
-    <div className="flex items-center gap-2">
+    <Link to="/app" hash={`open-${coin}`} className="flex min-h-11 items-center gap-2 rounded-lg transition active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2">
       <TokenIcon symbol={symbol} size={32} />
       <div className="min-w-0 flex-1">
         <p className="font-display text-sm font-bold">{name} <span className="font-normal text-muted-foreground">· {t("últimos 7 días")}</span></p>
         {cap && <p className="text-[11px] text-muted-foreground">{t("Valor de mercado")}: {cap}</p>}
       </div>
-    </div>
+    </Link>
     {pts.some((c) => c.source === "coinbase") && <p className="mt-1 text-[11px] text-muted-foreground">{locale.startsWith("en") ? "Coinbase reference price" : "Precio de referencia de Coinbase"}</p>}
     <p className="mt-2 flex items-center gap-2">
       <span className="font-display text-2xl font-extrabold tabular-nums">{live ? formatCoinPrice(last) : "…"}</span>
