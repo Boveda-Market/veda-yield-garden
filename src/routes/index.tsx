@@ -164,7 +164,7 @@ export function Landing({ variant }: { variant?: number } = {}) {
         <h2 className="mt-2 font-display text-2xl font-bold">{t("90 días para conocer Bóveda con confianza")}</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6">{t("Abre tu primera bóveda inteligente y descubre cómo funciona tu reserva y sus intereses variables.")}</p>
         <p className="mt-3 max-w-2xl text-sm leading-6">{t("Si no te convence, dentro de los primeros 90 días puedes cerrar todas tus bóvedas y vender el 100% de tu saldo en dólares mediante Coinbase desde Billetera. Te devolvemos el 100% del cargo de activación y no cobramos tarifa de retiro de Bóveda.")}</p>
-        <p className="mt-3 max-w-2xl text-xs leading-5 text-muted-foreground">{t("Solo para la primera activación. Las transferencias a otras billeteras, servicios o personas anulan la oferta. No cubre pérdidas del mercado ni cargos de Coinbase, conversión o red.")}</p>
+        <p className="mt-3 max-w-2xl text-xs leading-5 text-muted-foreground">{t("Solo para la primera activación. Las transferencias a otras billeteras, servicios o personas anulan la oferta. No cubre pérdidas del mercado ni cargos de Coinbase, conversión o red. Tu reserva también está expuesta a la ")}<Link to={lang === "en" ? "/en/blog/defi-safety-impermanent-loss-wallet-keys" : "/blog/seguridad-defi-perdida-impermanente-llaves"} className="font-medium text-primary underline underline-offset-4">{t("pérdida impermanente")}</Link>{t(": el valor de tu dinero puede bajar si el precio de los tokens cambia mientras está en la bóveda.")}</p>
       </section>}
 
       <section aria-label={t("Cómo abrir tu bóveda en 4 pasos")} className="mb-4 py-8">

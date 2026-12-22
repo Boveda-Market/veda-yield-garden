@@ -8,7 +8,9 @@ export const homeSections: Record<string, string> = {
   "90 días para conocer Bóveda con confianza": "90 days to get to know Bóveda with confidence",
   "Abre tu primera bóveda inteligente y descubre cómo funciona tu reserva y sus intereses variables.": "Open your first smart vault and discover how your reserve and its variable interest work.",
   "Si no te convence, dentro de los primeros 90 días puedes cerrar todas tus bóvedas y vender el 100% de tu saldo en dólares mediante Coinbase desde Billetera. Te devolvemos el 100% del cargo de activación y no cobramos tarifa de retiro de Bóveda.": "If it's not for you, within the first 90 days you can close all your vaults and sell 100% of your dollar balance through Coinbase from Wallet. We return 100% of your activation fee and charge no Bóveda withdrawal fee.",
-  "Solo para la primera activación. Las transferencias a otras billeteras, servicios o personas anulan la oferta. No cubre pérdidas del mercado ni cargos de Coinbase, conversión o red.": "Only for your first activation. Transfers to other wallets, services or people void the offer. It does not cover market losses or Coinbase, conversion or network charges.",
+  "Solo para la primera activación. Las transferencias a otras billeteras, servicios o personas anulan la oferta. No cubre pérdidas del mercado ni cargos de Coinbase, conversión o red. Tu reserva también está expuesta a la ": "Only for your first activation. Transfers to other wallets, services or people void the offer. It does not cover market losses or Coinbase, conversion or network charges. Your reserve is also exposed to ",
+  "pérdida impermanente": "impermanent loss",
+  ": el valor de tu dinero puede bajar si el precio de los tokens cambia mientras está en la bóveda.": ": the value of your money can fall if the price of the tokens changes while it is in the vault.",
   "Ver condiciones de la prueba de 90 días": "View the 90-day trial terms",
 
   "¿Cansado de mirar gráficas todo el día?": "Tired of watching charts all day?",
