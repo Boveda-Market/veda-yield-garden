@@ -297,7 +297,7 @@ export function PredictLive({ round, chart }: { round: LiveRound | null; chart?:
           {play && inRange && !review && <dl aria-label={t("Cotización en vivo")} className="mt-3 grid gap-1.5 rounded-xl bg-muted p-3 text-sm">
             <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground"><span className={`h-1.5 w-1.5 rounded-full bg-live ${activationQ.isFetching ? "animate-pulse" : ""}`} />{t("Cotización en vivo")}</p>
             <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Tu jugada")}</dt><dd className="tabular-nums">${usdc(play.stake)}</dd></div>
-            {play.fee > 0n && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Activación de cuenta digital (única vez)")}</dt><dd className="tabular-nums">+${usdc(play.fee)}</dd></div>}
+            {play.fee > 0n && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Activación de cuenta digital")}</dt><dd className="tabular-nums">+${usdc(play.fee)}</dd></div>}
             {play.reserve > 0n && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Reserva de operaciones")}</dt><dd className="tabular-nums">+${usdc(play.reserve)}</dd></div>}
             <div className="flex justify-between gap-3 border-t border-border pt-1.5"><dt className="font-semibold">{t("Total necesario")}</dt><dd className="font-display text-lg font-bold tabular-nums">~${usdc(play.total)}</dd></div>
             <p className="text-[11px] leading-4 text-muted-foreground">{t("Estimado con el precio actual de la red. La activación se cobra solo la primera vez.")}</p>
