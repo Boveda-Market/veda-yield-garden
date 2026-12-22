@@ -22,6 +22,17 @@ beforeEach(() => { localStorage.clear(); sessionStorage.clear(); vi.clearAllMock
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 const flight = () => act(() => { vi.advanceTimersByTime(620); });
 describe("Bitcoin onboarding without financial authority", () => {
+  it("opens and closes reserve help without changing the funding amount or signing", () => {
+    const vault = VAULTS.find((v) => v.id === "btc");
+    if (!vault) throw new Error("Missing Bitcoin vault");
+    render(<BovedaSessionContext.Provider value={session}><FirstDepositSteps vault={vault} amount="20" setAmount={vi.fn()} fee={5_000_000n} reserve={3_970_000n} onClose={vi.fn()} /></BovedaSessionContext.Provider>);
+    fireEvent.click(screen.getByRole("button", { name: "Reserva de operaciones. ¿Qué significa?" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("otra cubre pequeños gastos de operaciones que no se devuelven");
+    fireEvent.click(screen.getByRole("button", { name: /^Cerrar$/ }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByText("$28.97", { exact: true })).toBeVisible();
+    expect(session.signAndSend).not.toHaveBeenCalled();
+  });
   it.each([0n, 3_970_000n])("continues to funding after a verified account is ready, retaining $20 with reserve %s", (reserve) => {
     const vault = VAULTS.find((v) => v.id === "btc");
     if (!vault) throw new Error("Missing Bitcoin vault");

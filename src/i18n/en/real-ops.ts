@@ -1,4 +1,6 @@
 export const realOps: Record<string, string> = {
+  "Es SOL, la moneda que se usa para abrir y operar tu bóveda. Una parte se aparta como garantía y vuelve a tu billetera al cerrar la bóveda; otra cubre pequeños gastos de operaciones que no se devuelven.": "It is SOL, the coin used to open and operate your vault. Part is set aside as a deposit and returns to your wallet when you close the vault; the rest covers small operating costs that are not refunded.",
+  "Solo recargas lo que falta. Si ya tienes suficiente reserva, no necesitas añadir más. Es independiente del cargo de activación.": "You only top up what is missing. If you already have enough reserve, you do not need to add more. It is separate from the activation fee.",
   "Cargo de activación": "Activation fee",
   "Las transferencias a otras billeteras, servicios o personas anulan la oferta. No cubre pérdidas del mercado ni cargos de Coinbase, conversión o red.": "Transfers to other wallets, services or people void the offer. It does not cover market losses or Coinbase, conversion or network charges.",
   "Selecciona una wallet": "Select a wallet",

@@ -37,6 +37,7 @@ import { depositQuote, QUOTE_PRESETS } from "@/lib/deposit-quote";
 import { fetchPoolStats, coinLabel } from "@/lib/pool-stats";
 import { formatCoinPrice } from "@/lib/format-price";
 import { FirstDepositSteps, StepDots } from "@/components/first-deposit-steps";
+import { OperationsReserveHelp } from "@/components/operations-reserve-help";
 import { DepositAutopilot } from "@/components/deposit-autopilot";
 import { hasOwnFunds } from "@/lib/explore-state";
 import { FIRST_DEPOSIT_DEFAULT } from "@/lib/first-deposit";
@@ -158,7 +159,7 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
       <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Depósito")}</dt><dd className="tabular-nums">{usd(quote.net)}</dd></div>
       {activationPending ? <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Activación y reserva")}</dt><dd className="text-muted-foreground">{t("Calculando…")}</dd></div> : <>
       {quote.fee > 0n && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Activación de cuenta digital")}</dt><dd className="tabular-nums">{quote.onTop ? "+" : "−"}{usd(quote.fee)}</dd></div>}
-      {quote.reserve > 0n && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Reserva de operaciones")}</dt><dd className="tabular-nums">{quote.onTop ? "+" : "−"}{usd(quote.reserve)}</dd></div>}
+      {quote.reserve > 0n && <div className="flex items-center justify-between gap-3"><dt className="min-w-0 text-muted-foreground"><OperationsReserveHelp /></dt><dd className="shrink-0 tabular-nums">{quote.onTop ? "+" : "−"}{usd(quote.reserve)}</dd></div>}
       {quote.fee === 0n && quote.reserve === 0n && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Activación")}</dt><dd className="font-semibold text-primary">{t("Gratis")}</dd></div>}
       </>}
       {quote.swapCost > 0n ? <div className="grid gap-1.5 rounded-lg border border-border bg-background/60 p-3">
