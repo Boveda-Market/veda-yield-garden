@@ -77,7 +77,7 @@ export function VaultCatalogWelcome({ onOpenBitcoin }: { onOpenBitcoin: () => vo
     <Button variant="ghost" size="icon" className="absolute right-1 top-1 size-11 text-sofia-text" aria-label={t("Cerrar bienvenida de Sofía")} onClick={dismiss}><X size={18} /></Button>
     <div className="flex items-start gap-3 pr-7">
       <span className="sofia-fab grid size-11 shrink-0 place-items-center rounded-full text-sofia-foreground ring-1 ring-sofia-glow/50" aria-hidden><Headset size={20} /></span>
-      <div className="min-w-0"><p className="font-display font-bold">{t("¡Hola! Soy Sofía")}</p><p className="mt-0.5 text-sm text-muted-foreground">{t("Soy tu asistente con inteligencia artificial en Bóveda Market. Mi trabajo es asistirte y resolver cualquier imprevisto: si una transacción se interrumpe o tienes preguntas de seguridad, estoy aquí para que operes con total tranquilidad. Puedes recorrer la app sin cuenta.")}</p></div>
+      <div className="min-w-0"><p className="font-display font-bold">{t("¡Hola! Soy Sofía")}</p><p className="mt-0.5 text-sm text-muted-foreground">{t("Soy tu asistente en Bóveda Market.\u00a0")}</p></div>
     </div>
     <Button className="sofia-fab mt-3 w-full font-bold text-sofia-foreground" onClick={() => setOpen(true)}><Compass size={16} />{t("Hacer el tour con Sofía")}</Button>
     <SofiaTour open={open} onClose={closeTour} />
