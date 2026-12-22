@@ -13,7 +13,7 @@ export function VisitorWallet() {
     <h1 className="font-display text-3xl font-semibold">{t("Billetera")}</h1>
     <WalletJourneyWelcome />
     <WalletActionGrid onQr={() => setLogin(true)}>
-      <ActionTile icon={CreditCard} label={t("Depositar dólares")} onClick={() => setLogin(true)} />
+      <ActionTile icon={CreditCard} label={t("Depositar USDC")} onClick={() => setLogin(true)} />
       <ActionTile icon={Banknote} label={t("Retirar")} onClick={() => setLogin(true)} />
       <ActionTile icon={Vault} label={t("Bóvedas")} to="/app" />
       <ActionTile icon={Send} label={t("Enviar")} onClick={() => setLogin(true)} />
