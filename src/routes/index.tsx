@@ -163,7 +163,7 @@ export function Landing({ variant }: { variant?: number } = {}) {
         <p className="flex items-center gap-2 text-xs font-semibold text-primary"><ShieldCheck size={16} aria-hidden="true" />{t("Exclusiva para salidas por Coinbase")}</p>
         <h2 className="mt-2 font-display text-2xl font-bold">{t("90 días para conocer Bóveda con confianza")}</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6">{t("Abre tu primera bóveda inteligente y descubre cómo funciona tu reserva y sus intereses variables.")}</p>
-        <p className="mt-3 max-w-2xl text-sm leading-6">{t("Si no te convence, dentro de los primeros 90 días puedes cerrar todas tus bóvedas y vender el 100% de tu saldo en dólares mediante Coinbase desde Billetera. Te devolvemos los $5 de la primera activación y no cobramos tarifa de retiro de Bóveda.")}</p>
+        <p className="mt-3 max-w-2xl text-sm leading-6">{t("Si no te convence, dentro de los primeros 90 días puedes cerrar todas tus bóvedas y vender el 100% de tu saldo en dólares mediante Coinbase desde Billetera. Te devolvemos el 100% del cargo de activación y no cobramos tarifa de retiro de Bóveda.")}</p>
         <p className="mt-3 max-w-2xl text-xs leading-5 text-muted-foreground">{t("Solo para la primera activación. Las transferencias a otras billeteras, servicios o personas anulan la oferta. No cubre pérdidas del mercado ni cargos de Coinbase, conversión o red.")}</p>
         <Link to={lang === "en" ? "/en/terms" : "/terminos"} hash="prueba-90-dias" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">{t("Ver condiciones de la prueba de 90 días")}<ArrowRight size={14} className="ml-1" aria-hidden="true" /></Link>
       </section>}
