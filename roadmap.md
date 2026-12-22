@@ -277,3 +277,8 @@
 - [x] Artículo ES/EN con entrada y salida Coinbase, disponibilidad por país/cuenta sin lista fija engañosa, riesgos, portada editorial y enlaces válidos.
 - [x] Blog → artículo, portada cargada, metadatos, seis enlaces internos y guía de retiro comprobados en ES móvil/EN escritorio sin errores; cinco pruebas de portadas pasan y compilación correcta.
 - [x] Solicitar publicación por autorización del usuario; finalización del despliegue no comprobada.
+
+## Guía: Coinbase no disponible
+- [x] Guía ES/EN en tres pasos, fuente oficial sobre redes, disponibilidad condicionada y enlaces recíprocos al artículo de exchanges.
+- [x] Artículo → guía, índice → guía y retiro comprobados ES celular/EN escritorio; cinco enlaces internos por idioma, canonical y descripción correctos; sin desbordes ni errores, compilación correcta.
+- [ ] Publicación autorizada: solicitar despliegue y confirmar disponibilidad pública.

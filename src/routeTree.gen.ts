@@ -168,6 +168,7 @@ import { Route as GuiasIndexRouteImport } from './routes/guias/index'
 import { Route as GuiasBitcoinCashAppBovedaRouteImport } from './routes/guias/bitcoin-cash-app-boveda'
 import { Route as GuiasBitcoinCoinbaseCashAppRouteImport } from './routes/guias/bitcoin-coinbase-cash-app'
 import { Route as GuiasBovedasAltoRendimientoRouteImport } from './routes/guias/bovedas-alto-rendimiento'
+import { Route as GuiasCoinbaseNoDisponibleRouteImport } from './routes/guias/coinbase-no-disponible'
 import { Route as GuiasComoTraerBitcoinRouteImport } from './routes/guias/como-traer-bitcoin'
 import { Route as GuiasGanarInteresesBitcoinRouteImport } from './routes/guias/ganar-intereses-bitcoin'
 import { Route as GuiasInvertirSinEstafasRouteImport } from './routes/guias/invertir-sin-estafas'
@@ -295,6 +296,7 @@ import { Route as EnGuidesAvoidInvestmentScamsRouteImport } from './routes/en/gu
 import { Route as EnGuidesBitcoinCoinbaseCashAppRouteImport } from './routes/en/guides/bitcoin-coinbase-cash-app'
 import { Route as EnGuidesBringYourOwnCoinsRouteImport } from './routes/en/guides/bring-your-own-coins'
 import { Route as EnGuidesCashAppBitcoinToVaultRouteImport } from './routes/en/guides/cash-app-bitcoin-to-vault'
+import { Route as EnGuidesCoinbaseUnavailableRouteImport } from './routes/en/guides/coinbase-unavailable'
 import { Route as EnGuidesEarnInterestOnBitcoinRouteImport } from './routes/en/guides/earn-interest-on-bitcoin'
 import { Route as EnGuidesGetBitcoinBackRouteImport } from './routes/en/guides/get-bitcoin-back'
 import { Route as EnGuidesHighYieldVaultsRouteImport } from './routes/en/guides/high-yield-vaults'
@@ -1222,6 +1224,12 @@ const GuiasBovedasAltoRendimientoRoute =
     path: '/guias/bovedas-alto-rendimiento',
     getParentRoute: () => rootRouteImport,
   } as any)
+const GuiasCoinbaseNoDisponibleRoute =
+  GuiasCoinbaseNoDisponibleRouteImport.update({
+    id: '/guias/coinbase-no-disponible',
+    path: '/guias/coinbase-no-disponible',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const GuiasComoTraerBitcoinRoute = GuiasComoTraerBitcoinRouteImport.update({
   id: '/guias/como-traer-bitcoin',
   path: '/guias/como-traer-bitcoin',
@@ -1963,6 +1971,12 @@ const EnGuidesCashAppBitcoinToVaultRoute =
     path: '/en/guides/cash-app-bitcoin-to-vault',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnGuidesCoinbaseUnavailableRoute =
+  EnGuidesCoinbaseUnavailableRouteImport.update({
+    id: '/en/guides/coinbase-unavailable',
+    path: '/en/guides/coinbase-unavailable',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnGuidesEarnInterestOnBitcoinRoute =
   EnGuidesEarnInterestOnBitcoinRouteImport.update({
     id: '/en/guides/earn-interest-on-bitcoin',
@@ -2360,6 +2374,7 @@ export interface FileRoutesByFullPath {
   '/guias/bitcoin-cash-app-boveda': typeof GuiasBitcoinCashAppBovedaRoute
   '/guias/bitcoin-coinbase-cash-app': typeof GuiasBitcoinCoinbaseCashAppRoute
   '/guias/bovedas-alto-rendimiento': typeof GuiasBovedasAltoRendimientoRoute
+  '/guias/coinbase-no-disponible': typeof GuiasCoinbaseNoDisponibleRoute
   '/guias/como-traer-bitcoin': typeof GuiasComoTraerBitcoinRoute
   '/guias/ganar-intereses-bitcoin': typeof GuiasGanarInteresesBitcoinRoute
   '/guias/invertir-sin-estafas': typeof GuiasInvertirSinEstafasRoute
@@ -2488,6 +2503,7 @@ export interface FileRoutesByFullPath {
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
   '/en/guides/bring-your-own-coins': typeof EnGuidesBringYourOwnCoinsRoute
   '/en/guides/cash-app-bitcoin-to-vault': typeof EnGuidesCashAppBitcoinToVaultRoute
+  '/en/guides/coinbase-unavailable': typeof EnGuidesCoinbaseUnavailableRoute
   '/en/guides/earn-interest-on-bitcoin': typeof EnGuidesEarnInterestOnBitcoinRoute
   '/en/guides/get-bitcoin-back': typeof EnGuidesGetBitcoinBackRoute
   '/en/guides/high-yield-vaults': typeof EnGuidesHighYieldVaultsRoute
@@ -2690,6 +2706,7 @@ export interface FileRoutesByTo {
   '/guias/bitcoin-cash-app-boveda': typeof GuiasBitcoinCashAppBovedaRoute
   '/guias/bitcoin-coinbase-cash-app': typeof GuiasBitcoinCoinbaseCashAppRoute
   '/guias/bovedas-alto-rendimiento': typeof GuiasBovedasAltoRendimientoRoute
+  '/guias/coinbase-no-disponible': typeof GuiasCoinbaseNoDisponibleRoute
   '/guias/como-traer-bitcoin': typeof GuiasComoTraerBitcoinRoute
   '/guias/ganar-intereses-bitcoin': typeof GuiasGanarInteresesBitcoinRoute
   '/guias/invertir-sin-estafas': typeof GuiasInvertirSinEstafasRoute
@@ -2818,6 +2835,7 @@ export interface FileRoutesByTo {
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
   '/en/guides/bring-your-own-coins': typeof EnGuidesBringYourOwnCoinsRoute
   '/en/guides/cash-app-bitcoin-to-vault': typeof EnGuidesCashAppBitcoinToVaultRoute
+  '/en/guides/coinbase-unavailable': typeof EnGuidesCoinbaseUnavailableRoute
   '/en/guides/earn-interest-on-bitcoin': typeof EnGuidesEarnInterestOnBitcoinRoute
   '/en/guides/get-bitcoin-back': typeof EnGuidesGetBitcoinBackRoute
   '/en/guides/high-yield-vaults': typeof EnGuidesHighYieldVaultsRoute
@@ -3021,6 +3039,7 @@ export interface FileRoutesById {
   '/guias/bitcoin-cash-app-boveda': typeof GuiasBitcoinCashAppBovedaRoute
   '/guias/bitcoin-coinbase-cash-app': typeof GuiasBitcoinCoinbaseCashAppRoute
   '/guias/bovedas-alto-rendimiento': typeof GuiasBovedasAltoRendimientoRoute
+  '/guias/coinbase-no-disponible': typeof GuiasCoinbaseNoDisponibleRoute
   '/guias/como-traer-bitcoin': typeof GuiasComoTraerBitcoinRoute
   '/guias/ganar-intereses-bitcoin': typeof GuiasGanarInteresesBitcoinRoute
   '/guias/invertir-sin-estafas': typeof GuiasInvertirSinEstafasRoute
@@ -3149,6 +3168,7 @@ export interface FileRoutesById {
   '/en/guides/bitcoin-coinbase-cash-app': typeof EnGuidesBitcoinCoinbaseCashAppRoute
   '/en/guides/bring-your-own-coins': typeof EnGuidesBringYourOwnCoinsRoute
   '/en/guides/cash-app-bitcoin-to-vault': typeof EnGuidesCashAppBitcoinToVaultRoute
+  '/en/guides/coinbase-unavailable': typeof EnGuidesCoinbaseUnavailableRoute
   '/en/guides/earn-interest-on-bitcoin': typeof EnGuidesEarnInterestOnBitcoinRoute
   '/en/guides/get-bitcoin-back': typeof EnGuidesGetBitcoinBackRoute
   '/en/guides/high-yield-vaults': typeof EnGuidesHighYieldVaultsRoute
@@ -3353,6 +3373,7 @@ export interface FileRouteTypes {
     | '/guias/bitcoin-cash-app-boveda'
     | '/guias/bitcoin-coinbase-cash-app'
     | '/guias/bovedas-alto-rendimiento'
+    | '/guias/coinbase-no-disponible'
     | '/guias/como-traer-bitcoin'
     | '/guias/ganar-intereses-bitcoin'
     | '/guias/invertir-sin-estafas'
@@ -3481,6 +3502,7 @@ export interface FileRouteTypes {
     | '/en/guides/bitcoin-coinbase-cash-app'
     | '/en/guides/bring-your-own-coins'
     | '/en/guides/cash-app-bitcoin-to-vault'
+    | '/en/guides/coinbase-unavailable'
     | '/en/guides/earn-interest-on-bitcoin'
     | '/en/guides/get-bitcoin-back'
     | '/en/guides/high-yield-vaults'
@@ -3683,6 +3705,7 @@ export interface FileRouteTypes {
     | '/guias/bitcoin-cash-app-boveda'
     | '/guias/bitcoin-coinbase-cash-app'
     | '/guias/bovedas-alto-rendimiento'
+    | '/guias/coinbase-no-disponible'
     | '/guias/como-traer-bitcoin'
     | '/guias/ganar-intereses-bitcoin'
     | '/guias/invertir-sin-estafas'
@@ -3811,6 +3834,7 @@ export interface FileRouteTypes {
     | '/en/guides/bitcoin-coinbase-cash-app'
     | '/en/guides/bring-your-own-coins'
     | '/en/guides/cash-app-bitcoin-to-vault'
+    | '/en/guides/coinbase-unavailable'
     | '/en/guides/earn-interest-on-bitcoin'
     | '/en/guides/get-bitcoin-back'
     | '/en/guides/high-yield-vaults'
@@ -4013,6 +4037,7 @@ export interface FileRouteTypes {
     | '/guias/bitcoin-cash-app-boveda'
     | '/guias/bitcoin-coinbase-cash-app'
     | '/guias/bovedas-alto-rendimiento'
+    | '/guias/coinbase-no-disponible'
     | '/guias/como-traer-bitcoin'
     | '/guias/ganar-intereses-bitcoin'
     | '/guias/invertir-sin-estafas'
@@ -4141,6 +4166,7 @@ export interface FileRouteTypes {
     | '/en/guides/bitcoin-coinbase-cash-app'
     | '/en/guides/bring-your-own-coins'
     | '/en/guides/cash-app-bitcoin-to-vault'
+    | '/en/guides/coinbase-unavailable'
     | '/en/guides/earn-interest-on-bitcoin'
     | '/en/guides/get-bitcoin-back'
     | '/en/guides/high-yield-vaults'
@@ -4344,6 +4370,7 @@ export interface RootRouteChildren {
   GuiasBitcoinCashAppBovedaRoute: typeof GuiasBitcoinCashAppBovedaRoute
   GuiasBitcoinCoinbaseCashAppRoute: typeof GuiasBitcoinCoinbaseCashAppRoute
   GuiasBovedasAltoRendimientoRoute: typeof GuiasBovedasAltoRendimientoRoute
+  GuiasCoinbaseNoDisponibleRoute: typeof GuiasCoinbaseNoDisponibleRoute
   GuiasComoTraerBitcoinRoute: typeof GuiasComoTraerBitcoinRoute
   GuiasGanarInteresesBitcoinRoute: typeof GuiasGanarInteresesBitcoinRoute
   GuiasInvertirSinEstafasRoute: typeof GuiasInvertirSinEstafasRoute
@@ -4472,6 +4499,7 @@ export interface RootRouteChildren {
   EnGuidesBitcoinCoinbaseCashAppRoute: typeof EnGuidesBitcoinCoinbaseCashAppRoute
   EnGuidesBringYourOwnCoinsRoute: typeof EnGuidesBringYourOwnCoinsRoute
   EnGuidesCashAppBitcoinToVaultRoute: typeof EnGuidesCashAppBitcoinToVaultRoute
+  EnGuidesCoinbaseUnavailableRoute: typeof EnGuidesCoinbaseUnavailableRoute
   EnGuidesEarnInterestOnBitcoinRoute: typeof EnGuidesEarnInterestOnBitcoinRoute
   EnGuidesGetBitcoinBackRoute: typeof EnGuidesGetBitcoinBackRoute
   EnGuidesHighYieldVaultsRoute: typeof EnGuidesHighYieldVaultsRoute
@@ -5633,6 +5661,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuiasBovedasAltoRendimientoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guias/coinbase-no-disponible': {
+      id: '/guias/coinbase-no-disponible'
+      path: '/guias/coinbase-no-disponible'
+      fullPath: '/guias/coinbase-no-disponible'
+      preLoaderRoute: typeof GuiasCoinbaseNoDisponibleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guias/como-traer-bitcoin': {
       id: '/guias/como-traer-bitcoin'
       path: '/guias/como-traer-bitcoin'
@@ -6522,6 +6557,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnGuidesCashAppBitcoinToVaultRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/guides/coinbase-unavailable': {
+      id: '/en/guides/coinbase-unavailable'
+      path: '/en/guides/coinbase-unavailable'
+      fullPath: '/en/guides/coinbase-unavailable'
+      preLoaderRoute: typeof EnGuidesCoinbaseUnavailableRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/guides/earn-interest-on-bitcoin': {
       id: '/en/guides/earn-interest-on-bitcoin'
       path: '/en/guides/earn-interest-on-bitcoin'
@@ -7031,6 +7073,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuiasBitcoinCashAppBovedaRoute: GuiasBitcoinCashAppBovedaRoute,
   GuiasBitcoinCoinbaseCashAppRoute: GuiasBitcoinCoinbaseCashAppRoute,
   GuiasBovedasAltoRendimientoRoute: GuiasBovedasAltoRendimientoRoute,
+  GuiasCoinbaseNoDisponibleRoute: GuiasCoinbaseNoDisponibleRoute,
   GuiasComoTraerBitcoinRoute: GuiasComoTraerBitcoinRoute,
   GuiasGanarInteresesBitcoinRoute: GuiasGanarInteresesBitcoinRoute,
   GuiasInvertirSinEstafasRoute: GuiasInvertirSinEstafasRoute,
@@ -7217,6 +7260,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnGuidesBitcoinCoinbaseCashAppRoute: EnGuidesBitcoinCoinbaseCashAppRoute,
   EnGuidesBringYourOwnCoinsRoute: EnGuidesBringYourOwnCoinsRoute,
   EnGuidesCashAppBitcoinToVaultRoute: EnGuidesCashAppBitcoinToVaultRoute,
+  EnGuidesCoinbaseUnavailableRoute: EnGuidesCoinbaseUnavailableRoute,
   EnGuidesEarnInterestOnBitcoinRoute: EnGuidesEarnInterestOnBitcoinRoute,
   EnGuidesGetBitcoinBackRoute: EnGuidesGetBitcoinBackRoute,
   EnGuidesHighYieldVaultsRoute: EnGuidesHighYieldVaultsRoute,
