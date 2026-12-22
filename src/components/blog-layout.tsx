@@ -26,8 +26,8 @@ export const POSTS = [
     category: "Seguridad", categoryEn: "Security",
     title: "¿Qué es un exchange cripto y cómo elegir uno seguro en Latinoamérica?",
     titleEn: "What Is a Crypto Exchange and How Do You Choose a Safe One in Latin America?",
-    desc: "Seis señales para evaluar un exchange, por qué Bóveda recomienda Coinbase y cómo usarlo de entrada y salida para tus dólares digitales, según tu país y cuenta.",
-    descEn: "Six checks for evaluating an exchange, why Bóveda recommends Coinbase and how to use it to add and withdraw digital dollars, depending on your country and account.",
+    desc: "Seis señales para elegir un exchange seguro y usar Coinbase como entrada y salida de stablecoins como USDC, según tu país y cuenta.",
+    descEn: "Six checks for choosing a safe exchange and using Coinbase to add and withdraw stablecoins such as USDC, depending on your country and account.",
   },
   {
     to: "/blog/meteora-directo-vs-boveda", toEn: "/en/blog/meteora-direct-vs-boveda", date: "2026-12-19", minutes: 7, author: "sofia",
