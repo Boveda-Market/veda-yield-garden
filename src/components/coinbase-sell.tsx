@@ -10,7 +10,7 @@ import { USDC_MINT, buildTransfer, readTokenBalance, toBaseUnits } from "@/lib/w
 import { tierPercent, withdrawFee } from "@/lib/fees";
 import { holdSessionForExternalFlow } from "@/components/idle-logout";
 import { coinbaseSellStatus, startCoinbaseSell } from "@/lib/coinbase-offramp.functions";
-import { prepareTrialExit, settleTrialExit, trialOffer } from "@/lib/activation-trial.functions";
+import { prepareTrialExit, settleTrialExit } from "@/lib/activation-trial.functions";
 
 export const SELL_FLAG = "boveda:cb-sell-pending";
 export const sellFlagActive = () => { try { const v = Number(localStorage.getItem(SELL_FLAG)); return v > 0 && Date.now() - v < 15 * 60_000; } catch { return false; } };
@@ -32,11 +32,8 @@ export function CoinbaseSell({ wallet, onReadyChange }: { wallet: string; onRead
   const statusFn = useServerFn(coinbaseSellStatus);
   const trialFn = useServerFn(prepareTrialExit);
   const settleFn = useServerFn(settleTrialExit);
-  const offerFn = useServerFn(trialOffer);
-  const [offer, setOffer] = useState(false);
   const [trial, setTrial] = useState<TrialExit | null>(null);
   const [refunded, setRefunded] = useState<bigint | null>(null);
-  useEffect(() => { void offerFn().then((r) => setOffer(r.open)).catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [phase, setPhase] = useState<"idle" | "opening" | "waiting" | "ready" | "sending" | "done">("idle");
   const [sell, setSell] = useState<Sell | null>(null);
   const [sig, setSig] = useState<string | null>(null);
@@ -142,7 +139,6 @@ export function CoinbaseSell({ wallet, onReadyChange }: { wallet: string; onRead
     </div>
     {blocked && <p role="status" className="text-xs text-muted-foreground">{"wait" in blocked ? t("Tu salida sin costo ya está en curso. Espera un minuto y vuelve a intentarlo.") : t(blocked.failed)}</p>}
     {blocked && <Button variant="outline" size="sm" onClick={() => void checkTrial(sell.id)}>{t("Reintentar")}</Button>}
-    {offer && exit && "none" in exit && <p className="text-xs text-muted-foreground">{t("La oferta exige cerrar todas tus bóvedas y vender el 100% de tu saldo en dólares mediante Coinbase desde Billetera dentro de los primeros 90 días. No aplica a ventas parciales ni a transferencias a otras billeteras, servicios o personas.")}</p>}
     {short && <p className="text-xs text-muted-foreground">{t("Saldo disponible insuficiente para esta cantidad")}</p>}
     {error && <p role="alert" className="text-sm text-muted-foreground">{error}</p>}
     <Button data-sofia="confirm" disabled={short || phase === "sending" || !exit || !!blocked} onClick={() => void send()}>{phase === "sending" ? <LoaderCircle className="animate-spin" size={16} /> : <Send size={16} />}{phase === "sending" ? t("Firma en tu wallet…") : t("Confirmar retiro")}</Button>
@@ -152,7 +148,6 @@ export function CoinbaseSell({ wallet, onReadyChange }: { wallet: string; onRead
   return <div data-sofia-stop={phase !== "idle" ? "" : undefined} className="grid gap-2">
     <Button data-sofia="guide" onClick={() => void open()} disabled={phase === "opening" || phase === "waiting"}>{phase === "idle" ? <ExternalLink size={16} /> : <LoaderCircle className="animate-spin" size={16} />}{phase === "waiting" ? t("Termina en Coinbase y vuelve aquí…") : t("Retirar a mi saldo de Coinbase")}</Button>
     <p className="text-xs text-muted-foreground">{t("Tu saldo de Coinbase ya viene elegido: el dinero queda disponible al instante. Vuelve a Bóveda Market y confirma.")}</p>
-    {offer && <div className="rounded-lg border border-primary/40 bg-primary/10 p-2.5 text-xs leading-5"><p>{t("Tu prueba de confianza de 90 días es exclusiva para la venta de Coinbase desde Billetera. Si cierras todas tus bóvedas y vendes el 100% de tu saldo en dólares dentro del plazo, te devolvemos los $5 de la primera activación y no cobramos tarifa de retiro de Bóveda.")}</p><p className="mt-1 text-muted-foreground">{t("Las transferencias a otras billeteras, servicios o personas anulan la oferta. No cubre pérdidas del mercado ni cargos de Coinbase, conversión o red.")}</p></div>}
     {error && <p role="alert" className="text-sm text-muted-foreground">{error}</p>}
   </div>;
 }

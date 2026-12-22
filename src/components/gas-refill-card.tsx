@@ -147,7 +147,6 @@ export function ActivationCardView({ stage, onActivate, onAddFunds, onOpenVault,
     <h2 className="font-display text-xl font-semibold">{t("Activa tu cuenta")}</h2>
     <p className="mt-1 text-sm leading-6 text-foreground/85">{t("Preparamos tu billetera para invertir en bóvedas y hacer tus movimientos sin trabas.")}</p>
     <p className="mt-3 text-sm text-muted-foreground">{t("Total estimado")} <span className="ml-1 font-display text-2xl font-bold text-foreground">{total}</span></p>
-    {stage.refundable && <div className="mt-2 rounded-lg border border-primary/40 bg-background/60 p-2.5 text-xs leading-5 text-foreground/85"><p>{t("Prueba de confianza de 90 días · Exclusiva para salidas por Coinbase. Conoce tu primera bóveda inteligente: si no te convence, cierra todas tus bóvedas y vende el 100% de tu saldo en dólares por Coinbase desde Billetera dentro de ese plazo. Te devolvemos los $5 de activación y no cobramos tarifa de retiro de Bóveda.")}</p><p className="mt-1 text-muted-foreground">{t("Las transferencias a otras billeteras, servicios o personas anulan la oferta. No cubre pérdidas del mercado ni cargos de Coinbase, conversión o red.")}</p></div>}
     {stage.error && <SignalErrorCard className="mt-2" message={stage.error} />}
     <Button className="mt-4 h-12 w-full text-base font-bold" disabled={stage.totalMicro === null} onClick={onActivate}><Sparkles size={16} />{t("Activar cuenta")} ({total})</Button>
   </section>;

@@ -289,3 +289,5 @@
 ## Texto de la prueba de confianza
 - [x] Añadir la oferta exclusiva para salidas por Coinbase a la portada y aclarar activación, venta total y Términos en ES/EN; sin cambiar operaciones ni recordatorios.
 - [x] Portada y enlace a condiciones comprobados ES/EN en 390/1280 px, botón principal visible y sin desbordes; 54 pruebas existentes pasan y compilación correcta. Los avisos privados no se comprobaron con una sesión real; la venta real sigue pendiente.
+
+- [x] Oferta solo en portada y Términos: retirados los avisos promocionales de activación y Coinbase (también venta parcial) en ambos idiomas; cálculos y comprobantes intactos. Compilación correcta y portada/condiciones comprobadas en celular/escritorio. Avisos privados no comprobados con sesión real.
