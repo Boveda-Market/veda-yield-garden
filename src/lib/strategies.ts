@@ -33,7 +33,7 @@ export function strategyBudget(amount: string, charge: bigint, balance: bigint, 
   return { btc, trump, net: btc + trump, charge, total: btc + trump + charge, remainder: net - btc - trump, onTop };
 }
 
-/** Account activation only once; opening the second new vault is an additional vault. */
+/** Account activation only once; the second vault is free. */
 export function strategyActivationFees(hasOpen: boolean, pastPools: readonly string[], pools: readonly [string, string]) {
   const first = activationKind(hasOpen, pastPools, pools[0]);
   const second = activationKind(true, [...pastPools, pools[0]], pools[1]);

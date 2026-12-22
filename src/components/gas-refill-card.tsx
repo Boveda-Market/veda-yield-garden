@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { prepareGasRefill } from "@/lib/gas-refill.functions";
-import { activationShortfallMicro, ACTIVATION_FEE_MICRO, EXTRA_VAULT_FEE_MICRO, gasIsLow, type RefillTarget } from "@/lib/gas-refill";
+import { activationShortfallMicro, ACTIVATION_FEE_MICRO, gasIsLow, type RefillTarget } from "@/lib/gas-refill";
 import { MIN_USDC_MICRO, decimalToUnits, unitsToDecimal } from "@/lib/onboarding";
 import { getRealWallet } from "@/lib/solana.functions";
 
@@ -62,7 +62,7 @@ export function GasRefillCard({ sol, usdc, onDone, force, target }: Props) {
 
 export const PENDING_DEPOSIT_KEY = "boveda:pending-deposit";
 const money = (micro: bigint) => `$${(Number(micro) / 1e6).toFixed(2)}`;
-export type ActivationStage = { kind: "short"; missingMicro: bigint } | { kind: "ready"; totalMicro: bigint | null; error?: string; extraVault?: boolean; reopen?: "vault" | "account" } | { kind: "working" } | { kind: "done" };
+export type ActivationStage = { kind: "short"; missingMicro: bigint } | { kind: "ready"; totalMicro: bigint | null; error?: string; refundable?: boolean; reopen?: "vault" | "account" } | { kind: "working" } | { kind: "done" };
 
 /** First-time activation in one card: clean total → GTA6 wait → "Cuenta lista" that opens the GTA6 deposit. */
 function ActivationFlow({ usdc, wallet, prepare, signAndSend, onDone, fallback }: { usdc: bigint; wallet: string | null | undefined; prepare: ReturnType<typeof useServerFn<typeof prepareGasRefill>>; signAndSend: (tx: Uint8Array) => Promise<string>; onDone?: (() => void) | undefined; fallback: ReactNode }) {
@@ -74,6 +74,7 @@ function ActivationFlow({ usdc, wallet, prepare, signAndSend, onDone, fallback }
   const [total, setTotal] = useState<bigint | null>(null);
   // Accounts that already opened a vault before are not activated again: they get the plain reserve refill card.
   const [activated, setActivated] = useState(false);
+  const [refundable, setRefundable] = useState(false);
   // Real need = live market reserve cost + activation fee + $1 first deposit (never a flat $20).
   const missing = total === null ? 0n : activationShortfallMicro(usdc, total + 1_000_000n);
   const [stage, setStage] = useState<"ready" | "working" | "done">("ready");
@@ -81,7 +82,7 @@ function ActivationFlow({ usdc, wallet, prepare, signAndSend, onDone, fallback }
   const [buy, setBuy] = useState(0);
     useEffect(() => {
     if (!wallet) return;
-    void prepare({ data: { wallet, activation: true, quoteOnly: true } }).then((r) => { if (r.success) { setTotal(BigInt(r.chargeMicro)); setActivated(r.feeMicro != null && BigInt(r.feeMicro) !== ACTIVATION_FEE_MICRO); } }).catch(() => {});
+    void prepare({ data: { wallet, activation: true, quoteOnly: true } }).then((r) => { if (r.success) { setTotal(BigInt(r.chargeMicro)); setActivated(r.feeMicro != null && BigInt(r.feeMicro) !== ACTIVATION_FEE_MICRO); setRefundable(!!r.refundable); } }).catch(() => {});
   }, [wallet]); // eslint-disable-line react-hooks/exhaustive-deps
   async function activate() {
     if (!wallet) return;
@@ -96,7 +97,7 @@ function ActivationFlow({ usdc, wallet, prepare, signAndSend, onDone, fallback }
   }
   const navigate = useNavigate();
   function openGta6() { void navigate({ to: "/app" }); }
-  const view: ActivationStage = stage === "done" ? { kind: "done" } : stage === "working" ? { kind: "working" } : missing > 0n ? { kind: "short", missingMicro: missing } : { kind: "ready", totalMicro: total, ...(error ? { error } : {}) };
+  const view: ActivationStage = stage === "done" ? { kind: "done" } : stage === "working" ? { kind: "working" } : missing > 0n ? { kind: "short", missingMicro: missing } : { kind: "ready", totalMicro: total, refundable, ...(error ? { error } : {}) };
   if (activated && stage === "ready") return <>{fallback}</>;
   return <>
     <ActivationCardView stage={view} onActivate={() => void activate()} onAddFunds={() => setBuy((n) => n + 1)} onOpenVault={openGta6} />
@@ -142,20 +143,11 @@ export function ActivationCardView({ stage, onActivate, onAddFunds, onOpenVault,
     {stage.error && <SignalErrorCard className="mt-2" message={stage.error} />}
     <Button className="mt-4 h-12 w-full text-base font-bold" disabled={stage.totalMicro === null} onClick={onActivate}><Sparkles size={16} />{t("Continuar")} ({total})</Button>
   </section>;
-  if (stage.extraVault) return <section aria-label={t("Activación de bóveda")} className="rounded-2xl border border-primary/40 bg-primary/10 p-5">
-    <h2 className="font-display text-xl font-semibold">{t("Activación de bóveda")}</h2>
-    <p className="mt-1 text-sm leading-6 text-foreground/85">{t("Para comenzar a generar en esta bóveda se requiere un cargo único de activación.")}</p>
-    <dl className="mt-3 grid gap-1.5 text-sm">
-      <div className="flex items-center justify-between"><dt className="text-muted-foreground">{t("Cargo de activación")}</dt><dd className="font-semibold tabular-nums">$2.00</dd></div>
-      <div className="flex items-center justify-between border-t border-border pt-1.5"><dt className="text-muted-foreground">{t("Total estimado a pagar")}</dt><dd className="font-display text-2xl font-bold tabular-nums text-foreground">{total}</dd></div>
-    </dl>
-    {stage.error && <SignalErrorCard className="mt-2" message={stage.error} />}
-    <Button className="mt-4 h-12 w-full text-base font-bold" disabled={stage.totalMicro === null} onClick={onActivate}><Sparkles size={16} />{t("Activar bóveda")} ({total})</Button>
-  </section>;
   return <section aria-label={t("Activa tu cuenta")} className="rounded-2xl border border-primary/40 bg-primary/10 p-5">
     <h2 className="font-display text-xl font-semibold">{t("Activa tu cuenta")}</h2>
     <p className="mt-1 text-sm leading-6 text-foreground/85">{t("Preparamos tu billetera para invertir en bóvedas y hacer tus movimientos sin trabas.")}</p>
     <p className="mt-3 text-sm text-muted-foreground">{t("Total estimado")} <span className="ml-1 font-display text-2xl font-bold text-foreground">{total}</span></p>
+    {stage.refundable && <p className="mt-2 rounded-lg border border-primary/40 bg-background/60 p-2.5 text-xs leading-5 text-foreground/85">{t("Prueba de 90 días: la activación de $5 es reembolsable. Si no te convence, cierras tus bóvedas, sales por Coinbase sin pagar retiro y te devolvemos los $5.")}</p>}
     {stage.error && <SignalErrorCard className="mt-2" message={stage.error} />}
     <Button className="mt-4 h-12 w-full text-base font-bold" disabled={stage.totalMicro === null} onClick={onActivate}><Sparkles size={16} />{t("Activar cuenta")} ({total})</Button>
   </section>;
@@ -185,16 +177,16 @@ export function ActivationSheet({ open, usdc, needMicro, depositMicro, autoActiv
   const checking = depositMicro != null && (fresh === null || total === null);
   const [stage, setStage] = useState<"ready" | "working" | "done">("ready");
   const [error, setError] = useState<string | undefined>();
-  const [extra, setExtra] = useState(false);
+  const [refundable, setRefundable] = useState(false);
   const [fee, setFee] = useState<bigint | null>(null);
   const [buy, setBuy] = useState(0);
   const [kept, setKept] = useState(false);
   useEffect(() => { if (open) { setStage("ready"); setError(undefined); } }, [open]);
   useEffect(() => {
     if (!open || !wallet) return;
-    void prepare({ data: { wallet, activation: true, quoteOnly: true, ...(resume?.vaultId ? { vault: resume.vaultId } : {}), ...(resume?.migrate ? { migrate: true } : {}) } }).then((r) => { if (r.success) { setTotal(BigInt(r.chargeMicro)); setExtra(!!r.extraVault); setFee(r.feeMicro != null ? BigInt(r.feeMicro) : null); } }).catch(() => {});
+    void prepare({ data: { wallet, activation: true, quoteOnly: true, ...(resume?.vaultId ? { vault: resume.vaultId } : {}), ...(resume?.migrate ? { migrate: true } : {}) } }).then((r) => { if (r.success) { setTotal(BigInt(r.chargeMicro)); setRefundable(!!r.refundable); setFee(r.feeMicro != null ? BigInt(r.feeMicro) : null); } }).catch(() => {});
   }, [open, wallet]); // eslint-disable-line react-hooks/exhaustive-deps
-  const feeMicro = fee ?? (extra ? EXTRA_VAULT_FEE_MICRO : ACTIVATION_FEE_MICRO);
+  const feeMicro = fee ?? ACTIVATION_FEE_MICRO;
   const reopen = fee === 0n ? (resume?.vaultId && !resume.migrate ? "vault" as const : "account" as const) : undefined;
   const chargeParts = total != null && total >= feeMicro ? { feeMicro, reserveMicro: total - feeMicro } : null;
   const autoDone = useRef(false);
@@ -212,7 +204,7 @@ export function ActivationSheet({ open, usdc, needMicro, depositMicro, autoActiv
       setTimeout(() => onActivated(fitted, chargeParts ?? undefined), 1200);
     } catch (e) { setError(e instanceof Error ? t(e.message) : t("No se pudo completar la activación.")); setStage("ready"); }
   }
-  const view: ActivationStage = stage === "done" ? { kind: "done" } : stage === "working" || checking ? { kind: "working" } : missing > 0n ? { kind: "short", missingMicro: missing } : { kind: "ready", totalMicro: total, extraVault: extra, ...(reopen ? { reopen } : {}), ...(error ? { error } : {}) };
+  const view: ActivationStage = stage === "done" ? { kind: "done" } : stage === "working" || checking ? { kind: "working" } : missing > 0n ? { kind: "short", missingMicro: missing } : { kind: "ready", totalMicro: total, refundable, ...(reopen ? { reopen } : {}), ...(error ? { error } : {}) };
   return <Dialog open={open} onOpenChange={(o) => { if (o || stage === "working") return; if (view.kind === "ready" && !kept) setKept(true); else { setKept(false); onClose(); } }}><ActionSheetContent closeLabel={t("Cerrar")}>
     {kept ? <FundsKeptCard where="wallet" amountMicro={usdc} onDone={() => { setKept(false); onClose(); }} /> : <>
     <DialogTitle className="sr-only">{t("Activa tu cuenta")}</DialogTitle>

@@ -31,7 +31,10 @@ export async function treasuryBalances(apiKey: string) {
   if (error || giftError || typeof giftReserve !== "string" || !/^\d+$/.test(giftReserve)) throw new Error("protected balances read failed");
   const affiliatePendingMicro = ((data ?? []) as { commission_raw: string }[]).reduce((a, r) => a + BigInt(r.commission_raw), 0n);
   const giftReserveMicro = BigInt(giftReserve);
-  return { sol, usdcMicro, pendingMicro: affiliatePendingMicro + giftReserveMicro, giftReserveMicro };
+  // Refundable $5 activations still inside their 90 days are owed back on exit, never free treasury money.
+  const { trialLiabilityMicro } = await import("@/lib/activation-trial.server");
+  const trialReserveMicro = await trialLiabilityMicro();
+  return { sol, usdcMicro, pendingMicro: affiliatePendingMicro + giftReserveMicro + trialReserveMicro, giftReserveMicro, trialReserveMicro };
 }
 
 /** Swaps `amountMicro` treasury dollars into network reserve, signed only by the treasury; simulated first, confirmed after. */

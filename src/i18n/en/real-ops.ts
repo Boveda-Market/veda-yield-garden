@@ -334,4 +334,13 @@ export const realOps: Record<string, string> = {
   "Se activa desde $20.": "Unlocks from $20.",
   "Lo que ya cosechaste.": "What you've already harvested.",
   "Ganancias = lo que ya cosechaste, al precio de hoy. No incluye subidas o bajadas del precio de tu capital.": "Earnings = what you've already harvested, at today's price. Doesn't include price moves in your capital.",
+  "Prueba de 90 días: la activación de $5 es reembolsable. Si no te convence, cierras tus bóvedas, sales por Coinbase sin pagar retiro y te devolvemos los $5.": "90-day trial: the $5 activation is refundable. If it's not for you, close your vaults, leave through Coinbase with no withdrawal fee and we return the $5.",
+  "Prueba de 90 días: si cierras tus bóvedas y retiras todo tu saldo por Coinbase, te devolvemos los $5 de tu activación y no pagas tarifa de retiro.": "90-day trial: if you close your vaults and withdraw your whole balance through Coinbase, we return your $5 activation and you pay no withdrawal fee.",
+  "Para recibir los $5 de tu activación y no pagar tarifa de retiro, cierra tus bóvedas y retira todo tu saldo por Coinbase.": "To get your $5 activation back and pay no withdrawal fee, close your vaults and withdraw your whole balance through Coinbase.",
+  "Comisión de Bóveda Market (prueba de 90 días)": "Bóveda Market fee (90-day trial)",
+  "Devolución de tu activación": "Your activation refund",
+  "Te devolvimos los {amount} de tu activación y no pagaste tarifa de retiro.": "We returned your {amount} activation and you paid no withdrawal fee.",
+  "Tu salida sin costo ya está en curso. Espera un minuto y vuelve a intentarlo.": "Your no-cost exit is already in progress. Wait a minute and try again.",
+  "No se pudo preparar tu salida sin costo. Inténtalo de nuevo en unos minutos. No se movió dinero.": "We couldn't prepare your no-cost exit. Try again in a few minutes. No money was moved.",
+  "Activa tu cuenta para abrir esta bóveda.": "Activate your account to open this vault.",
 };

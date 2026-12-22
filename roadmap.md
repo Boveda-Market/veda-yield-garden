@@ -283,3 +283,5 @@
 - [x] Artículo → guía, índice → guía y retiro comprobados ES celular/EN escritorio; cinco enlaces internos por idioma, canonical y descripción correctos; sin desbordes ni errores, compilación correcta.
 - [x] Publicación autorizada solicitada; el servicio programó el despliegue.
 - [ ] Confirmación pública: pendiente de que termine el despliegue; no se afirma disponibilidad todavía.
+- [x] Prueba de 90 días: devolución de $5 y retiro gratis solo al vender todo y salir 100% por Coinbase; sin cargo de $2; textos y Términos
+- [ ] Prueba de 90 días: comprobar una salida real por Coinbase con una cuenta nueva (requiere una venta real)

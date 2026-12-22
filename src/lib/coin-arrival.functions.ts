@@ -62,6 +62,7 @@ export const prepareCoinReserve = createServerFn({ method: "POST" })
       const { buildCoinGasRefill } = await import("@/lib/affiliate.server");
       let lastValidBlockHeight = 0;
       const transaction = await buildCoinGasRefill(key, secret, FEE_WALLET, data.wallet, lamports, pool.mint, pool.swapDecimals, coinCharge, (h) => { lastValidBlockHeight = h; });
+      if (BigInt(base.feeMicro) === activationFee("new")) { const { recordActivationAttempt } = await import("@/lib/activation-trial.server"); await recordActivationAttempt(context.privyUserId, data.wallet, transaction, BigInt(base.feeMicro), lastValidBlockHeight); }
       return { ...base, transaction, lastValidBlockHeight };
     } catch (e) {
       console.error("coin reserve failed", e instanceof Error ? e.message : "unknown");

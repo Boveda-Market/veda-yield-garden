@@ -32,7 +32,7 @@ type Fail = { success: false; error: string };
 export const prepareGasRefill = createServerFn({ method: "POST" })
   .middleware([requirePrivyAuth])
   .inputValidator((d: unknown) => gasRefillInput.parse(d))
-  .handler(async ({ data, context }): Promise<{ success: true; transaction: string | null; lamports: string; chargeMicro: string; extraVault?: boolean; feeMicro?: string; lastValidBlockHeight?: number } | Fail> => {
+  .handler(async ({ data, context }): Promise<{ success: true; transaction: string | null; lamports: string; chargeMicro: string; extraVault?: boolean; feeMicro?: string; lastValidBlockHeight?: number; refundable?: boolean } | Fail> => {
     if (data.strategy && !data.quoteOnly && !STRATEGY_LIVE_ENABLED) return { success: false, error: "La activación combinada aún no está disponible. Puedes depositar en cada bóveda por separado." };
     { const { assertTradingWallet } = await import("@/lib/trade-guard.server"); await assertTradingWallet(context.privyUserId, data.wallet); }
     const key = process.env["HELIUS_API_KEY"];
@@ -44,6 +44,11 @@ export const prepareGasRefill = createServerFn({ method: "POST" })
       const sol = BigInt(await heliusConnection(key).getBalance(new PublicKey(data.wallet), "confirmed"));
       if (data.play && !playNeedsActivation(sol)) return { success: false, error: "Tu reserva para operaciones ya está bien." };
       let lamports = refillLamports(sol, data.activation ? "vault" : (data.target ?? "standard"));
+      // 90-day trial: an account that took its $5 back pays the activation again at its next vault opening (once, no new trial).
+      let recharge = false;
+      if (data.activation && !data.migrate && !data.play && (data.vault || data.strategy)) {
+        try { const { reactivationPending } = await import("@/lib/activation-trial.server"); recharge = await reactivationPending(key, context.privyUserId); } catch { recharge = false; }
+      }
       // Combined strategies need one quote for both openings, not two account activations.
       let strategyFee: bigint | null = null;
       if (data.strategy) {
@@ -66,11 +71,12 @@ export const prepareGasRefill = createServerFn({ method: "POST" })
         }
         if (!complete) return { success: false, error: "No se pudo completar la verificación del historial. Inténtalo de nuevo." };
         strategyFee = strategyActivationFees(facts.positions.length > 0, [...past], [btc.pool, trump.pool]);
+        if (recharge && strategyFee === 0n) strategyFee = activationFee("new");
         const target = strategyReserveTarget(facts.positions.map((p) => p.vaultId));
         lamports = target > sol ? target - sol : 0n;
       }
       if (lamports <= 0n && strategyFee === 0n) return { success: true, transaction: null, lamports: "0", chargeMicro: "0", feeMicro: "0" };
-      if (lamports <= 0n && strategyFee === null) return { success: false, error: "Tu reserva para operaciones ya está bien." };
+      if (lamports <= 0n && strategyFee === null && !recharge) return { success: false, error: "Tu reserva para operaciones ya está bien." };
       const { FEE_WALLET } = await import("@/lib/fees");
       const { TREASURY_SOL_LOW } = await import("@/lib/treasury-reserve");
       const treasury = BigInt(await heliusConnection(key).getBalance(new PublicKey(FEE_WALLET), "confirmed"));
@@ -112,14 +118,19 @@ export const prepareGasRefill = createServerFn({ method: "POST" })
           try { past = [...new Set([...past, ...(await deepUsedPools(key, data.wallet, pool))])]; kind = activationKindFor(open, past, pool, !!data.migrate); } catch { /* keep the cached decision */ }
         }
       }
-      const extraVault = kind === "extra";
+      if (recharge && !data.strategy) kind = "new";
+      const extraVault = false;
       const charge = strategyFee != null ? (strategyFee > 0n ? market + strategyFee : lamports > 0n ? refillCharge(market) : 0n) : data.activation ? activationCharge(market, kind) : refillCharge(market);
       const feeMicro = (strategyFee ?? (data.activation ? activationFee(kind) : 0n)).toString();
-      if (data.quoteOnly) return { success: true, transaction: null, lamports: lamports.toString(), chargeMicro: charge.toString(), extraVault, feeMicro };
+      const firstActivation = BigInt(feeMicro) === activationFee("new");
+      const refundable = firstActivation && !recharge;
+      if (data.quoteOnly) return { success: true, transaction: null, lamports: lamports.toString(), chargeMicro: charge.toString(), extraVault, feeMicro, refundable };
       const { buildGasRefill } = await import("@/lib/affiliate.server");
       let lastValidBlockHeight = 0;
       const transaction = await buildGasRefill(key, secret, FEE_WALLET, data.wallet, lamports, charge, (height) => { lastValidBlockHeight = height; });
-      return { success: true, transaction, lamports: lamports.toString(), chargeMicro: charge.toString(), extraVault, feeMicro, lastValidBlockHeight };
+      // The $5 activation is stored by its expected signature before the bytes leave the server: it starts the 90-day trial once confirmed.
+      if (firstActivation) { const { recordActivationAttempt } = await import("@/lib/activation-trial.server"); await recordActivationAttempt(context.privyUserId, data.wallet, transaction, BigInt(feeMicro), lastValidBlockHeight); }
+      return { success: true, transaction, lamports: lamports.toString(), chargeMicro: charge.toString(), extraVault, feeMicro, lastValidBlockHeight, refundable };
     } catch (e) {
       console.error("gas refill failed", e instanceof Error ? e.message : "unknown");
       return { success: false, error: "No se pudo preparar la recarga. Revisa que tengas suficientes dólares disponibles e inténtalo de nuevo." };

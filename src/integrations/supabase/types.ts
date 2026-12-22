@@ -42,6 +42,86 @@ export type Database = {
         }
         Relationships: []
       }
+      activation_attempts: {
+        Row: {
+          confirmed_at: string | null
+          created_at: string
+          fee_micro: string
+          last_valid_block_height: number
+          privy_user_id: string
+          signature: string
+          wallet: string
+        }
+        ComputedFields: never
+        Insert: {
+          confirmed_at?: string | null
+          created_at?: string
+          fee_micro: string
+          last_valid_block_height?: number
+          privy_user_id: string
+          signature: string
+          wallet: string
+        }
+        Update: {
+          confirmed_at?: string | null
+          created_at?: string
+          fee_micro?: string
+          last_valid_block_height?: number
+          privy_user_id?: string
+          signature?: string
+          wallet?: string
+        }
+        Relationships: []
+      }
+      activation_trials: {
+        Row: {
+          activated_at: string
+          activation_signature: string
+          clean_through: string | null
+          created_at: string
+          forfeit_signature: string | null
+          privy_user_id: string
+          refund_last_valid_block_height: number | null
+          refund_locked_at: string | null
+          refund_signature: string | null
+          refunded_at: string | null
+          status: string
+          updated_at: string
+          wallet: string
+        }
+        ComputedFields: never
+        Insert: {
+          activated_at: string
+          activation_signature: string
+          clean_through?: string | null
+          created_at?: string
+          forfeit_signature?: string | null
+          privy_user_id: string
+          refund_last_valid_block_height?: number | null
+          refund_locked_at?: string | null
+          refund_signature?: string | null
+          refunded_at?: string | null
+          status?: string
+          updated_at?: string
+          wallet: string
+        }
+        Update: {
+          activated_at?: string
+          activation_signature?: string
+          clean_through?: string | null
+          created_at?: string
+          forfeit_signature?: string | null
+          privy_user_id?: string
+          refund_last_valid_block_height?: number | null
+          refund_locked_at?: string | null
+          refund_signature?: string | null
+          refunded_at?: string | null
+          status?: string
+          updated_at?: string
+          wallet?: string
+        }
+        Relationships: []
+      }
       affiliate_applications: {
         Row: {
           audience: string

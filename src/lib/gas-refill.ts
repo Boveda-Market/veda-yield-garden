@@ -38,26 +38,22 @@ export function treasuryCanRefill(treasuryLamports: bigint, lamports: bigint, fl
 export const ACTIVATION_FEE_MICRO = 5_000_000n;
 /** Suggested starting balance: covers the activation and leaves room for a first vault deposit. */
 export const ACTIVATION_SUGGESTED_USD = 20;
-/** Wallets that already hold a vault pay this smaller fee to activate an additional vault ($2). */
-export const EXTRA_VAULT_FEE_MICRO = 2_000_000n;
-/** "new": first vault ever ($5 account activation); "extra": first time in this vault for an account that already had one ($2); "reopen": this vault was opened before, so no activation fee again. */
-export type ActivationKind = "new" | "extra" | "reopen";
+/** "new": first vault ever ($5 account activation); "reopen": the account already had a vault, so no activation fee again (additional vaults are free since Dec 22 2026). */
+export type ActivationKind = "new" | "reopen";
 /** Decides the activation from verified facts: a vault open now and the pools this wallet deposited into before. */
 export function activationKind(hasOpenVault: boolean, pastPools: readonly string[], pool?: string): ActivationKind {
   if (pool && pastPools.includes(pool)) return "reopen";
-  return hasOpenVault || pastPools.length > 0 ? "extra" : "new";
+  return hasOpenVault || pastPools.length > 0 ? "reopen" : "new";
 }
 /** Pools this wallet has used, from decoded vault history: any deposit, harvest, withdraw or close proves the vault was opened before (history may hold only harvests when older deposits fell outside it). */
 export function usedPools(records: readonly { kind?: string; pool?: string }[]): string[] {
   return [...new Set(records.filter((x) => typeof x.pool === "string" && ["deposit", "harvest", "withdraw", "close"].includes(x.kind ?? "")).map((x) => x.pool!))];
 }
-/** Without a vault being opened (a play or a plain reserve refill), an account that already had a vault is never activated again. */
-/** Moving money between vaults never pays activation either; only an account that already had a vault can be moving, so a new account still pays its first activation. */
-export function activationKindFor(hasOpenVault: boolean, pastPools: readonly string[], pool?: string, migrate = false): ActivationKind {
-  const kind = activationKind(hasOpenVault, pastPools, pool);
-  return (!pool || migrate) && kind === "extra" ? "reopen" : kind;
+/** Kept for callers: plays, reserve refills and moves follow the same rule as any opening. */
+export function activationKindFor(hasOpenVault: boolean, pastPools: readonly string[], pool?: string, _migrate = false): ActivationKind {
+  return activationKind(hasOpenVault, pastPools, pool);
 }
-export function activationFee(kind: ActivationKind) { return kind === "new" ? ACTIVATION_FEE_MICRO : kind === "extra" ? EXTRA_VAULT_FEE_MICRO : 0n; }
+export function activationFee(kind: ActivationKind) { return kind === "new" ? ACTIVATION_FEE_MICRO : 0n; }
 /** Reopening only refills the reserve at the regular refill price; first openings add the fixed activation fee. */
 export function activationCharge(marketMicro: bigint, kind: ActivationKind = "new") { return kind === "reopen" ? refillCharge(marketMicro) : marketMicro + activationFee(kind); }
 /** Dollars still missing to reach the suggested starting balance (0 when enough). */

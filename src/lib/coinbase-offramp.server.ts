@@ -55,6 +55,13 @@ export async function coinbasePendingSell(privyUserId: string) {
   return { id: String(t.transaction_id ?? ""), toAddress: String(t.to_address), amount: String(t.sell_amount?.value ?? ""), fiat: t.total?.value ? `${t.total.value} ${t.total.currency ?? ""}`.trim() : null };
 }
 
+/** Deposit addresses of this account's own Coinbase sales, as Coinbase reports them (used to tell a Coinbase exit from a transfer). */
+export async function coinbaseSellAddresses(privyUserId: string): Promise<string[]> {
+  const r = await cdp("GET", `/onramp/v1/sell/user/${await partnerId(privyUserId)}/transactions?page_size=100`);
+  const list: Array<any> = r.transactions ?? [];
+  return [...new Set(list.filter((x) => String(x.network).toLowerCase() === "solana" && typeof x.to_address === "string").map((x) => String(x.to_address)))];
+}
+
 /** Coinbase Onramp: buy USDC or native SOL straight into the user's own wallet. */
 export async function coinbaseBuyUrl(wallet: string, asset: "USDC" | "BTC" | "TRUMP", clientIp: string | undefined, redirectUrl: string, amountUsd?: number) {
   const r = await cdp("POST", "/onramp/v1/token", { addresses: [{ address: wallet, blockchains: ["solana"] }], assets: [asset], ...(clientIp ? { clientIp } : {}) });

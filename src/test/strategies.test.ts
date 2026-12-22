@@ -14,9 +14,9 @@ describe("fixed 50/50 deposits", () => {
   it("rejects a split that leaves one vault under 0.50 dollars", () => { expect(strategyBudget("1.5", 0n, 1_500_000n, 70)).toBeNull(); });
   it("rejects percentages outside the offered options", () => { expect(strategyBudget("20", 0n, 20_000_000n, 90)).toBeNull(); });
   it("rejects more than 5,000 dollars and amounts above balance", () => { expect(strategyBudget("5000.000001", 0n, 6_000_000_000n)).toBeNull(); expect(strategyBudget("50", 0n, 49_000_000n)).toBeNull(); });
-  it("never charges the 5 dollar account activation twice", () => { expect(strategyActivationFees(false, [], ["bitcoin", "trump"])).toBe(7_000_000n); });
+  it("never charges the 5 dollar account activation twice", () => { expect(strategyActivationFees(false, [], ["bitcoin", "trump"])).toBe(5_000_000n); });
   it("reopening both vaults has no activation fee", () => { expect(strategyActivationFees(false, ["bitcoin", "trump"], ["bitcoin", "trump"])).toBe(0n); });
-  it("opening only one new vault for an existing account costs 2 dollars", () => { expect(strategyActivationFees(true, ["bitcoin"], ["bitcoin", "trump"])).toBe(2_000_000n); });
+  it("opening one more vault for an existing account is free", () => { expect(strategyActivationFees(true, ["bitcoin"], ["bitcoin", "trump"])).toBe(0n); });
   it("budgets reserve for both new positions instead of just one", () => { expect(strategyReserveTarget([])).toBe(130_000_000n); expect(strategyReserveTarget(["btc", "trump"])).toBe(30_000_000n); });
 });
 describe("market reference separated from personal gains", () => {

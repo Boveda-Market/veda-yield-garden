@@ -39,12 +39,12 @@ function Body({ en }: { en: boolean }) { return <>
   <h2>{en ? "What it costs" : "Lo que cuesta"}</h2>
   <CompareTable cols={en ? ["Cost"] : ["Costo"]} rows={en ? [
     { label: "Card top-up", cells: ["Card processor fee, shown before you pay"] },
-    { label: "First vault activation", cells: ["$5 once; $2 for each additional vault"] },
+    { label: "First vault activation", cells: ["$5 once; additional vaults are free"] },
     { label: "Depositing, moving between vaults", cells: ["Free in Bóveda"] },
     { label: "Withdrawing out", cells: ["From 2.5% down to 0.5%, by amount"] },
   ] : [
     { label: "Recarga con tarjeta", cells: ["Cargo del procesador, se muestra antes de pagar"] },
-    { label: "Activar tu primera bóveda", cells: ["$5 una vez; $2 por cada bóveda adicional"] },
+    { label: "Activar tu primera bóveda", cells: ["$5 una vez; las bóvedas adicionales no pagan activación"] },
     { label: "Depositar y mover entre bóvedas", cells: ["Gratis en Bóveda"] },
     { label: "Retirar hacia afuera", cells: ["Desde 2.5% hasta 0.5%, según el monto"] },
   ]} />
