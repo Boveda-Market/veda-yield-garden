@@ -272,3 +272,8 @@
 - [ ] Guardar la llave secreta de prueba (MONEYGRAM_SECRET_KEY): espera al usuario.
 - [ ] Probar un retiro y un depósito de prueba con la llave: no verificado contra MoneyGram todavía.
 - [ ] Registrar el aviso con el dominio propio, aprobar KYB y cambiar a la llave real: espera a MoneyGram.
+
+## Artículo: exchange seguro y Coinbase
+- [x] Artículo ES/EN con entrada y salida Coinbase, disponibilidad por país/cuenta sin lista fija engañosa, riesgos, portada editorial y enlaces válidos.
+- [x] Blog → artículo, portada cargada, metadatos, seis enlaces internos y guía de retiro comprobados en ES móvil/EN escritorio sin errores; cinco pruebas de portadas pasan y compilación correcta.
+- [x] Solicitar publicación por autorización del usuario; finalización del despliegue no comprobada.

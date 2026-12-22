@@ -1,4 +1,5 @@
 /** Editorial covers (AI-generated ink-and-watercolor illustrations; no live data) that open each post by picturing its problem. */
+import safeExchangeCover from "@/assets/blog/crypto-exchange-safety.jpg.asset.json";
 import atmCover from "@/assets/blog/ink-atm.jpg.asset.json";
 import exchangeCover from "@/assets/blog/ink-exchange.jpg.asset.json";
 import homeCover from "@/assets/blog/ink-home.jpg.asset.json";
@@ -94,9 +95,10 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "manualvault" | "homemining" | "predictionleverage" | "institutionalreserve" | "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "safeexchange" | "manualvault" | "homemining" | "predictionleverage" | "institutionalreserve" | "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/que-es-un-exchange-cripto-como-elegir-seguro": "safeexchange",
   "/blog/meteora-directo-vs-boveda": "manualvault",
   "/blog/minar-bitcoin-en-casa-vs-boveda": "homemining",
   "/blog/mercados-de-prediccion-vs-apalancamiento": "predictionleverage",
@@ -192,6 +194,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  safeexchange: {
+    url: safeExchangeCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una mujer compara una app de exchange con un mensaje sospechoso; unas flechas conectan monedas digitales, una billetera y un banco.",
+    altEn: "Ink-and-watercolor illustration: a woman compares an exchange app with a suspicious message; arrows connect digital coins, a wallet and a bank.",
+    capEs: "Escena conceptual: revisar dónde compras y cómo retiras importa tanto como elegir la moneda. No representa una operación real ni seguridad garantizada.",
+    capEn: "Conceptual scene: checking where you buy and how you withdraw matters as much as choosing a coin. Not a real transaction or guaranteed safety.",
+  },
   manualvault: {
     url: manualCover.url, width: 1792, height: 1008,
     altEs: "Ilustración en tinta y acuarela: un hombre revisa una computadora y notas en una mesa llena de cables, mientras una mujer usa un celular junto a una pequeña caja fuerte y una llave; dos caminos llegan a un cuenco de monedas.",
@@ -845,6 +854,7 @@ export function BlogHero({ path, en }: { path: string; en: boolean }) {
       width={cover.width ?? 1672}
       height={cover.height ?? 941}
       decoding="async"
+      fetchPriority="high"
       className="block aspect-[16/9] h-auto w-full object-cover"
     />
     <figcaption className="border-t border-border px-4 py-2 text-xs leading-5 text-muted-foreground">

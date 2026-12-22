@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/que-es-un-exchange-cripto-como-elegir-seguro", toEn: "/en/blog/what-is-a-crypto-exchange-how-to-choose-safe", date: "2026-12-22", minutes: 6, author: "sofia",
+    category: "Seguridad", categoryEn: "Security",
+    title: "¿Qué es un exchange cripto y cómo elegir uno seguro en Latinoamérica?",
+    titleEn: "What Is a Crypto Exchange and How Do You Choose a Safe One in Latin America?",
+    desc: "Seis señales para evaluar un exchange, por qué Bóveda recomienda Coinbase y cómo usarlo de entrada y salida para tus dólares digitales, según tu país y cuenta.",
+    descEn: "Six checks for evaluating an exchange, why Bóveda recommends Coinbase and how to use it to add and withdraw digital dollars, depending on your country and account.",
+  },
+  {
     to: "/blog/meteora-directo-vs-boveda", toEn: "/en/blog/meteora-direct-vs-boveda", date: "2026-12-19", minutes: 7, author: "sofia",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
     title: "¿Hacerlo tú mismo o automatizarlo? Qué cambia realmente entre configurar Meteora a mano y usar Bóveda",
