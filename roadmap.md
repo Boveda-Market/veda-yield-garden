@@ -285,3 +285,7 @@
 - [ ] Confirmación pública: pendiente de que termine el despliegue; no se afirma disponibilidad todavía.
 - [x] Prueba de 90 días: devolución de $5 y retiro gratis solo al vender todo y salir 100% por Coinbase; sin cargo de $2; textos y Términos
 - [ ] Prueba de 90 días: comprobar una salida real por Coinbase con una cuenta nueva (requiere una venta real)
+
+## Texto de la prueba de confianza
+- [x] Añadir la oferta exclusiva para salidas por Coinbase a la portada y aclarar activación, venta total y Términos en ES/EN; sin cambiar operaciones ni recordatorios.
+- [x] Portada y enlace a condiciones comprobados ES/EN en 390/1280 px, botón principal visible y sin desbordes; 54 pruebas existentes pasan y compilación correcta. Los avisos privados no se comprobaron con una sesión real; la venta real sigue pendiente.

@@ -1,5 +1,13 @@
 /** English for the comparison and step-by-step blocks of every home version (home-sections.tsx). */
 export const homeSections: Record<string, string> = {
+  "Prueba de confianza de 90 días": "90-day confidence trial",
+  "Exclusiva para salidas por Coinbase": "Exclusively for exits through Coinbase",
+  "90 días para conocer Bóveda con confianza": "90 days to get to know Bóveda with confidence",
+  "Abre tu primera bóveda inteligente y descubre cómo funciona tu reserva y sus intereses variables.": "Open your first smart vault and discover how your reserve and its variable interest work.",
+  "Si no te convence, dentro de los primeros 90 días puedes cerrar todas tus bóvedas y vender el 100% de tu saldo en dólares mediante Coinbase desde Billetera. Te devolvemos los $5 de la primera activación y no cobramos tarifa de retiro de Bóveda.": "If it's not for you, within the first 90 days you can close all your vaults and sell 100% of your dollar balance through Coinbase from Wallet. We return your $5 first activation and charge no Bóveda withdrawal fee.",
+  "Solo para la primera activación. Las transferencias a otras billeteras, servicios o personas anulan la oferta. No cubre pérdidas del mercado ni cargos de Coinbase, conversión o red.": "Only for your first activation. Transfers to other wallets, services or people void the offer. It does not cover market losses or Coinbase, conversion or network charges.",
+  "Ver condiciones de la prueba de 90 días": "View the 90-day trial terms",
+
   "¿Cansado de mirar gráficas todo el día?": "Tired of watching charts all day?",
   "Hay otra forma de tener cripto: que la volatilidad trabaje para ti mientras duermes.": "There's another way to own crypto: let volatility work for you while you sleep.",
   "Comprar y holdear": "Buy and hold",

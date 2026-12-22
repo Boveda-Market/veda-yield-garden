@@ -159,6 +159,15 @@ export function Landing({ variant }: { variant?: number } = {}) {
 
       {compoundHero ? <><CompoundSections /><VerifySection /></> : btcHero ? <BitcoinSections /> : <>{smartHero && <><SmartSections /><VerifySection /></>}<ThemeSections theme={hero.theme} /></>}
 
+      {hero.theme !== "gift" && hero.theme !== "doble" && <section aria-label={t("Prueba de confianza de 90 días")} className="mb-4 rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-6">
+        <p className="flex items-center gap-2 text-xs font-semibold text-primary"><ShieldCheck size={16} aria-hidden="true" />{t("Exclusiva para salidas por Coinbase")}</p>
+        <h2 className="mt-2 font-display text-2xl font-bold">{t("90 días para conocer Bóveda con confianza")}</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-6">{t("Abre tu primera bóveda inteligente y descubre cómo funciona tu reserva y sus intereses variables.")}</p>
+        <p className="mt-3 max-w-2xl text-sm leading-6">{t("Si no te convence, dentro de los primeros 90 días puedes cerrar todas tus bóvedas y vender el 100% de tu saldo en dólares mediante Coinbase desde Billetera. Te devolvemos los $5 de la primera activación y no cobramos tarifa de retiro de Bóveda.")}</p>
+        <p className="mt-3 max-w-2xl text-xs leading-5 text-muted-foreground">{t("Solo para la primera activación. Las transferencias a otras billeteras, servicios o personas anulan la oferta. No cubre pérdidas del mercado ni cargos de Coinbase, conversión o red.")}</p>
+        <Link to={lang === "en" ? "/en/terms" : "/terminos"} hash="prueba-90-dias" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">{t("Ver condiciones de la prueba de 90 días")}<ArrowRight size={14} className="ml-1" aria-hidden="true" /></Link>
+      </section>}
+
       <section aria-label={t("Cómo abrir tu bóveda en 4 pasos")} className="mb-4 py-8">
         <h2 className="font-display text-2xl font-bold">{t("Cómo abrir tu bóveda en 4 pasos")}</h2>
         <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{STEPS.map(([h, d], i) => <li key={h} className="rounded-2xl border border-border bg-card p-5"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary font-display font-bold text-primary-foreground">{i + 1}</span><p className="mt-4 font-display font-semibold">{t(h)}</p><p className="mt-1 text-sm leading-6 text-muted-foreground">{t(d)}</p></li>)}</ol>

@@ -1,4 +1,5 @@
 export const realOps: Record<string, string> = {
+  "Las transferencias a otras billeteras, servicios o personas anulan la oferta. No cubre pérdidas del mercado ni cargos de Coinbase, conversión o red.": "Transfers to other wallets, services or people void the offer. It does not cover market losses or Coinbase, conversion or network charges.",
   "Selecciona una wallet": "Select a wallet",
   "No disponible": "Unavailable",
   "Tu portafolio": "Your portfolio",
@@ -334,9 +335,9 @@ export const realOps: Record<string, string> = {
   "Se activa desde $20.": "Unlocks from $20.",
   "Lo que ya cosechaste.": "What you've already harvested.",
   "Ganancias = lo que ya cosechaste, al precio de hoy. No incluye subidas o bajadas del precio de tu capital.": "Earnings = what you've already harvested, at today's price. Doesn't include price moves in your capital.",
-  "Prueba de 90 días: la activación de $5 es reembolsable. Si no te convence, cierras tus bóvedas, sales por Coinbase sin pagar retiro y te devolvemos los $5.": "90-day trial: the $5 activation is refundable. If it's not for you, close your vaults, leave through Coinbase with no withdrawal fee and we return the $5.",
-  "Prueba de 90 días: si cierras tus bóvedas y retiras todo tu saldo por Coinbase, te devolvemos los $5 de tu activación y no pagas tarifa de retiro.": "90-day trial: if you close your vaults and withdraw your whole balance through Coinbase, we return your $5 activation and you pay no withdrawal fee.",
-  "Para recibir los $5 de tu activación y no pagar tarifa de retiro, cierra tus bóvedas y retira todo tu saldo por Coinbase.": "To get your $5 activation back and pay no withdrawal fee, close your vaults and withdraw your whole balance through Coinbase.",
+  "Prueba de confianza de 90 días · Exclusiva para salidas por Coinbase. Conoce tu primera bóveda inteligente: si no te convence, cierra todas tus bóvedas y vende el 100% de tu saldo en dólares por Coinbase desde Billetera dentro de ese plazo. Te devolvemos los $5 de activación y no cobramos tarifa de retiro de Bóveda.": "90-day confidence trial · Exclusively for exits through Coinbase. Get to know your first smart vault: if it's not for you, close all your vaults and sell 100% of your dollar balance through Coinbase from Wallet within that period. We return your $5 activation and charge no Bóveda withdrawal fee.",
+  "Tu prueba de confianza de 90 días es exclusiva para la venta de Coinbase desde Billetera. Si cierras todas tus bóvedas y vendes el 100% de tu saldo en dólares dentro del plazo, te devolvemos los $5 de la primera activación y no cobramos tarifa de retiro de Bóveda.": "Your 90-day confidence trial is exclusive to the Coinbase sale from Wallet. If you close all your vaults and sell 100% of your dollar balance within the period, we return your $5 first activation and charge no Bóveda withdrawal fee.",
+  "La oferta exige cerrar todas tus bóvedas y vender el 100% de tu saldo en dólares mediante Coinbase desde Billetera dentro de los primeros 90 días. No aplica a ventas parciales ni a transferencias a otras billeteras, servicios o personas.": "The offer requires closing all your vaults and selling 100% of your dollar balance through Coinbase from Wallet within the first 90 days. Partial sales and transfers to other wallets, services or people do not qualify.",
   "Comisión de Bóveda Market (prueba de 90 días)": "Bóveda Market fee (90-day trial)",
   "Devolución de tu activación": "Your activation refund",
   "Te devolvimos los {amount} de tu activación y no pagaste tarifa de retiro.": "We returned your {amount} activation and you paid no withdrawal fee.",
