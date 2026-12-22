@@ -281,4 +281,5 @@
 ## Guía: Coinbase no disponible
 - [x] Guía ES/EN en tres pasos, fuente oficial sobre redes, disponibilidad condicionada y enlaces recíprocos al artículo de exchanges.
 - [x] Artículo → guía, índice → guía y retiro comprobados ES celular/EN escritorio; cinco enlaces internos por idioma, canonical y descripción correctos; sin desbordes ni errores, compilación correcta.
-- [ ] Publicación autorizada: solicitar despliegue y confirmar disponibilidad pública.
+- [x] Publicación autorizada solicitada; el servicio programó el despliegue.
+- [ ] Confirmación pública: pendiente de que termine el despliegue; no se afirma disponibilidad todavía.
