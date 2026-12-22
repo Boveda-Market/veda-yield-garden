@@ -45,8 +45,8 @@ export function FirstDepositSteps({ vault, amount, setAmount, fee, reserve = 0n,
       </div>
       {total != null && typed != null && <dl data-sofia="first-total" className="grid gap-2 rounded-xl bg-muted p-4 text-sm">
         <div className="flex justify-between"><dt className="text-muted-foreground">{t("Para tu bóveda")}</dt><dd className="tabular-nums">{usd(typed)}</dd></div>
-        {fee > 0n && <div className="flex justify-between gap-3"><dt className="min-w-0 text-muted-foreground">{t("Cargo de activación (única vez)")}</dt><dd className="shrink-0 tabular-nums">+{usd(fee)}</dd></div>}
-        {reserve > 0n && <div className="flex justify-between gap-3"><dt className="min-w-0 text-muted-foreground">{t("Reserva de operaciones")}<span className="block text-xs">{t("Queda en tu billetera")}</span></dt><dd className="shrink-0 tabular-nums">+{usd(reserve)}</dd></div>}
+        {fee > 0n && <div className="flex justify-between gap-3"><dt className="min-w-0 text-muted-foreground">{t("Cargo de activación")}</dt><dd className="shrink-0 tabular-nums">+{usd(fee)}</dd></div>}
+        {reserve > 0n && <div className="flex justify-between gap-3"><dt className="min-w-0 text-muted-foreground">{t("Reserva de operaciones")}</dt><dd className="shrink-0 tabular-nums">+{usd(reserve)}</dd></div>}
         <div className="flex justify-between border-t border-border pt-2 font-semibold"><dt>{t("Total a fondear")}</dt><dd className="tabular-nums">{usd(total)}</dd></div>
       </dl>}
     </> : <>
