@@ -41,7 +41,6 @@ import { WithdrawalSimulation } from "@/components/withdrawal-simulation";
 import { PoolYield } from "@/components/pool-yield";
 import { HarvestDialog } from "@/components/harvest-dialog";
 import { RealPositions, PortfolioEmpty, VaultMiniCards } from "@/components/real-positions";
-import { ExploreCards } from "@/components/explore-cards";
 import { VisitorBtcChart } from "@/components/visitor-btc-chart";
 import { isEmptyPortfolio } from "@/lib/explore-state";
 import { StartGuide } from "@/components/start-guide";
@@ -149,7 +148,7 @@ export function RealOverview({ walletAddress, onDetails, portfolioOnly = false }
       <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">{t("Tus dólares digitales, con una estrategia. Tú tienes el control.")}</p>
       {errors}
     </section>}
-    {portfolioOnly && showExplore && <><WalletJourneyWelcome visitor={visitor} />{visitor && <VisitorBtcChart onOpen={() => setHotPick("btc")} />}<ExploreCards onPortfolio journey /></>}
+    {portfolioOnly && showExplore && <><WalletJourneyWelcome visitor={visitor} />{visitor && <VisitorBtcChart onOpen={() => setHotPick("btc")} />}</>}
     {portfolioOnly && walletAddress && !exploring && <Suspense fallback={<div className="mt-6 space-y-4"><Skeleton className="h-64" /><Skeleton className="h-28" /></div>}><PortfolioSummary onInitialPendingChange={onSummaryPendingChange} wallet={walletAddress} cashUsd={data ? Number(data.usdc) : null} solLamports={data ? decimalToUnits(data.sol, 9) ?? undefined : undefined} positions={data?.positions ?? []} positionsComplete={Boolean(data?.positionsComplete)} predictionsMicro={predictionsMicro} onHarvest={(p) => openPositionAction(p, "harvest")} onHarvestAll={(ps) => setHarvestAll(ps.filter((p) => isOperableVault(p.vaultId)).map((p) => ({ position: p.address, vaultId: p.vaultId as OperableVault })))} /></Suspense>}
     {portfolioOnly && data && <MigrateBanner positions={data.positions.filter((p) => !paired.has(p.address))} onMigrate={migrate} />}
     {data?.positionsComplete && <StrategyPortfolio wallet={walletAddress} positions={data.positions} show={stratPick} onHide={() => setStratPick(null)} onOpenPosition={(addr) => { setStratReturn(stratPick); setStratPick(null); setPortPick(addr); }} onChanged={() => void query.refetch()} />}

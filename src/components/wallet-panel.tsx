@@ -41,7 +41,6 @@ import { swapToken } from "@/lib/wallet-actions";
 import { EXTRA_TOKENS, useWalletPrices, useWalletTokens } from "@/hooks/use-wallet-extras";
 import { walletExtrasUsd } from "@/lib/wallet-holdings";
 import { decimalToUnits, PAYOUT_MOVE_MIN_USD } from "@/lib/onboarding";
-import { ExploreCards } from "@/components/explore-cards";
 import { WalletJourneyWelcome } from "@/components/wallet-journey";
 import { hasOwnFunds, isExploringAccount } from "@/lib/explore-state";
 import { VisitorWallet } from "@/components/visitor-views";
@@ -234,8 +233,8 @@ export function WalletPanel() {
       <ReportProblem trigger={(open) => <button type="button" onClick={open} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"><LifeBuoy size={14} className="text-primary" />{t("Reportar")}</button>} />
     </div>
     <ResumeDepositHost wallet={address} usdc={balances.data?.usdc} checkedAt={balances.dataUpdatedAt} onClose={() => void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] })} onPoll={pollWallet} />
-    {/* New accounts at $0 explore first: the cards lead, the install reminder is skipped (they just saw the install step) and Face ID / first-deposit steps follow. */}
-    {exploring && <><WalletJourneyWelcome visitor={false} /><ExploreCards journey /></>}
+    {/* New accounts at $0 keep the welcome; the install reminder is skipped. */}
+    {exploring && <WalletJourneyWelcome visitor={false} />}
     <GasRefillCard sol={balances.data?.sol} usdc={balances.data?.usdc} onDone={() => void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] })} />
     <PendingClaims />
     <WalletRangeBanner wallet={address} />

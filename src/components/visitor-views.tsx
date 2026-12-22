@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { ArrowLeftRight, Banknote, CreditCard, Gift, Send, Vault } from "lucide-react";
 import { useT } from "@/lib/i18n";
-import { ExploreCards } from "@/components/explore-cards";
 import { LoginSheet } from "@/components/login-nudge";
 import { WalletJourneyWelcome } from "@/components/wallet-journey";
 import { ActionTile, WalletActionGrid } from "@/components/wallet-action-grid";
@@ -13,7 +12,6 @@ export function VisitorWallet() {
   return <div className="mx-auto max-w-2xl space-y-5" data-testid="visitor-wallet">
     <h1 className="font-display text-3xl font-semibold">{t("Billetera")}</h1>
     <WalletJourneyWelcome />
-    <ExploreCards journey />
     <WalletActionGrid onQr={() => setLogin(true)}>
       <ActionTile icon={CreditCard} label={t("Depositar dólares")} onClick={() => setLogin(true)} />
       <ActionTile icon={Banknote} label={t("Retirar")} onClick={() => setLogin(true)} />
