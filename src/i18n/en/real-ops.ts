@@ -1,4 +1,6 @@
 export const realOps: Record<string, string> = {
+  "Cargo de activación (única vez)": "Activation fee (one time)",
+  "Queda en tu billetera": "Stays in your wallet",
   "Las transferencias a otras billeteras, servicios o personas anulan la oferta. No cubre pérdidas del mercado ni cargos de Coinbase, conversión o red.": "Transfers to other wallets, services or people void the offer. It does not cover market losses or Coinbase, conversion or network charges.",
   "Selecciona una wallet": "Select a wallet",
   "No disponible": "Unavailable",

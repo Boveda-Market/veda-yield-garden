@@ -97,6 +97,8 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
     return { sol: decimalToUnits(r.data.sol, 9) ?? 0n, usdc: decimalToUnits(r.data.usdc, 6) ?? 0n };
   } });
   const activationQ = useActivationQuote(wallet, !migrate && isDlmmVault(vault.id), false, vault.id);
+  const activationFee = activationQ.data?.fee ?? ACTIVATION_FEE_MICRO;
+  const activationReserve = activationQ.data && activationQ.data.charge > activationFee ? activationQ.data.charge - activationFee : 0n;
   const yieldQ = useQuery(poolYieldOptions(vault.pool));
   const apr = yieldQ.data?.apr;
   const statsQ = useQuery({ queryKey: ["dexscreener-pool-stats", vault.pool], queryFn: ({ signal }) => fetchPoolStats(vault.pool, signal), staleTime: 60_000, retry: 1 });
@@ -127,7 +129,7 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
   const closeFirst = () => { onClose(); if (typeof window !== "undefined" && window.location.pathname !== "/wallet" && window.location.pathname !== "/en/wallet") void navigateTo({ to: "/wallet" }); };
   return <Dialog open onOpenChange={(open) => { if (open || busy) return; if (step3 && !kept) { clearResumeDeposit(); setKept(true); } else if (firstFund) closeFirst(); else onClose(); }}><ActionSheetContent closeLabel={t("Cerrar")} className={hot && !kept ? `border-hot/40 shadow-[var(--shadow-hot)] ${vaultSkin(vault.id)}` : undefined}>
     <SofiaGuide reserveClose steps={DEPOSIT_STEPS.filter((step) => !step.portfolio)} stage={firstFund ? "first-fund" : "deposit"} autoStart={vault.id === "btc" && Boolean(wallet) && readWalletJourney() === "deposit"} blocked={busy || done || kept || migrate || firstFund}>
-    {kept ? <FundsKeptCard amountMicro={usdc} onDone={onClose} /> : firstFund ? <><DialogTitle>{t("Depositar ·")} {t(vault.name)}</DialogTitle><DialogDescription className="sr-only">{t("Elige cuánto quieres depositar y confirma.")}</DialogDescription><FirstDepositSteps vault={vault} amount={amount} setAmount={setAmount} fee={activationQ.data?.charge ?? ACTIVATION_FEE_MICRO} onClose={closeFirst} /></> : <>
+    {kept ? <FundsKeptCard amountMicro={usdc} onDone={onClose} /> : firstFund ? <><DialogTitle>{t("Depositar ·")} {t(vault.name)}</DialogTitle><DialogDescription className="sr-only">{t("Elige cuánto quieres depositar y confirma.")}</DialogDescription><FirstDepositSteps vault={vault} amount={amount} setAmount={setAmount} fee={activationFee} reserve={activationReserve} onClose={closeFirst} /></> : <>
     {step3 && <StepDots step={3} />}
     {showBanner && <HotBanner vault={vault} className="-mx-5 -mt-2 rounded-t-3xl pr-14 sm:-mx-6 sm:-mt-6">
       <span className="flex items-center gap-1 rounded-full bg-hot-surface/70 px-2 py-0.5 text-[10px] font-bold uppercase"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live shadow-[0_0_6px_var(--live)] motion-reduce:animate-none" />{t("En vivo")}</span>

@@ -24,7 +24,7 @@ export function StepDots({ step }: { step: 1 | 2 | 3 }) {
   </div>;
 }
 
-export function FirstDepositSteps({ vault, amount, setAmount, fee, onClose }: { vault: Vault; amount: string; setAmount: (v: string) => void; fee: bigint; onClose: () => void }) {
+export function FirstDepositSteps({ vault, amount, setAmount, fee, reserve = 0n, onClose }: { vault: Vault; amount: string; setAmount: (v: string) => void; fee: bigint; reserve?: bigint; onClose: () => void }) {
   const t = useT();
   const [step, setStep] = useState<1 | 2>(1);
   const session = useBovedaSession();
@@ -32,7 +32,7 @@ export function FirstDepositSteps({ vault, amount, setAmount, fee, onClose }: { 
   const [pilotReady, setPilotReady] = useState(false);
   const typed = decimalToUnits(amount || "0", 6);
   const valid = typed != null && typed >= 500_000n && typed <= 5_000_000_000n;
-  const total = valid ? firstDepositTotal(typed, fee) : null;
+  const total = valid ? firstDepositTotal(typed, fee + reserve) : null;
   const cancel = () => { clearWalletJourney(); clearPendingDeposit(); clearResumeDeposit(); onClose(); };
   return <SofiaGuide steps={step === 1 ? FIRST_FUND_STEPS : FIRST_FUND_METHOD_STEPS} stage={`first-fund-${step}`} autoStart={vault.id === "btc" && readWalletJourney() === "deposit"} className="grid gap-4">
     <StepDots step={step} />
@@ -45,7 +45,8 @@ export function FirstDepositSteps({ vault, amount, setAmount, fee, onClose }: { 
       </div>
       {total != null && typed != null && <dl data-sofia="first-total" className="grid gap-2 rounded-xl bg-muted p-4 text-sm">
         <div className="flex justify-between"><dt className="text-muted-foreground">{t("Para tu bóveda")}</dt><dd className="tabular-nums">{usd(typed)}</dd></div>
-        {fee > 0n && <div className="flex justify-between"><dt className="text-muted-foreground">{t("Activación de cuenta digital (única vez)")}</dt><dd className="tabular-nums">+{usd(fee)}</dd></div>}
+        {fee > 0n && <div className="flex justify-between gap-3"><dt className="min-w-0 text-muted-foreground">{t("Cargo de activación (única vez)")}</dt><dd className="shrink-0 tabular-nums">+{usd(fee)}</dd></div>}
+        {reserve > 0n && <div className="flex justify-between gap-3"><dt className="min-w-0 text-muted-foreground">{t("Reserva de operaciones")}<span className="block text-xs">{t("Queda en tu billetera")}</span></dt><dd className="shrink-0 tabular-nums">+{usd(reserve)}</dd></div>}
         <div className="flex justify-between border-t border-border pt-2 font-semibold"><dt>{t("Total a fondear")}</dt><dd className="tabular-nums">{usd(total)}</dd></div>
       </dl>}
     </> : <>

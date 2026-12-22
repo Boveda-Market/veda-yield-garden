@@ -22,12 +22,12 @@ beforeEach(() => { localStorage.clear(); sessionStorage.clear(); vi.clearAllMock
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 const flight = () => act(() => { vi.advanceTimersByTime(620); });
 describe("Bitcoin onboarding without financial authority", () => {
-  it("continues to funding after a verified account is ready, retaining $20", () => {
+  it.each([0n, 3_970_000n])("continues to funding after a verified account is ready, retaining $20 with reserve %s", (reserve) => {
     const vault = VAULTS.find((v) => v.id === "btc");
     if (!vault) throw new Error("Missing Bitcoin vault");
     saveWalletJourney("deposit");
     const bitcoin = vault;
-    function Form() { const [amount, setAmount] = useState("20"); return <BovedaSessionContext.Provider value={session}><FirstDepositSteps vault={bitcoin} amount={amount} setAmount={setAmount} fee={5_000_000n} onClose={vi.fn()} /></BovedaSessionContext.Provider>; }
+    function Form() { const [amount, setAmount] = useState("20"); return <BovedaSessionContext.Provider value={session}><FirstDepositSteps vault={bitcoin} amount={amount} setAmount={setAmount} fee={5_000_000n} reserve={reserve} onClose={vi.fn()} /></BovedaSessionContext.Provider>; }
     render(<Form />); flight();
     expect(session.signAndSend).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Siguiente" })); flight();
@@ -36,7 +36,7 @@ describe("Bitcoin onboarding without financial authority", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Continuar$/ })); flight();
     fireEvent.click(screen.getByRole("button", { name: "Seguir explorando" }));
     fireEvent.click(screen.getByRole("button", { name: "Añadir dólares para continuar" }));
-    expect(mock.buy).toHaveBeenCalledWith(expect.objectContaining({ resume: { vaultId: "btc", amount: "20" }, needMicro: 25_000_000n }));
+    expect(mock.buy).toHaveBeenCalledWith(expect.objectContaining({ resume: { vaultId: "btc", amount: "20" }, needMicro: reserve === 0n ? 25_000_000n : 28_970_000n }));
     expect(session.signAndSend).not.toHaveBeenCalled();
   });
   it("restores the selected Bitcoin amount when a ready wallet reaches Billetera", () => {
