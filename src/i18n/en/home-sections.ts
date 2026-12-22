@@ -1,6 +1,7 @@
 /** English for the comparison and step-by-step blocks of every home version (home-sections.tsx). */
 export const homeSections: Record<string, string> = {
-  "Prueba 90 días con Coinbase y te devolvemos el 100% del cargo de activación.": "Try it for 90 days with Coinbase and get 100% of your activation fee back.",
+  "Prueba 90 días con": "Try it for 90 days with",
+  "y te devolvemos el 100% del cargo de activación.": "and get 100% of your activation fee back.",
   "Ver condiciones": "View terms",
   "Prueba de confianza de 90 días": "90-day confidence trial",
   "Exclusiva para salidas por Coinbase": "Exclusively for exits through Coinbase",
