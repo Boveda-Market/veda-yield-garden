@@ -1013,6 +1013,8 @@ export const extra: Record<string, string> = {
   "Compra directa de USDC (1 USDC ≈ $1). El monto se escribe en dólares.": "Direct USDC purchase (1 USDC ≈ $1). Enter the amount in dollars.",
   "Elige cómo traer tu dinero": "Choose how to bring your money",
   "Comprar dólares": "Buy dollars",
+  "Comprar USDC": "Buy USDC",
+  "Compra USDC para depositarlos en tu Billetera.": "Buy USDC to deposit into your Wallet.",
   "Comprar Bitcoin (cbBTC)": "Buy Bitcoin (cbBTC)",
   "Comprar TRUMP": "Buy TRUMP",
   "Llega directo a tu cuenta y Sofía te ayuda a depositarlo en la Bóveda Bitcoin.": "It lands straight in your account and Sofía helps you deposit it in the Bitcoin Vault.",

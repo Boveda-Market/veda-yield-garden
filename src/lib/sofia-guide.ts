@@ -21,7 +21,7 @@ export const FIRST_FUND_METHOD_STEPS: GuideStep[] = [
   { target: "[data-sofia='first-funding']", es: "Aquí eliges cómo añadir dólares. Coinbase o una transferencia desde otra app; las opciones dependen de tu cuenta y país. Comprueba moneda, red e importe antes de enviar.", en: "Choose how to add dollars here. Use Coinbase or transfer from another app; options depend on your account and country. Check the currency, network and amount before sending." },
 ];
 export const FIRST_FUND_BUY_STEPS: GuideStep[] = [
-  { target: "[data-sofia='first-buy']", es: "Comprar dólares abre Coinbase. Revisa allí el importe y los costos antes de pagar; vuelve a Bóveda al terminar. Comprar no confirma tu depósito en la bóveda inteligente.", en: "Buy dollars opens Coinbase. Review the amount and costs there before paying, then return to Bóveda. Buying does not confirm your smart-vault deposit." },
+  { target: "[data-sofia='first-buy']", es: "Comprar USDC abre Coinbase. Revisa allí el importe y los costos antes de pagar; vuelve a Bóveda al terminar. Comprar no confirma tu depósito en la bóveda inteligente.", en: "Buy USDC opens Coinbase. Review the amount and costs there before paying, then return to Bóveda. Buying does not confirm your smart-vault deposit." },
 ];
 export function shouldOfferGuide(input: { idleMs: number; explorations: number; blocked: boolean; hidden: boolean; offered: boolean; visible: boolean }) {
   return !input.blocked && !input.hidden && !input.offered && input.visible && (input.idleMs >= GUIDE_IDLE_MS || input.explorations >= 3);
