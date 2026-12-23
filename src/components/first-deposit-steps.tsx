@@ -46,7 +46,7 @@ export function FirstDepositSteps({ vault, amount, setAmount, reserve = 0n, avai
   const total = valid && quoteState === "ready" ? firstDepositTotal(typed, reserve) : null;
   const funding = total != null && typed != null ? depositFunding(typed, reserve, available) : null;
   const cancel = () => { clearWalletJourney(); clearPendingDeposit(); clearResumeDeposit(); onClose(); };
-  return <SofiaGuide steps={FIRST_FUND_STEPS} stage="first-fund-1" autoStart={vault.id === "btc" && readWalletJourney() === "deposit"} className="grid gap-4">
+  return <SofiaGuide steps={FIRST_FUND_STEPS} stage="first-fund-1" allowAutoOffer={available === 0n} autoStart={available === 0n && vault.id === "btc" && readWalletJourney() === "deposit"} className="grid gap-4">
     <StepDots step={1} />
     <>
       <p className="font-display text-lg font-bold">{t("¿Con cuánto quieres comenzar en {v}?", { v: t(vault.name) })}</p>

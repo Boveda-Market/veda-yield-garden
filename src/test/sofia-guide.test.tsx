@@ -80,6 +80,13 @@ describe("contextual Sofía assistance", () => {
     expect(secondTop).not.toBe(firstTop);
     expect(screen.getByRole("dialog", { name: "Tour con Sofía" }).textContent).toContain("Solo tú autorizas.");
   });
+  it("suppresses automatic idle offers when allowAutoOffer is false, while keeping manual access", () => {
+    render(<SofiaGuide steps={steps} stage="deposit" allowAutoOffer={false}><input data-sofia="amount" /></SofiaGuide>);
+    advance(45_000);
+    expect(screen.queryByRole("button", { name: /Ver guía|See guide/i })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Tomar tour con Sofía" }));
+    expect(screen.getByRole("dialog", { name: "Tour con Sofía" })).toBeInTheDocument();
+  });
 });
 describe("invitation safety policy", () => {
   const base = { idleMs: 40_000, explorations: 0, blocked: false, hidden: false, offered: false, visible: true };

@@ -43,7 +43,7 @@ import { EXTRA_TOKENS, useWalletPrices, useWalletTokens } from "@/hooks/use-wall
 import { walletExtrasUsd } from "@/lib/wallet-holdings";
 import { decimalToUnits, PAYOUT_MOVE_MIN_USD } from "@/lib/onboarding";
 import { WalletJourneyWelcome } from "@/components/wallet-journey";
-import { hasOwnFunds, isExploringAccount } from "@/lib/explore-state";
+import { walletStage } from "@/lib/explore-state";
 import { VisitorWallet } from "@/components/visitor-views";
 import { ResumeDepositHost } from "@/components/resume-deposit-host";
 import { DobleShortcut } from "@/components/wallet-hero-shortcuts";
@@ -120,7 +120,9 @@ export function WalletPanel() {
   // First deposit pending: Billetera shows only the balance, the actions and the way back to it.
   const [depositPending, setDepositPending] = useState(false);
   const firstDepositFocus = depositPending && vaultPositions.length === 0;
-  const exploring = session.beginnerGuides === true && isExploringAccount(balances.data?.usdc, vaultPositions.length, vaults.isLoading) && !hasOwnFunds(balances.data?.sol, extra.data ?? {});
+  const stage = walletStage({ usdcMicro: balances.data?.usdc, solLamports: balances.data?.sol, vaultCount: vaultPositions.length, vaultsLoading: vaults.isLoading, otherTokens: extra.data });
+  const exploring = session.beginnerGuides === true && stage === "explorer";
+  const hidePromos = exploring || stage === "returning" || firstDepositFocus;
   const swapBalances: Record<string, bigint | undefined> = { SOL: balances.data?.sol, USDC: balances.data?.usdc, ...(extra.data ?? {}) };
   const [swapFrom, setSwapFrom] = useState({ key: 0, from: "USDC", amount: "" });
   const [tab, setTab] = useState<"send" | "swap">("swap");
@@ -288,8 +290,8 @@ export function WalletPanel() {
 
     {/* Promotions and reminders sit below the actions so balance and buttons stay in the phone's first view. */}
     {!firstDepositFocus && <WalletGiftPreview banner />}
-    {!exploring && !firstDepositFocus && <WeeklyAd />}
-    {!exploring && !firstDepositFocus && <InstallAppBanner />}
+    {!hidePromos && <WeeklyAd />}
+    {!hidePromos && <InstallAppBanner />}
     {!firstDepositFocus && <AdvancedAutopilot reminder onOpen={() => { const panel = document.getElementById("wallet-advanced"); if (panel instanceof HTMLDetailsElement) { panel.open = true; panel.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); } }} />}
     {session.beginnerGuides !== true && !firstDepositFocus && <TelegramAlerts />}
     {!firstDepositFocus && <DobleShortcut />}

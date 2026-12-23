@@ -41,7 +41,7 @@ import { formatCoinPrice } from "@/lib/format-price";
 import { ActivationQuoteWait, FirstDepositSteps, StepDots } from "@/components/first-deposit-steps";
 import { OperationsReserveHelp } from "@/components/operations-reserve-help";
 import { DepositAutopilot } from "@/components/deposit-autopilot";
-import { hasOwnFunds } from "@/lib/explore-state";
+import { hasOwnFunds, walletStage } from "@/lib/explore-state";
 import { beginCoinbaseDeposit, fundedDeposit, depositPortion } from "@/lib/deposit-funding";
 import { FIRST_DEPOSIT_DEFAULT } from "@/lib/first-deposit";
 import { clearWalletJourney, readWalletJourney } from "@/lib/wallet-journey";
@@ -141,11 +141,12 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
   const step3 = resumed && !done && usdc != null && usdc > 0n;
   // Wallet with no dollars (new or registered): guided 3 steps instead of a "not enough balance" card.
   const ownFunds = hasOwnFunds(balances.data?.sol);
+  const stage = walletStage({ usdcMicro: balances.data?.usdc, solLamports: balances.data?.sol, vaultCount: position ? 1 : 0, vaultsLoading: balances.isPending });
   const [fundingPicker, setFundingPicker] = useState(false);
   useEffect(() => {
     if (!resumed && activationReady && typed != null && typed >= 500_000n && usdc != null) setFundingPicker(typed + activationReserve > usdc);
   }, [resumed, activationReady, typed, activationReserve, usdc]);
-  const firstFund = !!wallet && !migrate && !done && !busy && ((!resumed && activationReady && typed != null && typed >= 500_000n && usdc != null && typed + activationReserve > usdc) || (!resumed && fundingPicker && (typed == null || typed < 500_000n)) || (usdc === 0n && !ownFunds));
+  const firstFund = !!wallet && !migrate && !done && !busy && ((!resumed && activationReady && typed != null && typed >= 500_000n && usdc != null && typed + activationReserve > usdc) || (!resumed && fundingPicker && (typed == null || typed < 500_000n)) || stage === "explorer");
   const compactPending = resumed && !migrate && !!wallet && !editPending && !firstFund;
   // A new account's first deposit is remembered from step 1 (vault and amount only), so closing the card or the app returns here.
   useEffect(() => {
@@ -167,7 +168,7 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
   useEffect(() => { if (firstFund && !amount) setAmount(FIRST_DEPOSIT_DEFAULT); }, [firstFund]); // eslint-disable-line react-hooks/exhaustive-deps
   const closeFirst = () => { onClose(); toWallet(); };
   return <Dialog open onOpenChange={(open) => { if (open || busy) return; if (onPause && !done && !kept && !migrate && (resumed || ownIntent())) pause(); else if (step3 && !kept) { clearResumeDeposit(); setKept(true); } else if (firstFund) closeFirst(); else onClose(); }}><ActionSheetContent closeLabel={t("Cerrar")} className={hot && !kept ? `border-hot/40 shadow-[var(--shadow-hot)] ${vaultSkin(vault.id)}` : undefined}>
-    <SofiaGuide className={compactPending ? "grid gap-2" : "space-y-3"} reserveClose steps={DEPOSIT_STEPS.filter((step) => !step.portfolio)} stage={firstFund ? "first-fund" : "deposit"} autoStart={vault.id === "btc" && Boolean(wallet) && readWalletJourney() === "deposit"} blocked={busy || done || kept || migrate || firstFund || compactPending}>
+    <SofiaGuide className={compactPending ? "grid gap-2" : "space-y-3"} reserveClose steps={DEPOSIT_STEPS.filter((step) => !step.portfolio)} stage={firstFund ? "first-fund" : "deposit"} allowAutoOffer={!wallet || stage === "explorer"} autoStart={stage === "explorer" && vault.id === "btc" && Boolean(wallet) && readWalletJourney() === "deposit"} blocked={busy || done || kept || migrate || firstFund || compactPending}>
     {kept ? <FundsKeptCard amountMicro={usdc} onDone={onClose} /> : firstFund ? <><DialogTitle>{t("Depositar ·")} {t(vault.name)}</DialogTitle><DialogDescription className="sr-only">{t("Elige cuánto quieres depositar y confirma.")}</DialogDescription><FirstDepositSteps vault={vault} amount={amount} setAmount={setAmount} reserve={activationReserve} available={usdc ?? 0n} position={position} quoteState={activationReady ? "ready" : activationPending || activationQ.isFetching ? "loading" : "error"} onRetry={retryActivation} onClose={closeFirst} /></> : <>
     {step3 && !compactPending && <StepDots step={3} />}
     {showBanner && !compactPending && <HotBanner vault={vault} className="-mx-5 -mt-2 rounded-t-3xl pr-14 sm:-mx-6 sm:-mt-6">

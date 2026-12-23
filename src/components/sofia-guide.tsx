@@ -19,10 +19,10 @@ type VisibleRect = { left: number; top: number; right: number; bottom: number; w
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
 /** Guidance stays inside the existing sheet. It never clicks an action or edits an input. */
-export function SofiaGuide({ children, steps, stage, blocked = false, className = "space-y-3", reserveClose = false, autoStart = false, onFinish, finishLabel, onClose, onArticleOpen }: { onArticleOpen?: () => void; autoStart?: boolean; onFinish?: () => void; finishLabel?: string; onClose?: () => void; reserveClose?: boolean; className?: string; children: ReactNode; steps: GuideStep[]; stage: string; blocked?: boolean }) {
+export function SofiaGuide({ children, steps, stage, blocked = false, className = "space-y-3", reserveClose = false, autoStart = false, allowAutoOffer = true, onFinish, finishLabel, onClose, onArticleOpen }: { onArticleOpen?: () => void; autoStart?: boolean; allowAutoOffer?: boolean; onFinish?: () => void; finishLabel?: string; onClose?: () => void; reserveClose?: boolean; className?: string; children: ReactNode; steps: GuideStep[]; stage: string; blocked?: boolean }) {
   const { lang } = useI18n();
   const session = useContext(BovedaSessionContext);
-  const automaticOffers = !session?.authenticated || session.beginnerGuides === true;
+  const automaticOffers = allowAutoOffer && (!session?.authenticated || session.beginnerGuides === true);
   const navigate = useNavigate();
   const en = lang === "en";
   const [hidden] = useHideSofia();
