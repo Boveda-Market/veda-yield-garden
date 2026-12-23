@@ -337,3 +337,6 @@
 ## Nombre del depósito en USDC
 - [x] Unificar «Depositar USDC» / «Deposit USDC» en botones, instrucciones, guías, Términos, ayuda de Sofía y esperas; sin modificar saldos, tarifas ni operaciones.
 - [x] 35 pruebas existentes aprobadas y compilación correcta; etiqueta en Billetera pública, dos guías y Términos comprobados en ES celular/EN escritorio. Sin sesión Privy real ni movimientos de fondos; publicación pendiente.
+
+## Balances siempre al día
+- [x] Regla central: lectura automática de balances tras cualquier operación firmada; velo al cerrar los avisos de retiro a Coinbase, Cash App y MoneyGram. Pruebas automáticas aprobadas; retiro real no ejecutado y publicación pendiente.

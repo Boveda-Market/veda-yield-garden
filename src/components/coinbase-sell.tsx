@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, ExternalLink, LoaderCircle, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
+import { useReceiptRefresh } from "@/hooks/use-receipt-refresh";
 import { useAffiliateReport } from "@/hooks/use-affiliate-report";
 import { useT } from "@/lib/i18n";
 import { solanaAddressSchema } from "@/lib/solana-data";
@@ -120,6 +121,7 @@ export function CoinbaseSell({ wallet, reserveUsd, onReadyChange }: { wallet: st
     finally { sending.current = false; }
   }
 
+  useReceiptRefresh(phase === "done" && !!sig, sig);
   // The Coinbase order is the confirmation: send once per pending sell on return, with no extra button.
   useEffect(() => {
     if (phase === "ready" && sell && units && !short && balance != null && autoSign.current === sell.id) { autoSign.current = null; void send(); }

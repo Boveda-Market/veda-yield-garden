@@ -7,7 +7,8 @@ import { LanguageProvider } from "@/lib/i18n";
 import type { BovedaSession } from "@/hooks/use-boveda-session";
 import { publishSession } from "@/lib/session-host";
 import { ActionSuccess } from "@/components/action-success";
-import { balanceRefresh } from "@/lib/balance-refresh";
+import { balanceRefresh, refreshAfterTransaction } from "@/lib/balance-refresh";
+import { useReceiptRefresh } from "@/hooks/use-receipt-refresh";
 import { StrictMode } from "react";
 
 vi.mock("@tanstack/react-router", () => ({ useRouter: () => null }));
@@ -129,6 +130,38 @@ describe("actualización de balances solo de lectura", () => {
     await act(async () => { view.unmount(); await Promise.resolve(); });
     await advance(0);
     expect(coordinator.snapshot()).toBe(true);
+  });
+  it("regla central: cualquier operación firmada lee balances en silencio, sin velo y solo de su cuenta", async () => {
+    const coordinator = balanceRefresh(client); coordinator.setWallet("a");
+    const read = vi.fn().mockResolvedValue({ usdc: 4 });
+    client.setQueryData(["my-wallet", "a"], { usdc: 20 });
+    const observer = new QueryObserver(client, { queryKey: ["my-wallet", "a"], queryFn: read, staleTime: Infinity });
+    const stop = observer.subscribe(() => {});
+    refreshAfterTransaction(client, null); refreshAfterTransaction(client, "b");
+    await advance(10000); expect(read).not.toHaveBeenCalled();
+    refreshAfterTransaction(client, "a");
+    expect(coordinator.snapshot()).toBe(false);
+    await advance(10000);
+    expect(read.mock.calls.length).toBeGreaterThanOrEqual(3);
+    expect(client.getQueryData(["my-wallet", "a"])).toEqual({ usdc: 4 });
+    expect(coordinator.snapshot()).toBe(false);
+    stop();
+  });
+  it("los avisos de retiro (Coinbase, Cash App, MoneyGram) leen al aparecer y cubren solo al cerrarse", async () => {
+    const coordinator = balanceRefresh(client); coordinator.setWallet("a");
+    publishSession({ authenticated: true, walletAddress: "a", userId: "a" } as BovedaSession);
+    const invalidation = vi.spyOn(client, "invalidateQueries");
+    function Notice({ done, status }: { done: boolean; status?: string }) { useReceiptRefresh(done, status); return null; }
+    const ui = (done: boolean, status?: string) => <QueryClientProvider client={client}><StrictMode><Notice done={done} {...(status ? { status } : {})} /></StrictMode></QueryClientProvider>;
+    const view = render(ui(false));
+    await advance(0); expect(invalidation).not.toHaveBeenCalled();
+    view.rerender(ui(true));
+    await advance(0); expect(invalidation).toHaveBeenCalled(); expect(coordinator.snapshot()).toBe(false);
+    view.rerender(ui(true, "refunded"));
+    await advance(0); expect(coordinator.snapshot()).toBe(false);
+    await act(async () => { view.unmount(); await Promise.resolve(); });
+    await advance(0); expect(coordinator.snapshot()).toBe(true);
+    await advance(6000); expect(coordinator.snapshot()).toBe(false);
   });
   it("el velo global se quita inmediatamente al cerrar sesión", async () => {
     publishSession({ authenticated: true, walletAddress: "a", userId: "a" } as BovedaSession);

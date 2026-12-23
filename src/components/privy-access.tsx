@@ -1,5 +1,6 @@
 import { CARD_MIN_USD, GAS_TOP_UP_SOL } from "@/lib/onboarding";
 import { useT } from "@/lib/i18n";
+import { refreshAfterTransaction } from "@/lib/balance-refresh";
 import { installBufferPolyfill } from "@/lib/buffer-polyfill";
 import { installPrivyApiFallback } from "@/lib/privy-api-fallback";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -170,11 +171,12 @@ function SessionBridge({ children }: { children: ReactNode }) {
             await new Promise((r) => setTimeout(r, 2_500));
             try {
               const st = await rpc.getSignatureStatuses([sig]).send();
-              if (st.value[0]?.confirmationStatus) return;
+              if (st.value[0]?.confirmationStatus) { refreshAfterTransaction(queryClient, walletAddress); return; }
               await rpc.sendTransaction(base64, { encoding: "base64", skipPreflight: true, maxRetries: 0n }).send();
             } catch { /* expired or already landed */ }
           }
         })();
+        refreshAfterTransaction(queryClient, walletAddress);
         return String(sig);
       } catch (e) {
         console.error("[Bóveda Market] broadcast failed", e);
@@ -233,7 +235,8 @@ function SessionBridge({ children }: { children: ReactNode }) {
     signOnly: async (transaction, opts) => {
       guard();
       const wallet = await waitForSigner();
-      try { return (await signTransaction({ transaction, wallet, chain: "solana:mainnet", options: { uiOptions: { showWalletUIs: false } } })).signedTransaction; }
+      // The caller broadcasts these bytes itself; the staged read-only passes pick up the result.
+      try { const signed = (await signTransaction({ transaction, wallet, chain: "solana:mainnet", options: { uiOptions: { showWalletUIs: false } } })).signedTransaction; refreshAfterTransaction(queryClient, walletAddress); return signed; }
       catch (e) {
         if (e instanceof Error && /reject|cancel|exited/i.test(e.message)) throw new Error(t("Cancelaste la firma."));
         throw new Error(`${t("La wallet no pudo firmar")}: ${e instanceof Error ? e.message : String(e)}`);

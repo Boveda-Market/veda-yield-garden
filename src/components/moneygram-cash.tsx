@@ -9,6 +9,7 @@ import { getRealWallet } from "@/lib/solana.functions";
 import { decimalToUnits } from "@/lib/onboarding";
 import { useI18n } from "@/lib/i18n";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
+import { useReceiptRefresh } from "@/hooks/use-receipt-refresh";
 import { useAffiliateReport } from "@/hooks/use-affiliate-report";
 import { unitDollars } from "@/lib/stablecoin-withdraw";
 import { MONEYGRAM_DEVNET_RPC, moneygramCashout, moneygramSignSchema, type MoneygramFlow } from "@/lib/moneygram";
@@ -81,6 +82,8 @@ export function MoneygramCash({ wallet, flow, onReadyChange, onBusyChange, onClo
     void client.invalidateQueries({ queryKey: ["my-wallet", wallet] }); void client.invalidateQueries({ queryKey: ["real-solana", wallet] });
     return signature;
   }, [prepare, saveSig, signAndSend, signOnly, affiliate, client, wallet]);
+
+  useReceiptRefresh(paid && session?.sandbox !== true);
 
   // MoneyGram's documented window contract: only messages from its own origin and its own frame are honoured.
   useEffect(() => {

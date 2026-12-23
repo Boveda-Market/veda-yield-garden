@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { tierPercent, withdrawFee } from "@/lib/fees";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
+import { useReceiptRefresh } from "@/hooks/use-receipt-refresh";
 import { useAffiliateReport } from "@/hooks/use-affiliate-report";
 import { useT } from "@/lib/i18n";
 import { BTC_OFFRAMP_MAX_USDC, BTC_OFFRAMP_MIN_USDC, amountAllowed, isBtcAddress, providerCost } from "@/lib/btc-offramp";
@@ -96,6 +97,9 @@ export function CashAppBtc({ wallet, onReadyChange, onClose, onBusyChange }: { o
     } catch (e) { setError(e instanceof Error ? e.message : t("No se pudo completar la operación.")); }
     finally { setBusy(false); }
   }
+
+  // A refund returns the USDC later, so a status change reads again.
+  useReceiptRefresh(!!done, status === "refunded");
 
   async function linkTelegram() {
     const tab = window.open("", "_blank");

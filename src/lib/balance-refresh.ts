@@ -64,6 +64,11 @@ export class BalanceRefresh {
   }
 }
 
+/** Central rule: every signed operation passes here, so no screen can leave old balances behind. Reads only. */
+export function refreshAfterTransaction(client: QueryClient, wallet: string | null | undefined) {
+  if (wallet) balanceRefresh(client).refresh(wallet);
+}
+
 const coordinators = new WeakMap<QueryClient, BalanceRefresh>();
 export function balanceRefresh(client: QueryClient): BalanceRefresh {
   let coordinator = coordinators.get(client);
