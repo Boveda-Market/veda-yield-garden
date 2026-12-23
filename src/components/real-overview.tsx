@@ -27,7 +27,7 @@ import { VAULTS, OPERATOR_PILOT_VAULTS, findVault, pilotVaultVisible, vaultRank,
 import { isPilotOperatorSession } from "@/lib/operators";
 import { Suspense, useCallback, useEffect, useState } from "react";
 
-import { peekSessionPendingDeposit, savePendingDeposit, clearPendingDeposit, clearResumeDeposit, depositPausedInTab } from "@/lib/resume-deposit";
+import { peekSessionPendingDeposit, savePendingDeposit, clearPendingDeposit, clearResumeDeposit, depositPausedInTab, discardCompletedDeposit } from "@/lib/resume-deposit";
 import { lazyWithReload } from "@/lib/lazy-reload";
 import { DepositSimulation } from "@/components/deposit-simulation";
 import { StrategyCard, StrategyPill } from "@/components/strategy-card";
@@ -75,13 +75,6 @@ export function RealOverview({ walletAddress, onDetails, portfolioOnly = false }
     setSummarySync({ wallet: walletAddress, pending });
   }, [walletAddress]);
   const [loginFor, setLoginFor] = useState<Vault | null>(null);
-  // Restore the intent, not an old quote or permission; also survives a closed ordinary tab.
-  useEffect(() => {
-    const pending = peekSessionPendingDeposit(session.authenticated, walletAddress);
-    if (session.authenticated && walletAddress && (readStrategyJournal(walletAddress, localStorage) || (pending?.vaultId === STRATEGY_ID && !depositPausedInTab(STRATEGY_ID)))) { if (pending) setDepositAmount(pending.amount); setStrategyOpen(true); return; }
-    const v = findVault(pending?.vaultId);
-    if (pending && v && isOperableVault(v.id) && !depositPausedInTab(v.id)) { setDepositAmount(pending.amount); setSimulationVault(v); }
-  }, [walletAddress, session.authenticated]);
   const vaultYields = useQueries({ queries: VAULTS.map((v) => poolYieldOptions(v.pool)) });
   const aprs = Object.fromEntries(VAULTS.map((v, i) => [v.id, vaultYields[i]?.data?.apr ?? null]));
   const migrate = (p: import("@/lib/solana-data").ChainPosition, target: Vault, rotate = false) => { if (walletAddress && isOperableVault(p.vaultId) && isOperableVault(target.id) && target.id !== p.vaultId && !p.locked) setWithdrawal({ position: p.address, vaultId: p.vaultId, migrateTo: target, ...(rotate ? { rotate: true } : {}) }); };
@@ -118,6 +111,15 @@ export function RealOverview({ walletAddress, onDetails, portfolioOnly = false }
   const predictions = useOpenPredictions();
   const query = useRealWallet(walletAddress);
   const data = query.data?.success ? query.data.data : null;
+  // Restore the intent, not an old quote or permission; also survives a closed ordinary tab.
+  useEffect(() => {
+    if (!data?.positionsComplete || query.isPlaceholderData) return;
+    if (discardCompletedDeposit(data.positions.map((p) => p.vaultId), true)) return;
+    const pending = peekSessionPendingDeposit(session.authenticated, walletAddress);
+    if (session.authenticated && walletAddress && (readStrategyJournal(walletAddress, localStorage) || (pending?.vaultId === STRATEGY_ID && !depositPausedInTab(STRATEGY_ID)))) { if (pending) setDepositAmount(pending.amount); setStrategyOpen(true); return; }
+    const v = findVault(pending?.vaultId);
+    if (pending && v && (data.usdc === "0" || (decimalToUnits(data.usdc, 6) ?? 0n) >= 500_000n) && isOperableVault(v.id) && !depositPausedInTab(v.id)) { setDepositAmount(pending.amount); setSimulationVault(v); }
+  }, [walletAddress, session.authenticated, data, query.isPlaceholderData]);
   // Pilot vaults join the catalog for an operator session, or for someone who already holds one (received as a gift); nobody else ever sees them.
   const catalog = [...VAULTS, ...OPERATOR_PILOT_VAULTS.filter((v) => pilotVaultVisible(v.id, isPilotOperatorSession(session), data))];
   const strategyPairs = useStrategyPairs(walletAddress, data?.positions ?? []);

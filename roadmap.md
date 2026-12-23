@@ -312,3 +312,8 @@
 ## Regreso al retiro anterior
 - [x] Eliminar devolución y salida total especial, conservar retiro normal y comprobantes históricos.
 - [x] Retirar oferta de portada y Términos ES/EN; 61 pruebas pasan y ocho comprobaciones públicas en celular/escritorio. Retiro real no ejecutado.
+
+## Depósito pendiente por cuenta
+- [x] Aislar los borradores al cambiar de cuenta y descartar recordatorios antiguos sin propietario.
+- [x] Conciliar primeras bóvedas ya abiertas y evitar cotizaciones automáticas con menos del mínimo.
+- [x] Pruebas de cambio de cuenta, cierre/reapertura, cancelación y recuperación legítima; verificación visual aislada en celular y escritorio. No se entró a la cuenta real del dueño ni se movieron fondos.

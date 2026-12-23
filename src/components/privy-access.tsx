@@ -267,7 +267,7 @@ function SessionBridge({ children }: { children: ReactNode }) {
     logout: doLogout,
   };
   // Share this single session with every screen (the engine lives in the root and survives navigation).
-  useEffect(() => { publishSession(value); });
+  useEffect(() => { publishSession(value, ready); });
   useEffect(() => () => publishSession(null), []);
   return <BovedaSessionContext.Provider value={value}>{children}{emailOpen && <EmailLoginSheet open={emailOpen} onOpenChange={(open) => { setEmailOpen(open); if (!open) { try { sessionStorage.removeItem("boveda:auth-pending"); } catch { /* ignore */ } } }} sendCode={sendCode} loginWithCode={loginWithCode} authenticated={authenticated} security={value.security!} />}<IdleLogout active={ready && authenticated} signedOut={ready && !authenticated} onLogout={doLogout} /></BovedaSessionContext.Provider>;
 }

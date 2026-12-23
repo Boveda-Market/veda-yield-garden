@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { BovedaSession } from "@/hooks/use-boveda-session";
+import { syncDepositAccount } from "@/lib/resume-deposit";
 import { protectTestAccountSession, syncTestAccountSession } from "@/lib/test-account";
 
 /**
@@ -13,7 +14,10 @@ const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 
-export function publishSession(value: BovedaSession | null) { syncTestAccountSession(value); session = protectTestAccountSession(value); notify(); }
+export function publishSession(value: BovedaSession | null, identityReady = value?.sessionKnown === true) {
+  if (identityReady && value && (!value.authenticated || value.userId)) syncDepositAccount(value.authenticated ? value.userId : null);
+  syncTestAccountSession(value); session = protectTestAccountSession(value); notify();
+}
 export function requestSessionEngine() { if (wanted) return; wanted = true; notify(); }
 export const useHostedSession = () => useSyncExternalStore(subscribe, () => session, () => null);
 export const useSessionEngineWanted = () => useSyncExternalStore(subscribe, () => wanted, () => false);

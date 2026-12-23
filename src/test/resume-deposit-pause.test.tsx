@@ -4,7 +4,7 @@ vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
 vi.mock("@/components/strategy-deposit", () => ({ StrategyDeposit: ({ onPause, onClose }: { onPause: () => void; onClose: () => void }) => <div><p>card strategy</p><button onClick={onPause}>close strategy</button><button onClick={onClose}>cancel strategy</button></div> }));
 vi.mock("@/components/deposit-simulation", () => ({ DepositSimulation: ({ vault, onPause, onClose }: { vault: { name: string }; onPause: () => void; onClose: () => void }) => <div><p>card {vault.name}</p><button onClick={onPause}>close</button><button onClick={onClose}>cancel</button></div> }));
 import { ResumeDepositHost } from "@/components/resume-deposit-host";
-import { peekResumeDeposit, resumeDepositInTab, saveResumeDeposit } from "@/lib/resume-deposit";
+import { peekResumeDeposit, resumeDepositInTab, saveResumeDeposit, savePendingDeposit, syncDepositAccount } from "@/lib/resume-deposit";
 import { readWalletJourney, saveWalletJourney } from "@/lib/wallet-journey";
 
 const host = () => <ResumeDepositHost wallet="wallet" usdc={18_418_243n} checkedAt={1} onClose={() => {}} idle={<p>Activa tu cuenta</p>} />;
@@ -69,5 +69,45 @@ describe("pending first deposit survives closing and reloading", () => {
     fireEvent.click(screen.getByRole("button", { name: "cancel strategy" }));
     expect(peekResumeDeposit()).toBeNull();
     view.unmount();
+  });
+});
+
+
+describe("stale mobile reminder recovery", () => {
+  it("waits for a confirmed balance instead of opening an unavailable quote", () => {
+    savePendingDeposit({ vaultId: "btc", amount: "20" });
+    const view = render(<ResumeDepositHost wallet="wallet" usdc={undefined} checkedAt={0} positionsComplete vaultIds={[]} onClose={() => {}} />);
+    expect(screen.queryByText("card Bóveda Bitcoin")).not.toBeInTheDocument();
+    view.rerender(<ResumeDepositHost wallet="wallet" usdc={20_000_000n} checkedAt={1} positionsComplete vaultIds={[]} onClose={() => {}} />);
+    expect(screen.getByText("card Bóveda Bitcoin")).toBeVisible();
+  });
+  it("does not open a first deposit when a complete read already shows that vault", () => {
+    syncDepositAccount("account-a"); savePendingDeposit({ vaultId: "btc", amount: "20" });
+    render(<ResumeDepositHost wallet="wallet" usdc={210_000n} checkedAt={1} positionsComplete vaultIds={["btc"]} onClose={() => {}} idle={<p>Normal wallet</p>} />);
+    expect(screen.queryByText("card Bóveda Bitcoin")).not.toBeInTheDocument();
+    expect(screen.queryByText("Sigamos donde te quedaste")).not.toBeInTheDocument(); expect(screen.getByText("Normal wallet")).toBeVisible();
+  });
+  it("waits for positions to finish loading before deciding to reopen a saved opening", () => {
+    savePendingDeposit({ vaultId: "btc", amount: "20" });
+    const view = render(<ResumeDepositHost wallet="wallet" usdc={20_000_000n} checkedAt={1} positionsComplete={false} vaultIds={[]} onClose={() => {}} />);
+    expect(screen.queryByText("card Bóveda Bitcoin")).not.toBeInTheDocument();
+    view.rerender(<ResumeDepositHost wallet="wallet" usdc={20_000_000n} checkedAt={2} positionsComplete vaultIds={["btc"]} onClose={() => {}} />);
+    expect(screen.queryByText("card Bóveda Bitcoin")).not.toBeInTheDocument();
+  });
+  it("does not auto-open a failed quote with $0.21, but permits deliberate continuation without claiming the deposit is funded", () => {
+    savePendingDeposit({ vaultId: "btc", amount: "20" });
+    render(<ResumeDepositHost wallet="wallet" usdc={210_000n} checkedAt={1} onClose={() => {}} />);
+    expect(screen.queryByText("card Bóveda Bitcoin")).not.toBeInTheDocument();
+    expect(screen.getByText("Tu depósito en Bóveda Bitcoin quedó pendiente.")).toBeVisible();
+    expect(screen.queryByText(/Tu dinero sigue en Billetera/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Continuar/ })); expect(screen.getByText("card Bóveda Bitcoin")).toBeVisible();
+  });
+  it("shows no reminder after account switch even if the old account paused it", () => {
+    syncDepositAccount("account-a"); saveResumeDeposit({ vaultId: "btc", amount: "20" });
+    const view = render(<ResumeDepositHost key="wallet-a" wallet="wallet-a" usdc={20_000_000n} checkedAt={1} onClose={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "close" }));
+    syncDepositAccount("account-b");
+    view.rerender(<ResumeDepositHost key="wallet-b" wallet="wallet-b" usdc={20_000_000n} checkedAt={1} onClose={() => {}} idle={<p>Normal wallet</p>} />);
+    expect(screen.queryByText("Sigamos donde te quedaste")).not.toBeInTheDocument(); expect(screen.getByText("Normal wallet")).toBeVisible();
   });
 });

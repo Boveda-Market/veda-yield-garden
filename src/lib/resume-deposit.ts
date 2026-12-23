@@ -10,11 +10,15 @@ export const PENDING_DEPOSIT_KEY = "boveda:pending-deposit:v2";
 /** Same cap as the deposit form ($5,000). */
 export const RESUME_MAX_MICRO = 5_000_000_000n;
 /** `baseline`: dollars (micro-USDC, as text) the wallet had before the purchase, so the flow waits for the NEW dollars. */
-export type ResumeDeposit = { vaultId: string; amount: string; position?: string; migrate?: boolean; baseline?: string; at: number };
+export type ResumeDeposit = { vaultId: string; amount: string; position?: string; migrate?: boolean; baseline?: string; owner?: string; at: number };
 /** `roundId`: the round the play was picked on, so a closed round is flagged instead of silently moved. */
 export type ResumePlay = { market: string; window: string; side: "up" | "down"; amount: string; roundId?: string; baseline?: string; at: number };
 
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+/** Display-only ownership: never an authentication or transaction permission. */
+export const DEPOSIT_ACCOUNT_KEY = "boveda:deposit-account:v1";
+const GUEST_DEPOSIT_OWNER = "guest-intent:v1";
+type DepositStore = Pick<Storage, "setItem"> & Partial<Pick<Storage, "getItem">>;
 const ls = (): Store => {
   try { return localStorage; } catch { return { getItem: () => null, setItem: () => {}, removeItem: () => {} }; }
 };
@@ -36,16 +40,59 @@ function peek<T extends { at: number }>(key: string, ok: (r: T) => boolean, stor
 }
 const okBaseline = (b: unknown) => b === undefined || (typeof b === "string" && /^\d+$/.test(b));
 
-export function saveResumeDeposit(r: Omit<ResumeDeposit, "at">, store: Pick<Storage, "setItem"> = ls(), now = Date.now()) { save(RESUME_KEY, r, store, now); }
-export function clearResumeDeposit(store: Pick<Storage, "removeItem"> = ls()) { clear(RESUME_KEY, store); }
-/** Reads without consuming; after 30 minutes the person starts a new quote. */
-export function peekResumeDeposit(store: Pick<Storage, "getItem" | "removeItem"> = ls(), now = Date.now()): ResumeDeposit | null {
-  return peek<ResumeDeposit>(RESUME_KEY, (r) => typeof r.vaultId === "string" && typeof r.amount === "string" && okBaseline(r.baseline), store, now, DEPOSIT_RESUME_MAX_MS);
+function depositOwner(store: Partial<Pick<Storage, "getItem">>): string {
+  try { return store.getItem?.(DEPOSIT_ACCOUNT_KEY) || GUEST_DEPOSIT_OWNER; } catch { return GUEST_DEPOSIT_OWNER; }
 }
-export function savePendingDeposit(r: Pick<ResumeDeposit, "vaultId" | "amount">, store: Pick<Storage, "setItem"> = ls(), now = Date.now()) { save(PENDING_DEPOSIT_KEY, r, store, now); }
+function ownedDeposit(r: ResumeDeposit, store: Pick<Storage, "getItem">): boolean {
+  return r.owner === depositOwner(store);
+}
+/** Called only after the secure provider knows the identity, not while it is still restoring it. */
+export function syncDepositAccount(account: string | null, store: Store = ls()) {
+  try {
+    const previous = store.getItem(DEPOSIT_ACCOUNT_KEY);
+    let adoptedGuest = false;
+    for (const key of [RESUME_KEY, PENDING_DEPOSIT_KEY]) {
+      const raw = store.getItem(key);
+      if (!raw) continue;
+      try {
+        const draft = JSON.parse(raw) as ResumeDeposit;
+        if (account && draft.owner === account) continue;
+        // Only freshly marked visitor drafts can follow the next sign-in. Legacy unowned drafts cannot.
+        if (account && !previous && draft.owner === GUEST_DEPOSIT_OWNER) {
+          store.setItem(key, JSON.stringify({ ...draft, owner: account })); adoptedGuest = true;
+        } else if (!account && !previous && draft.owner === GUEST_DEPOSIT_OWNER) continue;
+        else store.removeItem(key);
+      } catch { store.removeItem(key); }
+    }
+    if (previous !== account) {
+      pausedVault = null;
+      if (!adoptedGuest) store.removeItem("boveda:wallet-journey:v1");
+    }
+    if (account) store.setItem(DEPOSIT_ACCOUNT_KEY, account);
+    else store.removeItem(DEPOSIT_ACCOUNT_KEY);
+  } catch { /* optional browser drafts; never affect the secure session */ }
+}
+/** Reconcile only a new opening, never an intentional top-up, migration or strategy journal. */
+export function discardCompletedDeposit(vaultIds: readonly string[], complete: boolean, store: Store = ls()): boolean {
+  if (!complete) return false;
+  const draft = peekResumeDeposit(store) ?? peekPendingDeposit(store);
+  if (!draft || draft.position || draft.migrate || !vaultIds.includes(draft.vaultId)) return false;
+  clearResumeDeposit(store); clearPendingDeposit(store);
+  store.removeItem("boveda:wallet-journey:v1");
+  pausedVault = null;
+  return true;
+}
+
+export function saveResumeDeposit(r: Omit<ResumeDeposit, "at">, store: DepositStore = ls(), now = Date.now()) { save(RESUME_KEY, { ...r, owner: depositOwner(store) }, store, now); }
+export function clearResumeDeposit(store: Pick<Storage, "removeItem"> = ls()) { clear(RESUME_KEY, store); }
+/** Reads without consuming; after 24 hours the person starts a new quote. */
+export function peekResumeDeposit(store: Pick<Storage, "getItem" | "removeItem"> = ls(), now = Date.now()): ResumeDeposit | null {
+  return peek<ResumeDeposit>(RESUME_KEY, (r) => typeof r.vaultId === "string" && typeof r.amount === "string" && okBaseline(r.baseline) && ownedDeposit(r, store), store, now, DEPOSIT_RESUME_MAX_MS);
+}
+export function savePendingDeposit(r: Pick<ResumeDeposit, "vaultId" | "amount">, store: DepositStore = ls(), now = Date.now()) { save(PENDING_DEPOSIT_KEY, { ...r, owner: depositOwner(store) }, store, now); }
 export function clearPendingDeposit(store: Pick<Storage, "removeItem"> = ls()) { clear(PENDING_DEPOSIT_KEY, store); }
 export function peekPendingDeposit(store: Pick<Storage, "getItem" | "removeItem"> = ls(), now = Date.now()): ResumeDeposit | null {
-  return peek<ResumeDeposit>(PENDING_DEPOSIT_KEY, (r) => typeof r.vaultId === "string" && typeof r.amount === "string" && /^\d+(\.\d{1,6})?$/.test(r.amount) && (decimalToUnits(r.amount, 6) ?? 0n) > 0n && (decimalToUnits(r.amount, 6) ?? 0n) <= RESUME_MAX_MICRO, store, now, DEPOSIT_RESUME_MAX_MS);
+  return peek<ResumeDeposit>(PENDING_DEPOSIT_KEY, (r) => typeof r.vaultId === "string" && typeof r.amount === "string" && /^\d+(\.\d{1,6})?$/.test(r.amount) && (decimalToUnits(r.amount, 6) ?? 0n) > 0n && (decimalToUnits(r.amount, 6) ?? 0n) <= RESUME_MAX_MICRO && ownedDeposit(r, store), store, now, DEPOSIT_RESUME_MAX_MS);
 }
 /** Closed without cancelling: within this app load the deposit waits behind its reminder instead of reopening on every screen; a reload reopens it. Display only. */
 let pausedVault: string | null = null;

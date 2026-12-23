@@ -13,7 +13,7 @@ describe("resume after topping up", () => {
   it("waits for the wallet after sign-in, then restores the original draft", () => {
     const s = memory(); savePendingDeposit({ vaultId: "btc", amount: "20" }, s, 1000);
     expect(peekSessionPendingDeposit(true, null, s, 2000)).toBeNull();
-    expect(peekSessionPendingDeposit(true, "wallet", s, 2000)).toEqual({ vaultId: "btc", amount: "20", at: 1000 });
+    expect(peekSessionPendingDeposit(true, "wallet", s, 2000)).toMatchObject({ vaultId: "btc", amount: "20", at: 1000 });
   });
   it("peek keeps the pending deposit until the dollars arrive", () => {
     const s = memory(); saveResumeDeposit({ vaultId: "trump", amount: "20" }, s, 1000);
@@ -30,7 +30,7 @@ describe("resume after topping up", () => {
   });
   it("keeps the pre-login vault and amount for 24 hours, without consuming on reload", () => {
     const s = memory(); savePendingDeposit({ vaultId: "btc", amount: "100" }, s, 0);
-    expect(peekPendingDeposit(s, 29 * 60_000)).toEqual({ vaultId: "btc", amount: "100", at: 0 });
+    expect(peekPendingDeposit(s, 29 * 60_000)).toMatchObject({ vaultId: "btc", amount: "100", at: 0 });
     expect(peekPendingDeposit(s, 24 * 60 * 60_000)?.amount).toBe("100");
     expect(peekPendingDeposit(s, 24 * 60 * 60_000 + 1)).toBeNull();
   });
