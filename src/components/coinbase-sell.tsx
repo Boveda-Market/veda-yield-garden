@@ -10,6 +10,8 @@ import { USDC_MINT, buildTransfer, readTokenBalance, toBaseUnits } from "@/lib/w
 import { tierPercent, withdrawFee } from "@/lib/fees";
 import { holdSessionForExternalFlow } from "@/components/idle-logout";
 import { coinbaseSellStatus, startCoinbaseSell } from "@/lib/coinbase-offramp.functions";
+import { CoinbaseAmount } from "@/components/coinbase-amount";
+import { coinbaseAmountText, coinbaseAmountUnits, maxCoinbaseAmount } from "@/lib/coinbase-amount";
 
 export const SELL_FLAG = "boveda:cb-sell-pending";
 export const sellFlagActive = () => { try { const v = Number(localStorage.getItem(SELL_FLAG)); return v > 0 && Date.now() - v < 15 * 60_000; } catch { return false; } };
@@ -22,7 +24,7 @@ export const resumableSell = (sell: Sell | null | undefined) => !!sell && !readD
 const fmt = (v: bigint) => (Number(v) / 1e6).toFixed(2);
 
 /** Coinbase-hosted sell: user picks bank/card at Coinbase, then signs one USDC transfer (+tiered fee) to Coinbase's deposit address. */
-export function CoinbaseSell({ wallet, onReadyChange }: { wallet: string; onReadyChange?: (ready: boolean) => void }) {
+export function CoinbaseSell({ wallet, reserveUsd, onReadyChange }: { wallet: string; reserveUsd?: number | null | undefined; onReadyChange?: (ready: boolean) => void }) {
   const t = useT();
   const { signAndSend } = useBovedaSession();
   const reportAffiliate = useAffiliateReport();
@@ -33,6 +35,11 @@ export function CoinbaseSell({ wallet, onReadyChange }: { wallet: string; onRead
   const [sig, setSig] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [balance, setBalance] = useState<bigint | null>(null);
+  const [amount, setAmount] = useState("");
+  const edited = useRef(false);
+  const selected = coinbaseAmountUnits(amount);
+  const affordable = selected !== null && balance !== null && selected + withdrawFee(selected) <= balance;
+  useEffect(() => { if (balance !== null && !edited.current) setAmount(coinbaseAmountText(maxCoinbaseAmount(balance))); }, [balance]);
   useEffect(() => { onReadyChange?.(phase === "ready"); }, [phase, onReadyChange]);
   const timer = useRef<number | null>(null);
   const release = useRef<(() => void) | null>(null);
@@ -63,11 +70,12 @@ export function CoinbaseSell({ wallet, onReadyChange }: { wallet: string; onRead
   useEffect(() => { readTokenBalance(wallet, USDC_MINT).then(setBalance).catch(() => setBalance(null)); }, [wallet, sig]);
 
   async function open() {
+    if (!affordable || !selected) return;
     setError(null); setPhase("opening");
     try { localStorage.setItem(SELL_FLAG, String(Date.now())); } catch { /* ignore */ }
     const popup = window.open("", "_blank");
     hold();
-    const r = await startFn({ data: { wallet, origin: window.location.origin } });
+    const r = await startFn({ data: { wallet, amount: coinbaseAmountText(selected), origin: window.location.origin } });
     if (!r.success) { popup?.close(); unhold(); setError(t(r.error)); setPhase("idle"); return; }
     if (popup) popup.location.href = r.url; else window.location.href = r.url;
     setPhase("waiting");
@@ -115,8 +123,9 @@ export function CoinbaseSell({ wallet, onReadyChange }: { wallet: string; onRead
   </div>;
 
   return <div data-sofia-stop={phase !== "idle" ? "" : undefined} className="grid gap-2">
-    <Button data-sofia="guide" onClick={() => void open()} disabled={phase === "opening" || phase === "waiting"}>{phase === "idle" ? <ExternalLink size={16} /> : <LoaderCircle className="animate-spin" size={16} />}{phase === "waiting" ? t("Termina en Coinbase y vuelve aquí…") : t("Retirar a mi saldo de Coinbase")}</Button>
-    <p className="text-xs text-muted-foreground">{t("Tu saldo de Coinbase ya viene elegido: el dinero queda disponible al instante. Vuelve a Bóveda Market y confirma.")}</p>
+    <CoinbaseAmount value={amount} onChange={(value) => { edited.current = true; setAmount(value); }} balance={balance} reserveUsd={reserveUsd} disabled={phase !== "idle"} />
+    <Button data-sofia="guide" onClick={() => void open()} disabled={!affordable || phase === "opening" || phase === "waiting"}>{phase === "idle" ? <ExternalLink size={16} /> : <LoaderCircle className="animate-spin" size={16} />}{phase === "waiting" ? t("Termina en Coinbase y vuelve aquí…") : phase === "opening" ? t("Abriendo Coinbase…") : t("Retirar {amount} a Coinbase", { amount: `$${amount}` })}</Button>
+    <p className="text-xs text-muted-foreground">{t("Continúa en Coinbase con este monto. Al volver, confirma el retiro.")}</p>
     {error && <p role="alert" className="text-sm text-muted-foreground">{error}</p>}
   </div>;
 }

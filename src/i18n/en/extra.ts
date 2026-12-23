@@ -1,5 +1,13 @@
 /** English strings for the homepage, wallet, portfolio, operation dialogs, affiliates and account redesigns. */
 export const extra: Record<string, string> = {
+  "Máximo disponible: {amount}": "Maximum available: {amount}",
+  "Cargando tu saldo…": "Loading your balance…",
+  "Envías a Coinbase": "You send to Coinbase",
+  "La reserva de operaciones se queda en Billetera.": "The operations reserve stays in Wallet.",
+  "El monto y la tarifa superan tu saldo. Elige Máximo o una cantidad menor.": "The amount and fee exceed your balance. Choose Max or a smaller amount.",
+  "Retirar {amount} a Coinbase": "Withdraw {amount} to Coinbase",
+  "Abriendo Coinbase…": "Opening Coinbase…",
+  "Continúa en Coinbase con este monto. Al volver, confirma el retiro.": "Continue in Coinbase with this amount. When you return, confirm the withdrawal.",
   "Tarjeta de regalo digital": "Digital gift card",
   "Ejemplo de tarjeta de regalo": "Gift card example",
   Ejemplo: "Example",

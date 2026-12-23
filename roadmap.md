@@ -1,5 +1,10 @@
 # Roadmap
 
+## Monto de retiro a Coinbase
+- [x] Importe editable y 25%/50%/Máximo con tarifa normal, enviado a Coinbase; reserva separada sin conversión.
+- [x] 16 pruebas aprobadas; máximo, porcentajes, bloqueo por saldo y envío del monto a Coinbase comprobados. Tarjeta aislada con saldos ilustrativos verificada sin desplazamiento en 360/393/1280 px, ES/EN y Día/Noche; ayuda de reserva abre y compilación correcta.
+- [ ] Recorrido real y publicación: requieren autorización y sesión del usuario; no mover dinero para probar.
+
 ## Depósito pendiente compacto
 - [x] Tarjeta compacta al regresar del fondeo: monto estimado real, desglose, autorización, cambio de monto y Ahora no; permisos conservados.
 - [x] 52 pruebas aprobadas; tarjeta aislada con datos ilustrativos comprobada sin desplazamiento en 360×740, 393×852 y 1280×1800, ES/EN y Día/Noche. Compilación correcta.

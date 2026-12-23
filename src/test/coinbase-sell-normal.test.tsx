@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ status: vi.fn(), start: vi.fn(), balance: vi.fn(), transfer: vi.fn(), sign: vi.fn(), report: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
@@ -14,9 +14,33 @@ beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); m.status.mockResolv
 afterEach(cleanup);
 it("offers the normal Coinbase sale without a full-exit option", async () => {
   render(<CoinbaseSell wallet={wallet} />);
-  expect(await screen.findByRole("button", { name: "Retirar a mi saldo de Coinbase" })).toBeEnabled();
+  await waitFor(() => expect(screen.getByRole("button", { name: "Retirar $19.51 a Coinbase" })).toBeEnabled());
   expect(screen.queryByRole("button", { name: "Retirar todo a Coinbase" })).toBeNull();
   expect(m.sign).not.toHaveBeenCalled();
+});
+it("starts Coinbase with the chosen amount and leaves reserve separate", async () => {
+  const popup = { location: { href: "" }, close: vi.fn() };
+  vi.spyOn(window, "open").mockReturnValue(popup as unknown as Window);
+  m.start.mockResolvedValue({ success: true, url: "https://pay.coinbase.com/test" });
+  render(<CoinbaseSell wallet={wallet} reserveUsd={3.82} />);
+  await waitFor(() => expect(screen.getByLabelText("Monto a retirar")).toHaveValue("19.51"));
+  fireEvent.click(screen.getByRole("button", { name: "50%" }));
+  expect(screen.getByLabelText("Monto a retirar")).toHaveValue("9.75");
+  fireEvent.click(screen.getByRole("button", { name: "Retirar $9.75 a Coinbase" }));
+  await waitFor(() => expect(m.start).toHaveBeenCalledWith({ data: { wallet, amount: "9.75", origin: window.location.origin } }));
+  expect(m.sign).not.toHaveBeenCalled();
+  expect(popup.location.href).toBe("https://pay.coinbase.com/test");
+  vi.restoreAllMocks();
+});
+it("blocks a manually chosen amount when the fee would exceed the balance", async () => {
+  m.balance.mockResolvedValue(4_997_000n);
+  render(<CoinbaseSell wallet={wallet} />);
+  await waitFor(() => expect(screen.getByLabelText("Monto a retirar")).toHaveValue("4.87"));
+  fireEvent.change(screen.getByLabelText("Monto a retirar"), { target: { value: "5" } });
+  expect(screen.getByRole("button", { name: "Retirar $5 a Coinbase" })).toBeDisabled();
+  expect(m.start).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Máximo" }));
+  expect(screen.getByRole("button", { name: "Retirar $4.87 a Coinbase" })).toBeEnabled();
 });
 it("sends a normal sale with its standard fee even when an old full-exit flag remains", async () => {
   localStorage.setItem("boveda:cb-sell-all", String(Date.now()));
