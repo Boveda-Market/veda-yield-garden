@@ -2397,4 +2397,11 @@ export const extra: Record<string, string> = {
   "La red rechazó la activación. Tu dinero sigue en tu billetera.": "The network rejected the activation. Your money is still in your wallet.",
   "Tu reserva todavía se está confirmando. Espera unos segundos y vuelve a intentar.": "Your reserve is still being confirmed. Wait a few seconds and try again.",
   "Tu cuenta ya quedó activada y tu dinero sigue en Billetera. Solo falta tu depósito: toca «Intentar de nuevo».": "Your account is now activated and your money is still in your Wallet. Only your deposit is left: tap “Try again”.",
+  "La red estaba congestionada y no procesó la activación a tiempo. No se cobró nada: toca «Intentar de nuevo».": "The network was congested and did not process the activation in time. Nothing was charged: tap “Try again”.",
+  "La red estaba congestionada y no procesó el recentrado a tiempo. Tu dinero sigue en tu bóveda: toca «Intentar de nuevo».": "The network was congested and did not process the re-centering in time. Your money is still in your vault: tap “Try again”.",
+  "La red estaba congestionada y no procesó tu depósito a tiempo. Tu dinero sigue seguro en tu billetera: toca «Intentar de nuevo» para aprobarlo otra vez.": "The network was congested and did not process your deposit in time. Your money is still safe in your wallet: tap “Try again” to approve it again.",
+  "Tu depósito sigue en camino": "Your deposit is still on its way",
+  "La red está tardando más de lo normal. Lo seguimos comprobando por ti: no tienes que aprobar nada otra vez y tu dinero está seguro.": "The network is taking longer than usual. We keep checking for you: you don't need to approve anything again and your money is safe.",
+  "Comprobar ahora": "Check now",
+  "La red está tardando un poco. Seguimos confirmando tu depósito…": "The network is taking a little longer. We're still confirming your deposit…",
 };

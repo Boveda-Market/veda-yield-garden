@@ -17,22 +17,28 @@ import { InstallAppBanner } from "@/components/install-app";
 import { markTrumpTouched } from "@/lib/weekly-ad";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { useAffiliateReport } from "@/hooks/use-affiliate-report";
-import { pilotDepositStatus, preparePilotDeposit } from "@/lib/pilot-deposit.functions";
+import { preparePilotDeposit, trackSentTransaction } from "@/lib/pilot-deposit.functions";
+import { sentProof } from "@/lib/sent-transactions";
 import { prepareGasRefill } from "@/lib/gas-refill.functions";
 import { getRealWallet } from "@/lib/solana.functions";
 import { prepareRealRebalance } from "@/lib/rebalance.functions";
 import { decimalToUnits, unitsToDecimal } from "@/lib/onboarding";
-import { DEPOSIT_VAULTS, pilotInput, type PilotStatus } from "@/lib/pilot-deposit";
+import { DEPOSIT_VAULTS, pilotInput, type TrackedStatus } from "@/lib/pilot-deposit";
 import { fitToBalance, retryRead } from "@/lib/deposit-fit";
 import { fundedDeposit } from "@/lib/deposit-funding";
 import { isDlmmVault } from "@/lib/solana-data";
 
-type Step = "idle" | "activating" | "preparing" | "signing" | "confirming" | "done" | "error";
+// "waiting": the deposit was sent and its outcome is still unknown; it is checked quietly, never signed again.
+type Step = "idle" | "activating" | "preparing" | "signing" | "confirming" | "waiting" | "done" | "error";
 // Bounded read/preparation retries; never wrap signAndSend or a broadcast.
 const READ_RETRY_DELAYS = [800, 2_000, 4_000, 6_000, 8_000, 10_000] as const;
 const CONFIRMATION_ATTEMPTS = 180;
 const RESERVE_DISCOVERY_ATTEMPTS = 60;
-const labels: Record<Step, string> = { idle: "", activating: "Preparando tu cuenta…", preparing: "Preparando tu depósito…", signing: "Aprueba en tu billetera…", confirming: "Aprobado. Confirmando tu depósito…", done: "", error: "" };
+const WAITING_CHECKS = 60;
+const WAITING_EVERY_MS = 5_000;
+/** Polls after which the wait text admits the network is slow (about 15 seconds). */
+const SLOW_AFTER = 12;
+const labels: Record<Step, string> = { idle: "", activating: "Preparando tu cuenta…", preparing: "Preparando tu depósito…", signing: "Aprueba en tu billetera…", confirming: "Aprobado. Confirmando tu depósito…", waiting: "", done: "", error: "" };
 
 /** Selected real deposit with fresh simulation and owner signature. */
 export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosition, migrate, usdc, autoStart = false, allowFundingFit = false, onAutoStart, onBusyChange, onClose, onDoneChange, onAmountFit, confirmLabel, disabled = false }: { disabled?: boolean; confirmLabel?: string; onAmountFit?: (amount: string) => void; autoStart?: boolean; allowFundingFit?: boolean; onAutoStart?: (() => boolean) | undefined; usdc?: bigint | undefined; vaultId: string; amount: string; position?: string | undefined; migrate?: boolean; onBusyChange: (busy: boolean) => void; onClose?: () => void; onDoneChange?: (done: boolean) => void }) {
@@ -42,7 +48,13 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
   const prepare = useServerFn(preparePilotDeposit);
   const prepareRebalance = useServerFn(prepareRealRebalance);
   const reportAffiliate = useAffiliateReport();
-  const readStatus = useServerFn(pilotDepositStatus);
+  const track = useServerFn(trackSentTransaction);
+  /** Read-only: an unreadable status counts as pending. With the bytes this tab sent, the server can also answer "expired". */
+  const readSent = async (sig: string): Promise<TrackedStatus> => {
+    const signed = sentProof(sig);
+    return (await track({ data: { signature: sig, ...(signed ? { signed } : {}) } }).catch(() => ({ status: "pending" as TrackedStatus }))).status;
+  };
+  const [slow, setSlow] = useState(false);
   const prepareGas = useServerFn(prepareGasRefill);
   const readWallet = useServerFn(getRealWallet);
   // Activation already paid in this tap: a later failure must say so instead of "no money moved".
@@ -69,7 +81,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
   const [step, setStep] = useState<Step>("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
-  const [status, setStatus] = useState<PilotStatus | null>(null);
+  const [status, setStatus] = useState<TrackedStatus | null>(null);
   const eligible = (DEPOSIT_VAULTS as readonly string[]).includes(vaultId);
   const busy = step === "activating" || step === "preparing" || step === "signing" || step === "confirming";
   const depositMicro = decimalToUnits(amount.replace(/,/g, "") || "0", 6) ?? undefined;
@@ -108,8 +120,10 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
     let reserveConfirmed = false;
     setCharge({ feeMicro: 0n, reserveMicro: BigInt(r.chargeMicro) }); setActivated(true); paidRef.current = true;
     for (let attempt = 0; attempt < CONFIRMATION_ATTEMPTS; attempt++) {
-      const { status: next } = await readStatus({ data: { signature: sig } }).catch(() => ({ status: "pending" as PilotStatus }));
-      if (next === "failed") { setActivated(false); paidRef.current = false; setStep("error"); setMessage(t("La red rechazó la activación. Tu dinero sigue en tu billetera.")); return null; }
+      const next = await readSent(sig);
+      if (next === "failed") { setActivated(false); paidRef.current = false; setCharge(null); setStep("error"); setMessage(t("La red rechazó la activación. Tu dinero sigue en tu billetera.")); return null; }
+      // Never landed and never will: nothing was charged, so a new approval is safe.
+      if (next === "expired") { setActivated(false); paidRef.current = false; setCharge(null); setStep("error"); setMessage(t("La red estaba congestionada y no procesó la activación a tiempo. No se cobró nada: toca «Intentar de nuevo».")); return null; }
       if (next !== "pending") { reserveConfirmed = true; break; }
       await new Promise((resolve) => setTimeout(resolve, attempt < 3 ? 400 : attempt < 8 ? 800 : 2_000));
     }
@@ -124,18 +138,59 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
     return { amount };
   }
 
+  /** Applies a status read of the sent deposit. True once it is settled (done, rejected or expired); false while still on its way. */
+  function settleSent(sig: string, next: TrackedStatus): boolean {
+    setStatus(next);
+    if (next === "pending") return false;
+    if (next === "failed" || next === "expired") {
+      // Nothing was deposited, so the next tap may prepare a fresh deposit instead of re-reading this one forever.
+      sentRef.current = null; setSignature(null); setStep("error");
+      setMessage(t(next === "failed" ? "La red rechazó el depósito. Tu dinero sigue en tu billetera." : "La red estaba congestionada y no procesó tu depósito a tiempo. Tu dinero sigue seguro en tu billetera: toca «Intentar de nuevo» para aprobarlo otra vez."));
+      for (const k of ["real-solana", "my-wallet"]) void queryClient.invalidateQueries({ queryKey: [k, walletAddress] });
+      return true;
+    }
+    setStep("done");
+    if (!migrate && !isTestAccount(session)) {
+      void (async () => {
+        if (!(await canTrack("analytics"))) return;
+        const token = await session.getAccessToken?.(); if (!token) return;
+        const draft = readJourneyDraft();
+        const verified = await recordJourneyObservation({ data: { token, moment: "deposit", source: draft?.source ?? "other", guided: !!draft?.eligible, completed: !!draft?.completed, wallet: walletAddress!, signature: sig, vaultId: vaultId as never } });
+        if (!verified.ok) return;
+        const properties = { vault: vaultId, guided: verified.guided === true };
+        window.__lovableEvents?.track?.("project.vault_deposit_verified", properties);
+        window.gtag?.("event", "vault_deposit_verified", properties);
+        window.clarity?.("event", "vault_deposit_verified");
+      })().catch(() => {});
+    }
+    void reportAffiliate(sig, "deposit", { amountUsd: amount.replace(/,/g, ""), vault: vaultId.toUpperCase().slice(0, 20) });
+    for (const k of ["real-solana", "my-wallet", "my-wallet-tokens", "meteora-history", "start-guide"]) void queryClient.invalidateQueries({ queryKey: [k, walletAddress] });
+    return true;
+  }
+
+  // While the outcome is unknown, keep looking on our own for a few minutes; the button stays as a manual check.
+  useEffect(() => {
+    if (step !== "waiting") return;
+    let checks = 0, stopped = false;
+    const id = setInterval(() => {
+      const sig = sentRef.current;
+      if (stopped || !sig || ++checks > WAITING_CHECKS) { clearInterval(id); return; }
+      void readSent(sig).then((next) => { if (!stopped && sentRef.current === sig) settleSent(sig, next); });
+    }, WAITING_EVERY_MS);
+    return () => { stopped = true; clearInterval(id); };
+  }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
+
   runRef.current = (a?: boolean) => run(a);
   async function run(auto = false) {
     if (!walletAddress || busy || runningRef.current || disabled || !eligible || !valid.success) return;
     if (sentRef.current) {
-      const { status: next } = await readStatus({ data: { signature: sentRef.current } }).catch(() => ({ status: "pending" as PilotStatus }));
-      setStatus(next);
-      if (next === "confirmed" || next === "finalized") { setStep("done"); for (const k of ["real-solana", "my-wallet", "my-wallet-tokens", "meteora-history"]) void queryClient.invalidateQueries({ queryKey: [k, walletAddress] }); }
-      else setMessage(t("La confirmación tarda más de lo habitual. Revisa tu billetera antes de intentarlo otra vez."));
+      // Already sent: only look at that same operation. A new approval is offered only once it is known not to have moved money.
+      const next = await readSent(sentRef.current);
+      if (!settleSent(sentRef.current, next) && step !== "waiting") setStep("waiting");
       return;
     }
     runningRef.current = true;
-    setMessage(null); setSignature(null); setStatus(null); setStep("preparing");
+    setMessage(null); setSignature(null); setStatus(null); setSlow(false); setStep("preparing");
     // Paid in this same tap: later messages must not claim that no money moved.
     const unmoved = () => (activated || paidRef.current ? "" : ` ${t("No se movió dinero.")}`);
     try {
@@ -186,8 +241,9 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
       const target = data.position;
       // Out-of-range position: re-centre it first (one approval), then add the new dollars to the centred position.
       if (!prepared.success && prepared.outOfRange && target) {
-        const rb = await prepareRebalance({ data: { wallet: walletAddress, position: target, vaultId: vaultId as never, prepare: true } });
-        if (!rb.success || !rb.prepared) { setStep("error"); setMessage(`${rb.message} ${t("No se movió dinero.")}`); return; }
+        // Preparing the re-centring signs nothing: a hiccup retries on its own.
+        const rb = await retryRead(() => prepareRebalance({ data: { wallet: walletAddress, position: target, vaultId: vaultId as never, prepare: true } }), (r) => r.success && !!r.prepared);
+        if (!rb?.success || !rb.prepared) { setStep("error"); setMessage(`${rb ? t(rb.message) : t("No se pudo preparar el depósito.")} ${t("No se movió dinero.")}`); return; }
         setStep("signing");
         let rbSig: string;
         try { rbSig = await signAndSend(Uint8Array.from(atob(rb.prepared.transaction), (c) => c.charCodeAt(0))); }
@@ -195,7 +251,8 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
         setStep("confirming"); 
         let ok = false;
         for (let attempt = 0; attempt < CONFIRMATION_ATTEMPTS && !ok; attempt++) {
-          const { status: next } = await readStatus({ data: { signature: rbSig } }).catch(() => ({ status: "pending" as PilotStatus }));
+          const next = await readSent(rbSig);
+          if (next === "expired") { setStep("error"); setMessage(t("La red estaba congestionada y no procesó el recentrado a tiempo. Tu dinero sigue en tu bóveda: toca «Intentar de nuevo».")); return; }
           if (next === "failed") { setStep("error"); setMessage(t("La red rechazó el recentrado. Tu dinero sigue en tu billetera.")); return; }
           if (next !== "pending") ok = true; else await new Promise((resolve) => setTimeout(resolve, attempt < 3 ? 400 : attempt < 8 ? 800 : 2_000));
         }
@@ -232,31 +289,17 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
       sentRef.current = sig; setSignature(sig); setStep("confirming");
       await new Promise((resolve) => setTimeout(resolve, 400));
       for (let attempt = 0; attempt < CONFIRMATION_ATTEMPTS; attempt++) {
-        const { status: next } = await readStatus({ data: { signature: sig } }).catch(() => ({ status: "pending" as PilotStatus }));
-        setStatus(next);
-        if (next === "failed") { setStep("error"); setMessage(t("La red rechazó el depósito. Tu dinero sigue en tu billetera.")); return; }
-        if (next !== "pending") { setStep("done");
-          if (!migrate && !isTestAccount(session)) {
-            void (async () => {
-              if (!(await canTrack("analytics"))) return;
-              const token = await session.getAccessToken?.(); if (!token) return;
-              const draft = readJourneyDraft();
-              const verified = await recordJourneyObservation({ data: { token, moment: "deposit", source: draft?.source ?? "other", guided: !!draft?.eligible, completed: !!draft?.completed, wallet: walletAddress, signature: sig, vaultId: valid.data.vaultId } });
-              if (!verified.ok) return;
-              const properties = { vault: valid.data.vaultId, guided: verified.guided === true };
-              window.__lovableEvents?.track?.("project.vault_deposit_verified", properties);
-              window.gtag?.("event", "vault_deposit_verified", properties);
-              window.clarity?.("event", "vault_deposit_verified");
-            })().catch(() => {});
-          }
-          void reportAffiliate(sig, "deposit", { amountUsd: amount.replace(/,/g, ""), vault: vaultId.toUpperCase().slice(0, 20) }); for (const k of ["real-solana", "my-wallet", "my-wallet-tokens", "meteora-history", "start-guide"]) void queryClient.invalidateQueries({ queryKey: [k, walletAddress] }); return; }
+        if (settleSent(sig, await readSent(sig))) return;
+        if (attempt === SLOW_AFTER) setSlow(true);
         await new Promise((resolve) => setTimeout(resolve, attempt < 3 ? 400 : attempt < 8 ? 800 : 2_000));
       }
-      setStep("error"); setMessage(t("La confirmación tarda más de lo habitual. Revisa tu billetera antes de intentarlo otra vez."));
+      // Outcome still unknown: free the screen and keep checking quietly. Never an error, never a second approval.
+      setStep("waiting");
     } catch { setStep("error"); setMessage(`${t("No se pudo preparar el depósito.")}${unmoved()}`); }
     finally { runningRef.current = false; }
   }
 
+  const waitText = step === "confirming" && slow ? t("La red está tardando un poco. Seguimos confirmando tu depósito…") : t(labels[step]);
   if (!eligible) return <p className="border-t border-border pt-4 text-xs text-muted-foreground">{t("Los depósitos no están disponibles para esta bóveda.")}</p>;
   if (step === "done" && vaultId === "trump") markTrumpTouched();
   if (step === "done") return <>
@@ -268,10 +311,15 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
   return <section aria-labelledby="pilot-title" className="grid gap-3 text-sm">
     <h3 id="pilot-title" className="sr-only">{t("Confirmar depósito")}</h3>
     {!walletAddress ? <p className="text-xs text-muted-foreground">{t("Inicia sesión con una wallet para firmar.")}</p> : <>
-      {busy && (allowFundingFit && veilTarget ? createPortal(<div data-testid="funded-deposit-veil" className="fixed inset-0 z-[100] grid place-items-center bg-background/95 p-5 backdrop-blur-sm"><div className="grid w-full max-w-md gap-4"><h2 className="text-center font-display text-2xl font-bold">{t("Preparando tu bóveda…")}</h2><DepositProgress stage={!fundingChecked ? 1 : !reserveResolved ? 2 : 3} steps={[t("Recibiendo tus USDC"), t("Activando tu reserva"), t("Abriendo tu bóveda"), t("Listo")]} text={t(labels[step])} /><p className="text-center text-sm text-muted-foreground">{t("Esto puede tardar unos minutos. No cierres esta ventana.")}</p></div></div>, veilTarget) : <DepositProgress stage={step === "confirming" ? 3 : step === "signing" ? 2 : 1} text={t(labels[step])} />)}
+      {busy && (allowFundingFit && veilTarget ? createPortal(<div data-testid="funded-deposit-veil" className="fixed inset-0 z-[100] grid place-items-center bg-background/95 p-5 backdrop-blur-sm"><div className="grid w-full max-w-md gap-4"><h2 className="text-center font-display text-2xl font-bold">{t("Preparando tu bóveda…")}</h2><DepositProgress stage={!fundingChecked ? 1 : !reserveResolved ? 2 : 3} steps={[t("Recibiendo tus USDC"), t("Activando tu reserva"), t("Abriendo tu bóveda"), t("Listo")]} text={waitText} /><p className="text-center text-sm text-muted-foreground">{t("Esto puede tardar unos minutos. No cierres esta ventana.")}</p></div></div>, veilTarget) : <DepositProgress stage={step === "confirming" ? 3 : step === "signing" ? 2 : 1} text={waitText} />)}
+      {step === "waiting" && <div role="status" data-testid="deposit-on-its-way" className="grid gap-2 rounded-2xl border border-primary/20 bg-primary/5 p-4">
+        <p className="text-sm font-semibold">{t("Tu depósito sigue en camino")}</p>
+        <div aria-hidden="true" className="wait-bar relative h-2 overflow-hidden rounded-full bg-primary/40" />
+        <p className="text-xs leading-5 text-muted-foreground">{t("La red está tardando más de lo normal. Lo seguimos comprobando por ti: no tienes que aprobar nada otra vez y tu dinero está seguro.")}</p>
+      </div>}
       {step === "error" && message && <SignalErrorCard message={message} charged={activated} />}
       {step === "error" && activated && <p role="status" className="rounded-xl bg-primary/10 px-3 py-2 text-xs font-medium">{t("Tu cuenta ya quedó activada y tu dinero sigue en Billetera. Solo falta tu depósito: toca «Intentar de nuevo».")}</p>}
-      {!(allowFundingFit && busy) && <Button size="lg" disabled={disabled || busy || !valid.success} onClick={() => void run()}>{busy ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <PenLine className="mr-2 h-4 w-4" />}{busy ? t(labels[step]) : step === "error" ? t("Intentar de nuevo") : confirmLabel ?? t("Confirmar y depositar")}</Button>}
+      {!(allowFundingFit && busy) && <Button size="lg" disabled={disabled || busy || !valid.success} onClick={() => void run()}>{busy ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <PenLine className="mr-2 h-4 w-4" />}{busy ? t(labels[step]) : step === "error" ? t("Intentar de nuevo") : step === "waiting" ? t("Comprobar ahora") : confirmLabel ?? t("Confirmar y depositar")}</Button>}
     </>}
     {walletAddress && <ActivationSheet open={needsReserve} usdc={usdc ?? 0n} {...(depositMicro != null ? { depositMicro } : {})} autoActivate resume={{ vaultId, amount, ...(position ? { position } : {}), ...(migrate ? { migrate: true } : {}) }} onClose={() => setNeedsReserve(false)} onActivated={(adj, ch) => { setNeedsReserve(false); setCharge(ch ?? null); setStep("preparing"); if (adj != null && adj > 0n) { const a = unitsToDecimal(adj, 6); setFitted(a); onAmountFit?.(a); } void queryClient.invalidateQueries({ queryKey: ["my-wallet", walletAddress] }); setTimeout(() => { setStep("idle"); setTimeout(() => void runRef.current(true), 0); }, 1500); }} />}
     {message && step !== "error" && <p role="alert" className="text-muted-foreground">{message}</p>}

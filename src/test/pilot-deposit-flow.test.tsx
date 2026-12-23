@@ -12,7 +12,7 @@ vi.mock("@/hooks/use-affiliate-report", () => ({ useAffiliateReport: () => async
 vi.mock("@/lib/gas-refill.functions", () => ({ prepareGasRefill: mocks.gas }));
 vi.mock("@/lib/solana.functions", () => ({ getRealWallet: mocks.wallet }));
 vi.mock("@/lib/rebalance.functions", () => ({ prepareRealRebalance: mocks.rebalance }));
-vi.mock("@/lib/pilot-deposit.functions", () => ({ preparePilotDeposit: mocks.prepare, pilotDepositStatus: mocks.status }));
+vi.mock("@/lib/pilot-deposit.functions", () => ({ preparePilotDeposit: mocks.prepare, pilotDepositStatus: mocks.status, trackSentTransaction: mocks.status }));
 vi.mock("@/lib/journey-analytics.functions", () => ({ recordJourneyObservation: vi.fn().mockResolvedValue({ ok: false }) }));
 vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ walletAddress: FEE_WALLET, signAndSend: mocks.sign }) }));
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -99,17 +99,86 @@ describe("selectable Real deposit review", () => {
     expect(screen.getByRole("button", { name: "Intentar de nuevo" })).toBeVisible();
     expect(mocks.sign).toHaveBeenCalledTimes(1); expect(mocks.status).not.toHaveBeenCalled();
   });
-  it("bounds a pending submitted deposit and manual retry only checks the original signature", async () => {
+  it("keeps a deposit of unknown outcome on a calm wait, checks it quietly and never signs again", async () => {
     vi.useFakeTimers();
     mocks.status.mockResolvedValue({ status: "pending" });
-    render(<PilotDeposit vaultId="sol" amount="5" autoStart onBusyChange={() => {}} />);
+    const busy = vi.fn();
+    render(<PilotDeposit vaultId="sol" amount="5" autoStart onBusyChange={busy} />);
     await act(async () => { await vi.runAllTimersAsync(); });
     expect(mocks.status).toHaveBeenCalledTimes(180);
-    expect(screen.getByRole("button", { name: "Intentar de nuevo" })).toBeVisible();
+    expect(screen.getByTestId("deposit-on-its-way")).toBeVisible();
+    await act(async () => { await vi.runAllTimersAsync(); });
+    // 180 polls while confirming, then 60 quiet checks: never an error card, never "Intentar de nuevo".
+    expect(mocks.status).toHaveBeenCalledTimes(240);
+    expect(screen.getByTestId("deposit-on-its-way")).toBeVisible();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Intentar de nuevo" })).toBeNull();
+    expect(busy).toHaveBeenLastCalledWith(false);
+    fireEvent.click(screen.getByRole("button", { name: "Comprobar ahora" }));
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(mocks.status).toHaveBeenCalledTimes(241);
+    expect(mocks.sign).toHaveBeenCalledTimes(1); expect(mocks.prepare).toHaveBeenCalledTimes(1);
+  });
+  it("finishes on its own when a slow deposit confirms during the quiet wait", async () => {
+    vi.useFakeTimers();
+    for (let i = 0; i < 185; i++) mocks.status.mockResolvedValueOnce({ status: "pending" });
+    render(<PilotDeposit vaultId="sol" amount="5" autoStart onBusyChange={() => {}} />);
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(screen.getByRole("button", { name: "Comprobar ahora" })).toBeVisible();
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(screen.getByText("Depósito confirmado en la red (confirmado).")).toBeInTheDocument();
+    expect(mocks.sign).toHaveBeenCalledTimes(1); expect(mocks.prepare).toHaveBeenCalledTimes(1);
+  });
+  it("offers a new approval only after the network let the deposit expire, then deposits once", async () => {
+    vi.useFakeTimers();
+    mocks.status.mockResolvedValueOnce({ status: "pending" }).mockResolvedValueOnce({ status: "expired" });
+    render(<PilotDeposit vaultId="sol" amount="5" autoStart onBusyChange={() => {}} />);
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(screen.getByText(/no procesó tu depósito a tiempo. Tu dinero sigue seguro en tu billetera/)).toBeVisible();
+    expect(screen.getByText("Tus dólares están seguros. No se cobró nada.")).toBeVisible();
+    expect(mocks.sign).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
     await act(async () => { await vi.runAllTimersAsync(); });
-    expect(mocks.status).toHaveBeenCalledTimes(181);
-    expect(mocks.sign).toHaveBeenCalledTimes(1); expect(mocks.prepare).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Depósito confirmado en la red (confirmado).")).toBeInTheDocument();
+    // A fresh simulation and one new approval: the expired one could never land, so nothing is paid twice.
+    expect(mocks.prepare).toHaveBeenCalledTimes(2); expect(mocks.sign).toHaveBeenCalledTimes(2);
+  });
+  it("lets a rejected deposit be prepared again instead of re-reading the rejected one", async () => {
+    vi.useFakeTimers();
+    mocks.status.mockResolvedValueOnce({ status: "failed" });
+    render(<PilotDeposit vaultId="sol" amount="5" autoStart onBusyChange={() => {}} />);
+    await act(async () => { await vi.runAllTimersAsync(); });
+    fireEvent.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(screen.getByText("Depósito confirmado en la red (confirmado).")).toBeInTheDocument();
+    expect(mocks.prepare).toHaveBeenCalledTimes(2); expect(mocks.sign).toHaveBeenCalledTimes(2);
+  });
+  it("does not count an expired reserve as paid and prepares it again on retry", async () => {
+    vi.useFakeTimers();
+    mocks.prepare.mockResolvedValueOnce({ success: false, stage: "reserve", message: "reserve" }).mockResolvedValueOnce({ success: false, stage: "reserve", message: "reserve" });
+    mocks.gas.mockImplementation(async ({ data }: { data: { quoteOnly?: boolean } }) => ({ success: true, transaction: data.quoteOnly ? null : "BAUG", chargeMicro: "3800000" }));
+    mocks.wallet.mockResolvedValue({ success: true, data: { usdc: "10" } });
+    mocks.status.mockResolvedValueOnce({ status: "expired" });
+    render(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit onBusyChange={() => {}} />);
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(screen.getByText(/no procesó la activación a tiempo. No se cobró nada/)).toBeVisible();
+    expect(screen.queryByText(/Tu cuenta ya quedó activada/)).toBeNull();
+    expect(mocks.sign).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(screen.getByText("Depósito confirmado en la red (confirmado).")).toBeInTheDocument();
+    // Reserve approved again (it never landed), then the deposit: three approvals in total, none duplicated on chain.
+    expect(mocks.sign.mock.calls.map((c) => [...(c[0] as Uint8Array)])).toEqual([[4, 5, 6], [4, 5, 6], [1, 2, 3]]);
+  });
+  it("retries the re-centring preparation on its own before asking for anything", async () => {
+    vi.useFakeTimers();
+    const pos = "So11111111111111111111111111111111111111112";
+    mocks.prepare.mockResolvedValueOnce({ success: false, stage: "simulation", outOfRange: true, message: "fuera" });
+    mocks.rebalance.mockRejectedValueOnce(new Error("offline")).mockResolvedValue({ success: true, prepared: { transaction: "BAUG" } });
+    render(<PilotDeposit vaultId="dcty" amount="5" position={pos} autoStart onBusyChange={() => {}} />);
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(screen.getByText("Depósito confirmado en la red (confirmado).")).toBeInTheDocument();
+    expect(mocks.rebalance).toHaveBeenCalledTimes(2); expect(mocks.sign).toHaveBeenCalledTimes(2);
   });
   it("keeps reserve discovery and confirmation on stage 2 before advancing to opening", async () => {
     let releaseDiscovery!: (value: unknown) => void;

@@ -14,6 +14,9 @@ import { useUpdateEmail } from "@privy-io/react-auth/ui";
 import { toSolanaWalletConnectors, useCreateWallet, useExportWallet, useImportWallet, useFundWallet, useSignMessage, useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
 import { validateImportKey } from "@/lib/wallet-import";
 import { retryTemporary } from "@/lib/safe-send-retry";
+import { rememberSent } from "@/lib/sent-transactions";
+import { trackSentTransaction } from "@/lib/pilot-deposit.functions";
+import { useServerFn } from "@tanstack/react-start";
 import bs58 from "bs58";
 import { createSolanaRpc, createSolanaRpcSubscriptions, type Base64EncodedWireTransaction } from "@solana/kit";
 import { useQueryClient } from "@tanstack/react-query";
@@ -47,6 +50,7 @@ function SessionBridge({ children }: { children: ReactNode }) {
   const { update } = useUpdateEmail();
   const { showMfaEnrollmentModal } = useMfaEnrollment();
   const queryClient = useQueryClient();
+  const trackSent = useServerFn(trackSentTransaction);
   const { wallets } = useWallets();
   const { signTransaction } = useSignTransaction();
   const { signMessage: signWalletMessage } = useSignMessage();
@@ -166,9 +170,12 @@ function SessionBridge({ children }: { children: ReactNode }) {
         // A lost response may still mean success: retry the exact signed payload, never a new payment/signature.
         const sig = await retryTemporary(() => rpc.sendTransaction(base64, { encoding: "base64", preflightCommitment: "confirmed" }).send());
         // Busy network: a single send can be dropped silently. Re-send the same signed bytes until it lands or expires.
+        rememberSent(String(sig), base64);
         void (async () => {
-          for (let i = 0; i < 14; i++) {
+          for (let i = 0; i < 30; i++) {
             await new Promise((r) => setTimeout(r, 2_500));
+            // The server re-sends the same bytes through its own connection too; "expired" means it can never land.
+            if (i % 3 === 0) { const tracked = await trackSent({ data: { signature: String(sig), signed: base64 } }).catch(() => null); if (tracked && tracked.status !== "pending") { refreshAfterTransaction(queryClient, walletAddress); return; } }
             try {
               const st = await rpc.getSignatureStatuses([sig]).send();
               if (st.value[0]?.confirmationStatus) { refreshAfterTransaction(queryClient, walletAddress); return; }

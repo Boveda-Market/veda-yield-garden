@@ -13,6 +13,22 @@ export const signatureInput = z.object({ signature: z.string().regex(/^[1-9A-HJ-
 
 export type PreparedPilot = { transaction: string; lastValidBlockHeight: number; position: string };
 export type PilotStatus = "pending" | "confirmed" | "finalized" | "failed";
+/** "expired": the signed operation can no longer land and nothing moved, so asking for a new approval is safe. */
+export type TrackedStatus = PilotStatus | "expired";
+export const trackInput = z.object({ signature: z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{64,88}$/), signed: z.string().regex(/^[A-Za-z0-9+/]+={0,2}$/).max(2400).optional() }).strict();
+
+/**
+ * An unseen transaction is only "expired" when its blockhash is invalid on both the confirmed and the finalized chain:
+ * a hash too new for the finalized chain is still valid on the confirmed one, so it stays "live".
+ */
+export function unseenVerdict(validConfirmed: boolean, validFinalized: boolean): "live" | "expired" {
+  return validConfirmed || validFinalized ? "live" : "expired";
+}
+
+/** Upstream hiccups worth one more server-side attempt; balance, range and existing-position answers go back at once. */
+export function transientPreparation(result: { success: boolean; stage?: string; outOfRange?: boolean | undefined; existingPosition?: string | undefined; availableMicro?: string | undefined }): boolean {
+  return !result.success && (result.stage === "jupiter" || result.stage === "simulation") && !result.outOfRange && !result.existingPosition && result.availableMicro == null;
+}
 
 /** Wallets that signed a transaction: the first `required` account keys (fee payer first, co-signers after). */
 export function signerKeys(keys: readonly string[], required: number): string[] {

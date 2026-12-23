@@ -1,5 +1,10 @@
 # Roadmap
 
+## Pocas fallas visibles en operaciones
+- [x] Seguimiento de operaciones ya firmadas: reenvío de los mismos bytes desde el servidor y resultado «vencida» solo cuando ya no puede ejecutarse; aplica al envío central de todas las operaciones.
+- [x] Depósito: espera tranquila «sigue en camino» con comprobación automática, «Intentar de nuevo» solo si la red rechazó o dejó vencer la operación; reintentos del recentrado y un reintento de simulación en el servidor.
+- [ ] Depósito real tras publicar: requiere sesión y aprobación del usuario.
+
 ## Reintentos seguros del depósito
 - [x] Mantener la barra sin retrocesos y ampliar lecturas/preparaciones y esperas sin repetir firmas ni pagos.
 - [x] Recuperación automática, límites y cancelación comprobados con pruebas; velo animado ES/EN en 390/1280 px y movimiento reducido, sin fondos reales.
