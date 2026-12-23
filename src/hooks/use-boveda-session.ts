@@ -15,6 +15,9 @@ export type AccountSecurity = {
   manageMfa: () => Promise<void>;
 };
 
+export type SignStage = "connecting" | "signing" | "sending";
+export type SignAndSendOptions = { onStage?: (stage: SignStage) => void; signal?: AbortSignal };
+
 export type BovedaSession = {
   ready: boolean;
   /** True only once the secure session has really finished loading (ready may turn true early so buttons never freeze). */
@@ -37,11 +40,11 @@ export type BovedaSession = {
   /** Strict callers need a rejected promise to keep a failed sign-out retryable. */
   logout: (options?: { throwOnError?: boolean }) => Promise<void>;
   /** Asks the connected wallet to sign and send; resolves to the base58 signature. */
-  signAndSend: (transaction: Uint8Array) => Promise<string>;
+  signAndSend: (transaction: Uint8Array, options?: SignAndSendOptions) => Promise<string>;
   /** Why market operations are blocked: external wallets are read-only, the treasury never trades. */
   tradeBlock?: "external" | "treasury" | null;
   /** Operator-only signer for treasury payouts; never used by market flows. */
-  signAndSendAdmin?: ((transaction: Uint8Array) => Promise<string>) | undefined;
+  signAndSendAdmin?: ((transaction: Uint8Array, options?: SignAndSendOptions) => Promise<string>) | undefined;
   /** Asks the connected wallet to sign only (no broadcast); resolves to the signed bytes. */
   signOnly?: (transaction: Uint8Array, opts?: { quick?: boolean }) => Promise<Uint8Array>;
   /** Asks the connected wallet to sign a plain text message (no funds move); resolves to base58. */

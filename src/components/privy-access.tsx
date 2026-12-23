@@ -13,7 +13,7 @@ import { AUTOPILOT_POLICY_ID, AUTOPILOT_SIGNER_ID } from "@/lib/autopilot";
 import { useUpdateEmail } from "@privy-io/react-auth/ui";
 import { toSolanaWalletConnectors, useCreateWallet, useExportWallet, useImportWallet, useFundWallet, useSignMessage, useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
 import { validateImportKey } from "@/lib/wallet-import";
-import { retryTemporary } from "@/lib/safe-send-retry";
+import { retryTemporary, withTimeout } from "@/lib/safe-send-retry";
 import { rememberSent } from "@/lib/sent-transactions";
 import { trackSentTransaction } from "@/lib/pilot-deposit.functions";
 import { useServerFn } from "@tanstack/react-start";
@@ -30,7 +30,10 @@ import { getWalletPolicy } from "@/lib/wallet-policy.functions";
 import { IdleLogout } from "@/components/idle-logout";
 import { publishSession } from "@/lib/session-host";
 import { rememberPasskey } from "@/lib/passkey-device";
-import type { BovedaSession } from "@/hooks/use-boveda-session";
+import type { BovedaSession, SignAndSendOptions } from "@/hooks/use-boveda-session";
+const EMBEDDED_SIGN_TIMEOUT_MS = 30_000;
+const EXTERNAL_SIGN_TIMEOUT_MS = 90_000;
+const SEND_TIMEOUT_MS = 15_000;
 
 // Privy only authorizes the official domains; preview/other hosts can never finish loading it.
 const OFFICIAL_ORIGIN = "https://bovedamarket.app";
@@ -144,8 +147,9 @@ function SessionBridge({ children }: { children: ReactNode }) {
   // After a full page load (e.g. returning from Coinbase) the signer can arrive a few seconds after the screen: wait for it instead of failing.
   const signerState = useRef({ authenticated, wallets, walletAddress });
   signerState.current = { authenticated, wallets, walletAddress };
-  const waitForSigner = async () => {
+  const waitForSigner = async (signal?: AbortSignal) => {
     for (let i = 0; ; i++) {
+      if (signal?.aborted) throw Object.assign(new Error(t("Cancelaste la firma.")), { name: "AbortError" });
       const now = signerState.current;
       const found = now.authenticated ? now.wallets.find((candidate) => candidate.address === now.walletAddress) : undefined;
       if (found) return found;
@@ -153,22 +157,38 @@ function SessionBridge({ children }: { children: ReactNode }) {
       await new Promise((r) => setTimeout(r, 250));
     }
   };
-  const sendRaw = async (transaction: Uint8Array): Promise<string> => {
-      const wallet = await waitForSigner();
+  const sendRaw = async (transaction: Uint8Array, options?: SignAndSendOptions): Promise<string> => {
+      options?.onStage?.("connecting");
+      const wallet = await waitForSigner(options?.signal);
       // Sign first, then broadcast from the browser, so each stage fails with its own clear message.
       let signed: Uint8Array;
       try {
-        ({ signedTransaction: signed } = await signTransaction({ transaction, wallet, chain: "solana:mainnet", options: { uiOptions: { showWalletUIs: false } } }));
+        options?.onStage?.("signing");
+        const signTimeout = embedded ? EMBEDDED_SIGN_TIMEOUT_MS : EXTERNAL_SIGN_TIMEOUT_MS;
+        ({ signedTransaction: signed } = await withTimeout(
+          signTransaction({ transaction, wallet, chain: "solana:mainnet", options: { uiOptions: { showWalletUIs: false } } }),
+          signTimeout,
+          t("La billetera tardó demasiado en responder. Inténtalo de nuevo."),
+          "SignTimeout",
+          options?.signal,
+        ));
       } catch (e) {
         console.error("[Bóveda Market] wallet signing failed", e);
-        if (e instanceof Error && /reject|cancel|exited/i.test(e.message)) throw new Error(t("Cancelaste la firma."));
+        if (e instanceof Error && (e.name === "SignTimeout" || e.name === "SignerNotReady")) throw e;
+        if (e instanceof Error && (e.name === "AbortError" || /reject|cancel|exited/i.test(e.message))) throw Object.assign(new Error(t("Cancelaste la firma.")), { name: "AbortError" });
         throw new Error(`${t("La wallet no pudo firmar")}: ${e instanceof Error ? e.message : String(e)}`);
       }
       try {
+        options?.onStage?.("sending");
         const base64 = btoa(Array.from(signed, (b) => String.fromCharCode(b)).join("")) as Base64EncodedWireTransaction;
         const rpc = solanaRpcs["solana:mainnet"].rpc;
         // A lost response may still mean success: retry the exact signed payload, never a new payment/signature.
-        const sig = await retryTemporary(() => rpc.sendTransaction(base64, { encoding: "base64", preflightCommitment: "confirmed" }).send());
+        const sig = await retryTemporary(() => withTimeout(
+          rpc.sendTransaction(base64, { encoding: "base64", preflightCommitment: "confirmed" }).send(),
+          SEND_TIMEOUT_MS,
+          "network timeout",
+          "SendTimeout",
+        ));
         // Busy network: a single send can be dropped silently. Re-send the same signed bytes until it lands or expires.
         rememberSent(String(sig), base64);
         void (async () => {
@@ -187,6 +207,7 @@ function SessionBridge({ children }: { children: ReactNode }) {
         return String(sig);
       } catch (e) {
         console.error("[Bóveda Market] broadcast failed", e);
+        if (e instanceof Error && e.name === "SendTimeout") throw Object.assign(new Error(t("La red tardó demasiado en recibir la operación. Revisa tu billetera antes de volver a intentarlo.")), { name: "SendTimeout" });
         throw new Error(`${t("La red rechazó la operación")}: ${e instanceof Error ? e.message : String(e)}`);
       }
   };
@@ -234,10 +255,10 @@ function SessionBridge({ children }: { children: ReactNode }) {
       startLogin(method);
     },
     tradeBlock,
-    signAndSendAdmin: walletAddress === FEE_WALLET ? (transaction) => sendRaw(transaction) : undefined,
-    signAndSend: async (transaction) => {
+    signAndSendAdmin: walletAddress === FEE_WALLET ? (transaction, options) => sendRaw(transaction, options) : undefined,
+    signAndSend: async (transaction, options) => {
       guard();
-      return sendRaw(transaction);
+      return sendRaw(transaction, options);
     },
     signOnly: async (transaction, opts) => {
       guard();

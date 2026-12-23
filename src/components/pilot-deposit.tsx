@@ -15,7 +15,7 @@ import { ActionSuccess } from "@/components/action-success";
 import { DepositProgress } from "@/components/deposit-progress";
 import { InstallAppBanner } from "@/components/install-app";
 import { markTrumpTouched } from "@/lib/weekly-ad";
-import { useBovedaSession } from "@/hooks/use-boveda-session";
+import { useBovedaSession, type SignStage } from "@/hooks/use-boveda-session";
 import { useAffiliateReport } from "@/hooks/use-affiliate-report";
 import { preparePilotDeposit, trackSentTransaction } from "@/lib/pilot-deposit.functions";
 import { sentProof, trustedStatus } from "@/lib/sent-transactions";
@@ -80,7 +80,22 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
   const [charge, setCharge] = useState<{ feeMicro: bigint; reserveMicro: bigint } | null>(null);
   const runRef = useRef<(auto?: boolean) => Promise<void>>(async () => {});
   const [step, setStep] = useState<Step>("idle");
+  const [signStage, setSignStage] = useState<SignStage>("connecting");
+  const signAbortRef = useRef<AbortController | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  function signWithStages(bytes: Uint8Array): Promise<string> {
+    const controller = new AbortController();
+    signAbortRef.current = controller;
+    setSignStage("connecting");
+    return signAndSend(bytes, { onStage: setSignStage, signal: controller.signal }).finally(() => {
+      if (signAbortRef.current === controller) signAbortRef.current = null;
+    });
+  }
+  function signErrorText(error: unknown, fallback: string, suffix: string): string {
+    if (error instanceof Error && (error.name === "SignTimeout" || error.name === "SignerNotReady")) return `${t(error.message)}${suffix}`;
+    if (error instanceof Error && error.name === "SendTimeout") return t(error.message);
+    return `${t(fallback)}${suffix}`;
+  }
   const [signature, setSignature] = useState<string | null>(null);
   const [status, setStatus] = useState<TrackedStatus | null>(null);
   const eligible = (DEPOSIT_VAULTS as readonly string[]).includes(vaultId);
@@ -116,8 +131,8 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
     // The final reserve price must still leave the minimum BEFORE signing the refill.
     if (balance < BigInt(r.chargeMicro) + 500_000n) { setStep("error"); setMessage(t("El saldo recibido no alcanza para la reserva y el depósito mínimo. No hemos cobrado la reserva.")); return null; }
     let sig: string;
-    try { sig = await signAndSend(Uint8Array.from(atob(r.transaction), (c) => c.charCodeAt(0))); }
-    catch (error) { console.error("[pilot-deposit] activation", error instanceof Error ? error.message.slice(0, 160) : ""); setStep("error"); setMessage(t("No se completó la aprobación. No se movió dinero.")); return null; }
+    try { sig = await signWithStages(Uint8Array.from(atob(r.transaction), (c) => c.charCodeAt(0))); }
+    catch (error) { console.error("[pilot-deposit] activation", error instanceof Error ? error.message.slice(0, 160) : ""); setStep("error"); setMessage(signErrorText(error, "No se completó la aprobación.", ` ${t("No se movió dinero.")}`)); return null; }
     let reserveConfirmed = false;
     setCharge({ feeMicro: 0n, reserveMicro: BigInt(r.chargeMicro) }); setActivated(true); paidRef.current = true;
     for (let attempt = 0; attempt < CONFIRMATION_ATTEMPTS; attempt++) {
@@ -247,8 +262,8 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
         if (!rb?.success || !rb.prepared) { setStep("error"); setMessage(`${rb ? t(rb.message) : t("No se pudo preparar el depósito.")} ${t("No se movió dinero.")}`); return; }
         setStep("signing");
         let rbSig: string;
-        try { rbSig = await signAndSend(Uint8Array.from(atob(rb.prepared.transaction), (c) => c.charCodeAt(0))); }
-        catch { setStep("error"); setMessage(t("Cancelaste la aprobación. No se movió dinero.")); return; }
+        try { rbSig = await signWithStages(Uint8Array.from(atob(rb.prepared.transaction), (c) => c.charCodeAt(0))); }
+        catch (error) { setStep("error"); setMessage(signErrorText(error, "Cancelaste la aprobación.", ` ${t("No se movió dinero.")}`)); return; }
         setStep("confirming"); 
         let ok = false;
         for (let attempt = 0; attempt < CONFIRMATION_ATTEMPTS && !ok; attempt++) {
@@ -282,11 +297,11 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
       depositedPosition.current = prepared.prepared.position;
       setStep("signing");
       let sig: string;
-      try { sig = await signAndSend(Uint8Array.from(atob(prepared.prepared.transaction), (c) => c.charCodeAt(0))); }
+      try { sig = await signWithStages(Uint8Array.from(atob(prepared.prepared.transaction), (c) => c.charCodeAt(0))); }
       catch (error) {
         const detail = error instanceof Error ? error.message.slice(0, 160) : "";
         console.error("[pilot-deposit] wallet", detail);
-        setStep("error"); setMessage(`${t("Cancelaste la aprobación.")}${unmoved()}`); return;
+        setStep("error"); setMessage(signErrorText(error, "Cancelaste la aprobación.", unmoved())); return;
       }
       sentRef.current = sig; setSignature(sig); setStep("confirming");
       await new Promise((resolve) => setTimeout(resolve, 400));
@@ -301,7 +316,9 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
     finally { runningRef.current = false; }
   }
 
-  const waitText = step === "confirming" && slow ? t("La red está tardando un poco. Seguimos confirmando tu depósito…") : t(labels[step]);
+  const signingText = signStage === "sending" ? t("Enviando a la red…") : signStage === "connecting" ? t("Conectando tu billetera…") : session.externalWallet ? t("Aprueba en tu billetera…") : t("Firmando autorización…");
+  const waitText = step === "signing" ? signingText : step === "confirming" && slow ? t("La red está tardando un poco. Seguimos confirmando tu depósito…") : t(labels[step]);
+  const canCancelSign = step === "signing" && signStage !== "sending";
   if (!eligible) return <p className="border-t border-border pt-4 text-xs text-muted-foreground">{t("Los depósitos no están disponibles para esta bóveda.")}</p>;
   if (step === "done" && vaultId === "trump") markTrumpTouched();
   if (step === "done") return <>
@@ -321,7 +338,8 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
       </div>}
       {step === "error" && message && <SignalErrorCard message={message} charged={activated} />}
       {step === "error" && activated && <p role="status" className="rounded-xl bg-primary/10 px-3 py-2 text-xs font-medium">{t("Tu cuenta ya quedó activada y tu dinero sigue en Billetera. Solo falta tu depósito: toca «Intentar de nuevo».")}</p>}
-      {!(allowFundingFit && busy) && <Button size="lg" disabled={disabled || busy || !valid.success} onClick={() => void run()}>{busy ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <PenLine className="mr-2 h-4 w-4" />}{busy ? t(labels[step]) : step === "error" ? t("Intentar de nuevo") : step === "waiting" ? t("Comprobar ahora") : confirmLabel ?? t("Confirmar y depositar")}</Button>}
+      {!(allowFundingFit && busy) && <Button size="lg" disabled={disabled || busy || !valid.success} onClick={() => void run()}>{busy ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <PenLine className="mr-2 h-4 w-4" />}{busy ? waitText : step === "error" ? t("Intentar de nuevo") : step === "waiting" ? t("Comprobar ahora") : confirmLabel ?? t("Confirmar y depositar")}</Button>}
+      {canCancelSign && <Button type="button" variant="ghost" size="sm" onClick={() => signAbortRef.current?.abort()}>{t("Cancelar autorización")}</Button>}
     </>}
     {walletAddress && <ActivationSheet open={needsReserve} usdc={usdc ?? 0n} {...(depositMicro != null ? { depositMicro } : {})} autoActivate resume={{ vaultId, amount, ...(position ? { position } : {}), ...(migrate ? { migrate: true } : {}) }} onClose={() => setNeedsReserve(false)} onActivated={(adj, ch) => { setNeedsReserve(false); setCharge(ch ?? null); setStep("preparing"); if (adj != null && adj > 0n) { const a = unitsToDecimal(adj, 6); setFitted(a); onAmountFit?.(a); } void queryClient.invalidateQueries({ queryKey: ["my-wallet", walletAddress] }); setTimeout(() => { setStep("idle"); setTimeout(() => void runRef.current(true), 0); }, 1500); }} />}
     {message && step !== "error" && <p role="alert" className="text-muted-foreground">{message}</p>}

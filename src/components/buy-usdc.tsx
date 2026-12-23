@@ -3,7 +3,7 @@ import { balanceRefresh } from "@/lib/balance-refresh";
 import { useNavigate } from "@tanstack/react-router";
 import { useT } from "@/lib/i18n";
 import { CARD_MIN_USD } from "@/lib/onboarding";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, CheckCircle2, CreditCard, Loader2 } from "lucide-react";
@@ -31,6 +31,8 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
   const t = useT();
   const navigate = useNavigate();
   const [transferring, setTransferring] = useState(false);
+  const mountedRef = useRef(true);
+  useEffect(() => () => { mountedRef.current = false; }, []);
   const [incomingBusy, setIncomingBusy] = useState(false);
   const session = useBovedaSession();
   const read = useServerFn(getRealWallet);
@@ -69,6 +71,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
     const release = provider === "coinbase" ? holdSessionForExternalFlow() : () => {};
     try {
       const before = await balances();
+      if (!mountedRef.current) return;
       if (provider === "coinbase") {
         // Remember what the person was doing plus the dollars held right now, so the return waits for the NEW dollars.
         if (resume) saveResumeDeposit({ ...resume, baseline: before.usdc.toString() });
@@ -77,6 +80,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
         const buyMicro = fundingTotalMicro != null ? depositFunding(fundingTotalMicro, 0n, before.usdc).buy : needMicro;
         if (buyMicro != null && buyMicro > 5_000_000_000n) throw new Error(t("El total con reserva y margen supera el máximo de Coinbase. Reduce el monto del depósito."));
         const r = await cbBuy({ data: { wallet: address ?? "", asset: "USDC", origin: window.location.origin, ...(buyMicro && buyMicro > 0n ? { amountUsd: Number(buyMicro) / 1e6 } : {}) } });
+        if (!mountedRef.current) return;
         if (!r.success) throw new Error(r.error);
         if (fundingTotalMicro != null && resume && session.userId && !session.externalWallet) rememberCoinbaseDeposit(session.userId, address!, resume.vaultId, resume.amount);
         navigateToCoinbase(r.url);

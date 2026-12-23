@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from "react";
+import { consumeCoinbaseReturn } from "@/lib/coinbase-navigation";
 
 /**
  * Phone back button closes the open card instead of leaving the screen.
@@ -10,24 +11,39 @@ import { useEffect, type RefObject } from "react";
  */
 type Entry = { id: number; close: () => void; popped: boolean };
 const KEY = "__bovedaSheet";
+const EXTERNAL_GUARD_KEY = "__bovedaExternalGuard";
 const stack: Entry[] = [];
 let seq = 0;
 let skip = 0;
 let rawPush: History["pushState"] | null = null;
 let rawReplace: History["replaceState"] | null = null;
+let guardExternalReturn = false;
 
 const markerOf = (state: unknown) => (state && typeof state === "object" ? (state as Record<string, unknown>)[KEY] : undefined) as number | undefined;
+const isExternalGuard = (state: unknown) => Boolean(state && typeof state === "object" && (state as Record<string, unknown>)[EXTERNAL_GUARD_KEY] === true);
 const pushEntry = (id: number) => {
   const current = markerOf(window.history.state);
   // Reuse a leftover entry of a card that just unmounted (re-mounts, quick close→open) instead of stacking extra back presses.
   const reuse = current !== undefined && !stack.some((e) => e.id === current);
   (reuse ? rawReplace : rawPush)?.call(window.history, { ...(window.history.state ?? {}), [KEY]: id }, "", window.location.href);
 };
+const pushExternalGuard = () => {
+  rawPush?.call(window.history, { ...(window.history.state ?? {}), [EXTERNAL_GUARD_KEY]: true }, "", window.location.href);
+};
+
+/** Arms the one-step history guard when landing back from Coinbase so Back does not jump out to Coinbase. */
+export function armExternalReturnGuard(referrer?: string) {
+  if (!rawPush || typeof window === "undefined") return;
+  if (!consumeCoinbaseReturn(referrer)) return;
+  guardExternalReturn = true;
+  if (!isExternalGuard(window.history.state)) pushExternalGuard();
+}
 
 export function installBackClose() {
   if (rawPush || typeof window === "undefined") return;
   rawPush = window.history.pushState;
   rawReplace = window.history.replaceState;
+  armExternalReturnGuard();
   window.addEventListener("popstate", (e) => {
     if (skip > 0) { skip--; e.stopImmediatePropagation(); return; }
     const top = stack[stack.length - 1];
@@ -37,7 +53,13 @@ export function installBackClose() {
       top.popped = true;
       top.close();
       // A card that refuses to close (operation in progress) keeps guarding the back button.
-      setTimeout(() => { if (stack.includes(top)) { top.popped = false; pushEntry(top.id); } }, 60);
+      setTimeout(() => { if (stack.includes(top)) { top.popped = false; pushEntry(top.id); } }, 0);
+      return;
+    }
+    if (!top && guardExternalReturn && !isExternalGuard(e.state)) {
+      e.stopImmediatePropagation();
+      guardExternalReturn = false;
+      pushExternalGuard();
       return;
     }
     // Leftover entry from a card that closed by navigating away: step over it.

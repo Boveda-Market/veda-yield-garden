@@ -271,7 +271,7 @@ describe("selectable Real deposit review", () => {
     fireEvent.click(screen.getByRole("button", { name: /depositar/i }));
     await screen.findByText("Depósito confirmado en la red (confirmado).");
     expect(mocks.prepare).toHaveBeenCalledWith({ data: { wallet: FEE_WALLET, vaultId: "sol", amount: "5000" } });
-    expect(mocks.sign).toHaveBeenCalledWith(new Uint8Array([1, 2, 3]));
+    expect(mocks.sign).toHaveBeenCalledWith(new Uint8Array([1, 2, 3]), expect.any(Object));
   });
   it("never prepares or signs until the user taps confirm", async () => {
     const view = render(<PilotDeposit vaultId="sol" amount="1" onBusyChange={() => {}} />);
@@ -410,7 +410,7 @@ describe("selectable Real deposit review", () => {
     fireEvent.click(screen.getByRole("button", { name: /depositar/i }));
     await screen.findByText("Depósito confirmado en la red (confirmado).");
     expect(mocks.prepare).toHaveBeenCalledWith({ data: { wallet: FEE_WALLET, vaultId: "met", amount: "1" } });
-    expect(mocks.sign).toHaveBeenCalledWith(new Uint8Array([1, 2, 3]));
+    expect(mocks.sign).toHaveBeenCalledWith(new Uint8Array([1, 2, 3]), expect.any(Object));
     expect(mocks.status).toHaveBeenCalledWith({ data: { signature: "signature" } });
   });
   it("never checks a sent transaction when Privy rejects the signature", async () => {
@@ -436,7 +436,47 @@ describe("selectable Real deposit review", () => {
     fireEvent.click(screen.getByRole("button", { name: /depositar/i }));
     await screen.findByText("Depósito confirmado en la red (confirmado).");
     expect(mocks.rebalance).toHaveBeenCalledWith({ data: { wallet: FEE_WALLET, position: pos, vaultId: "dcty", prepare: true } });
-    expect(mocks.sign).toHaveBeenNthCalledWith(1, new Uint8Array([4, 5, 6]));
-    expect(mocks.sign).toHaveBeenNthCalledWith(2, new Uint8Array([1, 2, 3]));
+    expect(mocks.sign).toHaveBeenNthCalledWith(1, new Uint8Array([4, 5, 6]), expect.any(Object));
+    expect(mocks.sign).toHaveBeenNthCalledWith(2, new Uint8Array([1, 2, 3]), expect.any(Object));
+  });
+  it("separates connecting, signing and sending stages and lets the user cancel while signing", async () => {
+    let finishSign!: (sig: string) => void;
+    let reportStage!: (stage: "connecting" | "signing" | "sending") => void;
+    mocks.sign.mockImplementation((_tx: Uint8Array, opts?: { onStage?: (stage: "connecting" | "signing" | "sending") => void; signal?: AbortSignal }) => {
+      reportStage = opts?.onStage ?? (() => {});
+      return new Promise<string>((resolve, reject) => {
+        finishSign = resolve;
+        opts?.signal?.addEventListener("abort", () => reject(Object.assign(new Error("Cancelaste la firma."), { name: "AbortError" })), { once: true });
+      });
+    });
+    render(<PilotDeposit vaultId="btc" amount="2" onBusyChange={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /depositar/i }));
+    await screen.findAllByText("Conectando tu billetera…");
+    expect(screen.getByRole("button", { name: "Cancelar autorización" })).toBeVisible();
+    act(() => reportStage("signing"));
+    expect(screen.getAllByText("Firmando autorización…").length).toBeGreaterThan(0);
+    act(() => reportStage("sending"));
+    expect(screen.getAllByText("Enviando a la red…").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: "Cancelar autorización" })).toBeNull();
+    act(() => finishSign("signature"));
+    await screen.findByText("Depósito confirmado en la red (confirmado).");
+  });
+  it("cancels a hanging signature when the user taps Cancelar autorización", async () => {
+    mocks.sign.mockImplementation((_tx: Uint8Array, opts?: { signal?: AbortSignal }) => new Promise<string>((_resolve, reject) => {
+      opts?.signal?.addEventListener("abort", () => reject(Object.assign(new Error("Cancelaste la firma."), { name: "AbortError" })), { once: true });
+    }));
+    render(<PilotDeposit vaultId="btc" amount="2" onBusyChange={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /depositar/i }));
+    const cancel = await screen.findByRole("button", { name: "Cancelar autorización" });
+    fireEvent.click(cancel);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Cancelaste la aprobación.");
+    expect(mocks.status).not.toHaveBeenCalled();
+  });
+  it("shows a timeout message instead of cancellation when the wallet never responds", async () => {
+    mocks.sign.mockRejectedValue(Object.assign(new Error("La billetera tardó demasiado en responder. Inténtalo de nuevo."), { name: "SignTimeout" }));
+    render(<PilotDeposit vaultId="btc" amount="2" onBusyChange={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /depositar/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("La billetera tardó demasiado en responder.");
+    expect(mocks.status).not.toHaveBeenCalled();
   });
 });

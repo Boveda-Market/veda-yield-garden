@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { retryTemporary } from "@/lib/safe-send-retry";
+import { retryTemporary, withTimeout } from "@/lib/safe-send-retry";
 
 it("retries temporary broadcast failures with identical signed bytes", async () => {
   const signed = "same-signed-payment";
@@ -20,4 +20,22 @@ it("stops after three temporary failures", async () => {
   const operation = vi.fn().mockRejectedValue(new Error("network timeout"));
   await expect(retryTemporary(operation, vi.fn().mockResolvedValue(undefined))).rejects.toThrow("network timeout");
   expect(operation).toHaveBeenCalledTimes(3);
+});
+
+it("bounds a hanging promise with a named timeout error", async () => {
+  vi.useFakeTimers();
+  const never = new Promise<string>(() => {});
+  const pending = withTimeout(never, 5_000, "timed out", "SignTimeout");
+  const handled = pending.catch((error: Error) => ({ name: error.name, message: error.message }));
+  await vi.advanceTimersByTimeAsync(5_000);
+  await expect(handled).resolves.toEqual({ name: "SignTimeout", message: "timed out" });
+  vi.useRealTimers();
+});
+
+it("aborts immediately when the user cancels before completion", async () => {
+  const controller = new AbortController();
+  const never = new Promise<string>(() => {});
+  const pending = withTimeout(never, 30_000, "timed out", "SignTimeout", controller.signal);
+  controller.abort();
+  await expect(pending).rejects.toMatchObject({ name: "AbortError", message: "Cancelaste la firma." });
 });

@@ -2,7 +2,8 @@ import { render, screen, cleanup, fireEvent, act } from "@testing-library/react"
 import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { installBackClose } from "@/lib/back-close";
+import { armExternalReturnGuard, installBackClose } from "@/lib/back-close";
+import { COINBASE_RETURN_KEY, consumeCoinbaseReturn } from "@/lib/coinbase-navigation";
 
 afterEach(cleanup);
 const wait = (ms = 80) => act(() => new Promise((r) => setTimeout(r, ms)));
@@ -39,5 +40,23 @@ describe("phone back button with an open card", () => {
     fireEvent.click(screen.getByText("Cerrar").closest("button")!);
     await wait(200);
     expect((window.history.state as Record<string, unknown> | null)?.["__bovedaSheet"]).toBeUndefined();
+  });
+
+  it("absorbs Back after returning from Coinbase so it does not leave the app", async () => {
+    installBackClose();
+    let routerSawPop = 0;
+    window.addEventListener("popstate", () => { routerSawPop++; });
+    armExternalReturnGuard("https://pay.coinbase.com/buy/select-asset");
+    expect((window.history.state as Record<string, unknown> | null)?.["__bovedaExternalGuard"]).toBe(true);
+    window.history.back();
+    await wait(120);
+    expect(routerSawPop).toBe(0);
+    expect((window.history.state as Record<string, unknown> | null)?.["__bovedaExternalGuard"]).toBe(true);
+  });
+
+  it("detects a recent Coinbase same-tab handoff even when referrer is stripped", () => {
+    sessionStorage.setItem(COINBASE_RETURN_KEY, String(Date.now()));
+    expect(consumeCoinbaseReturn("")).toBe(true);
+    expect(consumeCoinbaseReturn("")).toBe(false);
   });
 });
