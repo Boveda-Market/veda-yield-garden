@@ -18,7 +18,7 @@ export const FIRST_FUND_STEPS: GuideStep[] = [
   { target: "[data-sofia='first-continue']", es: "Continúa para añadir dólares. Cuando lleguen, revisarás una cotización nueva y decidirás si autorizas el depósito.", en: "Continue to add dollars. When they arrive, review a fresh quote and decide whether to authorize the deposit." },
 ];
 export const FIRST_FUND_METHOD_STEPS: GuideStep[] = [
-  { target: "[data-sofia='first-funding']", es: "Aquí eliges cómo añadir dólares. Coinbase o una transferencia desde otra app; las opciones dependen de tu cuenta y país. Comprueba moneda, red e importe antes de enviar.", en: "Choose how to add dollars here. Use Coinbase or transfer from another app; options depend on your account and country. Check the currency, network and amount before sending." },
+  { target: "[data-sofia='first-funding']", es: "Aquí eliges cómo añadir USDC. Coinbase abre directamente su compra de USDC, o puedes transferir desde otra app; las opciones dependen de tu cuenta y país. Comprueba moneda, red e importe antes de enviar.", en: "Choose how to add USDC here. Coinbase opens its USDC purchase directly, or you can transfer from another app; options depend on your account and country. Check the currency, network and amount before sending." },
 ];
 export const FIRST_FUND_BUY_STEPS: GuideStep[] = [
   { target: "[data-sofia='first-buy']", es: "Comprar USDC abre Coinbase. Revisa allí el importe y los costos antes de pagar; vuelve a Bóveda al terminar. Comprar no confirma tu depósito en la bóveda inteligente.", en: "Buy USDC opens Coinbase. Review the amount and costs there before paying, then return to Bóveda. Buying does not confirm your smart-vault deposit." },

@@ -1014,6 +1014,7 @@ export const extra: Record<string, string> = {
   "Elige cómo traer tu dinero": "Choose how to bring your money",
   "Comprar dólares": "Buy dollars",
   "Comprar USDC": "Buy USDC",
+  "Compra USDC o transfiérelos desde otra app.": "Buy USDC or transfer it from another app.",
   "Compra USDC para depositarlos en tu Billetera.": "Buy USDC to deposit into your Wallet.",
   "Comprar Bitcoin (cbBTC)": "Buy Bitcoin (cbBTC)",
   "Comprar TRUMP": "Buy TRUMP",

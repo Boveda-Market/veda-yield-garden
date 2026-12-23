@@ -22,6 +22,8 @@ vi.mock("@/components/telegram-alerts", () => ({ TelegramAlerts: () => null }));
 
 import { BuyUsdc } from "@/components/buy-usdc";
 import { FirstDepositSteps } from "@/components/first-deposit-steps";
+import { startCoinbaseBuy } from "@/lib/coinbase-offramp.functions";
+import { getRealWallet } from "@/lib/solana.functions";
 import { VAULTS } from "@/lib/vaults";
 
 const track = vi.fn<(event: string, properties?: Record<string, unknown>) => string | null>(() => null);
@@ -77,36 +79,21 @@ describe("deposit dollars sheet", () => {
   ])("measures selection of %s independently of checkout success", async (label, method) => {
     render(<BuyUsdc />);
     fireEvent.click(screen.getByRole("button", { name: /Depositar dólares/ }));
-    if (method === "coinbase") { fireEvent.click(screen.getByRole("button", { name: /^Coinbase.*Recomendado/ })); expect(track).not.toHaveBeenCalled(); fireEvent.click(screen.getByRole("button", { name: /^Comprar USDC/ })); }
+    if (method === "coinbase") { fireEvent.click(screen.getByRole("button", { name: /^Coinbase.*Recomendado/ })); }
     else fireEvent.click(screen.getByRole("button", { name: label }));
     expect(track).toHaveBeenCalledExactlyOnceWith("project.deposit_method_selected", { method, list: "methods" });
     await screen.findByRole("alert");
   });
-  it("keeps the Coinbase menu to the purchase, the guide and the transfer, with no duplicate Coinbase card", () => {
-    render(<BuyUsdc />);
+  it("opens Coinbase USDC checkout directly with the selected amount and no coin menu", async () => {
+    vi.mocked(getRealWallet).mockResolvedValueOnce({ success: true, data: { sol: "0", usdc: "0" } } as Awaited<ReturnType<typeof getRealWallet>>);
+    vi.mocked(startCoinbaseBuy).mockClear();
+    render(<BuyUsdc needMicro={28_920_000n} resume={{ vaultId: "btc", amount: "20" }} />);
     fireEvent.click(screen.getByRole("button", { name: /Depositar dólares/ }));
     fireEvent.click(screen.getByRole("button", { name: /^Coinbase.*Recomendado/ }));
-    expect(screen.getByRole("button", { name: /^Comprar USDC/ })).toBeEnabled();
-    expect(screen.getByRole("button", { name: /Traes cbBTC o TRUMP/ })).toBeEnabled();
-    expect(screen.getByRole("button", { name: /Enviar dólares desde mi Coinbase/ })).toBeEnabled();
-    expect(screen.queryByText("Elige cómo traer tu dinero")).toBeNull();
-  });
-  it("orders the Coinbase menu: dollars, Bitcoin, TRUMP, the cbBTC/TRUMP guide, then the transfer", () => {
-    render(<BuyUsdc />);
-    fireEvent.click(screen.getByRole("button", { name: /Depositar dólares/ }));
-    fireEvent.click(screen.getByRole("button", { name: /^Coinbase.*Recomendado/ }));
-    const grid = screen.getByRole("button", { name: /Traes cbBTC o TRUMP/ }).closest("div.grid");
-    const cards = Array.from(grid?.children ?? []).map((el) => el.textContent ?? "").filter((t) => t.trim().length > 0);
-    const buy = cards.findIndex((t) => t.startsWith("Comprar USDC"));
-    const btc = cards.findIndex((t) => t.startsWith("Comprar Bitcoin (cbBTC)"));
-    const trump = cards.findIndex((t) => t.startsWith("Comprar TRUMP"));
-    const coins = cards.findIndex((t) => t.includes("Traes cbBTC o TRUMP"));
-    const send = cards.findIndex((t) => t.includes("Enviar dólares desde mi Coinbase"));
-    expect([buy, btc, trump, coins, send]).toEqual([0, 1, 2, 3, 4]);
-    expect(cards).toHaveLength(5);
-    const logo = screen.getByRole("button", { name: /^Comprar USDC/ }).querySelector("img");
-    expect(logo?.getAttribute("src")).toBe("/brands/coinbase.svg");
-    expect(screen.getByRole("button", { name: /Cambiar método de depósito/ })).toBeEnabled();
+    await screen.findByRole("alert");
+    expect(startCoinbaseBuy).toHaveBeenCalledExactlyOnceWith({ data: { wallet: "W1", asset: "USDC", origin: window.location.origin, amountUsd: 28.92 } });
+    expect(window.open).toHaveBeenCalledExactlyOnceWith("", "_blank");
+    expect(screen.queryByRole("button", { name: /Comprar Bitcoin|Comprar TRUMP|Comprar USDC/ })).not.toBeInTheDocument();
   });
   it("puts Coinbase first and marked recommended, with the transfer option below", () => {
     render(<BuyUsdc />);
