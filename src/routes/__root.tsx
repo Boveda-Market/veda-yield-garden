@@ -28,6 +28,7 @@ import { GoogleAnalytics } from "../components/google-analytics";
 import { Toaster } from "../components/ui/sonner";
 import { SupportChat } from "../components/support-chat";
 import { SessionEngineHost } from "../components/session-host";
+import { BalanceRefreshHost } from "../components/balance-refresh-host";
 import { JourneyAttributionHost } from "../components/journey-attribution-host";
 import { AnalyticsConsent } from "../components/analytics-consent";
 import { ClarityAnalytics } from "../components/clarity-analytics";
@@ -183,6 +184,7 @@ function RootComponent() {
         <Outlet />
         {/* One secure-session engine for every screen: mounted on first need, never restarted by navigation. */}
         <SessionEngineHost />
+        <BalanceRefreshHost />
         <GoogleAnalytics />
         <PresenceBeacon />
         <JourneyAttributionHost />

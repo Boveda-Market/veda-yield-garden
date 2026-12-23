@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { QueryClientContext } from "@tanstack/react-query";
+import { useHostedSession } from "@/lib/session-host";
+import { balanceRefresh } from "@/lib/balance-refresh";
 import { Check } from "lucide-react";
 import { useRouter } from "@tanstack/react-router";
 import { DetailsToggle } from "@/components/ui/details-toggle";
@@ -23,8 +26,24 @@ export function ActionSuccess({ title, body, signature, onClose, destination = "
   const t = useT();
   const locale = useLocale();
   const router = useRouter({ warn: false });
+  // Read-only previews can render receipts outside the live account/query providers.
+  const client = useContext(QueryClientContext);
+  const session = useHostedSession();
+  const wallet = session?.authenticated ? session.walletAddress : null;
+  const receiptMounted = useRef(false);
+  // Read while the receipt stays visible; never cover or auto-dismiss proof of success.
+  useEffect(() => {
+    receiptMounted.current = true;
+    if (client && wallet) balanceRefresh(client).refresh(wallet);
+    return () => {
+      receiptMounted.current = false;
+      // The sheet's X / phone-back can dismiss without calling the receipt's Done button.
+      // A remount (StrictMode) or dependency change is not a dismissal.
+      queueMicrotask(() => { if (!receiptMounted.current && client && wallet) balanceRefresh(client).refresh(wallet, true); });
+    };
+  }, [client, wallet, signature]);
   const [at] = useState(() => new Date());
-  const done = () => { onClose(); if (destination && router) void router.navigate({ to: destination }); };
+  const done = () => { if (client && wallet) balanceRefresh(client).refresh(wallet, true); onClose(); if (destination && router) void router.navigate({ to: destination }); };
   const rows: ReceiptRow[] = [...details, { label: t("Fecha y hora"), value: at.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) }];
   return <Dismissible onDismiss={done} ms={Infinity} hideClose className="rounded-2xl bg-card text-primary"><section role="status" className="grid justify-items-center gap-4 p-6 text-center text-sm text-foreground">
     <FlowSteps current={3} />

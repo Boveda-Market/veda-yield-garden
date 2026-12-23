@@ -1,4 +1,5 @@
 import { FundsKeptCard } from "@/components/funds-kept-card";
+import { balanceRefresh } from "@/lib/balance-refresh";
 import { InitialSyncVeil } from "@/components/initial-sync-veil";
 import { WalletGiftPreview } from "@/components/wallet-gift-preview";
 import { AdvancedAutopilot } from "@/components/advanced-autopilot";
@@ -173,7 +174,7 @@ export function WalletPanel() {
   const destinationIssue = tab === "send" && to ? sendDestinationIssue(address, to) : null;
   const toError = destinationIssue === "self" ? t(SELF_SEND_ERROR) : destinationIssue === "invalid" ? t("Dirección no válida") : null;
   const reset = () => { setAmount(""); setTo(""); };
-  const refresh = () => setTimeout(() => { void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] }); void queryClient.invalidateQueries({ queryKey: ["my-wallet-tokens", address] }); }, 4000);
+  const refresh = () => { if (address) balanceRefresh(queryClient).refresh(address); };
   const fail = (e: unknown) => setMessage(e instanceof Error ? e.message : t("No se pudo completar la operación."));
 
   async function send() {
@@ -207,7 +208,7 @@ export function WalletPanel() {
       if (r.converted === 0 && r.failed.length === 0) throw new Error(t("No hay ganancias pendientes por recuperar."));
       if (r.converted > 0) notify("success", t("¡Listo! Tus dólares recuperados ya están disponibles"), `+$${(Number(r.usdc) / 1e6).toFixed(2)} ${t("sumados a tu balance disponible")}`);
       if (r.failed.length) notify("error", t("No se pudo pasar a disponibles"), r.failed.join(", "));
-      refresh(); void extra.refetch();
+      if (r.converted > 0 && address) balanceRefresh(queryClient).refresh(address, true); void extra.refetch();
     } catch (e) { notify("error", t("No se pudo pasar a disponibles"), e instanceof Error ? e.message : undefined); }
     finally { setConverting(false); }
   }

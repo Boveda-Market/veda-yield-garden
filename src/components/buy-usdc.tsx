@@ -1,4 +1,5 @@
 import { IncomingFunds } from "./incoming-funds";
+import { balanceRefresh } from "@/lib/balance-refresh";
 import { useNavigate } from "@tanstack/react-router";
 import { useT } from "@/lib/i18n";
 import { CARD_MIN_USD } from "@/lib/onboarding";
@@ -86,7 +87,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
       for (let i = 0; i < 60; i++) {
         await new Promise((r) => setTimeout(r, 5000));
         const now = await balances().catch(() => null);
-        if (now && now.usdc > before.usdc) { if (onFinished) onFinished(); else setReceipt({ added: now.usdc - before.usdc, total: now.usdc }); void queryClient.invalidateQueries(); if (provider === "coinbase") { void cbRecord().then(() => setCardUnlocked(true)).catch(() => {}); } break; }
+        if (now && now.usdc > before.usdc) { if (address) balanceRefresh(queryClient).refresh(address, !onFinished); if (onFinished) onFinished(); else setReceipt({ added: now.usdc - before.usdc, total: now.usdc }); void queryClient.invalidateQueries(); if (provider === "coinbase") { void cbRecord().then(() => setCardUnlocked(true)).catch(() => {}); } break; }
       }
     } catch (e) {
       const m = e instanceof Error ? e.message : String(e);

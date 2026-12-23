@@ -1,5 +1,10 @@
 # Roadmap
 
+## Actualización después de operaciones
+- [x] Coordinar lecturas por cuenta, conservar recibos y añadir velo de hasta seis segundos con comprobaciones silenciosas a 1.5, 5 y 10 segundos, sin reiniciar sesión ni repetir pagos.
+- [x] Catorce pruebas nuevas: aislamiento entre cuentas, salida de sesión, errores y lecturas detenidas, saldo anterior conservado, recibo visible, cierre por botón/hoja y montaje doble. Velo real comprobado con lecturas simuladas en 411/1280 px, ES/EN, Día/Noche y movimiento reducido; Billetera pública abre sin velo y compilación correcta.
+- [ ] Validación real: requiere sesión Privy y operación autorizada del usuario; no mover dinero para probar.
+
 ## Monto de retiro a Coinbase
 - [x] Barras de espera con brillo continuo; reintentos temporales antes de firmar y reenvío de los mismos bytes firmados, sin repetir pagos ni firmas canceladas. 27 pruebas aprobadas; animación comprobada en móvil/escritorio, ambos temas e idiomas y movimiento reducido. Sin retiro real en esta verificación.
 - [x] Al volver de Coinbase el retiro se envía solo con barra de progreso, sin «Confirmar retiro»; reintento automático solo si la cuenta aún se conecta, «Reintentar» ante otro fallo (11 pruebas). Pendiente de comprobar con un retiro real.

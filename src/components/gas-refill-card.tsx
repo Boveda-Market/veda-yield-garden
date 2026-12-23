@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { balanceRefresh } from "@/lib/balance-refresh";
 import { FundsKeptCard } from "@/components/funds-kept-card";
 import { SignalErrorCard } from "@/components/signal-error";
 import { Dialog, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -27,6 +29,7 @@ type Props = { sol: bigint | undefined; usdc: bigint | undefined; onDone?: () =>
 /** Warns when the network reserve runs low and refills it from USDC in one signature, even at zero. */
 export function GasRefillCard({ sol, usdc, onDone, force, target }: Props) {
   const t = useT();
+  const client = useQueryClient();
   const session = useBovedaSession();
   const prepare = useServerFn(prepareGasRefill);
   const [busy, setBusy] = useState(false);
@@ -54,6 +57,7 @@ export function GasRefillCard({ sol, usdc, onDone, force, target }: Props) {
       const r = await prepare({ data: { wallet: session.walletAddress, ...(target ? { target } : {}) } });
       if (!r.success) throw new Error(r.error); if (!r.transaction) throw new Error("No se pudo completar la recarga.");
       await session.signAndSend(Uint8Array.from(atob(r.transaction), (c) => c.charCodeAt(0)));
+      balanceRefresh(client).refresh(session.walletAddress, true);
       notify("success", t("Reserva lista"), t("Ya puedes hacer movimientos"));
       setMsg({ ok: true, text: t("Listo: tu reserva para operaciones quedó activa (${usdc} de tus dólares). Ya puedes seguir usando tu cuenta con normalidad.", { usdc: unitsToDecimal(BigInt(r.chargeMicro), 6) }) });
       setTimeout(() => onDone?.(), 3000);
@@ -79,6 +83,7 @@ export type ActivationStage = { kind: "short"; missingMicro: bigint } | { kind: 
 /** First-time activation in one card: clean total → GTA6 wait → "Cuenta lista" that opens the GTA6 deposit. */
 function ActivationFlow({ usdc, wallet, prepare, signAndSend, onDone, fallback }: { usdc: bigint; wallet: string | null | undefined; prepare: ReturnType<typeof useServerFn<typeof prepareGasRefill>>; signAndSend: (tx: Uint8Array) => Promise<string>; onDone?: (() => void) | undefined; fallback: ReactNode }) {
   const t = useT();
+  const client = useQueryClient();
   const [sheet, setSheet] = useState(false);
   const [deposit, setDeposit] = useState(false);
   const [details, setDetails] = useState(false);
@@ -104,6 +109,7 @@ function ActivationFlow({ usdc, wallet, prepare, signAndSend, onDone, fallback }
       if (!r.success) throw new Error(r.error);
       if (!r.transaction) throw new Error("No se pudo preparar la activación.");
       await signAndSend(Uint8Array.from(atob(r.transaction), (c) => c.charCodeAt(0)));
+      balanceRefresh(client).refresh(wallet);
       setStage("done"); onDone?.();
     } catch (e) { setError(e instanceof Error ? t(e.message) : t("No se pudo completar la activación.")); setStage("ready"); }
   }
@@ -162,6 +168,7 @@ export function ActivationCardView({ stage, onActivate, onAddFunds, onOpenVault,
 /** Popup used by every deposit and Doble o Nada entry when the account still needs activation or more dollars; on success it closes and the original action continues on its own. */
 export function ActivationSheet({ open, usdc, needMicro, depositMicro, autoActivate, resume, onClose, onActivated }: { open: boolean; usdc: bigint; needMicro?: bigint; depositMicro?: bigint; autoActivate?: boolean; resume?: Omit<ResumeDeposit, "at">; onClose: () => void; onActivated: (depositMicro?: bigint, charge?: { feeMicro: bigint; reserveMicro: bigint }) => void }) {
   const t = useT();
+  const client = useQueryClient();
   const session = useBovedaSession();
   const prepare = useServerFn(prepareGasRefill);
   const readWallet = useServerFn(getRealWallet);
@@ -205,6 +212,7 @@ export function ActivationSheet({ open, usdc, needMicro, depositMicro, autoActiv
       if (!r.success) throw new Error(r.error);
       if (!r.transaction) throw new Error("No se pudo preparar la activación.");
       await session.signAndSend(Uint8Array.from(atob(r.transaction), (c) => c.charCodeAt(0)));
+      balanceRefresh(client).refresh(wallet);
       setStage("done");
       setTimeout(() => onActivated(fitted, chargeParts ?? undefined), 1200);
     } catch (e) { setError(e instanceof Error ? t(e.message) : t("No se pudo completar la activación.")); setStage("ready"); }

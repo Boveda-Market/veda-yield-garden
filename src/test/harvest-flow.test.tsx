@@ -4,7 +4,7 @@ import { BovedaSessionContext, type BovedaSession } from "@/hooks/use-boveda-ses
 const mocks = vi.hoisted(() => ({ review: vi.fn(), prepare: vi.fn(), send: vi.fn(), status: vi.fn(), invalidate: vi.fn(), refill: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({ Link: ({ children }: { children: unknown }) => children, useRouter: () => null }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
-vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ invalidateQueries: mocks.invalidate }) }));
+vi.mock("@tanstack/react-query", async (original) => ({ ...(await original<object>()), useQueryClient: () => ({ invalidateQueries: mocks.invalidate }) }));
 vi.mock("@/lib/harvest.functions", () => ({ simulateRealHarvest: mocks.review, prepareRealHarvest: mocks.prepare }));
 vi.mock("@/lib/compound.functions", () => ({ prepareRealCompound: async () => ({ success: false, message: "" }) }));
 vi.mock("@/hooks/use-affiliate-report", () => ({ useAffiliateReport: () => async () => undefined }));

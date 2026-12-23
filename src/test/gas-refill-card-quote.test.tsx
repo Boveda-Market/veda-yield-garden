@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const mock = vi.hoisted(() => ({ prepare: vi.fn(), sign: vi.fn() }));
 vi.mock("@tanstack/react-start", async (orig) => ({ ...(await orig<object>()), useServerFn: (fn: unknown) => fn }));
@@ -19,7 +20,7 @@ afterEach(() => { cleanup(); vi.clearAllMocks(); });
 describe("reserve refill card", () => {
   it("shows the price before the tap and never signs while it is still loading", async () => {
     mock.prepare.mockResolvedValue({ success: true, transaction: null, lamports: "20000000", chargeMicro: "1570000" });
-    render(<GasRefillCard sol={20_000_000n} usdc={30_000_000n} force target="deposit" />);
+    render(<QueryClientProvider client={new QueryClient()}><GasRefillCard sol={20_000_000n} usdc={30_000_000n} force target="deposit" /></QueryClientProvider>);
     expect(screen.getByRole("button", { name: /Recargar reserva de operaciones/ })).toBeDisabled();
     await waitFor(() => expect(screen.getByRole("button", { name: "Recargar reserva de operaciones (~$1.57)" })).toBeEnabled());
     expect(mock.prepare).toHaveBeenCalledWith({ data: { wallet: "wallet-1", quoteOnly: true, target: "deposit" } });
@@ -27,7 +28,7 @@ describe("reserve refill card", () => {
   });
   it("offers a retry instead of a blind charge when the price cannot be loaded", async () => {
     mock.prepare.mockRejectedValueOnce(new Error("network")).mockResolvedValue({ success: true, transaction: null, lamports: "1", chargeMicro: "900000" });
-    render(<GasRefillCard sol={20_000_000n} usdc={30_000_000n} force />);
+    render(<QueryClientProvider client={new QueryClient()}><GasRefillCard sol={20_000_000n} usdc={30_000_000n} force /></QueryClientProvider>);
     fireEvent.click(await screen.findByRole("button", { name: "Reintentar" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Recargar reserva de operaciones (~$0.90)" })).toBeEnabled());
     expect(mock.sign).not.toHaveBeenCalled();
