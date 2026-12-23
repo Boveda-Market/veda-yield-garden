@@ -26,7 +26,8 @@ async function deepUsedPools(key: string, wallet: string, pool: string, maxPages
   return out;
 }
 
-type Fail = { success: false; error: string };
+/** `ready`: nothing to refill, the wallet already holds the reserve (not a failed quote). */
+type Fail = { success: false; error: string; ready?: true };
 
 /** Prepares a one-tap network-reserve refill paid in USDC; the treasury pays the network fee so it works even at zero SOL. */
 export const prepareGasRefill = createServerFn({ method: "POST" })
@@ -42,7 +43,7 @@ export const prepareGasRefill = createServerFn({ method: "POST" })
       const { PublicKey } = await import("@solana/web3.js");
       const { heliusConnection } = await import("@/lib/solana-read.server");
       const sol = BigInt(await heliusConnection(key).getBalance(new PublicKey(data.wallet), "confirmed"));
-      if (data.play && !playNeedsActivation(sol)) return { success: false, error: "Tu reserva para operaciones ya está bien." };
+      if (data.play && !playNeedsActivation(sol)) return { success: false, error: "Tu reserva para operaciones ya está bien.", ready: true };
       let lamports = refillLamports(sol, data.activation ? "vault" : (data.target ?? "standard"));
       // Combined strategies need one quote for both openings, not two account activations.
       let strategyFee: bigint | null = null;
@@ -70,7 +71,7 @@ export const prepareGasRefill = createServerFn({ method: "POST" })
         lamports = target > sol ? target - sol : 0n;
       }
       if (lamports <= 0n && strategyFee === 0n) return { success: true, transaction: null, lamports: "0", chargeMicro: "0", feeMicro: "0" };
-      if (lamports <= 0n && strategyFee === null) return { success: false, error: "Tu reserva para operaciones ya está bien." };
+      if (lamports <= 0n && strategyFee === null) return { success: false, error: "Tu reserva para operaciones ya está bien.", ready: true };
       const { FEE_WALLET } = await import("@/lib/fees");
       const { TREASURY_SOL_LOW } = await import("@/lib/treasury-reserve");
       const treasury = BigInt(await heliusConnection(key).getBalance(new PublicKey(FEE_WALLET), "confirmed"));

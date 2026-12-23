@@ -58,7 +58,7 @@ export async function simulateDeposit(apiKey: string, input: SimulationInput, op
     if (pool.tokenAFlag !== 0 || pool.tokenBFlag !== 0) return result(false, "Este pool utiliza Token-2022; la simulación queda pendiente de validar sus extensiones.");
     const source = getAssociatedTokenAddressSync(usdc, owner);
     const balance = await getAccount(connection, source).catch(() => null);
-    if (!balance || balance.amount < amounts.gross) return result(false, "La cuenta USDC asociada de esta wallet no tiene el importe necesario. No se inventan saldos para simular.");
+    if (!balance || balance.amount < amounts.gross) return { ...result(false, "Tu saldo en dólares no alcanza para este depósito."), availableMicro: (balance?.amount ?? 0n).toString() };
 
     // Meteora opens a position account, NFT mint and NFT account (~0.0099 SOL
     // refundable rent) plus temporary token accounts and network fees.

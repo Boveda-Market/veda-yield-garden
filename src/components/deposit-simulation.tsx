@@ -35,6 +35,7 @@ import { FundsKeptCard } from "@/components/funds-kept-card";
 import { useActivationQuote } from "@/hooks/use-activation-quote";
 import { LoginSheet } from "@/components/login-nudge";
 import { depositQuote, QUOTE_PRESETS } from "@/lib/deposit-quote";
+import { fitToBalance } from "@/lib/deposit-fit";
 import { fetchPoolStats, coinLabel } from "@/lib/pool-stats";
 import { formatCoinPrice } from "@/lib/format-price";
 import { ActivationQuoteWait, FirstDepositSteps, StepDots } from "@/components/first-deposit-steps";
@@ -116,6 +117,12 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
   const usdc = balances.data?.usdc;
   const typed = decimalToUnits(amount || "0", 6);
   const overBalance = usdc != null && typed != null && typed > usdc;
+  // A gap of a cent or less is not a reason to buy more: the amount drops to the available balance (never above what was typed).
+  useEffect(() => {
+    if (busy || done || migrate || usdc == null || typed == null || typed <= usdc) return;
+    const fit = fitToBalance(typed, usdc);
+    if (fit != null && fit !== typed) setAmount(microToText(fit));
+  }, [busy, done, migrate, usdc, typed]);
   const pick = (pct: bigint) => { if (usdc == null) return; const cap = usdc < MAX_MICRO ? usdc : MAX_MICRO; setAmount(microToText((cap * pct) / 100n)); };
   const clean = (v: string) => { const s = v.replace(/,/g, ".").replace(/[^\d.]/g, ""); const [w, ...rest] = s.split("."); return rest.length ? `${w}.${rest.join("").slice(0, 6)}` : (w ?? ""); };
 
@@ -139,6 +146,8 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
     if (!firstFund || !/^\d+(\.\d{1,6})?$/.test(amount) || peekResumeDeposit() || peekPendingDeposit()) return;
     savePendingDeposit({ vaultId: vault.id, amount });
   }, [firstFund, amount, vault.id]);
+  // Returning from funding with a little less than chosen: authorize what the card shows (the available balance), never more than chosen.
+  const payAmount = compactPending && !busy && !done && usdc != null && typed != null && usdc >= 500_000n && typed > usdc ? microToText(usdc) : amount;
   const ownIntent = () => (peekResumeDeposit() ?? peekPendingDeposit())?.vaultId === vault.id;
   const toWallet = () => { if (typeof window !== "undefined" && window.location.pathname !== "/wallet" && window.location.pathname !== "/en/wallet") void navigateTo({ to: "/wallet" }); };
   /** The ✕ pauses a pending deposit; only «Cancelar»/«Ahora no» discard it. */
@@ -154,7 +163,7 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
     </HotBanner>}
     <DialogTitle className={done || showBanner || compactPending ? "sr-only" : undefined}>{migrate ? t("Cambiar a {v}", { v: t(vault.name) }) : <>{position ? t("Depositar más ·") : t("Depositar ·")}{" "}{t(vault.name)}</>}</DialogTitle>
     <DialogDescription className={done || compactPending ? "sr-only" : undefined}>{migrate ? t("Depositamos en la nueva bóveda lo que moviste.") : t("Elige cuánto quieres depositar y confirma.")}</DialogDescription>
-    {compactPending && !done && !busy && <PendingDepositQuote vault={vault} balance={balances.isError ? undefined : usdc} quote={activationReady && usdc != null && usdc > 0n && !balances.isError ? quote : null} loading={balances.isPending || activationPending || activationQ.isFetching} onRetry={() => { void balances.refetch(); retryActivation(); }} />}
+    {compactPending && !done && !busy && <PendingDepositQuote vault={vault} balance={balances.isError ? undefined : usdc} quote={activationReady && usdc != null && usdc > 0n && !balances.isError ? quote : null} loading={balances.isPending || activationPending || activationQ.isFetching} retrying={activationQ.failureCount > 0 || balances.failureCount > 0} onRetry={() => { void balances.refetch(); retryActivation(); }} />}
     {migrate && !done && <MoveSteps current={2} to={t(vault.name)} />}
     {migrate && !done && <p className="text-center font-display text-3xl font-bold tabular-nums">${amount || "—"}</p>}
     {!done && !migrate && !compactPending && <>
@@ -172,7 +181,7 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
       {overBalance && <p role="alert" className="text-xs text-muted-foreground">{t("No tienes suficientes dólares para esta cantidad.")}</p>}
       {!busy && wallet && (overBalance || usdc === 0n) && <div className={hot ? "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-hot/40 bg-hot/10 p-3 text-xs" : "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/40 bg-primary/5 p-3 text-xs"}><span>{hot ? t("Estás a un paso de comenzar. Deposita dólares para entrar a la {v}.", { v: t(vault.name) }) : t("Estás a un paso de comenzar. Añade dólares y sigue aquí mismo.")}</span><BuyUsdc className="w-full" hot={hot} resume={{ vaultId: vault.id, amount: typed != null ? amount : "", ...(position ? { position } : {}), ...(migrate ? { migrate: true } : {}) }} needMicro={overBalance && typed != null && usdc != null ? typed - usdc : undefined} label={t("Continuar para depositar")} /></div>}
     </div>
-    {!activationReady ? <ActivationQuoteWait loading={activationPending || activationQ.isFetching} onRetry={retryActivation} /> : breakdown && quote && <dl data-sofia="quote" aria-label={t("Cotización en vivo")} className="grid gap-2 rounded-xl bg-muted p-4 text-sm">
+    {!activationReady ? <ActivationQuoteWait loading={activationPending || activationQ.isFetching} retrying={activationQ.failureCount > 0} onRetry={retryActivation} /> : breakdown && quote && <dl data-sofia="quote" aria-label={t("Cotización en vivo")} className="grid gap-2 rounded-xl bg-muted p-4 text-sm">
       <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground"><span className={`h-1.5 w-1.5 rounded-full bg-live ${activationQ.isFetching ? "animate-pulse" : ""}`} />{t("Cotización en vivo")}</p>
       <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Depósito")}</dt><dd className="tabular-nums">{usd(quote.net)}</dd></div>
       {activationPending ? <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Reserva de operaciones")}</dt><dd className="text-muted-foreground">{t("Calculando…")}</dd></div> : <>
@@ -197,7 +206,7 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
     {!done && !migrate && isDlmmVault(vault.id) && <><DepositAutopilot hideStatus authorization={resumed && pendingPermissionRequired} onAuthorizedChange={setPendingPermission} /><RangeAlertsGate compact={compactPending} /></>}
     {/* First vault only (server says this would be the account's first vault): keep the one-tap promise in view right above the confirm button. */}
     {!done && !busy && !position && !migrate && !compactPending && activationQ.data?.first === true && <OneTapNote />}
-    <div data-sofia="confirm" data-sheet-actions={done ? undefined : ""} className={done ? undefined : compactPending ? "sticky bottom-0 z-10 grid gap-2 border-t border-border bg-background/95 pt-3" : "sticky -bottom-5 z-10 -mx-5 -mb-5 grid gap-2 border-t border-border bg-background/95 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6"}>{wallet ? <PilotDeposit {...(compactPending ? { confirmLabel: t("Autorizar depósito") } : {})} disabled={resumed && !migrate && (!activationReady || balances.isError || usdc == null || usdc <= 0n || !quote || quote.net < 500_000n || (pendingPermissionRequired && !pendingPermission))} usdc={usdc} autoStart={migrate} vaultId={vault.id} amount={amount} position={position} migrate={migrate} onBusyChange={setBusy} onAmountFit={setAmount} onClose={onClose} onDoneChange={setDone} /> : <><div className="grid grid-cols-[auto_1fr] gap-2"><Button type="button" variant="outline" size="lg" onClick={() => { clearPendingDeposit(); clearResumeDeposit(); onClose(); }}>{t("Cancelar")}</Button><Button type="button" className="w-full" size="lg" disabled={!quote || typed == null || typed < 500_000n || typed > MAX_MICRO} onClick={() => { savePendingDeposit({ vaultId: vault.id, amount }); setLogin(true); }}>{t("Confirmar")}</Button></div><p className="text-center text-xs text-muted-foreground">{t("Esta es la cotización de una cuenta nueva. Al entrar te traemos de vuelta aquí.")}</p><LoginSheet open={login} onOpenChange={setLogin} title={t("Entra para confirmar tu depósito")} body={t("Al entrar te llevamos directo a {v} para depositar.", { v: t(vault.name) })} /></>}</div>
+    <div data-sofia="confirm" data-sheet-actions={done ? undefined : ""} className={done ? undefined : compactPending ? "sticky bottom-0 z-10 grid gap-2 border-t border-border bg-background/95 pt-3" : "sticky -bottom-5 z-10 -mx-5 -mb-5 grid gap-2 border-t border-border bg-background/95 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6"}>{wallet ? <PilotDeposit {...(compactPending ? { confirmLabel: t("Autorizar depósito") } : {})} disabled={resumed && !migrate && (!activationReady || balances.isError || usdc == null || usdc <= 0n || !quote || quote.net < 500_000n || (pendingPermissionRequired && !pendingPermission))} usdc={usdc} autoStart={migrate} vaultId={vault.id} amount={payAmount} position={position} migrate={migrate} onBusyChange={setBusy} onAmountFit={setAmount} onClose={onClose} onDoneChange={setDone} /> : <><div className="grid grid-cols-[auto_1fr] gap-2"><Button type="button" variant="outline" size="lg" onClick={() => { clearPendingDeposit(); clearResumeDeposit(); onClose(); }}>{t("Cancelar")}</Button><Button type="button" className="w-full" size="lg" disabled={!quote || typed == null || typed < 500_000n || typed > MAX_MICRO} onClick={() => { savePendingDeposit({ vaultId: vault.id, amount }); setLogin(true); }}>{t("Confirmar")}</Button></div><p className="text-center text-xs text-muted-foreground">{t("Esta es la cotización de una cuenta nueva. Al entrar te traemos de vuelta aquí.")}</p><LoginSheet open={login} onOpenChange={setLogin} title={t("Entra para confirmar tu depósito")} body={t("Al entrar te llevamos directo a {v} para depositar.", { v: t(vault.name) })} /></>}</div>
     {compactPending && !busy && !done && <div className="grid grid-cols-2 gap-2"><Button type="button" variant="ghost" onClick={() => setEditPending(true)}>{t("Cambiar monto")}</Button><Button type="button" variant="ghost" onClick={() => { clearResumeDeposit(); clearPendingDeposit(); setKept(true); }}>{t("Ahora no")}</Button></div>}
     {step3 && !compactPending && !busy && !done && <Button type="button" variant="ghost" className="w-full" onClick={() => { clearResumeDeposit(); setKept(true); }}>{t("Cancelar")}</Button>}
     </>}

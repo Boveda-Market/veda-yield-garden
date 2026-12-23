@@ -13,15 +13,15 @@ import { clearWalletJourney, readWalletJourney } from "@/lib/wallet-journey";
 import { DepositAutopilot } from "@/components/deposit-autopilot";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { OperationsReserveHelp } from "@/components/operations-reserve-help";
-import { LoaderCircle } from "lucide-react";
 
 const usd = (m: bigint) => `$${(Number(m) / 1e6).toFixed(2)}`;
 
-export function ActivationQuoteWait({ loading, onRetry }: { loading: boolean; onRetry?: () => void }) {
+/** Quote wait: an animated bar while the quote loads or retries on its own; a manual retry only after the automatic ones run out. */
+export function ActivationQuoteWait({ loading, retrying = false, onRetry }: { loading: boolean; retrying?: boolean; onRetry?: () => void }) {
   const t = useT();
   return <div role={loading ? "status" : "alert"} className="flex min-h-36 flex-col items-center justify-center gap-3 rounded-xl bg-muted p-4 text-center text-sm text-muted-foreground">
-    {loading && <LoaderCircle aria-hidden="true" className="h-6 w-6 animate-spin text-primary motion-reduce:animate-none" />}
-    <p>{t(loading ? "Calculando la reserva de operaciones…" : "No pudimos cargar la cotización. Inténtalo de nuevo.")}</p>
+    {loading && <div aria-hidden="true" data-testid="quote-wait-bar" className="wait-bar relative h-2 w-full max-w-56 overflow-hidden rounded-full bg-primary/40" />}
+    <p>{t(loading ? (retrying ? "La conexión va lenta. Seguimos intentando solos…" : "Calculando la reserva de operaciones…") : "No pudimos cargar la cotización. Inténtalo de nuevo.")}</p>
     {!loading && onRetry && <Button type="button" variant="outline" onClick={onRetry}>{t("Reintentar")}</Button>}
   </div>;
 }

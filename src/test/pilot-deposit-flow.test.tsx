@@ -79,8 +79,86 @@ describe("selectable Real deposit review", () => {
     expect(mocks.gas).toHaveBeenCalledTimes(2);
     expect(mocks.sign).toHaveBeenCalledTimes(1);
   });
+  it("skips the activation when the reserve is already in the wallet and deposits in the same tap", async () => {
+    mocks.prepare.mockResolvedValueOnce({ success: false, stage: "reserve", message: "reserve" }).mockResolvedValue({ success: true, prepared: { transaction: "AQID" } });
+    mocks.gas.mockResolvedValue({ success: false, error: "Tu reserva para operaciones ya está bien.", ready: true });
+    mocks.wallet.mockResolvedValue({ success: true, data: { usdc: "7.25" } });
+    render(<PilotDeposit vaultId="btc" amount="5" usdc={7_250_000n} confirmLabel="Autorizar depósito" onBusyChange={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Autorizar depósito" }));
+    await screen.findByText("Depósito confirmado en la red (confirmado).");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(mocks.gas).toHaveBeenCalledTimes(1);
+    expect(mocks.sign.mock.calls.map((c) => [...(c[0] as Uint8Array)])).toEqual([[1, 2, 3]]);
+    expect(mocks.prepare).toHaveBeenLastCalledWith({ data: { wallet: FEE_WALLET, vaultId: "btc", amount: "5" } });
+  });
+  it("fits the deposit to what the activation really charged, not to the earlier estimate", async () => {
+    // Real case: $9.249869 available, quoted $3.814110, charged $3.814174 → $5.435695 left (not $5.435759).
+    mocks.prepare.mockResolvedValueOnce({ success: false, stage: "reserve", message: "reserve" }).mockResolvedValue({ success: true, prepared: { transaction: "AQID" } });
+    mocks.gas.mockImplementation(async ({ data }: { data: { quoteOnly?: boolean } }) => (data.quoteOnly ? { success: true, transaction: null, lamports: "65000000", chargeMicro: "3814110" } : { success: true, transaction: "BAUG", lamports: "65000000", chargeMicro: "3814174" }));
+    mocks.wallet.mockResolvedValue({ success: true, data: { usdc: "9.249869" } });
+    const fit = vi.fn();
+    render(<PilotDeposit vaultId="btc" amount="9.249869" usdc={9_249_869n} confirmLabel="Autorizar depósito" onAmountFit={fit} onBusyChange={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Autorizar depósito" }));
+    await screen.findByText("Depósito confirmado en la red (confirmado).");
+    expect(fit).toHaveBeenCalledWith("5.435695");
+    expect(mocks.prepare).toHaveBeenLastCalledWith({ data: { wallet: FEE_WALLET, vaultId: "btc", amount: "5.435695" } });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+  it("drops a cent-level shortfall to the real balance instead of asking for more funds", async () => {
+    mocks.prepare.mockResolvedValueOnce({ success: false, stage: "pool", message: "Tu saldo en dólares no alcanza para este depósito.", availableMicro: "5435695" }).mockResolvedValue({ success: true, prepared: { transaction: "AQID" } });
+    const fit = vi.fn();
+    render(<PilotDeposit vaultId="btc" amount="5.435759" usdc={5_435_759n} onAmountFit={fit} onBusyChange={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /depositar/i }));
+    await screen.findByText("Depósito confirmado en la red (confirmado).");
+    expect(fit).toHaveBeenCalledExactlyOnceWith("5.435695");
+    expect(mocks.prepare).toHaveBeenCalledTimes(2);
+    expect(mocks.prepare).toHaveBeenLastCalledWith({ data: { wallet: FEE_WALLET, vaultId: "btc", amount: "5.435695" } });
+    expect(mocks.sign).toHaveBeenCalledTimes(1);
+  });
+  it("never shrinks a real shortfall: it says the balance is short, without blaming the connection", async () => {
+    mocks.prepare.mockResolvedValue({ success: false, stage: "pool", message: "Tu saldo en dólares no alcanza para este depósito.", availableMicro: "18420000" });
+    const fit = vi.fn();
+    render(<PilotDeposit vaultId="btc" amount="20" usdc={18_420_000n} onAmountFit={fit} onBusyChange={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /depositar/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Tu saldo disponible no alcanza para este monto");
+    expect(screen.queryByText(/internet tuvo un hipo/)).toBeNull();
+    expect(fit).not.toHaveBeenCalled();
+    expect(mocks.prepare).toHaveBeenCalledTimes(1);
+    expect(mocks.sign).not.toHaveBeenCalled();
+  });
+  it("retries a dropped connection on its own while the progress bar keeps moving", async () => {
+    mocks.prepare.mockRejectedValueOnce(new Error("Failed to fetch")).mockResolvedValue({ success: true, prepared: { transaction: "AQID" } });
+    render(<PilotDeposit vaultId="sol" amount="1" onBusyChange={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /depositar/i }));
+    expect(screen.getByRole("list", { name: "Progreso del depósito" })).toBeVisible();
+    expect(screen.queryByRole("alert")).toBeNull();
+    await screen.findByText("Depósito confirmado en la red (confirmado).", {}, { timeout: 4_000 });
+    expect(mocks.prepare).toHaveBeenCalledTimes(2);
+    expect(mocks.sign).toHaveBeenCalledTimes(1);
+  });
+  it("never repeats a signature when the person cancels the approval", async () => {
+    mocks.sign.mockRejectedValue(new Error("User rejected"));
+    render(<PilotDeposit vaultId="sol" amount="1" onBusyChange={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /depositar/i }));
+    await screen.findByRole("alert");
+    expect(mocks.sign).toHaveBeenCalledTimes(1);
+    expect(mocks.prepare).toHaveBeenCalledTimes(1);
+  });
+  it("does not claim that nothing was charged once the reserve was paid in the same tap", async () => {
+    mocks.prepare.mockResolvedValueOnce({ success: false, stage: "reserve", message: "reserve" }).mockResolvedValue({ success: false, stage: "pool", message: "El precio se movió." });
+    mocks.gas.mockImplementation(async ({ data }: { data: { quoteOnly?: boolean } }) => ({ success: true, transaction: data.quoteOnly ? null : "BAUG", lamports: "65000000", chargeMicro: "3814174" }));
+    mocks.wallet.mockResolvedValue({ success: true, data: { usdc: "30" } });
+    render(<PilotDeposit vaultId="btc" amount="10" usdc={30_000_000n} onBusyChange={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /depositar/i }));
+    await screen.findByText(/Tu cuenta ya quedó activada/);
+    expect(screen.queryByText(/No se cobró nada/)).toBeNull();
+    expect(screen.queryByText(/No se movió dinero/)).toBeNull();
+  });
   it("opens the activation popup instead of a guarantee box when the account lacks reserve", async () => {
     mocks.prepare.mockResolvedValue({ success: false, stage: "reserve", message: "reserve" });
+    // The reserve costs more than the dollars available: only then does the add-funds sheet take over.
+    mocks.gas.mockResolvedValue({ success: true, transaction: null, lamports: "65000000", chargeMicro: "3814174" });
+    mocks.wallet.mockResolvedValue({ success: true, data: { usdc: "2" } });
     render(<PilotDeposit vaultId="gta6" amount="2" usdc={2_000_000n} onBusyChange={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: /depositar/i }));
     await screen.findByRole("dialog");

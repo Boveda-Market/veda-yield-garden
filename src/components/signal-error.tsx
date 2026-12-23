@@ -1,23 +1,25 @@
 import { ShieldCheck } from "lucide-react";
 import { useT } from "@/lib/i18n";
 
-export type SignalKind = "network" | "cancel" | "busy";
+export type SignalKind = "network" | "cancel" | "busy" | "funds";
 
-/** Picks the friendly scenario from the raw message: cancelled approval, network busy/rejected, or slow connection. */
+/** Picks the friendly scenario from the raw message: balance too low, cancelled approval, network busy/rejected, or slow connection. */
 export function signalKind(message: string): SignalKind {
   const m = message.toLowerCase();
+  if (/no alcanza|saldo insuficiente|suficientes dólares|necesitas más saldo/.test(m)) return "funds";
   if (/cancel|rechaz(aste|ó la firma)|user rejected|denied/.test(m)) return "cancel";
   if (/rechaz|precio|movería|ocupad|congest|tráfico|slippage|minutos/.test(m)) return "busy";
   return "network";
 }
 
 /** Calm, animated, slightly funny notice for failures: money is safe first, then "check your Wi-Fi/signal". */
-export function SignalErrorCard({ message, kind, className = "" }: { message?: string | null | undefined; kind?: SignalKind; className?: string }) {
+export function SignalErrorCard({ message, kind, charged = false, className = "" }: { message?: string | null | undefined; kind?: SignalKind; /** Something was already paid in this same attempt: never claim that nothing was charged. */ charged?: boolean; className?: string }) {
   const t = useT();
   const k = kind ?? signalKind(message ?? "");
   const copy = {
     network: { icon: "📡", title: t("Parece que el internet tuvo un hipo (o la antena se fue a tomar un café ☕)"), body: t("La confirmación no alcanzó a pasar a tiempo. Échale un ojo a tu Wi-Fi o datos móviles y dale otro toque.") },
     cancel: { icon: "📶", title: t("¿Te quedaste sin señal o te entró una llamada?"), body: t("La aprobación no se completó. Cuando tengas buena señal, puedes reanudar.") },
+    funds: { icon: "💵", title: t("Tu saldo disponible no alcanza para este monto"), body: t("No es un problema de conexión. Baja el monto a tu saldo disponible o añade USDC y sigue aquí mismo.") },
     busy: { icon: "🚦", title: t("Hora pico en la autopista digital"), body: t("Hubo mucho tráfico en este momento y la operación se pausó para protegerte. Espera unos segundos y vuelve a intentar.") },
   }[k];
   return <div role="alert" className={`signal-pop grid gap-2 rounded-2xl border border-border/80 bg-secondary/60 p-4 text-sm ${className}`}>
@@ -35,7 +37,7 @@ export function SignalErrorCard({ message, kind, className = "" }: { message?: s
         {[0, 1, 2, 3].map((i) => <span key={i} className="signal-bar w-1 rounded-sm bg-primary/70" style={{ height: `${(i + 1) * 25}%`, animationDelay: `${i * 0.15}s` }} />)}
       </div>
     </div>
-    <p className="flex items-center gap-2 rounded-xl bg-primary/10 px-3 py-2 text-xs font-medium text-foreground"><ShieldCheck size={14} className="shrink-0 text-primary" />{t("Tus dólares están seguros. No se cobró nada.")}</p>
+    {!charged && <p className="flex items-center gap-2 rounded-xl bg-primary/10 px-3 py-2 text-xs font-medium text-foreground"><ShieldCheck size={14} className="shrink-0 text-primary" />{t("Tus dólares están seguros. No se cobró nada.")}</p>}
     {message && <p className="text-[11px] leading-4 text-muted-foreground/80">{message}</p>}
   </div>;
 }

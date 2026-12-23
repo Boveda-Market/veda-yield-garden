@@ -28,6 +28,31 @@ describe("compact funded-deposit integration", () => {
   fireEvent.click(screen.getByRole("button", { name: "Autorizar depósito" }));
   expect(state.submit).toHaveBeenCalledExactlyOnceWith("10");
  });
+ it("authorizes the balance shown on the card when funding arrived a little short, never more than chosen", () => {
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="20" resumed onClose={() => {}} />);
+  fireEvent.click(screen.getByRole("button", { name: "Autorizar depósito" }));
+  expect(state.submit).toHaveBeenCalledExactlyOnceWith("18.418243");
+ });
+ it("keeps authorization open when the reserve is already in the wallet ($0 quote)", () => {
+  state.charge = 0n;
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="10" resumed onClose={() => {}} />);
+  expect(screen.getByText("Tu reserva de operaciones ya está lista.")).toBeVisible();
+  expect(screen.queryByText(/No pudimos cargar la cotización/)).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Autorizar depósito" })).toBeEnabled();
+ });
+ it("drops a sub-cent overage to the available balance instead of offering to buy more", () => {
+  state.balance = 5_435_695n; state.charge = 0n;
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="5.435759" onClose={() => {}} />);
+  expect(state.pilot).toHaveBeenLastCalledWith(expect.objectContaining({ amount: "5.435695" }));
+  expect(screen.queryByRole("button", { name: "Continuar" })).not.toBeInTheDocument();
+  expect(screen.queryByText("No tienes suficientes dólares para esta cantidad.")).not.toBeInTheDocument();
+ });
+ it("still offers to add funds when the amount is really above the balance", () => {
+  state.balance = 5_435_695n; state.charge = 0n;
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="8" onClose={() => {}} />);
+  expect(state.pilot).toHaveBeenLastCalledWith(expect.objectContaining({ amount: "8" }));
+  expect(screen.getByRole("button", { name: "Continuar" })).toBeVisible();
+ });
  it.each(["balance", "quote", "permission"])("blocks authorization while %s is missing", (missing) => {
   if (missing === "balance") state.balance = undefined;
   if (missing === "quote") state.charge = undefined;

@@ -165,7 +165,7 @@ export async function simulateDlmmDeposit(connection: Connection, input: Simulat
     const owner = new PublicKey(input.wallet), usdc = new PublicKey(USDC_MINT), mintX = new PublicKey(config.mint);
     const source = getAssociatedTokenAddressSync(usdc, owner), tokenX = xAta(config, owner);
     const balance = await getAccount(connection, source).catch(() => null);
-    if (!balance || balance.amount < amounts.gross) return result(false, "Tu saldo en dólares no alcanza para este depósito.");
+    if (!balance || balance.amount < amounts.gross) return { ...result(false, "Tu saldo en dólares no alcanza para este depósito."), availableMicro: (balance?.amount ?? 0n).toString() };
     let existing: Awaited<ReturnType<typeof ownedPosition>> = null;
     if (input.position) {
       existing = await ownedPosition(connection, sdk, pool, owner, new PublicKey(input.position));

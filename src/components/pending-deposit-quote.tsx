@@ -8,9 +8,9 @@ import type { depositQuote } from "@/lib/deposit-quote";
 const usd = (value: bigint) => `$${(Number(value) / 1e6).toFixed(2)}`;
 
 /** Review only: live balances and quote come from the existing deposit flow. */
-export function PendingDepositQuote({ vault, balance, quote, loading, onRetry }: {
+export function PendingDepositQuote({ vault, balance, quote, loading, retrying = false, onRetry }: {
   vault: Vault; balance: bigint | undefined; quote: ReturnType<typeof depositQuote> | null;
-  loading: boolean; onRetry: () => void;
+  loading: boolean; retrying?: boolean; onRetry: () => void;
 }) {
   const t = useT();
   const arrived = balance != null && balance > 0n;
@@ -20,7 +20,7 @@ export function PendingDepositQuote({ vault, balance, quote, loading, onRetry }:
       <p className="font-display text-xl font-bold leading-tight">{t(arrived ? "Tu dinero ya está en Billetera" : "Confirmando tu saldo…")}</p>
       <p className="mt-1 text-sm text-muted-foreground">{t("Solo falta autorizar tu depósito.")}</p>
     </div>
-    {!quote ? <ActivationQuoteWait loading={loading} onRetry={onRetry} /> : <>
+    {!quote ? <ActivationQuoteWait loading={loading} retrying={retrying} onRetry={onRetry} /> : <>
       <div className="rounded-2xl border border-hot/25 bg-hot/5 px-4 py-3">
         <p className="text-xs font-medium text-muted-foreground">{t("Llega a tu bóveda")}</p>
         <p className="font-display text-4xl font-bold tabular-nums text-primary">≈ {usd(quote.inVault)}</p>

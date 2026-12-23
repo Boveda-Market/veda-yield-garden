@@ -26,6 +26,8 @@ export type SimulationResult = {
   outOfRange?: boolean;
   /** The wallet already has this vault open: deposit into that position instead of opening a duplicate. */
   existingPosition?: string;
+  /** The dollar balance is below the requested amount: what the wallet really holds (micro-USDC), so a negligible gap can be fitted downward instead of asking for funds. */
+  availableMicro?: string;
   gross: string;
   fee: string;
   net: string;

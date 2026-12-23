@@ -381,4 +381,10 @@ export const realOps: Record<string, string> = {
   "Solo recargas lo que falta. Si ya tienes suficiente reserva, no pagas nada. El precio incluye su valor de mercado y un cargo de servicio de Bóveda Market.": "You only top up what is missing. If you already have enough reserve, you pay nothing. The price includes its market value and a Bóveda Market service charge.",
   "Tu cuenta ya está activa. Solo recargamos lo que falta de tu reserva de operaciones.": "Your account is already active. We only top up what's missing from your operations reserve.",
   "Estimado con el precio actual de la red. Solo recargas la reserva que falta.": "Estimated at the current network price. You only top up the reserve you're missing.",
+  "Cancelaste la aprobación.": "You canceled the approval.",
+  "No se pudo preparar el depósito.": "We couldn't prepare the deposit.",
+  "Tu saldo en dólares no alcanza para este depósito.": "Your dollar balance doesn't cover this deposit.",
+  "Tu saldo disponible no alcanza para este monto": "Your available balance doesn't cover this amount",
+  "No es un problema de conexión. Baja el monto a tu saldo disponible o añade USDC y sigue aquí mismo.": "This isn't a connection problem. Lower the amount to your available balance or add USDC and continue right here.",
+  "La conexión va lenta. Seguimos intentando solos…": "The connection is slow. We'll keep trying on our own…",
 };
