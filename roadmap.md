@@ -1,5 +1,10 @@
 # Roadmap
 
+## Tarjeta de depósito: cotización e indicador
+- [x] Esperar la cotización completa de activación y reserva, sin mostrar un total parcial; carga, bloqueo de Continuar, total completo y reintento comprobados en pruebas.
+- [x] Quitar el indicador verde de piloto automático en la tarjeta, conservando su autorización y funcionamiento; 22 pruebas pasan y compilación correcta.
+- [ ] Comprobar la tarjeta con la sesión Privy real del usuario; no se movieron fondos ni se publicó.
+
 ## Retomar la activación de regalos
 - [x] Recuperar el reclamo confirmado desde el enlace con la cuenta y billetera originales; conservar la activación gratuita y bloquear repeticiones inciertas. La recuperación nunca añade automáticamente otro depósito a una bóveda ya abierta sin recibo local.
 - [x] 39 pruebas de destinatario, continuidad, Bitcoin/TRUMP/NVIDIA y traducciones aprobadas; compilación correcta y hallazgo de revisión corregido con prueba de regresión. Enlace sin código comprobado ES/EN en 390/1280 px; recuperación autenticada ejercitada con sesiones simuladas, sin mover fondos.

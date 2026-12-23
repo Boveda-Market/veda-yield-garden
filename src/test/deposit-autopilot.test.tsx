@@ -13,6 +13,15 @@ beforeEach(() => { mocks.active = false; mocks.grant.mockResolvedValue(undefined
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe("deposit Autopilot permission", () => {
+  it("hides the green indicator without changing accepted permission or requesting another grant", () => {
+    mocks.active = true;
+    const ready = vi.fn();
+    render(<DepositAutopilot hideStatus authorization onAuthorizedChange={ready} />);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    expect(ready).toHaveBeenLastCalledWith(true);
+    expect(mocks.grant).not.toHaveBeenCalled();
+  });
   it("shows the included indicator without requesting permission during ordinary review", () => {
     render(<DepositAutopilot />);
     expect(screen.getByText("Piloto automático incluido")).toBeInTheDocument();

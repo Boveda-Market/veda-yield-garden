@@ -36,7 +36,7 @@ import { LoginSheet } from "@/components/login-nudge";
 import { depositQuote, QUOTE_PRESETS } from "@/lib/deposit-quote";
 import { fetchPoolStats, coinLabel } from "@/lib/pool-stats";
 import { formatCoinPrice } from "@/lib/format-price";
-import { FirstDepositSteps, StepDots } from "@/components/first-deposit-steps";
+import { ActivationQuoteWait, FirstDepositSteps, StepDots } from "@/components/first-deposit-steps";
 import { OperationsReserveHelp } from "@/components/operations-reserve-help";
 import { DepositAutopilot } from "@/components/deposit-autopilot";
 import { hasOwnFunds } from "@/lib/explore-state";
@@ -115,6 +115,8 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
 
   // Activation on top when the balance covers it; new positions pay the vault market's fee on the swapped half.
   const activationPending = !migrate && isDlmmVault(vault.id) && !!wallet && activationQ.isPending;
+  const activationReady = migrate || !isDlmmVault(vault.id) || !wallet || activationQ.data != null;
+  const retryActivation = () => { void activationQ.refetch(); };
   // Visitors arriving from the home have no account yet: they will pay the one-time new-account activation. Returning accounts use the live server quote (no charge when already active).
   const guestCharge = !wallet && !migrate && isDlmmVault(vault.id) ? ACTIVATION_FEE_MICRO : null;
   const quote = typed != null && typed > 0n ? depositQuote(typed, guestCharge ?? activationQ.data?.charge ?? null, guestCharge ?? activationQ.data?.fee ?? 0n, { balanceMicro: guestCharge != null && typed != null ? typed + guestCharge : usdc ?? null, feePct: yieldQ.data?.feePct ?? null, swaps: !position }) : null;
@@ -130,7 +132,7 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
   const closeFirst = () => { onClose(); if (typeof window !== "undefined" && window.location.pathname !== "/wallet" && window.location.pathname !== "/en/wallet") void navigateTo({ to: "/wallet" }); };
   return <Dialog open onOpenChange={(open) => { if (open || busy) return; if (step3 && !kept) { clearResumeDeposit(); setKept(true); } else if (firstFund) closeFirst(); else onClose(); }}><ActionSheetContent closeLabel={t("Cerrar")} className={hot && !kept ? `border-hot/40 shadow-[var(--shadow-hot)] ${vaultSkin(vault.id)}` : undefined}>
     <SofiaGuide reserveClose steps={DEPOSIT_STEPS.filter((step) => !step.portfolio)} stage={firstFund ? "first-fund" : "deposit"} autoStart={vault.id === "btc" && Boolean(wallet) && readWalletJourney() === "deposit"} blocked={busy || done || kept || migrate || firstFund}>
-    {kept ? <FundsKeptCard amountMicro={usdc} onDone={onClose} /> : firstFund ? <><DialogTitle>{t("Depositar ·")} {t(vault.name)}</DialogTitle><DialogDescription className="sr-only">{t("Elige cuánto quieres depositar y confirma.")}</DialogDescription><FirstDepositSteps vault={vault} amount={amount} setAmount={setAmount} fee={activationFee} reserve={activationReserve} onClose={closeFirst} /></> : <>
+    {kept ? <FundsKeptCard amountMicro={usdc} onDone={onClose} /> : firstFund ? <><DialogTitle>{t("Depositar ·")} {t(vault.name)}</DialogTitle><DialogDescription className="sr-only">{t("Elige cuánto quieres depositar y confirma.")}</DialogDescription><FirstDepositSteps vault={vault} amount={amount} setAmount={setAmount} fee={activationFee} reserve={activationReserve} quoteState={activationReady ? "ready" : activationPending || activationQ.isFetching ? "loading" : "error"} onRetry={retryActivation} onClose={closeFirst} /></> : <>
     {step3 && <StepDots step={3} />}
     {showBanner && <HotBanner vault={vault} className="-mx-5 -mt-2 rounded-t-3xl pr-14 sm:-mx-6 sm:-mt-6">
       <span className="flex items-center gap-1 rounded-full bg-hot-surface/70 px-2 py-0.5 text-[10px] font-bold uppercase"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live shadow-[0_0_6px_var(--live)] motion-reduce:animate-none" />{t("En vivo")}</span>
@@ -154,7 +156,7 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
       {overBalance && <p role="alert" className="text-xs text-muted-foreground">{t("No tienes suficientes dólares para esta cantidad.")}</p>}
       {!busy && wallet && (overBalance || usdc === 0n) && <div className={hot ? "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-hot/40 bg-hot/10 p-3 text-xs" : "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/40 bg-primary/5 p-3 text-xs"}><span>{hot ? t("Estás a un paso de comenzar. Deposita dólares para entrar a la {v}.", { v: t(vault.name) }) : t("Estás a un paso de comenzar. Añade dólares y sigue aquí mismo.")}</span><BuyUsdc className="w-full" hot={hot} resume={{ vaultId: vault.id, amount: typed != null ? amount : "", ...(position ? { position } : {}), ...(migrate ? { migrate: true } : {}) }} needMicro={overBalance && typed != null && usdc != null ? typed - usdc : undefined} label={t("Continuar para depositar")} /></div>}
     </div>
-    {breakdown && quote && <dl data-sofia="quote" aria-label={t("Cotización en vivo")} className="grid gap-2 rounded-xl bg-muted p-4 text-sm">
+    {!activationReady ? <ActivationQuoteWait loading={activationPending || activationQ.isFetching} onRetry={retryActivation} /> : breakdown && quote && <dl data-sofia="quote" aria-label={t("Cotización en vivo")} className="grid gap-2 rounded-xl bg-muted p-4 text-sm">
       <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground"><span className={`h-1.5 w-1.5 rounded-full bg-live ${activationQ.isFetching ? "animate-pulse" : ""}`} />{t("Cotización en vivo")}</p>
       <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Depósito")}</dt><dd className="tabular-nums">{usd(quote.net)}</dd></div>
       {activationPending ? <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Activación y reserva")}</dt><dd className="text-muted-foreground">{t("Calculando…")}</dd></div> : <>
@@ -177,7 +179,7 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
     </dl>}
     {!position && !migrate && <p role="note" className="rounded-xl border border-border p-3 text-xs leading-5 text-muted-foreground">{t("Tu capital se combina con la otra moneda de la bóveda y su valor fluctuará con el precio de mercado, mientras acumulas intereses en cada operación.")} <a href="/faq#vaults-fluctuation" className="underline">{t("¿Por qué cambia mi balance?")}</a></p>}
     </>}
-    {!done && !migrate && isDlmmVault(vault.id) && <><DepositAutopilot /><RangeAlertsGate /></>}
+    {!done && !migrate && isDlmmVault(vault.id) && <><DepositAutopilot hideStatus /><RangeAlertsGate /></>}
     {/* First vault only (first-account activation fee quoted): keep the one-tap promise in view right above the confirm button. */}
     {!done && !busy && !position && !migrate && activationQ.data?.fee === ACTIVATION_FEE_MICRO && <OneTapNote />}
     <div data-sofia="confirm" data-sheet-actions={done ? undefined : ""} className={done ? undefined : "sticky -bottom-5 z-10 -mx-5 -mb-5 grid gap-2 border-t border-border bg-background/95 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6"}>{wallet ? <PilotDeposit usdc={usdc} autoStart={migrate} vaultId={vault.id} amount={amount} position={position} migrate={migrate} onBusyChange={setBusy} onAmountFit={setAmount} onClose={onClose} onDoneChange={setDone} /> : <><div className="grid grid-cols-[auto_1fr] gap-2"><Button type="button" variant="outline" size="lg" onClick={() => { clearPendingDeposit(); clearResumeDeposit(); onClose(); }}>{t("Cancelar")}</Button><Button type="button" className="w-full" size="lg" disabled={!quote || typed == null || typed < 500_000n || typed > MAX_MICRO} onClick={() => { savePendingDeposit({ vaultId: vault.id, amount }); setLogin(true); }}>{t("Confirmar")}</Button></div><p className="text-center text-xs text-muted-foreground">{t("Esta es la cotización de una cuenta nueva. Al entrar te traemos de vuelta aquí.")}</p><LoginSheet open={login} onOpenChange={setLogin} title={t("Entra para confirmar tu depósito")} body={t("Al entrar te llevamos directo a {v} para depositar.", { v: t(vault.name) })} /></>}</div>

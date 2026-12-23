@@ -1,4 +1,6 @@
 export const realOps: Record<string, string> = {
+  "Calculando activación y reserva…": "Calculating activation and operations reserve…",
+  "No pudimos cargar la cotización. Inténtalo de nuevo.": "We couldn't load the quote. Please try again.",
   "Es SOL, la moneda que se usa para abrir y operar tu bóveda. Una parte se aparta como garantía y vuelve a tu billetera al cerrar la bóveda; otra cubre pequeños gastos de operaciones que no se devuelven.": "It is SOL, the coin used to open and operate your vault. Part is set aside as a deposit and returns to your wallet when you close the vault; the rest covers small operating costs that are not refunded.",
   "Solo recargas lo que falta. Si ya tienes suficiente reserva, no necesitas añadir más. Es independiente del cargo de activación.": "You only top up what is missing. If you already have enough reserve, you do not need to add more. It is separate from the activation fee.",
   "Cargo de activación": "Activation fee",

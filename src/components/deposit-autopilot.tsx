@@ -11,7 +11,7 @@ import { autopilotStatus, enableAutopilot } from "@/lib/autopilot.functions";
 const dot = "h-2 w-2 shrink-0 animate-pulse rounded-full bg-live shadow-[0_0_6px_var(--live)] motion-reduce:animate-none";
 
 /** Compact deposit indicator. New Google users explicitly grant the same rebalance-only permission; no withdrawal or transfer authority is added. */
-export function DepositAutopilot({ authorization = false, onAuthorizedChange }: { authorization?: boolean; onAuthorizedChange?: (ready: boolean) => void }) {
+export function DepositAutopilot({ authorization = false, hideStatus = false, onAuthorizedChange }: { authorization?: boolean; hideStatus?: boolean; onAuthorizedChange?: (ready: boolean) => void }) {
   const t = useT();
   const { session, wallet, status } = useAutopilot();
   const enable = useServerFn(enableAutopilot);
@@ -47,5 +47,6 @@ export function DepositAutopilot({ authorization = false, onAuthorizedChange }: 
     {busy && <Loader2 size={16} className="ml-6 animate-spin text-primary motion-reduce:animate-none" aria-hidden />}
     {error && <p role="alert" className="mt-1 text-xs text-destructive">{t("No se pudo verificar el permiso. Inténtalo de nuevo; no se movieron fondos.")}</p>}
   </div>;
+  if (hideStatus) return null;
   return <p role="status" className="flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-xs font-semibold text-primary"><span aria-hidden className={dot} />{active ? t("Piloto automático activado") : t("Piloto automático incluido")}</p>;
 }
