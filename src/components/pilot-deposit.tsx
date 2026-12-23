@@ -28,6 +28,10 @@ import { fundedDeposit } from "@/lib/deposit-funding";
 import { isDlmmVault } from "@/lib/solana-data";
 
 type Step = "idle" | "activating" | "preparing" | "signing" | "confirming" | "done" | "error";
+// Bounded read/preparation retries; never wrap signAndSend or a broadcast.
+const READ_RETRY_DELAYS = [800, 2_000, 4_000, 6_000, 8_000, 10_000] as const;
+const CONFIRMATION_ATTEMPTS = 180;
+const RESERVE_DISCOVERY_ATTEMPTS = 60;
 const labels: Record<Step, string> = { idle: "", activating: "Preparando tu cuenta…", preparing: "Preparando tu depósito…", signing: "Aprueba en tu billetera…", confirming: "Aprobado. Confirmando tu depósito…", done: "", error: "" };
 
 /** Selected real deposit with fresh simulation and owner signature. */
@@ -83,7 +87,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
     if (!walletAddress) return null;
     const base = { wallet: walletAddress, activation: true as const, vault: vaultId, ...(migrate ? { migrate: true as const } : {}) };
     // Quote and balance are reads: a hiccup retries on its own instead of sending the person to add funds.
-    const [q, w] = await Promise.all([retryRead(() => prepareGas({ data: { ...base, quoteOnly: true } }), (r) => r.success || r.ready === true), retryRead(() => readWallet({ data: { wallet: walletAddress } }), (r) => r.success)]);
+    const [q, w] = await Promise.all([retryRead(() => prepareGas({ data: { ...base, quoteOnly: true } }), (r) => r.success || r.ready === true, READ_RETRY_DELAYS), retryRead(() => readWallet({ data: { wallet: walletAddress } }), (r) => r.success, READ_RETRY_DELAYS)]);
     // Reserve already in the wallet (it landed a moment ago): nothing to pay, go straight to the deposit.
     if (q && !q.success && q.ready) return { amount: want };
     if (!q?.success || !w?.success) return "sheet";
@@ -91,7 +95,9 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
     if (quoted === 0n) return { amount: want };
     if (balance < quoted + 500_000n) return "sheet";
     setStep("activating");
-    const r = await prepareGas({ data: base }).catch(() => null);
+    // Preparing bytes is safe to repeat; balance/permission failures stop immediately.
+    const r = await retryRead(() => prepareGas({ data: base }),
+      (r) => r.success || r.ready === true || !/verifica|verificar|verificación|no está disponible|no se pudo preparar/i.test(r.error) || /suficientes|saldo|permiso|cancel/i.test(r.error), READ_RETRY_DELAYS);
     if (r && !r.success && r.ready) return { amount: want };
     if (!r?.success || !r.transaction) { setStep("error"); setMessage(`${r && !r.success ? t(r.error) : t("No se pudo preparar la activación.")} ${t("No se movió dinero.")}`); return null; }
     // The final reserve price must still leave the minimum BEFORE signing the refill.
@@ -101,7 +107,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
     catch (error) { console.error("[pilot-deposit] activation", error instanceof Error ? error.message.slice(0, 160) : ""); setStep("error"); setMessage(t("No se completó la aprobación. No se movió dinero.")); return null; }
     let reserveConfirmed = false;
     setCharge({ feeMicro: 0n, reserveMicro: BigInt(r.chargeMicro) }); setActivated(true); paidRef.current = true;
-    for (let attempt = 0; attempt < 90; attempt++) {
+    for (let attempt = 0; attempt < CONFIRMATION_ATTEMPTS; attempt++) {
       const { status: next } = await readStatus({ data: { signature: sig } }).catch(() => ({ status: "pending" as PilotStatus }));
       if (next === "failed") { setActivated(false); paidRef.current = false; setStep("error"); setMessage(t("La red rechazó la activación. Tu dinero sigue en tu billetera.")); return null; }
       if (next !== "pending") { reserveConfirmed = true; break; }
@@ -137,8 +143,8 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
       if (allowFundingFit) {
         // Fresh read-only preflight, never pay the reserve before checking that a vault can open.
         const [q, w] = await Promise.all([
-          isDlmmVault(vaultId) ? retryRead(() => prepareGas({ data: { wallet: walletAddress, activation: true, vault: vaultId, quoteOnly: true } }), (r) => r.success || r.ready === true) : Promise.resolve({ success: false as const, ready: true }),
-          retryRead(() => readWallet({ data: { wallet: walletAddress } }), (r) => r.success),
+          isDlmmVault(vaultId) ? retryRead(() => prepareGas({ data: { wallet: walletAddress, activation: true, vault: vaultId, quoteOnly: true } }), (r) => r.success || r.ready === true, READ_RETRY_DELAYS) : Promise.resolve({ success: false as const, ready: true }),
+          retryRead(() => readWallet({ data: { wallet: walletAddress } }), (r) => r.success, READ_RETRY_DELAYS),
         ]);
         if (!q || (!q.success && !q.ready) || !w?.success) throw new Error("funding-preflight");
         const reserve = q.success ? BigInt(q.chargeMicro) : 0n;
@@ -151,7 +157,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
       /** Fresh simulation only (nothing is signed): network hiccups and a busy market retry on their own. */
       const simulate = async () => {
         let out: Awaited<ReturnType<typeof prepare>> | null = null;
-        for (let attempt = 0; attempt < 3; attempt++) {
+        for (let attempt = 0; attempt <= READ_RETRY_DELAYS.length; attempt++) {
           try {
             out = await prepare({ data });
             // A gap of a cent or less never sends anyone to add funds: deposit what is there, never more than authorized.
@@ -164,8 +170,9 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
               continue;
             }
             if (out.success || (out.stage !== "jupiter" && out.stage !== "simulation") || out.outOfRange || out.existingPosition) return out;
-          } catch (error) { if (attempt === 2) throw error; }
-          if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, attempt === 0 ? 800 : 2_000));
+          } catch (error) { if (attempt === READ_RETRY_DELAYS.length) throw error; }
+          const delay = READ_RETRY_DELAYS[attempt];
+          if (delay != null) await new Promise((resolve) => setTimeout(resolve, delay));
         }
         if (!out) throw new Error("prepare");
         return out;
@@ -187,7 +194,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
         catch { setStep("error"); setMessage(t("Cancelaste la aprobación. No se movió dinero.")); return; }
         setStep("confirming"); 
         let ok = false;
-        for (let attempt = 0; attempt < 40 && !ok; attempt++) {
+        for (let attempt = 0; attempt < CONFIRMATION_ATTEMPTS && !ok; attempt++) {
           const { status: next } = await readStatus({ data: { signature: rbSig } }).catch(() => ({ status: "pending" as PilotStatus }));
           if (next === "failed") { setStep("error"); setMessage(t("La red rechazó el recentrado. Tu dinero sigue en tu billetera.")); return; }
           if (next !== "pending") ok = true; else await new Promise((resolve) => setTimeout(resolve, attempt < 3 ? 400 : attempt < 8 ? 800 : 2_000));
@@ -205,10 +212,10 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
         data = { ...data, amount: inline.amount };
         setStep("preparing");
         // The reserve can take a few seconds to show on the network: keep checking with the bar moving instead of stopping.
-        for (let attempt = 0; attempt < 10; attempt++) {
+        for (let attempt = 0; attempt < RESERVE_DISCOVERY_ATTEMPTS; attempt++) {
           prepared = await simulate();
           if (prepared.success || prepared.stage !== "reserve") break;
-          await new Promise((resolve) => setTimeout(resolve, 1_500));
+          await new Promise((resolve) => setTimeout(resolve, 2_000));
         }
         if (!prepared.success && prepared.stage === "reserve") { setStep("error"); setMessage(t("Tu reserva todavía se está confirmando. Espera unos segundos y vuelve a intentar.")); return; }
       }
@@ -224,7 +231,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
       }
       sentRef.current = sig; setSignature(sig); setStep("confirming");
       await new Promise((resolve) => setTimeout(resolve, 400));
-      for (let attempt = 0; attempt < 40; attempt++) {
+      for (let attempt = 0; attempt < CONFIRMATION_ATTEMPTS; attempt++) {
         const { status: next } = await readStatus({ data: { signature: sig } }).catch(() => ({ status: "pending" as PilotStatus }));
         setStatus(next);
         if (next === "failed") { setStep("error"); setMessage(t("La red rechazó el depósito. Tu dinero sigue en tu billetera.")); return; }

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Reintentos seguros del depósito
+- [x] Mantener la barra sin retrocesos y ampliar lecturas/preparaciones y esperas sin repetir firmas ni pagos.
+- [x] Recuperación automática, límites y cancelación comprobados con pruebas; velo animado ES/EN en 390/1280 px y movimiento reducido, sin fondos reales.
+- [ ] Depósito real tras publicar: requiere sesión y aprobación del usuario.
+
 ## Depósito unificado con Coinbase
 - [x] Cotizar depósito + reserva menos saldo con colchón; Bitcoin «Comenzar».
 - [x] Continuar al llegar fondos con permisos y firmas existentes, sin repetir intentos automáticamente; velo por etapas y aviso de unos minutos.

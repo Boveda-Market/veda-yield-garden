@@ -15,10 +15,102 @@ vi.mock("@/lib/rebalance.functions", () => ({ prepareRealRebalance: mocks.rebala
 vi.mock("@/lib/pilot-deposit.functions", () => ({ preparePilotDeposit: mocks.prepare, pilotDepositStatus: mocks.status }));
 vi.mock("@/lib/journey-analytics.functions", () => ({ recordJourneyObservation: vi.fn().mockResolvedValue({ ok: false }) }));
 vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ walletAddress: FEE_WALLET, signAndSend: mocks.sign }) }));
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.useRealTimers(); });
 beforeEach(() => { vi.resetAllMocks(); mocks.gas.mockResolvedValue({ success: false, error: "sin cotización" }); mocks.wallet.mockResolvedValue({ success: false, error: "sin lectura" }); mocks.prepare.mockResolvedValue({ success: true, prepared: { transaction: "AQID" } }); mocks.sign.mockResolvedValue("signature"); mocks.status.mockResolvedValue({ status: "confirmed" }); });
 
 describe("selectable Real deposit review", () => {
+  it("recovers quotes and wallet reads after more than two automatic retries", async () => {
+    vi.useFakeTimers();
+    mocks.gas.mockRejectedValueOnce(new Error("offline")).mockRejectedValueOnce(new Error("offline")).mockRejectedValueOnce(new Error("offline")).mockResolvedValue({ success: false, ready: true });
+    mocks.wallet.mockRejectedValueOnce(new Error("offline")).mockRejectedValueOnce(new Error("offline")).mockRejectedValueOnce(new Error("offline")).mockResolvedValue({ success: true, data: { usdc: "10" } });
+    render(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit onBusyChange={() => {}} />);
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(screen.getByText("Depósito confirmado en la red (confirmado).")).toBeInTheDocument();
+    expect(mocks.gas).toHaveBeenCalledTimes(4); expect(mocks.wallet).toHaveBeenCalledTimes(4);
+    expect(mocks.sign).toHaveBeenCalledTimes(1);
+  });
+  it("recovers a longer simulation outage without another tap", async () => {
+    vi.useFakeTimers();
+    for (let i = 0; i < 4; i++) mocks.prepare.mockResolvedValueOnce({ success: false, stage: "simulation", message: "temporary" });
+    render(<PilotDeposit vaultId="sol" amount="5" autoStart onBusyChange={() => {}} />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(6_800); });
+    expect(screen.getByRole("list", { name: "Progreso del depósito" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Intentar de nuevo" })).toBeNull();
+    expect(mocks.sign).not.toHaveBeenCalled();
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(screen.getByText("Depósito confirmado en la red (confirmado).")).toBeInTheDocument();
+    expect(mocks.prepare).toHaveBeenCalledTimes(5); expect(mocks.sign).toHaveBeenCalledTimes(1);
+  });
+  it("retries reserve preparation failures before signing exactly once", async () => {
+    vi.useFakeTimers();
+    mocks.prepare.mockResolvedValueOnce({ success: false, stage: "reserve", message: "reserve" });
+    mocks.wallet.mockResolvedValue({ success: true, data: { usdc: "10" } });
+    let preparations = 0;
+    mocks.gas.mockImplementation(async ({ data }: { data: { quoteOnly?: boolean } }) => {
+      if (data.quoteOnly) return { success: true, transaction: null, chargeMicro: "3800000" };
+      preparations++;
+      return preparations < 4 ? { success: false, error: "No se pudieron verificar tus bóvedas. Inténtalo de nuevo." } : { success: true, transaction: "BAUG", chargeMicro: "3800000" };
+    });
+    render(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit onBusyChange={() => {}} />);
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(screen.getByText("Depósito confirmado en la red (confirmado).")).toBeInTheDocument();
+    expect(preparations).toBe(4);
+    expect(mocks.sign.mock.calls.map((c) => [...(c[0] as Uint8Array)])).toEqual([[4, 5, 6], [1, 2, 3]]);
+  });
+  it("keeps checking a paid reserve past the old confirmation and discovery limits", async () => {
+    vi.useFakeTimers();
+    mocks.gas.mockImplementation(async ({ data }: { data: { quoteOnly?: boolean } }) => ({ success: true, transaction: data.quoteOnly ? null : "BAUG", chargeMicro: "3800000" }));
+    mocks.wallet.mockResolvedValue({ success: true, data: { usdc: "10" } });
+    for (let i = 0; i < 13; i++) mocks.prepare.mockResolvedValueOnce({ success: false, stage: "reserve", message: "reserve" });
+    for (let i = 0; i < 95; i++) mocks.status.mockResolvedValueOnce({ status: "pending" });
+    render(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit onBusyChange={() => {}} />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(180_000); });
+    expect(screen.queryByRole("button", { name: "Intentar de nuevo" })).toBeNull();
+    expect(mocks.sign).toHaveBeenCalledTimes(1);
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(screen.getByText("Depósito confirmado en la red (confirmado).")).toBeInTheDocument();
+    expect(mocks.prepare).toHaveBeenCalledTimes(14);
+    expect(mocks.sign).toHaveBeenCalledTimes(2);
+  });
+  it("keeps checking a submitted deposit past the old limit without signing again", async () => {
+    vi.useFakeTimers();
+    for (let i = 0; i < 45; i++) mocks.status.mockResolvedValueOnce({ status: "pending" });
+    render(<PilotDeposit vaultId="sol" amount="5" autoStart onBusyChange={() => {}} />);
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(screen.getByText("Depósito confirmado en la red (confirmado).")).toBeInTheDocument();
+    expect(mocks.sign).toHaveBeenCalledTimes(1); expect(mocks.prepare).toHaveBeenCalledTimes(1);
+  });
+  it("bounds a persistent preparation outage and never signs it", async () => {
+    vi.useFakeTimers();
+    mocks.prepare.mockRejectedValue(new Error("offline"));
+    render(<PilotDeposit vaultId="sol" amount="5" autoStart onBusyChange={() => {}} />);
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(screen.getByRole("button", { name: "Intentar de nuevo" })).toBeVisible();
+    expect(mocks.prepare).toHaveBeenCalledTimes(7); expect(mocks.sign).not.toHaveBeenCalled();
+  });
+  it("stops a cancelled reserve signature instead of automatically asking again", async () => {
+    vi.useFakeTimers();
+    mocks.prepare.mockResolvedValueOnce({ success: false, stage: "reserve", message: "reserve" });
+    mocks.gas.mockImplementation(async ({ data }: { data: { quoteOnly?: boolean } }) => ({ success: true, transaction: data.quoteOnly ? null : "BAUG", chargeMicro: "3800000" }));
+    mocks.wallet.mockResolvedValue({ success: true, data: { usdc: "10" } });
+    mocks.sign.mockRejectedValue(new Error("User rejected"));
+    render(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit onBusyChange={() => {}} />);
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(screen.getByRole("button", { name: "Intentar de nuevo" })).toBeVisible();
+    expect(mocks.sign).toHaveBeenCalledTimes(1); expect(mocks.status).not.toHaveBeenCalled();
+  });
+  it("bounds a pending submitted deposit and manual retry only checks the original signature", async () => {
+    vi.useFakeTimers();
+    mocks.status.mockResolvedValue({ status: "pending" });
+    render(<PilotDeposit vaultId="sol" amount="5" autoStart onBusyChange={() => {}} />);
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(mocks.status).toHaveBeenCalledTimes(180);
+    expect(screen.getByRole("button", { name: "Intentar de nuevo" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(mocks.status).toHaveBeenCalledTimes(181);
+    expect(mocks.sign).toHaveBeenCalledTimes(1); expect(mocks.prepare).toHaveBeenCalledTimes(1);
+  });
   it("keeps reserve discovery and confirmation on stage 2 before advancing to opening", async () => {
     let releaseDiscovery!: (value: unknown) => void;
     let releaseReserve!: (value: unknown) => void;
