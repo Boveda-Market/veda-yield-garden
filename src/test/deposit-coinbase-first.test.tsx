@@ -30,8 +30,8 @@ const track = vi.fn<(event: string, properties?: Record<string, unknown>) => str
 beforeEach(() => { track.mockClear(); window.__lovableEvents = { track }; vi.spyOn(window, "open").mockReturnValue(null); });
 afterEach(() => { cleanup(); delete window.__lovableEvents; vi.restoreAllMocks(); });
 
-/** The «Depositar dólares» sheet must lead with the direct Coinbase purchase, clearly recommended. */
-describe("deposit dollars sheet", () => {
+/** The «Depositar USDC» sheet must lead with the direct Coinbase purchase, clearly recommended. */
+describe("deposit USDC sheet", () => {
   it("opens the USDC methods directly from the first deposit Continue button", async () => {
     const vault = VAULTS.find((v) => v.id === "btc");
     if (!vault) throw new Error("Missing Bitcoin vault");
@@ -47,7 +47,7 @@ describe("deposit dollars sheet", () => {
     incoming.pending = true;
     incoming.cancel.mockClear(); incoming.start.mockClear();
     render(<BuyUsdc />);
-    fireEvent.click(screen.getByRole("button", { name: /Depositar dólares/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Depositar USDC/ }));
     fireEvent.click(screen.getByRole("button", { name: /Transferir desde otra app/ }));
     fireEvent.click(await screen.findByRole("button", { name: /Venmo.*Dirección lista/ }));
     await screen.findByText("11111111111111111111111111111111");
@@ -66,7 +66,7 @@ describe("deposit dollars sheet", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cambiar método de depósito" }));
     expect(track.mock.calls.filter(([name]) => name === "project.deposit_list_returned")).toHaveLength(returns + 1);
     fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
-    fireEvent.click(await screen.findByRole("button", { name: /Depositar dólares/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Depositar USDC/ }));
     expect(screen.getByRole("button", { name: /Coinbase.*Recomendado/ })).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: /Transferir desde otra app/ }));
     fireEvent.click(await screen.findByRole("button", { name: /Venmo.*Dirección lista/ }));
@@ -78,7 +78,7 @@ describe("deposit dollars sheet", () => {
     ["Coinbase", "coinbase"], ["Apple Pay", "apple_pay"], ["PayPal", "paypal"], ["Tarjeta", "card"],
   ])("measures selection of %s independently of checkout success", async (label, method) => {
     render(<BuyUsdc />);
-    fireEvent.click(screen.getByRole("button", { name: /Depositar dólares/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Depositar USDC/ }));
     if (method === "coinbase") { fireEvent.click(screen.getByRole("button", { name: /^Coinbase.*Recomendado/ })); }
     else fireEvent.click(screen.getByRole("button", { name: label }));
     expect(track).toHaveBeenCalledExactlyOnceWith("project.deposit_method_selected", { method, list: "methods" });
@@ -88,7 +88,7 @@ describe("deposit dollars sheet", () => {
     vi.mocked(getRealWallet).mockResolvedValueOnce({ success: true, data: { sol: "0", usdc: "0" } } as Awaited<ReturnType<typeof getRealWallet>>);
     vi.mocked(startCoinbaseBuy).mockClear();
     render(<BuyUsdc needMicro={28_920_000n} resume={{ vaultId: "btc", amount: "20" }} />);
-    fireEvent.click(screen.getByRole("button", { name: /Depositar dólares/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Depositar USDC/ }));
     fireEvent.click(screen.getByRole("button", { name: /^Coinbase.*Recomendado/ }));
     await screen.findByRole("alert");
     expect(startCoinbaseBuy).toHaveBeenCalledExactlyOnceWith({ data: { wallet: "W1", asset: "USDC", origin: window.location.origin, amountUsd: 28.92 } });
@@ -97,7 +97,7 @@ describe("deposit dollars sheet", () => {
   });
   it("puts Coinbase first and marked recommended, with the transfer option below", () => {
     render(<BuyUsdc />);
-    fireEvent.click(screen.getByRole("button", { name: /Depositar dólares/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Depositar USDC/ }));
     const cards = screen.getAllByRole("button").map((el) => el.textContent ?? "").filter((t) => t.trim().length > 0);
     const coinbase = cards.findIndex((t) => t.includes("Coinbase") && t.includes("Recomendado"));
     const transfer = cards.findIndex((t) => t.includes("Transferir desde otra app"));

@@ -95,8 +95,8 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
   }
 
   return <div className={className}>
-    {auto ? waiting && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 size={16} className="animate-spin" />{t("Esperando tus dólares…")}</p> : <div className="flex flex-wrap gap-2">
-      <Button onClick={() => void add()} disabled={waiting || disabled} className={hot ? "hot-cta w-full font-bold text-hot-surface" : undefined}>{waiting ? <Loader2 size={16} className="animate-spin" /> : <CreditCard size={16} />}{waiting ? t("Esperando tus dólares…") : (label ?? t("Depositar dólares"))}</Button>
+    {auto ? waiting && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 size={16} className="animate-spin" />{t("Esperando tus USDC…")}</p> : <div className="flex flex-wrap gap-2">
+      <Button onClick={() => void add()} disabled={waiting || disabled} className={hot ? "hot-cta w-full font-bold text-hot-surface" : undefined}>{waiting ? <Loader2 size={16} className="animate-spin" /> : <CreditCard size={16} />}{waiting ? t("Esperando tus USDC…") : (label ?? t("Depositar USDC"))}</Button>
     </div>}
     <Dialog open={choosing} onOpenChange={(v) => { if (!incomingBusy) setChoosing(v); }}><ActionSheetContent closeLabel={t("Cerrar")}>
       <SofiaGuide reserveClose steps={FIRST_FUND_METHOD_STEPS} stage="funding-method" autoStart={resume?.vaultId === "btc" && readWalletJourney() === "deposit"} blocked={transferring || incomingBusy || waiting}>

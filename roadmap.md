@@ -317,3 +317,7 @@
 - [x] Aislar los borradores al cambiar de cuenta y descartar recordatorios antiguos sin propietario.
 - [x] Conciliar primeras bóvedas ya abiertas y evitar cotizaciones automáticas con menos del mínimo.
 - [x] Pruebas de cambio de cuenta, cierre/reapertura, cancelación y recuperación legítima; verificación visual aislada en celular y escritorio. No se entró a la cuenta real del dueño ni se movieron fondos.
+
+## Nombre del depósito en USDC
+- [x] Unificar «Depositar USDC» / «Deposit USDC» en botones, instrucciones, guías, Términos, ayuda de Sofía y esperas; sin modificar saldos, tarifas ni operaciones.
+- [x] 35 pruebas existentes aprobadas y compilación correcta; etiqueta en Billetera pública, dos guías y Términos comprobados en ES celular/EN escritorio. Sin sesión Privy real ni movimientos de fondos; publicación pendiente.

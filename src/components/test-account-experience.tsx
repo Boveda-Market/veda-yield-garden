@@ -70,7 +70,7 @@ export function TestAccountExperience({ view }: { view: AppView }) {
         <section className="rounded-lg border border-border bg-card p-4">
           <p className="text-sm text-muted-foreground">{t("Balance ficticio")}</p><p className="mt-1 font-display text-4xl">${usd(state.available + state.invested)}</p>
           <p className="mt-2 text-xs text-muted-foreground">{t("Disponible")}: ${usd(state.available)} · {t("Bóveda Bitcoin")}: ${usd(state.invested)}</p>
-          <div className="mt-4 grid grid-cols-3 gap-2">{([ ["receive", "Depositar dólares", Wallet], ["withdraw", "Retirar", Banknote], ["send", "Enviar", Send] ] as const).map(([operation, label, Icon]) => <Button key={operation} variant="outline" className="h-auto min-h-12 flex-col gap-1 px-2 text-xs" onClick={() => open(operation)}><Icon size={18} />{t(label)}</Button>)}</div>
+          <div className="mt-4 grid grid-cols-3 gap-2">{([ ["receive", "Depositar USDC", Wallet], ["withdraw", "Retirar", Banknote], ["send", "Enviar", Send] ] as const).map(([operation, label, Icon]) => <Button key={operation} variant="outline" className="h-auto min-h-12 flex-col gap-1 px-2 text-xs" onClick={() => open(operation)}><Icon size={18} />{t(label)}</Button>)}</div>
         </section>
       </>}
       {(view === "vaults" || view === "portfolio") && <>
