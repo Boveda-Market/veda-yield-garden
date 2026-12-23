@@ -27,7 +27,7 @@ type Receipt = { added: bigint; total: bigint };
 const usdc = (v: bigint) => (Number(v) / 1e6).toFixed(2);
 
 /** One "Add funds" button: users with network reserve buy USDC directly; others get the starter card purchase (auto-activated by StartGuide). */
-export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, label, onFinished }: { onFinished?: () => void; label?: string; resume?: Omit<ResumeDeposit, "at" | "baseline">; resumePlay?: Omit<ResumePlay, "at" | "baseline">; className?: string; only?: "SOL" | "USDC"; auto?: number; hot?: boolean; needMicro?: bigint | undefined }) {
+export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, label, onFinished, disabled = false }: { disabled?: boolean; onFinished?: () => void; label?: string; resume?: Omit<ResumeDeposit, "at" | "baseline">; resumePlay?: Omit<ResumePlay, "at" | "baseline">; className?: string; only?: "SOL" | "USDC"; auto?: number; hot?: boolean; needMicro?: bigint | undefined }) {
   const t = useT();
   const navigate = useNavigate();
   const [transferring, setTransferring] = useState(false);
@@ -119,7 +119,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
 
   return <div className={className}>
     {auto ? waiting && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 size={16} className="animate-spin" />{t("Esperando tus dólares…")}</p> : <div className="flex flex-wrap gap-2">
-      <Button onClick={() => void add()} disabled={waiting} className={hot ? "hot-cta w-full font-bold text-hot-surface" : undefined}>{waiting ? <Loader2 size={16} className="animate-spin" /> : <CreditCard size={16} />}{waiting ? t("Esperando tus dólares…") : (label ?? t("Depositar dólares"))}</Button>
+      <Button onClick={() => void add()} disabled={waiting || disabled} className={hot ? "hot-cta w-full font-bold text-hot-surface" : undefined}>{waiting ? <Loader2 size={16} className="animate-spin" /> : <CreditCard size={16} />}{waiting ? t("Esperando tus dólares…") : (label ?? t("Depositar dólares"))}</Button>
     </div>}
     <Dialog open={choosing} onOpenChange={(v) => { if (!incomingBusy) setChoosing(v); }}><ActionSheetContent closeLabel={t("Cerrar")}>
       <SofiaGuide reserveClose steps={cbMenu ? FIRST_FUND_BUY_STEPS : FIRST_FUND_METHOD_STEPS} stage={cbMenu ? "funding-buy" : "funding-method"} autoStart={resume?.vaultId === "btc" && readWalletJourney() === "deposit"} blocked={transferring || incomingBusy || waiting}>

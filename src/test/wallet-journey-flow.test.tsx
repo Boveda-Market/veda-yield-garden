@@ -12,7 +12,7 @@ import { saveWalletJourney } from "@/lib/wallet-journey";
 const mock = vi.hoisted(() => ({ navigate: vi.fn(), deposit: vi.fn(), buy: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => mock.navigate }));
 vi.mock("@/lib/back-close", () => ({ BackToClose: () => null }));
-vi.mock("@/components/buy-usdc", () => ({ BuyUsdc: (props: { resume: { vaultId: string; amount: string }; needMicro: bigint; label: string }) => <button onClick={() => mock.buy(props)}>{props.label}</button> }));
+vi.mock("@/components/buy-usdc", () => ({ BuyUsdc: (props: { resume: { vaultId: string; amount: string }; needMicro: bigint; label: string; disabled?: boolean }) => <button disabled={props.disabled} onClick={() => mock.buy(props)}>{props.label}</button> }));
 vi.mock("@/components/deposit-simulation", () => ({ DepositSimulation: (props: { initialAmount: string; vault: { id: string } }) => { mock.deposit(props); return <output aria-label="Restored amount">{props.vault.id}:{props.initialAmount}</output>; } }));
 vi.mock("@/components/strategy-deposit", () => ({ StrategyDeposit: () => null }));
 vi.mock("@/components/deposit-autopilot", () => ({ DepositAutopilot: () => null }));
@@ -71,8 +71,7 @@ describe("Bitcoin onboarding without financial authority", () => {
     fireEvent.click(screen.getByRole("button", { name: "Siguiente" })); flight();
     fireEvent.click(screen.getByRole("button", { name: "Seguir explorando" }));
     fireEvent.click(screen.getByRole("button", { name: /^Continuar$/ })); flight();
-    fireEvent.click(screen.getByRole("button", { name: "Seguir explorando" }));
-    fireEvent.click(screen.getByRole("button", { name: "Añadir dólares para continuar" }));
+    expect(screen.queryByText("Compra dólares o tráelos desde otra app. Cuando lleguen, revisarás una cotización nueva para abrir tu bóveda.")).not.toBeInTheDocument();
     expect(mock.buy).toHaveBeenCalledWith(expect.objectContaining({ resume: { vaultId: "btc", amount: "20" }, needMicro: reserve === 0n ? 25_000_000n : 28_970_000n }));
     expect(session.signAndSend).not.toHaveBeenCalled();
   });

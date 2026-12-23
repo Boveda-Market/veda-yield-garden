@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@tanstack/react-start", async (orig) => ({ ...(await orig<object>()), useServerFn: (fn: unknown) => fn }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn(), Link: ({ children }: { children?: import("react").ReactNode }) => <span>{children}</span> }));
-vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn(), getQueryData: () => undefined }) }));
+vi.mock("@tanstack/react-query", () => ({ useQuery: () => ({ data: undefined, isError: false }), useQueryClient: () => ({ invalidateQueries: vi.fn(), getQueryData: () => undefined }) }));
 vi.mock("@/hooks/use-boveda-session", async (orig) => ({ ...(await orig<object>()), useBovedaSession: () => ({ authenticated: true, ready: true, walletAddress: "W1", buyUsdc: vi.fn(), login: vi.fn() }) }));
 vi.mock("@/lib/solana.functions", () => ({ getRealWallet: vi.fn(async () => ({ success: false, error: "test" })) }));
 vi.mock("@/lib/coinbase-offramp.functions", () => ({
@@ -21,6 +21,8 @@ vi.mock("@/lib/incoming-deposit.functions", () => ({
 vi.mock("@/components/telegram-alerts", () => ({ TelegramAlerts: () => null }));
 
 import { BuyUsdc } from "@/components/buy-usdc";
+import { FirstDepositSteps } from "@/components/first-deposit-steps";
+import { VAULTS } from "@/lib/vaults";
 
 const track = vi.fn<(event: string, properties?: Record<string, unknown>) => string | null>(() => null);
 beforeEach(() => { track.mockClear(); window.__lovableEvents = { track }; vi.spyOn(window, "open").mockReturnValue(null); });
@@ -28,6 +30,17 @@ afterEach(() => { cleanup(); delete window.__lovableEvents; vi.restoreAllMocks()
 
 /** The «Depositar dólares» sheet must lead with the direct Coinbase purchase, clearly recommended. */
 describe("deposit dollars sheet", () => {
+  it("opens the USDC methods directly from the first deposit Continue button", async () => {
+    const vault = VAULTS.find((v) => v.id === "btc");
+    if (!vault) throw new Error("Missing Bitcoin vault");
+    render(<FirstDepositSteps vault={vault} amount="20" setAmount={vi.fn()} fee={5_000_000n} reserve={3_920_000n} onClose={vi.fn()} />);
+    expect(screen.getByText("$28.92", { exact: true })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: /^Continuar$/ }));
+    expect(await screen.findByRole("button", { name: /^Coinbase.*Recomendado/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Transferir desde otra app/ })).toBeVisible();
+    expect(screen.queryByText("Añade $28.92 a tu billetera")).not.toBeInTheDocument();
+    expect(window.open).not.toHaveBeenCalled();
+  });
   it("Back returns to all methods, preserves Venmo and reopens the same address without creating or cancelling an order", async () => {
     incoming.pending = true;
     incoming.cancel.mockClear(); incoming.start.mockClear();
