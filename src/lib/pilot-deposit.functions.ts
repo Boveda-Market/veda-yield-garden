@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requirePrivyAuth } from "@/lib/privy-auth.middleware";
-import { pilotInput, signatureInput, type PilotStatus } from "@/lib/pilot-deposit";
+import { pilotInput, signatureInput, signerKeys, type PilotStatus } from "@/lib/pilot-deposit";
 
 /** Re-simulates the chosen deposit and returns it only when budget and position verify. */
 export const preparePilotDeposit = createServerFn({ method: "POST" })
@@ -25,12 +25,13 @@ export const pilotDepositStatus = createServerFn({ method: "POST" })
       const { value } = await heliusConnection(key).getSignatureStatuses([data.signature], { searchTransactionHistory: true });
       const status = value[0];
       if (!status) return { status: "pending" };
-      // Only report on transactions paid by one of the caller's own wallets.
       const tx = await heliusConnection(key).getTransaction(data.signature, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
       if (!tx) return { status: "pending" };
-      const payer = tx.transaction.message.staticAccountKeys[0]?.toBase58();
+      // Only report on transactions signed by one of the caller's own wallets. The fee payer alone is not enough:
+      // the treasury pays the network cost of reserve refills, and the person's wallet co-signs.
+      const signers = signerKeys(tx.transaction.message.staticAccountKeys.map((k) => k.toBase58()), tx.transaction.message.header.numRequiredSignatures);
       const { assertReadableWallet } = await import("@/lib/trade-guard.server");
-      try { if (!payer) throw new Error("no payer"); await assertReadableWallet(context.privyUserId, payer); } catch { return { status: "pending" }; }
+      try { if (!signers.length) throw new Error("no signer"); await Promise.any(signers.map((signer) => assertReadableWallet(context.privyUserId, signer))); } catch { return { status: "pending" }; }
       if (status.err) return { status: "failed" };
       return { status: status.confirmationStatus === "finalized" ? "finalized" : status.confirmationStatus === "confirmed" ? "confirmed" : "pending" };
     } catch {

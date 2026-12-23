@@ -13,3 +13,8 @@ export const signatureInput = z.object({ signature: z.string().regex(/^[1-9A-HJ-
 
 export type PreparedPilot = { transaction: string; lastValidBlockHeight: number; position: string };
 export type PilotStatus = "pending" | "confirmed" | "finalized" | "failed";
+
+/** Wallets that signed a transaction: the first `required` account keys (fee payer first, co-signers after). */
+export function signerKeys(keys: readonly string[], required: number): string[] {
+  return keys.slice(0, Math.max(0, required));
+}
