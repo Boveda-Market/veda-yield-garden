@@ -272,7 +272,7 @@ export function WalletPanel() {
 
     <WalletActionGrid onQr={() => setReceiveOpen(true)}>
       <ActionTile icon={CreditCard} label={t("Depositar dólares")} onClick={() => setBuyOpen((v) => v + 1)} />
-      <OfframpButton wallet={address} trial={false} trigger={(open) => <ActionTile icon={Banknote} label={t("Retirar")} onClick={open} />} />
+      <OfframpButton wallet={address} trial={false} noVaults={Boolean(vaults.data?.success && vaults.data.data.positionsComplete && vaultPositions.length === 0)} trigger={(open) => <ActionTile icon={Banknote} label={t("Retirar")} onClick={open} />} />
       <ActionTile icon={Vault} label={t("Bóvedas")} to="/app" />
       <ActionTile icon={Send} label={t("Enviar")} onClick={() => openSend("USDC")} />
       <ActionTile icon={ArrowLeftRight} label={t("Cambiar")} onClick={() => openSwap("USDC")} />

@@ -3,19 +3,10 @@ export const TRIAL_DAYS = 90;
 export const TRIAL_MS = TRIAL_DAYS * 86_400_000;
 /** Only the $5 first activation is refunded; the operations reserve always belongs to the user. */
 export const TRIAL_REFUND_MICRO = 5_000_000n;
-/** Leaving means selling 100%: only cents that Coinbase's two-decimal amounts cannot express may stay behind (under $0.10). */
-export const TRIAL_DUST_MICRO = 99_999n;
 export type TrialStatus = "active" | "refunding" | "refunded" | "forfeited";
 
 /** The refund window runs for 90 days from the confirmed activation payment. */
 export function trialOpen(activatedAtMs: number, nowMs: number) { return nowMs >= activatedAtMs && nowMs - activatedAtMs <= TRIAL_MS; }
-
-/** A Coinbase exit qualifies only with every vault closed and the whole dollar balance sold (the refund itself may be sold too). */
-export function exitQualifies(input: { openVaults: number; balanceMicro: bigint; sellMicro: bigint }) {
-  if (input.openVaults > 0 || input.sellMicro <= 0n) return false;
-  if (input.sellMicro > input.balanceMicro + TRIAL_REFUND_MICRO) return false;
-  return input.balanceMicro - input.sellMicro <= TRIAL_DUST_MICRO;
-}
 
 /** After a refund, the next vault opening pays the $5 again (once), with no new trial. */
 export function reactivationDue(status: TrialStatus | null, refundedAtMs: number | null, confirmedActivationsMs: readonly number[]) {

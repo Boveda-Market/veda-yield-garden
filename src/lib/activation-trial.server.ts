@@ -1,6 +1,5 @@
 import { FEE_WALLET } from "@/lib/fees";
-import { USDC_MINT } from "@/lib/solana-data";
-import { exitQualifies, isOutgoingTransfer, reactivationDue, trialOpen, TRIAL_MS, TRIAL_REFUND_MICRO, type TrialStatus, type TxFacts } from "@/lib/activation-trial";
+import { isOutgoingTransfer, reactivationDue, trialOpen, TRIAL_MS, TRIAL_REFUND_MICRO, type TrialStatus, type TxFacts } from "@/lib/activation-trial";
 import type { Connection } from "@solana/web3.js";
 
 type TrialRow = { privy_user_id: string; wallet: string; activation_signature: string; activated_at: string; status: TrialStatus; clean_through: string | null; refund_signature: string | null; refund_last_valid_block_height: number | null; refunded_at: string | null };
@@ -185,51 +184,32 @@ async function scanTransfers(conn: Connection, trial: TrialRow, allowed: Readonl
   return "clean";
 }
 
-export type TrialExit =
-  | { trial: false; open: boolean }
-  | { trial: true; pending: true }
-  | { trial: true; pending: false; transaction: string; refundMicro: string; sellMicro: string; toAddress: string; sellId: string };
+export type TrialRefundState = "none" | "pending" | "ready";
 
 /**
- * Final exit inside the 90 days: with every vault closed, no transfer out and the whole balance sold through the Coinbase sale
- * Coinbase itself reports, the treasury returns the $5 in the same transaction and no withdrawal fee is charged.
+ * Whether this account may take its $5 back right now: inside the 90 days, same wallet, and no transfer out since the activation
+ * (full signed-history scan, fail closed). Vaults and the amount sold are checked by the full-exit plan.
  */
-export async function prepareTrialExit(apiKey: string, secret: string, privyUserId: string, wallet: string): Promise<TrialExit> {
+export async function trialRefundState(conn: Connection, privyUserId: string, wallet: string): Promise<TrialRefundState> {
   const row = await readTrial(privyUserId);
   const hasAttempt = row ? true : !!(await (await db()).from("activation_attempts").select("signature").eq("privy_user_id", privyUserId).limit(1)).data?.length;
-  if (!hasAttempt) return { trial: false, open: false };
-  const { heliusConnection } = await import("@/lib/solana-read.server");
-  const conn = heliusConnection(apiKey);
+  if (!hasAttempt) return "none";
   const { trial } = await resolveTrial(conn, privyUserId);
-  if (!trial) return { trial: false, open: false };
-  if (trial.status === "refunding") return { trial: true, pending: true };
-  if (trial.status !== "active" || trial.wallet !== wallet || !trialOpen(Date.parse(trial.activated_at), Date.now())) return { trial: false, open: false };
-  const { coinbasePendingSell, coinbaseSellAddresses } = await import("@/lib/coinbase-offramp.server");
-  const sell = await coinbasePendingSell(privyUserId);
-  const { solanaAddressSchema } = await import("@/lib/solana-data");
-  if (!sell || !solanaAddressSchema.safeParse(sell.toAddress).success || !/^\d+(\.\d{1,6})?$/.test(sell.amount)) return { trial: false, open: true };
-  const [whole, frac = ""] = sell.amount.split(".");
-  const sellMicro = BigInt(whole!) * 1_000_000n + BigInt(frac.padEnd(6, "0"));
-  const { PublicKey } = await import("@solana/web3.js");
-  const owner = new PublicKey(wallet);
-  const { readDlmmPositions } = await import("@/lib/dlmm.server");
-  const [positions, accounts] = await Promise.all([
-    readDlmmPositions(conn, owner),
-    conn.getParsedTokenAccountsByOwner(owner, { mint: new PublicKey(USDC_MINT.toString()) }, "confirmed"),
-  ]);
-  const balanceMicro = accounts.value.reduce((a, x) => a + BigInt((x.account.data.parsed as { info: { tokenAmount: { amount: string } } }).info.tokenAmount.amount), 0n);
-  if (!exitQualifies({ openVaults: positions.length, balanceMicro, sellMicro })) return { trial: false, open: true };
+  if (!trial) return "none";
+  if (trial.status === "refunding") return "pending";
+  if (trial.status !== "active" || trial.wallet !== wallet || !trialOpen(Date.parse(trial.activated_at), Date.now())) return "none";
+  const { coinbaseSellAddresses } = await import("@/lib/coinbase-offramp.server");
   const allowed = new Set([FEE_WALLET, ...(await coinbaseSellAddresses(privyUserId))]);
-  if ((await scanTransfers(conn, trial, allowed)) !== "clean") return { trial: false, open: false };
-  let lastValidBlockHeight = 0;
-  const transaction = await buildTrialExit(conn, secret, wallet, sell.toAddress, sellMicro, (h) => { lastValidBlockHeight = h; });
-  const refundSignature = await payerSignature(transaction);
+  return (await scanTransfers(conn, trial, allowed)) === "clean" ? "ready" : "none";
+}
+
+/** Locks the refund to one prepared exit by its expected signature before its bytes leave the server. False when another request already holds it. */
+export async function lockTrialRefund(privyUserId: string, transactionBase64: string, lastValidBlockHeight: number) {
+  const refundSignature = await payerSignature(transactionBase64);
   const now = new Date().toISOString();
   const { data: locked, error } = await (await db()).from("activation_trials").update({ status: "refunding", refund_signature: refundSignature, refund_last_valid_block_height: lastValidBlockHeight, refund_locked_at: now, updated_at: now }).eq("privy_user_id", privyUserId).eq("status", "active").select("privy_user_id");
   if (error) throw new Error("trial lock failed");
-  // Another request already locked this refund: this transaction is discarded and never leaves the server.
-  if (!locked?.length) return { trial: true, pending: true };
-  return { trial: true, pending: false, transaction, refundMicro: TRIAL_REFUND_MICRO.toString(), sellMicro: sellMicro.toString(), toAddress: sell.toAddress, sellId: sell.id };
+  return !!locked?.length;
 }
 
 /** Called after the user signs so the refund is marked as paid right away instead of at the next visit. */
@@ -241,33 +221,4 @@ export async function settleTrialExit(apiKey: string, privyUserId: string) {
   let trial = row;
   for (let i = 0; i < 6 && trial.status === "refunding"; i++) { if (i) await wait(1500); trial = await settleRefund(conn, trial); }
   return trial.status;
-}
-
-/** One atomic transaction, paid by the treasury: $5 back to the user and the user's sale to Coinbase with no Bóveda fee. Pre-signed by the treasury and simulated; the user co-signs. */
-async function buildTrialExit(conn: Connection, secret: string, user: string, coinbaseAddress: string, sellMicro: bigint, onExpiry: (height: number) => void) {
-  const { Keypair, PublicKey, TransactionMessage, VersionedTransaction } = await import("@solana/web3.js");
-  const { createAssociatedTokenAccountIdempotentInstruction, createTransferCheckedInstruction, getAssociatedTokenAddressSync } = await import("@solana/spl-token");
-  const bs58 = (await import("bs58")).default;
-  const s = secret.trim();
-  const kp = Keypair.fromSecretKey(s.startsWith("[") ? Uint8Array.from(JSON.parse(s) as number[]) : bs58.decode(s));
-  if (kp.publicKey.toBase58() !== FEE_WALLET) throw new Error("treasury key mismatch");
-  const owner = new PublicKey(user), dest = new PublicKey(coinbaseAddress), mint = new PublicKey(USDC_MINT.toString());
-  const treasuryAta = getAssociatedTokenAddressSync(mint, kp.publicKey);
-  const userAta = getAssociatedTokenAddressSync(mint, owner, true);
-  const destAta = getAssociatedTokenAddressSync(mint, dest, true);
-  const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
-  const { smallTxBudgetIxs } = await import("@/lib/compute-budget");
-  const message = new TransactionMessage({ payerKey: kp.publicKey, recentBlockhash: blockhash, instructions: [
-    ...smallTxBudgetIxs(90_000),
-    createAssociatedTokenAccountIdempotentInstruction(kp.publicKey, userAta, owner, mint),
-    createTransferCheckedInstruction(treasuryAta, mint, userAta, kp.publicKey, TRIAL_REFUND_MICRO, 6),
-    createAssociatedTokenAccountIdempotentInstruction(kp.publicKey, destAta, dest, mint),
-    createTransferCheckedInstruction(userAta, mint, destAta, owner, sellMicro, 6),
-  ] }).compileToV0Message();
-  const tx = new VersionedTransaction(message);
-  tx.sign([kp]);
-  const sim = await conn.simulateTransaction(tx, { sigVerify: false, replaceRecentBlockhash: true });
-  if (sim.value.err) throw new Error("simulation failed");
-  onExpiry(lastValidBlockHeight);
-  return Buffer.from(tx.serialize()).toString("base64");
 }

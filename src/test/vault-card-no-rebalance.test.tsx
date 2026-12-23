@@ -11,8 +11,8 @@ vi.mock("@tanstack/react-router", () => ({
   useSearch: () => ({}),
   useNavigate: () => vi.fn(),
 }));
-vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
-vi.mock("@tanstack/react-query", () => ({
+vi.mock("@tanstack/react-start", async (orig) => ({ ...(await orig<object>()), useServerFn: (fn: unknown) => fn }));
+vi.mock("@tanstack/react-query", () => ({ useInfiniteQuery: () => ({ data: undefined, isPending: false, isFetching: false, hasNextPage: false, isFetchingNextPage: false, fetchNextPage: () => Promise.resolve(), refetch: () => Promise.resolve() }),
   useQueries: ({ queries }: { queries: unknown[] }) => queries.map(() => ({ data: undefined })),
   useQuery: () => ({ data: undefined, refetch: vi.fn() }),
   useQueryClient: () => ({ getQueryData: () => undefined, invalidateQueries: vi.fn() }),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exitQualifies, isOutgoingTransfer, reactivationDue, trialOpen, TRIAL_REFUND_MICRO, type TxFacts } from "@/lib/activation-trial";
+import { isOutgoingTransfer, reactivationDue, trialOpen, TRIAL_REFUND_MICRO, type TxFacts } from "@/lib/activation-trial";
 
 const DAY = 86_400_000, W = "wallet", T = "treasury", CB = "coinbase", X = "stranger";
 const TOKEN = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", BUDGET = "ComputeBudget111111111111111111111111111111";
@@ -10,16 +10,6 @@ describe("90-day trial window", () => {
   it("refunds exactly the $5 first activation", () => expect(TRIAL_REFUND_MICRO).toBe(5_000_000n));
   it("is open on day 90", () => expect(trialOpen(0, 90 * DAY)).toBe(true));
   it("is closed after day 90", () => expect(trialOpen(0, 90 * DAY + 1)).toBe(false));
-});
-
-describe("leaving through Coinbase with the account at zero", () => {
-  it("selling the whole balance with no vault open qualifies", () => expect(exitQualifies({ openVaults: 0, balanceMicro: 40_000_000n, sellMicro: 40_000_000n })).toBe(true));
-  it("a vault still open never qualifies", () => expect(exitQualifies({ openVaults: 1, balanceMicro: 40_000_000n, sellMicro: 40_000_000n })).toBe(false));
-  it("a partial sale does not qualify", () => expect(exitQualifies({ openVaults: 0, balanceMicro: 40_000_000n, sellMicro: 20_000_000n })).toBe(false));
-  it("leaving even $1 behind is not a 100% exit", () => expect(exitQualifies({ openVaults: 0, balanceMicro: 40_000_000n, sellMicro: 39_000_000n })).toBe(false));
-  it("fractions of a cent that cannot be sold do not block it", () => expect(exitQualifies({ openVaults: 0, balanceMicro: 40_123_456n, sellMicro: 40_120_000n })).toBe(true));
-  it("the refunded $5 may be sold in the same exit", () => expect(exitQualifies({ openVaults: 0, balanceMicro: 40_000_000n, sellMicro: 45_000_000n })).toBe(true));
-  it("more than balance plus $5 cannot be sold", () => expect(exitQualifies({ openVaults: 0, balanceMicro: 40_000_000n, sellMicro: 45_000_001n })).toBe(false));
 });
 
 describe("coming back after the refund", () => {

@@ -19,7 +19,7 @@ import { BANK_STEPS, WITHDRAW_STEPS } from "@/lib/sofia-guide";
 type Provider = WithdrawOption;
 
 /** Shared withdrawals: Coinbase-hosted bank sell, native dollars, PYUSD conversion and the existing Cash App flow. */
-export function OfframpButton({ wallet, trial, trigger }: { wallet: string | null; trial: boolean; trigger?: (open: () => void) => ReactNode }) {
+export function OfframpButton({ wallet, trial, trigger, noVaults = false }: { wallet: string | null; trial: boolean; trigger?: (open: () => void) => ReactNode; noVaults?: boolean }) {
   const { t, lang } = useI18n();
   const [open, setOpen] = useState(false);
   const [provider, setProvider] = useState<Provider>("bank");
@@ -34,6 +34,8 @@ export function OfframpButton({ wallet, trial, trigger }: { wallet: string | nul
     if (trial || !wallet) return;
     // Coinbase redirect lands on /wallet?cb_sell=1: open straight to the signature card.
     const q = new URLSearchParams(window.location.search);
+    // The app was closed while at Coinbase: reopening it continues at the confirmation instead of starting over.
+    if (sellFlagActive()) { setProvider("bank"); setPicking(false); setOpen(true); }
     if (q.get("cb_sell") === "1") { q.delete("cb_sell"); window.history.replaceState(null, "", window.location.pathname + (q.size ? `?${q}` : "")); setProvider("bank"); setPicking(false); setOpen(true); }
     const back = () => { if (document.visibilityState === "visible" && sellFlagActive()) { setProvider("bank"); setPicking(false); setOpen(true); } };
     document.addEventListener("visibilitychange", back); window.addEventListener("focus", back);
@@ -55,7 +57,7 @@ export function OfframpButton({ wallet, trial, trigger }: { wallet: string | nul
         : provider === "cashapp" ? <CashAppBtc wallet={wallet} onBusyChange={setBusy} onReadyChange={setReady} onClose={close} />
         : provider === "moneygram" ? <MoneygramCash wallet={wallet} flow="cash-out" onBusyChange={setBusy} onReadyChange={setReady} onClose={close} />
         : destination ? <StablecoinWithdraw key={destination.id} wallet={wallet} destination={destination} onReadyChange={setReady} onBusyChange={setBusy} onClose={close} />
-        : <CoinbaseSell wallet={wallet} onReadyChange={setReady} />}
+        : <CoinbaseSell wallet={wallet} onReadyChange={setReady} noVaults={noVaults} />}
       </>}
       </SofiaGuide></>}
     </ActionSheetContent></Dialog>
