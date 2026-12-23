@@ -238,8 +238,7 @@ function SessionBridge({ children }: { children: ReactNode }) {
       }
     },
     signMessage: async (message) => {
-      const wallet = wallets.find((candidate) => candidate.address === walletAddress);
-      if (!authenticated || !wallet) throw new Error(t("Conecta una wallet de Solana"));
+      const wallet = await waitForSigner();
       installBufferPolyfill();
       const { signature } = await signWalletMessage({ message: new TextEncoder().encode(message), wallet });
       return bs58.encode(signature);
