@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ balance: 18_418_243n as bigint | undefined, charge: 8_880_000n as bigint | undefined, allowed: true, pilot: vi.fn(), submit: vi.fn() }));
 vi.mock("@tanstack/react-start", async (original) => ({ ...(await original<object>()), useServerFn: (fn: unknown) => fn }));
@@ -32,6 +32,18 @@ describe("compact funded-deposit integration", () => {
   render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="20" resumed onClose={() => {}} />);
   fireEvent.click(screen.getByRole("button", { name: "Autorizar depósito" }));
   expect(state.submit).toHaveBeenCalledExactlyOnceWith("18.418243");
+ });
+ it("keeps the authorized amount fixed through progress, errors and the receipt", () => {
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="20" resumed onClose={() => {}} />);
+  const props = () => state.pilot.mock.lastCall![0] as { amount: string; onBusyChange: (b: boolean) => void; onDoneChange: (d: boolean) => void };
+  act(() => props().onBusyChange(true));
+  expect(props().amount).toBe("18.418243");
+  // The balance drops once the money moves; the amount on screen must not change.
+  state.balance = 1_000n;
+  act(() => props().onBusyChange(false));
+  expect(props().amount).toBe("18.418243");
+  act(() => props().onDoneChange(true));
+  expect(props().amount).toBe("18.418243");
  });
  it("keeps authorization open when the reserve is already in the wallet ($0 quote)", () => {
   state.charge = 0n;

@@ -7,7 +7,7 @@ import { recordJourneyObservation } from "@/lib/journey-analytics.functions";
 import { useNavigate } from "@tanstack/react-router";
 import { useT } from "@/lib/i18n";
 import { useRealWallet } from "@/hooks/use-real-wallet";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
@@ -147,7 +147,13 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
     savePendingDeposit({ vaultId: vault.id, amount });
   }, [firstFund, amount, vault.id]);
   // Returning from funding with a little less than chosen: authorize what the card shows (the available balance), never more than chosen.
-  const payAmount = compactPending && !busy && !done && usdc != null && typed != null && usdc >= 500_000n && typed > usdc ? microToText(usdc) : amount;
+  // Latched when the attempt starts so the amount stays the same through progress, errors and the receipt.
+  const [latched, setLatched] = useState<string | null>(null);
+  const payNow = usdc != null && typed != null && usdc >= 500_000n && typed > usdc ? microToText(usdc) : amount;
+  const payAmount = compactPending ? latched ?? payNow : amount;
+  const payRef = useRef(payNow); payRef.current = payNow;
+  const onBusy = useCallback((next: boolean) => { if (next) setLatched((prev) => prev ?? payRef.current); setBusy(next); }, []);
+  const onFit = useCallback((next: string) => { setAmount(next); setLatched((prev) => (prev == null ? prev : next)); }, []);
   const ownIntent = () => (peekResumeDeposit() ?? peekPendingDeposit())?.vaultId === vault.id;
   const toWallet = () => { if (typeof window !== "undefined" && window.location.pathname !== "/wallet" && window.location.pathname !== "/en/wallet") void navigateTo({ to: "/wallet" }); };
   /** The ✕ pauses a pending deposit; only «Cancelar»/«Ahora no» discard it. */
@@ -206,7 +212,7 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
     {!done && !migrate && isDlmmVault(vault.id) && <><DepositAutopilot hideStatus authorization={resumed && pendingPermissionRequired} onAuthorizedChange={setPendingPermission} /><RangeAlertsGate compact={compactPending} /></>}
     {/* First vault only (server says this would be the account's first vault): keep the one-tap promise in view right above the confirm button. */}
     {!done && !busy && !position && !migrate && !compactPending && activationQ.data?.first === true && <OneTapNote />}
-    <div data-sofia="confirm" data-sheet-actions={done ? undefined : ""} className={done ? undefined : compactPending ? "sticky bottom-0 z-10 grid gap-2 border-t border-border bg-background/95 pt-3" : "sticky -bottom-5 z-10 -mx-5 -mb-5 grid gap-2 border-t border-border bg-background/95 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6"}>{wallet ? <PilotDeposit {...(compactPending ? { confirmLabel: t("Autorizar depósito") } : {})} disabled={resumed && !migrate && (!activationReady || balances.isError || usdc == null || usdc <= 0n || !quote || quote.net < 500_000n || (pendingPermissionRequired && !pendingPermission))} usdc={usdc} autoStart={migrate} vaultId={vault.id} amount={payAmount} position={position} migrate={migrate} onBusyChange={setBusy} onAmountFit={setAmount} onClose={onClose} onDoneChange={setDone} /> : <><div className="grid grid-cols-[auto_1fr] gap-2"><Button type="button" variant="outline" size="lg" onClick={() => { clearPendingDeposit(); clearResumeDeposit(); onClose(); }}>{t("Cancelar")}</Button><Button type="button" className="w-full" size="lg" disabled={!quote || typed == null || typed < 500_000n || typed > MAX_MICRO} onClick={() => { savePendingDeposit({ vaultId: vault.id, amount }); setLogin(true); }}>{t("Confirmar")}</Button></div><p className="text-center text-xs text-muted-foreground">{t("Esta es la cotización de una cuenta nueva. Al entrar te traemos de vuelta aquí.")}</p><LoginSheet open={login} onOpenChange={setLogin} title={t("Entra para confirmar tu depósito")} body={t("Al entrar te llevamos directo a {v} para depositar.", { v: t(vault.name) })} /></>}</div>
+    <div data-sofia="confirm" data-sheet-actions={done ? undefined : ""} className={done ? undefined : compactPending ? "sticky bottom-0 z-10 grid gap-2 border-t border-border bg-background/95 pt-3" : "sticky -bottom-5 z-10 -mx-5 -mb-5 grid gap-2 border-t border-border bg-background/95 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6"}>{wallet ? <PilotDeposit {...(compactPending ? { confirmLabel: t("Autorizar depósito") } : {})} disabled={resumed && !migrate && (!activationReady || balances.isError || usdc == null || usdc <= 0n || !quote || quote.net < 500_000n || (pendingPermissionRequired && !pendingPermission))} usdc={usdc} autoStart={migrate} vaultId={vault.id} amount={payAmount} position={position} migrate={migrate} onBusyChange={onBusy} onAmountFit={onFit} onClose={onClose} onDoneChange={setDone} /> : <><div className="grid grid-cols-[auto_1fr] gap-2"><Button type="button" variant="outline" size="lg" onClick={() => { clearPendingDeposit(); clearResumeDeposit(); onClose(); }}>{t("Cancelar")}</Button><Button type="button" className="w-full" size="lg" disabled={!quote || typed == null || typed < 500_000n || typed > MAX_MICRO} onClick={() => { savePendingDeposit({ vaultId: vault.id, amount }); setLogin(true); }}>{t("Confirmar")}</Button></div><p className="text-center text-xs text-muted-foreground">{t("Esta es la cotización de una cuenta nueva. Al entrar te traemos de vuelta aquí.")}</p><LoginSheet open={login} onOpenChange={setLogin} title={t("Entra para confirmar tu depósito")} body={t("Al entrar te llevamos directo a {v} para depositar.", { v: t(vault.name) })} /></>}</div>
     {compactPending && !busy && !done && <div className="grid grid-cols-2 gap-2"><Button type="button" variant="ghost" onClick={() => setEditPending(true)}>{t("Cambiar monto")}</Button><Button type="button" variant="ghost" onClick={() => { clearResumeDeposit(); clearPendingDeposit(); setKept(true); }}>{t("Ahora no")}</Button></div>}
     {step3 && !compactPending && !busy && !done && <Button type="button" variant="ghost" className="w-full" onClick={() => { clearResumeDeposit(); setKept(true); }}>{t("Cancelar")}</Button>}
     </>}
