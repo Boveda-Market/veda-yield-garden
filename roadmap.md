@@ -1,5 +1,11 @@
 # Roadmap
 
+## Depósito unificado con Coinbase
+- [x] Cotizar depósito + reserva menos saldo con colchón; Bitcoin «Comenzar».
+- [x] Continuar al llegar fondos con permisos y firmas existentes, sin repetir intentos automáticamente; velo por etapas y aviso de unos minutos.
+- [x] 1,593 pruebas de la suite completa y 35 de cálculo/apertura repetidas tras el ajuste final del velo; catálogo Bitcoin, cotización ilustrativa y velo real con conexión lenta simulada comprobados en 390/1280 px, ES/EN, ambos temas y movimiento reducido. Compilación correcta; revisión independiente sin hallazgos críticos o altos.
+- [ ] Recorrido real: requiere la sesión y aprobación del usuario en Coinbase; no mover dinero para probar.
+
 ## Coinbase en la misma ventana
 - [x] Abrir depósitos y retiros con Coinbase en la misma ventana sin crear pestañas adicionales; conservar montos, recuperación y autorizaciones existentes.
 - [x] 35 pruebas de compras, retiros, montos y recuperación aprobadas; navegación real aislada comprobada en 390/1280 px sin pestañas adicionales y conservando el estado de la ventana. Compilación correcta; revisión independiente sin hallazgos. Sin mover dinero.

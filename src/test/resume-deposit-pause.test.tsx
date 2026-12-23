@@ -1,16 +1,28 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ authenticated: true, userId: "account-a", externalWallet: false }) }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
 vi.mock("@/components/strategy-deposit", () => ({ StrategyDeposit: ({ onPause, onClose }: { onPause: () => void; onClose: () => void }) => <div><p>card strategy</p><button onClick={onPause}>close strategy</button><button onClick={onClose}>cancel strategy</button></div> }));
-vi.mock("@/components/deposit-simulation", () => ({ DepositSimulation: ({ vault, onPause, onClose }: { vault: { name: string }; onPause: () => void; onClose: () => void }) => <div><p>card {vault.name}</p><button onClick={onPause}>close</button><button onClick={onClose}>cancel</button></div> }));
+vi.mock("@/components/deposit-simulation", () => ({ DepositSimulation: ({ vault, amount, initialAmount, autoContinue, onPause, onClose }: { vault: { name: string }; amount?: string; initialAmount?: string; autoContinue?: boolean; onPause: () => void; onClose: () => void }) => <div><p>card {vault.name}</p>{autoContinue && <p>automatic {initialAmount ?? amount}</p>}<button onClick={onPause}>close</button><button onClick={onClose}>cancel</button></div> }));
 import { ResumeDepositHost } from "@/components/resume-deposit-host";
 import { peekResumeDeposit, resumeDepositInTab, saveResumeDeposit, savePendingDeposit, syncDepositAccount } from "@/lib/resume-deposit";
 import { readWalletJourney, saveWalletJourney } from "@/lib/wallet-journey";
+import { rememberCoinbaseDeposit } from "@/lib/deposit-funding";
 
 const host = () => <ResumeDepositHost wallet="wallet" usdc={18_418_243n} checkedAt={1} onClose={() => {}} idle={<p>Activa tu cuenta</p>} />;
-beforeEach(() => { localStorage.clear(); resumeDepositInTab(); });
+beforeEach(() => { localStorage.clear(); sessionStorage.clear(); resumeDepositInTab(); });
 afterEach(cleanup);
 describe("pending first deposit survives closing and reloading", () => {
+  it("keeps the chosen amount and enables continuation only after new Coinbase funds arrive", () => {
+    syncDepositAccount("account-a");
+    saveResumeDeposit({ vaultId: "btc", amount: "20", baseline: "590000" });
+    rememberCoinbaseDeposit("account-a", "wallet", "btc", "20");
+    const view = render(<ResumeDepositHost wallet="wallet" usdc={590_000n} checkedAt={1} onClose={() => {}} />);
+    expect(screen.queryByText("automatic 20")).not.toBeInTheDocument();
+    view.rerender(<ResumeDepositHost wallet="wallet" usdc={18_418_243n} checkedAt={2} onClose={() => {}} />);
+    expect(screen.getByText("automatic 20")).toBeVisible();
+  });
+
   it("keeps the vault, the tour stage and hides the loose activation card after closing; a reload reopens the same card", () => {
     saveResumeDeposit({ vaultId: "btc", amount: "20" }); saveWalletJourney("deposit");
     const first = render(host());

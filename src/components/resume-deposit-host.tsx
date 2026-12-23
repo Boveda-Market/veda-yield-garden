@@ -9,6 +9,8 @@ import { DepositSimulation } from "@/components/deposit-simulation";
 import { StrategyDeposit } from "@/components/strategy-deposit";
 import { STRATEGY_ID } from "@/lib/strategies";
 import { readStrategyJournal } from "@/lib/strategy-flow";
+import { canContinueCoinbaseDeposit } from "@/lib/deposit-funding";
+import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { clearWalletJourney } from "@/lib/wallet-journey";
 
 const STRATEGY_PAUSED = { id: STRATEGY_ID, name: "Bitcoin + TRUMP" };
@@ -20,13 +22,15 @@ const STRATEGY_PAUSED = { id: STRATEGY_ID, name: "Bitcoin + TRUMP" };
  */
 export function ResumeDepositHost({ wallet, usdc, checkedAt, vaultIds = [], positionsComplete, onClose, onPoll, idle, onPending }: { wallet: string; usdc: bigint | undefined; checkedAt: number; vaultIds?: readonly string[]; positionsComplete?: boolean; onClose: () => void; onPoll?: () => void; /** Shown only while no deposit is pending, so a loose activation card never competes with it. */ idle?: ReactNode; /** True while a deposit is waiting, open or paused, so Billetera can hide promotions. */ onPending?: (pending: boolean) => void }) {
   const t = useT();
+  const session = useBovedaSession();
   const navigate = useNavigate();
-  const [deposit, setDeposit] = useState<{ vault: Vault; amount: string; position?: string; migrate?: boolean } | null>(null);
+  const [deposit, setDeposit] = useState<{ vault: Vault; amount: string; position?: string; migrate?: boolean; autoContinue?: boolean } | null>(null);
   const [waitingFor, setWaitingFor] = useState<string | null>(null);
   const [strategy, setStrategy] = useState<string | null>(null);
   // Closed without cancelling: the deposit stays pending behind a visible reminder; a reload reopens it.
   const [paused, setPaused] = useState<Pick<Vault, "id" | "name"> | null>(null);
   useEffect(() => {
+    if (!session.authenticated || session.ready === false) return;
     // Reconcile before opening a stale first-deposit draft. Never interrupt a card already signing.
     if (!deposit && !strategy && discardCompletedDeposit(vaultIds, positionsComplete === true)) { setPaused(null); setWaitingFor(null); return; }
     if (deposit || strategy || paused || positionsComplete === false) return;
@@ -50,8 +54,8 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, vaultIds = [], posi
     // The play itself reopens on Doble o Nada, which takes the entry once its ticket is open.
     if (step.kind === "play") { void navigate({ to: "/mercados" }); return; }
     if (step.kind === "deposit" && v && (depositPausedInTab(v.id) || (usdc != null && usdc < 500_000n))) { setPaused(v); return; }
-    if (step.kind === "deposit" && v) { setDeposit({ vault: v, amount: step.amount, ...(step.position ? { position: step.position } : {}), ...(step.migrate ? { migrate: true } : {}) }); }
-  }, [wallet, usdc, checkedAt, positionsComplete, vaultIds, deposit, strategy, paused]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (step.kind === "deposit" && v) { const autoContinue = !!dep && session.authenticated && !session.externalWallet && canContinueCoinbaseDeposit(session.userId, wallet, v.id, dep.amount); setDeposit({ vault: v, amount: autoContinue && dep ? dep.amount : step.amount, autoContinue, ...(step.position ? { position: step.position } : {}), ...(step.migrate ? { migrate: true } : {}) }); }
+  }, [wallet, usdc, checkedAt, positionsComplete, vaultIds, deposit, strategy, paused, session.authenticated, session.ready, session.userId, session.externalWallet]); // eslint-disable-line react-hooks/exhaustive-deps
   const pendingNow = Boolean(deposit || paused || strategy || waitingFor);
   useEffect(() => { onPending?.(pendingNow); }, [pendingNow]); // eslint-disable-line react-hooks/exhaustive-deps
   // While waiting, check the balance every 4 s instead of the normal 20 s.
@@ -59,7 +63,7 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, vaultIds = [], posi
   return <>
     {strategy && <StrategyDeposit wallet={wallet} initialAmount={strategy} onPause={() => { setPaused(STRATEGY_PAUSED); setStrategy(null); onClose(); }} onClose={() => { clearResumeDeposit(); clearPendingDeposit(); setStrategy(null); onClose(); }} />}
     {waitingFor && !deposit && <p role="status" className="flex items-center gap-2 rounded-2xl border border-primary/40 bg-primary/10 p-4 text-sm font-medium"><RefreshCw size={16} className="shrink-0 animate-spin text-primary motion-reduce:animate-none" />{t("Esperando tus USDC para {v}. Cuando lleguen, seguimos donde ibas.", { v: waitingFor })}</p>}
-    {deposit && <DepositSimulation key={`${deposit.vault.id}-${deposit.position ?? "new"}`} vault={deposit.vault} wallet={wallet} {...(deposit.position ? { position: deposit.position } : {})} initialAmount={deposit.amount} migrate={Boolean(deposit.migrate)} resumed onPause={() => { pauseDepositInTab(deposit.vault.id); setPaused(deposit.vault); setDeposit(null); onClose(); }} onClose={() => { clearWalletJourney(); clearResumeDeposit(); clearPendingDeposit(); setDeposit(null); onClose(); }} />}
+    {deposit && <DepositSimulation key={`${deposit.vault.id}-${deposit.position ?? "new"}`} vault={deposit.vault} wallet={wallet} {...(deposit.position ? { position: deposit.position } : {})} initialAmount={deposit.amount} autoContinue={deposit.autoContinue === true} migrate={Boolean(deposit.migrate)} resumed onPause={() => { pauseDepositInTab(deposit.vault.id); setPaused(deposit.vault); setDeposit(null); onClose(); }} onClose={() => { clearWalletJourney(); clearResumeDeposit(); clearPendingDeposit(); setDeposit(null); onClose(); }} />}
     {paused && !deposit && <button type="button" onClick={() => {
       resumeDepositInTab();
       const intent = peekResumeDeposit() ?? peekPendingDeposit();

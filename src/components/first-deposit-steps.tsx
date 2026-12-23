@@ -13,6 +13,7 @@ import { clearWalletJourney, readWalletJourney } from "@/lib/wallet-journey";
 import { DepositAutopilot } from "@/components/deposit-autopilot";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { OperationsReserveHelp } from "@/components/operations-reserve-help";
+import { depositFunding } from "@/lib/deposit-funding";
 
 const usd = (m: bigint) => `$${(Number(m) / 1e6).toFixed(2)}`;
 
@@ -35,7 +36,7 @@ export function StepDots({ step }: { step: 1 | 2 | 3 }) {
   </div>;
 }
 
-export function FirstDepositSteps({ vault, amount, setAmount, reserve = 0n, quoteState = "ready", onRetry, onClose }: { vault: Vault; amount: string; setAmount: (v: string) => void; reserve?: bigint; quoteState?: "loading" | "ready" | "error"; onRetry?: () => void; onClose: () => void }) {
+export function FirstDepositSteps({ vault, amount, setAmount, reserve = 0n, available = 0n, position, quoteState = "ready", onRetry, onClose }: { vault: Vault; amount: string; setAmount: (v: string) => void; reserve?: bigint; available?: bigint; position?: string | undefined; quoteState?: "loading" | "ready" | "error"; onRetry?: () => void; onClose: () => void }) {
   const t = useT();
   const session = useBovedaSession();
   const pilotRequired = session.beginnerGuides === true && !!session.autopilot;
@@ -43,6 +44,7 @@ export function FirstDepositSteps({ vault, amount, setAmount, reserve = 0n, quot
   const typed = decimalToUnits(amount || "0", 6);
   const valid = typed != null && typed >= 500_000n && typed <= 5_000_000_000n;
   const total = valid && quoteState === "ready" ? firstDepositTotal(typed, reserve) : null;
+  const funding = total != null && typed != null ? depositFunding(typed, reserve, available) : null;
   const cancel = () => { clearWalletJourney(); clearPendingDeposit(); clearResumeDeposit(); onClose(); };
   return <SofiaGuide steps={FIRST_FUND_STEPS} stage="first-fund-1" autoStart={vault.id === "btc" && readWalletJourney() === "deposit"} className="grid gap-4">
     <StepDots step={1} />
@@ -57,13 +59,17 @@ export function FirstDepositSteps({ vault, amount, setAmount, reserve = 0n, quot
         <div className="flex justify-between"><dt className="text-muted-foreground">{t("Para tu bóveda")}</dt><dd className="tabular-nums">{usd(typed)}</dd></div>
         {reserve > 0n && <div className="flex items-center justify-between gap-3"><dt className="min-w-0 text-muted-foreground"><OperationsReserveHelp /></dt><dd className="shrink-0 tabular-nums">+{usd(reserve)}</dd></div>}
         <div className="flex justify-between border-t border-border pt-2 font-semibold"><dt>{t("Total a fondear")}</dt><dd className="tabular-nums">{usd(total)}</dd></div>
+        {available > 0n && <div className="flex justify-between"><dt>{t("Ya tienes en Billetera")}</dt><dd>−{usd(available)}</dd></div>}
+        {funding && <div className="flex justify-between font-semibold"><dt>{t("Sugerido para Coinbase")}</dt><dd>{usd(funding.buy)}</dd></div>}
       </dl>}
+      <p className="text-xs leading-5 text-muted-foreground">{t("Incluye un margen para cargos variables. El depósito puede ser un poco menor; lo que sobre queda en Billetera.")}</p>
+      <p className="text-xs leading-5 text-muted-foreground">{t("Al recibir tus USDC de Coinbase, continuaremos con la reserva y la apertura de tu bóveda, hasta el monto elegido. Tu billetera mantiene las aprobaciones de seguridad.")}</p>
     </>
     <DepositAutopilot hideStatus authorization={pilotRequired} onAuthorizedChange={setPilotReady} />
     <div data-sheet-actions="" className="sticky -bottom-5 z-10 -mx-5 -mb-5 grid gap-2 border-t border-border bg-background/95 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6">
       <div className="grid grid-cols-[auto_1fr] gap-2">
         <Button type="button" variant="outline" size="lg" onClick={cancel}>{t("Cancelar")}</Button>
-        <div data-sofia="first-continue"><BuyUsdc className="[&_button]:h-12 [&_button]:w-full" resume={{ vaultId: vault.id, amount }} needMicro={total ?? undefined} disabled={total == null || (pilotRequired && !pilotReady)} label={t("Continuar")} /></div>
+        <div data-sofia="first-continue"><BuyUsdc className="[&_button]:h-12 [&_button]:w-full" resume={{ vaultId: vault.id, amount, ...(position ? { position } : {}) }} fundingTotalMicro={total ?? undefined} needMicro={funding?.missing} disabled={total == null || (pilotRequired && !pilotReady)} label={t("Continuar")} /></div>
       </div>
     </div>
   </SofiaGuide>;

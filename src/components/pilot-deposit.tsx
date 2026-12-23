@@ -5,6 +5,7 @@ import { recordJourneyObservation } from "@/lib/journey-analytics.functions";
 import { useT } from "@/lib/i18n";
 import { SignalErrorCard } from "@/components/signal-error";
 import { useEffect, useState , useRef} from "react";
+import { createPortal } from "react-dom";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
 import { ActivationSheet } from "@/components/gas-refill-card";
@@ -23,12 +24,14 @@ import { prepareRealRebalance } from "@/lib/rebalance.functions";
 import { decimalToUnits, unitsToDecimal } from "@/lib/onboarding";
 import { DEPOSIT_VAULTS, pilotInput, type PilotStatus } from "@/lib/pilot-deposit";
 import { fitToBalance, retryRead } from "@/lib/deposit-fit";
+import { fundedDeposit } from "@/lib/deposit-funding";
+import { isDlmmVault } from "@/lib/solana-data";
 
 type Step = "idle" | "activating" | "preparing" | "signing" | "confirming" | "done" | "error";
 const labels: Record<Step, string> = { idle: "", activating: "Preparando tu cuenta…", preparing: "Preparando tu depósito…", signing: "Aprueba en tu billetera…", confirming: "Aprobado. Confirmando tu depósito…", done: "", error: "" };
 
 /** Selected real deposit with fresh simulation and owner signature. */
-export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosition, migrate, usdc, autoStart = false, onBusyChange, onClose, onDoneChange, onAmountFit, confirmLabel, disabled = false }: { disabled?: boolean; confirmLabel?: string; onAmountFit?: (amount: string) => void; autoStart?: boolean; usdc?: bigint | undefined; vaultId: string; amount: string; position?: string | undefined; migrate?: boolean; onBusyChange: (busy: boolean) => void; onClose?: () => void; onDoneChange?: (done: boolean) => void }) {
+export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosition, migrate, usdc, autoStart = false, allowFundingFit = false, onAutoStart, onBusyChange, onClose, onDoneChange, onAmountFit, confirmLabel, disabled = false }: { disabled?: boolean; confirmLabel?: string; onAmountFit?: (amount: string) => void; autoStart?: boolean; allowFundingFit?: boolean; onAutoStart?: (() => boolean) | undefined; usdc?: bigint | undefined; vaultId: string; amount: string; position?: string | undefined; migrate?: boolean; onBusyChange: (busy: boolean) => void; onClose?: () => void; onDoneChange?: (done: boolean) => void }) {
   const t = useT();
   const session = useBovedaSession();
   const { walletAddress, signAndSend } = session;
@@ -41,8 +44,13 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
   // Activation already paid in this tap: a later failure must say so instead of "no money moved".
   const [activated, setActivated] = useState(false);
   const paidRef = useRef(false);
+  const runningRef = useRef(false);
+  const sentRef = useRef<string | null>(null);
   const queryClient = useQueryClient();
   const [needsReserve, setNeedsReserve] = useState(false);
+  const [fundingChecked, setFundingChecked] = useState(false);
+  const [veilTarget, setVeilTarget] = useState<HTMLElement | null>(null);
+  useEffect(() => { setVeilTarget(document.body); }, []);
   // One position per vault: when the server reports this vault is already open, the dollars go into that position.
   const [foundPosition, setFoundPosition] = useState<string | null>(null);
   const position = givenPosition ?? foundPosition ?? undefined;
@@ -66,7 +74,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
 
   // Migration step 2 runs on its own: the user already approved the move.
   const autoRan = useRef(false);
-  useEffect(() => { if (autoStart && !autoRan.current && walletAddress && valid.success && step === "idle") { autoRan.current = true; void run(true); } }); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (autoStart && !disabled && !autoRan.current && walletAddress && valid.success && step === "idle") { autoRan.current = true; if (!onAutoStart || onAutoStart()) void run(true); } }); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Same tap as the deposit: pays the account activation from the same dollars and returns the amount that still fits. "sheet" = dollars fall short or no quote, so the add-funds sheet takes over. */
   async function activateInline(want: string): Promise<{ amount: string } | "sheet" | null> {
@@ -79,20 +87,25 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
     if (!q?.success || !w?.success) return "sheet";
     const quoted = BigInt(q.chargeMicro), balance = decimalToUnits(w.data.usdc, 6) ?? 0n, wanted = decimalToUnits(want.replace(/,/g, ""), 6) ?? 0n;
     if (quoted === 0n) return { amount: want };
-    if (balance < quoted + 1_000_000n) return "sheet";
+    if (balance < quoted + 500_000n) return "sheet";
     setStep("activating");
     const r = await prepareGas({ data: base }).catch(() => null);
     if (r && !r.success && r.ready) return { amount: want };
     if (!r?.success || !r.transaction) { setStep("error"); setMessage(`${r && !r.success ? t(r.error) : t("No se pudo preparar la activación.")} ${t("No se movió dinero.")}`); return null; }
+    // The final reserve price must still leave the minimum BEFORE signing the refill.
+    if (balance < BigInt(r.chargeMicro) + 500_000n) { setStep("error"); setMessage(t("El saldo recibido no alcanza para la reserva y el depósito mínimo. No hemos cobrado la reserva.")); return null; }
     let sig: string;
     try { sig = await signAndSend(Uint8Array.from(atob(r.transaction), (c) => c.charCodeAt(0))); }
     catch (error) { console.error("[pilot-deposit] activation", error instanceof Error ? error.message.slice(0, 160) : ""); setStep("error"); setMessage(t("No se completó la aprobación. No se movió dinero.")); return null; }
-    for (let attempt = 0; attempt < 25; attempt++) {
+    let reserveConfirmed = false;
+    setCharge({ feeMicro: 0n, reserveMicro: BigInt(r.chargeMicro) }); setActivated(true); paidRef.current = true;
+    for (let attempt = 0; attempt < 90; attempt++) {
       const { status: next } = await readStatus({ data: { signature: sig } }).catch(() => ({ status: "pending" as PilotStatus }));
-      if (next === "failed") { setStep("error"); setMessage(t("La red rechazó la activación. Tu dinero sigue en tu billetera.")); return null; }
-      if (next !== "pending") break;
+      if (next === "failed") { setActivated(false); paidRef.current = false; setStep("error"); setMessage(t("La red rechazó la activación. Tu dinero sigue en tu billetera.")); return null; }
+      if (next !== "pending") { reserveConfirmed = true; break; }
       await new Promise((resolve) => setTimeout(resolve, attempt < 3 ? 400 : attempt < 8 ? 800 : 2_000));
     }
+    if (!reserveConfirmed) { setStep("error"); setMessage(t("La confirmación tarda más de lo habitual. Revisa tu billetera antes de intentarlo otra vez.")); return null; }
     // The price can move between the quote and the signed refill: fit to what was really charged, never to the earlier estimate.
     const total = BigInt(r.chargeMicro);
     const fit = balance - total < wanted ? (balance - total > 0n ? balance - total : 0n) : wanted;
@@ -105,12 +118,34 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
 
   runRef.current = (a?: boolean) => run(a);
   async function run(auto = false) {
-    if (!walletAddress || busy || disabled || !eligible || !valid.success) return;
+    if (!walletAddress || busy || runningRef.current || disabled || !eligible || !valid.success) return;
+    if (sentRef.current) {
+      const { status: next } = await readStatus({ data: { signature: sentRef.current } }).catch(() => ({ status: "pending" as PilotStatus }));
+      setStatus(next);
+      if (next === "confirmed" || next === "finalized") { setStep("done"); for (const k of ["real-solana", "my-wallet", "my-wallet-tokens", "meteora-history"]) void queryClient.invalidateQueries({ queryKey: [k, walletAddress] }); }
+      else setMessage(t("La confirmación tarda más de lo habitual. Revisa tu billetera antes de intentarlo otra vez."));
+      return;
+    }
+    runningRef.current = true;
     setMessage(null); setSignature(null); setStatus(null); setStep("preparing");
     // Paid in this same tap: later messages must not claim that no money moved.
     const unmoved = () => (activated || paidRef.current ? "" : ` ${t("No se movió dinero.")}`);
     try {
       let data = valid.data;
+      if (allowFundingFit) {
+        // Fresh read-only preflight, never pay the reserve before checking that a vault can open.
+        const [q, w] = await Promise.all([
+          isDlmmVault(vaultId) ? retryRead(() => prepareGas({ data: { wallet: walletAddress, activation: true, vault: vaultId, quoteOnly: true } }), (r) => r.success || r.ready === true) : Promise.resolve({ success: false as const, ready: true }),
+          retryRead(() => readWallet({ data: { wallet: walletAddress } }), (r) => r.success),
+        ]);
+        if (!q || (!q.success && !q.ready) || !w?.success) throw new Error("funding-preflight");
+        const reserve = q.success ? BigInt(q.chargeMicro) : 0n;
+        const wanted = decimalToUnits(data.amount, 6) ?? 0n;
+        const fit = fundedDeposit(wanted, decimalToUnits(w.data.usdc, 6) ?? 0n, reserve);
+        if (fit == null) { setStep("error"); setMessage(t("El saldo recibido no alcanza para la reserva y el depósito mínimo. No hemos cobrado la reserva.")); return; }
+        if (fit !== wanted) { const next = unitsToDecimal(fit, 6); data = { ...data, amount: next }; setFitted(next); onAmountFit?.(next); }
+        setFundingChecked(true);
+      }
       /** Fresh simulation only (nothing is signed): network hiccups and a busy market retry on their own. */
       const simulate = async () => {
         let out: Awaited<ReturnType<typeof prepare>> | null = null;
@@ -120,7 +155,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
             // A gap of a cent or less never sends anyone to add funds: deposit what is there, never more than authorized.
             if (!out.success && out.availableMicro != null) {
               const wanted = decimalToUnits(data.amount.replace(/,/g, ""), 6) ?? 0n;
-              const fit = fitToBalance(wanted, BigInt(out.availableMicro));
+              const fit = allowFundingFit ? fundedDeposit(wanted, BigInt(out.availableMicro), 0n) : fitToBalance(wanted, BigInt(out.availableMicro));
               if (fit == null || fit === wanted) return out;
               const next = unitsToDecimal(fit, 6);
               data = { ...data, amount: next }; setFitted(next); onAmountFit?.(next);
@@ -184,7 +219,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
         console.error("[pilot-deposit] wallet", detail);
         setStep("error"); setMessage(`${t("Cancelaste la aprobación.")}${unmoved()}`); return;
       }
-      setSignature(sig); setStep("confirming"); 
+      sentRef.current = sig; setSignature(sig); setStep("confirming");
       await new Promise((resolve) => setTimeout(resolve, 400));
       for (let attempt = 0; attempt < 40; attempt++) {
         const { status: next } = await readStatus({ data: { signature: sig } }).catch(() => ({ status: "pending" as PilotStatus }));
@@ -209,6 +244,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
       }
       setStep("error"); setMessage(t("La confirmación tarda más de lo habitual. Revisa tu billetera antes de intentarlo otra vez."));
     } catch { setStep("error"); setMessage(`${t("No se pudo preparar el depósito.")}${unmoved()}`); }
+    finally { runningRef.current = false; }
   }
 
   if (!eligible) return <p className="border-t border-border pt-4 text-xs text-muted-foreground">{t("Los depósitos no están disponibles para esta bóveda.")}</p>;
@@ -222,10 +258,10 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
   return <section aria-labelledby="pilot-title" className="grid gap-3 text-sm">
     <h3 id="pilot-title" className="sr-only">{t("Confirmar depósito")}</h3>
     {!walletAddress ? <p className="text-xs text-muted-foreground">{t("Inicia sesión con una wallet para firmar.")}</p> : <>
-      {busy && <DepositProgress stage={step === "confirming" ? 3 : step === "signing" ? 2 : 1} text={t(labels[step])} />}
+      {busy && (allowFundingFit && veilTarget ? createPortal(<div data-testid="funded-deposit-veil" className="fixed inset-0 z-[100] grid place-items-center bg-background/95 p-5 backdrop-blur-sm"><div className="grid w-full max-w-md gap-4"><h2 className="text-center font-display text-2xl font-bold">{t("Preparando tu bóveda…")}</h2><DepositProgress stage={!fundingChecked ? 1 : step === "activating" ? 2 : 3} steps={[t("Recibiendo tus USDC"), t("Activando tu reserva"), t("Abriendo tu bóveda"), t("Listo")]} text={t(labels[step])} /><p className="text-center text-sm text-muted-foreground">{t("Esto puede tardar unos minutos. No cierres esta ventana.")}</p></div></div>, veilTarget) : <DepositProgress stage={step === "confirming" ? 3 : step === "signing" ? 2 : 1} text={t(labels[step])} />)}
       {step === "error" && message && <SignalErrorCard message={message} charged={activated} />}
       {step === "error" && activated && <p role="status" className="rounded-xl bg-primary/10 px-3 py-2 text-xs font-medium">{t("Tu cuenta ya quedó activada y tu dinero sigue en Billetera. Solo falta tu depósito: toca «Intentar de nuevo».")}</p>}
-      <Button size="lg" disabled={disabled || busy || !valid.success} onClick={() => void run()}>{busy ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <PenLine className="mr-2 h-4 w-4" />}{busy ? t(labels[step]) : step === "error" ? t("Intentar de nuevo") : confirmLabel ?? t("Confirmar y depositar")}</Button>
+      {!(allowFundingFit && busy) && <Button size="lg" disabled={disabled || busy || !valid.success} onClick={() => void run()}>{busy ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <PenLine className="mr-2 h-4 w-4" />}{busy ? t(labels[step]) : step === "error" ? t("Intentar de nuevo") : confirmLabel ?? t("Confirmar y depositar")}</Button>}
     </>}
     {walletAddress && <ActivationSheet open={needsReserve} usdc={usdc ?? 0n} {...(depositMicro != null ? { depositMicro } : {})} autoActivate resume={{ vaultId, amount, ...(position ? { position } : {}), ...(migrate ? { migrate: true } : {}) }} onClose={() => setNeedsReserve(false)} onActivated={(adj, ch) => { setNeedsReserve(false); setCharge(ch ?? null); setStep("preparing"); if (adj != null && adj > 0n) { const a = unitsToDecimal(adj, 6); setFitted(a); onAmountFit?.(a); } void queryClient.invalidateQueries({ queryKey: ["my-wallet", walletAddress] }); setTimeout(() => { setStep("idle"); setTimeout(() => void runRef.current(true), 0); }, 1500); }} />}
     {message && step !== "error" && <p role="alert" className="text-muted-foreground">{message}</p>}

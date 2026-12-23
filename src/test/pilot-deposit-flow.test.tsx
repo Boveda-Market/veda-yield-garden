@@ -19,6 +19,35 @@ afterEach(cleanup);
 beforeEach(() => { vi.resetAllMocks(); mocks.gas.mockResolvedValue({ success: false, error: "sin cotización" }); mocks.wallet.mockResolvedValue({ success: false, error: "sin lectura" }); mocks.prepare.mockResolvedValue({ success: true, prepared: { transaction: "AQID" } }); mocks.sign.mockResolvedValue("signature"); mocks.status.mockResolvedValue({ status: "confirmed" }); });
 
 describe("selectable Real deposit review", () => {
+  it("automatically lowers a funded deposit without exceeding the selected $5", async () => {
+    mocks.gas.mockResolvedValue({ success: false, ready: true });
+    mocks.wallet.mockResolvedValue({ success: true, data: { usdc: "4.7" } });
+    const fit = vi.fn();
+    render(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit onAmountFit={fit} onBusyChange={() => {}} />);
+    await screen.findByText("Depósito confirmado en la red (confirmado).");
+    expect(fit).toHaveBeenCalledWith("4.7");
+    expect(mocks.prepare).toHaveBeenCalledWith({ data: { wallet: FEE_WALLET, vaultId: "btc", amount: "4.7" } });
+    expect(mocks.sign).toHaveBeenCalledTimes(1);
+  });
+  it("waits for readiness, then continues automatically once without another confirm tap", async () => {
+    mocks.gas.mockResolvedValue({ success: false, ready: true });
+    mocks.wallet.mockResolvedValue({ success: true, data: { usdc: "10" } });
+    const start = vi.fn(() => true);
+    const view = render(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit disabled onAutoStart={start} onBusyChange={() => {}} />);
+    expect(mocks.prepare).not.toHaveBeenCalled(); expect(start).not.toHaveBeenCalled();
+    view.rerender(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit onAutoStart={start} onBusyChange={() => {}} />);
+    await screen.findByText("Depósito confirmado en la red (confirmado).");
+    expect(start).toHaveBeenCalledTimes(1); expect(mocks.sign).toHaveBeenCalledTimes(1);
+    expect(mocks.prepare).toHaveBeenCalledWith({ data: { wallet: FEE_WALLET, vaultId: "btc", amount: "5" } });
+  });
+  it("does not sign a reserve whose final price would leave less than $0.50", async () => {
+    mocks.prepare.mockResolvedValue({ success: false, stage: "reserve", message: "reserve" });
+    mocks.gas.mockImplementation(async ({ data }: { data: { quoteOnly?: boolean } }) => ({ success: true, transaction: data.quoteOnly ? null : "BAUG", chargeMicro: data.quoteOnly ? "3800000" : "4500000" }));
+    mocks.wallet.mockResolvedValue({ success: true, data: { usdc: "4.9" } });
+    render(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit onBusyChange={() => {}} />);
+    await screen.findByText("El saldo recibido no alcanza para la reserva y el depósito mínimo. No hemos cobrado la reserva.");
+    expect(mocks.sign).not.toHaveBeenCalled();
+  });
   it("keeps authorization disabled until the pending quote and permissions are ready", async () => {
     const view = render(<PilotDeposit vaultId="btc" amount="10" disabled confirmLabel="Autorizar depósito" onBusyChange={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Autorizar depósito" }));

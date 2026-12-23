@@ -62,8 +62,27 @@ describe("compact funded-deposit integration", () => {
  it("still offers to add funds when the amount is really above the balance", () => {
   state.balance = 5_435_695n; state.charge = 0n;
   render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="8" onClose={() => {}} />);
-  expect(state.pilot).toHaveBeenLastCalledWith(expect.objectContaining({ amount: "8" }));
+  expect(state.pilot).not.toHaveBeenCalled();
+  expect(screen.getAllByText("$8.00", { exact: true })).toHaveLength(2);
   expect(screen.getByRole("button", { name: "Continuar" })).toBeVisible();
+ });
+ it("quotes a $5 intent plus reserve even with only $0.59 available", () => {
+  state.balance = 590_000n; state.charge = 3_800_000n;
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="5" onClose={() => {}} />);
+  expect(screen.getByText("$5.00", { exact: true })).toBeVisible();
+  expect(screen.getByText("$8.80", { exact: true })).toBeVisible();
+  expect(screen.getByText("$11.00", { exact: true })).toBeVisible();
+  expect(state.pilot).not.toHaveBeenCalled();
+ });
+ it("keeps the same amount input while clearing and rewriting a funding intent", () => {
+  state.balance = 590_000n; state.charge = 3_800_000n;
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="5" onClose={() => {}} />);
+  const input = screen.getByRole("textbox", { name: "Cantidad ($)" });
+  fireEvent.change(input, { target: { value: "" } });
+  expect(screen.getByRole("textbox", { name: "Cantidad ($)" })).toBe(input);
+  fireEvent.change(input, { target: { value: "10" } });
+  expect(screen.getByText("$13.80", { exact: true })).toBeVisible();
+  expect(state.pilot).not.toHaveBeenCalled();
  });
  it.each(["balance", "quote", "permission"])("blocks authorization while %s is missing", (missing) => {
   if (missing === "balance") state.balance = undefined;

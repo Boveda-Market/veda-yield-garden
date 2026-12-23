@@ -76,15 +76,15 @@ describe("Bitcoin onboarding without financial authority", () => {
   });
   it("restores the selected Bitcoin amount when a ready wallet reaches Billetera", () => {
     savePendingDeposit({ vaultId: "btc", amount: "20" });
-    render(<ResumeDepositHost wallet="test-wallet" usdc={0n} checkedAt={1} onClose={vi.fn()} />);
+    render(<BovedaSessionContext.Provider value={session}><ResumeDepositHost wallet="test-wallet" usdc={0n} checkedAt={1} onClose={vi.fn()} /></BovedaSessionContext.Provider>);
     expect(screen.getByLabelText("Restored amount")).toHaveTextContent("btc:20");
     expect(mock.deposit).toHaveBeenCalledWith(expect.objectContaining({ wallet: "test-wallet", initialAmount: "20", resumed: true }));
   });
   it("waits for new funds before returning to the live Bitcoin deposit sheet", () => {
     saveResumeDeposit({ vaultId: "btc", amount: "20", baseline: "0" });
-    const view = render(<ResumeDepositHost wallet="test-wallet" usdc={0n} checkedAt={1} onClose={vi.fn()} />);
+    const view = render(<BovedaSessionContext.Provider value={session}><ResumeDepositHost wallet="test-wallet" usdc={0n} checkedAt={1} onClose={vi.fn()} /></BovedaSessionContext.Provider>);
     expect(mock.deposit).not.toHaveBeenCalled();
-    view.rerender(<ResumeDepositHost wallet="test-wallet" usdc={25_000_000n} checkedAt={2} onClose={vi.fn()} />);
+    view.rerender(<BovedaSessionContext.Provider value={session}><ResumeDepositHost wallet="test-wallet" usdc={25_000_000n} checkedAt={2} onClose={vi.fn()} /></BovedaSessionContext.Provider>);
     expect(screen.getByLabelText("Restored amount")).toHaveTextContent("btc:20");
     expect(session.signAndSend).not.toHaveBeenCalled();
   });

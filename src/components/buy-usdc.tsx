@@ -21,12 +21,13 @@ import { FIRST_FUND_METHOD_STEPS } from "@/lib/sofia-guide";
 import { readWalletJourney } from "@/lib/wallet-journey";
 import { MoneygramCash, useMoneygramAccess } from "@/components/moneygram-cash";
 import { navigateToCoinbase } from "@/lib/coinbase-navigation";
+import { depositFunding, rememberCoinbaseDeposit } from "@/lib/deposit-funding";
 
 type Receipt = { added: bigint; total: bigint };
 const usdc = (v: bigint) => (Number(v) / 1e6).toFixed(2);
 
 /** One "Add funds" button: users with network reserve buy USDC directly; others get the starter card purchase (auto-activated by StartGuide). */
-export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, label, onFinished, disabled = false }: { disabled?: boolean; onFinished?: () => void; label?: string; resume?: Omit<ResumeDeposit, "at" | "baseline">; resumePlay?: Omit<ResumePlay, "at" | "baseline">; className?: string; only?: "SOL" | "USDC"; auto?: number; hot?: boolean; needMicro?: bigint | undefined }) {
+export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, resume, resumePlay, label, onFinished, disabled = false }: { disabled?: boolean; onFinished?: () => void; label?: string; resume?: Omit<ResumeDeposit, "at" | "baseline">; resumePlay?: Omit<ResumePlay, "at" | "baseline">; className?: string; only?: "SOL" | "USDC"; auto?: number; hot?: boolean; needMicro?: bigint | undefined; fundingTotalMicro?: bigint | undefined }) {
   const t = useT();
   const navigate = useNavigate();
   const [transferring, setTransferring] = useState(false);
@@ -73,8 +74,11 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
         if (resume) saveResumeDeposit({ ...resume, baseline: before.usdc.toString() });
         if (resumePlay) saveResumePlay({ ...resumePlay, baseline: before.usdc.toString() });
         // Always USDC in US dollars (never SOL); the network reserve refills from USDC.
-        const r = await cbBuy({ data: { wallet: address ?? "", asset: "USDC", origin: window.location.origin, ...(needMicro && needMicro > 0n ? { amountUsd: Number(needMicro) / 1e6 } : {}) } });
+        const buyMicro = fundingTotalMicro != null ? depositFunding(fundingTotalMicro, 0n, before.usdc).buy : needMicro;
+        if (buyMicro != null && buyMicro > 5_000_000_000n) throw new Error(t("El total con reserva y margen supera el máximo de Coinbase. Reduce el monto del depósito."));
+        const r = await cbBuy({ data: { wallet: address ?? "", asset: "USDC", origin: window.location.origin, ...(buyMicro && buyMicro > 0n ? { amountUsd: Number(buyMicro) / 1e6 } : {}) } });
         if (!r.success) throw new Error(r.error);
+        if (fundingTotalMicro != null && resume && session.userId && !session.externalWallet) rememberCoinbaseDeposit(session.userId, address!, resume.vaultId, resume.amount);
         navigateToCoinbase(r.url);
       } else {
         // Card purchases are always USDC priced in US dollars, so a typed "10" can never mean 10 SOL; the network reserve refills from USDC.
