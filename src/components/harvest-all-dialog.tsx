@@ -37,7 +37,10 @@ export function HarvestAllDialog({ wallet, targets, onClose, strategy = false }:
   const [done, setDone] = useState<{ total: number; sigs: string[]; failed: string[]; refillMicro: bigint } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [kept, setKept] = useState(false);
+  // Reserve refill this harvest would need, quoted up front so it is listed before confirming: undefined = loading, null = quote failed.
+  const [reserve, setReserve] = useState<bigint | null | undefined>(undefined);
   useEffect(() => {
+    void refill({ data: { wallet, quoteOnly: true } }).then((r) => setReserve(r.success ? BigInt(r.chargeMicro) : /ya está bien/.test(r.error) ? 0n : null)).catch(() => setReserve(null));
     void Promise.all(targets.map(async (x) => ({ ...x, r: await simulate({ data: { wallet, ...x } }).catch(() => ({ success: false, sent: false, message: "" }) as HarvestResult) }))).then(setQuotes);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const ok = (quotes ?? []).filter((q) => q.r.success && q.r.feeRaw !== undefined);
@@ -92,10 +95,11 @@ export function HarvestAllDialog({ wallet, targets, onClose, strategy = false }:
       {!quotes && <WorkingLine text={t("Calculando ganancias…")} />}
       {quotes && <>
         <ReceiveCard label={t("Recibes")} amount={net.toFixed(2)} unit="$" sub={t("+ la otra parte, convertida a dólares")} />
-        <dl className="grid gap-2 rounded-xl border border-border p-4 text-sm">{quotes.map((q) => <div key={q.position} className="flex justify-between gap-3"><dt className="text-muted-foreground">{coinLabel(vaultSymbol(q.vaultId))}</dt><dd className="tabular-nums">{q.r.success ? `$${q.r.net}` : t("No disponible")}</dd></div>)}</dl>
+        <dl className="grid gap-2 rounded-xl border border-border p-4 text-sm">{quotes.map((q) => <div key={q.position} className="flex justify-between gap-3"><dt className="text-muted-foreground">{coinLabel(vaultSymbol(q.vaultId))}</dt><dd className="tabular-nums">{q.r.success ? `$${q.r.net}` : t("No disponible")}</dd></div>)}{reserve != null && reserve > 0n && <div className="flex justify-between gap-3 border-t border-border pt-2"><dt className="text-muted-foreground">{t("Recarga de reserva de operaciones")}</dt><dd className="tabular-nums">−${(Number(reserve) / 1e6).toFixed(2)}</dd></div>}</dl>
+        {reserve === null && <p role="alert" className="text-xs text-muted-foreground">{t("No pudimos cargar la cotización. Inténtalo de nuevo.")}</p>}
       </>}
       {step && <WorkingLine text={step} />}
-      {quotes && ok.length > 0 && canSign && <Button size="lg" className="sheet-action" disabled={busy} onClick={() => void run()}>{busy ? step : t("Confirmar cosecha de todo")}</Button>}
+      {quotes && ok.length > 0 && canSign && <Button size="lg" className="sheet-action" disabled={busy || typeof reserve !== "bigint"} onClick={() => void run()}>{busy ? step : t("Confirmar cosecha de todo")}</Button>}
       {quotes && ok.length === 0 && <p className="text-sm text-muted-foreground">{t("No hay ganancias listas para cosechar.")}</p>}
       {error && <SignalErrorCard message={error} />}
     </>}

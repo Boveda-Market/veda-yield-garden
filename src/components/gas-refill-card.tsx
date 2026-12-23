@@ -31,6 +31,17 @@ export function GasRefillCard({ sol, usdc, onDone, force, target }: Props) {
   const prepare = useServerFn(prepareGasRefill);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // The price is quoted before the tap so the person sees the total they will pay; "error" turns the button into a retry.
+  const [quote, setQuote] = useState<bigint | "error" | null>(null);
+  const [quoteTry, setQuoteTry] = useState(0);
+  const wallet = session.walletAddress;
+  const quotable = !!wallet && sol !== undefined && usdc !== undefined && usdc > 0n && (gasIsLow(sol) || !!force);
+  useEffect(() => {
+    if (!quotable || !wallet) return;
+    let live = true; setQuote(null);
+    void prepare({ data: { wallet, quoteOnly: true, ...(target ? { target } : {}) } }).then((r) => { if (live) setQuote(r.success ? BigInt(r.chargeMicro) : "error"); }).catch(() => { if (live) setQuote("error"); });
+    return () => { live = false; };
+  }, [quotable, wallet, target, quoteTry]); // eslint-disable-line react-hooks/exhaustive-deps
   if (sol === undefined || usdc === undefined || (!gasIsLow(sol) && !force && !msg)) return null;
   // No dollars yet (new account): nothing to refill, so no reserve notice at all.
   if (usdc <= 0n && !force && !msg) return null;
@@ -53,7 +64,8 @@ export function GasRefillCard({ sol, usdc, onDone, force, target }: Props) {
     <p className="flex items-center gap-2 font-semibold"><Fuel size={16} />{t("Activa tu reserva para movimientos")}</p>
     <p className="mt-1 text-sm text-foreground/85">{t("Apartamos una pequeña parte de tus dólares como reserva para que puedas hacer tus movimientos sin interrupciones.")}</p>
     {msg && <p role={msg.ok ? "status" : "alert"} className={`mt-2 text-sm ${msg.ok ? "text-primary" : "text-muted-foreground"}`}>{msg.text}</p>}
-    {!msg?.ok && <Button className="mt-3 w-full" disabled={busy || usdc <= 0n} onClick={() => void refill()}>{busy ? t("Preparando recarga…") : t("Recargar reserva de operaciones")}</Button>}
+    {!msg?.ok && (quote === "error" ? <Button className="mt-3 w-full" variant="outline" disabled={busy} onClick={() => setQuoteTry((n) => n + 1)}>{t("Reintentar")}</Button> : <Button className="mt-3 w-full" disabled={busy || usdc <= 0n || quote === null} onClick={() => void refill()}>{busy ? t("Preparando recarga…") : <>{t("Recargar reserva de operaciones")}{quote !== null && ` (~$${(Number(quote) / 1e6).toFixed(2)})`}</>}</Button>)}
+    {quote === "error" && !msg && <p role="alert" className="mt-2 text-xs text-muted-foreground">{t("No pudimos cargar la cotización. Inténtalo de nuevo.")}</p>}
     {usdc <= 0n && <p className="mt-2 text-xs text-muted-foreground">{t("Necesitas tener dólares disponibles para recargar tu reserva.")}</p>}
   </section>;
   if (activation) return <ActivationFlow usdc={usdc} wallet={session.walletAddress} prepare={prepare} signAndSend={session.signAndSend} onDone={onDone} fallback={plain} />;
