@@ -42,7 +42,7 @@ describe("first-reserve visitor handoff", () => {
   it("preserves the active account's existing catalog handoff", () => {
     render(<WalletJourneyWelcome visitor={false} />);
     fireEvent.click(screen.getByRole("button", { name: "Activar mi reserva" }));
-    expect(mock.navigate).toHaveBeenCalledWith({ to: "/app" }); expect(readWalletJourney()).toBe("catalog");
+    expect(mock.navigate).toHaveBeenCalledWith({ to: "/app", hash: "open-btc" }); expect(readWalletJourney()).toBe("catalog");
     expect(mock.login).not.toHaveBeenCalled();
   });
 });

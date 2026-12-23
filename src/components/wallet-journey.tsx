@@ -26,7 +26,8 @@ export function WalletJourneyWelcome({ visitor = true }: { visitor?: boolean }) 
     const step = takeReserveTourReturn(window.location.pathname);
     if (step !== null) { setInitialStep(step); setOpen(true); }
   }, []);
-  const explore = () => { saveWalletJourney("catalog"); void navigate({ to: "/app" }); };
+  // The #open-btc address opens the Bitcoin card by itself, so the button never depends on how Bóvedas classifies the account.
+  const explore = () => { saveWalletJourney("catalog"); void navigate({ to: "/app", hash: "open-btc" }); };
   const beginAccess = () => {
     const source = journeySource(window.location.pathname);
     rememberGuidance(source, true, true);

@@ -17,6 +17,14 @@ describe("Explorar primero (cuentas nuevas en $0)", () => {
   it("Portafolio: no dollars, reserve or vaults hides the $0 chart", () => {
     expect(isEmptyPortfolio("0", "0", 0)).toBe(true);
   });
+  it("Portafolio: a leftover reserve of cents still counts as new, like Billetera", () => {
+    expect(isEmptyPortfolio("0", "0.009979524", 0)).toBe(true);
+    expect(hasOwnFunds(9_979_524n)).toBe(false);
+  });
+  it("Portafolio: a reserve above 0.01 keeps the chart, like Billetera", () => {
+    expect(isEmptyPortfolio("0", "0.02", 0)).toBe(false);
+    expect(hasOwnFunds(20_000_000n)).toBe(true);
+  });
   it("Portafolio: dollars in the account keep the chart", () => {
     expect(isEmptyPortfolio("5.25", "0", 0)).toBe(false);
   });

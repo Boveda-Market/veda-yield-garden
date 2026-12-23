@@ -25,7 +25,7 @@ describe("WalletJourneyWelcome", () => {
   it("continues directly to the first vault when the wallet is already active", () => {
     render(<WalletJourneyWelcome visitor={false} />);
     fireEvent.click(screen.getByRole("button", { name: "Activar mi reserva" }));
-    expect(mock.navigate).toHaveBeenCalledWith({ to: "/app" });
+    expect(mock.navigate).toHaveBeenCalledWith({ to: "/app", hash: "open-btc" });
     expect(readWalletJourney()).toBe("catalog");
     expect(screen.queryByRole("dialog", { name: "Tour con Sofía" })).not.toBeInTheDocument();
     expect(screen.getByText("Tu billetera está activa. Abre tu primera bóveda o explora antes de depositar.")).toBeInTheDocument();
