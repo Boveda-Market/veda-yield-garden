@@ -15,6 +15,5 @@ export const settleTrialExit = createServerFn({ method: "POST" })
 export const trialOffer = createServerFn({ method: "POST" })
   .middleware([requirePrivyAuth])
   .handler(async ({ context }) => {
-    try { const { trialIsOpen } = await import("@/lib/activation-trial.server"); return { open: await trialIsOpen(context.privyUserId) }; }
-    catch { return { open: false }; }
+    return { open: false };
   });

@@ -1,4 +1,5 @@
-/** 90-day trial: the $5 first activation works like a refundable opening deposit. Rules approved by the owner (Dec 22 2026). */
+/** Historical refund metadata. The owner withdrew this offer on Dec 23 2026. */
+export const TRIAL_ENABLED = false;
 export const TRIAL_DAYS = 90;
 export const TRIAL_MS = TRIAL_DAYS * 86_400_000;
 /** Only the $5 first activation is refunded; the operations reserve always belongs to the user. */
@@ -6,11 +7,11 @@ export const TRIAL_REFUND_MICRO = 5_000_000n;
 export type TrialStatus = "active" | "refunding" | "refunded" | "forfeited";
 
 /** The refund window runs for 90 days from the confirmed activation payment. */
-export function trialOpen(activatedAtMs: number, nowMs: number) { return nowMs >= activatedAtMs && nowMs - activatedAtMs <= TRIAL_MS; }
+export function trialOpen(activatedAtMs: number, nowMs: number) { return TRIAL_ENABLED && nowMs >= activatedAtMs && nowMs - activatedAtMs <= TRIAL_MS; }
 
 /** After a refund, the next vault opening pays the $5 again (once), with no new trial. */
 export function reactivationDue(status: TrialStatus | null, refundedAtMs: number | null, confirmedActivationsMs: readonly number[]) {
-  if (status !== "refunded" || refundedAtMs == null) return false;
+  if (!TRIAL_ENABLED || status !== "refunded" || refundedAtMs == null) return false;
   return !confirmedActivationsMs.some((at) => at > refundedAtMs);
 }
 

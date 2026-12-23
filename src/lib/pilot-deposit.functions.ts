@@ -11,12 +11,6 @@ export const preparePilotDeposit = createServerFn({ method: "POST" })
     const key = process.env["HELIUS_API_KEY"];
     if (!key) throw new Error("La conexión de Solana no está configurada.");
     const { simulateDeposit } = await import("@/lib/deposit-simulation.server");
-    // 90-day trial: after taking the $5 back, opening a vault again first pays the activation (sent through the usual activation card).
-    if (!data.position && !data.migrate) {
-      let due = false;
-      try { const { reactivationPending } = await import("@/lib/activation-trial.server"); due = await reactivationPending(key, context.privyUserId, true); } catch { due = false; }
-      if (due) { const { simulationDisplay } = await import("@/lib/deposit-simulation"); return { success: false, stage: "reserve", message: "Activa tu cuenta para abrir esta bóveda.", ...simulationDisplay(data.amount), sent: false }; }
-    }
     return simulateDeposit(key, data, { preparePilot: true });
   });
 

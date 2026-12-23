@@ -6,14 +6,14 @@ const TOKEN = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", BUDGET = "ComputeBu
 const tx = (p: Partial<TxFacts>): TxFacts => ({ signature: "s", failed: false, signers: [W], programs: [BUDGET, TOKEN], tokenDeltas: [], nativeDeltas: [], ...p });
 const allowed = new Set([T, CB]);
 
-describe("90-day trial window", () => {
-  it("refunds exactly the $5 first activation", () => expect(TRIAL_REFUND_MICRO).toBe(5_000_000n));
-  it("is open on day 90", () => expect(trialOpen(0, 90 * DAY)).toBe(true));
+describe("withdrawn activation offer", () => {
+  it("retains the historical $5 amount for unsettled liabilities", () => expect(TRIAL_REFUND_MICRO).toBe(5_000_000n));
+  it("never offers a refund, including day 90", () => expect(trialOpen(0, 90 * DAY)).toBe(false));
   it("is closed after day 90", () => expect(trialOpen(0, 90 * DAY + 1)).toBe(false));
 });
 
 describe("coming back after the refund", () => {
-  it("the next opening pays the $5 again", () => expect(reactivationDue("refunded", 1000, [500])).toBe(true));
+  it("does not require refund-based reactivation", () => expect(reactivationDue("refunded", 1000, [500])).toBe(false));
   it("only once: a paid activation after the refund settles it", () => expect(reactivationDue("refunded", 1000, [500, 2000])).toBe(false));
   it("an account that never took the refund is not charged again", () => expect(reactivationDue("active", null, [500])).toBe(false));
 });

@@ -64,7 +64,7 @@ ESTRATEGIAS DE AHORRO:
 - Bóvedas: aportan dólares a pools de intercambio y reciben parte de las comisiones de los intercambios. Bóvedas destacadas: Bitcoin, TRUMP, GTA6, DCTY.
 - Piloto Automático: si una posición sale de su rango unos minutos, la recentra automáticamente.
 - Doble o Nada: rondas de Sube/Baja de Bitcoin, Ethereum y Solana (5 min, 15 min, 4 h).
-- Comisiones: activación $5 la primera bóveda (reembolsable 90 días: si cierra todas sus bóvedas y retira todo su saldo por la venta de Coinbase en Billetera, se le devuelven los $5 y no paga tarifa de retiro; no aplica si transfirió a otra billetera, ni por otras vías de retiro; si vuelve, paga los $5 de nuevo sin reembolso; nunca garantiza capital ni ganancias), $0 por bóvedas adicionales, al reabrir una bóveda o mover dinero entre bóvedas; depósitos y cosecha de ganancias sin comisión por monto; retiros con tarifa escalonada según monto; intercambios y envíos gratis; Doble o Nada cobra 2% al cobrar el premio.
+- Comisiones: activación $5 la primera bóveda, $0 por bóvedas adicionales, al reabrir una bóveda o mover dinero entre bóvedas; depósitos y cosecha de ganancias sin comisión por monto; retiros con tarifa escalonada según monto; intercambios y envíos gratis; Doble o Nada cobra 2% al cobrar el premio.
 - Retiros: banco con Coinbase, dólares digitales a destinos compatibles, Venmo/PayPal con PYUSD y Cash App como Bitcoin desde Billetera.
 - Agregar fondos: desde Billetera, con Coinbase o recibiendo dólares digitales.
 - Secciones: Mi Portafolio, Bóvedas, Doble o Nada, Billetera, Guías, Blog, Invita y gana (programa de referidos).`;
