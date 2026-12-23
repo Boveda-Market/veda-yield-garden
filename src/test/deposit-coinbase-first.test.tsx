@@ -35,6 +35,20 @@ afterEach(() => { cleanup(); delete window.__lovableEvents; vi.restoreAllMocks()
 
 /** The «Depositar USDC» sheet must lead with the direct Coinbase purchase, clearly recommended. */
 describe("deposit USDC sheet", () => {
+  it("keeps fixed-amount shortcuts for a wallet with zero USDC", () => {
+    const vault = VAULTS.find((v) => v.id === "btc")!;
+    const setAmount = vi.fn();
+    render(<FirstDepositSteps vault={vault} amount="5" available={0n} reserve={3_800_000n} setAmount={setAmount} onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "$20" }));
+    expect(setAmount).toHaveBeenCalledExactlyOnceWith("20");
+  });
+  it("uses the same reserved percentage calculation in the funding card", () => {
+    const vault = VAULTS.find((v) => v.id === "btc")!;
+    const setAmount = vi.fn();
+    render(<FirstDepositSteps vault={vault} amount="25" available={20_000_000n} reserve={3_800_000n} setAmount={setAmount} onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "50%" }));
+    expect(setAmount).toHaveBeenCalledExactlyOnceWith("8.1");
+  });
   it("saves continuation only after a successful Coinbase checkout, bound to the same account and wallet", async () => {
     vi.mocked(getRealWallet).mockResolvedValueOnce({ success: true, data: { sol: "0", usdc: "0.59" } } as Awaited<ReturnType<typeof getRealWallet>>);
     vi.mocked(startCoinbaseBuy).mockResolvedValueOnce({ success: true, url: "https://pay.coinbase.com/test-buy" });

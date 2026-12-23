@@ -1,3 +1,11 @@
+/** Percent shortcuts leave the quoted reserve available; zero room never borrows from it. */
+export function depositPortion(available: bigint, reserve: bigint, percent: bigint): bigint {
+  const room = available - (reserve > 0n ? reserve : 0n);
+  const cap = room <= 0n ? 0n : room < 5_000_000_000n ? room : 5_000_000_000n;
+  const pct = percent < 0n ? 0n : percent > 100n ? 100n : percent;
+  return cap * pct / 100n;
+}
+
 /** Integer USDC budget: the desired deposit is never taken out of the operations reserve. */
 export function depositFunding(wanted: bigint, reserve: bigint, available: bigint) {
   const total = wanted + (reserve > 0n ? reserve : 0n);

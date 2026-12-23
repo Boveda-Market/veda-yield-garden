@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { TapAmount } from "@/components/ui/tap-amount";
 import { BuyUsdc } from "@/components/buy-usdc";
 import { useT } from "@/lib/i18n";
-import { decimalToUnits } from "@/lib/onboarding";
+import { decimalToUnits, unitsToDecimal } from "@/lib/onboarding";
 import { clearPendingDeposit, clearResumeDeposit } from "@/lib/resume-deposit";
 import { FIRST_DEPOSIT_PRESETS, firstDepositTotal } from "@/lib/first-deposit";
 import type { Vault } from "@/lib/vaults";
@@ -13,7 +13,7 @@ import { clearWalletJourney, readWalletJourney } from "@/lib/wallet-journey";
 import { DepositAutopilot } from "@/components/deposit-autopilot";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { OperationsReserveHelp } from "@/components/operations-reserve-help";
-import { depositFunding } from "@/lib/deposit-funding";
+import { depositFunding, depositPortion } from "@/lib/deposit-funding";
 
 const usd = (m: bigint) => `$${(Number(m) / 1e6).toFixed(2)}`;
 
@@ -52,8 +52,7 @@ export function FirstDepositSteps({ vault, amount, setAmount, reserve = 0n, avai
       <p className="font-display text-lg font-bold">{t("¿Con cuánto quieres comenzar en {v}?", { v: t(vault.name) })}</p>
       <div data-sofia="first-amount" className="grid gap-2 rounded-xl border border-border p-4">
         <TapAmount label={t("Cantidad ($)")} prefix="$" value={amount} onChange={(v) => setAmount(v.replace(/,/g, ".").replace(/[^\d.]/g, ""))} />
-        <div className="grid grid-cols-4 gap-2">{FIRST_DEPOSIT_PRESETS.map((v) => <Button key={v} type="button" size="sm" variant={amount === v ? "default" : "secondary"} onClick={() => setAmount(v)}>${v}</Button>)}</div>
-        <p className="text-xs text-muted-foreground">{t("Entre $0.50 y $5,000.")}</p>
+        <div className="grid grid-cols-4 gap-2">{available > 0n ? ([25n, 50n, 75n, 100n] as const).map((p) => <Button key={p.toString()} type="button" size="sm" variant="secondary" disabled={quoteState !== "ready"} onClick={() => setAmount(unitsToDecimal(depositPortion(available, reserve, p), 6))}>{p === 100n ? t("Máx") : `${p}%`}</Button>) : FIRST_DEPOSIT_PRESETS.map((v) => <Button key={v} type="button" size="sm" variant={amount === v ? "default" : "secondary"} onClick={() => setAmount(v)}>${v}</Button>)}</div>
       </div>
       {quoteState !== "ready" ? <ActivationQuoteWait loading={quoteState === "loading"} {...(onRetry ? { onRetry } : {})} /> : total != null && typed != null && <dl data-sofia="first-total" className="grid min-h-36 gap-2 rounded-xl bg-muted p-4 text-sm">
         <div className="flex justify-between"><dt className="text-muted-foreground">{t("Para tu bóveda")}</dt><dd className="tabular-nums">{usd(typed)}</dd></div>

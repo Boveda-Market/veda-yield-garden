@@ -42,7 +42,7 @@ import { ActivationQuoteWait, FirstDepositSteps, StepDots } from "@/components/f
 import { OperationsReserveHelp } from "@/components/operations-reserve-help";
 import { DepositAutopilot } from "@/components/deposit-autopilot";
 import { hasOwnFunds } from "@/lib/explore-state";
-import { beginCoinbaseDeposit, fundedDeposit } from "@/lib/deposit-funding";
+import { beginCoinbaseDeposit, fundedDeposit, depositPortion } from "@/lib/deposit-funding";
 import { FIRST_DEPOSIT_DEFAULT } from "@/lib/first-deposit";
 import { clearWalletJourney, readWalletJourney } from "@/lib/wallet-journey";
 
@@ -125,7 +125,7 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
     const fit = fitToBalance(typed, usdc);
     if (fit != null && fit !== typed) setAmount(microToText(fit));
   }, [busy, done, migrate, usdc, typed]);
-  const pick = (pct: bigint) => { if (usdc == null) return; const cap = usdc < MAX_MICRO ? usdc : MAX_MICRO; setAmount(microToText((cap * pct) / 100n)); };
+  const pick = (pct: bigint) => { if (usdc == null || (!migrate && isDlmmVault(vault.id) && activationQ.data == null)) return; setAmount(microToText(depositPortion(usdc, activationReserve, pct))); };
   const clean = (v: string) => { const s = v.replace(/,/g, ".").replace(/[^\d.]/g, ""); const [w, ...rest] = s.split("."); return rest.length ? `${w}.${rest.join("").slice(0, 6)}` : (w ?? ""); };
 
   // Activation on top when the balance covers it; new positions pay the vault market's fee on the swapped half.
@@ -184,12 +184,12 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
       <span className="font-display text-lg font-bold text-primary">{apr == null ? "—" : `${apr.toFixed(2)}% APR`}</span>
     </div>
     <div className="grid gap-2 rounded-xl border border-border p-4">
-      {wallet && <button type="button" disabled={busy || !usdc} onClick={() => pick(100n)} className="flex items-center justify-between rounded-lg bg-primary/10 px-3 py-2 text-left disabled:cursor-default"><span className="flex items-center gap-2 text-xs font-medium text-muted-foreground"><Wallet size={14} className="text-primary" />{t("Disponible para depositar")}</span><span className="font-display text-lg font-bold tabular-nums text-foreground">{usdc == null ? "…" : microToText(usdc)} <span className="text-xs font-semibold text-muted-foreground">$</span></span></button>}
+      {wallet && <button type="button" disabled={busy || !usdc || !activationReady} onClick={() => pick(100n)} className="flex items-center justify-between rounded-lg bg-primary/10 px-3 py-2 text-left disabled:cursor-default"><span className="flex items-center gap-2 text-xs font-medium text-muted-foreground"><Wallet size={14} className="text-primary" />{t("Disponible para depositar")}</span><span className="font-display text-lg font-bold tabular-nums text-foreground">{usdc == null || !activationReady ? "…" : microToText(depositPortion(usdc, activationReserve, 100n))} <span className="text-xs font-semibold text-muted-foreground">$</span></span></button>}
       <span className="text-xs text-muted-foreground">{t("Cantidad ($)")}</span>
       <div data-sofia="amount"><TapAmount label={t("Cantidad ($)")} prefix="$" value={amount} disabled={busy} onChange={(v) => setAmount(clean(v))} /></div>
-      {usdc === 0n || !wallet ? <div className="grid grid-cols-4 gap-2">{QUOTE_PRESETS.map((v) => <Button key={v} type="button" size="sm" variant={amount === v ? "default" : "secondary"} disabled={busy} onClick={() => setAmount(v)}>${v}</Button>)}</div> : <div className="grid grid-cols-4 gap-2">{([25n, 50n, 75n, 100n] as const).map((p) => <Button key={p.toString()} type="button" size="sm" variant="secondary" disabled={busy || !usdc} onClick={() => pick(p)}>{p === 100n ? t("Máx") : `${p}%`}</Button>)}</div>}
+      {usdc === 0n || !wallet ? <div className="grid grid-cols-4 gap-2">{QUOTE_PRESETS.map((v) => <Button key={v} type="button" size="sm" variant={amount === v ? "default" : "secondary"} disabled={busy} onClick={() => setAmount(v)}>${v}</Button>)}</div> : <div className="grid grid-cols-4 gap-2">{([25n, 50n, 75n, 100n] as const).map((p) => <Button key={p.toString()} type="button" size="sm" variant="secondary" disabled={busy || !usdc || !activationReady} onClick={() => pick(p)}>{p === 100n ? t("Máx") : `${p}%`}</Button>)}</div>}
       {wallet && usdc === 0n && ownFunds && <a href="/wallet?swap=SOL" className="text-xs font-semibold text-primary underline underline-offset-2">{t("Trajiste tus propias monedas: cámbialas a dólares en Billetera en un toque")}</a>}
-      <p className="text-xs text-muted-foreground">{migrate ? t("Traslado entre bóvedas: el detalle aparece antes de confirmar.") : t("Entre $0.50 y $5,000.")}</p>
+      {migrate && <p className="text-xs text-muted-foreground">{t("Traslado entre bóvedas: el detalle aparece antes de confirmar.")}</p>}
       {overBalance && <p role="alert" className="text-xs text-muted-foreground">{t("No tienes suficientes dólares para esta cantidad.")}</p>}
       {!busy && wallet && (overBalance || usdc === 0n) && <div className={hot ? "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-hot/40 bg-hot/10 p-3 text-xs" : "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/40 bg-primary/5 p-3 text-xs"}><span>{hot ? t("Estás a un paso de comenzar. Deposita dólares para entrar a la {v}.", { v: t(vault.name) }) : t("Estás a un paso de comenzar. Añade dólares y sigue aquí mismo.")}</span><BuyUsdc className="w-full" hot={hot} resume={{ vaultId: vault.id, amount: typed != null ? amount : "", ...(position ? { position } : {}), ...(migrate ? { migrate: true } : {}) }} fundingTotalMicro={typed != null && activationReady ? typed + activationReserve : undefined} needMicro={overBalance && typed != null && usdc != null ? typed - usdc : undefined} disabled={!activationReady} label={t("Continuar para depositar")} /></div>}
     </div>

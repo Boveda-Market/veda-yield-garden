@@ -1,5 +1,10 @@
 # Roadmap
 
+## Porcentajes del depósito Bitcoin
+- [x] Apartar reserva al calcular porcentajes; conservarlos en fondeo con USDC y quitar rango visible sin cambiar límites internos.
+- [x] 65 pruebas de depósito y reserva aprobadas, incluida permanencia en la tarjeta normal y regreso desde fondeo. Tarjeta real de fondeo con datos ilustrativos comprobada en 390/1280 px, ES/EN y Día/Noche; compilación correcta, sin mover fondos.
+- [ ] Recorrido en la cuenta yoelbass y publicación: requieren la sesión y autorización del usuario.
+
 ## Sincronización visible después de operaciones
 - [x] Velo continuo al abrir Mi Portafolio/Billetera, lecturas posteriores a la operación, posición esperada y totales listos; límite de un minuto.
 - [x] Reintentos solo de lectura y acotados, aviso tras el minuto, aislamiento por cuenta y salida al llegar los datos; 75 pruebas específicas pasan. Suite completa: 279 archivos y 1,631 pruebas; dos pruebas adicionales del recibo/commit visual verificadas después. Velo real comprobado con datos simulados en 390/1280 px, ES/EN, Día/Noche y movimiento reducido, incluido el aviso tras el límite; compilación correcta. Sin depósito real ni publicación.

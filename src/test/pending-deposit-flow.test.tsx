@@ -21,6 +21,27 @@ const vault = VAULTS.find(v => v.id === "btc")!;
 beforeEach(() => { state.balance = 18_418_243n; state.charge = 8_880_000n; state.allowed = true; state.pilot.mockClear(); state.submit.mockClear(); localStorage.clear(); resumeDepositInTab(); });
 afterEach(cleanup);
 describe("compact funded-deposit integration", () => {
+ it.each([["25%", "4.05"], ["50%", "8.1"], ["75%", "12.15"], ["Máx", "16.2"]])("keeps the normal deposit card after choosing %s with a missing reserve", (label, expected) => {
+  state.balance = 20_000_000n; state.charge = 3_800_000n;
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="1" onClose={() => {}} />);
+  fireEvent.click(screen.getByRole("button", { name: label }));
+  expect(screen.getByRole("textbox", { name: "Cantidad ($)" })).toHaveValue(expected);
+  expect(screen.getByText("Disponible para depositar")).toBeVisible();
+  expect(state.pilot).toHaveBeenLastCalledWith(expect.objectContaining({ amount: expected }));
+ });
+ it("keeps percentage shortcuts while funding and can return to the normal card with the reserved maximum", () => {
+  state.balance = 20_000_000n; state.charge = 3_800_000n;
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="25" onClose={() => {}} />);
+  expect(screen.getByRole("button", { name: "Continuar" })).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Máx" }));
+  expect(screen.getByRole("textbox", { name: "Cantidad ($)" })).toHaveValue("16.2");
+  expect(screen.getByText("Disponible para depositar")).toBeVisible();
+ });
+ it("does not allow percentage shortcuts before the reserve is quoted", () => {
+  state.balance = 20_000_000n; state.charge = undefined;
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="1" onClose={() => {}} />);
+  expect(screen.getByRole("button", { name: "Máx" })).toBeDisabled();
+ });
  it("uses the compact review and submits the original chosen amount for the existing activation fitter", () => {
   render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="10" resumed onClose={() => {}} />);
   expect(screen.getByText("≈ $9.52")).toBeVisible();

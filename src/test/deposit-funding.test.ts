@@ -1,7 +1,23 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { beginCoinbaseDeposit, canContinueCoinbaseDeposit, depositFunding, fundedDeposit, rememberCoinbaseDeposit } from "@/lib/deposit-funding";
+import { beginCoinbaseDeposit, canContinueCoinbaseDeposit, depositFunding, fundedDeposit, rememberCoinbaseDeposit, depositPortion } from "@/lib/deposit-funding";
 
 beforeEach(() => sessionStorage.clear());
+describe("deposit percentages after the operations reserve", () => {
+  it.each([[25n, 4_050_000n], [50n, 8_100_000n], [75n, 12_150_000n], [100n, 16_200_000n]])("picks %s percent without spending the $3.80 reserve", (pct, expected) => {
+    expect(depositPortion(20_000_000n, 3_800_000n, pct)).toBe(expected);
+    expect(expected + 3_800_000n).toBeLessThanOrEqual(20_000_000n);
+  });
+  it("uses the full balance when the reserve is already ready", () => {
+    expect(depositPortion(20_000_000n, 0n, 100n)).toBe(20_000_000n);
+  });
+  it("does not borrow from reserve when there is no deposit room", () => {
+    expect(depositPortion(590_000n, 3_800_000n, 100n)).toBe(0n);
+  });
+  it("caps deposit room after subtracting reserve and floors fractional micro-units", () => {
+    expect(depositPortion(6_000_000_000n, 3_800_000n, 100n)).toBe(5_000_000_000n);
+    expect(depositPortion(1_000_003n, 500_000n, 25n)).toBe(125_000n);
+  });
+});
 describe("Coinbase deposit funding", () => {
   it("quotes $5 plus $3.80 reserve less the existing $0.59, with a $2 cushion rounded up", () => {
     expect(depositFunding(5_000_000n, 3_800_000n, 590_000n)).toEqual({ total: 8_800_000n, missing: 8_210_000n, cushion: 2_000_000n, buy: 11_000_000n });
