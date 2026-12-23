@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { FundsKeptCard } from "@/components/funds-kept-card";
 import { Banknote, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,8 @@ import { WITHDRAWAL_DESTINATIONS } from "@/lib/withdrawal-destinations";
 import { StablecoinWithdraw } from "@/components/stablecoin-withdraw";
 import { WithdrawPicker, WithdrawBrandHeader, MoneyGuidesRow } from "@/components/withdraw-picker";
 import { CashAppBtc } from "@/components/cashapp-btc";
-import { CoinbaseSell, sellFlagActive } from "@/components/coinbase-sell";
+import { CoinbaseSell, clearSellFlag, resumableSell, sellFlagActive } from "@/components/coinbase-sell";
+import { coinbaseSellStatus } from "@/lib/coinbase-offramp.functions";
 import { MoneygramCash, useMoneygramAccess } from "@/components/moneygram-cash";
 
 import { SofiaGuide } from "./sofia-guide";
@@ -27,20 +29,37 @@ export function OfframpButton({ wallet, trial, trigger }: { wallet: string | nul
   const [kept, setKept] = useState(false);
   const [busy, setBusy] = useState(false);
   const [picking, setPicking] = useState(true);
-  const close = () => { setReady(false); setKept(false); setOpen(false); setPicking(true); };
+  const statusFn = useServerFn(coinbaseSellStatus);
+  const resumeVersion = useRef(0);
+  const close = () => { resumeVersion.current++; clearSellFlag(); setReady(false); setKept(false); setOpen(false); setPicking(true); };
   const onOpenChange = (o: boolean) => { if (o) { setOpen(true); return; } if (busy) return; if (ready && !kept) { setKept(true); return; } close(); };
   // Coming back from Coinbase: reopen the withdraw dialog so the signature request appears on its own.
   useEffect(() => {
     if (trial || !wallet) return;
     // Coinbase redirect lands on /wallet?cb_sell=1: open straight to the signature card.
     const q = new URLSearchParams(window.location.search);
-    // The app was closed while at Coinbase: reopening it continues at the confirmation instead of starting over.
-    if (sellFlagActive()) { setProvider("bank"); setPicking(false); setOpen(true); }
-    if (q.get("cb_sell") === "1") { q.delete("cb_sell"); window.history.replaceState(null, "", window.location.pathname + (q.size ? `?${q}` : "")); setProvider("bank"); setPicking(false); setOpen(true); }
-    const back = () => { if (document.visibilityState === "visible" && sellFlagActive()) { setProvider("bank"); setPicking(false); setOpen(true); } };
+    let stopped = false;
+    let checking = false;
+    const resume = async (redirect = false) => {
+      if (checking || (!redirect && !sellFlagActive())) return;
+      checking = true;
+      const version = resumeVersion.current;
+      const result = await statusFn().catch(() => null);
+      checking = false;
+      if (stopped || version !== resumeVersion.current) return;
+      // A browser flag is only a hint, never proof of a pending order for this account.
+      if (result?.success) {
+        clearSellFlag();
+        if (resumableSell(result.sell)) { setProvider("bank"); setPicking(false); setOpen(true); }
+      }
+    };
+    const redirected = q.get("cb_sell") === "1";
+    if (redirected) { q.delete("cb_sell"); window.history.replaceState(window.history.state, "", window.location.pathname + (q.size ? `?${q}` : "") + window.location.hash); }
+    void resume(redirected);
+    const back = () => { if (document.visibilityState === "visible") void resume(); };
     document.addEventListener("visibilitychange", back); window.addEventListener("focus", back);
-    return () => { document.removeEventListener("visibilitychange", back); window.removeEventListener("focus", back); };
-  }, [trial, wallet]);
+    return () => { stopped = true; document.removeEventListener("visibilitychange", back); window.removeEventListener("focus", back); };
+  }, [trial, wallet, statusFn]);
   const destination = WITHDRAWAL_DESTINATIONS.find((d) => d.id === provider);
   const cash = useMoneygramAccess(wallet, open && !trial).data?.available === true;
 

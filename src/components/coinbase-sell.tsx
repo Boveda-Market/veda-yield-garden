@@ -13,11 +13,12 @@ import { coinbaseSellStatus, startCoinbaseSell } from "@/lib/coinbase-offramp.fu
 
 export const SELL_FLAG = "boveda:cb-sell-pending";
 export const sellFlagActive = () => { try { const v = Number(localStorage.getItem(SELL_FLAG)); return v > 0 && Date.now() - v < 15 * 60_000; } catch { return false; } };
-const clearSellFlag = () => { try { localStorage.removeItem(SELL_FLAG); localStorage.removeItem("boveda:cb-sell-all"); } catch { /* ignore */ } };
+export const clearSellFlag = () => { try { localStorage.removeItem(SELL_FLAG); localStorage.removeItem("boveda:cb-sell-all"); } catch { /* ignore */ } };
 const DISMISSED_KEY = "boveda:cb-sell-dismissed";
 const readDismissed = (): string[] => { try { const v = JSON.parse(localStorage.getItem(DISMISSED_KEY) ?? "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(-20) : []; } catch { return []; } };
 const addDismissed = (id: string) => { try { localStorage.setItem(DISMISSED_KEY, JSON.stringify([...readDismissed().filter((x) => x !== id), id].slice(-20))); } catch { /* ignore */ } };
 type Sell = { id: string; toAddress: string; amount: string; fiat: string | null };
+export const resumableSell = (sell: Sell | null | undefined) => !!sell && !readDismissed().includes(sell.id) && solanaAddressSchema.safeParse(sell.toAddress).success && (toBaseUnits(sell.amount, "USDC") ?? 0n) > 0n;
 const fmt = (v: bigint) => (Number(v) / 1e6).toFixed(2);
 
 /** Coinbase-hosted sell: user picks bank/card at Coinbase, then signs one USDC transfer (+tiered fee) to Coinbase's deposit address. */
@@ -44,7 +45,7 @@ export function CoinbaseSell({ wallet, onReadyChange }: { wallet: string; onRead
   async function check() {
     if (phaseRef.current !== "idle" && phaseRef.current !== "waiting") return false;
     const s = await statusFn().catch(() => null);
-    if (s?.success && s.sell && s.sell.id !== dismissed.current && !readDismissed().includes(s.sell.id) && solanaAddressSchema.safeParse(s.sell.toAddress).success && toBaseUnits(s.sell.amount, "USDC")) {
+    if (s?.success && s.sell && s.sell.id !== dismissed.current && resumableSell(s.sell)) {
       if (timer.current) window.clearInterval(timer.current);
       setSell(s.sell); setPhase("ready"); autoSign.current = s.sell.id; return true;
     }
