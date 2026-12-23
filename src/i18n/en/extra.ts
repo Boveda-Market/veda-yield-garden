@@ -381,6 +381,7 @@ export const extra: Record<string, string> = {
   "Cancelaste la firma.": "You canceled the signature.",
   "La wallet no pudo firmar": "The wallet couldn't sign",
   "La red rechazó la operación": "The network rejected the transaction",
+  "Tu cuenta todavía se está conectando. Espera unos segundos y vuelve a confirmar.": "Your account is still connecting. Wait a few seconds and confirm again.",
   "No se pudo completar el retiro. Revisa tu saldo antes de intentarlo de nuevo.": "The withdrawal could not be completed. Check your balance before trying again.",
   "No se pudo preparar el cambio": "Couldn't prepare the swap",
   // Wallet

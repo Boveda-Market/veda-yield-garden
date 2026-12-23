@@ -2,7 +2,7 @@ import { CARD_MIN_USD, GAS_TOP_UP_SOL } from "@/lib/onboarding";
 import { useT } from "@/lib/i18n";
 import { installBufferPolyfill } from "@/lib/buffer-polyfill";
 import { installPrivyApiFallback } from "@/lib/privy-api-fallback";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { setPrivyTokenGetter } from "@/lib/privy-token";
 import { sessionWalletAddress, SOLANA_CREATE_ON_LOGIN } from "@/lib/session-wallet";
 import { showBeginnerGuides } from "@/lib/advanced-wallet";
@@ -135,9 +135,20 @@ function SessionBridge({ children }: { children: ReactNode }) {
     document.addEventListener("visibilitychange", onVis); window.addEventListener("pageshow", onVis);
     return () => { clearTimeout(id); document.removeEventListener("visibilitychange", onVis); window.removeEventListener("pageshow", onVis); };
   }, [authenticated, queryClient]);
+  // After a full page load (e.g. returning from Coinbase) the signer can arrive a few seconds after the screen: wait for it instead of failing.
+  const signerState = useRef({ authenticated, wallets, walletAddress });
+  signerState.current = { authenticated, wallets, walletAddress };
+  const waitForSigner = async () => {
+    for (let i = 0; ; i++) {
+      const now = signerState.current;
+      const found = now.authenticated ? now.wallets.find((candidate) => candidate.address === now.walletAddress) : undefined;
+      if (found) return found;
+      if (i >= 48) throw new Error(t("Tu cuenta todavía se está conectando. Espera unos segundos y vuelve a confirmar."));
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  };
   const sendRaw = async (transaction: Uint8Array): Promise<string> => {
-      const wallet = wallets.find((candidate) => candidate.address === walletAddress);
-      if (!authenticated || !wallet) throw new Error(t("Conecta una wallet de Solana"));
+      const wallet = await waitForSigner();
       // Sign first, then broadcast from the browser, so each stage fails with its own clear message.
       let signed: Uint8Array;
       try {
@@ -219,8 +230,7 @@ function SessionBridge({ children }: { children: ReactNode }) {
     },
     signOnly: async (transaction, opts) => {
       guard();
-       const wallet = wallets.find((candidate) => candidate.address === walletAddress);
-      if (!authenticated || !wallet) throw new Error(t("Conecta una wallet de Solana"));
+      const wallet = await waitForSigner();
       try { return (await signTransaction({ transaction, wallet, chain: "solana:mainnet", options: { uiOptions: { showWalletUIs: false } } })).signedTransaction; }
       catch (e) {
         if (e instanceof Error && /reject|cancel|exited/i.test(e.message)) throw new Error(t("Cancelaste la firma."));
