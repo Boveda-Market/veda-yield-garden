@@ -115,7 +115,7 @@ it("retries on its own while the account is still connecting", async () => {
   expect(m.sign).toHaveBeenCalledTimes(2);
   expect(screen.queryByRole("alert")).toBeNull();
 });
-it("never resends on its own after a network failure; it offers a retry instead", async () => {
+it("never creates another payment after an uncertain broadcast failure", async () => {
   m.status.mockResolvedValue({ success: true, sell: { id: "fail", toAddress: wallet, amount: "4.75", fiat: null } });
   m.sign.mockRejectedValueOnce(new Error("La red rechazó la operación"));
   render(<CoinbaseSell wallet={wallet} />);
@@ -124,4 +124,13 @@ it("never resends on its own after a network failure; it offers a retry instead"
   fireEvent.click(retry);
   await screen.findByText("¡Listo! El dinero llegará a tu saldo de Coinbase.");
   expect(m.sign).toHaveBeenCalledTimes(2);
+});
+it("automatically retries temporary preparation failure before requesting one signature", async () => {
+  m.status.mockResolvedValue({ success: true, sell: { id: "prepare-retry", toAddress: wallet, amount: "4.75", fiat: null } });
+  m.transfer.mockRejectedValueOnce(new Error("Failed to fetch"));
+  render(<CoinbaseSell wallet={wallet} />);
+  await waitFor(() => expect(screen.getByText("¡Listo! El dinero llegará a tu saldo de Coinbase.")).toBeInTheDocument(), { timeout: 2500 });
+  expect(m.transfer).toHaveBeenCalledTimes(2);
+  expect(m.sign).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
 });

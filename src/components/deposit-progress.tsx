@@ -14,7 +14,7 @@ export function DepositProgress({ stage, text, steps: custom, label }: { stage: 
       {steps.map((label, i) => {
         const done = i + 1 < stage, active = i + 1 === stage;
         return <li key={label} aria-current={active ? "step" : undefined}>
-          <div aria-hidden="true" className={`h-2 overflow-hidden rounded-full ${done ? "bg-primary" : active ? "bg-primary/60 motion-safe:animate-pulse" : "bg-primary/10"}`} />
+          <div aria-hidden="true" className={`relative h-2 overflow-hidden rounded-full ${done ? "bg-primary" : active ? "bg-primary/40 wait-bar" : "bg-primary/10"}`} />
           <span className={`mt-2 flex items-center gap-1 text-[10px] font-medium ${active || done ? "text-primary" : "text-muted-foreground"}`}>
             {done && <Check aria-hidden="true" size={12} className="shrink-0" />}{label}
           </span>

@@ -18,6 +18,7 @@ export function ProgressSteps({ steps, current, label }: { steps: string[]; curr
   const t = useT();
   return <div aria-label={label} className="grid gap-1">
     <FlowSteps current={2} />
+    <div aria-hidden="true" className="wait-bar relative my-1 h-1.5 overflow-hidden rounded-full bg-primary/20" />
     <p className="text-center text-[11px] text-muted-foreground">{steps[current - 1] ?? ""}{steps.length > 1 ? ` · ${t("{n} de {m}", { n: String(Math.min(current, steps.length)), m: String(steps.length) })}` : ""}</p>
   </div>;
 }

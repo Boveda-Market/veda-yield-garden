@@ -117,7 +117,7 @@ export function ActivationCardView({ stage, onActivate, onAddFunds, onOpenVault,
     <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary"><Loader2 size={14} className="animate-spin motion-reduce:animate-none" />{t("Un momento")}</p>
     <h2 className="mt-2 font-display text-xl font-semibold">{t("Preparando tu cuenta…")}</h2>
     <p className="mt-1 text-sm leading-6 text-foreground/85">{t("Estamos dejando lista tu reserva de operaciones. Esto toma solo unos segundos…")}</p>
-    <div className="mt-4 h-2 overflow-hidden rounded-full bg-primary/15"><div className="h-full w-2/3 animate-pulse rounded-full bg-primary motion-reduce:animate-none" /></div>
+    <div className="wait-bar relative mt-4 h-2 overflow-hidden rounded-full bg-primary/30" />
   </section>;
   if (stage.kind === "done") return <section aria-label={t("Cuenta lista")} role="status" className="rounded-2xl border border-primary/40 bg-primary/10 p-5">
     <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary"><CheckCircle2 size={14} />{t("Completado")}</p>

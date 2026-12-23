@@ -430,6 +430,9 @@ html.boveda-returning .boveda-returning-cover { display: contents; }
 .zone-sweep { animation: zone-sweep 3.2s ease-in-out infinite; }
 
 /* Looping neon sweep for short "syncing" placeholders. */
+@keyframes wait-sheen { from { transform: translateX(-120%); } to { transform: translateX(350%); } }
+.wait-bar::after { content: ""; position: absolute; inset: 0; width: 40%; border-radius: inherit; background: linear-gradient(90deg, transparent, var(--primary), color-mix(in oklab, var(--primary-foreground) 65%, var(--primary)), transparent); animation: wait-sheen 1.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .wait-bar::after { animation: none; transform: translateX(70%); } }
 @keyframes sync-sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
 .sync-sweep { width: 40%; background-image: linear-gradient(90deg, transparent, var(--primary), transparent); box-shadow: 0 0 8px var(--primary); animation: sync-sweep 1.3s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .sync-sweep { animation: none; width: 60%; } }

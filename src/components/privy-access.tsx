@@ -12,6 +12,7 @@ import { AUTOPILOT_POLICY_ID, AUTOPILOT_SIGNER_ID } from "@/lib/autopilot";
 import { useUpdateEmail } from "@privy-io/react-auth/ui";
 import { toSolanaWalletConnectors, useCreateWallet, useExportWallet, useImportWallet, useFundWallet, useSignMessage, useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
 import { validateImportKey } from "@/lib/wallet-import";
+import { retryTemporary } from "@/lib/safe-send-retry";
 import bs58 from "bs58";
 import { createSolanaRpc, createSolanaRpcSubscriptions, type Base64EncodedWireTransaction } from "@solana/kit";
 import { useQueryClient } from "@tanstack/react-query";
@@ -161,7 +162,8 @@ function SessionBridge({ children }: { children: ReactNode }) {
       try {
         const base64 = btoa(Array.from(signed, (b) => String.fromCharCode(b)).join("")) as Base64EncodedWireTransaction;
         const rpc = solanaRpcs["solana:mainnet"].rpc;
-        const sig = await rpc.sendTransaction(base64, { encoding: "base64", preflightCommitment: "confirmed" }).send();
+        // A lost response may still mean success: retry the exact signed payload, never a new payment/signature.
+        const sig = await retryTemporary(() => rpc.sendTransaction(base64, { encoding: "base64", preflightCommitment: "confirmed" }).send());
         // Busy network: a single send can be dropped silently. Re-send the same signed bytes until it lands or expires.
         void (async () => {
           for (let i = 0; i < 14; i++) {

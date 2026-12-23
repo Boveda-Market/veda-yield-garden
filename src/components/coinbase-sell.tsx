@@ -13,6 +13,7 @@ import { coinbaseSellStatus, startCoinbaseSell } from "@/lib/coinbase-offramp.fu
 import { DepositProgress } from "@/components/deposit-progress";
 import { CoinbaseAmount } from "@/components/coinbase-amount";
 import { coinbaseAmountText, coinbaseAmountUnits, maxCoinbaseAmount } from "@/lib/coinbase-amount";
+import { retryTemporary } from "@/lib/safe-send-retry";
 
 export const SELL_FLAG = "boveda:cb-sell-pending";
 export const sellFlagActive = () => { try { const v = Number(localStorage.getItem(SELL_FLAG)); return v > 0 && Date.now() - v < 15 * 60_000; } catch { return false; } };
@@ -105,7 +106,9 @@ export function CoinbaseSell({ wallet, reserveUsd, onReadyChange }: { wallet: st
     try {
       for (let attempt = 0; ; attempt++) {
         try {
-          const s = await signAndSend(await buildTransfer({ from: wallet, to: sell.toAddress, asset: "USDC", amount: units, fee })); paid.current = sell.id; addDismissed(sell.id); setSig(s); setPhase("done"); clearSellFlag(); unhold(); if (fee > 0n) void reportAffiliate(s, "withdraw");
+          // Preparation can safely retry because no signature or broadcast has happened yet.
+          const transaction = await retryTemporary(() => buildTransfer({ from: wallet, to: sell.toAddress, asset: "USDC", amount: units, fee }));
+          const s = await signAndSend(transaction); paid.current = sell.id; addDismissed(sell.id); setSig(s); setPhase("done"); clearSellFlag(); unhold(); if (fee > 0n) void reportAffiliate(s, "withdraw");
           return;
         } catch (e) {
           // Only a signer that never connected is retried on its own: nothing was signed or sent in that case.

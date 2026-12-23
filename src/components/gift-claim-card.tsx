@@ -25,7 +25,7 @@ function GiftProgressBar({ value, text, label }: { value: number; text: string; 
         aria-valuenow={value}
       >
         <div
-          className="h-full rounded-full bg-primary transition-[width] duration-700 ease-out motion-reduce:transition-none"
+          className={`relative h-full overflow-hidden rounded-full bg-primary transition-[width] duration-700 ease-out motion-reduce:transition-none ${value < 100 ? "wait-bar" : ""}`}
           style={{ width: `${value}%` }}
         />
       </div>
