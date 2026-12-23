@@ -1,0 +1,51 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+const state = vi.hoisted(() => ({ balance: 18_418_243n as bigint | undefined, charge: 8_880_000n as bigint | undefined, allowed: true, pilot: vi.fn(), submit: vi.fn() }));
+vi.mock("@tanstack/react-start", async (original) => ({ ...(await original<object>()), useServerFn: (fn: unknown) => fn }));
+vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn(), Link: () => null }));
+vi.mock("@tanstack/react-query", async (original) => ({ ...(await original<object>()), useQuery: ({ queryKey }: { queryKey: string[] }) => ({ data: queryKey[0] === "my-wallet" ? state.balance == null ? undefined : { usdc: state.balance, sol: 0n } : queryKey[0] === "dexscreener-pool-stats" ? {} : { feePct: 0.1 }, isPending: state.balance == null, isError: false, refetch: vi.fn() }) }));
+vi.mock("@/lib/session-host", () => ({ useHostedSession: () => null }));
+vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ beginnerGuides: true, autopilot: {}, walletAddress: "wallet" }) }));
+vi.mock("@/hooks/use-real-wallet", () => ({ useRealWallet: () => ({ data: undefined }) }));
+vi.mock("@/hooks/use-activation-quote", () => ({ useActivationQuote: () => ({ data: state.charge == null ? undefined : { charge: state.charge, fee: 5_000_000n }, isPending: state.charge == null, isFetching: false, refetch: vi.fn() }) }));
+vi.mock("@/components/sofia-guide", () => ({ SofiaGuide: ({ children }: { children: import("react").ReactNode }) => <div>{children}</div> }));
+vi.mock("@/lib/back-close", () => ({ BackToClose: () => null }));
+vi.mock("@/components/range-alerts-gate", () => ({ RangeAlertsGate: () => null }));
+vi.mock("@/components/deposit-autopilot", async () => { const { useEffect } = await import("react"); return { DepositAutopilot: ({ onAuthorizedChange }: { onAuthorizedChange: (v: boolean) => void }) => { useEffect(() => onAuthorizedChange(state.allowed), [onAuthorizedChange]); return null; } }; });
+vi.mock("@/components/pilot-deposit", () => ({ PilotDeposit: (props: { amount: string; disabled: boolean; confirmLabel: string }) => { state.pilot(props); return <button disabled={props.disabled} onClick={() => state.submit(props.amount)}>{props.confirmLabel || "Confirmar y depositar"}</button>; } }));
+import { DepositSimulation } from "@/components/deposit-simulation";
+import { VAULTS } from "@/lib/vaults";
+const vault = VAULTS.find(v => v.id === "btc")!;
+beforeEach(() => { state.balance = 18_418_243n; state.charge = 8_880_000n; state.allowed = true; state.pilot.mockClear(); state.submit.mockClear(); localStorage.clear(); });
+afterEach(cleanup);
+describe("compact funded-deposit integration", () => {
+ it("uses the compact review and submits the original chosen amount for the existing activation fitter", () => {
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="10" resumed onClose={() => {}} />);
+  expect(screen.getByText("≈ $9.52")).toBeVisible();
+  expect(screen.queryByText("Disponible para depositar")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Autorizar depósito" }));
+  expect(state.submit).toHaveBeenCalledExactlyOnceWith("10");
+ });
+ it.each(["balance", "quote", "permission"])("blocks authorization while %s is missing", (missing) => {
+  if (missing === "balance") state.balance = undefined;
+  if (missing === "quote") state.charge = undefined;
+  if (missing === "permission") state.allowed = false;
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="10" resumed onClose={() => {}} />);
+  const button = screen.getByRole("button", { name: "Autorizar depósito" });
+  expect(button).toBeDisabled(); fireEvent.click(button);
+  expect(state.submit).not.toHaveBeenCalled();
+  if (missing !== "permission") expect(screen.queryByText("≈ $9.52")).not.toBeInTheDocument();
+ });
+ it("allows amount editing without losing the selected vault", () => {
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="10" resumed onClose={() => {}} />);
+  fireEvent.click(screen.getByRole("button", { name: "Cambiar monto" }));
+  expect(screen.getByText("Disponible para depositar")).toBeVisible();
+  expect(screen.queryByText("Tu dinero ya está en Billetera")).not.toBeInTheDocument();
+ });
+ it("does not submit when the person chooses not now", () => {
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="10" resumed onClose={() => {}} />);
+  fireEvent.click(screen.getByRole("button", { name: "Ahora no" }));
+  expect(screen.queryByRole("button", { name: "Autorizar depósito" })).not.toBeInTheDocument();
+  expect(state.submit).not.toHaveBeenCalled();
+ });
+});

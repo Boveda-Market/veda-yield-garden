@@ -1,5 +1,10 @@
 # Roadmap
 
+## Depósito pendiente compacto
+- [x] Tarjeta compacta al regresar del fondeo: monto estimado real, desglose, autorización, cambio de monto y Ahora no; permisos conservados.
+- [x] 52 pruebas aprobadas; tarjeta aislada con datos ilustrativos comprobada sin desplazamiento en 360×740, 393×852 y 1280×1800, ES/EN y Día/Noche. Compilación correcta.
+- [ ] Recorrido real: requiere la sesión y autorización del usuario; no mover fondos en la verificación.
+
 ## Tarjeta de depósito: cotización e indicador
 - [x] Esperar la cotización completa de activación y reserva, sin mostrar un total parcial; carga, bloqueo de Continuar, total completo y reintento comprobados en pruebas.
 - [x] Quitar el indicador verde de piloto automático en la tarjeta, conservando su autorización y funcionamiento; 22 pruebas pasan y compilación correcta.

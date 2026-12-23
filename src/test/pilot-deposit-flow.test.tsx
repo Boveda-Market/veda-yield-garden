@@ -18,6 +18,17 @@ afterEach(cleanup);
 beforeEach(() => { vi.resetAllMocks(); mocks.prepare.mockResolvedValue({ success: true, prepared: { transaction: "AQID" } }); mocks.sign.mockResolvedValue("signature"); mocks.status.mockResolvedValue({ status: "confirmed" }); });
 
 describe("selectable Real deposit review", () => {
+  it("keeps authorization disabled until the pending quote and permissions are ready", async () => {
+    const view = render(<PilotDeposit vaultId="btc" amount="10" disabled confirmLabel="Autorizar depósito" onBusyChange={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Autorizar depósito" }));
+    expect(mocks.prepare).not.toHaveBeenCalled();
+    expect(mocks.sign).not.toHaveBeenCalled();
+    view.rerender(<PilotDeposit vaultId="btc" amount="10" confirmLabel="Autorizar depósito" onBusyChange={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Autorizar depósito" }));
+    await screen.findByText("Depósito confirmado en la red (confirmado).");
+    expect(mocks.prepare).toHaveBeenCalledExactlyOnceWith({ data: { wallet: FEE_WALLET, vaultId: "btc", amount: "10" } });
+    expect(mocks.sign).toHaveBeenCalledTimes(1);
+  });
   it("prepares the reviewed 5,000 USDC and signs only after simulation succeeds", async () => {
     render(<PilotDeposit vaultId="sol" amount="5000" onBusyChange={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: /depositar/i }));

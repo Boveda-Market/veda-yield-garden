@@ -7,7 +7,7 @@ import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { setTelegramAlertKind, setTelegramAlerts, startTelegramLink, telegramLinkStatus, type TelegramLinkStatus } from "@/lib/telegram-alerts.functions";
 
 /** Range vaults only earn when rebalanced on time: make sure Telegram range alerts are on, in one tap. */
-export function RangeAlertsGate() {
+export function RangeAlertsGate({ compact = false }: { compact?: boolean }) {
   const t = useT();
   const session = useBovedaSession();
   const status = useServerFn(telegramLinkStatus), start = useServerFn(startTelegramLink), set = useServerFn(setTelegramAlerts), setKind = useServerFn(setTelegramAlertKind);
@@ -36,6 +36,7 @@ export function RangeAlertsGate() {
   };
   if (s.linked && s.enabled && !s.muted.includes("range")) return <p role="status" className="flex items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 p-3 text-sm font-medium text-primary"><CheckCircle2 size={16} className="shrink-0" />{t("Alertas de Telegram activas")}</p>;
   if (s.linked) return <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 p-3 text-sm"><p className="font-medium text-muted-foreground">{t("Alertas de Telegram en pausa")}</p><Button size="sm" variant="secondary" disabled={busy} onClick={() => void enable()}><BellRing size={16} />{t("Reactivar")}</Button></div>;
+  if (compact) return <Button size="sm" variant="secondary" disabled={busy} onClick={() => void connect()}><Send size={15} />{waiting ? t("Esperando confirmación en Telegram…") : t("Conectar Telegram")}</Button>;
   return <div className="grid gap-2 rounded-xl border border-border bg-muted/40 p-3 text-sm">
     <p className="flex items-center gap-2 font-semibold"><Send size={15} className="text-primary" />{t("Mantente informado al instante")}</p>
     <p className="text-muted-foreground">{t("Recibe las novedades de tu bóveda y tus ganancias directamente en Telegram.")}</p>

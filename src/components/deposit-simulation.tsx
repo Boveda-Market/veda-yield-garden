@@ -18,6 +18,8 @@ import { ActionSheetContent } from "@/components/ui/action-sheet";
 import { openVaultPosition, simulationDisplay } from "@/lib/deposit-simulation";
 import type { Vault } from "@/lib/vaults";
 import { PilotDeposit } from "@/components/pilot-deposit";
+import { PendingDepositQuote } from "@/components/pending-deposit-quote";
+import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { clearResumeDeposit, clearPendingDeposit, peekPendingDeposit, peekResumeDeposit, savePendingDeposit, RESUME_MAX_MS } from "@/lib/resume-deposit";
 import { notify } from "@/lib/notify";
 import { BuyUsdc } from "@/components/buy-usdc";
@@ -59,6 +61,11 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
   const [done, setDone] = useState(false);
   const [kept, setKept] = useState(false);
   const [login, setLogin] = useState(false);
+  const [editPending, setEditPending] = useState(false);
+  const [pendingPermission, setPendingPermission] = useState(false);
+  const bovedaSession = useBovedaSession();
+  const pendingPermissionRequired = bovedaSession.beginnerGuides === true && !!bovedaSession.autopilot;
+  const compactPending = resumed && !migrate && !!wallet && !editPending;
   const openedAt = useRef(Date.now());
   const session = useHostedSession();
   useEffect(() => {
@@ -127,21 +134,22 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
   const step3 = resumed && !done && usdc != null && usdc > 0n;
   // Wallet with no dollars (new or registered): guided 3 steps instead of a "not enough balance" card.
   const ownFunds = hasOwnFunds(balances.data?.sol);
-  const firstFund = !!wallet && usdc === 0n && !ownFunds && !migrate && !done && !busy;
+  const firstFund = !!wallet && usdc === 0n && !ownFunds && !migrate && !done && !busy && !resumed;
   useEffect(() => { if (firstFund && !amount) setAmount(FIRST_DEPOSIT_DEFAULT); }, [firstFund]); // eslint-disable-line react-hooks/exhaustive-deps
   const closeFirst = () => { onClose(); if (typeof window !== "undefined" && window.location.pathname !== "/wallet" && window.location.pathname !== "/en/wallet") void navigateTo({ to: "/wallet" }); };
   return <Dialog open onOpenChange={(open) => { if (open || busy) return; if (step3 && !kept) { clearResumeDeposit(); setKept(true); } else if (firstFund) closeFirst(); else onClose(); }}><ActionSheetContent closeLabel={t("Cerrar")} className={hot && !kept ? `border-hot/40 shadow-[var(--shadow-hot)] ${vaultSkin(vault.id)}` : undefined}>
-    <SofiaGuide reserveClose steps={DEPOSIT_STEPS.filter((step) => !step.portfolio)} stage={firstFund ? "first-fund" : "deposit"} autoStart={vault.id === "btc" && Boolean(wallet) && readWalletJourney() === "deposit"} blocked={busy || done || kept || migrate || firstFund}>
+    <SofiaGuide className={compactPending ? "grid gap-2" : "space-y-3"} reserveClose steps={DEPOSIT_STEPS.filter((step) => !step.portfolio)} stage={firstFund ? "first-fund" : "deposit"} autoStart={vault.id === "btc" && Boolean(wallet) && readWalletJourney() === "deposit"} blocked={busy || done || kept || migrate || firstFund || compactPending}>
     {kept ? <FundsKeptCard amountMicro={usdc} onDone={onClose} /> : firstFund ? <><DialogTitle>{t("Depositar ·")} {t(vault.name)}</DialogTitle><DialogDescription className="sr-only">{t("Elige cuánto quieres depositar y confirma.")}</DialogDescription><FirstDepositSteps vault={vault} amount={amount} setAmount={setAmount} fee={activationFee} reserve={activationReserve} quoteState={activationReady ? "ready" : activationPending || activationQ.isFetching ? "loading" : "error"} onRetry={retryActivation} onClose={closeFirst} /></> : <>
-    {step3 && <StepDots step={3} />}
-    {showBanner && <HotBanner vault={vault} className="-mx-5 -mt-2 rounded-t-3xl pr-14 sm:-mx-6 sm:-mt-6">
+    {step3 && !compactPending && <StepDots step={3} />}
+    {showBanner && !compactPending && <HotBanner vault={vault} className="-mx-5 -mt-2 rounded-t-3xl pr-14 sm:-mx-6 sm:-mt-6">
       <span className="flex items-center gap-1 rounded-full bg-hot-surface/70 px-2 py-0.5 text-[10px] font-bold uppercase"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live shadow-[0_0_6px_var(--live)] motion-reduce:animate-none" />{t("En vivo")}</span>
     </HotBanner>}
-    <DialogTitle className={done || showBanner ? "sr-only" : undefined}>{migrate ? t("Cambiar a {v}", { v: t(vault.name) }) : <>{position ? t("Depositar más ·") : t("Depositar ·")}{" "}{t(vault.name)}</>}</DialogTitle>
-    <DialogDescription className={done ? "sr-only" : undefined}>{migrate ? t("Depositamos en la nueva bóveda lo que moviste.") : t("Elige cuánto quieres depositar y confirma.")}</DialogDescription>
+    <DialogTitle className={done || showBanner || compactPending ? "sr-only" : undefined}>{migrate ? t("Cambiar a {v}", { v: t(vault.name) }) : <>{position ? t("Depositar más ·") : t("Depositar ·")}{" "}{t(vault.name)}</>}</DialogTitle>
+    <DialogDescription className={done || compactPending ? "sr-only" : undefined}>{migrate ? t("Depositamos en la nueva bóveda lo que moviste.") : t("Elige cuánto quieres depositar y confirma.")}</DialogDescription>
+    {compactPending && !done && !busy && <PendingDepositQuote vault={vault} balance={balances.isError ? undefined : usdc} quote={activationReady && usdc != null && usdc > 0n && !balances.isError ? quote : null} loading={balances.isPending || activationPending || activationQ.isFetching} onRetry={() => { void balances.refetch(); retryActivation(); }} />}
     {migrate && !done && <MoveSteps current={2} to={t(vault.name)} />}
     {migrate && !done && <p className="text-center font-display text-3xl font-bold tabular-nums">${amount || "—"}</p>}
-    {!done && !migrate && <>
+    {!done && !migrate && !compactPending && <>
     <div className={hot ? "flex items-center justify-between rounded-xl border border-hot/30 bg-hot-surface p-3 text-sm text-hot-foreground" : "flex items-center justify-between rounded-xl bg-muted p-3 text-sm"}>
       <span className={hot ? "text-xs font-semibold uppercase tracking-wide text-hot-muted" : "text-muted-foreground"}>{t("Intereses estimados")}</span>
       <span className="font-display text-lg font-bold text-primary">{apr == null ? "—" : `${apr.toFixed(2)}% APR`}</span>
@@ -179,11 +187,12 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
     </dl>}
     {!position && !migrate && <p role="note" className="rounded-xl border border-border p-3 text-xs leading-5 text-muted-foreground">{t("Tu capital se combina con la otra moneda de la bóveda y su valor fluctuará con el precio de mercado, mientras acumulas intereses en cada operación.")} <a href="/faq#vaults-fluctuation" className="underline">{t("¿Por qué cambia mi balance?")}</a></p>}
     </>}
-    {!done && !migrate && isDlmmVault(vault.id) && <><DepositAutopilot hideStatus /><RangeAlertsGate /></>}
+    {!done && !migrate && isDlmmVault(vault.id) && <><DepositAutopilot hideStatus authorization={resumed && pendingPermissionRequired} onAuthorizedChange={setPendingPermission} /><RangeAlertsGate compact={compactPending} /></>}
     {/* First vault only (first-account activation fee quoted): keep the one-tap promise in view right above the confirm button. */}
-    {!done && !busy && !position && !migrate && activationQ.data?.fee === ACTIVATION_FEE_MICRO && <OneTapNote />}
-    <div data-sofia="confirm" data-sheet-actions={done ? undefined : ""} className={done ? undefined : "sticky -bottom-5 z-10 -mx-5 -mb-5 grid gap-2 border-t border-border bg-background/95 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6"}>{wallet ? <PilotDeposit usdc={usdc} autoStart={migrate} vaultId={vault.id} amount={amount} position={position} migrate={migrate} onBusyChange={setBusy} onAmountFit={setAmount} onClose={onClose} onDoneChange={setDone} /> : <><div className="grid grid-cols-[auto_1fr] gap-2"><Button type="button" variant="outline" size="lg" onClick={() => { clearPendingDeposit(); clearResumeDeposit(); onClose(); }}>{t("Cancelar")}</Button><Button type="button" className="w-full" size="lg" disabled={!quote || typed == null || typed < 500_000n || typed > MAX_MICRO} onClick={() => { savePendingDeposit({ vaultId: vault.id, amount }); setLogin(true); }}>{t("Confirmar")}</Button></div><p className="text-center text-xs text-muted-foreground">{t("Esta es la cotización de una cuenta nueva. Al entrar te traemos de vuelta aquí.")}</p><LoginSheet open={login} onOpenChange={setLogin} title={t("Entra para confirmar tu depósito")} body={t("Al entrar te llevamos directo a {v} para depositar.", { v: t(vault.name) })} /></>}</div>
-    {step3 && !busy && <Button type="button" variant="ghost" className="w-full" onClick={() => { clearResumeDeposit(); setKept(true); }}>{t("Cancelar")}</Button>}
+    {!done && !busy && !position && !migrate && !compactPending && activationQ.data?.fee === ACTIVATION_FEE_MICRO && <OneTapNote />}
+    <div data-sofia="confirm" data-sheet-actions={done ? undefined : ""} className={done ? undefined : compactPending ? "sticky bottom-0 z-10 grid gap-2 border-t border-border bg-background/95 pt-3" : "sticky -bottom-5 z-10 -mx-5 -mb-5 grid gap-2 border-t border-border bg-background/95 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6"}>{wallet ? <PilotDeposit {...(compactPending ? { confirmLabel: t("Autorizar depósito") } : {})} disabled={resumed && !migrate && (!activationReady || balances.isError || usdc == null || usdc <= 0n || !quote || quote.net < 500_000n || (pendingPermissionRequired && !pendingPermission))} usdc={usdc} autoStart={migrate} vaultId={vault.id} amount={amount} position={position} migrate={migrate} onBusyChange={setBusy} onAmountFit={setAmount} onClose={onClose} onDoneChange={setDone} /> : <><div className="grid grid-cols-[auto_1fr] gap-2"><Button type="button" variant="outline" size="lg" onClick={() => { clearPendingDeposit(); clearResumeDeposit(); onClose(); }}>{t("Cancelar")}</Button><Button type="button" className="w-full" size="lg" disabled={!quote || typed == null || typed < 500_000n || typed > MAX_MICRO} onClick={() => { savePendingDeposit({ vaultId: vault.id, amount }); setLogin(true); }}>{t("Confirmar")}</Button></div><p className="text-center text-xs text-muted-foreground">{t("Esta es la cotización de una cuenta nueva. Al entrar te traemos de vuelta aquí.")}</p><LoginSheet open={login} onOpenChange={setLogin} title={t("Entra para confirmar tu depósito")} body={t("Al entrar te llevamos directo a {v} para depositar.", { v: t(vault.name) })} /></>}</div>
+    {compactPending && !busy && !done && <div className="grid grid-cols-2 gap-2"><Button type="button" variant="ghost" onClick={() => setEditPending(true)}>{t("Cambiar monto")}</Button><Button type="button" variant="ghost" onClick={() => { clearResumeDeposit(); clearPendingDeposit(); setKept(true); }}>{t("Ahora no")}</Button></div>}
+    {step3 && !compactPending && !busy && !done && <Button type="button" variant="ghost" className="w-full" onClick={() => { clearResumeDeposit(); setKept(true); }}>{t("Cancelar")}</Button>}
     </>}
   </SofiaGuide></ActionSheetContent></Dialog>;
 }
