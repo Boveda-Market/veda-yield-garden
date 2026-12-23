@@ -44,11 +44,11 @@ function Body({ en }: { en: boolean }) { return <>
 
   <h2>{en ? "Build your plan in 3 steps" : "Crea tu plan en 3 pasos"}</h2>
   <Checklist title={en ? "Your reserve, your decision" : "Tu reserva, tu decisión"} items={en ? [
-    "Set aside an amount you can afford to risk. The suggested starting balance is $20; activation and operating reserve reduce what is invested. Review the live quote.",
+    "Set aside an amount you can afford to risk. The suggested starting balance is $20; the operations reserve reduces what is invested. Review the live quote.",
     "Explore the Bitcoin Vault. Start with digital dollars or follow the guide to bring compatible Bitcoin fractions; never send native BTC to an incompatible address.",
     "Track actual interest paid, your changing coin mix and the exit quote. Additional dollar deposits start from $0.50; earnings are never guaranteed.",
   ] : [
-    "Separa una cantidad que puedas arriesgar. El saldo sugerido para empezar es $20; la activación y la reserva de operaciones reducen lo invertido. Revisa la cotización actual.",
+    "Separa una cantidad que puedas arriesgar. El saldo sugerido para empezar es $20; la reserva de operaciones reduce lo invertido. Revisa la cotización actual.",
     "Explora la Bóveda Bitcoin. Empieza con dólares digitales o sigue la guía para traer fracciones de Bitcoin compatibles; nunca envíes BTC nativo a una dirección incompatible.",
     "Observa los intereses realmente pagados, tu mezcla de monedas y la cotización de salida. Los depósitos adicionales en dólares empiezan desde $0.50; no hay ganancias garantizadas.",
   ]} />

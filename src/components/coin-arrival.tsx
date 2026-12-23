@@ -156,7 +156,7 @@ function ArrivalFlow({ vault, wallet, coinRaw, usd, onClose }: { vault: ArrivalV
     </div>
     <dl className="grid gap-1.5 rounded-xl border border-border p-3">
       <div className="flex justify-between gap-2"><dt className="text-muted-foreground">{t("Recibiste")}</dt><dd className="font-semibold tabular-nums">{coinText(coinRaw, decimals)} {coin}</dd></div>
-      <div className="flex justify-between gap-2"><dt className="text-muted-foreground">{t("Activación y reserva")}</dt><dd className="tabular-nums">{quote.isPending ? "…" : charge != null && charge > 0n ? `${coinText(charge, decimals)} ${coin} (≈ $${(Number(quote.data!.usdCharge) / 1e6).toFixed(2)})` : t("Ya activa")}</dd></div>
+      <div className="flex justify-between gap-2"><dt className="text-muted-foreground">{t("Reserva de operaciones")}</dt><dd className="tabular-nums">{quote.isPending ? "…" : charge != null && charge > 0n ? `${coinText(charge, decimals)} ${coin} (≈ $${(Number(quote.data!.usdCharge) / 1e6).toFixed(2)})` : t("Ya activa")}</dd></div>
       <div className="flex justify-between gap-2 border-t border-border pt-1.5"><dt className="font-semibold">{t("Irá a tu bóveda (aprox.)")}</dt><dd className="font-semibold tabular-nums">{estimate != null ? `$${estimate.toFixed(2)}` : "—"}</dd></div>
     </dl>
     <p className="text-xs text-muted-foreground">{t("El monto final depende del precio al momento del cambio. Revisarás el depósito antes de que salga dinero.")}</p>

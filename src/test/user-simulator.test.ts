@@ -20,10 +20,10 @@ describe("operator-only new-user simulator", () => {
     const authorized = userSimulatorTransition(funding, { type: "authorize-autopilot" });
     expect(userSimulatorTransition(authorized, { type: "continue-funding" }).stage).toBe("waiting");
   });
-  it("shows $25 only after simulated arrival, then $20 in the vault after explicit review", () => {
+  it("shows $24.65 only after simulated arrival, then $20 in the vault after explicit review", () => {
     const review = run(initialUserSimulator(), [{ type: "google" }, { type: "authorize-autopilot" }, { type: "continue-funding" }, { type: "funds-arrived" }]);
-    expect(review).toMatchObject({ stage: "review", balanceMicro: 25_000_000n });
-    expect(simulatorFundingTotal(review.amountMicro)).toBe(25_000_000n);
+    expect(review).toMatchObject({ stage: "review", balanceMicro: 24_650_000n });
+    expect(simulatorFundingTotal(review.amountMicro)).toBe(24_650_000n);
     const success = userSimulatorTransition(review, { type: "authorize-deposit" });
     expect(success).toMatchObject({ stage: "success", balanceMicro: 0n, amountMicro: 20_000_000n });
   });

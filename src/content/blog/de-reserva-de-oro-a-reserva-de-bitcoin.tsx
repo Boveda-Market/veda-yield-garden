@@ -51,11 +51,11 @@ function Body({ en }: { en: boolean }) { return <>
   <h2>{en ? "Start your personal reserve in 3 steps" : "Empieza tu reserva personal en 3 pasos"}</h2>
   <Checklist title={en ? "Your reserve, your rules" : "Tu reserva, tus reglas"} items={en ? [
     "Set aside only money you won't need for this month's expenses.",
-    "Start small: $20 is enough; you don't need a whole coin. Activation and the operating reserve reduce what is invested.",
+    "Start small: $20 is enough; you don't need a whole coin. The operations reserve reduces what is invested.",
     "Decide whether to just hold or put part of it to work in the Bitcoin Vault, and review the live quote before confirming.",
   ] : [
     "Separa solo dinero que no necesitas para los gastos del mes.",
-    "Empieza en pequeño: con $20 basta; no necesitas una moneda entera. La activación y la reserva de operaciones reducen lo invertido.",
+    "Empieza en pequeño: con $20 basta; no necesitas una moneda entera. La reserva de operaciones reduce lo invertido.",
     "Decide si solo guardar o poner una parte a trabajar en la Bóveda Bitcoin, y revisa la cotización actual antes de confirmar.",
   ]} />
   <p>{en ? <>Your way in: <Link to="/en/guides/how-to-bring-bitcoin">how to bring Bitcoin</Link>. Your way out: <Link to="/en/guides/get-bitcoin-back">how to exit and recover Bitcoin</Link> or <Link to="/en/blog/withdraw-bitcoin-to-cash-app">withdraw to Cash App</Link>.</> : <>Tu entrada: <Link to="/guias/como-traer-bitcoin">cómo traer Bitcoin</Link>. Tu salida: <Link to="/guias/salir-y-recuperar-bitcoin">cómo salir y recuperar Bitcoin</Link> o <Link to="/blog/retirar-bitcoin-a-cash-app">retirar a Cash App</Link>.</>}</p>

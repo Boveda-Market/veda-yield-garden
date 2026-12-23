@@ -372,4 +372,13 @@ export const realOps: Record<string, string> = {
   "El monto de Coinbase ya no coincide con todo tu saldo. Empieza de nuevo para retirar todo. No se movió dinero.": "The Coinbase amount no longer matches your whole balance. Start again to withdraw everything. No money was moved.",
   "Tu saldo no alcanza para esta cantidad más la tarifa. Puedes vender hasta {amount}.": "Your balance doesn't cover this amount plus the fee. You can sell up to {amount}.",
   "No se pudo preparar tu retiro. Inténtalo de nuevo en unos minutos. No se movió dinero.": "We couldn't prepare your withdrawal. Try again in a few minutes. No money was moved.",
+  "Ya está lista": "Already set",
+  "La reserva de operaciones se paga aparte, así tu depósito entra completo. ": "The operations reserve is paid separately, so your full deposit goes in. ",
+  "No alcanza para pagar la reserva de operaciones aparte, así que sale del mismo depósito. ": "There isn't enough to pay the operations reserve separately, so it comes out of the deposit. ",
+  "Calculando la reserva de operaciones…": "Calculating the operations reserve…",
+  "Tu reserva de operaciones ya está lista.": "Your operations reserve is already set.",
+  "Necesitas más saldo para cubrir la reserva de operaciones y el depósito mínimo.": "You need more funds to cover the operations reserve and the minimum deposit.",
+  "Solo recargas lo que falta. Si ya tienes suficiente reserva, no pagas nada. El precio incluye su valor de mercado y un cargo de servicio de Bóveda Market.": "You only top up what is missing. If you already have enough reserve, you pay nothing. The price includes its market value and a Bóveda Market service charge.",
+  "Tu cuenta ya está activa. Solo recargamos lo que falta de tu reserva de operaciones.": "Your account is already active. We only top up what's missing from your operations reserve.",
+  "Estimado con el precio actual de la red. Solo recargas la reserva que falta.": "Estimated at the current network price. You only top up the reserve you're missing.",
 };

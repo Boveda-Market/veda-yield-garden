@@ -2,7 +2,7 @@ import { z } from "zod";
 import { GAS_VAULT_TARGET_LAMPORTS, refillCharge } from "@/lib/gas-refill";
 import { isDlmmVault, solanaAddressSchema } from "@/lib/solana-data";
 
-/** Gift rules approved by the owner: from $5, no expiry, and no $5/$2 activation charge. */
+/** Gift rules approved by the owner: from $5, no expiry, and no activation charge (the reserve is priced by refillCharge like any other). */
 export const GIFT_MIN_MICRO = 5_000_000n;
 export const GIFT_MAX_MICRO = 5_000_000_000n;
 export const GIFT_ACTIVATION_FEE_MICRO = 0n;

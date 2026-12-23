@@ -41,7 +41,7 @@ export function NoticeGalleryAdmin() {
     { id: "rb-done", title: t("Rebalanceo · comprobante"), node: <ActionSuccess title={t("¡Posición rebalanceada!")} body={t("Tus ganancias se sumaron y tu posición quedó centrada en el precio actual. Ya vuelve a generar.")} amount={{ value: "$12.40", unit: "" }} details={[]} signature={null} onClose={() => undefined} /> },
     { id: "round", title: t("Tarjeta de jugada Sube/Baja"), node: <PredictPositionCard p={SAMPLE_ROUND} onSell={() => undefined} /> },
     { id: "won", title: t("Tarjeta de jugada ganada"), node: <PredictPositionCard p={{ ...SAMPLE_ROUND, status: "closed", result: "yes", closeTime: Math.floor(NOW / 1000) - 60 }} onClaim={() => undefined} /> },
-    { id: "act-1", title: t("Activación · 1 total"), node: <ActivationCardView stage={{ kind: "ready", totalMicro: 13_800_000n }} /> },
+    { id: "act-1", title: t("Activación · 1 total"), node: <ActivationCardView stage={{ kind: "ready", totalMicro: 4_650_000n }} /> },
     { id: "act-2", title: t("Activación · 2 espera"), node: <ActivationCardView stage={{ kind: "working" }} /> },
     { id: "act-3", title: t("Activación · 3 lista"), node: <ActivationCardView stage={{ kind: "done" }} /> },
     { id: "act-short", title: t("Activación · saldo menor a $20"), node: <ActivationCardView stage={{ kind: "short", missingMicro: 8_000_000n }} /> },
@@ -54,7 +54,7 @@ export function NoticeGalleryAdmin() {
     { id: "explore", title: t("Cuenta nueva en $0 · accesos"), node: <ExploreCards /> },
     { id: "kept-wallet", title: t("Cancelado · dinero en Billetera"), node: <Dialog><FundsKeptCard where="wallet" amountMicro={20_000_000n} onDone={() => undefined} /></Dialog> },
     { id: "kept-vault", title: t("Cancelado · dinero en bóveda"), node: <Dialog><FundsKeptCard where="vault" onDone={() => undefined} /></Dialog> },
-    { id: "deposit", title: t("Comprobante de depósito"), node: <ActionSuccess title={t("¡Depósito exitoso!")} body={t("Tu posición ya está generando intereses. Puedes cosecharlos cuando quieras desde tu Portafolio.")} amount={{ value: "10.00", unit: "$" }} details={[{ label: t("Operación"), value: t("Depósito en bóveda") }, { label: t("Destino"), value: t("Bóveda {v}", { v: "GTA6" }) }, { label: t("Cargo por servicio de activación"), value: "$5.00" }, { label: t("Reserva de operaciones"), value: "$1.40" }]} signature={null} destination={null} onClose={() => undefined} /> },
+    { id: "deposit", title: t("Comprobante de depósito"), node: <ActionSuccess title={t("¡Depósito exitoso!")} body={t("Tu posición ya está generando intereses. Puedes cosecharlos cuando quieras desde tu Portafolio.")} amount={{ value: "10.00", unit: "$" }} details={[{ label: t("Operación"), value: t("Depósito en bóveda") }, { label: t("Destino"), value: t("Bóveda {v}", { v: "GTA6" }) }, { label: t("Reserva de operaciones"), value: "$1.40" }]} signature={null} destination={null} onClose={() => undefined} /> },
     { id: "withdraw", title: t("Comprobante de retiro"), node: <ActionSuccess title={t("¡Retiro completado!")} body={t("Tus dólares ya están en tu billetera. También recuperaste la garantía de apertura.")} amount={{ value: "9.85", unit: "$", label: "≈" }} details={[{ label: t("Operación"), value: t("Retiro total de bóveda") }, { label: t("Origen"), value: t("Bóveda {v}", { v: "GTA6" }) }, { label: t("Destino"), value: t("Tu billetera") }, { label: t("Garantía de apertura"), value: t("Devuelta") }]} signature={null} destination={null} onClose={() => undefined} /> },
   ];
   const session = useBovedaSession();

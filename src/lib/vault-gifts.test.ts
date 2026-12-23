@@ -20,11 +20,11 @@ import { canCancelGift, giftCancellationDeltasMatch, giftFundingDeltasMatch, gif
     expect(() => giftReserveLamports("sol")).toThrow("no está disponible");
   });
 
-  it("charges only the normal reserve recovery, never the $5 or $2 activation fee", () => {
+  it("charges only the normal reserve price (market + 10% + $0.25), never an activation fee", () => {
     const quote = giftQuoteBreakdown(10_000_000n, 9_500_000n);
-    expect(quote.reserveChargeMicro).toBe(9_985_000n);
+    expect(quote.reserveChargeMicro).toBe(10_700_000n);
     expect(quote.activationFeeMicro).toBe(0n);
-    expect(quote.totalMicro).toBe(19_985_000n);
+    expect(quote.totalMicro).toBe(20_700_000n);
   });
 
   it("allows cancellation only while a confirmed gift is waiting to be claimed", () => {

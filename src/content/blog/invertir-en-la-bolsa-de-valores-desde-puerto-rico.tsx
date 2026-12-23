@@ -29,7 +29,7 @@ const ES = <>
   ]} />
   <p>Si quieres profundizar, compara <Link to="/blog/acciones-etf-o-cuenta-de-ahorro">acciones, ETF o cuenta de ahorro</Link>.</p>
   <h2>Otra opción: poner a trabajar tus dólares digitales</h2>
-  <p>En Bóveda Market depositas <Link to="/guias/que-es-usdc">dólares digitales</Link> en una bóveda inteligente que puede generar comisiones por uso. No dependes de que una empresa suba en Wall Street. Depositar no cuesta nada; al abrir tu primera bóveda pagas una activación única.</p>
+  <p>En Bóveda Market depositas <Link to="/guias/que-es-usdc">dólares digitales</Link> en una bóveda inteligente que puede generar comisiones por uso. No dependes de que una empresa suba en Wall Street. Depositar no cuesta nada; al abrir una bóveda solo recargas la reserva de operaciones que te falte.</p>
   <p><Link to="/portfolio"><strong>Empieza desde $20 →</strong></Link></p>
   <p>Antes de invertir, asegúrate de tener un colchón: lee <Link to="/blog/ahorrar-vs-invertir">ahorrar vs. invertir</Link> y <Link to="/blog/fondo-de-emergencia-a-los-40-empezar-de-cero">cómo crear un fondo de emergencia</Link>. Si prefieres empezar a generar intereses sin abrir una cuenta de corretaje, puedes <Link to="/portfolio">comenzar con Sofía desde $20</Link>.</p>
   <Callout>Los dólares digitales no son depósitos asegurados, los rendimientos varían, no están garantizados y puedes perder dinero. Prueba primero con una cantidad pequeña.</Callout>
@@ -67,7 +67,7 @@ const EN = <>
   ]} />
   <p>To dig deeper, compare <Link to="/en/blog/stocks-etfs-or-a-savings-account">stocks, ETFs or a savings account</Link>.</p>
   <h2>Another option: put your digital dollars to work</h2>
-  <p>With Bóveda Market you deposit <Link to="/en/guides/what-is-usdc">digital dollars</Link> into a smart vault that can earn usage fees. You don't depend on a company rising on Wall Street. Depositing is free; opening your first vault has a one-time activation fee.</p>
+  <p>With Bóveda Market you deposit <Link to="/en/guides/what-is-usdc">digital dollars</Link> into a smart vault that can earn usage fees. You don't depend on a company rising on Wall Street. Depositing is free; when you open a vault you only top up the operations reserve you are missing.</p>
   <p><Link to="/portfolio"><strong>Start from $20 →</strong></Link></p>
   <p>Before investing, make sure you have a cushion: read <Link to="/en/blog/saving-vs-investing">saving vs. investing</Link> and <Link to="/en/blog/emergency-fund-at-40-starting-from-zero">how to build an emergency fund</Link>. If you'd rather start earning interest without a brokerage account, you can <Link to="/portfolio">start with Sofía from $20</Link>.</p>
   <Callout>Digital dollars are not insured deposits; yields vary, are not guaranteed and you can lose money. Try a small amount first.</Callout>

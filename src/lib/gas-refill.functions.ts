@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requirePrivyAuth } from "@/lib/privy-auth.middleware";
-import { activationCharge, activationFee, usedPools, activationKindFor, type ActivationKind, gasRefillInput, playNeedsActivation, refillCharge, refillLamports, treasuryCanRefill } from "@/lib/gas-refill";
+import { usedPools, activationKindFor, type ActivationKind, gasRefillInput, playNeedsActivation, refillCharge, refillLamports, treasuryCanRefill } from "@/lib/gas-refill";
 import { STRATEGY_LIVE_ENABLED, strategyActivationFees, strategyReserveTarget } from "@/lib/strategies";
 
 const UNAVAILABLE = "La recarga automática no está disponible en este momento. Ya avisamos al equipo; inténtalo de nuevo más tarde. No se movió dinero.";
@@ -32,7 +32,7 @@ type Fail = { success: false; error: string };
 export const prepareGasRefill = createServerFn({ method: "POST" })
   .middleware([requirePrivyAuth])
   .inputValidator((d: unknown) => gasRefillInput.parse(d))
-  .handler(async ({ data, context }): Promise<{ success: true; transaction: string | null; lamports: string; chargeMicro: string; extraVault?: boolean; feeMicro?: string; lastValidBlockHeight?: number; refundable?: boolean } | Fail> => {
+  .handler(async ({ data, context }): Promise<{ success: true; transaction: string | null; lamports: string; chargeMicro: string; extraVault?: boolean; feeMicro?: string; first?: boolean; lastValidBlockHeight?: number; refundable?: boolean } | Fail> => {
     if (data.strategy && !data.quoteOnly && !STRATEGY_LIVE_ENABLED) return { success: false, error: "La activación combinada aún no está disponible. Puedes depositar en cada bóveda por separado." };
     { const { assertTradingWallet } = await import("@/lib/trade-guard.server"); await assertTradingWallet(context.privyUserId, data.wallet); }
     const key = process.env["HELIUS_API_KEY"];
@@ -90,9 +90,8 @@ export const prepareGasRefill = createServerFn({ method: "POST" })
         if (!out || !/^\d+$/.test(out)) throw new Error("quote amount");
         market = BigInt(out);
       }
-      // Activation charges reserve cost + fixed $5; regular refills keep the small cost-recovery margin.
-      // Wallets that already hold a vault pay the smaller additional-vault fee (verified on-chain, never trusted from the client).
-      // A vault this wallet opened before (finalized history decoded server-side) pays no activation again.
+      // Every reserve delivery pays the same price (market value + treasury margin); there is no activation fee.
+      // The kind only tells the client whether this is the account's first vault, to choose its card and copy.
       let kind: ActivationKind = "new";
       if (data.activation && !data.strategy) {
         let open = false, past: string[] = [];
@@ -113,17 +112,15 @@ export const prepareGasRefill = createServerFn({ method: "POST" })
         }
       }
       const extraVault = false;
-      const charge = strategyFee != null ? (strategyFee > 0n ? market + strategyFee : lamports > 0n ? refillCharge(market) : 0n) : data.activation ? activationCharge(market, kind) : refillCharge(market);
-      const feeMicro = (strategyFee ?? (data.activation ? activationFee(kind) : 0n)).toString();
-      const firstActivation = BigInt(feeMicro) === activationFee("new");
+      const charge = lamports > 0n ? refillCharge(market) : 0n;
+      const feeMicro = "0";
+      const first = !!data.activation && !data.strategy && kind === "new";
       const refundable = false;
-      if (data.quoteOnly) return { success: true, transaction: null, lamports: lamports.toString(), chargeMicro: charge.toString(), extraVault, feeMicro, refundable };
+      if (data.quoteOnly) return { success: true, transaction: null, lamports: lamports.toString(), chargeMicro: charge.toString(), extraVault, feeMicro, first, refundable };
       const { buildGasRefill } = await import("@/lib/affiliate.server");
       let lastValidBlockHeight = 0;
       const transaction = await buildGasRefill(key, secret, FEE_WALLET, data.wallet, lamports, charge, (height) => { lastValidBlockHeight = height; });
-      // The $5 activation is stored by its expected signature before the bytes leave the server: it preserves the payment receipt once confirmed.
-      if (firstActivation) { const { recordActivationAttempt } = await import("@/lib/activation-trial.server"); await recordActivationAttempt(context.privyUserId, data.wallet, transaction, BigInt(feeMicro), lastValidBlockHeight); }
-      return { success: true, transaction, lamports: lamports.toString(), chargeMicro: charge.toString(), extraVault, feeMicro, lastValidBlockHeight, refundable };
+      return { success: true, transaction, lamports: lamports.toString(), chargeMicro: charge.toString(), extraVault, feeMicro, first, lastValidBlockHeight, refundable };
     } catch (e) {
       console.error("gas refill failed", e instanceof Error ? e.message : "unknown");
       return { success: false, error: "No se pudo preparar la recarga. Revisa que tengas suficientes dólares disponibles e inténtalo de nuevo." };

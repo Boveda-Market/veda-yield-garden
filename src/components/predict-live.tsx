@@ -106,7 +106,7 @@ export function PredictLive({ round, chart }: { round: LiveRound | null; chart?:
   const amt = units ? Number(units) / 1e6 : 0;
   // Live activation quote (first play only), refreshed with the network price while the ticket is open.
   const activationQ = useActivationQuote(wallet, !!side, true);
-  const play = units && units > 0n && activationQ.data ? playQuote(units, activationQ.data.charge, activationQ.data.fee) : null;
+  const play = units && units > 0n && activationQ.data ? playQuote(units, activationQ.data.charge, 0n) : null;
   // Someone who was short and has just topped up gets a clear pause before the one-tap authorization.
   const wasShort = useRef(false);
   if (short) wasShort.current = true;
@@ -297,10 +297,9 @@ export function PredictLive({ round, chart }: { round: LiveRound | null; chart?:
           {play && inRange && !review && <dl aria-label={t("Cotización en vivo")} className="mt-3 grid gap-1.5 rounded-xl bg-muted p-3 text-sm">
             <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground"><span className={`h-1.5 w-1.5 rounded-full bg-live ${activationQ.isFetching ? "animate-pulse" : ""}`} />{t("Cotización en vivo")}</p>
             <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Tu jugada")}</dt><dd className="tabular-nums">${usdc(play.stake)}</dd></div>
-            {play.fee > 0n && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Activación de cuenta digital")}</dt><dd className="tabular-nums">+${usdc(play.fee)}</dd></div>}
             {play.reserve > 0n && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Reserva de operaciones")}</dt><dd className="tabular-nums">+${usdc(play.reserve)}</dd></div>}
             <div className="flex justify-between gap-3 border-t border-border pt-1.5"><dt className="font-semibold">{t("Total necesario")}</dt><dd className="font-display text-lg font-bold tabular-nums">~${usdc(play.total)}</dd></div>
-            <p className="text-[11px] leading-4 text-muted-foreground">{t("Estimado con el precio actual de la red. La activación se cobra solo la primera vez.")}</p>
+            <p className="text-[11px] leading-4 text-muted-foreground">{t("Estimado con el precio actual de la red. Solo recargas la reserva que falta.")}</p>
           </dl>}
           {short && <SolConvertShortcut className="mt-3" />}
           {short && side && <BuyUsdc className="mt-3" needMicro={(play?.total ?? units ?? 0n) - (balance ?? 0n)} {...(round ? { resumePlay: { market: round.asset, window: round.window, side, amount, roundId: pickedRound.current ?? round.marketId } } : {})} />}

@@ -87,8 +87,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
       if (next !== "pending") break;
       await new Promise((resolve) => setTimeout(resolve, attempt < 3 ? 400 : attempt < 8 ? 800 : 2_000));
     }
-    const fee = q.feeMicro != null ? BigInt(q.feeMicro) : null;
-    setCharge(fee != null && total >= fee ? { feeMicro: fee, reserveMicro: total - fee } : null); setActivated(true);
+    setCharge({ feeMicro: 0n, reserveMicro: total }); setActivated(true);
     void queryClient.invalidateQueries({ queryKey: ["my-wallet", walletAddress] });
     const amount = unitsToDecimal(fit, 6);
     if (fit !== wanted) { setFitted(amount); onAmountFit?.(amount); }

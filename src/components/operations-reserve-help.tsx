@@ -16,7 +16,7 @@ export function OperationsReserveHelp() {
       <DialogTitle className="pr-10 font-display text-lg">{t("Reserva de operaciones")}</DialogTitle>
       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("¿Qué significa?")}</p>
       <DialogDescription className="text-base leading-7 text-foreground">{t("Es SOL, la moneda que se usa para abrir y operar tu bóveda. Una parte se aparta como garantía y vuelve a tu billetera al cerrar la bóveda; otra cubre pequeños gastos de operaciones que no se devuelven.")}</DialogDescription>
-      <p className="text-sm leading-6 text-muted-foreground">{t("Solo recargas lo que falta. Si ya tienes suficiente reserva, no necesitas añadir más. Es independiente del cargo de activación.")}</p>
+      <p className="text-sm leading-6 text-muted-foreground">{t("Solo recargas lo que falta. Si ya tienes suficiente reserva, no pagas nada. El precio incluye su valor de mercado y un cargo de servicio de Bóveda Market.")}</p>
     </ActionSheetContent></Dialog>
   </>;
 }

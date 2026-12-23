@@ -21,7 +21,7 @@ export function ActivationQuoteWait({ loading, onRetry }: { loading: boolean; on
   const t = useT();
   return <div role={loading ? "status" : "alert"} className="flex min-h-36 flex-col items-center justify-center gap-3 rounded-xl bg-muted p-4 text-center text-sm text-muted-foreground">
     {loading && <LoaderCircle aria-hidden="true" className="h-6 w-6 animate-spin text-primary motion-reduce:animate-none" />}
-    <p>{t(loading ? "Calculando activación y reserva…" : "No pudimos cargar la cotización. Inténtalo de nuevo.")}</p>
+    <p>{t(loading ? "Calculando la reserva de operaciones…" : "No pudimos cargar la cotización. Inténtalo de nuevo.")}</p>
     {!loading && onRetry && <Button type="button" variant="outline" onClick={onRetry}>{t("Reintentar")}</Button>}
   </div>;
 }
@@ -35,14 +35,14 @@ export function StepDots({ step }: { step: 1 | 2 | 3 }) {
   </div>;
 }
 
-export function FirstDepositSteps({ vault, amount, setAmount, fee, reserve = 0n, quoteState = "ready", onRetry, onClose }: { vault: Vault; amount: string; setAmount: (v: string) => void; fee: bigint; reserve?: bigint; quoteState?: "loading" | "ready" | "error"; onRetry?: () => void; onClose: () => void }) {
+export function FirstDepositSteps({ vault, amount, setAmount, reserve = 0n, quoteState = "ready", onRetry, onClose }: { vault: Vault; amount: string; setAmount: (v: string) => void; reserve?: bigint; quoteState?: "loading" | "ready" | "error"; onRetry?: () => void; onClose: () => void }) {
   const t = useT();
   const session = useBovedaSession();
   const pilotRequired = session.beginnerGuides === true && !!session.autopilot;
   const [pilotReady, setPilotReady] = useState(false);
   const typed = decimalToUnits(amount || "0", 6);
   const valid = typed != null && typed >= 500_000n && typed <= 5_000_000_000n;
-  const total = valid && quoteState === "ready" ? firstDepositTotal(typed, fee + reserve) : null;
+  const total = valid && quoteState === "ready" ? firstDepositTotal(typed, reserve) : null;
   const cancel = () => { clearWalletJourney(); clearPendingDeposit(); clearResumeDeposit(); onClose(); };
   return <SofiaGuide steps={FIRST_FUND_STEPS} stage="first-fund-1" autoStart={vault.id === "btc" && readWalletJourney() === "deposit"} className="grid gap-4">
     <StepDots step={1} />
@@ -55,7 +55,6 @@ export function FirstDepositSteps({ vault, amount, setAmount, fee, reserve = 0n,
       </div>
       {quoteState !== "ready" ? <ActivationQuoteWait loading={quoteState === "loading"} {...(onRetry ? { onRetry } : {})} /> : total != null && typed != null && <dl data-sofia="first-total" className="grid min-h-36 gap-2 rounded-xl bg-muted p-4 text-sm">
         <div className="flex justify-between"><dt className="text-muted-foreground">{t("Para tu bóveda")}</dt><dd className="tabular-nums">{usd(typed)}</dd></div>
-        {fee > 0n && <div className="flex justify-between gap-3"><dt className="min-w-0 text-muted-foreground">{t("Cargo de activación")}</dt><dd className="shrink-0 tabular-nums">+{usd(fee)}</dd></div>}
         {reserve > 0n && <div className="flex items-center justify-between gap-3"><dt className="min-w-0 text-muted-foreground"><OperationsReserveHelp /></dt><dd className="shrink-0 tabular-nums">+{usd(reserve)}</dd></div>}
         <div className="flex justify-between border-t border-border pt-2 font-semibold"><dt>{t("Total a fondear")}</dt><dd className="tabular-nums">{usd(total)}</dd></div>
       </dl>}

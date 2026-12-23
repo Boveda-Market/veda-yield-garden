@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { prepareGasRefill } from "@/lib/gas-refill.functions";
-import { activationShortfallMicro, ACTIVATION_FEE_MICRO, gasIsLow, type RefillTarget } from "@/lib/gas-refill";
+import { activationShortfallMicro, gasIsLow, type RefillTarget } from "@/lib/gas-refill";
 import { MIN_USDC_MICRO, decimalToUnits, unitsToDecimal } from "@/lib/onboarding";
 import { getRealWallet } from "@/lib/solana.functions";
 
@@ -34,7 +34,7 @@ export function GasRefillCard({ sol, usdc, onDone, force, target }: Props) {
   if (sol === undefined || usdc === undefined || (!gasIsLow(sol) && !force && !msg)) return null;
   // No dollars yet (new account): nothing to refill, so no reserve notice at all.
   if (usdc <= 0n && !force && !msg) return null;
-  // New and existing wallets low on reserve get the same activation: vault-ready reserve + fixed fee, one tap.
+  // New and existing wallets low on reserve get the same activation: vault-ready reserve at the refill price, one tap.
   const activation = !force && gasIsLow(sol) && usdc >= MIN_USDC_MICRO;
   async function refill() {
     if (!session.walletAddress) return;
@@ -75,14 +75,14 @@ function ActivationFlow({ usdc, wallet, prepare, signAndSend, onDone, fallback }
   // Accounts that already opened a vault before are not activated again: they get the plain reserve refill card.
   const [activated, setActivated] = useState(false);
   const [refundable, setRefundable] = useState(false);
-  // Real need = live market reserve cost + activation fee + $1 first deposit (never a flat $20).
+  // Real need = live reserve price + $1 first deposit (never a flat $20).
   const missing = total === null ? 0n : activationShortfallMicro(usdc, total + 1_000_000n);
   const [stage, setStage] = useState<"ready" | "working" | "done">("ready");
   const [error, setError] = useState<string | undefined>();
   const [buy, setBuy] = useState(0);
     useEffect(() => {
     if (!wallet) return;
-    void prepare({ data: { wallet, activation: true, quoteOnly: true } }).then((r) => { if (r.success) { setTotal(BigInt(r.chargeMicro)); setActivated(r.feeMicro != null && BigInt(r.feeMicro) !== ACTIVATION_FEE_MICRO); setRefundable(!!r.refundable); } }).catch(() => {});
+    void prepare({ data: { wallet, activation: true, quoteOnly: true } }).then((r) => { if (r.success) { setTotal(BigInt(r.chargeMicro)); setActivated(r.first === false); setRefundable(!!r.refundable); } }).catch(() => {});
   }, [wallet]); // eslint-disable-line react-hooks/exhaustive-deps
   async function activate() {
     if (!wallet) return;
@@ -133,7 +133,7 @@ export function ActivationCardView({ stage, onActivate, onAddFunds, onOpenVault,
   const total = stage.totalMicro === null ? "…" : `~${money(stage.totalMicro)}`;
   if (stage.reopen) return <section aria-label={t("Reserva de operaciones")} className="rounded-2xl border border-primary/40 bg-primary/10 p-5">
     <h2 className="font-display text-xl font-semibold">{t("Reserva de operaciones")}</h2>
-    <p className="mt-1 text-sm leading-6 text-foreground/85">{stage.reopen === "vault" ? t("Ya abriste esta bóveda antes: no pagas activación otra vez. Solo recargamos tu reserva de operaciones.") : t("Tu cuenta ya está activada: no pagas activación otra vez. Solo recargamos tu reserva de operaciones.")}</p>
+    <p className="mt-1 text-sm leading-6 text-foreground/85">{t("Tu cuenta ya está activa. Solo recargamos lo que falta de tu reserva de operaciones.")}</p>
     <p className="mt-3 text-sm text-muted-foreground">{t("Total estimado")} <span className="ml-1 font-display text-2xl font-bold text-foreground">{total}</span></p>
     {stage.error && <SignalErrorCard className="mt-2" message={stage.error} />}
     <Button className="mt-4 h-12 w-full text-base font-bold" disabled={stage.totalMicro === null} onClick={onActivate}><Sparkles size={16} />{t("Continuar")} ({total})</Button>
@@ -172,17 +172,16 @@ export function ActivationSheet({ open, usdc, needMicro, depositMicro, autoActiv
   const [stage, setStage] = useState<"ready" | "working" | "done">("ready");
   const [error, setError] = useState<string | undefined>();
   const [refundable, setRefundable] = useState(false);
-  const [fee, setFee] = useState<bigint | null>(null);
+  const [first, setFirst] = useState<boolean | null>(null);
   const [buy, setBuy] = useState(0);
   const [kept, setKept] = useState(false);
   useEffect(() => { if (open) { setStage("ready"); setError(undefined); } }, [open]);
   useEffect(() => {
     if (!open || !wallet) return;
-    void prepare({ data: { wallet, activation: true, quoteOnly: true, ...(resume?.vaultId ? { vault: resume.vaultId } : {}), ...(resume?.migrate ? { migrate: true } : {}) } }).then((r) => { if (r.success) { setTotal(BigInt(r.chargeMicro)); setRefundable(!!r.refundable); setFee(r.feeMicro != null ? BigInt(r.feeMicro) : null); } }).catch(() => {});
+    void prepare({ data: { wallet, activation: true, quoteOnly: true, ...(resume?.vaultId ? { vault: resume.vaultId } : {}), ...(resume?.migrate ? { migrate: true } : {}) } }).then((r) => { if (r.success) { setTotal(BigInt(r.chargeMicro)); setRefundable(!!r.refundable); setFirst(r.first === true); } }).catch(() => {});
   }, [open, wallet]); // eslint-disable-line react-hooks/exhaustive-deps
-  const feeMicro = fee ?? ACTIVATION_FEE_MICRO;
-  const reopen = fee === 0n ? (resume?.vaultId && !resume.migrate ? "vault" as const : "account" as const) : undefined;
-  const chargeParts = total != null && total >= feeMicro ? { feeMicro, reserveMicro: total - feeMicro } : null;
+  const reopen = first === false ? (resume?.vaultId && !resume.migrate ? "vault" as const : "account" as const) : undefined;
+  const chargeParts = total != null ? { feeMicro: 0n, reserveMicro: total } : null;
   const autoDone = useRef(false);
   useEffect(() => { if (!open) autoDone.current = false; }, [open]);
   useEffect(() => { if (open && autoActivate && !checking && missing === 0n && total !== null && stage === "ready" && !error && !autoDone.current) { autoDone.current = true; void activate(); } }); // eslint-disable-line react-hooks/exhaustive-deps

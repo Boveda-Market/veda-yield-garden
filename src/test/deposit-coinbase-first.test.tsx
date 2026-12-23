@@ -35,12 +35,12 @@ describe("deposit USDC sheet", () => {
   it("opens the USDC methods directly from the first deposit Continue button", async () => {
     const vault = VAULTS.find((v) => v.id === "btc");
     if (!vault) throw new Error("Missing Bitcoin vault");
-    render(<FirstDepositSteps vault={vault} amount="20" setAmount={vi.fn()} fee={5_000_000n} reserve={3_920_000n} onClose={vi.fn()} />);
-    expect(screen.getByText("$28.92", { exact: true })).toBeVisible();
+    render(<FirstDepositSteps vault={vault} amount="20" setAmount={vi.fn()} reserve={3_920_000n} onClose={vi.fn()} />);
+    expect(screen.getByText("$23.92", { exact: true })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: /^Continuar$/ }));
     expect(await screen.findByRole("button", { name: /^Coinbase.*Recomendado/ })).toBeVisible();
     expect(screen.getByRole("button", { name: /Transferir desde otra app/ })).toBeVisible();
-    expect(screen.queryByText("Añade $28.92 a tu billetera")).not.toBeInTheDocument();
+    expect(screen.queryByText("Añade $23.92 a tu billetera")).not.toBeInTheDocument();
     expect(window.open).not.toHaveBeenCalled();
   });
   it("Back returns to all methods, preserves Venmo and reopens the same address without creating or cancelling an order", async () => {

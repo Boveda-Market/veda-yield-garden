@@ -20,7 +20,7 @@ const ES = <>
     { label: "Entrar y salir de la bóveda", cells: ["Si hay costos por depositar, cosechar ganancias o retirar"] },
     { label: "Retiro a tu banco", cells: ["Mínimo, tarifa, destinos disponibles y plazo"] },
   ]} />
-  <p>Esta tabla es una lista para revisar, no una afirmación de que toda app cobre cada concepto. En Bóveda Market, una cuenta nueva paga una sola vez la activación y la reserva de operaciones, y cada operación te muestra el costo en dólares antes de confirmar. Mira esa pantalla con calma: si algo no está claro, no confirmes.</p>
+  <p>Esta tabla es una lista para revisar, no una afirmación de que toda app cobre cada concepto. En Bóveda Market, no hay cargo de activación: una cuenta nueva solo recarga la reserva de operaciones que le falte, y cada operación te muestra el costo en dólares antes de confirmar. Mira esa pantalla con calma: si algo no está claro, no confirmes.</p>
   <h2>Cómo calcular el costo real de la prueba</h2>
   <p>Antes de confirmar, anota cuatro números: <strong>lo que sale de tu bolsillo, lo que queda como saldo, los cargos que no recuperas y lo que costaría salir</strong>. Si la tarifa se descuenta del monto, recibirás menos saldo; si se cobra aparte, saldrá más dinero de tu tarjeta. No la cuentes dos veces.</p>
   <p>Una prueba pequeña ayuda a entender el proceso, pero un cargo fijo pesa más sobre poco dinero: $5 sobre $20 es una cuarta parte. Primero calcula el costo completo; después decide si probar tiene sentido. No hace falta depositar para descubrir que las condiciones no te convienen.</p>
@@ -54,7 +54,7 @@ const EN = <>
     { label: "Entering and leaving the vault", cells: ["Whether depositing, harvesting earnings or withdrawing costs anything"] },
     { label: "Withdrawal to your bank", cells: ["Minimum, fee, available destinations and timing"] },
   ]} />
-  <p>This table is a checklist, not a claim that every app charges each item. At Bóveda Market, a new account pays a one-time activation and operations reserve, and every operation shows you the cost in dollars before you confirm. Look at that screen calmly: if something isn't clear, don't confirm.</p>
+  <p>This table is a checklist, not a claim that every app charges each item. At Bóveda Market, there is no activation fee: a new account only tops up the operations reserve it is missing, and every operation shows you the cost in dollars before you confirm. Look at that screen calmly: if something isn't clear, don't confirm.</p>
   <h2>How to work out the real cost of trying</h2>
   <p>Before confirming, write down four numbers: <strong>what leaves your pocket, what remains as balance, the charges you don't get back and what it would cost to leave</strong>. If the fee is taken from the amount, you'll get a smaller balance; if it's charged separately, more money leaves your card. Don't count it twice.</p>
   <p>A small test helps you understand the process, but a fixed charge weighs more on a little money: $5 on $20 is a quarter of it. Work out the full cost first; then decide whether trying makes sense. You don't need to deposit to discover the terms don't suit you.</p>

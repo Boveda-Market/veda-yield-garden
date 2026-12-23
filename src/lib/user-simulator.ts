@@ -1,4 +1,3 @@
-import { ACTIVATION_FEE_MICRO } from "@/lib/gas-refill";
 import { firstDepositTotal } from "@/lib/first-deposit";
 
 export type UserSimulatorStage = "visitor" | "tour" | "catalog" | "funding" | "waiting" | "review" | "success";
@@ -26,7 +25,9 @@ export type UserSimulatorAction =
 export const USER_SIMULATOR_PRESETS = [20_000_000n, 50_000_000n, 100_000_000n, 250_000_000n] as const;
 export const USER_SIMULATOR_TOUR_STEPS = 3;
 export const initialUserSimulator = (): UserSimulatorState => ({ stage: "visitor", tourStep: 0, account: false, autopilot: false, amountMicro: 20_000_000n, balanceMicro: 0n });
-export const simulatorFundingTotal = (amountMicro: bigint) => firstDepositTotal(amountMicro, ACTIVATION_FEE_MICRO);
+/** Illustrative operations reserve for the operator preview (a $4.00 reserve at 10% + $0.25); real quotes come from the live server price. */
+export const SIMULATOR_RESERVE_MICRO = 4_650_000n;
+export const simulatorFundingTotal = (amountMicro: bigint) => firstDepositTotal(amountMicro, SIMULATOR_RESERVE_MICRO);
 
 /** Pure operator-preview journey. Transitions describe a simulation only: no session, signature, purchase or chain transaction exists. */
 export function userSimulatorTransition(state: UserSimulatorState, action: UserSimulatorAction): UserSimulatorState {

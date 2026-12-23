@@ -6,11 +6,9 @@ import { SOL_RESERVE_LAMPORTS } from "@/lib/wallet-actions";
 export const GAS_LOW_LAMPORTS = 3_000_000n;
 /** Refills top the wallet up to the app's standard network reserve. */
 export const GAS_TARGET_LAMPORTS = SOL_RESERVE_LAMPORTS;
-/** Cushion over the market price so price moves and the network fee the treasury pays are covered (5% + 0.01 USDC). */
-export const GAS_MARGIN_BPS = 500n;
-export const GAS_FLAT_MICRO = 10_000n;
-/** Floor so very small refills still cover the treasury's network cost. */
-export const GAS_MIN_CHARGE_MICRO = 50_000n;
+/** Treasury margin on every reserve delivery (owner decision Dec 23 2026, replaces the fixed activation fee): 10% of the market value plus a flat 0.25 USDC, so it earns each time a wallet needs SOL and small refills still cover its network cost. */
+export const GAS_MARGIN_BPS = 1_000n;
+export const GAS_FLAT_MICRO = 250_000n;
 
 export function gasIsLow(sol: bigint) { return sol < GAS_LOW_LAMPORTS; }
 /** Target for "vault": a range-based vault position locks a refundable guarantee, so the reserve is topped up to cover it plus normal operations. */
@@ -25,8 +23,7 @@ export function refillLamports(sol: bigint, target: RefillTarget = "standard") {
 }
 /** USDC (micro) charged for the refill, given the market value (micro) of the SOL delivered. */
 export function refillCharge(marketMicro: bigint) {
-  const c = marketMicro + (marketMicro * GAS_MARGIN_BPS + 9_999n) / 10_000n + GAS_FLAT_MICRO;
-  return c < GAS_MIN_CHARGE_MICRO ? GAS_MIN_CHARGE_MICRO : c;
+  return marketMicro + (marketMicro * GAS_MARGIN_BPS + 9_999n) / 10_000n + GAS_FLAT_MICRO;
 }
 
 /** The treasury only sponsors a refill when it keeps its own low-reserve floor afterwards (it also pays the network fee). */
@@ -34,11 +31,10 @@ export function treasuryCanRefill(treasuryLamports: bigint, lamports: bigint, fl
   return treasuryLamports >= lamports + floor;
 }
 
-/** First-time activation: the wallet receives the vault-ready reserve and pays its market value plus this fixed activation fee ($5), so the treasury recovers the reserve and always earns the same amount whatever the SOL price. */
-export const ACTIVATION_FEE_MICRO = 5_000_000n;
+/** First-time activation has no fixed fee: the wallet receives the vault-ready reserve at the same refillCharge as any other refill. */
 /** Suggested starting balance: covers the activation and leaves room for a first vault deposit. */
 export const ACTIVATION_SUGGESTED_USD = 20;
-/** "new": first vault ever ($5 account activation); "reopen": the account already had a vault, so no activation fee again (additional vaults are free since Dec 22 2026). */
+/** "new": first vault ever; "reopen": the account already had a vault. Both pay the same reserve price; the kind only chooses which card and copy the person sees. */
 export type ActivationKind = "new" | "reopen";
 /** Decides the activation from verified facts: a vault open now and the pools this wallet deposited into before. */
 export function activationKind(hasOpenVault: boolean, pastPools: readonly string[], pool?: string): ActivationKind {
@@ -53,9 +49,8 @@ export function usedPools(records: readonly { kind?: string; pool?: string }[]):
 export function activationKindFor(hasOpenVault: boolean, pastPools: readonly string[], pool?: string, _migrate = false): ActivationKind {
   return activationKind(hasOpenVault, pastPools, pool);
 }
-export function activationFee(kind: ActivationKind) { return kind === "new" ? ACTIVATION_FEE_MICRO : 0n; }
-/** Reopening only refills the reserve at the regular refill price; first openings add the fixed activation fee. */
-export function activationCharge(marketMicro: bigint, kind: ActivationKind = "new") { return kind === "reopen" ? refillCharge(marketMicro) : marketMicro + activationFee(kind); }
+/** Kept for callers and stored receipts: no opening carries a fixed activation fee any more. */
+export function activationFee(_kind: ActivationKind) { return 0n; }
 /** Dollars still missing to reach the suggested starting balance (0 when enough). */
 export function activationShortfallMicro(usdcMicro: bigint, needMicro: bigint = BigInt(ACTIVATION_SUGGESTED_USD) * 1_000_000n) {
   const need = needMicro;
@@ -67,6 +62,6 @@ export const gasRefillInput = z.object({ wallet: solanaAddressSchema, target: z.
 /** A Doble o Nada entry only needs the regular operations reserve; above it the account is already active for plays and no activation is quoted. */
 export function playNeedsActivation(sol: bigint) { return sol < SOL_RESERVE_LAMPORTS; }
 
-/** Dollars a Doble o Nada entry needs when the account still has to be activated: the bet plus the activation (~$15). */
-export const ACTIVATION_PLAY_MICRO = 15_000_000n;
+/** Dollars a Doble o Nada entry needs when the account still has to be activated: the bet plus room for the operations reserve (~$10). */
+export const ACTIVATION_PLAY_MICRO = 10_000_000n;
 export function playActivationNeedMicro(betMicro: bigint) { return betMicro + ACTIVATION_PLAY_MICRO; }

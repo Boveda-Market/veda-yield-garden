@@ -14,7 +14,7 @@ export const BITCOIN_CARD_ACTIVE_STEPS: GuideStep[] = [
 ];
 export const FIRST_FUND_STEPS: GuideStep[] = [
   { target: "[data-sofia='first-amount']", es: "¡Aquí estoy! Tu billetera ya está activa. Conservamos la cantidad que elegiste; puedes cambiarla aquí antes de continuar.", en: "Here I am! Your wallet is active now. We kept your chosen amount; you can change it here before continuing." },
-  { target: "[data-sofia='first-total']", es: "Revisa el total necesario para comenzar. La activación y la reserva de operaciones se calculan con los datos actuales.", en: "Review the total needed to start. Activation and the operating reserve are calculated using current data." },
+  { target: "[data-sofia='first-total']", es: "Revisa el total necesario para comenzar. La reserva de operaciones se calcula con el precio actual.", en: "Review the total needed to start. The operations reserve is calculated at the current price." },
   { target: "[data-sofia='first-continue']", es: "Continúa para añadir dólares. Cuando lleguen, revisarás una cotización nueva y decidirás si autorizas el depósito.", en: "Continue to add dollars. When they arrive, review a fresh quote and decide whether to authorize the deposit." },
 ];
 export const FIRST_FUND_METHOD_STEPS: GuideStep[] = [

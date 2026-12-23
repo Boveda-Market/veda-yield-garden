@@ -13,11 +13,11 @@ describe("private gift preparation", () => {
     expect(previewGiftQuote("5").amountMicro).toBe(5_000_000n);
     expect(validGiftDraft({ ...initialGiftDraft(), amount: "4.99" })).toBe(false);
   });
-  it("includes the sample reserve but never the $5 or $2 activation charge", () => {
+  it("includes the sample reserve but never an activation charge", () => {
     const quote = previewGiftQuote("10");
     expect(quote.activationFeeMicro).toBe(0n);
-    expect(quote.reserveChargeMicro).toBe(3_936_512n);
-    expect(quote.totalMicro).toBe(13_936_512n);
+    expect(quote.reserveChargeMicro).toBe(4_363_489n);
+    expect(quote.totalMicro).toBe(14_363_489n);
   });
   it("allows an optional email and rejects malformed email", () => {
     expect(validGiftDraft(initialGiftDraft())).toBe(true);
@@ -35,7 +35,7 @@ describe("private gift preparation", () => {
     expect(example.vault).toBe("trump");
     expect(example.message).toBe("¡Feliz cumpleaños!");
     expect(example.amountMicro).toBe("25000000");
-    expect(example.totalMicro).toBe("28936512");
+    expect(example.totalMicro).toBe("29363489");
   });
   it("cancels pending examples but never changes a claimed gift", () => {
     const example = createGiftPreview(initialGiftDraft(), "example-1");
