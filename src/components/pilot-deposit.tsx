@@ -49,6 +49,8 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
   const queryClient = useQueryClient();
   const [needsReserve, setNeedsReserve] = useState(false);
   const [fundingChecked, setFundingChecked] = useState(false);
+  // Discovery and reserve confirmation stay on stage 2 until deposit preparation succeeds.
+  const [reserveResolved, setReserveResolved] = useState(false);
   const [veilTarget, setVeilTarget] = useState<HTMLElement | null>(null);
   useEffect(() => { setVeilTarget(document.body); }, []);
   // One position per vault: when the server reports this vault is already open, the dollars go into that position.
@@ -211,6 +213,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
         if (!prepared.success && prepared.stage === "reserve") { setStep("error"); setMessage(t("Tu reserva todavía se está confirmando. Espera unos segundos y vuelve a intentar.")); return; }
       }
       if (!prepared.success || !prepared.prepared) { setStep("error"); setMessage(`${t(prepared.message)}${unmoved()}`); return; }
+      setReserveResolved(true);
       setStep("signing");
       let sig: string;
       try { sig = await signAndSend(Uint8Array.from(atob(prepared.prepared.transaction), (c) => c.charCodeAt(0))); }
@@ -258,7 +261,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
   return <section aria-labelledby="pilot-title" className="grid gap-3 text-sm">
     <h3 id="pilot-title" className="sr-only">{t("Confirmar depósito")}</h3>
     {!walletAddress ? <p className="text-xs text-muted-foreground">{t("Inicia sesión con una wallet para firmar.")}</p> : <>
-      {busy && (allowFundingFit && veilTarget ? createPortal(<div data-testid="funded-deposit-veil" className="fixed inset-0 z-[100] grid place-items-center bg-background/95 p-5 backdrop-blur-sm"><div className="grid w-full max-w-md gap-4"><h2 className="text-center font-display text-2xl font-bold">{t("Preparando tu bóveda…")}</h2><DepositProgress stage={!fundingChecked ? 1 : step === "activating" ? 2 : 3} steps={[t("Recibiendo tus USDC"), t("Activando tu reserva"), t("Abriendo tu bóveda"), t("Listo")]} text={t(labels[step])} /><p className="text-center text-sm text-muted-foreground">{t("Esto puede tardar unos minutos. No cierres esta ventana.")}</p></div></div>, veilTarget) : <DepositProgress stage={step === "confirming" ? 3 : step === "signing" ? 2 : 1} text={t(labels[step])} />)}
+      {busy && (allowFundingFit && veilTarget ? createPortal(<div data-testid="funded-deposit-veil" className="fixed inset-0 z-[100] grid place-items-center bg-background/95 p-5 backdrop-blur-sm"><div className="grid w-full max-w-md gap-4"><h2 className="text-center font-display text-2xl font-bold">{t("Preparando tu bóveda…")}</h2><DepositProgress stage={!fundingChecked ? 1 : !reserveResolved ? 2 : 3} steps={[t("Recibiendo tus USDC"), t("Activando tu reserva"), t("Abriendo tu bóveda"), t("Listo")]} text={t(labels[step])} /><p className="text-center text-sm text-muted-foreground">{t("Esto puede tardar unos minutos. No cierres esta ventana.")}</p></div></div>, veilTarget) : <DepositProgress stage={step === "confirming" ? 3 : step === "signing" ? 2 : 1} text={t(labels[step])} />)}
       {step === "error" && message && <SignalErrorCard message={message} charged={activated} />}
       {step === "error" && activated && <p role="status" className="rounded-xl bg-primary/10 px-3 py-2 text-xs font-medium">{t("Tu cuenta ya quedó activada y tu dinero sigue en Billetera. Solo falta tu depósito: toca «Intentar de nuevo».")}</p>}
       {!(allowFundingFit && busy) && <Button size="lg" disabled={disabled || busy || !valid.success} onClick={() => void run()}>{busy ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <PenLine className="mr-2 h-4 w-4" />}{busy ? t(labels[step]) : step === "error" ? t("Intentar de nuevo") : confirmLabel ?? t("Confirmar y depositar")}</Button>}

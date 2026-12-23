@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PilotDeposit } from "@/components/pilot-deposit";
 import { FEE_WALLET } from "@/lib/fees";
@@ -19,6 +19,42 @@ afterEach(cleanup);
 beforeEach(() => { vi.resetAllMocks(); mocks.gas.mockResolvedValue({ success: false, error: "sin cotización" }); mocks.wallet.mockResolvedValue({ success: false, error: "sin lectura" }); mocks.prepare.mockResolvedValue({ success: true, prepared: { transaction: "AQID" } }); mocks.sign.mockResolvedValue("signature"); mocks.status.mockResolvedValue({ status: "confirmed" }); });
 
 describe("selectable Real deposit review", () => {
+  it("keeps reserve discovery and confirmation on stage 2 before advancing to opening", async () => {
+    let releaseDiscovery!: (value: unknown) => void;
+    let releaseReserve!: (value: unknown) => void;
+    let releaseOpening!: (value: unknown) => void;
+    mocks.gas.mockImplementation(async ({ data }: { data: { quoteOnly?: boolean } }) => ({ success: true, chargeMicro: "3800000", transaction: data.quoteOnly ? null : "BAUG" }));
+    mocks.wallet.mockResolvedValue({ success: true, data: { usdc: "10" } });
+    mocks.prepare.mockImplementationOnce(() => new Promise((resolve) => { releaseDiscovery = resolve; }))
+      .mockImplementationOnce(() => new Promise((resolve) => { releaseOpening = resolve; }));
+    mocks.status.mockImplementationOnce(() => new Promise((resolve) => { releaseReserve = resolve; })).mockResolvedValue({ status: "confirmed" });
+    render(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit onBusyChange={() => {}} />);
+    const current = () => screen.getByRole("list", { name: "Progreso del depósito" }).querySelector('[aria-current="step"]');
+    await waitFor(() => expect(mocks.prepare).toHaveBeenCalledTimes(1));
+    expect(current()).toHaveTextContent("Activando tu reserva");
+    await act(async () => releaseDiscovery({ success: false, stage: "reserve", message: "reserve" }));
+    await waitFor(() => expect(mocks.status).toHaveBeenCalledTimes(1));
+    expect(current()).toHaveTextContent("Activando tu reserva");
+    await act(async () => releaseReserve({ status: "confirmed" }));
+    await waitFor(() => expect(mocks.prepare).toHaveBeenCalledTimes(2));
+    expect(current()).toHaveTextContent("Activando tu reserva");
+    await act(async () => releaseOpening({ success: true, prepared: { transaction: "AQID" } }));
+    expect(current()).toHaveTextContent("Abriendo tu bóveda");
+    await screen.findByText("Depósito confirmado en la red (confirmado).");
+    expect(mocks.sign).toHaveBeenCalledTimes(2);
+  });
+  it("advances to opening after verifying an already available reserve without paying it again", async () => {
+    let releaseOpening!: (value: unknown) => void;
+    mocks.gas.mockResolvedValue({ success: false, ready: true });
+    mocks.wallet.mockResolvedValue({ success: true, data: { usdc: "10" } });
+    mocks.prepare.mockImplementationOnce(() => new Promise((resolve) => { releaseOpening = resolve; }));
+    render(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit onBusyChange={() => {}} />);
+    await waitFor(() => expect(mocks.prepare).toHaveBeenCalledTimes(1));
+    await act(async () => releaseOpening({ success: true, prepared: { transaction: "AQID" } }));
+    expect(screen.getByRole("list", { name: "Progreso del depósito" }).querySelector('[aria-current="step"]')).toHaveTextContent("Abriendo tu bóveda");
+    await screen.findByText("Depósito confirmado en la red (confirmado).");
+    expect(mocks.sign).toHaveBeenCalledTimes(1);
+  });
   it("automatically lowers a funded deposit without exceeding the selected $5", async () => {
     mocks.gas.mockResolvedValue({ success: false, ready: true });
     mocks.wallet.mockResolvedValue({ success: true, data: { usdc: "4.7" } });
