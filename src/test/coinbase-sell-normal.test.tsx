@@ -59,3 +59,37 @@ it("does not authorize a sale whose amount plus standard fee exceeds the dollar 
   await waitFor(() => expect(screen.getByRole("button", { name: "Confirmar retiro" })).toBeDisabled());
   expect(m.transfer).not.toHaveBeenCalled(); expect(m.sign).not.toHaveBeenCalled();
 });
+it("signs a pending Coinbase order only once when several status checks overlap", async () => {
+  m.status.mockResolvedValue({ success: true, sell: { id: "once", toAddress: wallet, amount: "8.02", fiat: null } });
+  let finish: (sig: string) => void = () => {};
+  m.sign.mockImplementation(() => new Promise<string>((resolve) => { finish = resolve; }));
+  render(<CoinbaseSell wallet={wallet} />);
+  await waitFor(() => expect(m.sign).toHaveBeenCalledTimes(1));
+  for (let i = 0; i < 3; i++) { fireEvent(window, new Event("focus")); fireEvent(document, new Event("visibilitychange")); }
+  await new Promise((r) => setTimeout(r, 50));
+  finish("confirmed-signature");
+  await screen.findByText("¡Listo! El dinero llegará a tu saldo de Coinbase.");
+  expect(m.sign).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(JSON.parse(localStorage.getItem("boveda:cb-sell-dismissed") ?? "[]")).toContain("once");
+});
+it("does not sign again when two status checks resolve after the first opened the review", async () => {
+  const sale = { success: true, sell: { id: "race", toAddress: wallet, amount: "8.02", fiat: null } };
+  const pending: Array<(v: typeof sale) => void> = [];
+  m.status.mockImplementation(() => new Promise((resolve) => { pending.push(resolve); }));
+  m.sign.mockImplementation(() => new Promise<string>(() => {}));
+  render(<CoinbaseSell wallet={wallet} />);
+  fireEvent(window, new Event("focus"));
+  await waitFor(() => expect(pending.length).toBeGreaterThanOrEqual(2));
+  pending[0]?.(sale);
+  await waitFor(() => expect(m.sign).toHaveBeenCalledTimes(1));
+  pending.slice(1).forEach((resolve) => resolve(sale));
+  await new Promise((r) => setTimeout(r, 50));
+  expect(m.sign).toHaveBeenCalledTimes(1);
+});
+it("replaces a long technical network error with a short plain message", async () => {
+  m.status.mockResolvedValue({ success: true, sell: { id: "err", toAddress: wallet, amount: "8.02", fiat: null } });
+  m.sign.mockRejectedValue(new Error("La red rechazó la operación: Solana error #-32002; Decode this " + "X".repeat(300)));
+  render(<CoinbaseSell wallet={wallet} />);
+  expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo completar el retiro. Revisa tu saldo antes de intentarlo de nuevo.");
+});

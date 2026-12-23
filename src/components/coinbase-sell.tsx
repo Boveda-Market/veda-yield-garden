@@ -48,13 +48,17 @@ export function CoinbaseSell({ wallet, reserveUsd, onReadyChange }: { wallet: st
   useEffect(() => () => { if (timer.current) window.clearInterval(timer.current); release.current?.(); }, []);
   const dismissed = useRef<string | null>(null);
   const autoSign = useRef<string | null>(null);
+  const sending = useRef(false);
+  const paid = useRef<string | null>(null);
   const phaseRef = useRef(phase); phaseRef.current = phase;
   async function check() {
     if (phaseRef.current !== "idle" && phaseRef.current !== "waiting") return false;
     const s = await statusFn().catch(() => null);
+    // Several checks can overlap (polling, focus, visibility): only the first may open the review.
+    if (phaseRef.current !== "idle" && phaseRef.current !== "waiting") return false;
     if (s?.success && s.sell && s.sell.id !== dismissed.current && resumableSell(s.sell)) {
       if (timer.current) window.clearInterval(timer.current);
-      setSell(s.sell); setPhase("ready"); autoSign.current = s.sell.id; return true;
+      phaseRef.current = "ready"; setSell(s.sell); setPhase("ready"); autoSign.current = s.sell.id; return true;
     }
     return false;
   }
@@ -93,12 +97,15 @@ export function CoinbaseSell({ wallet, reserveUsd, onReadyChange }: { wallet: st
 
   async function send() {
     if (!sell || !units) return;
-    if (balance == null || short || phase === "sending") return;
+    // One payment per Coinbase order: a second call while one is in flight, or after it was paid, never signs again.
+    if (balance == null || short || sending.current || paid.current === sell.id) return;
+    sending.current = true;
     setPhase("sending"); setError(null);
     try {
-      const s = await signAndSend(await buildTransfer({ from: wallet, to: sell.toAddress, asset: "USDC", amount: units, fee })); setSig(s); setPhase("done"); clearSellFlag(); unhold(); if (fee > 0n) void reportAffiliate(s, "withdraw");
+      const s = await signAndSend(await buildTransfer({ from: wallet, to: sell.toAddress, asset: "USDC", amount: units, fee })); paid.current = sell.id; addDismissed(sell.id); setSig(s); setPhase("done"); clearSellFlag(); unhold(); if (fee > 0n) void reportAffiliate(s, "withdraw");
     }
-    catch (e) { setError(e instanceof Error ? e.message : t("No se pudo completar la operación.")); setPhase("ready"); }
+    catch (e) { const m = e instanceof Error ? e.message : ""; setError(m && m.length <= 140 ? m : t("No se pudo completar el retiro. Revisa tu saldo antes de intentarlo de nuevo.")); setPhase("ready"); }
+    finally { sending.current = false; }
   }
 
   // Pop the wallet signature automatically once per pending sell (review details stay visible).
@@ -108,7 +115,7 @@ export function CoinbaseSell({ wallet, reserveUsd, onReadyChange }: { wallet: st
 
   if (phase === "done" && sig) return <div data-sofia-stop role="status" className="grid gap-2 rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm"><p className="flex items-center gap-2 font-semibold"><CheckCircle2 size={16} />{t("¡Listo! El dinero llegará a tu saldo de Coinbase.")}</p><a className="text-xs underline" href={`https://solscan.io/tx/${sig}`} target="_blank" rel="noopener noreferrer">{t("Ver comprobante")}</a></div>;
 
-  if ((phase === "ready" || phase === "sending") && sell && units) return <div data-sofia-stop={phase === "sending" ? "" : undefined} className="grid gap-3">
+  if ((phase === "ready" || phase === "sending") && sell && units) return <div data-sofia-stop={phase === "sending" ? "" : undefined} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
     <div className="grid gap-1 rounded-lg border p-3 text-xs">
       <div className="flex justify-between"><span>{t("Vendes en Coinbase")}</span><span>{fmt(units)} USDC</span></div>
       <div className="flex justify-between"><span>{t("Comisión de Bóveda Market ({p}%)", { p: String(tierPercent(units || 0n, "withdraw")) })}</span><span>{fmt(fee)} USDC</span></div>
@@ -117,7 +124,7 @@ export function CoinbaseSell({ wallet, reserveUsd, onReadyChange }: { wallet: st
       {sell.fiat && <div className="flex justify-between text-sm"><span>{t("Recibes en tu saldo de Coinbase")}</span><b>{sell.fiat}</b></div>}
     </div>
     {short && <p className="text-xs text-muted-foreground">{t("Saldo disponible insuficiente para esta cantidad")}</p>}
-    {error && <p role="alert" className="text-sm text-muted-foreground">{error}</p>}
+    {error && <p role="alert" className="min-w-0 break-words text-sm text-muted-foreground">{error}</p>}
     <Button data-sofia="confirm" disabled={short || balance == null || phase === "sending"} onClick={() => void send()}>{phase === "sending" ? <LoaderCircle className="animate-spin" size={16} /> : <Send size={16} />}{phase === "sending" ? t("Firma en tu wallet…") : t("Confirmar retiro")}</Button>
     <Button variant="ghost" size="sm" disabled={phase === "sending"} onClick={() => { dismissed.current = sell.id; addDismissed(sell.id); autoSign.current = null; if (timer.current) window.clearInterval(timer.current); clearSellFlag(); setSell(null); setError(null); setPhase("idle"); unhold(); }}>{t("Descartar y empezar de nuevo")}</Button>
   </div>;
@@ -126,6 +133,6 @@ export function CoinbaseSell({ wallet, reserveUsd, onReadyChange }: { wallet: st
     <CoinbaseAmount value={amount} onChange={(value) => { edited.current = true; setAmount(value); }} balance={balance} reserveUsd={reserveUsd} disabled={phase !== "idle"} />
     <Button data-sofia="guide" onClick={() => void open()} disabled={!affordable || phase === "opening" || phase === "waiting"}>{phase === "idle" ? <ExternalLink size={16} /> : <LoaderCircle className="animate-spin" size={16} />}{phase === "waiting" ? t("Termina en Coinbase y vuelve aquí…") : phase === "opening" ? t("Abriendo Coinbase…") : t("Retirar {amount} a Coinbase", { amount: `$${amount}` })}</Button>
     <p className="text-xs text-muted-foreground">{t("Continúa en Coinbase con este monto. Al volver, confirma el retiro.")}</p>
-    {error && <p role="alert" className="text-sm text-muted-foreground">{error}</p>}
+    {error && <p role="alert" className="min-w-0 break-words text-sm text-muted-foreground">{error}</p>}
   </div>;
 }
