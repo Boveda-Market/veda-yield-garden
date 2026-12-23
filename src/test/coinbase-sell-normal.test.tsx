@@ -56,7 +56,8 @@ it("does not authorize a sale whose amount plus standard fee exceeds the dollar 
   m.status.mockResolvedValue({ success: true, sell: { id: "short", toAddress: wallet, amount: "5", fiat: null } });
   render(<CoinbaseSell wallet={wallet} />);
   await screen.findByText("Saldo disponible insuficiente para esta cantidad");
-  await waitFor(() => expect(screen.getByRole("button", { name: "Confirmar retiro" })).toBeDisabled());
+  expect(screen.queryByRole("button", { name: "Confirmar retiro" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
   expect(m.transfer).not.toHaveBeenCalled(); expect(m.sign).not.toHaveBeenCalled();
 });
 it("signs a pending Coinbase order only once when several status checks overlap", async () => {
@@ -92,4 +93,35 @@ it("replaces a long technical network error with a short plain message", async (
   m.sign.mockRejectedValue(new Error("La red rechazó la operación: Solana error #-32002; Decode this " + "X".repeat(300)));
   render(<CoinbaseSell wallet={wallet} />);
   expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo completar el retiro. Revisa tu saldo antes de intentarlo de nuevo.");
+});
+it("sends on return with a progress bar and no confirmation button", async () => {
+  m.status.mockResolvedValue({ success: true, sell: { id: "auto", toAddress: wallet, amount: "4.75", fiat: null } });
+  let finish: (sig: string) => void = () => {};
+  m.sign.mockImplementation(() => new Promise<string>((resolve) => { finish = resolve; }));
+  render(<CoinbaseSell wallet={wallet} />);
+  expect(await screen.findByText("Enviando tu retiro a Coinbase…")).toBeInTheDocument();
+  expect(screen.getByRole("list", { name: "Progreso del retiro" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Confirmar retiro" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
+  finish("confirmed-signature");
+  await screen.findByText("¡Listo! El dinero llegará a tu saldo de Coinbase.");
+  expect(m.sign).toHaveBeenCalledTimes(1);
+});
+it("retries on its own while the account is still connecting", async () => {
+  m.status.mockResolvedValue({ success: true, sell: { id: "late", toAddress: wallet, amount: "4.75", fiat: null } });
+  m.sign.mockRejectedValueOnce(Object.assign(new Error("Tu cuenta todavía se está conectando."), { name: "SignerNotReady" }));
+  render(<CoinbaseSell wallet={wallet} />);
+  await screen.findByText("¡Listo! El dinero llegará a tu saldo de Coinbase.");
+  expect(m.sign).toHaveBeenCalledTimes(2);
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+it("never resends on its own after a network failure; it offers a retry instead", async () => {
+  m.status.mockResolvedValue({ success: true, sell: { id: "fail", toAddress: wallet, amount: "4.75", fiat: null } });
+  m.sign.mockRejectedValueOnce(new Error("La red rechazó la operación"));
+  render(<CoinbaseSell wallet={wallet} />);
+  const retry = await screen.findByRole("button", { name: "Reintentar" });
+  expect(m.sign).toHaveBeenCalledTimes(1);
+  fireEvent.click(retry);
+  await screen.findByText("¡Listo! El dinero llegará a tu saldo de Coinbase.");
+  expect(m.sign).toHaveBeenCalledTimes(2);
 });

@@ -143,7 +143,7 @@ function SessionBridge({ children }: { children: ReactNode }) {
       const now = signerState.current;
       const found = now.authenticated ? now.wallets.find((candidate) => candidate.address === now.walletAddress) : undefined;
       if (found) return found;
-      if (i >= 48) throw new Error(t("Tu cuenta todavía se está conectando. Espera unos segundos y vuelve a confirmar."));
+      if (i >= 48) throw Object.assign(new Error(t("Tu cuenta todavía se está conectando. Espera unos segundos y vuelve a intentarlo.")), { name: "SignerNotReady" });
       await new Promise((r) => setTimeout(r, 250));
     }
   };

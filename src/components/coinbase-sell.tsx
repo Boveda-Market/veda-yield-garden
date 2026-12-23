@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, ExternalLink, LoaderCircle, Send } from "lucide-react";
+import { CheckCircle2, ExternalLink, LoaderCircle, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { useAffiliateReport } from "@/hooks/use-affiliate-report";
@@ -10,6 +10,7 @@ import { USDC_MINT, buildTransfer, readTokenBalance, toBaseUnits } from "@/lib/w
 import { tierPercent, withdrawFee } from "@/lib/fees";
 import { holdSessionForExternalFlow } from "@/components/idle-logout";
 import { coinbaseSellStatus, startCoinbaseSell } from "@/lib/coinbase-offramp.functions";
+import { DepositProgress } from "@/components/deposit-progress";
 import { CoinbaseAmount } from "@/components/coinbase-amount";
 import { coinbaseAmountText, coinbaseAmountUnits, maxCoinbaseAmount } from "@/lib/coinbase-amount";
 
@@ -102,13 +103,21 @@ export function CoinbaseSell({ wallet, reserveUsd, onReadyChange }: { wallet: st
     sending.current = true;
     setPhase("sending"); setError(null);
     try {
-      const s = await signAndSend(await buildTransfer({ from: wallet, to: sell.toAddress, asset: "USDC", amount: units, fee })); paid.current = sell.id; addDismissed(sell.id); setSig(s); setPhase("done"); clearSellFlag(); unhold(); if (fee > 0n) void reportAffiliate(s, "withdraw");
+      for (let attempt = 0; ; attempt++) {
+        try {
+          const s = await signAndSend(await buildTransfer({ from: wallet, to: sell.toAddress, asset: "USDC", amount: units, fee })); paid.current = sell.id; addDismissed(sell.id); setSig(s); setPhase("done"); clearSellFlag(); unhold(); if (fee > 0n) void reportAffiliate(s, "withdraw");
+          return;
+        } catch (e) {
+          // Only a signer that never connected is retried on its own: nothing was signed or sent in that case.
+          if (e instanceof Error && e.name === "SignerNotReady" && attempt < 2) continue;
+          const m = e instanceof Error ? e.message : ""; setError(m && m.length <= 140 ? m : t("No se pudo completar el retiro. Revisa tu saldo antes de intentarlo de nuevo.")); setPhase("ready"); return;
+        }
+      }
     }
-    catch (e) { const m = e instanceof Error ? e.message : ""; setError(m && m.length <= 140 ? m : t("No se pudo completar el retiro. Revisa tu saldo antes de intentarlo de nuevo.")); setPhase("ready"); }
     finally { sending.current = false; }
   }
 
-  // Pop the wallet signature automatically once per pending sell (review details stay visible).
+  // The Coinbase order is the confirmation: send once per pending sell on return, with no extra button.
   useEffect(() => {
     if (phase === "ready" && sell && units && !short && balance != null && autoSign.current === sell.id) { autoSign.current = null; void send(); }
   }, [phase, sell, balance]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -125,14 +134,15 @@ export function CoinbaseSell({ wallet, reserveUsd, onReadyChange }: { wallet: st
     </div>
     {short && <p className="text-xs text-muted-foreground">{t("Saldo disponible insuficiente para esta cantidad")}</p>}
     {error && <p role="alert" className="min-w-0 break-words text-sm text-muted-foreground">{error}</p>}
-    <Button data-sofia="confirm" disabled={short || balance == null || phase === "sending"} onClick={() => void send()}>{phase === "sending" ? <LoaderCircle className="animate-spin" size={16} /> : <Send size={16} />}{phase === "sending" ? t("Firma en tu wallet…") : t("Confirmar retiro")}</Button>
+    {!short && !error && <div data-sofia="confirm"><DepositProgress stage={phase === "sending" ? 2 : 1} text={phase === "sending" ? t("Enviando tu retiro a Coinbase…") : t("Preparando tu retiro…")} steps={[t("Preparar"), t("Enviar")]} label={t("Progreso del retiro")} /></div>}
+    {!short && error && <Button data-sofia="confirm" disabled={balance == null} onClick={() => void send()}><RotateCw size={16} />{t("Reintentar")}</Button>}
     <Button variant="ghost" size="sm" disabled={phase === "sending"} onClick={() => { dismissed.current = sell.id; addDismissed(sell.id); autoSign.current = null; if (timer.current) window.clearInterval(timer.current); clearSellFlag(); setSell(null); setError(null); setPhase("idle"); unhold(); }}>{t("Descartar y empezar de nuevo")}</Button>
   </div>;
 
   return <div data-sofia-stop={phase !== "idle" ? "" : undefined} className="grid gap-2">
     <CoinbaseAmount value={amount} onChange={(value) => { edited.current = true; setAmount(value); }} balance={balance} reserveUsd={reserveUsd} disabled={phase !== "idle"} />
     <Button data-sofia="guide" onClick={() => void open()} disabled={!affordable || phase === "opening" || phase === "waiting"}>{phase === "idle" ? <ExternalLink size={16} /> : <LoaderCircle className="animate-spin" size={16} />}{phase === "waiting" ? t("Termina en Coinbase y vuelve aquí…") : phase === "opening" ? t("Abriendo Coinbase…") : t("Retirar {amount} a Coinbase", { amount: `$${amount}` })}</Button>
-    <p className="text-xs text-muted-foreground">{t("Continúa en Coinbase con este monto. Al volver, confirma el retiro.")}</p>
+    <p className="text-xs text-muted-foreground">{t("Continúa en Coinbase con este monto. Al volver, tu retiro se envía solo.")}</p>
     {error && <p role="alert" className="min-w-0 break-words text-sm text-muted-foreground">{error}</p>}
   </div>;
 }

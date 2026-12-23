@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Monto de retiro a Coinbase
+- [x] Al volver de Coinbase el retiro se envía solo con barra de progreso, sin «Confirmar retiro»; reintento automático solo si la cuenta aún se conecta, «Reintentar» ante otro fallo (11 pruebas). Pendiente de comprobar con un retiro real.
 - [x] Importe editable y 25%/50%/Máximo con tarifa normal, enviado a Coinbase; reserva separada sin conversión.
 - [x] 16 pruebas aprobadas; máximo, porcentajes, bloqueo por saldo y envío del monto a Coinbase comprobados. Tarjeta aislada con saldos ilustrativos verificada sin desplazamiento en 360/393/1280 px, ES/EN y Día/Noche; ayuda de reserva abre y compilación correcta.
 - [ ] Recorrido real y publicación: requieren autorización y sesión del usuario; no mover dinero para probar.
