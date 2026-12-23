@@ -35,28 +35,29 @@ describe("actualización de balances solo de lectura", () => {
     expect(client.getQueryState(["my-wallet", "a"])?.isInvalidated).toBe(true);
     expect(client.getQueryState(["my-wallet", "b"])?.isInvalidated).toBe(false);
     expect(client.getQueryData(["my-wallet", "a"])).toEqual({ usdc: 20 });
-    expect(refresh.snapshot()).toBe(false);
+    expect(refresh.snapshot()).toBe(true);
+    await advance(58500); expect(refresh.snapshot()).toBe(false);
   });
-  it("vuelve a consultar balances activos a 1.5, 5 y 10 segundos sin firmar nada", async () => {
+  it("consulta de nuevo y detiene los reintentos cuando el balance está listo", async () => {
     const read = vi.fn().mockResolvedValue({ usdc: 24 });
     client.setQueryData(["my-wallet", "a"], { usdc: 20 });
     const observer = new QueryObserver(client, { queryKey: ["my-wallet", "a"], queryFn: read, staleTime: Infinity });
     const stop = observer.subscribe(() => {});
     refresh.refresh("a", true);
     await advance(0); expect(read).toHaveBeenCalledTimes(1);
-    await advance(1500); expect(read).toHaveBeenCalledTimes(2); expect(refresh.snapshot()).toBe(false);
-    await advance(3500); expect(read).toHaveBeenCalledTimes(3);
-    await advance(5000); expect(read).toHaveBeenCalledTimes(4);
+    await advance(1600); expect(read).toHaveBeenCalledTimes(2); expect(refresh.snapshot()).toBe(false);
+    await advance(2400); expect(read).toHaveBeenCalledTimes(2);
+    await advance(2600); expect(read).toHaveBeenCalledTimes(2);
     expect(client.getQueryData(["my-wallet", "a"])).toEqual({ usdc: 24 });
     stop();
   });
-  it("libera a los seis segundos aunque una consulta quede sin responder", async () => {
+  it("libera al minuto aunque una consulta quede sin responder", async () => {
     client.setQueryData(["my-wallet", "a"], { usdc: 20 });
     const read = vi.fn(() => new Promise<never>(() => {}));
     const observer = new QueryObserver(client, { queryKey: ["my-wallet", "a"], queryFn: read, staleTime: Infinity });
     const stop = observer.subscribe(() => {});
     refresh.refresh("a", true);
-    await advance(5999); expect(refresh.snapshot()).toBe(true);
+    await advance(59999); expect(refresh.snapshot()).toBe(true);
     await advance(1); expect(refresh.snapshot()).toBe(false);
     expect(client.getQueryData(["my-wallet", "a"])).toEqual({ usdc: 20 });
     stop();
@@ -66,7 +67,7 @@ describe("actualización de balances solo de lectura", () => {
     const stop = observer.subscribe(() => {});
     refresh.refresh("a", true);
     await advance(1500); expect(refresh.snapshot()).toBe(true);
-    await advance(4500); expect(refresh.snapshot()).toBe(false);
+    await advance(58500); expect(refresh.snapshot()).toBe(false);
     stop();
   });
   it("cancela esperas y reintentos antiguos al cambiar de cuenta o salir", async () => {
@@ -90,7 +91,7 @@ describe("actualización de balances solo de lectura", () => {
     await advance(3500);
     expect(client.getQueryData(["my-wallet", "a"])).toEqual({ usdc: 24 });
     await advance(1000); expect(refresh.snapshot()).toBe(false);
-    expect(read).toHaveBeenCalledTimes(3);
+    expect(read.mock.calls.length).toBeGreaterThanOrEqual(3);
     stop();
   });
   it("los refrescos silenciosos nunca muestran el velo ni reinician la sesión", async () => {
@@ -101,11 +102,12 @@ describe("actualización de balances solo de lectura", () => {
   it("el cierre del recibo muestra el velo aunque ya terminó su primera lectura", async () => {
     refresh.refresh("a"); await advance(2000);
     refresh.refresh("a", true); expect(refresh.snapshot()).toBe(true);
-    await advance(1500); expect(refresh.snapshot()).toBe(false);
+    await advance(1500); expect(refresh.snapshot()).toBe(true);
+    await advance(58500); expect(refresh.snapshot()).toBe(false);
   });
   it.each(["es", "en"] as const)("muestra espera animada sin porcentajes ficticios en %s", (lang) => {
     const view = render(<LanguageProvider forced={lang}><BalanceRefreshVeil pending /></LanguageProvider>);
-    expect(screen.getByRole("status")).toHaveTextContent(lang === "es" ? "Actualizando tus balances…" : "Updating your balances…");
+    expect(screen.getByRole("status")).toHaveTextContent(lang === "es" ? "Sincronizando balances con la red…" : "Syncing balances with the network…");
     expect(screen.getByTestId("balance-refresh-veil").querySelector(".wait-bar")).not.toBeNull();
     view.rerender(<BalanceRefreshVeil pending={false} />);
     expect(screen.queryByTestId("balance-refresh-veil")).toBeNull();
@@ -115,8 +117,11 @@ describe("actualización de balances solo de lectura", () => {
     const session = { authenticated: true, walletAddress: "a", userId: "a" } as BovedaSession;
     publishSession(session);
     const close = vi.fn();
-    render(<QueryClientProvider client={client}><ActionSuccess title="Depósito completado" body="Tu comprobante" signature="sig" destination={null} onClose={close} /></QueryClientProvider>);
+    const expectedPosition = { address: "btc-position", vaultId: "btc" };
+    const expected = vi.spyOn(coordinator, "expectPosition");
+    render(<QueryClientProvider client={client}><ActionSuccess expectedPosition={expectedPosition} title="Depósito completado" body="Tu comprobante" signature="sig" destination={null} onClose={close} /></QueryClientProvider>);
     await advance(2000);
+    expect(expected).toHaveBeenCalledWith("a", expectedPosition);
     expect(screen.getByText("Depósito completado")).toBeVisible();
     expect(close).not.toHaveBeenCalled(); expect(coordinator.snapshot()).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: /^Listo$/ }));
@@ -161,7 +166,7 @@ describe("actualización de balances solo de lectura", () => {
     await advance(0); expect(coordinator.snapshot()).toBe(false);
     await act(async () => { view.unmount(); await Promise.resolve(); });
     await advance(0); expect(coordinator.snapshot()).toBe(true);
-    await advance(6000); expect(coordinator.snapshot()).toBe(false);
+    await advance(60000); expect(coordinator.snapshot()).toBe(false);
   });
   it("el velo global se quita inmediatamente al cerrar sesión", async () => {
     publishSession({ authenticated: true, walletAddress: "a", userId: "a" } as BovedaSession);

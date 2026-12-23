@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { QueryClientContext } from "@tanstack/react-query";
 import { useHostedSession } from "@/lib/session-host";
-import { balanceRefresh } from "@/lib/balance-refresh";
+import { balanceRefresh, type BalancePosition } from "@/lib/balance-refresh";
 import { Check } from "lucide-react";
 import { useRouter } from "@tanstack/react-router";
 import { DetailsToggle } from "@/components/ui/details-toggle";
@@ -16,12 +16,13 @@ export type ReceiptRow = { label: string; value: string };
  * Shared "operation receipt" after a confirmed operation (Robinhood / Coinbase style):
  * calm animated check, the amount, a few detail lines with date and time, and a single main "Done" button.
  */
-export function ActionSuccess({ title, body, signature, onClose, destination = "/portfolio", amount, details = [], doneLabel }: {
+export function ActionSuccess({ title, body, signature, onClose, destination = "/portfolio", amount, details = [], doneLabel, expectedPosition }: {
   title: string; body: string; signature: string | null; onClose: () => void;
   destination?: "/portfolio" | "/wallet" | null;
   amount?: { value: string; unit: string; label?: string } | undefined;
   details?: ReceiptRow[];
   doneLabel?: string;
+  expectedPosition?: BalancePosition | undefined;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -34,14 +35,17 @@ export function ActionSuccess({ title, body, signature, onClose, destination = "
   // Read while the receipt stays visible; never cover or auto-dismiss proof of success.
   useEffect(() => {
     receiptMounted.current = true;
-    if (client && wallet) balanceRefresh(client).refresh(wallet);
+    if (client && wallet) {
+      if (expectedPosition) balanceRefresh(client).expectPosition(wallet, expectedPosition);
+      balanceRefresh(client).refresh(wallet);
+    }
     return () => {
       receiptMounted.current = false;
       // The sheet's X / phone-back can dismiss without calling the receipt's Done button.
       // A remount (StrictMode) or dependency change is not a dismissal.
       queueMicrotask(() => { if (!receiptMounted.current && client && wallet) balanceRefresh(client).refresh(wallet, true); });
     };
-  }, [client, wallet, signature]);
+  }, [client, wallet, signature, expectedPosition?.address, expectedPosition?.vaultId]);
   const [at] = useState(() => new Date());
   const done = () => { if (client && wallet) balanceRefresh(client).refresh(wallet, true); onClose(); if (destination && router) void router.navigate({ to: destination }); };
   const rows: ReceiptRow[] = [...details, { label: t("Fecha y hora"), value: at.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) }];

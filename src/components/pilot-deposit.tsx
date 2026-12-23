@@ -62,6 +62,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
   const paidRef = useRef(false);
   const runningRef = useRef(false);
   const sentRef = useRef<string | null>(null);
+  const depositedPosition = useRef<string | null>(null);
   const queryClient = useQueryClient();
   const [needsReserve, setNeedsReserve] = useState(false);
   const [fundingChecked, setFundingChecked] = useState(false);
@@ -278,6 +279,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
       }
       if (!prepared.success || !prepared.prepared) { setStep("error"); setMessage(`${t(prepared.message)}${unmoved()}`); return; }
       setReserveResolved(true);
+      depositedPosition.current = prepared.prepared.position;
       setStep("signing");
       let sig: string;
       try { sig = await signAndSend(Uint8Array.from(atob(prepared.prepared.transaction), (c) => c.charCodeAt(0))); }
@@ -304,7 +306,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
   if (step === "done" && vaultId === "trump") markTrumpTouched();
   if (step === "done") return <>
     <p role="status" className="sr-only">{t("Depósito confirmado en la red (")}{t(status === "finalized" ? "finalizado" : "confirmado")}).</p>
-    <ActionSuccess title={migrate ? t("¡Cambio de bóveda listo!") : t("¡Depósito exitoso!")} body={migrate ? t("Lo que moviste ya está generando en la nueva bóveda.") : t("Tu bóveda ya está generando intereses. Síguela cuando quieras en Mi Portafolio: balance, ganancias y lo que tienes por cosechar.")} {...(migrate ? {} : { doneLabel: t("Ver mi bóveda en Mi Portafolio") })} amount={{ value: amount, unit: "$" }} details={[{ label: t("Operación"), value: migrate ? t("Cambio de bóveda") : t("Depósito en bóveda") }, { label: t("Destino"), value: t("Bóveda {v}", { v: vaultId.toUpperCase() }) }, ...(charge ? [...(charge.feeMicro > 0n ? [{ label: t("Cargo por servicio de activación"), value: `$${(Number(charge.feeMicro) / 1e6).toFixed(2)}` }] : []), { label: t("Reserva de operaciones"), value: `$${(Number(charge.reserveMicro) / 1e6).toFixed(2)}` }] : [])]} signature={signature} onClose={() => { if (onClose) onClose(); else setStep("idle"); }} />
+    <ActionSuccess expectedPosition={depositedPosition.current ? { address: depositedPosition.current, vaultId } : undefined} title={migrate ? t("¡Cambio de bóveda listo!") : t("¡Depósito exitoso!")} body={migrate ? t("Lo que moviste ya está generando en la nueva bóveda.") : t("Tu bóveda ya está generando intereses. Síguela cuando quieras en Mi Portafolio: balance, ganancias y lo que tienes por cosechar.")} {...(migrate ? {} : { doneLabel: t("Ver mi bóveda en Mi Portafolio") })} amount={{ value: amount, unit: "$" }} details={[{ label: t("Operación"), value: migrate ? t("Cambio de bóveda") : t("Depósito en bóveda") }, { label: t("Destino"), value: t("Bóveda {v}", { v: vaultId.toUpperCase() }) }, ...(charge ? [...(charge.feeMicro > 0n ? [{ label: t("Cargo por servicio de activación"), value: `$${(Number(charge.feeMicro) / 1e6).toFixed(2)}` }] : []), { label: t("Reserva de operaciones"), value: `$${(Number(charge.reserveMicro) / 1e6).toFixed(2)}` }] : [])]} signature={signature} onClose={() => { if (onClose) onClose(); else setStep("idle"); }} />
     {/* Best moment to suggest the app: money just started working. Hidden inside the installed app. */}
     {!migrate && <div className="mt-3"><InstallAppBanner text={t("Instala Bóveda Market y mira crecer tus intereses en 1 toque.")} /></div>}
   </>;

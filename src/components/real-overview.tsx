@@ -6,7 +6,8 @@ import { vaultSkin } from "@/components/vault-skin";
 import { MigrateBanner } from "./migrate-banner";
 import { LoginSheet } from "./login-nudge";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
-import { useQueries } from "@tanstack/react-query";
+import { balanceRefresh } from "@/lib/balance-refresh";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { poolYieldOptions } from "@/lib/pool-yield";
 import { CHAIN_POOLS, isOperableVault, type OperableVault } from "@/lib/solana-data";
 import { isMigratableVault } from "@/lib/migrate";
@@ -137,7 +138,13 @@ export function RealOverview({ walletAddress, onDetails, portfolioOnly = false }
   const errors = <>{query.data && !query.data.success && <p role="alert" className="mt-3 text-sm text-destructive">{query.data.error}</p>}
       {query.isError && <p role="alert" className="mt-3 text-sm text-destructive">{t("No se pudo consultar la red. Inténtalo de nuevo.")}</p>}
       {data && !data.positionsComplete && <p role="status" className="mt-3 text-sm text-muted-foreground">{t("La consulta de posiciones está incompleta. No se puede concluir que no tengas posiciones.")}</p>}</>;
-  return <InitialSyncVeil key={walletAddress ?? "visitor"} pending={portfolioOnly && !!walletAddress && (query.isPending || (query.isPlaceholderData && query.isFetching) || positionPricesLoading || Boolean(data && !data.positionsComplete) || (!showExplore && (summarySync?.wallet !== walletAddress || summarySync.pending)))}>
+  const sync = balanceRefresh(useQueryClient());
+  const portfolioPending = portfolioOnly && !!walletAddress && (query.isPending || query.isFetching || query.isPlaceholderData || positionPricesLoading || Boolean(data && !data.positionsComplete) || (!showExplore && (summarySync?.wallet !== walletAddress || summarySync.pending)));
+  useEffect(() => {
+    if (walletAddress && portfolioOnly) sync.setViewPending(walletAddress, "portfolio", portfolioPending);
+    return () => { if (walletAddress && portfolioOnly) sync.setViewPending(walletAddress, "portfolio", null); };
+  }, [sync, walletAddress, portfolioOnly, portfolioPending]);
+  return <InitialSyncVeil key={walletAddress ?? "visitor"} pending={portfolioPending}>
     {portfolioOnly ? <section aria-label={t("Resumen del portafolio")} className="pb-1 pt-1">
       <div className="flex items-center justify-between gap-3"><h1 className="font-display text-xl font-semibold sm:text-2xl">{t("Mi Portafolio")}</h1>{refresh}</div>
       {!walletAddress && !visitor && <p className="mt-3 text-sm text-muted-foreground">{t("Conecta tu wallet para ver tu portafolio.")}</p>}

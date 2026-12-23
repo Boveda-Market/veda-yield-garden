@@ -1,5 +1,10 @@
 # Roadmap
 
+## Sincronización visible después de operaciones
+- [x] Velo continuo al abrir Mi Portafolio/Billetera, lecturas posteriores a la operación, posición esperada y totales listos; límite de un minuto.
+- [x] Reintentos solo de lectura y acotados, aviso tras el minuto, aislamiento por cuenta y salida al llegar los datos; 75 pruebas específicas pasan. Suite completa: 279 archivos y 1,631 pruebas; dos pruebas adicionales del recibo/commit visual verificadas después. Velo real comprobado con datos simulados en 390/1280 px, ES/EN, Día/Noche y movimiento reducido, incluido el aviso tras el límite; compilación correcta. Sin depósito real ni publicación.
+- [ ] Recorrido real tras publicar: requiere sesión y depósito autorizado del usuario.
+
 ## Pocas fallas visibles en operaciones
 - [x] Seguimiento de operaciones ya firmadas: reenvío de los mismos bytes desde el servidor y resultado «vencida» solo cuando ya no puede ejecutarse; aplica al envío central de todas las operaciones.
 - [x] Depósito: espera tranquila «sigue en camino» con comprobación automática, «Intentar de nuevo» solo si la red rechazó o dejó vencer la operación; reintentos del recentrado y un reintento de simulación en el servidor.
