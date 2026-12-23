@@ -11,7 +11,7 @@ import { ActivationSheet } from "@/components/gas-refill-card";
 import { LoaderCircle, PenLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ActionSuccess } from "@/components/action-success";
-import { WorkingLine } from "@/components/move-steps";
+import { DepositProgress } from "@/components/deposit-progress";
 import { InstallAppBanner } from "@/components/install-app";
 import { markTrumpTouched } from "@/lib/weekly-ad";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
@@ -189,7 +189,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
   return <section aria-labelledby="pilot-title" className="grid gap-3 text-sm">
     <h3 id="pilot-title" className="sr-only">{t("Confirmar depósito")}</h3>
     {!walletAddress ? <p className="text-xs text-muted-foreground">{t("Inicia sesión con una wallet para firmar.")}</p> : <>
-      {busy && <WorkingLine text={t(labels[step])} />}
+      {busy && <DepositProgress stage={step === "confirming" ? 3 : step === "signing" ? 2 : 1} text={t(labels[step])} />}
       {step === "error" && message && <SignalErrorCard message={message} />}
       {step === "error" && activated && <p role="status" className="rounded-xl bg-primary/10 px-3 py-2 text-xs font-medium">{t("Tu cuenta ya quedó activada y tu dinero sigue en Billetera. Solo falta tu depósito: toca «Intentar de nuevo».")}</p>}
       <Button size="lg" disabled={disabled || busy || !valid.success} onClick={() => void run()}>{busy ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <PenLine className="mr-2 h-4 w-4" />}{busy ? t(labels[step]) : step === "error" ? t("Intentar de nuevo") : confirmLabel ?? t("Confirmar y depositar")}</Button>
