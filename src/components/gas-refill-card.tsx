@@ -113,22 +113,17 @@ function ActivationFlow({ usdc, wallet, prepare, signAndSend, onDone, fallback }
 /** Pure view of the activation card (also rendered in the admin preview). */
 export function ActivationCardView({ stage, onActivate, onAddFunds, onOpenVault, continueMode }: { continueMode?: boolean; stage: ActivationStage; onActivate?: (() => void) | undefined; onAddFunds?: (() => void) | undefined; onOpenVault?: (() => void) | undefined }) {
   const t = useT();
-  if (stage.kind === "working") return <section aria-label={t("Preparando tu acceso VIP")} aria-live="polite" className="hot-ring rounded-2xl p-[2px]">
-    <div className="rounded-[14px] p-5 text-hot-foreground" style={{ backgroundImage: "var(--gradient-hot-surface)" }}>
-      <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-hot-2"><Loader2 size={14} className="animate-spin" />{t("Vice City · Modo VIP")}</p>
-      <h2 className="mt-2 font-display text-2xl font-extrabold">{t("Preparando tu acceso VIP…")}</h2>
-      <p className="mt-1 text-sm leading-6 text-hot-muted">{t("Cargando tu reserva y configurando tu cuenta para que cobres como la casa. Esto toma solo unos segundos…")}</p>
-      <div className="mt-4 h-3 overflow-hidden rounded-full bg-hot-foreground/10"><div className="activation-turbo h-full rounded-full" /></div>
-      <p className="mt-2 text-xs text-hot-muted">{t("Confirma con tu huella o Face ID si te lo pide.")}</p>
-    </div>
+  if (stage.kind === "working") return <section aria-label={t("Preparando tu cuenta")} aria-live="polite" className="rounded-2xl border border-primary/40 bg-primary/10 p-5">
+    <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary"><Loader2 size={14} className="animate-spin motion-reduce:animate-none" />{t("Un momento")}</p>
+    <h2 className="mt-2 font-display text-xl font-semibold">{t("Preparando tu cuenta…")}</h2>
+    <p className="mt-1 text-sm leading-6 text-foreground/85">{t("Estamos dejando lista tu reserva de operaciones. Esto toma solo unos segundos…")}</p>
+    <div className="mt-4 h-2 overflow-hidden rounded-full bg-primary/15"><div className="h-full w-2/3 animate-pulse rounded-full bg-primary motion-reduce:animate-none" /></div>
   </section>;
-  if (stage.kind === "done") return <section aria-label={t("Cuenta lista")} role="status" className="hot-ring rounded-2xl p-[2px]">
-    <div className="rounded-[14px] p-5 text-hot-foreground" style={{ backgroundImage: "var(--gradient-hot-surface)" }}>
-      <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-hot-2"><CheckCircle2 size={14} />{t("Completado")}</p>
-      <h2 className="mt-2 font-display text-2xl font-extrabold">{t("Cuenta lista, ya puedes comenzar")}</h2>
-      <p className="mt-1 text-sm leading-6 text-hot-muted">{t("Tu reserva de operaciones ya está activa. Tu billetera está 100% lista para generar intereses.")}</p>
-      {continueMode ? <p className="mt-4 flex items-center gap-2 text-sm font-bold text-hot-2"><Loader2 size={14} className="animate-spin" />{t("Continuando…")}</p> : <Button className="hot-cta mt-4 h-12 w-full rounded-xl text-base font-extrabold text-hot-surface" onClick={onOpenVault}>🎰 {t("Abrir mi primera bóveda")} →</Button>}
-    </div>
+  if (stage.kind === "done") return <section aria-label={t("Cuenta lista")} role="status" className="rounded-2xl border border-primary/40 bg-primary/10 p-5">
+    <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary"><CheckCircle2 size={14} />{t("Completado")}</p>
+    <h2 className="mt-2 font-display text-xl font-semibold">{t("Cuenta lista, ya puedes comenzar")}</h2>
+    <p className="mt-1 text-sm leading-6 text-foreground/85">{t("Tu reserva de operaciones ya está activa. Tu billetera está 100% lista para generar intereses.")}</p>
+    {continueMode ? <p className="mt-4 flex items-center gap-2 text-sm font-bold text-primary"><Loader2 size={14} className="animate-spin motion-reduce:animate-none" />{t("Continuando…")}</p> : <Button className="mt-4 h-12 w-full text-base font-bold" onClick={onOpenVault}>{t("Abrir mi primera bóveda")} →</Button>}
   </section>;
   if (stage.kind === "short") return <section aria-label={t("Estás a un paso de comenzar")} className="rounded-2xl border border-primary/40 bg-primary/10 p-5">
     <h2 className="font-display text-xl font-semibold">{t("Estás a un paso de comenzar")}</h2>

@@ -2373,4 +2373,12 @@ export const extra: Record<string, string> = {
   "PNL estimado total": "Total estimated PNL",
   "¿Qué incluye el PNL estimado?": "What does estimated PNL include?",
   "Incluye el valor de tus bóvedas, los intereses pendientes y los ya retirados sin reinvertir, menos tu dinero depositado. Las monedas de movimientos anteriores se valoran al precio actual: no es un rendimiento neto exacto ni el cambio del mercado. No incluye tu saldo disponible ni Doble o Nada.": "Includes your vault value, pending interest and interest already withdrawn without reinvesting, minus your deposited money. Coins from previous transactions are valued at today's price: this is not an exact net return or the market price change. It excludes your available balance and Double or Nothing.",
+  "Preparando tu cuenta": "Preparing your account",
+  "Preparando tu cuenta…": "Preparing your account…",
+  "Un momento": "One moment",
+  "Estamos dejando lista tu reserva de operaciones. Esto toma solo unos segundos…": "We're getting your operations reserve ready. This takes just a few seconds…",
+  "No se completó la aprobación. No se movió dinero.": "The approval was not completed. No money moved.",
+  "La red rechazó la activación. Tu dinero sigue en tu billetera.": "The network rejected the activation. Your money is still in your wallet.",
+  "Tu reserva todavía se está confirmando. Espera unos segundos y vuelve a intentar.": "Your reserve is still being confirmed. Wait a few seconds and try again.",
+  "Tu cuenta ya quedó activada y tu dinero sigue en Billetera. Solo falta tu depósito: toca «Intentar de nuevo».": "Your account is now activated and your money is still in your Wallet. Only your deposit is left: tap “Try again”.",
 };

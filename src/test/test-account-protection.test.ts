@@ -14,40 +14,13 @@ function account(email = "packratagent@gmail.com"): BovedaSession {
   };
 }
 
-describe("normal app with protected test-account operations", () => {
-  it.each(["signAndSend", "signOnly", "signAndSendAdmin"] as const)("blocks %s without reaching the real wallet", async method => {
+describe("test account operates like a normal account", () => {
+  it("keeps real signing, purchases and Autopilot authorization for the test account", () => {
     const original = account();
-    const protectedSession = protectTestAccountSession(original);
-    const operation = protectedSession?.[method];
-    expect(operation).toBeDefined();
-    if (!operation) throw new Error("Missing operation guard");
-    await expect(operation(new Uint8Array([1]))).rejects.toThrow("Cuenta de prueba");
-    expect(original[method]).not.toHaveBeenCalled();
-  });
-  it("blocks message signing and new real Autopilot authorization", async () => {
-    const original = account(); const guarded = protectTestAccountSession(original);
-    await expect(guarded?.signMessage?.("authorize")).rejects.toThrow("Cuenta de prueba");
-    await expect(guarded?.autopilot?.grant()).rejects.toThrow("Cuenta de prueba");
-    expect(original.signMessage).not.toHaveBeenCalled();
-    expect(original.autopilot?.grant).not.toHaveBeenCalled();
-  });
-  it("does not open real purchases for the test account", async () => {
-    const original = account(); const guarded = protectTestAccountSession(original);
-    await expect(guarded?.buyUsdc?.(20)).rejects.toThrow("Cuenta de prueba");
-    await expect(guarded?.buySol?.("1")).rejects.toThrow("Cuenta de prueba");
-    expect(original.buyUsdc).not.toHaveBeenCalled(); expect(original.buySol).not.toHaveBeenCalled();
-  });
-  it("keeps normal account identity, balance address, guides, logout and safe revocation", () => {
-    const original = account(); const guarded = protectTestAccountSession(original);
-    expect(guarded?.walletAddress).toBe(original.walletAddress);
-    expect(guarded?.beginnerGuides).toBe(true);
-    expect(guarded?.security).toBe(original.security);
-    expect(guarded?.logout).toBe(original.logout);
-    expect(guarded?.autopilot?.revoke).toBe(original.autopilot?.revoke);
+    expect(protectTestAccountSession(original)).toBe(original);
   });
   it("leaves every other account and signed-out sessions untouched", () => {
     const normal = account("other@gmail.com"); expect(protectTestAccountSession(normal)).toBe(normal);
-    const signedOut = { ...account(), authenticated: false }; expect(protectTestAccountSession(signedOut)).toBe(signedOut);
     expect(protectTestAccountSession(null)).toBeNull();
   });
 });
