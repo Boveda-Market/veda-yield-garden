@@ -116,6 +116,9 @@ export function WalletPanel() {
   const extraTokens = EXTRA_TOKENS;
   const extra = useWalletTokens(address);
   // Wallets that brought their own SOL or coins skip the new-user layout and use the app right away.
+  // First deposit pending: Billetera shows only the balance, the actions and the way back to it.
+  const [depositPending, setDepositPending] = useState(false);
+  const firstDepositFocus = depositPending && vaultPositions.length === 0;
   const exploring = session.beginnerGuides === true && isExploringAccount(balances.data?.usdc, vaultPositions.length, vaults.isLoading) && !hasOwnFunds(balances.data?.sol, extra.data ?? {});
   const swapBalances: Record<string, bigint | undefined> = { SOL: balances.data?.sol, USDC: balances.data?.usdc, ...(extra.data ?? {}) };
   const [swapFrom, setSwapFrom] = useState({ key: 0, from: "USDC", amount: "" });
@@ -232,9 +235,9 @@ export function WalletPanel() {
       <h1 className="font-display text-3xl font-semibold">{t("Billetera")}</h1>
       <ReportProblem trigger={(open) => <button type="button" onClick={open} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"><LifeBuoy size={14} className="text-primary" />{t("Reportar")}</button>} />
     </div>
-    <ResumeDepositHost wallet={address} usdc={balances.data?.usdc} checkedAt={balances.dataUpdatedAt} onClose={() => void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] })} onPoll={pollWallet} idle={<GasRefillCard sol={balances.data?.sol} usdc={balances.data?.usdc} onDone={() => void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] })} />} />
+    <ResumeDepositHost wallet={address} usdc={balances.data?.usdc} checkedAt={balances.dataUpdatedAt} onClose={() => void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] })} onPoll={pollWallet} onPending={setDepositPending} idle={<GasRefillCard sol={balances.data?.sol} usdc={balances.data?.usdc} onDone={() => void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] })} />} />
     {/* New accounts at $0 keep the welcome; the install reminder is skipped. */}
-    {exploring && <WalletJourneyWelcome visitor={false} />}
+    {exploring && !firstDepositFocus && <WalletJourneyWelcome visitor={false} />}
     <PendingClaims />
     <WalletRangeBanner wallet={address} />
 
@@ -277,12 +280,12 @@ export function WalletPanel() {
     </WalletActionGrid>
 
     {/* Promotions and reminders sit below the actions so balance and buttons stay in the phone's first view. */}
-    <WalletGiftPreview banner />
-    {!exploring && <WeeklyAd />}
-    {!exploring && <InstallAppBanner />}
-    <AdvancedAutopilot reminder onOpen={() => { const panel = document.getElementById("wallet-advanced"); if (panel instanceof HTMLDetailsElement) { panel.open = true; panel.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); } }} />
-    {session.beginnerGuides !== true && <TelegramAlerts />}
-    <DobleShortcut />
+    {!firstDepositFocus && <WalletGiftPreview banner />}
+    {!exploring && !firstDepositFocus && <WeeklyAd />}
+    {!exploring && !firstDepositFocus && <InstallAppBanner />}
+    {!firstDepositFocus && <AdvancedAutopilot reminder onOpen={() => { const panel = document.getElementById("wallet-advanced"); if (panel instanceof HTMLDetailsElement) { panel.open = true; panel.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); } }} />}
+    {session.beginnerGuides !== true && !firstDepositFocus && <TelegramAlerts />}
+    {!firstDepositFocus && <DobleShortcut />}
 
     {address === AFFILIATE_PAYOUT_WALLET && <Link to="/invita" hash="tesoreria" className="flex items-center gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4 hover:bg-primary/15">
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><ShieldCheck size={20} aria-hidden /></span>

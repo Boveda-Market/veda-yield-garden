@@ -15,9 +15,10 @@ vi.mock("@/components/deposit-autopilot", async () => { const { useEffect } = aw
 vi.mock("@/components/pilot-deposit", () => ({ PilotDeposit: (props: { amount: string; disabled: boolean; confirmLabel: string }) => { state.pilot(props); return <button disabled={props.disabled} onClick={() => state.submit(props.amount)}>{props.confirmLabel || "Confirmar y depositar"}</button>; } }));
 import { DepositSimulation } from "@/components/deposit-simulation";
 import { VAULTS } from "@/lib/vaults";
-import { peekResumeDeposit, saveResumeDeposit } from "@/lib/resume-deposit";
+import { peekPendingDeposit, peekResumeDeposit, resumeDepositInTab, saveResumeDeposit } from "@/lib/resume-deposit";
+vi.mock("@/components/buy-usdc", () => ({ BuyUsdc: () => <button>Continuar</button> }));
 const vault = VAULTS.find(v => v.id === "btc")!;
-beforeEach(() => { state.balance = 18_418_243n; state.charge = 8_880_000n; state.allowed = true; state.pilot.mockClear(); state.submit.mockClear(); localStorage.clear(); });
+beforeEach(() => { state.balance = 18_418_243n; state.charge = 8_880_000n; state.allowed = true; state.pilot.mockClear(); state.submit.mockClear(); localStorage.clear(); resumeDepositInTab(); });
 afterEach(cleanup);
 describe("compact funded-deposit integration", () => {
  it("uses the compact review and submits the original chosen amount for the existing activation fitter", () => {
@@ -58,5 +59,29 @@ describe("compact funded-deposit integration", () => {
   expect(peekResumeDeposit()?.vaultId).toBe("btc");
   fireEvent.click(screen.getByRole("button", { name: "Ahora no" }));
   expect(peekResumeDeposit()).toBeNull();
+ });
+ it("remembers a new account's first deposit from step 1 and pauses it on close instead of discarding it", () => {
+  state.balance = 0n;
+  const onPause = vi.fn(), onClose = vi.fn();
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="20" onPause={onPause} onClose={onClose} />);
+  expect(screen.getByText("Paso 1 de 3")).toBeVisible();
+  expect(peekPendingDeposit()).toMatchObject({ vaultId: "btc", amount: "20" });
+  fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+  expect(onPause).toHaveBeenCalledTimes(1); expect(onClose).not.toHaveBeenCalled();
+  expect(peekPendingDeposit()?.vaultId).toBe("btc");
+ });
+ it("returns a new account with no dollars to step 1, never to the funded review", () => {
+  state.balance = 0n;
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="20" resumed onPause={() => {}} onClose={() => {}} />);
+  expect(screen.getByText("Paso 1 de 3")).toBeVisible();
+  expect(screen.queryByText("Confirmando tu saldo…")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Autorizar depósito" })).not.toBeInTheDocument();
+ });
+ it("explicit Cancelar on step 1 discards the remembered deposit", () => {
+  state.balance = 0n;
+  const onClose = vi.fn();
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="20" onPause={() => {}} onClose={onClose} />);
+  fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+  expect(peekPendingDeposit()).toBeNull(); expect(onClose).toHaveBeenCalled();
  });
 });

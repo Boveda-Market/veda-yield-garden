@@ -4,11 +4,11 @@ vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
 vi.mock("@/components/strategy-deposit", () => ({ StrategyDeposit: () => null }));
 vi.mock("@/components/deposit-simulation", () => ({ DepositSimulation: ({ vault, onPause, onClose }: { vault: { name: string }; onPause: () => void; onClose: () => void }) => <div><p>card {vault.name}</p><button onClick={onPause}>close</button><button onClick={onClose}>cancel</button></div> }));
 import { ResumeDepositHost } from "@/components/resume-deposit-host";
-import { peekResumeDeposit, saveResumeDeposit } from "@/lib/resume-deposit";
+import { peekResumeDeposit, resumeDepositInTab, saveResumeDeposit } from "@/lib/resume-deposit";
 import { readWalletJourney, saveWalletJourney } from "@/lib/wallet-journey";
 
 const host = () => <ResumeDepositHost wallet="wallet" usdc={18_418_243n} checkedAt={1} onClose={() => {}} idle={<p>Activa tu cuenta</p>} />;
-beforeEach(() => { localStorage.clear(); });
+beforeEach(() => { localStorage.clear(); resumeDepositInTab(); });
 afterEach(cleanup);
 describe("pending first deposit survives closing and reloading", () => {
   it("keeps the vault, the tour stage and hides the loose activation card after closing; a reload reopens the same card", () => {
@@ -34,5 +34,26 @@ describe("pending first deposit survives closing and reloading", () => {
     expect(peekResumeDeposit()).toBeNull(); expect(readWalletJourney()).toBeNull();
     expect(screen.queryByText("Sigamos donde te quedaste")).not.toBeInTheDocument();
     expect(screen.getByText("Activa tu cuenta")).toBeVisible();
+  });
+  it("stays behind the reminder while moving between screens, reports pending for a distraction-free Billetera, and reopens after a reload", () => {
+    saveResumeDeposit({ vaultId: "btc", amount: "20" });
+    const onPending = vi.fn();
+    const view = () => render(<ResumeDepositHost wallet="wallet" usdc={18_418_243n} checkedAt={1} onClose={() => {}} onPending={onPending} />);
+    const first = view();
+    expect(onPending).toHaveBeenLastCalledWith(true);
+    fireEvent.click(screen.getByRole("button", { name: "close" }));
+    first.unmount();
+    const second = view();
+    expect(screen.queryByText("card Bóveda Bitcoin")).not.toBeInTheDocument();
+    expect(screen.getByText("Sigamos donde te quedaste")).toBeVisible();
+    expect(onPending).toHaveBeenLastCalledWith(true);
+    second.unmount(); resumeDepositInTab(); // a reload starts a fresh app load
+    view();
+    expect(screen.getByText("card Bóveda Bitcoin")).toBeVisible();
+  });
+  it("reports nothing pending when no deposit was left unfinished", () => {
+    const onPending = vi.fn();
+    render(<ResumeDepositHost wallet="wallet" usdc={18_418_243n} checkedAt={1} onClose={() => {}} onPending={onPending} />);
+    expect(onPending).toHaveBeenLastCalledWith(false);
   });
 });

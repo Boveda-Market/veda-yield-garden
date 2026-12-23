@@ -28,6 +28,7 @@ export function PendingDepositQuote({ vault, balance, quote, loading, onRetry }:
       </div>
       <dl aria-label={t("Cotización en vivo")} className="grid gap-2 text-sm">
         {quote.fee > 0n && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Cargo de activación")}</dt><dd className="shrink-0 tabular-nums">{usd(quote.fee)}</dd></div>}
+        {quote.fee === 0n && quote.reserve === 0n && <p className="text-xs font-medium text-primary">{t("Tu activación ya está lista: este depósito no tiene cargo de activación.")}</p>}
         {quote.reserve > 0n && <div className="flex items-center justify-between gap-3"><dt className="min-w-0 text-muted-foreground"><OperationsReserveHelp /></dt><dd className="shrink-0 tabular-nums">{usd(quote.reserve)}</dd></div>}
         {quote.swapCost > 0n && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Costo del cambio (estimado)")}</dt><dd className="shrink-0 tabular-nums">{usd(quote.swapCost)}</dd></div>}
         <div className="flex justify-between gap-3 border-t border-border pt-2 font-semibold"><dt>{t("Total de tu saldo que usarás")}</dt><dd className="shrink-0 tabular-nums">{usd(quote.total)}</dd></div>

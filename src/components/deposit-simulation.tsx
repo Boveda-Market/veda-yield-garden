@@ -20,7 +20,7 @@ import type { Vault } from "@/lib/vaults";
 import { PilotDeposit } from "@/components/pilot-deposit";
 import { PendingDepositQuote } from "@/components/pending-deposit-quote";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
-import { clearResumeDeposit, clearPendingDeposit, peekPendingDeposit, peekResumeDeposit, savePendingDeposit, RESUME_MAX_MS, DEPOSIT_RESUME_MAX_MS } from "@/lib/resume-deposit";
+import { clearResumeDeposit, clearPendingDeposit, peekPendingDeposit, peekResumeDeposit, savePendingDeposit, pauseDepositInTab, RESUME_MAX_MS, DEPOSIT_RESUME_MAX_MS } from "@/lib/resume-deposit";
 import { notify } from "@/lib/notify";
 import { BuyUsdc } from "@/components/buy-usdc";
 import { RangeAlertsGate } from "@/components/range-alerts-gate";
@@ -65,7 +65,6 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
   const [pendingPermission, setPendingPermission] = useState(false);
   const bovedaSession = useBovedaSession();
   const pendingPermissionRequired = bovedaSession.beginnerGuides === true && !!bovedaSession.autopilot;
-  const compactPending = resumed && !migrate && !!wallet && !editPending;
   const openedAt = useRef(Date.now());
   const session = useHostedSession();
   useEffect(() => {
@@ -136,10 +135,20 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
   const step3 = resumed && !done && usdc != null && usdc > 0n;
   // Wallet with no dollars (new or registered): guided 3 steps instead of a "not enough balance" card.
   const ownFunds = hasOwnFunds(balances.data?.sol);
-  const firstFund = !!wallet && usdc === 0n && !ownFunds && !migrate && !done && !busy && !resumed;
+  const firstFund = !!wallet && usdc === 0n && !ownFunds && !migrate && !done && !busy;
+  const compactPending = resumed && !migrate && !!wallet && !editPending && !firstFund;
+  // A new account's first deposit is remembered from step 1 (vault and amount only), so closing the card or the app returns here.
+  useEffect(() => {
+    if (!firstFund || !/^\d+(\.\d{1,6})?$/.test(amount) || peekResumeDeposit() || peekPendingDeposit()) return;
+    savePendingDeposit({ vaultId: vault.id, amount });
+  }, [firstFund, amount, vault.id]);
+  const ownIntent = () => (peekResumeDeposit() ?? peekPendingDeposit())?.vaultId === vault.id;
+  const toWallet = () => { if (typeof window !== "undefined" && window.location.pathname !== "/wallet" && window.location.pathname !== "/en/wallet") void navigateTo({ to: "/wallet" }); };
+  /** The ✕ pauses a pending deposit; only «Cancelar»/«Ahora no» discard it. */
+  const pause = () => { pauseDepositInTab(vault.id); onPause?.(); if (firstFund) toWallet(); };
   useEffect(() => { if (firstFund && !amount) setAmount(FIRST_DEPOSIT_DEFAULT); }, [firstFund]); // eslint-disable-line react-hooks/exhaustive-deps
-  const closeFirst = () => { onClose(); if (typeof window !== "undefined" && window.location.pathname !== "/wallet" && window.location.pathname !== "/en/wallet") void navigateTo({ to: "/wallet" }); };
-  return <Dialog open onOpenChange={(open) => { if (open || busy) return; if (resumed && onPause && !done && !kept) onPause(); else if (step3 && !kept) { clearResumeDeposit(); setKept(true); } else if (firstFund) closeFirst(); else onClose(); }}><ActionSheetContent closeLabel={t("Cerrar")} className={hot && !kept ? `border-hot/40 shadow-[var(--shadow-hot)] ${vaultSkin(vault.id)}` : undefined}>
+  const closeFirst = () => { onClose(); toWallet(); };
+  return <Dialog open onOpenChange={(open) => { if (open || busy) return; if (onPause && !done && !kept && !migrate && (resumed || ownIntent())) pause(); else if (step3 && !kept) { clearResumeDeposit(); setKept(true); } else if (firstFund) closeFirst(); else onClose(); }}><ActionSheetContent closeLabel={t("Cerrar")} className={hot && !kept ? `border-hot/40 shadow-[var(--shadow-hot)] ${vaultSkin(vault.id)}` : undefined}>
     <SofiaGuide className={compactPending ? "grid gap-2" : "space-y-3"} reserveClose steps={DEPOSIT_STEPS.filter((step) => !step.portfolio)} stage={firstFund ? "first-fund" : "deposit"} autoStart={vault.id === "btc" && Boolean(wallet) && readWalletJourney() === "deposit"} blocked={busy || done || kept || migrate || firstFund || compactPending}>
     {kept ? <FundsKeptCard amountMicro={usdc} onDone={onClose} /> : firstFund ? <><DialogTitle>{t("Depositar ·")} {t(vault.name)}</DialogTitle><DialogDescription className="sr-only">{t("Elige cuánto quieres depositar y confirma.")}</DialogDescription><FirstDepositSteps vault={vault} amount={amount} setAmount={setAmount} fee={activationFee} reserve={activationReserve} quoteState={activationReady ? "ready" : activationPending || activationQ.isFetching ? "loading" : "error"} onRetry={retryActivation} onClose={closeFirst} /></> : <>
     {step3 && !compactPending && <StepDots step={3} />}
