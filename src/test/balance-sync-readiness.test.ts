@@ -114,3 +114,41 @@ describe("sincronización posterior a una operación", () => {
     expect(sync.snapshot()).toBe(false); expect(sync.delayedSnapshot()).toBe(true);
   });
 });
+describe("sincronización después de un cambio de moneda", () => {
+  const tokens = (read: () => Promise<Record<string, bigint | undefined>>) => { const observer = new QueryObserver(client, { queryKey: ["my-wallet-tokens", "a"], queryFn: read, staleTime: Infinity }); stops.push(observer.subscribe(() => {})); };
+  it("la confirmación posterior no borra el balance de referencia y el velo se quita al reflejarse el cambio", async () => {
+    client.setQueryData(["real-solana", "a"], wallet("20"));
+    let swapped = false; watch(async () => wallet(swapped ? "10" : "20"));
+    sync.transaction("a"); await advance(3000);
+    swapped = true; await advance(3000);
+    sync.transaction("a"); // seguimiento: la red confirmó
+    await advance(1000); sync.refresh("a", true);
+    await advance(1700); expect(sync.snapshot()).toBe(false); expect(sync.delayedSnapshot()).toBe(false);
+  });
+  it("una lectura lenta no impide cerrar el velo porque las demás ya no se reinician", async () => {
+    client.setQueryData(["real-solana", "a"], wallet("20"));
+    const fast = vi.fn(async () => wallet("10")); watch(fast);
+    const slow = new QueryObserver(client, { queryKey: ["meteora-history", "a"], queryFn: () => new Promise<{ success: true }>((done) => setTimeout(() => done({ success: true }), 6000)), staleTime: Infinity });
+    stops.push(slow.subscribe(() => {}));
+    await advance(6100);
+    sync.transaction("a"); sync.refresh("a", true);
+    await advance(6300); expect(sync.snapshot()).toBe(false);
+    expect(fast.mock.calls.length).toBeLessThanOrEqual(3);
+  });
+  it("detecta un cambio entre monedas que no son dólares ni reserva", async () => {
+    client.setQueryData(["real-solana", "a"], wallet("20"));
+    client.setQueryData(["my-wallet-tokens", "a"], { cbBTC: 5n, TRUMP: 0n });
+    let swapped = false;
+    watch(async () => wallet("20")); tokens(async () => swapped ? { cbBTC: 0n, TRUMP: 9n } : { cbBTC: 5n, TRUMP: 0n });
+    sync.transaction("a"); sync.refresh("a", true);
+    await advance(6500); expect(sync.snapshot()).toBe(true);
+    swapped = true; await advance(2700); expect(sync.snapshot()).toBe(false);
+  });
+  it("«Hacer otro cambio» actualiza en segundo plano sin velo y deja de leer al reflejarse", async () => {
+    client.setQueryData(["real-solana", "a"], wallet("20"));
+    const read = vi.fn(async () => wallet("10")); watch(read);
+    sync.transaction("a"); sync.refresh("a");
+    await advance(5000); expect(sync.snapshot()).toBe(false);
+    const calls = read.mock.calls.length; await advance(30000); expect(read).toHaveBeenCalledTimes(calls);
+  });
+});

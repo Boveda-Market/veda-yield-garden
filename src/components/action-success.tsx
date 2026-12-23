@@ -16,13 +16,15 @@ export type ReceiptRow = { label: string; value: string };
  * Shared "operation receipt" after a confirmed operation (Robinhood / Coinbase style):
  * calm animated check, the amount, a few detail lines with date and time, and a single main "Done" button.
  */
-export function ActionSuccess({ title, body, signature, onClose, destination = "/portfolio", amount, details = [], doneLabel, expectedPosition }: {
+export function ActionSuccess({ title, body, signature, onClose, destination = "/portfolio", amount, details = [], doneLabel, expectedPosition, stay = false }: {
   title: string; body: string; signature: string | null; onClose: () => void;
   destination?: "/portfolio" | "/wallet" | null;
   amount?: { value: string; unit: string; label?: string } | undefined;
   details?: ReceiptRow[];
   doneLabel?: string;
   expectedPosition?: BalancePosition | undefined;
+  /** The main button continues in the same sheet (another swap): refresh in the background instead of covering the screen. */
+  stay?: boolean;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -32,6 +34,7 @@ export function ActionSuccess({ title, body, signature, onClose, destination = "
   const session = useHostedSession();
   const wallet = session?.authenticated ? session.walletAddress : null;
   const receiptMounted = useRef(false);
+  const continued = useRef(false);
   // Read while the receipt stays visible; never cover or auto-dismiss proof of success.
   useEffect(() => {
     receiptMounted.current = true;
@@ -43,11 +46,11 @@ export function ActionSuccess({ title, body, signature, onClose, destination = "
       receiptMounted.current = false;
       // The sheet's X / phone-back can dismiss without calling the receipt's Done button.
       // A remount (StrictMode) or dependency change is not a dismissal.
-      queueMicrotask(() => { if (!receiptMounted.current && client && wallet) balanceRefresh(client).refresh(wallet, true); });
+      queueMicrotask(() => { if (!receiptMounted.current && client && wallet) balanceRefresh(client).refresh(wallet, !continued.current); });
     };
   }, [client, wallet, signature, expectedPosition?.address, expectedPosition?.vaultId]);
   const [at] = useState(() => new Date());
-  const done = () => { if (client && wallet) balanceRefresh(client).refresh(wallet, true); onClose(); if (destination && router) void router.navigate({ to: destination }); };
+  const done = () => { continued.current = stay; if (client && wallet) balanceRefresh(client).refresh(wallet, !stay); onClose(); if (destination && router) void router.navigate({ to: destination }); };
   const rows: ReceiptRow[] = [...details, { label: t("Fecha y hora"), value: at.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) }];
   return <Dismissible onDismiss={done} ms={Infinity} hideClose className="rounded-2xl bg-card text-primary"><section role="status" className="grid justify-items-center gap-4 p-6 text-center text-sm text-foreground">
     <FlowSteps current={3} />

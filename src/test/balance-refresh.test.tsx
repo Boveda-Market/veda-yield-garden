@@ -45,9 +45,10 @@ describe("actualización de balances solo de lectura", () => {
     const stop = observer.subscribe(() => {});
     refresh.refresh("a", true);
     await advance(0); expect(read).toHaveBeenCalledTimes(1);
-    await advance(1600); expect(read).toHaveBeenCalledTimes(2); expect(refresh.snapshot()).toBe(false);
-    await advance(2400); expect(read).toHaveBeenCalledTimes(2);
-    await advance(2600); expect(read).toHaveBeenCalledTimes(2);
+    // Una lectura completa basta: no se reinicia solo para comprobarla.
+    await advance(1600); expect(read).toHaveBeenCalledTimes(1); expect(refresh.snapshot()).toBe(false);
+    await advance(2400); expect(read).toHaveBeenCalledTimes(1);
+    await advance(2600); expect(read).toHaveBeenCalledTimes(1);
     expect(client.getQueryData(["my-wallet", "a"])).toEqual({ usdc: 24 });
     stop();
   });
