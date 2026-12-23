@@ -15,6 +15,7 @@ import { dirname, resolve } from "node:path";
 const require = createRequire(import.meta.url);
 const anchorCjs = resolve(dirname(require.resolve("@coral-xyz/anchor/package.json")), "dist/cjs/index.js");
 const browserEvents = require.resolve("events/");
+const browserBuffer = require.resolve("buffer/");
 // The DLMM SDK's ESM entry uses Node-invalid directory imports, so dev SSR (plain Node) loads its CommonJS
 // build natively (plugin below). Builds bundle the ESM entry: the bundled CommonJS file kept bare
 // require("bn.js") calls and crashed the Worker ("No such module" / call-stack overflow).
@@ -57,6 +58,12 @@ export default defineConfig({
       enforce: "pre",
       applyToEnvironment: (environment) => environment.name === "client",
       resolveId: { filter: { id: /^(node:)?events$/ }, handler: () => browserEvents },
+    }, {
+      // Same for Node's buffer: the stub left wallet message signing without Buffer in production.
+      name: "client-browser-buffer",
+      enforce: "pre",
+      applyToEnvironment: (environment) => environment.name === "client",
+      resolveId: { filter: { id: /^(node:)?buffer$/ }, handler: () => browserBuffer },
     }, {
       name: "solana-worker-browser-exports",
       // The final Nitro Worker bundle resolves packages separately from SSR.

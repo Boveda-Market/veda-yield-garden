@@ -45,6 +45,10 @@ describe("compact funded-deposit integration", () => {
   act(() => props().onDoneChange(true));
   expect(props().amount).toBe("18.418243");
  });
+ it.each(["sol", "met"])("lets a resumed %s deposit be authorized although no permission card reports back", (id) => {
+  render(<DepositSimulation vault={VAULTS.find(v => v.id === id)!} wallet="wallet" initialAmount="10" resumed onClose={() => {}} />);
+  expect(state.pilot).toHaveBeenLastCalledWith(expect.objectContaining({ vaultId: id, disabled: false }));
+ });
  it("keeps authorization open when the reserve is already in the wallet ($0 quote)", () => {
   state.charge = 0n;
   render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="10" resumed onClose={() => {}} />);

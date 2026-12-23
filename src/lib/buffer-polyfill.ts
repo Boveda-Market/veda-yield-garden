@@ -1,3 +1,5 @@
+// vite.config.ts maps this import to the npm package in the client build; without that mapping
+// the published bundle got an empty browser stub and signing failed with "Buffer is not defined".
 import * as BufferModule from "buffer";
 
 // Wallet libraries used by Privy's Solana signing path call the Node global

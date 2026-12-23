@@ -19,6 +19,8 @@ import { SofiaGuide } from "./sofia-guide";
 import { BANK_STEPS, WITHDRAW_STEPS } from "@/lib/sofia-guide";
 
 type Provider = WithdrawOption;
+const RETURN_CHECKS = 8;
+const RETURN_CHECK_MS = 3000;
 
 /** Shared withdrawals: Coinbase-hosted bank sell, native dollars, PYUSD conversion and the existing Cash App flow. */
 export function OfframpButton({ wallet, trial, trigger, reserveUsd }: { wallet: string | null; trial: boolean; trigger?: (open: () => void) => ReactNode; reserveUsd?: number | null | undefined }) {
@@ -40,25 +42,37 @@ export function OfframpButton({ wallet, trial, trigger, reserveUsd }: { wallet: 
     const q = new URLSearchParams(window.location.search);
     let stopped = false;
     let checking = false;
-    const resume = async (redirect = false) => {
-      if (checking || (!redirect && !sellFlagActive())) return;
+    let timer: number | undefined;
+    const resume = async (redirect = false): Promise<"found" | "empty" | "failed" | "stale"> => {
+      if (checking) return "failed";
+      if (!redirect && !sellFlagActive()) return "stale";
       checking = true;
       const version = resumeVersion.current;
       const result = await statusFn().catch(() => null);
       checking = false;
-      if (stopped || version !== resumeVersion.current) return;
+      if (stopped || version !== resumeVersion.current) return "stale";
+      if (!result?.success) return "failed";
       // A browser flag is only a hint, never proof of a pending order for this account.
-      if (result?.success) {
-        clearSellFlag();
-        if (resumableSell(result.sell)) { setProvider("bank"); setPicking(false); setOpen(true); }
-      }
+      if (resumableSell(result.sell)) { clearSellFlag(); setProvider("bank"); setPicking(false); setOpen(true); return "found"; }
+      if (!redirect) clearSellFlag();
+      return "empty";
     };
     const redirected = q.get("cb_sell") === "1";
     if (redirected) { q.delete("cb_sell"); window.history.replaceState(window.history.state, "", window.location.pathname + (q.size ? `?${q}` : "") + window.location.hash); }
-    void resume(redirected);
+    // Coinbase may take a few seconds to list the order after the redirect, and one lookup can fail:
+    // keep checking briefly so the promised automatic send still starts. Read-only; nothing is signed here.
+    let tries = 0;
+    const poll = async () => {
+      if (stopped) return;
+      const outcome = await resume(redirected);
+      if (!redirected || outcome === "found" || outcome === "stale" || stopped) return;
+      if (++tries >= RETURN_CHECKS) { if (outcome === "empty") clearSellFlag(); return; }
+      timer = window.setTimeout(() => void poll(), RETURN_CHECK_MS);
+    };
+    void poll();
     const back = () => { if (document.visibilityState === "visible") void resume(); };
     document.addEventListener("visibilitychange", back); window.addEventListener("focus", back);
-    return () => { stopped = true; document.removeEventListener("visibilitychange", back); window.removeEventListener("focus", back); };
+    return () => { stopped = true; if (timer) window.clearTimeout(timer); document.removeEventListener("visibilitychange", back); window.removeEventListener("focus", back); };
   }, [trial, wallet, statusFn]);
   const destination = WITHDRAWAL_DESTINATIONS.find((d) => d.id === provider);
   const cash = useMoneygramAccess(wallet, open && !trial).data?.available === true;

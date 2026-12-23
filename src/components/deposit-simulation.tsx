@@ -65,7 +65,8 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
   const [editPending, setEditPending] = useState(false);
   const [pendingPermission, setPendingPermission] = useState(false);
   const bovedaSession = useBovedaSession();
-  const pendingPermissionRequired = bovedaSession.beginnerGuides === true && !!bovedaSession.autopilot;
+  // Only range vaults mount the permission card that reports back; other vaults must not wait for it.
+  const pendingPermissionRequired = bovedaSession.beginnerGuides === true && !!bovedaSession.autopilot && isDlmmVault(vault.id);
   const openedAt = useRef(Date.now());
   const session = useHostedSession();
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 const m = vi.hoisted(() => ({ status: vi.fn() }));
@@ -74,4 +74,33 @@ it("ignores an outstanding lookup completed after the user closed the sheet", as
   resolve({ success: true, sell: sale });
   await waitFor(() => expect(localStorage.getItem(SELL_FLAG)).toBeNull());
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+it("keeps checking after the Coinbase redirect until the order is listed", async () => {
+  vi.useFakeTimers();
+  try {
+    window.history.replaceState({}, "", "/wallet?cb_sell=1");
+    localStorage.setItem(SELL_FLAG, String(Date.now()));
+    m.status.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({ success: true, sell: null }).mockResolvedValue({ success: true, sell: sale });
+    render(<OfframpButton wallet={wallet} trial={false} />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(localStorage.getItem(SELL_FLAG)).not.toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  } finally { vi.useRealTimers(); }
+});
+it("stops checking after the redirect when no order ever appears", async () => {
+  vi.useFakeTimers();
+  try {
+    window.history.replaceState({}, "", "/wallet?cb_sell=1");
+    localStorage.setItem(SELL_FLAG, String(Date.now()));
+    render(<OfframpButton wallet={wallet} trial={false} />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(m.status).toHaveBeenCalledTimes(8);
+    expect(localStorage.getItem(SELL_FLAG)).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  } finally { vi.useRealTimers(); }
 });
