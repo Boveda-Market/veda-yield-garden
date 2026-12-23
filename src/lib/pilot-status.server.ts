@@ -40,6 +40,12 @@ export async function sentStatus(apiKey: string, privyUserId: string, signature:
     await conn.sendRawTransaction(bytes, { skipPreflight: true, maxRetries: 0 }).catch(() => undefined);
     return "pending";
   }
-  // Dead on the finalized chain: any block that could hold it is already searchable, so one last look is conclusive.
+  // Nodes behind a load balancer can disagree for a moment: look again, then repeat both reads before calling it expired.
+  const again = await seen();
+  if (again) return again;
+  await new Promise((resolve) => setTimeout(resolve, 2_000));
+  const [confirmedAgain, finalizedAgain] = await Promise.all([conn.isBlockhashValid(hash, { commitment: "confirmed" }), conn.isBlockhashValid(hash, { commitment: "finalized" })]);
+  if (unseenVerdict(confirmedAgain.value, finalizedAgain.value) === "live") return "pending";
+  // The browser additionally ignores "expired" until the operation is older than any blockhash can live (trustedStatus).
   return (await seen()) ?? "expired";
 }

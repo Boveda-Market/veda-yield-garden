@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { trackInput, transientPreparation, unseenVerdict } from "@/lib/pilot-deposit";
-import { forgetSent, rememberSent, sentProof } from "@/lib/sent-transactions";
+import { forgetSent, rememberSent, sentProof, trustedStatus } from "@/lib/sent-transactions";
 
 const SIG = "5".repeat(88);
 
@@ -30,6 +30,15 @@ describe("tracking a sent operation", () => {
     expect(sentProof(SIG, 22_000)).toBe("AQID");
     forgetSent(SIG);
     expect(sentProof(SIG, 60_000)).toBeUndefined();
+  });
+  it("believes expired only for an operation this tab sent at least 150 s ago", () => {
+    expect(trustedStatus("unknown", "expired", 999_000)).toBe("pending");
+    rememberSent("aged", "AQID", 0);
+    expect(trustedStatus("aged", "expired", 149_000)).toBe("pending");
+    expect(trustedStatus("aged", "expired", 150_000)).toBe("expired");
+    expect(trustedStatus("aged", "confirmed", 1_000)).toBe("confirmed");
+    expect(trustedStatus("aged", "failed", 1_000)).toBe("failed");
+    forgetSent("aged");
   });
   it("keeps only the most recent operations in memory", () => {
     for (let i = 0; i < 20; i++) rememberSent(`sig-${i}`, "AQID", 0);

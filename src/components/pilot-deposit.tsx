@@ -18,7 +18,7 @@ import { markTrumpTouched } from "@/lib/weekly-ad";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { useAffiliateReport } from "@/hooks/use-affiliate-report";
 import { preparePilotDeposit, trackSentTransaction } from "@/lib/pilot-deposit.functions";
-import { sentProof } from "@/lib/sent-transactions";
+import { sentProof, trustedStatus } from "@/lib/sent-transactions";
 import { prepareGasRefill } from "@/lib/gas-refill.functions";
 import { getRealWallet } from "@/lib/solana.functions";
 import { prepareRealRebalance } from "@/lib/rebalance.functions";
@@ -52,7 +52,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
   /** Read-only: an unreadable status counts as pending. With the bytes this tab sent, the server can also answer "expired". */
   const readSent = async (sig: string): Promise<TrackedStatus> => {
     const signed = sentProof(sig);
-    return (await track({ data: { signature: sig, ...(signed ? { signed } : {}) } }).catch(() => ({ status: "pending" as TrackedStatus }))).status;
+    return trustedStatus(sig, (await track({ data: { signature: sig, ...(signed ? { signed } : {}) } }).catch(() => ({ status: "pending" as TrackedStatus }))).status);
   };
   const [slow, setSlow] = useState(false);
   const prepareGas = useServerFn(prepareGasRefill);

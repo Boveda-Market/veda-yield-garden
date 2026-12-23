@@ -21,4 +21,17 @@ export function sentProof(signature: string, now = Date.now()): string | undefin
   return entry.signed;
 }
 
+/** A blockhash lives about 60-90 s; before this age an "expired" answer may come from a node that is behind. */
+export const EXPIRY_PROOF_MS = 150_000;
+
+/**
+ * "expired" unlocks a new approval, so it only counts for an operation this tab sent long enough ago that it cannot still land.
+ * Anything earlier, or an operation this tab does not know, stays "pending".
+ */
+export function trustedStatus<T extends string>(signature: string, status: T | "expired", now = Date.now()): T | "expired" | "pending" {
+  if (status !== "expired") return status;
+  const entry = sent.get(signature);
+  return entry && now - entry.at >= EXPIRY_PROOF_MS ? "expired" : "pending";
+}
+
 export function forgetSent(signature: string): void { sent.delete(signature); }

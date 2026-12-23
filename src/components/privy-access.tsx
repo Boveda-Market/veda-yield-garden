@@ -174,8 +174,8 @@ function SessionBridge({ children }: { children: ReactNode }) {
         void (async () => {
           for (let i = 0; i < 30; i++) {
             await new Promise((r) => setTimeout(r, 2_500));
-            // The server re-sends the same bytes through its own connection too; "expired" means it can never land.
-            if (i % 3 === 0) { const tracked = await trackSent({ data: { signature: String(sig), signed: base64 } }).catch(() => null); if (tracked && tracked.status !== "pending") { refreshAfterTransaction(queryClient, walletAddress); return; } }
+            // The server re-sends the same bytes through its own connection too. "expired" is never trusted this early: keep re-sending.
+            if (i % 3 === 0) { const tracked = await trackSent({ data: { signature: String(sig), signed: base64 } }).catch(() => null); if (tracked && tracked.status !== "pending" && tracked.status !== "expired") { refreshAfterTransaction(queryClient, walletAddress); return; } }
             try {
               const st = await rpc.getSignatureStatuses([sig]).send();
               if (st.value[0]?.confirmationStatus) { refreshAfterTransaction(queryClient, walletAddress); return; }

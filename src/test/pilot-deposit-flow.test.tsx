@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PilotDeposit } from "@/components/pilot-deposit";
 import { FEE_WALLET } from "@/lib/fees";
+import { forgetSent, rememberSent } from "@/lib/sent-transactions";
 
 const mocks = vi.hoisted(() => ({ gas: vi.fn(), wallet: vi.fn(), prepare: vi.fn(), status: vi.fn(), sign: vi.fn(), rebalance: vi.fn() }));
 vi.mock("@tanstack/react-query", async (orig) => ({ ...(await orig<object>()), useQueryClient: () => ({ invalidateQueries: () => Promise.resolve() }), useQuery: () => ({ data: undefined }) }));
@@ -131,9 +132,16 @@ describe("selectable Real deposit review", () => {
   });
   it("offers a new approval only after the network let the deposit expire, then deposits once", async () => {
     vi.useFakeTimers();
-    mocks.status.mockResolvedValueOnce({ status: "pending" }).mockResolvedValueOnce({ status: "expired" });
+    // The tab sent it; an early "expired" (a node that is behind) is not believed, a late one is.
+    mocks.sign.mockImplementation(async () => { rememberSent("signature", "AQID"); return "signature"; });
+    mocks.status.mockImplementation(async () => ({ status: "expired" }));
     render(<PilotDeposit vaultId="sol" amount="5" autoStart onBusyChange={() => {}} />);
-    await act(async () => { await vi.runAllTimersAsync(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(140_000); });
+    expect(screen.queryByRole("button", { name: "Intentar de nuevo" })).toBeNull();
+    expect(mocks.sign).toHaveBeenCalledTimes(1);
+    await act(async () => { await vi.advanceTimersByTimeAsync(15_000); });
+    mocks.sign.mockImplementation(async () => { forgetSent("signature"); return "signature"; });
+    mocks.status.mockResolvedValue({ status: "confirmed" });
     expect(screen.getByText(/no procesó tu depósito a tiempo. Tu dinero sigue seguro en tu billetera/)).toBeVisible();
     expect(screen.getByText("Tus dólares están seguros. No se cobró nada.")).toBeVisible();
     expect(mocks.sign).toHaveBeenCalledTimes(1);
@@ -158,9 +166,11 @@ describe("selectable Real deposit review", () => {
     mocks.prepare.mockResolvedValueOnce({ success: false, stage: "reserve", message: "reserve" }).mockResolvedValueOnce({ success: false, stage: "reserve", message: "reserve" });
     mocks.gas.mockImplementation(async ({ data }: { data: { quoteOnly?: boolean } }) => ({ success: true, transaction: data.quoteOnly ? null : "BAUG", chargeMicro: "3800000" }));
     mocks.wallet.mockResolvedValue({ success: true, data: { usdc: "10" } });
+    mocks.sign.mockImplementationOnce(async () => { rememberSent("signature", "AQID", Date.now() - 200_000); return "signature"; });
     mocks.status.mockResolvedValueOnce({ status: "expired" });
     render(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit onBusyChange={() => {}} />);
     await act(async () => { await vi.runAllTimersAsync(); });
+    forgetSent("signature");
     expect(screen.getByText(/no procesó la activación a tiempo. No se cobró nada/)).toBeVisible();
     expect(screen.queryByText(/Tu cuenta ya quedó activada/)).toBeNull();
     expect(mocks.sign).toHaveBeenCalledTimes(1);
