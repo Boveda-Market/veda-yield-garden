@@ -12,6 +12,7 @@ import { VerifyPoolsLink } from "@/components/meteora-verify";
 import { translate, useI18n } from "@/lib/i18n";
 import { clearWalletJourney } from "@/lib/wallet-journey";
 import { clearPendingDeposit } from "@/lib/resume-deposit";
+import { isReturning } from "@/lib/preferences";
 import { engageHomeVariant, HERO_VARIANTS, ROTATING_HOME_SLUGS, heroIndex, type HomeRotationSlug, type HomeRotationSource } from "@/lib/hero-variants";
 import trumpLogo from "@/assets/trump-logo.png";
 import gtaTitle from "@/assets/gta6-vault-title.png";
@@ -48,8 +49,8 @@ export function WelcomeFold({ hero, homeSlug, source = "direct" }: { hero: (type
   const { t, lang } = useI18n();
   // The public home has no session (signed-in users are redirected away), so the main action always starts a fresh tour.
   const openApp = () => {
-    clearWalletJourney();
-    clearPendingDeposit();
+    // A device that already signed in keeps its unfinished first deposit, so «Bienvenido» returns to the same step.
+    if (!isReturning()) { clearWalletJourney(); clearPendingDeposit(); }
     if (!homeSlug) return;
     engageHomeVariant(homeSlug, source);
     const properties = { variant: homeSlug, language: lang, action: "open_app", source } as const;

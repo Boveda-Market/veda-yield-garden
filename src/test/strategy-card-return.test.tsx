@@ -26,6 +26,7 @@ vi.mock("@tanstack/react-query", () => ({
   useQuery: () => ({ data: { success: true, data: { positions: [mocks.pair.btc, mocks.pair.trump], positionsComplete: true, usdc: "10", sol: "1", checkedAt: new Date().toISOString() } }, refetch: vi.fn() }),
   useQueryClient: () => ({ getQueryData: () => undefined, invalidateQueries: vi.fn() }),
   useQueries: ({ queries }: { queries: unknown[] }) => queries.map(() => ({ data: undefined })),
+  useInfiniteQuery: () => ({ data: undefined, isPending: false, hasNextPage: false, isFetchingNextPage: false, fetchNextPage: vi.fn() }),
 }));
 vi.mock("@/hooks/use-strategy-pairs", () => ({ useStrategyPairs: () => [mocks.pair], useStrategyEver: () => true }));
 vi.mock("@/components/open-predictions", () => ({ WalletOpenPredictions: () => null, OpenPredictions: () => null, useOpenPredictions: () => ({ items: [] }) }));

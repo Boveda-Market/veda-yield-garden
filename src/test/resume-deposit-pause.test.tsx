@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
-vi.mock("@/components/strategy-deposit", () => ({ StrategyDeposit: () => null }));
+vi.mock("@/components/strategy-deposit", () => ({ StrategyDeposit: ({ onPause, onClose }: { onPause: () => void; onClose: () => void }) => <div><p>card strategy</p><button onClick={onPause}>close strategy</button><button onClick={onClose}>cancel strategy</button></div> }));
 vi.mock("@/components/deposit-simulation", () => ({ DepositSimulation: ({ vault, onPause, onClose }: { vault: { name: string }; onPause: () => void; onClose: () => void }) => <div><p>card {vault.name}</p><button onClick={onPause}>close</button><button onClick={onClose}>cancel</button></div> }));
 import { ResumeDepositHost } from "@/components/resume-deposit-host";
 import { peekResumeDeposit, resumeDepositInTab, saveResumeDeposit } from "@/lib/resume-deposit";
@@ -55,5 +55,19 @@ describe("pending first deposit survives closing and reloading", () => {
     const onPending = vi.fn();
     render(<ResumeDepositHost wallet="wallet" usdc={18_418_243n} checkedAt={1} onClose={() => {}} onPending={onPending} />);
     expect(onPending).toHaveBeenLastCalledWith(false);
+  });
+  it("pauses the Bitcoin + TRUMP strategy the same way and discards it only on cancellation", () => {
+    saveResumeDeposit({ vaultId: "btc-trump", amount: "20" });
+    const view = render(host());
+    expect(screen.getByText("card strategy")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "close strategy" }));
+    expect(screen.queryByText("card strategy")).not.toBeInTheDocument();
+    expect(screen.getByText("Sigamos donde te quedaste")).toBeVisible();
+    expect(screen.queryByText("Activa tu cuenta")).not.toBeInTheDocument();
+    expect(peekResumeDeposit()?.vaultId).toBe("btc-trump");
+    fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+    fireEvent.click(screen.getByRole("button", { name: "cancel strategy" }));
+    expect(peekResumeDeposit()).toBeNull();
+    view.unmount();
   });
 });

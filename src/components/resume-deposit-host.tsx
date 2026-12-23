@@ -11,6 +11,8 @@ import { STRATEGY_ID } from "@/lib/strategies";
 import { readStrategyJournal } from "@/lib/strategy-flow";
 import { clearWalletJourney } from "@/lib/wallet-journey";
 
+const STRATEGY_PAUSED = { id: STRATEGY_ID, name: "Bitcoin + TRUMP" };
+
 /**
  * Return from Coinbase (lands on Billetera): the deposit or Doble o Nada play chosen before paying waits here until
  * the NEW dollars arrive (more than the wallet held before the purchase). Then the deposit reopens on its normal card with
@@ -23,7 +25,7 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, onClose, onPoll, id
   const [waitingFor, setWaitingFor] = useState<string | null>(null);
   const [strategy, setStrategy] = useState<string | null>(null);
   // Closed without cancelling: the deposit stays pending behind a visible reminder; a reload reopens it.
-  const [paused, setPaused] = useState<Vault | null>(null);
+  const [paused, setPaused] = useState<Pick<Vault, "id" | "name"> | null>(null);
   useEffect(() => {
     if (deposit || strategy || paused) return;
     if (readStrategyJournal(wallet, localStorage)) { setStrategy("20"); return; }
@@ -34,12 +36,12 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, onClose, onPoll, id
     // Sign-in can land here too; no funds/authorization assumed from a visitor's saved intent.
     const pending = !dep && !play ? peekPendingDeposit() : null;
     const pendingVault = pending ? findVault(pending.vaultId) : undefined;
-    if (pending?.vaultId === STRATEGY_ID) { setWaitingFor(null); setStrategy(pending.amount); return; }
+    if (pending?.vaultId === STRATEGY_ID) { setWaitingFor(null); if (depositPausedInTab(STRATEGY_ID)) setPaused(STRATEGY_PAUSED); else setStrategy(pending.amount); return; }
     if (pending && pendingVault && isOperableVault(pendingVault.id)) {
       setWaitingFor(null); if (depositPausedInTab(pendingVault.id)) setPaused(pendingVault); else setDeposit({ vault: pendingVault, amount: pending.amount }); return;
     }
     const step = resumeStep(play, dep, usdc);
-    if (step.kind === "deposit" && step.vaultId === STRATEGY_ID) { setWaitingFor(null); setStrategy(step.amount); return; }
+    if (step.kind === "deposit" && step.vaultId === STRATEGY_ID) { setWaitingFor(null); if (depositPausedInTab(STRATEGY_ID)) setPaused(STRATEGY_PAUSED); else setStrategy(step.amount); return; }
     if (step.kind === "wait") { setWaitingFor(step.for === "play" ? t("tu jugada") : t(v?.name ?? "tu bóveda")); return; }
     setWaitingFor(null);
     // The play itself reopens on Doble o Nada, which takes the entry once its ticket is open.
@@ -52,7 +54,7 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, onClose, onPoll, id
   // While waiting, check the balance every 4 s instead of the normal 20 s.
   useEffect(() => { if (!waitingFor || !onPoll) return; const id = setInterval(onPoll, 4_000); return () => clearInterval(id); }, [waitingFor, onPoll]);
   return <>
-    {strategy && <StrategyDeposit wallet={wallet} initialAmount={strategy} onClose={() => { clearResumeDeposit(); clearPendingDeposit(); setStrategy(null); onClose(); }} />}
+    {strategy && <StrategyDeposit wallet={wallet} initialAmount={strategy} onPause={() => { setPaused(STRATEGY_PAUSED); setStrategy(null); onClose(); }} onClose={() => { clearResumeDeposit(); clearPendingDeposit(); setStrategy(null); onClose(); }} />}
     {waitingFor && !deposit && <p role="status" className="flex items-center gap-2 rounded-2xl border border-primary/40 bg-primary/10 p-4 text-sm font-medium"><RefreshCw size={16} className="shrink-0 animate-spin text-primary motion-reduce:animate-none" />{t("Esperando tus dólares para {v}. Cuando lleguen, seguimos donde ibas.", { v: waitingFor })}</p>}
     {deposit && <DepositSimulation key={`${deposit.vault.id}-${deposit.position ?? "new"}`} vault={deposit.vault} wallet={wallet} {...(deposit.position ? { position: deposit.position } : {})} initialAmount={deposit.amount} migrate={Boolean(deposit.migrate)} resumed onPause={() => { pauseDepositInTab(deposit.vault.id); setPaused(deposit.vault); setDeposit(null); onClose(); }} onClose={() => { clearWalletJourney(); clearResumeDeposit(); clearPendingDeposit(); setDeposit(null); onClose(); }} />}
     {paused && !deposit && <button type="button" onClick={() => { resumeDepositInTab(); setPaused(null); }} className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4 text-left"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-background text-sofia-text"><Headset size={20} aria-hidden /></span><span className="min-w-0"><span className="block text-sm font-semibold">{t("Sigamos donde te quedaste")}</span><span className="block text-xs leading-5 text-muted-foreground">{usdc != null && usdc > 0n ? t("Tu dinero sigue en Billetera. Solo falta autorizar tu depósito en {v}.", { v: t(paused.name) }) : t("Tu depósito en {v} quedó pendiente.", { v: t(paused.name) })}</span></span><span className="inline-flex shrink-0 items-center gap-0.5 text-sm font-bold text-primary">{t("Continuar")}<ChevronRight size={16} aria-hidden /></span></button>}

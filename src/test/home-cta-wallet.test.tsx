@@ -18,6 +18,7 @@ vi.mock("@/lib/hero-variants", async (orig) => ({
 }));
 
 import { clearWalletJourney } from "@/lib/wallet-journey";
+import { clearPendingDeposit } from "@/lib/resume-deposit";
 import { engageHomeVariant } from "@/lib/hero-variants";
 import { WelcomeFold } from "@/components/home-onboarding";
 import { LanguageProvider } from "@/lib/i18n";
@@ -41,10 +42,20 @@ describe("home main action", () => {
   });
 
   it("still resets the saved tour and pins the variant when pressed", () => {
+    localStorage.removeItem("boveda:returning"); vi.mocked(clearWalletJourney).mockClear();
     renderFold();
     fireEvent.click(screen.getByRole("link", { name: /Bienvenido/ }));
     expect(clearWalletJourney).toHaveBeenCalledOnce();
     expect(engageHomeVariant).toHaveBeenCalledWith("reserva-accesible", "direct");
+  });
+
+  it("keeps an unfinished first deposit on a device that already signed in", () => {
+    vi.mocked(clearWalletJourney).mockClear(); vi.mocked(clearPendingDeposit).mockClear();
+    localStorage.setItem("boveda:returning", "1");
+    renderFold();
+    fireEvent.click(screen.getByRole("link", { name: /Bienvenido/ }));
+    expect(clearWalletJourney).not.toHaveBeenCalled(); expect(clearPendingDeposit).not.toHaveBeenCalled();
+    localStorage.removeItem("boveda:returning");
   });
 
   it("takes the gift page action directly to Regala una Bóveda", () => {

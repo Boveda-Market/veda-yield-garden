@@ -19,7 +19,7 @@ import { VAULTS } from "@/lib/vaults";
 import { decimalToUnits, unitsToDecimal } from "@/lib/onboarding";
 import { STRATEGY_CUSTOM_PCTS, STRATEGY_ID, STRATEGY_LIVE_ENABLED, STRATEGY_SPLITS, strategyBudget } from "@/lib/strategies";
 import { readStrategyJournal, runStrategy, strategyLegAmounts, strategyJournalKey, type StrategyJournal, type StrategyStep } from "@/lib/strategy-flow";
-import { clearPendingDeposit, clearResumeDeposit, savePendingDeposit } from "@/lib/resume-deposit";
+import { clearPendingDeposit, clearResumeDeposit, peekPendingDeposit, peekResumeDeposit, pauseDepositInTab, savePendingDeposit } from "@/lib/resume-deposit";
 import { StrategyPilot } from "@/components/strategy-pilot";
 import { StrategyProgress } from "@/components/strategy-progress";
 import { TokenIcon } from "@/components/token-icon";
@@ -38,7 +38,7 @@ const usd = (n: bigint) => `$${(Number(n) / 1e6).toFixed(2)}`;
 const decode = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const titleOf = (id: StrategyStep["id"]) => id === "reserve" ? "Activación y reserva" : id.startsWith("btc") ? "Estrategia Bitcoin" : "Estrategia TRUMP";
 
-export function StrategyDeposit({ wallet, initialAmount = "20", pair, onClose }: { wallet: string | null; initialAmount?: string; pair?: { btc: string; trump: string }; onClose: () => void }) {
+export function StrategyDeposit({ wallet, initialAmount = "20", pair, onClose, onPause }: { wallet: string | null; initialAmount?: string; pair?: { btc: string; trump: string }; onClose: () => void; /** ✕ on an unfinished first deposit: keep it pending instead of discarding it. */ onPause?: () => void }) {
   const t = useT();
   const session = useBovedaSession();
   const real = useRealWallet(wallet);
@@ -82,6 +82,11 @@ export function StrategyDeposit({ wallet, initialAmount = "20", pair, onClose }:
   useEffect(() => { setMessage(null); }, [wallet, amount, btcPct]);
   useEffect(() => { if (STRATEGY_LIVE_ENABLED && wallet) setJournal(readStrategyJournal(wallet, localStorage)); }, [wallet]);
   useEffect(() => { if (STRATEGY_LIVE_ENABLED && !wallet) savePendingDeposit({ vaultId: STRATEGY_ID, amount }); }, [amount, wallet]);
+  // A signed-in account with no dollars is remembered from the first step (strategy and amount only), like a single vault's first deposit.
+  useEffect(() => {
+    if (!STRATEGY_LIVE_ENABLED || !wallet || pair || journal || balance !== 0n || !/^\d+(\.\d{1,6})?$/.test(amount) || peekResumeDeposit() || peekPendingDeposit()) return;
+    savePendingDeposit({ vaultId: STRATEGY_ID, amount });
+  }, [amount, wallet, pair, journal, balance]);
   const pending = journal?.steps.some((s) => s.state === "pending") ?? false;
   const started = journal?.steps.some((s) => !!s.signature) ?? false;
   const save = (j: StrategyJournal) => { localStorage.setItem(strategyJournalKey(j.wallet), JSON.stringify(j)); setJournal(j); };
@@ -195,7 +200,7 @@ export function StrategyDeposit({ wallet, initialAmount = "20", pair, onClose }:
       <Button variant="ghost" disabled={busy} onClick={onClose}>{t("Cerrar")}</Button>
     </div>
   </ActionSheetContent></Dialog>;
-  return <Dialog open onOpenChange={(o) => { if (o || busy) return; if (!started && budget && !done && !kept) setKept(true); else close(); }}><ActionSheetContent>
+  return <Dialog open onOpenChange={(o) => { if (o || busy) return; if (onPause && wallet && !started && !done && !kept && (peekResumeDeposit() ?? peekPendingDeposit())?.vaultId === STRATEGY_ID) { pauseDepositInTab(STRATEGY_ID); onPause(); } else if (!started && budget && !done && !kept) setKept(true); else close(); }}><ActionSheetContent>
     <SofiaGuide reserveClose steps={STRATEGY_STEPS} stage="strategy" blocked={busy || done || kept}>
       <DialogTitle className={done || kept ? "sr-only" : "pr-8"}>Bitcoin + TRUMP <span className="text-muted-foreground">· {legPct.btc}/{legPct.trump}</span></DialogTitle>
       <DialogDescription className={done || kept ? "sr-only" : undefined}>{t(pair ? "Añade dólares a tu estrategia. Si no eliges otro reparto, se suma 50/50." : "Tú tienes el control. Elige cuánto destinar a las dos estrategias.")}</DialogDescription>
