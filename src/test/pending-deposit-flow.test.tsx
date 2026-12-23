@@ -15,6 +15,7 @@ vi.mock("@/components/deposit-autopilot", async () => { const { useEffect } = aw
 vi.mock("@/components/pilot-deposit", () => ({ PilotDeposit: (props: { amount: string; disabled: boolean; confirmLabel: string }) => { state.pilot(props); return <button disabled={props.disabled} onClick={() => state.submit(props.amount)}>{props.confirmLabel || "Confirmar y depositar"}</button>; } }));
 import { DepositSimulation } from "@/components/deposit-simulation";
 import { VAULTS } from "@/lib/vaults";
+import { peekResumeDeposit, saveResumeDeposit } from "@/lib/resume-deposit";
 const vault = VAULTS.find(v => v.id === "btc")!;
 beforeEach(() => { state.balance = 18_418_243n; state.charge = 8_880_000n; state.allowed = true; state.pilot.mockClear(); state.submit.mockClear(); localStorage.clear(); });
 afterEach(cleanup);
@@ -47,5 +48,15 @@ describe("compact funded-deposit integration", () => {
   fireEvent.click(screen.getByRole("button", { name: "Ahora no" }));
   expect(screen.queryByRole("button", { name: "Autorizar depósito" })).not.toBeInTheDocument();
   expect(state.submit).not.toHaveBeenCalled();
+ });
+ it("closing the card keeps the pending deposit; only «Ahora no» discards it", () => {
+  saveResumeDeposit({ vaultId: "btc", amount: "10" });
+  const onPause = vi.fn(), onClose = vi.fn();
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="10" resumed onPause={onPause} onClose={onClose} />);
+  fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+  expect(onPause).toHaveBeenCalledOnce(); expect(onClose).not.toHaveBeenCalled();
+  expect(peekResumeDeposit()?.vaultId).toBe("btc");
+  fireEvent.click(screen.getByRole("button", { name: "Ahora no" }));
+  expect(peekResumeDeposit()).toBeNull();
  });
 });

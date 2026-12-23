@@ -360,4 +360,7 @@ export const realOps: Record<string, string> = {
   "Tu salida sin costo ya está en curso. Espera un minuto y vuelve a intentarlo.": "Your no-cost exit is already in progress. Wait a minute and try again.",
   "No se pudo preparar tu salida sin costo. Inténtalo de nuevo en unos minutos. No se movió dinero.": "We couldn't prepare your no-cost exit. Try again in a few minutes. No money was moved.",
   "Activa tu cuenta para abrir esta bóveda.": "Activate your account to open this vault.",
+  "Sigamos donde te quedaste": "Let's pick up where you left off",
+  "Tu dinero sigue en Billetera. Solo falta autorizar tu depósito en {v}.": "Your money is still in Wallet. You only need to authorize your deposit in {v}.",
+  "Tu depósito en {v} quedó pendiente.": "Your deposit in {v} is still pending.",
 };

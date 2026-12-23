@@ -20,7 +20,7 @@ import type { Vault } from "@/lib/vaults";
 import { PilotDeposit } from "@/components/pilot-deposit";
 import { PendingDepositQuote } from "@/components/pending-deposit-quote";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
-import { clearResumeDeposit, clearPendingDeposit, peekPendingDeposit, peekResumeDeposit, savePendingDeposit, RESUME_MAX_MS } from "@/lib/resume-deposit";
+import { clearResumeDeposit, clearPendingDeposit, peekPendingDeposit, peekResumeDeposit, savePendingDeposit, RESUME_MAX_MS, DEPOSIT_RESUME_MAX_MS } from "@/lib/resume-deposit";
 import { notify } from "@/lib/notify";
 import { BuyUsdc } from "@/components/buy-usdc";
 import { RangeAlertsGate } from "@/components/range-alerts-gate";
@@ -51,7 +51,7 @@ import { DEPOSIT_STEPS } from "@/lib/sofia-guide";
 const MAX_MICRO = 5_000_000_000n;
 const microToText = (v: bigint) => { const w = v / 1_000_000n; const f = (v % 1_000_000n).toString().padStart(6, "0").replace(/0+$/, ""); return f ? `${w}.${f}` : `${w}`; };
 
-export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", position: givenPosition, migrate = false, resumed = false }: { vault: Vault; wallet: string | null; onClose: () => void; initialAmount?: string; position?: string; migrate?: boolean; resumed?: boolean }) {
+export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", position: givenPosition, migrate = false, resumed = false, onPause }: { vault: Vault; wallet: string | null; onClose: () => void; initialAmount?: string; position?: string; migrate?: boolean; resumed?: boolean; /** Closing a resumed deposit keeps it pending (only «Ahora no»/«Cancelar» discard it). */ onPause?: () => void }) {
   const t = useT();
   const [amount, setAmount] = useState(initialAmount);
   // One position per vault: a deposit or move into a vault the person already has open adds to that position.
@@ -88,13 +88,15 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
     // Expire only an unsubmitted quote, never an approval in flight or a success receipt.
     if (busy || done || migrate || kept) return;
     const intent = peekResumeDeposit() ?? peekPendingDeposit();
-    const started = intent?.vaultId === vault.id ? intent.at : openedAt.current;
+    const own = intent?.vaultId === vault.id;
+    const started = own ? intent.at : openedAt.current;
+    const maxMs = own ? DEPOSIT_RESUME_MAX_MS : RESUME_MAX_MS;
     const expire = () => {
-      if (Date.now() - started < RESUME_MAX_MS) return;
+      if (Date.now() - started < maxMs) return;
       clearPendingDeposit(); clearResumeDeposit(); onClose();
       notify("info", t("La cotización venció"), t("Puedes comenzar una nueva cuando estés listo."));
     };
-    const timer = setTimeout(expire, Math.max(0, RESUME_MAX_MS - (Date.now() - started)));
+    const timer = setTimeout(expire, Math.max(0, maxMs - (Date.now() - started)));
     document.addEventListener("visibilitychange", expire);
     return () => { clearTimeout(timer); document.removeEventListener("visibilitychange", expire); };
   }, [busy, done, migrate, kept, login, amount, vault.id, onClose, t]);
@@ -137,7 +139,7 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
   const firstFund = !!wallet && usdc === 0n && !ownFunds && !migrate && !done && !busy && !resumed;
   useEffect(() => { if (firstFund && !amount) setAmount(FIRST_DEPOSIT_DEFAULT); }, [firstFund]); // eslint-disable-line react-hooks/exhaustive-deps
   const closeFirst = () => { onClose(); if (typeof window !== "undefined" && window.location.pathname !== "/wallet" && window.location.pathname !== "/en/wallet") void navigateTo({ to: "/wallet" }); };
-  return <Dialog open onOpenChange={(open) => { if (open || busy) return; if (step3 && !kept) { clearResumeDeposit(); setKept(true); } else if (firstFund) closeFirst(); else onClose(); }}><ActionSheetContent closeLabel={t("Cerrar")} className={hot && !kept ? `border-hot/40 shadow-[var(--shadow-hot)] ${vaultSkin(vault.id)}` : undefined}>
+  return <Dialog open onOpenChange={(open) => { if (open || busy) return; if (resumed && onPause && !done && !kept) onPause(); else if (step3 && !kept) { clearResumeDeposit(); setKept(true); } else if (firstFund) closeFirst(); else onClose(); }}><ActionSheetContent closeLabel={t("Cerrar")} className={hot && !kept ? `border-hot/40 shadow-[var(--shadow-hot)] ${vaultSkin(vault.id)}` : undefined}>
     <SofiaGuide className={compactPending ? "grid gap-2" : "space-y-3"} reserveClose steps={DEPOSIT_STEPS.filter((step) => !step.portfolio)} stage={firstFund ? "first-fund" : "deposit"} autoStart={vault.id === "btc" && Boolean(wallet) && readWalletJourney() === "deposit"} blocked={busy || done || kept || migrate || firstFund || compactPending}>
     {kept ? <FundsKeptCard amountMicro={usdc} onDone={onClose} /> : firstFund ? <><DialogTitle>{t("Depositar ·")} {t(vault.name)}</DialogTitle><DialogDescription className="sr-only">{t("Elige cuánto quieres depositar y confirma.")}</DialogDescription><FirstDepositSteps vault={vault} amount={amount} setAmount={setAmount} fee={activationFee} reserve={activationReserve} quoteState={activationReady ? "ready" : activationPending || activationQ.isFetching ? "loading" : "error"} onRetry={retryActivation} onClose={closeFirst} /></> : <>
     {step3 && !compactPending && <StepDots step={3} />}

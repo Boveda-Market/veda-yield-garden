@@ -22,17 +22,17 @@ describe("resume after topping up", () => {
     expect(takeResumeDeposit(s, 2000)?.amount).toBe("20");
     expect(s.has(RESUME_KEY)).toBe(false);
   });
-  it("cancels the Coinbase return intent after 30 minutes, not after days of KYC", () => {
+  it("remembers the Coinbase return intent for 24 hours, not after days of KYC", () => {
     const s = memory(); saveResumeDeposit({ vaultId: "gta6", amount: "20" }, s, 0);
-    expect(peekResumeDeposit(s, 29 * 60_000)).toMatchObject({ vaultId: "gta6", amount: "20", at: 0 });
-    expect(peekResumeDeposit(s, 30 * 60_000 + 1)).toBeNull();
+    expect(peekResumeDeposit(s, 23 * 60 * 60_000)).toMatchObject({ vaultId: "gta6", amount: "20", at: 0 });
+    expect(peekResumeDeposit(s, 24 * 60 * 60_000 + 1)).toBeNull();
     expect(s.has(RESUME_KEY)).toBe(false);
   });
-  it("keeps the pre-login vault and amount for 30 minutes, without consuming on reload", () => {
+  it("keeps the pre-login vault and amount for 24 hours, without consuming on reload", () => {
     const s = memory(); savePendingDeposit({ vaultId: "btc", amount: "100" }, s, 0);
     expect(peekPendingDeposit(s, 29 * 60_000)).toEqual({ vaultId: "btc", amount: "100", at: 0 });
-    expect(peekPendingDeposit(s, 30 * 60_000)?.amount).toBe("100");
-    expect(peekPendingDeposit(s, 30 * 60_000 + 1)).toBeNull();
+    expect(peekPendingDeposit(s, 24 * 60 * 60_000)?.amount).toBe("100");
+    expect(peekPendingDeposit(s, 24 * 60 * 60_000 + 1)).toBeNull();
   });
   it("explicit cancellation clears the pre-login intent", () => {
     const s = memory(); savePendingDeposit({ vaultId: "btc", amount: "100" }, s, 0);

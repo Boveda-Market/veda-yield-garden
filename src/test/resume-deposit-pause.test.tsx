@@ -1,0 +1,38 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
+vi.mock("@/components/strategy-deposit", () => ({ StrategyDeposit: () => null }));
+vi.mock("@/components/deposit-simulation", () => ({ DepositSimulation: ({ vault, onPause, onClose }: { vault: { name: string }; onPause: () => void; onClose: () => void }) => <div><p>card {vault.name}</p><button onClick={onPause}>close</button><button onClick={onClose}>cancel</button></div> }));
+import { ResumeDepositHost } from "@/components/resume-deposit-host";
+import { peekResumeDeposit, saveResumeDeposit } from "@/lib/resume-deposit";
+import { readWalletJourney, saveWalletJourney } from "@/lib/wallet-journey";
+
+const host = () => <ResumeDepositHost wallet="wallet" usdc={18_418_243n} checkedAt={1} onClose={() => {}} idle={<p>Activa tu cuenta</p>} />;
+beforeEach(() => { localStorage.clear(); });
+afterEach(cleanup);
+describe("pending first deposit survives closing and reloading", () => {
+  it("keeps the vault, the tour stage and hides the loose activation card after closing; a reload reopens the same card", () => {
+    saveResumeDeposit({ vaultId: "btc", amount: "20" }); saveWalletJourney("deposit");
+    const first = render(host());
+    expect(screen.getByText("card Bóveda Bitcoin")).toBeVisible();
+    expect(screen.queryByText("Activa tu cuenta")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "close" }));
+    expect(screen.queryByText("card Bóveda Bitcoin")).not.toBeInTheDocument();
+    expect(screen.getByText("Sigamos donde te quedaste")).toBeVisible();
+    expect(screen.queryByText("Activa tu cuenta")).not.toBeInTheDocument();
+    expect(peekResumeDeposit()?.vaultId).toBe("btc"); expect(readWalletJourney()).toBe("deposit");
+    fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+    expect(screen.getByText("card Bóveda Bitcoin")).toBeVisible();
+    first.unmount();
+    render(host());
+    expect(screen.getByText("card Bóveda Bitcoin")).toBeVisible();
+  });
+  it("explicit cancellation discards the deposit and brings back the normal Billetera cards", () => {
+    saveResumeDeposit({ vaultId: "btc", amount: "20" }); saveWalletJourney("deposit");
+    render(host());
+    fireEvent.click(screen.getByRole("button", { name: "cancel" }));
+    expect(peekResumeDeposit()).toBeNull(); expect(readWalletJourney()).toBeNull();
+    expect(screen.queryByText("Sigamos donde te quedaste")).not.toBeInTheDocument();
+    expect(screen.getByText("Activa tu cuenta")).toBeVisible();
+  });
+});

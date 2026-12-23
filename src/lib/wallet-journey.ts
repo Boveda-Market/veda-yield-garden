@@ -2,7 +2,7 @@ import { savePendingDeposit } from "@/lib/resume-deposit";
 
 /** Display-only handoff between tours. Never stores a session, quote or permission. */
 export const WALLET_JOURNEY_KEY = "boveda:wallet-journey:v1";
-export const WALLET_JOURNEY_MS = 30 * 60_000;
+export const WALLET_JOURNEY_MS = 24 * 60 * 60_000;
 export const BITCOIN_START_AMOUNT = "20";
 export type JourneyStage = "catalog" | "deposit";
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;

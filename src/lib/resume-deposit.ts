@@ -4,8 +4,8 @@ import { decimalToUnits, unitsToDecimal } from "@/lib/onboarding";
 export const RESUME_KEY = "boveda:resume-deposit";
 export const RESUME_PLAY_KEY = "boveda:resume-play";
 export const RESUME_MAX_MS = 30 * 60_000;
-/** Short-lived intent only, never a saved price, signature or authorization. */
-export const DEPOSIT_RESUME_MAX_MS = RESUME_MAX_MS;
+/** Reminder of where the person was (24 h), never a saved price, signature or authorization: the quote is always recalculated live. */
+export const DEPOSIT_RESUME_MAX_MS = 24 * 60 * 60_000;
 export const PENDING_DEPOSIT_KEY = "boveda:pending-deposit:v2";
 /** Same cap as the deposit form ($5,000). */
 export const RESUME_MAX_MICRO = 5_000_000_000n;

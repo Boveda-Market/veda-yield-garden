@@ -96,7 +96,7 @@ function ActivationFlow({ usdc, wallet, prepare, signAndSend, onDone, fallback }
     } catch (e) { setError(e instanceof Error ? t(e.message) : t("No se pudo completar la activación.")); setStage("ready"); }
   }
   const navigate = useNavigate();
-  function openGta6() { void navigate({ to: "/app" }); }
+  function openGta6() { void navigate({ to: "/app", hash: "open-btc" }); }
   const view: ActivationStage = stage === "done" ? { kind: "done" } : stage === "working" ? { kind: "working" } : missing > 0n ? { kind: "short", missingMicro: missing } : { kind: "ready", totalMicro: total, refundable, ...(error ? { error } : {}) };
   if (activated && stage === "ready") return <>{fallback}</>;
   return <>
