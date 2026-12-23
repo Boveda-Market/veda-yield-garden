@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requirePrivyAuth } from "@/lib/privy-auth.middleware";
-import { usedPools, activationKindFor, type ActivationKind, gasRefillInput, playNeedsActivation, refillCharge, refillLamports, treasuryCanRefill } from "@/lib/gas-refill";
+import { usedPools, activationKindFor, type ActivationKind, gasRefillInput, playNeedsActivation, refillCharge, refillLamports, vaultRefillLamports, treasuryCanRefill } from "@/lib/gas-refill";
 import { STRATEGY_LIVE_ENABLED, strategyActivationFees, strategyReserveTarget } from "@/lib/strategies";
 
 const UNAVAILABLE = "La recarga automática no está disponible en este momento. Ya avisamos al equipo; inténtalo de nuevo más tarde. No se movió dinero.";
@@ -45,6 +45,14 @@ export const prepareGasRefill = createServerFn({ method: "POST" })
       const sol = BigInt(await heliusConnection(key).getBalance(new PublicKey(data.wallet), "confirmed"));
       if (data.play && !playNeedsActivation(sol)) return { success: false, error: "Tu reserva para operaciones ya está bien.", ready: true };
       let lamports = refillLamports(sol, data.activation ? "vault" : (data.target ?? "standard"));
+      // Verify the exact destination on-chain for both quote and signed refill; never trust a client position flag.
+      let openVaultIds: string[] | undefined;
+      if (data.activation && data.vault && !data.play && !data.strategy) {
+        const { readDlmmPositions } = await import("@/lib/dlmm.server");
+        openVaultIds = (await readDlmmPositions(heliusConnection(key), new PublicKey(data.wallet)))
+          .filter((p) => !p.locked).map((p) => p.vaultId);
+        lamports = vaultRefillLamports(sol, openVaultIds.includes(data.vault));
+      }
       // Combined strategies need one quote for both openings, not two account activations.
       let strategyFee: bigint | null = null;
       if (data.strategy) {
@@ -95,9 +103,11 @@ export const prepareGasRefill = createServerFn({ method: "POST" })
       // The kind only tells the client whether this is the account's first vault, to choose its card and copy.
       let kind: ActivationKind = "new";
       if (data.activation && !data.strategy) {
-        let open = false, past: string[] = [];
-        let openVaultIds: string[] = [];
-        try { const { readDlmmPositions } = await import("@/lib/dlmm.server"); openVaultIds = (await readDlmmPositions(heliusConnection(key), new PublicKey(data.wallet))).map((p) => p.vaultId); open = openVaultIds.length > 0; } catch { open = false; }
+        let past: string[] = [];
+        if (!openVaultIds) {
+          try { const { readDlmmPositions } = await import("@/lib/dlmm.server"); openVaultIds = (await readDlmmPositions(heliusConnection(key), new PublicKey(data.wallet))).map((p) => p.vaultId); } catch { openVaultIds = []; }
+        }
+        const open = openVaultIds.length > 0;
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { data: rows } = await supabaseAdmin.from("vault_tx_cache").select("records").eq("wallet", data.wallet).limit(2000);
@@ -105,7 +115,8 @@ export const prepareGasRefill = createServerFn({ method: "POST" })
         } catch { past = []; }
         const { VAULTS, findVault } = await import("@/lib/vaults");
         // A vault open right now is already opened: adding money to it never pays activation.
-        past = [...new Set([...past, ...VAULTS.filter((v) => openVaultIds.includes(v.id)).map((v) => v.pool)])];
+        const verifiedOpenIds = openVaultIds;
+        past = [...new Set([...past, ...VAULTS.filter((v) => verifiedOpenIds.includes(v.id)).map((v) => v.pool)])];
         const pool = data.vault ? findVault(data.vault)?.pool : undefined;
         kind = activationKindFor(open, past, pool, !!data.migrate);
         if (kind !== "reopen" && pool) {

@@ -1,5 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { activationFee, activationKind, activationKindFor, activationShortfallMicro, usedPools, gasIsLow, refillCharge, refillLamports, treasuryCanRefill } from "@/lib/gas-refill";
+import { activationFee, activationKind, activationKindFor, activationShortfallMicro, usedPools, gasIsLow, refillCharge, refillLamports, vaultRefillLamports, treasuryCanRefill } from "@/lib/gas-refill";
+import { depositPortion } from "@/lib/deposit-funding";
+
+describe("existing vault deposit reserve", () => {
+  it("keeps all $2.098815 available with the observed 0.043716292 SOL reserve", () => {
+    const missing = vaultRefillLamports(43_716_292n, true);
+    expect(missing).toBe(0n);
+    expect(depositPortion(2_098_815n, missing === 0n ? 0n : refillCharge(1_237_859n), 100n)).toBe(2_098_815n);
+  });
+  it("needs no refill at the existing-position floor", () => expect(vaultRefillLamports(10_000_000n, true)).toBe(0n));
+  it("only refills to 0.01 SOL below that floor, including above the standard low threshold", () => {
+    expect(vaultRefillLamports(5_000_000n, true)).toBe(5_000_000n);
+    expect(vaultRefillLamports(0n, true)).toBe(10_000_000n);
+    expect(vaultRefillLamports(9_999_999n, true)).toBe(1n);
+  });
+  it("retains new-position rent for a new or closed vault", () => {
+    expect(vaultRefillLamports(43_716_292n, false)).toBe(21_283_708n);
+    expect(vaultRefillLamports(0n, false)).toBe(65_000_000n);
+  });
+});
 
 describe("gas refill", () => {
   it("is low below 0.003 SOL", () => { expect(gasIsLow(2_999_999n)).toBe(true); expect(gasIsLow(3_000_000n)).toBe(false); });

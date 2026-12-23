@@ -21,6 +21,11 @@ export function refillLamports(sol: bigint, target: RefillTarget = "standard") {
   if (target === "deposit") return sol < GAS_DEPOSIT_TARGET_LAMPORTS ? GAS_DEPOSIT_TARGET_LAMPORTS - sol : 0n;
   return sol < GAS_LOW_LAMPORTS ? GAS_TARGET_LAMPORTS - sol : 0n;
 }
+/** An existing range position needs only the 0.01 SOL operating floor, not new-position rent. */
+export function vaultRefillLamports(sol: bigint, hasOpenPosition: boolean) {
+  if (!hasOpenPosition) return refillLamports(sol, "vault");
+  return sol < SOL_RESERVE_LAMPORTS ? SOL_RESERVE_LAMPORTS - sol : 0n;
+}
 /** USDC (micro) charged for the refill, given the market value (micro) of the SOL delivered. */
 export function refillCharge(marketMicro: bigint) {
   return marketMicro + (marketMicro * GAS_MARGIN_BPS + 9_999n) / 10_000n + GAS_FLAT_MICRO;

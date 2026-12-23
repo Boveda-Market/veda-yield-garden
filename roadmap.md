@@ -1,5 +1,10 @@
 # Roadmap
 
+## Máximo al añadir a una bóveda existente
+- [x] Cotización y preparación verifican la bóveda de destino en la red: reserva hasta 0.01 SOL para añadir, 0.065 SOL para abrir; precios y autorización conservados.
+- [x] 110 pruebas aprobadas; tarjeta real con saldos ilustrativos comprobada en 390/1280 px y ES/EN; compilación correcta y revisión independiente sin hallazgos críticos o altos.
+- [ ] Comprobación con depósito real y publicación: requieren sesión y autorización del usuario; no se movieron fondos.
+
 ## Porcentajes del depósito Bitcoin
 - [x] Apartar reserva al calcular porcentajes; conservarlos en fondeo con USDC y quitar rango visible sin cambiar límites internos.
 - [x] 65 pruebas de depósito y reserva aprobadas, incluida permanencia en la tarjeta normal y regreso desde fondeo. Tarjeta real de fondeo con datos ilustrativos comprobada en 390/1280 px, ES/EN y Día/Noche; compilación correcta, sin mover fondos.
