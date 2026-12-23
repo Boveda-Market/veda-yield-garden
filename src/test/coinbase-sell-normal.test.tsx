@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ status: vi.fn(), start: vi.fn(), balance: vi.fn(), transfer: vi.fn(), sign: vi.fn(), report: vi.fn() }));
+const navigation = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/coinbase-navigation", () => ({ navigateToCoinbase: navigation }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ signAndSend: m.sign }) }));
 vi.mock("@/hooks/use-affiliate-report", () => ({ useAffiliateReport: () => m.report }));
@@ -11,16 +13,15 @@ vi.mock("@/lib/wallet-actions", () => ({ USDC_MINT: "mint", readTokenBalance: m.
 import { CoinbaseSell } from "@/components/coinbase-sell";
 const wallet = "11111111111111111111111111111111";
 beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); m.status.mockResolvedValue({ success: true, sell: null }); m.balance.mockResolvedValue(20_000_000n); m.transfer.mockResolvedValue(new Uint8Array([1])); m.sign.mockResolvedValue("confirmed-signature"); });
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 it("offers the normal Coinbase sale without a full-exit option", async () => {
   render(<CoinbaseSell wallet={wallet} />);
   await waitFor(() => expect(screen.getByRole("button", { name: "Retirar $19.51 a Coinbase" })).toBeEnabled());
   expect(screen.queryByRole("button", { name: "Retirar todo a Coinbase" })).toBeNull();
   expect(m.sign).not.toHaveBeenCalled();
 });
-it("starts Coinbase with the chosen amount and leaves reserve separate", async () => {
-  const popup = { location: { href: "" }, close: vi.fn() };
-  vi.spyOn(window, "open").mockReturnValue(popup as unknown as Window);
+it("starts Coinbase in the same window with the chosen amount and leaves reserve separate", async () => {
+  const popup = vi.spyOn(window, "open");
   m.start.mockResolvedValue({ success: true, url: "https://pay.coinbase.com/test" });
   render(<CoinbaseSell wallet={wallet} reserveUsd={3.82} />);
   await waitFor(() => expect(screen.getByLabelText("Monto a retirar")).toHaveValue("19.51"));
@@ -29,8 +30,22 @@ it("starts Coinbase with the chosen amount and leaves reserve separate", async (
   fireEvent.click(screen.getByRole("button", { name: "Retirar $9.75 a Coinbase" }));
   await waitFor(() => expect(m.start).toHaveBeenCalledWith({ data: { wallet, amount: "9.75", origin: window.location.origin } }));
   expect(m.sign).not.toHaveBeenCalled();
-  expect(popup.location.href).toBe("https://pay.coinbase.com/test");
-  vi.restoreAllMocks();
+  await waitFor(() => expect(navigation).toHaveBeenCalledExactlyOnceWith("https://pay.coinbase.com/test"));
+  expect(popup).not.toHaveBeenCalled();
+  expect(Number(localStorage.getItem("boveda:cb-sell-pending"))).toBeGreaterThan(0);
+});
+it("stays in Bóveda if Coinbase cannot create the sale", async () => {
+  const popup = vi.spyOn(window, "open");
+  m.start.mockResolvedValue({ success: false, error: "Coinbase no respondió." });
+  render(<CoinbaseSell wallet={wallet} />);
+  const button = await screen.findByRole("button", { name: "Retirar $19.51 a Coinbase" });
+  await waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(button);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Coinbase no respondió.");
+  expect(navigation).not.toHaveBeenCalled();
+  expect(popup).not.toHaveBeenCalled();
+  expect(button).toBeEnabled();
+  expect(m.sign).not.toHaveBeenCalled();
 });
 it("blocks a manually chosen amount when the fee would exceed the balance", async () => {
   m.balance.mockResolvedValue(4_997_000n);

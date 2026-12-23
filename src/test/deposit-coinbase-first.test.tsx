@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@tanstack/react-start", async (orig) => ({ ...(await orig<object>()), useServerFn: (fn: unknown) => fn }));
@@ -12,6 +12,8 @@ vi.mock("@/lib/coinbase-offramp.functions", () => ({
   recordCoinbaseOnramp: vi.fn(async () => ({})),
 }));
 vi.mock("@/components/idle-logout", () => ({ holdSessionForExternalFlow: () => () => {} }));
+const navigation = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/coinbase-navigation", () => ({ navigateToCoinbase: navigation }));
 const incoming = vi.hoisted(() => ({ pending: true, cancel: vi.fn(), start: vi.fn() }));
 vi.mock("@/lib/incoming-deposit.functions", () => ({
   incomingDepositQuote: vi.fn(), startIncomingDeposit: incoming.start, incomingDepositStatus: vi.fn(),
@@ -27,7 +29,7 @@ import { getRealWallet } from "@/lib/solana.functions";
 import { VAULTS } from "@/lib/vaults";
 
 const track = vi.fn<(event: string, properties?: Record<string, unknown>) => string | null>(() => null);
-beforeEach(() => { track.mockClear(); window.__lovableEvents = { track }; vi.spyOn(window, "open").mockReturnValue(null); });
+beforeEach(() => { track.mockClear(); navigation.mockClear(); window.__lovableEvents = { track }; vi.spyOn(window, "open").mockReturnValue(null); });
 afterEach(() => { cleanup(); delete window.__lovableEvents; vi.restoreAllMocks(); });
 
 /** The «Depositar USDC» sheet must lead with the direct Coinbase purchase, clearly recommended. */
@@ -92,8 +94,18 @@ describe("deposit USDC sheet", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Coinbase.*Recomendado/ }));
     await screen.findByRole("alert");
     expect(startCoinbaseBuy).toHaveBeenCalledExactlyOnceWith({ data: { wallet: "W1", asset: "USDC", origin: window.location.origin, amountUsd: 28.92 } });
-    expect(window.open).toHaveBeenCalledExactlyOnceWith("", "_blank");
+    expect(window.open).not.toHaveBeenCalled();
+    expect(navigation).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: /Comprar Bitcoin|Comprar TRUMP|Comprar USDC/ })).not.toBeInTheDocument();
+  });
+  it("navigates to a successful Coinbase checkout once without opening another tab", async () => {
+    vi.mocked(getRealWallet).mockResolvedValueOnce({ success: true, data: { sol: "0", usdc: "0" } } as Awaited<ReturnType<typeof getRealWallet>>);
+    vi.mocked(startCoinbaseBuy).mockResolvedValueOnce({ success: true, url: "https://pay.coinbase.com/test-buy" });
+    render(<BuyUsdc needMicro={20_000_000n} />);
+    fireEvent.click(screen.getByRole("button", { name: /Depositar USDC/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Coinbase.*Recomendado/ }));
+    await waitFor(() => expect(navigation).toHaveBeenCalledExactlyOnceWith("https://pay.coinbase.com/test-buy"));
+    expect(window.open).not.toHaveBeenCalled();
   });
   it("puts Coinbase first and marked recommended, with the transfer option below", () => {
     render(<BuyUsdc />);

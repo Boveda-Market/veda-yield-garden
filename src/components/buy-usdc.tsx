@@ -20,6 +20,7 @@ import { SofiaGuide } from "@/components/sofia-guide";
 import { FIRST_FUND_METHOD_STEPS } from "@/lib/sofia-guide";
 import { readWalletJourney } from "@/lib/wallet-journey";
 import { MoneygramCash, useMoneygramAccess } from "@/components/moneygram-cash";
+import { navigateToCoinbase } from "@/lib/coinbase-navigation";
 
 type Receipt = { added: bigint; total: bigint };
 const usdc = (v: bigint) => (Number(v) / 1e6).toFixed(2);
@@ -64,8 +65,6 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
   async function pay(provider: "coinbase" | "card", method: "coinbase" | "card" | "apple_pay" | "paypal" = provider) {
     setChoosing(false); setError(null);
     window.__lovableEvents?.track?.("project.deposit_method_selected", { method, list: "methods" });
-    // Open the Coinbase tab synchronously so pop-up blockers allow it.
-    const tab = provider === "coinbase" ? window.open("", "_blank") : null;
     const release = provider === "coinbase" ? holdSessionForExternalFlow() : () => {};
     try {
       const before = await balances();
@@ -75,8 +74,8 @@ export function BuyUsdc({ className, auto, hot, needMicro, resume, resumePlay, l
         if (resumePlay) saveResumePlay({ ...resumePlay, baseline: before.usdc.toString() });
         // Always USDC in US dollars (never SOL); the network reserve refills from USDC.
         const r = await cbBuy({ data: { wallet: address ?? "", asset: "USDC", origin: window.location.origin, ...(needMicro && needMicro > 0n ? { amountUsd: Number(needMicro) / 1e6 } : {}) } });
-        if (!r.success) { tab?.close(); throw new Error(r.error); }
-        if (tab) tab.location.href = r.url; else window.location.href = r.url;
+        if (!r.success) throw new Error(r.error);
+        navigateToCoinbase(r.url);
       } else {
         // Card purchases are always USDC priced in US dollars, so a typed "10" can never mean 10 SOL; the network reserve refills from USDC.
         if (!session.buyUsdc) throw new Error("Pago con tarjeta no disponible");

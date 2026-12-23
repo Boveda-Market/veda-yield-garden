@@ -14,6 +14,7 @@ import { DepositProgress } from "@/components/deposit-progress";
 import { CoinbaseAmount } from "@/components/coinbase-amount";
 import { coinbaseAmountText, coinbaseAmountUnits, maxCoinbaseAmount } from "@/lib/coinbase-amount";
 import { retryTemporary } from "@/lib/safe-send-retry";
+import { navigateToCoinbase } from "@/lib/coinbase-navigation";
 
 export const SELL_FLAG = "boveda:cb-sell-pending";
 export const sellFlagActive = () => { try { const v = Number(localStorage.getItem(SELL_FLAG)); return v > 0 && Date.now() - v < 15 * 60_000; } catch { return false; } };
@@ -79,11 +80,10 @@ export function CoinbaseSell({ wallet, reserveUsd, onReadyChange }: { wallet: st
     if (!affordable || !selected) return;
     setError(null); setPhase("opening");
     try { localStorage.setItem(SELL_FLAG, String(Date.now())); } catch { /* ignore */ }
-    const popup = window.open("", "_blank");
     hold();
     const r = await startFn({ data: { wallet, amount: coinbaseAmountText(selected), origin: window.location.origin } });
-    if (!r.success) { popup?.close(); unhold(); setError(t(r.error)); setPhase("idle"); return; }
-    if (popup) popup.location.href = r.url; else window.location.href = r.url;
+    if (!r.success) { unhold(); setError(t(r.error)); setPhase("idle"); return; }
+    navigateToCoinbase(r.url);
     setPhase("waiting");
     let n = 0;
     timer.current = window.setInterval(async () => {

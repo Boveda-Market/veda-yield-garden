@@ -1,5 +1,10 @@
 # Roadmap
 
+## Coinbase en la misma ventana
+- [x] Abrir depósitos y retiros con Coinbase en la misma ventana sin crear pestañas adicionales; conservar montos, recuperación y autorizaciones existentes.
+- [x] 35 pruebas de compras, retiros, montos y recuperación aprobadas; navegación real aislada comprobada en 390/1280 px sin pestañas adicionales y conservando el estado de la ventana. Compilación correcta; revisión independiente sin hallazgos. Sin mover dinero.
+- [ ] Regreso real desde Coinbase a la app instalada: requiere el teléfono y la sesión del usuario; el sistema puede decidir abrir el navegador.
+
 ## Actualización después de operaciones
 - [x] Coordinar lecturas por cuenta, conservar recibos y añadir velo de hasta seis segundos con comprobaciones silenciosas a 1.5, 5 y 10 segundos, sin reiniciar sesión ni repetir pagos.
 - [x] Catorce pruebas nuevas: aislamiento entre cuentas, salida de sesión, errores y lecturas detenidas, saldo anterior conservado, recibo visible, cierre por botón/hoja y montaje doble. Velo real comprobado con lecturas simuladas en 411/1280 px, ES/EN, Día/Noche y movimiento reducido; Billetera pública abre sin velo y compilación correcta.
