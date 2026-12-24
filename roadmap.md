@@ -1,5 +1,10 @@
 # Roadmap
 
+## Tanda 1: SEO de tres artículos centrales
+- [x] Títulos, descripciones y tres preguntas frecuentes en español e inglés para Seguridad DeFi, APR vs. APY y Bóveda Bitcoin con cbBTC; fecha de actualización 2026-12-24.
+- [x] Doce pruebas del blog/búsqueda aprobadas; seis artículos ES/EN comprobados en 390/1280 px con metadatos, preguntas frecuentes y ausencia de desbordes; compilación correcta.
+- [ ] Publicación: requiere despliegue confirmado.
+
 ## Coinbase en Colombia y arquitectura DeFi con USDC
 - [x] Contenido bilingüe, fuentes, enlaces recíprocos y metadatos.
 - [x] Dos portadas ilustradas; ocho recorridos ES/EN en 390/1280 px, metadatos, preguntas frecuentes, enlaces recíprocos y listado. Nueve pruebas del blog/búsqueda aprobadas.
