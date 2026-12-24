@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { initialTestAccount, isTestAccount, testAccountTransition, testAmounts } from "@/lib/test-account";
+import { initialTestAccount, isTestAccount, showTestVaultWelcome, testAccountTransition, testAmounts } from "@/lib/test-account";
 
 describe("private test account", () => {
+  it("shows the vault welcome for packratagent whenever verified positions are empty, independently of funds or prior use", () => {
+    const session = { authenticated: true, userId: "privy-test", security: { email: "packratagent@gmail.com" } };
+    expect(showTestVaultWelcome(session, 0, true)).toBe(true);
+    expect(showTestVaultWelcome(session, 1, true)).toBe(false);
+    expect(showTestVaultWelcome(session, 2, true)).toBe(false);
+    expect(showTestVaultWelcome(session, 0, false)).toBe(false);
+    expect(showTestVaultWelcome({ ...session, authenticated: false }, 0, true)).toBe(false);
+    expect(showTestVaultWelcome({ ...session, security: { email: "someone@gmail.com" } }, 0, true)).toBe(false);
+    expect(showTestVaultWelcome(null, 0, true)).toBe(false);
+  });
   it("requires the authenticated designated account, not a label or visitor", () => {
     expect(isTestAccount({ authenticated: true, userId: "privy-test", security: { email: "packratagent@gmail.com" } })).toBe(true);
     expect(isTestAccount({ authenticated: false, userId: "privy-test", security: { email: "packratagent@gmail.com" } })).toBe(false);

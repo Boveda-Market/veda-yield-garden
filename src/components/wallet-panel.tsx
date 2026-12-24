@@ -45,6 +45,7 @@ import { WalletJourneyWelcome } from "@/components/wallet-journey";
 import { clearWalletJourney, BITCOIN_START_AMOUNT } from "@/lib/wallet-journey";
 import { savePendingDeposit } from "@/lib/resume-deposit";
 import { walletStage } from "@/lib/explore-state";
+import { showTestVaultWelcome } from "@/lib/test-account";
 import { VisitorWallet } from "@/components/visitor-views";
 import { ResumeDepositHost } from "@/components/resume-deposit-host";
 import { DobleShortcut } from "@/components/wallet-hero-shortcuts";
@@ -118,7 +119,8 @@ export function WalletPanel() {
   // First deposit pending: Billetera shows only the balance, the actions and the way back to it.
   const firstDepositFocus = depositPending && vaultPositions.length === 0;
   const stage = walletStage({ usdcMicro: balances.data?.usdc, solLamports: balances.data?.sol, vaultCount: vaultPositions.length, vaultsLoading: vaults.isLoading, otherTokens: extra.data });
-  const exploring = session.beginnerGuides === true && stage === "explorer";
+  const testVaultWelcome = showTestVaultWelcome(session, vaultPositions.length, Boolean(vaults.data?.success && vaults.data.data.positionsComplete && !vaults.isPlaceholderData));
+  const exploring = testVaultWelcome || (session.beginnerGuides === true && stage === "explorer");
   const hidePromos = exploring || stage === "returning" || firstDepositFocus;
   const swapBalances: Record<string, bigint | undefined> = { SOL: balances.data?.sol, USDC: balances.data?.usdc, ...(extra.data ?? {}) };
   const [swapFrom, setSwapFrom] = useState({ key: 0, from: "USDC", amount: "" });

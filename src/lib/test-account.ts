@@ -6,6 +6,11 @@ export function isTestAccount(session: (Pick<BovedaSession, "authenticated" | "u
   return !!session?.authenticated && !!session.userId && session.security?.email?.trim().toLowerCase() === "packratagent@gmail.com";
 }
 
+/** Display-only restart: real balances and history never change. Wait for verified positions. */
+export function showTestVaultWelcome(session: Parameters<typeof isTestAccount>[0], vaultCount: number, positionsComplete: boolean) {
+  return isTestAccount(session) && positionsComplete && vaultCount === 0;
+}
+
 /** Owner decision: the test account signs and sends real operations like any other account, so full journeys can be validated end to end. */
 export function protectTestAccountSession(session: BovedaSession | null): BovedaSession | null {
   return session;
