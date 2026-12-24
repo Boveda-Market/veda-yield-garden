@@ -1,4 +1,6 @@
 /** Editorial covers (AI-generated ink-and-watercolor illustrations; no live data) that open each post by picturing its problem. */
+import coinbaseColombiaCover from "@/assets/blog/coinbase-colombia.jpg.asset.json";
+import usdcDefiCover from "@/assets/blog/usdc-defi.jpg.asset.json";
 import lendingCover from "@/assets/blog/crypto-lending-vs-liquidity.jpg.asset.json";
 import stakingCover from "@/assets/blog/staking-vs-liquidity.jpg.asset.json";
 import outOfRangeCover from "@/assets/blog/out-of-range-liquidity.jpg.asset.json";
@@ -99,9 +101,11 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "lendingliquidity" | "stakingliquidity" | "outofrange" | "holdliquidity" | "safeexchange" | "manualvault" | "homemining" | "predictionleverage" | "institutionalreserve" | "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "coinbasecolombia" | "usdcdefi" | "lendingliquidity" | "stakingliquidity" | "outofrange" | "holdliquidity" | "safeexchange" | "manualvault" | "homemining" | "predictionleverage" | "institutionalreserve" | "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/coinbase-colombia-guia-boveda-bitcoin": "coinbasecolombia",
+  "/blog/como-boveda-genera-rendimiento-usdc": "usdcdefi",
   "/blog/prestar-cripto-vs-liquidez": "lendingliquidity",
   "/blog/staking-vs-liquidez": "stakingliquidity",
   "/blog/liquidez-fuera-de-rango": "outofrange",
@@ -202,6 +206,20 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  coinbasecolombia: {
+    url: coinbaseColombiaCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: un hombre consulta un teléfono junto a monedas digitales y un depósito de liquidez Bitcoin.",
+    altEn: "Ink-and-watercolor illustration: a man checks a phone beside digital coins and a Bitcoin liquidity reservoir.",
+    capEs: "Recorrido conceptual desde una cuenta de Coinbase hasta una posición de liquidez. No representa una operación real.",
+    capEn: "Conceptual journey from a Coinbase account to a liquidity position. Not a real transaction.",
+  },
+  usdcdefi: {
+    url: usdcDefiCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una mujer conserva una llave junto a un teléfono y un circuito de monedas y liquidez.",
+    altEn: "Ink-and-watercolor illustration: a woman holds a key beside a phone and a circuit of coins and liquidity.",
+    capEs: "Autocustodia y comisiones de intercambio, representadas de forma conceptual. No implica minería ni ganancias garantizadas.",
+    capEn: "Conceptual self-custody and trading fees. Does not imply mining or guaranteed profits.",
+  },
   lendingliquidity: {
     url: lendingCover.url, width: 1792, height: 1008,
     altEs: "Ilustración en tinta y acuarela: un hombre compara monedas que cruzan un puente hacia una mano y un mostrador con dos cuencos y flechas de intercambio.",

@@ -1,0 +1,9 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { lazyWithReload } from "@/lib/lazy-reload";
+import { postHead } from "@/components/blog-layout";
+
+export const Route = createFileRoute("/blog/coinbase-colombia-guia-boveda-bitcoin")({
+  staticData: { sitemap: true },
+  head: () => postHead("es", "/blog/coinbase-colombia-guia-boveda-bitcoin", { dateModified: "2026-12-24" }),
+  component: lazyWithReload(() => import("@/content/blog/coinbase-colombia-guia-boveda-bitcoin").then((module) => ({ default: module.Page }))),
+});

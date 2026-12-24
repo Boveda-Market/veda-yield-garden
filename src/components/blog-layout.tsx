@@ -22,6 +22,22 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/coinbase-colombia-guia-boveda-bitcoin", toEn: "/en/blog/coinbase-colombia-cbbtc-guide", date: "2026-12-24", minutes: 4, author: "sofia",
+    category: "Investigación y protocolos", categoryEn: "Research & protocols",
+    title: "Coinbase en Colombia: guía y Bóveda Bitcoin",
+    titleEn: "Coinbase in Colombia: cbBTC & next steps",
+    desc: "Guía para usuarios de Coinbase en Colombia: USDC, cbBTC, comisiones y riesgos. Cómo explorar Bóveda Bitcoin y conservar un plan de salida.",
+    descEn: "A guide for Coinbase users in Colombia: USDC, cbBTC, fees and risks. Explore Bitcoin Vault with a clear funding and withdrawal plan.",
+  },
+  {
+    to: "/blog/como-boveda-genera-rendimiento-usdc", toEn: "/en/blog/how-boveda-generates-usdc-yield", date: "2026-12-24", minutes: 5, author: "sofia",
+    category: "Investigación y protocolos", categoryEn: "Research & protocols",
+    title: "Cómo Bóveda genera rendimiento con USDC",
+    titleEn: "How Bóveda generates USDC yield in DeFi",
+    desc: "USDC, GENIUS Act y DeFi: de dónde salen las comisiones en Bóveda Market, cómo funciona la autocustodia y qué riesgos tiene aportar liquidez.",
+    descEn: "USDC, the GENIUS Act and DeFi: where Bóveda Market trading fees come from, how self-custody works and the risks of providing liquidity.",
+  },
+  {
     to: "/blog/prestar-cripto-vs-liquidez", toEn: "/en/blog/crypto-lending-vs-liquidity", date: "2026-12-24", minutes: 3, author: "sofia",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
     title: "Lending de criptomonedas vs. pools de liquidez",

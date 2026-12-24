@@ -1,5 +1,10 @@
 # Roadmap
 
+## Coinbase en Colombia y arquitectura DeFi con USDC
+- [x] Contenido bilingüe, fuentes, enlaces recíprocos y metadatos.
+- [x] Dos portadas ilustradas; ocho recorridos ES/EN en 390/1280 px, metadatos, preguntas frecuentes, enlaces recíprocos y listado. Nueve pruebas del blog/búsqueda aprobadas.
+- [ ] Publicación: requiere despliegue confirmado.
+
 ## Cuarto artículo: lending vs. liquidez
 - [x] Borrador aprobado, contenido ES/EN, enfoque latinoamericano y metadatos.
 - [x] Portada ilustrada, ES/EN en 390/1280 px, metadatos, preguntas frecuentes, enlace relacionado, listado y sin desbordes; ocho pruebas del blog aprobadas.

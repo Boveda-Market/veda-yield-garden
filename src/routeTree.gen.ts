@@ -75,7 +75,9 @@ import { Route as BlogCamarasPrivacidadGooglePrivyRouteImport } from './routes/b
 import { Route as BlogCambioDeBitcoinADolarRouteImport } from './routes/blog/cambio-de-bitcoin-a-dolar'
 import { Route as BlogCargoBalanceMinimoBancoPuertoRicoRouteImport } from './routes/blog/cargo-balance-minimo-banco-puerto-rico'
 import { Route as BlogChatgptSepararDineroDelChequeSinCompartirDatosRouteImport } from './routes/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
+import { Route as BlogCoinbaseColombiaGuiaBovedaBitcoinRouteImport } from './routes/blog/coinbase-colombia-guia-boveda-bitcoin'
 import { Route as BlogComisionTransferirCashAppAlBancoRouteImport } from './routes/blog/comision-transferir-cash-app-al-banco'
+import { Route as BlogComoBovedaGeneraRendimientoUsdcRouteImport } from './routes/blog/como-boveda-genera-rendimiento-usdc'
 import { Route as BlogComoFuncionaBovedaBitcoinRouteImport } from './routes/blog/como-funciona-boveda-bitcoin'
 import { Route as BlogComoRepararCreditoUsandoChatgptPuertoRicoRouteImport } from './routes/blog/como-reparar-credito-usando-chatgpt-puerto-rico'
 import { Route as BlogComprarCasaPuertoRicoRouteImport } from './routes/blog/comprar-casa-puerto-rico'
@@ -227,6 +229,7 @@ import { Route as EnBlogCashAppTransferFeeToBankRouteImport } from './routes/en/
 import { Route as EnBlogCasinoBitcoinCashAppRouteImport } from './routes/en/blog/casino-bitcoin-cash-app'
 import { Route as EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRouteImport } from './routes/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
 import { Route as EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRouteImport } from './routes/en/blog/cheapest-way-to-send-money-family-digital-dollars'
+import { Route as EnBlogCoinbaseColombiaCbbtcGuideRouteImport } from './routes/en/blog/coinbase-colombia-cbbtc-guide'
 import { Route as EnBlogConcentratedLiquidityRouteImport } from './routes/en/blog/concentrated-liquidity'
 import { Route as EnBlogCostToStartMoneyMakingAppRouteImport } from './routes/en/blog/cost-to-start-money-making-app'
 import { Route as EnBlogCryptoDollarArgentinaWhatItIsRateInterestRouteImport } from './routes/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
@@ -252,6 +255,7 @@ import { Route as EnBlogHoldOrProvideLiquidityRouteImport } from './routes/en/bl
 import { Route as EnBlogHomeBitcoinMiningVsVaultRouteImport } from './routes/en/blog/home-bitcoin-mining-vs-vault'
 import { Route as EnBlogHomeBuyingAssistancePuertoRicoRouteImport } from './routes/en/blog/home-buying-assistance-puerto-rico'
 import { Route as EnBlogHowBitcoinVaultWorksRouteImport } from './routes/en/blog/how-bitcoin-vault-works'
+import { Route as EnBlogHowBovedaGeneratesUsdcYieldRouteImport } from './routes/en/blog/how-boveda-generates-usdc-yield'
 import { Route as EnBlogHowMuchSavingsLoseToInflationRouteImport } from './routes/en/blog/how-much-savings-lose-to-inflation'
 import { Route as EnBlogHowSavingAtACreditUnionWorksRouteImport } from './routes/en/blog/how-saving-at-a-credit-union-works'
 import { Route as EnBlogInvestInStockMarketFromPuertoRicoRouteImport } from './routes/en/blog/invest-in-stock-market-from-puerto-rico'
@@ -703,10 +707,22 @@ const BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute =
     path: '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogCoinbaseColombiaGuiaBovedaBitcoinRoute =
+  BlogCoinbaseColombiaGuiaBovedaBitcoinRouteImport.update({
+    id: '/blog/coinbase-colombia-guia-boveda-bitcoin',
+    path: '/blog/coinbase-colombia-guia-boveda-bitcoin',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogComisionTransferirCashAppAlBancoRoute =
   BlogComisionTransferirCashAppAlBancoRouteImport.update({
     id: '/blog/comision-transferir-cash-app-al-banco',
     path: '/blog/comision-transferir-cash-app-al-banco',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogComoBovedaGeneraRendimientoUsdcRoute =
+  BlogComoBovedaGeneraRendimientoUsdcRouteImport.update({
+    id: '/blog/como-boveda-genera-rendimiento-usdc',
+    path: '/blog/como-boveda-genera-rendimiento-usdc',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogComoFuncionaBovedaBitcoinRoute =
@@ -1569,6 +1585,12 @@ const EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute =
     path: '/en/blog/cheapest-way-to-send-money-family-digital-dollars',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogCoinbaseColombiaCbbtcGuideRoute =
+  EnBlogCoinbaseColombiaCbbtcGuideRouteImport.update({
+    id: '/en/blog/coinbase-colombia-cbbtc-guide',
+    path: '/en/blog/coinbase-colombia-cbbtc-guide',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogConcentratedLiquidityRoute =
   EnBlogConcentratedLiquidityRouteImport.update({
     id: '/en/blog/concentrated-liquidity',
@@ -1717,6 +1739,12 @@ const EnBlogHowBitcoinVaultWorksRoute =
   EnBlogHowBitcoinVaultWorksRouteImport.update({
     id: '/en/blog/how-bitcoin-vault-works',
     path: '/en/blog/how-bitcoin-vault-works',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogHowBovedaGeneratesUsdcYieldRoute =
+  EnBlogHowBovedaGeneratesUsdcYieldRouteImport.update({
+    id: '/en/blog/how-boveda-generates-usdc-yield',
+    path: '/en/blog/how-boveda-generates-usdc-yield',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogHowMuchSavingsLoseToInflationRoute =
@@ -2338,7 +2366,9 @@ export interface FileRoutesByFullPath {
   '/blog/cambio-de-bitcoin-a-dolar': typeof BlogCambioDeBitcoinADolarRoute
   '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
+  '/blog/coinbase-colombia-guia-boveda-bitcoin': typeof BlogCoinbaseColombiaGuiaBovedaBitcoinRoute
   '/blog/comision-transferir-cash-app-al-banco': typeof BlogComisionTransferirCashAppAlBancoRoute
+  '/blog/como-boveda-genera-rendimiento-usdc': typeof BlogComoBovedaGeneraRendimientoUsdcRoute
   '/blog/como-funciona-boveda-bitcoin': typeof BlogComoFuncionaBovedaBitcoinRoute
   '/blog/como-reparar-credito-usando-chatgpt-puerto-rico': typeof BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
@@ -2490,6 +2520,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/casino-bitcoin-cash-app': typeof EnBlogCasinoBitcoinCashAppRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
   '/en/blog/cheapest-way-to-send-money-family-digital-dollars': typeof EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute
+  '/en/blog/coinbase-colombia-cbbtc-guide': typeof EnBlogCoinbaseColombiaCbbtcGuideRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
   '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest': typeof EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute
@@ -2515,6 +2546,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/home-bitcoin-mining-vs-vault': typeof EnBlogHomeBitcoinMiningVsVaultRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-bitcoin-vault-works': typeof EnBlogHowBitcoinVaultWorksRoute
+  '/en/blog/how-boveda-generates-usdc-yield': typeof EnBlogHowBovedaGeneratesUsdcYieldRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
   '/en/blog/invest-in-stock-market-from-puerto-rico': typeof EnBlogInvestInStockMarketFromPuertoRicoRoute
@@ -2678,7 +2710,9 @@ export interface FileRoutesByTo {
   '/blog/cambio-de-bitcoin-a-dolar': typeof BlogCambioDeBitcoinADolarRoute
   '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
+  '/blog/coinbase-colombia-guia-boveda-bitcoin': typeof BlogCoinbaseColombiaGuiaBovedaBitcoinRoute
   '/blog/comision-transferir-cash-app-al-banco': typeof BlogComisionTransferirCashAppAlBancoRoute
+  '/blog/como-boveda-genera-rendimiento-usdc': typeof BlogComoBovedaGeneraRendimientoUsdcRoute
   '/blog/como-funciona-boveda-bitcoin': typeof BlogComoFuncionaBovedaBitcoinRoute
   '/blog/como-reparar-credito-usando-chatgpt-puerto-rico': typeof BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
@@ -2830,6 +2864,7 @@ export interface FileRoutesByTo {
   '/en/blog/casino-bitcoin-cash-app': typeof EnBlogCasinoBitcoinCashAppRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
   '/en/blog/cheapest-way-to-send-money-family-digital-dollars': typeof EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute
+  '/en/blog/coinbase-colombia-cbbtc-guide': typeof EnBlogCoinbaseColombiaCbbtcGuideRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
   '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest': typeof EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute
@@ -2855,6 +2890,7 @@ export interface FileRoutesByTo {
   '/en/blog/home-bitcoin-mining-vs-vault': typeof EnBlogHomeBitcoinMiningVsVaultRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-bitcoin-vault-works': typeof EnBlogHowBitcoinVaultWorksRoute
+  '/en/blog/how-boveda-generates-usdc-yield': typeof EnBlogHowBovedaGeneratesUsdcYieldRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
   '/en/blog/invest-in-stock-market-from-puerto-rico': typeof EnBlogInvestInStockMarketFromPuertoRicoRoute
@@ -3019,7 +3055,9 @@ export interface FileRoutesById {
   '/blog/cambio-de-bitcoin-a-dolar': typeof BlogCambioDeBitcoinADolarRoute
   '/blog/cargo-balance-minimo-banco-puerto-rico': typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos': typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
+  '/blog/coinbase-colombia-guia-boveda-bitcoin': typeof BlogCoinbaseColombiaGuiaBovedaBitcoinRoute
   '/blog/comision-transferir-cash-app-al-banco': typeof BlogComisionTransferirCashAppAlBancoRoute
+  '/blog/como-boveda-genera-rendimiento-usdc': typeof BlogComoBovedaGeneraRendimientoUsdcRoute
   '/blog/como-funciona-boveda-bitcoin': typeof BlogComoFuncionaBovedaBitcoinRoute
   '/blog/como-reparar-credito-usando-chatgpt-puerto-rico': typeof BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute
   '/blog/comprar-casa-puerto-rico': typeof BlogComprarCasaPuertoRicoRoute
@@ -3171,6 +3209,7 @@ export interface FileRoutesById {
   '/en/blog/casino-bitcoin-cash-app': typeof EnBlogCasinoBitcoinCashAppRoute
   '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account': typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
   '/en/blog/cheapest-way-to-send-money-family-digital-dollars': typeof EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute
+  '/en/blog/coinbase-colombia-cbbtc-guide': typeof EnBlogCoinbaseColombiaCbbtcGuideRoute
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
   '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest': typeof EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute
@@ -3196,6 +3235,7 @@ export interface FileRoutesById {
   '/en/blog/home-bitcoin-mining-vs-vault': typeof EnBlogHomeBitcoinMiningVsVaultRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-bitcoin-vault-works': typeof EnBlogHowBitcoinVaultWorksRoute
+  '/en/blog/how-boveda-generates-usdc-yield': typeof EnBlogHowBovedaGeneratesUsdcYieldRoute
   '/en/blog/how-much-savings-lose-to-inflation': typeof EnBlogHowMuchSavingsLoseToInflationRoute
   '/en/blog/how-saving-at-a-credit-union-works': typeof EnBlogHowSavingAtACreditUnionWorksRoute
   '/en/blog/invest-in-stock-market-from-puerto-rico': typeof EnBlogInvestInStockMarketFromPuertoRicoRoute
@@ -3361,7 +3401,9 @@ export interface FileRouteTypes {
     | '/blog/cambio-de-bitcoin-a-dolar'
     | '/blog/cargo-balance-minimo-banco-puerto-rico'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
+    | '/blog/coinbase-colombia-guia-boveda-bitcoin'
     | '/blog/comision-transferir-cash-app-al-banco'
+    | '/blog/como-boveda-genera-rendimiento-usdc'
     | '/blog/como-funciona-boveda-bitcoin'
     | '/blog/como-reparar-credito-usando-chatgpt-puerto-rico'
     | '/blog/comprar-casa-puerto-rico'
@@ -3513,6 +3555,7 @@ export interface FileRouteTypes {
     | '/en/blog/casino-bitcoin-cash-app'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
     | '/en/blog/cheapest-way-to-send-money-family-digital-dollars'
+    | '/en/blog/coinbase-colombia-cbbtc-guide'
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/cost-to-start-money-making-app'
     | '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
@@ -3538,6 +3581,7 @@ export interface FileRouteTypes {
     | '/en/blog/home-bitcoin-mining-vs-vault'
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-bitcoin-vault-works'
+    | '/en/blog/how-boveda-generates-usdc-yield'
     | '/en/blog/how-much-savings-lose-to-inflation'
     | '/en/blog/how-saving-at-a-credit-union-works'
     | '/en/blog/invest-in-stock-market-from-puerto-rico'
@@ -3701,7 +3745,9 @@ export interface FileRouteTypes {
     | '/blog/cambio-de-bitcoin-a-dolar'
     | '/blog/cargo-balance-minimo-banco-puerto-rico'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
+    | '/blog/coinbase-colombia-guia-boveda-bitcoin'
     | '/blog/comision-transferir-cash-app-al-banco'
+    | '/blog/como-boveda-genera-rendimiento-usdc'
     | '/blog/como-funciona-boveda-bitcoin'
     | '/blog/como-reparar-credito-usando-chatgpt-puerto-rico'
     | '/blog/comprar-casa-puerto-rico'
@@ -3853,6 +3899,7 @@ export interface FileRouteTypes {
     | '/en/blog/casino-bitcoin-cash-app'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
     | '/en/blog/cheapest-way-to-send-money-family-digital-dollars'
+    | '/en/blog/coinbase-colombia-cbbtc-guide'
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/cost-to-start-money-making-app'
     | '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
@@ -3878,6 +3925,7 @@ export interface FileRouteTypes {
     | '/en/blog/home-bitcoin-mining-vs-vault'
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-bitcoin-vault-works'
+    | '/en/blog/how-boveda-generates-usdc-yield'
     | '/en/blog/how-much-savings-lose-to-inflation'
     | '/en/blog/how-saving-at-a-credit-union-works'
     | '/en/blog/invest-in-stock-market-from-puerto-rico'
@@ -4041,7 +4089,9 @@ export interface FileRouteTypes {
     | '/blog/cambio-de-bitcoin-a-dolar'
     | '/blog/cargo-balance-minimo-banco-puerto-rico'
     | '/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos'
+    | '/blog/coinbase-colombia-guia-boveda-bitcoin'
     | '/blog/comision-transferir-cash-app-al-banco'
+    | '/blog/como-boveda-genera-rendimiento-usdc'
     | '/blog/como-funciona-boveda-bitcoin'
     | '/blog/como-reparar-credito-usando-chatgpt-puerto-rico'
     | '/blog/comprar-casa-puerto-rico'
@@ -4193,6 +4243,7 @@ export interface FileRouteTypes {
     | '/en/blog/casino-bitcoin-cash-app'
     | '/en/blog/chatgpt-set-aside-paycheck-without-sharing-account'
     | '/en/blog/cheapest-way-to-send-money-family-digital-dollars'
+    | '/en/blog/coinbase-colombia-cbbtc-guide'
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/cost-to-start-money-making-app'
     | '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
@@ -4218,6 +4269,7 @@ export interface FileRouteTypes {
     | '/en/blog/home-bitcoin-mining-vs-vault'
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-bitcoin-vault-works'
+    | '/en/blog/how-boveda-generates-usdc-yield'
     | '/en/blog/how-much-savings-lose-to-inflation'
     | '/en/blog/how-saving-at-a-credit-union-works'
     | '/en/blog/invest-in-stock-market-from-puerto-rico'
@@ -4382,7 +4434,9 @@ export interface RootRouteChildren {
   BlogCambioDeBitcoinADolarRoute: typeof BlogCambioDeBitcoinADolarRoute
   BlogCargoBalanceMinimoBancoPuertoRicoRoute: typeof BlogCargoBalanceMinimoBancoPuertoRicoRoute
   BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute: typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute
+  BlogCoinbaseColombiaGuiaBovedaBitcoinRoute: typeof BlogCoinbaseColombiaGuiaBovedaBitcoinRoute
   BlogComisionTransferirCashAppAlBancoRoute: typeof BlogComisionTransferirCashAppAlBancoRoute
+  BlogComoBovedaGeneraRendimientoUsdcRoute: typeof BlogComoBovedaGeneraRendimientoUsdcRoute
   BlogComoFuncionaBovedaBitcoinRoute: typeof BlogComoFuncionaBovedaBitcoinRoute
   BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute: typeof BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute
   BlogComprarCasaPuertoRicoRoute: typeof BlogComprarCasaPuertoRicoRoute
@@ -4534,6 +4588,7 @@ export interface RootRouteChildren {
   EnBlogCasinoBitcoinCashAppRoute: typeof EnBlogCasinoBitcoinCashAppRoute
   EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute: typeof EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute
   EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute: typeof EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute
+  EnBlogCoinbaseColombiaCbbtcGuideRoute: typeof EnBlogCoinbaseColombiaCbbtcGuideRoute
   EnBlogConcentratedLiquidityRoute: typeof EnBlogConcentratedLiquidityRoute
   EnBlogCostToStartMoneyMakingAppRoute: typeof EnBlogCostToStartMoneyMakingAppRoute
   EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute: typeof EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute
@@ -4559,6 +4614,7 @@ export interface RootRouteChildren {
   EnBlogHomeBitcoinMiningVsVaultRoute: typeof EnBlogHomeBitcoinMiningVsVaultRoute
   EnBlogHomeBuyingAssistancePuertoRicoRoute: typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   EnBlogHowBitcoinVaultWorksRoute: typeof EnBlogHowBitcoinVaultWorksRoute
+  EnBlogHowBovedaGeneratesUsdcYieldRoute: typeof EnBlogHowBovedaGeneratesUsdcYieldRoute
   EnBlogHowMuchSavingsLoseToInflationRoute: typeof EnBlogHowMuchSavingsLoseToInflationRoute
   EnBlogHowSavingAtACreditUnionWorksRoute: typeof EnBlogHowSavingAtACreditUnionWorksRoute
   EnBlogInvestInStockMarketFromPuertoRicoRoute: typeof EnBlogInvestInStockMarketFromPuertoRicoRoute
@@ -5121,11 +5177,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogChatgptSepararDineroDelChequeSinCompartirDatosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/coinbase-colombia-guia-boveda-bitcoin': {
+      id: '/blog/coinbase-colombia-guia-boveda-bitcoin'
+      path: '/blog/coinbase-colombia-guia-boveda-bitcoin'
+      fullPath: '/blog/coinbase-colombia-guia-boveda-bitcoin'
+      preLoaderRoute: typeof BlogCoinbaseColombiaGuiaBovedaBitcoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/comision-transferir-cash-app-al-banco': {
       id: '/blog/comision-transferir-cash-app-al-banco'
       path: '/blog/comision-transferir-cash-app-al-banco'
       fullPath: '/blog/comision-transferir-cash-app-al-banco'
       preLoaderRoute: typeof BlogComisionTransferirCashAppAlBancoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/como-boveda-genera-rendimiento-usdc': {
+      id: '/blog/como-boveda-genera-rendimiento-usdc'
+      path: '/blog/como-boveda-genera-rendimiento-usdc'
+      fullPath: '/blog/como-boveda-genera-rendimiento-usdc'
+      preLoaderRoute: typeof BlogComoBovedaGeneraRendimientoUsdcRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/como-funciona-boveda-bitcoin': {
@@ -6185,6 +6255,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/coinbase-colombia-cbbtc-guide': {
+      id: '/en/blog/coinbase-colombia-cbbtc-guide'
+      path: '/en/blog/coinbase-colombia-cbbtc-guide'
+      fullPath: '/en/blog/coinbase-colombia-cbbtc-guide'
+      preLoaderRoute: typeof EnBlogCoinbaseColombiaCbbtcGuideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/concentrated-liquidity': {
       id: '/en/blog/concentrated-liquidity'
       path: '/en/blog/concentrated-liquidity'
@@ -6358,6 +6435,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/how-bitcoin-vault-works'
       fullPath: '/en/blog/how-bitcoin-vault-works'
       preLoaderRoute: typeof EnBlogHowBitcoinVaultWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/how-boveda-generates-usdc-yield': {
+      id: '/en/blog/how-boveda-generates-usdc-yield'
+      path: '/en/blog/how-boveda-generates-usdc-yield'
+      fullPath: '/en/blog/how-boveda-generates-usdc-yield'
+      preLoaderRoute: typeof EnBlogHowBovedaGeneratesUsdcYieldRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/how-much-savings-lose-to-inflation': {
@@ -7107,8 +7191,12 @@ const rootRouteChildren: RootRouteChildren = {
     BlogCargoBalanceMinimoBancoPuertoRicoRoute,
   BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute:
     BlogChatgptSepararDineroDelChequeSinCompartirDatosRoute,
+  BlogCoinbaseColombiaGuiaBovedaBitcoinRoute:
+    BlogCoinbaseColombiaGuiaBovedaBitcoinRoute,
   BlogComisionTransferirCashAppAlBancoRoute:
     BlogComisionTransferirCashAppAlBancoRoute,
+  BlogComoBovedaGeneraRendimientoUsdcRoute:
+    BlogComoBovedaGeneraRendimientoUsdcRoute,
   BlogComoFuncionaBovedaBitcoinRoute: BlogComoFuncionaBovedaBitcoinRoute,
   BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute:
     BlogComoRepararCreditoUsandoChatgptPuertoRicoRoute,
@@ -7315,6 +7403,7 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogChatgptSetAsidePaycheckWithoutSharingAccountRoute,
   EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute:
     EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRoute,
+  EnBlogCoinbaseColombiaCbbtcGuideRoute: EnBlogCoinbaseColombiaCbbtcGuideRoute,
   EnBlogConcentratedLiquidityRoute: EnBlogConcentratedLiquidityRoute,
   EnBlogCostToStartMoneyMakingAppRoute: EnBlogCostToStartMoneyMakingAppRoute,
   EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute:
@@ -7354,6 +7443,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogHomeBuyingAssistancePuertoRicoRoute:
     EnBlogHomeBuyingAssistancePuertoRicoRoute,
   EnBlogHowBitcoinVaultWorksRoute: EnBlogHowBitcoinVaultWorksRoute,
+  EnBlogHowBovedaGeneratesUsdcYieldRoute:
+    EnBlogHowBovedaGeneratesUsdcYieldRoute,
   EnBlogHowMuchSavingsLoseToInflationRoute:
     EnBlogHowMuchSavingsLoseToInflationRoute,
   EnBlogHowSavingAtACreditUnionWorksRoute:
