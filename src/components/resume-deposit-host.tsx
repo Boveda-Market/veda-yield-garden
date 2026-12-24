@@ -21,7 +21,7 @@ const STRATEGY_PAUSED = { id: STRATEGY_ID, name: "Bitcoin + TRUMP" };
  * the NEW dollars arrive (more than the wallet held before the purchase). Then the deposit reopens on its normal card with
  * a live quote, or the person is taken back to Doble o Nada where the same play reopens with a fresh quote for the open round.
  */
-export function ResumeDepositHost({ wallet, usdc, checkedAt, vaultIds = [], positionsComplete, onClose, onPoll, idle, onPending }: { wallet: string; usdc: bigint | undefined; checkedAt: number; vaultIds?: readonly string[]; positionsComplete?: boolean; onClose: () => void; onPoll?: () => void; /** Shown only while no deposit is pending, so a loose activation card never competes with it. */ idle?: ReactNode; /** True while a deposit is waiting, open or paused, so Billetera can hide promotions. */ onPending?: (pending: boolean) => void }) {
+export function ResumeDepositHost({ wallet, usdc, checkedAt, depositRequest = 0, vaultIds = [], positionsComplete, onClose, onPoll, idle, onPending }: { wallet: string; usdc: bigint | undefined; checkedAt: number; /** Recheck the intent after the wallet's explicit activation tap. */ depositRequest?: number; vaultIds?: readonly string[]; positionsComplete?: boolean; onClose: () => void; onPoll?: () => void; /** Shown only while no deposit is pending, so a loose activation card never competes with it. */ idle?: ReactNode; /** True while a deposit is waiting, open or paused, so Billetera can hide promotions. */ onPending?: (pending: boolean) => void }) {
   const t = useT();
   const session = useBovedaSession();
   const navigate = useNavigate();
@@ -57,7 +57,7 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, vaultIds = [], posi
     if (step.kind === "play") { void navigate({ to: "/mercados" }); return; }
     if (step.kind === "deposit" && v && (depositPausedInTab(v.id) || (usdc != null && usdc < 500_000n))) { setPaused(v); return; }
     if (step.kind === "deposit" && v) { const autoContinue = !!dep && session.authenticated && !session.externalWallet && canContinueCoinbaseDeposit(session.userId, wallet, v.id, dep.amount); setDeposit({ vault: v, amount: autoContinue && dep ? dep.amount : step.amount, autoContinue, ...(step.position ? { position: step.position } : {}), ...(step.migrate ? { migrate: true } : {}) }); }
-  }, [wallet, usdc, checkedAt, positionsComplete, vaultIds, deposit, strategy, paused, session.authenticated, session.ready, session.userId, session.externalWallet]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [wallet, usdc, checkedAt, depositRequest, positionsComplete, vaultIds, deposit, strategy, paused, session.authenticated, session.ready, session.userId, session.externalWallet]); // eslint-disable-line react-hooks/exhaustive-deps
   // The purchase may have been abandoned at Coinbase: the wait must never be a dead end.
   const cancelWait = () => {
     if (waitPlay) clearResumePlay(); else { clearResumeDeposit(); clearPendingDeposit(); clearWalletJourney(); }

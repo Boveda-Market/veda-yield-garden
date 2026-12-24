@@ -43,6 +43,8 @@ import { EXTRA_TOKENS, useWalletPrices, useWalletTokens } from "@/hooks/use-wall
 import { walletExtrasUsd } from "@/lib/wallet-holdings";
 import { decimalToUnits, PAYOUT_MOVE_MIN_USD } from "@/lib/onboarding";
 import { WalletJourneyWelcome } from "@/components/wallet-journey";
+import { clearWalletJourney, BITCOIN_START_AMOUNT } from "@/lib/wallet-journey";
+import { savePendingDeposit } from "@/lib/resume-deposit";
 import { walletStage } from "@/lib/explore-state";
 import { VisitorWallet } from "@/components/visitor-views";
 import { ResumeDepositHost } from "@/components/resume-deposit-host";
@@ -69,6 +71,7 @@ export function WalletPanel() {
   const { lang } = useI18n();
   const session = useBovedaSession();
   const address = session.walletAddress;
+  const [depositRequest, setDepositRequest] = useState(0);
   const readWallet = useServerFn(getRealWallet);
   const queryClient = useQueryClient();
   const vaults = useWalletVaults(address ?? "");
@@ -245,9 +248,9 @@ export function WalletPanel() {
       <h1 className="font-display text-3xl font-semibold">{t("Billetera")}</h1>
       <ReportProblem trigger={(open) => <button type="button" onClick={open} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"><LifeBuoy size={14} className="text-primary" />{t("Reportar")}</button>} />
     </div>
-    <ResumeDepositHost key={address} vaultIds={vaultPositions.map((p) => p.vaultId)} positionsComplete={Boolean(vaults.data?.success && vaults.data.data.positionsComplete && !vaults.isPlaceholderData)} wallet={address} usdc={balances.data?.usdc} checkedAt={balances.dataUpdatedAt} onClose={() => void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] })} onPoll={pollWallet} onPending={setDepositPending} idle={<GasRefillCard sol={balances.data?.sol} usdc={balances.data?.usdc} onDone={() => void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] })} />} />
+    <ResumeDepositHost depositRequest={depositRequest} key={address} vaultIds={vaultPositions.map((p) => p.vaultId)} positionsComplete={Boolean(vaults.data?.success && vaults.data.data.positionsComplete && !vaults.isPlaceholderData)} wallet={address} usdc={balances.data?.usdc} checkedAt={balances.dataUpdatedAt} onClose={() => void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] })} onPoll={pollWallet} onPending={setDepositPending} idle={<GasRefillCard sol={balances.data?.sol} usdc={balances.data?.usdc} onDone={() => void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] })} />} />
     {/* New accounts at $0 keep the welcome; the install reminder is skipped. */}
-    {exploring && !firstDepositFocus && <WalletJourneyWelcome visitor={false} />}
+    {exploring && !firstDepositFocus && <WalletJourneyWelcome visitor={false} onActivate={() => { clearWalletJourney(); savePendingDeposit({ vaultId: "btc", amount: BITCOIN_START_AMOUNT }); setDepositRequest((value) => value + 1); }} />}
     <PendingClaims />
     <WalletRangeBanner wallet={address} />
 

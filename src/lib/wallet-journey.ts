@@ -1,9 +1,10 @@
-import { savePendingDeposit } from "@/lib/resume-deposit";
+import { FIRST_DEPOSIT_DEFAULT } from "@/lib/first-deposit";
+import { peekPendingDeposit, peekResumeDeposit, savePendingDeposit } from "@/lib/resume-deposit";
 
 /** Display-only handoff between tours. Never stores a session, quote or permission. */
 export const WALLET_JOURNEY_KEY = "boveda:wallet-journey:v1";
 export const WALLET_JOURNEY_MS = 24 * 60 * 60_000;
-export const BITCOIN_START_AMOUNT = "20";
+export const BITCOIN_START_AMOUNT = FIRST_DEPOSIT_DEFAULT;
 export type JourneyStage = "catalog" | "deposit";
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 const browserStore = (): Store => {
@@ -12,9 +13,9 @@ const browserStore = (): Store => {
 export function saveWalletJourney(stage: JourneyStage, store: Store = browserStore(), now = Date.now()) {
   try { store.setItem(WALLET_JOURNEY_KEY, JSON.stringify({ stage, at: now })); } catch { /* guidance is optional */ }
 }
-/** Direct Google access from Billetera: retain only the $20 Bitcoin product intent for the normal post-login host. */
+/** Direct Google access from Billetera: retain only the default Bitcoin product intent for the normal post-login host. */
 export function saveBitcoinAccessIntent(store: Store = browserStore(), now = Date.now()) {
-  savePendingDeposit({ vaultId: "btc", amount: BITCOIN_START_AMOUNT }, store, now);
+  if (!peekPendingDeposit(store, now) && !peekResumeDeposit(store, now)) savePendingDeposit({ vaultId: "btc", amount: BITCOIN_START_AMOUNT }, store, now);
   saveWalletJourney("deposit", store, now);
 }
 

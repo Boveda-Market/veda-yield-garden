@@ -14,7 +14,7 @@ export const WALLET_STATIONS: Station[] = [
   { target: "[data-journey='reserve']", tone: "btc", area: "Tu cuenta inteligente", text: "Para comenzar, el primer paso es crear tu cuenta inteligente con Google o email. Al completar el registro tendrás una billetera digital vinculada a tu cuenta. Sofía te estará esperando para continuar con tu primera reserva de Bitcoin." },
 ];
 /** Visitor-first introduction; Google remains a secondary, real sign-in action. */
-export function WalletJourneyWelcome({ visitor = true }: { visitor?: boolean }) {
+export function WalletJourneyWelcome({ visitor = true, onActivate }: { visitor?: boolean; onActivate?: () => void }) {
   const t = useT();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -47,7 +47,7 @@ export function WalletJourneyWelcome({ visitor = true }: { visitor?: boolean }) 
     <div className="flex items-center gap-2.5"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-sofia-disc text-sofia-text"><Headset size={22} /></span><div><p className="text-xs font-semibold text-sofia-text">{t("¡Hola! Soy Sofía")}</p><p className="text-xs text-muted-foreground">{t("Te acompaño en todos los pasos para crear tu primera bóveda inteligente.")}</p></div></div>
     <h2 className="mt-3 flex items-start gap-2 font-display text-2xl font-bold leading-tight"><img src="/tokens/btc.svg" alt="" width={26} height={26} className="mt-0.5 shrink-0" />{t("Tu primera reserva personal de Bitcoin desde $20")}</h2>
     <p className="mt-2 text-sm leading-5 text-muted-foreground">{t("\n")}</p>
-    <Button size="lg" {...(visitor ? { "data-journey": "access" } : {})} className="sofia-fab mt-4 min-h-12 w-full whitespace-normal text-sofia-foreground" onClick={visitor ? () => setOpen(true) : explore}><Headset size={18} className="shrink-0" />{t(visitor ? "Oprime para comenzar" : "Activar mi reserva")}<ArrowRight size={16} className="shrink-0" /></Button>
+    <Button size="lg" {...(visitor ? { "data-journey": "access" } : {})} className="sofia-fab mt-4 min-h-12 w-full whitespace-normal text-sofia-foreground" onClick={visitor ? () => setOpen(true) : onActivate ?? explore}><Headset size={18} className="shrink-0" />{t(visitor ? "Oprime para comenzar" : "Activar mi reserva")}<ArrowRight size={16} className="shrink-0" /></Button>
     {!visitor && <p data-journey="access" className="mt-2 text-center text-xs text-muted-foreground">{t("Tu billetera está activa. Abre tu primera bóveda o explora antes de depositar.")}</p>}
     <SofiaTour guideName="reserve" open={open} onClose={closeTour} stations={WALLET_STATIONS} onFinish={visitor ? beginAccess : explore} finishLabel={t("Siguiente")} initialStep={initialStep} onArticleOpen={(step) => saveReserveTourReturn(window.location.pathname, step)} />
     <LoginSheet open={login} onOpenChange={accessChanged} preferGoogle title={t("Crea tu cuenta inteligente")} body={t("Elige por dónde comenzar. Sofía te acompañará para activar tu primera reserva de Bitcoin.")} />

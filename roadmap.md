@@ -1,3 +1,9 @@
+## Activación directa con $10
+- [x] Abrir el selector desde Billetera sin pasar por «Comenzar»; conservar montos pendientes.
+- [x] Sugerir $10 en el primer depósito y añadirlo a los montos rápidos.
+- [x] 38 pruebas aprobadas y tarjetas reales comprobadas con datos ilustrativos en 393/1280 px: $10, sin Comenzar y Continuar visible. Sin compras ni firmas.
+- [ ] Repetir con la cuenta nueva en el teléfono: requiere publicación y sesión del usuario.
+
 ## Inicio simplificado con Sofía
 - [x] Cambiar el botón de portada a «Ver el App» y conservar Billetera como destino.
 - [x] Dejar una sola introducción «Tu cuenta inteligente»; «Siguiente» abre el acceso sin las dos paradas intermedias.

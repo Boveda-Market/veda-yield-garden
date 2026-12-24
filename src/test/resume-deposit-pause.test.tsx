@@ -13,6 +13,16 @@ const host = () => <ResumeDepositHost wallet="wallet" usdc={18_418_243n} checked
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); resumeDepositInTab(); });
 afterEach(cleanup);
 describe("pending first deposit survives closing and reloading", () => {
+  it("opens the $10 amount directly after activation with unchanged balances", () => {
+    syncDepositAccount("account-a");
+    const props = { wallet: "wallet", usdc: 0n, checkedAt: 1, positionsComplete: true, onClose: () => {} };
+    const view = render(<ResumeDepositHost {...props} depositRequest={0} />);
+    expect(screen.queryByText("chosen 10")).not.toBeInTheDocument();
+    savePendingDeposit({ vaultId: "btc", amount: "10" });
+    view.rerender(<ResumeDepositHost {...props} depositRequest={1} />);
+    expect(screen.getByText("chosen 10")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Comenzar" })).not.toBeInTheDocument();
+  });
   it("keeps the chosen amount and enables continuation only after new Coinbase funds arrive", () => {
     syncDepositAccount("account-a");
     saveResumeDeposit({ vaultId: "btc", amount: "20", baseline: "590000" });
