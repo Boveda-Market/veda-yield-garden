@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { depositPortion } from "@/lib/deposit-funding";
 
-const m = vi.hoisted(() => ({ balance: vi.fn(), positions: vi.fn(), trading: vi.fn(), build: vi.fn(), history: vi.fn() }));
+const m = vi.hoisted(() => ({ balance: vi.fn(), positions: vi.fn(), trading: vi.fn(), build: vi.fn(), history: vi.fn(), signatures: vi.fn(), cache: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => ({ middleware() { return this; }, inputValidator() { return this; }, handler(fn: unknown) { return fn; } }) }));
 vi.mock("@/lib/privy-auth.middleware", () => ({ requirePrivyAuth: {} }));
 vi.mock("@/lib/trade-guard.server", () => ({ assertTradingWallet: m.trading }));
-vi.mock("@/lib/solana-read.server", () => ({ heliusConnection: () => ({ getBalance: m.balance }) }));
+vi.mock("@/lib/solana-read.server", () => ({ heliusConnection: () => ({ getBalance: m.balance, getSignaturesForAddress: m.signatures }) }));
 vi.mock("@/lib/dlmm.server", () => ({ readDlmmPositions: m.positions }));
 vi.mock("@/lib/affiliate.server", () => ({ buildGasRefill: m.build }));
 vi.mock("@/lib/meteora-history.server", () => ({ readMeteoraHistory: m.history }));
-vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: () => ({ select: () => ({ eq: () => ({ limit: async () => ({ data: [] }) }) }) }) } }));
+vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: () => ({ select: () => ({ eq: () => ({ limit: m.cache }) }) }) } }));
 import { prepareGasRefill } from "@/lib/gas-refill.functions";
 
 const wallet = "AWphFtECnX66LCbA2wUFfsRpteH6VvYLS2fteNAwyNV7";
@@ -23,6 +23,8 @@ beforeEach(() => {
   m.balance.mockResolvedValueOnce(43_716_292).mockResolvedValue(1_000_000_000);
   m.positions.mockResolvedValue([{ vaultId: "btc", locked: false }]);
   m.history.mockResolvedValue({ records: [], next: null });
+  m.signatures.mockResolvedValue([{ signature: "existing-transaction" }]);
+  m.cache.mockResolvedValue({ data: [] });
   m.build.mockResolvedValue("signed-treasury-bytes");
   vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => new Response(JSON.stringify({ outAmount: "1237859" }))));
 });
@@ -56,5 +58,50 @@ describe("verified existing-vault reserve quote and preparation", () => {
     expect(await invoke()).toMatchObject({ success: false });
     expect(m.build).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
+  });
+  it("starts position verification while the wallet balance is still pending", async () => {
+    let finish!: (balance: number) => void;
+    m.balance.mockReset().mockReturnValueOnce(new Promise<number>((resolve) => { finish = resolve; })).mockResolvedValue(1_000_000_000);
+    const pending = invoke();
+    await vi.waitFor(() => expect(m.positions).toHaveBeenCalledOnce());
+    finish(43_716_292);
+    expect(await pending).toMatchObject({ success: false, ready: true });
+  });
+  it("skips historical scanning for a verified transaction-free wallet without changing its reserve price", async () => {
+    m.balance.mockReset().mockResolvedValueOnce(0).mockResolvedValue(1_000_000_000);
+    m.positions.mockResolvedValue([]);
+    m.signatures.mockResolvedValue([]);
+    expect(await invoke()).toMatchObject({ success: true, lamports: "65000000", chargeMicro: "1611645", transaction: null });
+    expect(m.signatures).toHaveBeenCalledWith(expect.anything(), { limit: 1 }, "finalized");
+    expect(m.cache).not.toHaveBeenCalled();
+    expect(m.history).not.toHaveBeenCalled();
+    expect(m.build).not.toHaveBeenCalled();
+  });
+  it.each(["existing", "failed"])("does not infer a new wallet from zero balance when the history check is %s", async (state) => {
+    m.balance.mockReset().mockResolvedValueOnce(0).mockResolvedValue(1_000_000_000);
+    m.positions.mockResolvedValue([]);
+    if (state === "failed") m.signatures.mockRejectedValue(new Error("history unavailable"));
+    expect(await invoke()).toMatchObject({ success: true, lamports: "65000000", chargeMicro: "1611645" });
+    expect(m.cache).toHaveBeenCalledOnce();
+    expect(m.build).not.toHaveBeenCalled();
+  });
+  it("starts the price lookup before the treasury balance finishes", async () => {
+    let finish!: (balance: number) => void;
+    m.balance.mockReset().mockResolvedValueOnce(0).mockReturnValueOnce(new Promise<number>((resolve) => { finish = resolve; }));
+    m.positions.mockResolvedValue([]);
+    m.signatures.mockResolvedValue([]);
+    const pending = invoke();
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+    expect(m.signatures).toHaveBeenCalledOnce();
+    expect(m.build).not.toHaveBeenCalled();
+    finish(1_000_000_000);
+    expect(await pending).toMatchObject({ success: true, chargeMicro: "1611645" });
+  });
+  it("still blocks an unfunded treasury even for a transaction-free wallet", async () => {
+    m.balance.mockReset().mockResolvedValue(0);
+    m.positions.mockResolvedValue([]);
+    m.signatures.mockResolvedValue([]);
+    expect(await invoke()).toMatchObject({ success: false });
+    expect(m.build).not.toHaveBeenCalled();
   });
 });

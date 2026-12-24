@@ -42,14 +42,22 @@ export const prepareGasRefill = createServerFn({ method: "POST" })
     try {
       const { PublicKey } = await import("@solana/web3.js");
       const { heliusConnection } = await import("@/lib/solana-read.server");
-      const sol = BigInt(await heliusConnection(key).getBalance(new PublicKey(data.wallet), "confirmed"));
+      const connection = heliusConnection(key);
+      const owner = new PublicKey(data.wallet);
+      // Independent verified reads share this request only; a failed position read still blocks the quote.
+      const [balance, verifiedPositions] = await Promise.all([
+        connection.getBalance(owner, "confirmed"),
+        data.activation && data.vault && !data.play && !data.strategy
+          ? import("@/lib/dlmm.server").then(({ readDlmmPositions }) => readDlmmPositions(connection, owner))
+          : Promise.resolve(undefined),
+      ]);
+      const sol = BigInt(balance);
       if (data.play && !playNeedsActivation(sol)) return { success: false, error: "Tu reserva para operaciones ya está bien.", ready: true };
       let lamports = refillLamports(sol, data.activation ? "vault" : (data.target ?? "standard"));
       // Verify the exact destination on-chain for both quote and signed refill; never trust a client position flag.
       let openVaultIds: string[] | undefined;
       if (data.activation && data.vault && !data.play && !data.strategy) {
-        const { readDlmmPositions } = await import("@/lib/dlmm.server");
-        openVaultIds = (await readDlmmPositions(heliusConnection(key), new PublicKey(data.wallet)))
+        openVaultIds = (verifiedPositions ?? [])
           .filter((p) => !p.locked).map((p) => p.vaultId);
         lamports = vaultRefillLamports(sol, openVaultIds.includes(data.vault));
       }
@@ -82,7 +90,24 @@ export const prepareGasRefill = createServerFn({ method: "POST" })
       if (lamports <= 0n && strategyFee === null) return { success: false, error: "Tu reserva para operaciones ya está bien.", ready: true };
       const { FEE_WALLET } = await import("@/lib/fees");
       const { TREASURY_SOL_LOW } = await import("@/lib/treasury-reserve");
-      const treasury = BigInt(await heliusConnection(key).getBalance(new PublicKey(FEE_WALLET), "confirmed"));
+      const SOL = "So11111111111111111111111111111111111111112", USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+      const [treasuryBalance, market, emptyHistory] = await Promise.all([
+        connection.getBalance(new PublicKey(FEE_WALLET), "confirmed"),
+        (async () => {
+          if (lamports <= 0n) return 0n;
+          const q = await fetch(`https://lite-api.jup.ag/swap/v1/quote?inputMint=${SOL}&outputMint=${USDC}&amount=${lamports}&slippageBps=50`, { signal: AbortSignal.timeout(20_000) });
+          if (!q.ok) throw new Error("quote");
+          const out = ((await q.json()) as { outAmount?: string }).outAmount;
+          if (!out || !/^\d+$/.test(out)) throw new Error("quote amount");
+          return BigInt(out);
+        })(),
+        // Only a successful on-chain empty history permits skipping the costly historical scan.
+        // Zero balance or a client-supplied account age is not proof of a new wallet.
+        data.quoteOnly && data.activation && !data.strategy && openVaultIds?.length === 0
+          ? connection.getSignaturesForAddress(owner, { limit: 1 }, "finalized").then((rows) => rows.length === 0).catch(() => false)
+          : Promise.resolve(false),
+      ]);
+      const treasury = BigInt(treasuryBalance);
       if (!treasuryCanRefill(treasury, lamports, TREASURY_SOL_LOW)) {
         if (Date.now() - lastTreasuryAlert > 30 * 60_000) {
           lastTreasuryAlert = Date.now();
@@ -90,19 +115,10 @@ export const prepareGasRefill = createServerFn({ method: "POST" })
         }
         return { success: false, error: UNAVAILABLE };
       }
-      const SOL = "So11111111111111111111111111111111111111112", USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
-      let market = 0n;
-      if (lamports > 0n) {
-        const q = await fetch(`https://lite-api.jup.ag/swap/v1/quote?inputMint=${SOL}&outputMint=${USDC}&amount=${lamports}&slippageBps=50`, { signal: AbortSignal.timeout(20_000) });
-        if (!q.ok) throw new Error("quote");
-        const out = ((await q.json()) as { outAmount?: string }).outAmount;
-        if (!out || !/^\d+$/.test(out)) throw new Error("quote amount");
-        market = BigInt(out);
-      }
       // Every reserve delivery pays the same price (market value + treasury margin); there is no activation fee.
       // The kind only tells the client whether this is the account's first vault, to choose its card and copy.
       let kind: ActivationKind = "new";
-      if (data.activation && !data.strategy) {
+      if (data.activation && !data.strategy && !emptyHistory) {
         let past: string[] = [];
         if (!openVaultIds) {
           try { const { readDlmmPositions } = await import("@/lib/dlmm.server"); openVaultIds = (await readDlmmPositions(heliusConnection(key), new PublicKey(data.wallet))).map((p) => p.vaultId); } catch { openVaultIds = []; }

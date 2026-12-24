@@ -1,3 +1,9 @@
+## Primer depósito: espera y términos visibles
+- [x] Términos y botones juntos en la primera pantalla; comprobados con la tarjeta real y datos simulados a 360/390/1280 px, también en inglés.
+- [x] Consultas verificadas paralelas; historial profundo omitido únicamente tras confirmar en la red que la billetera no tiene transacciones. Precios, reserva y verificación conservados.
+- [x] 67 pruebas aprobadas y compilación correcta; revisión independiente sin hallazgos graves. Sin mover fondos.
+- [ ] Repetir el recorrido real y medir la espera en el celular: requiere publicación y sesión del usuario.
+
 ## Reintento de carga de Billetera
 - [x] Reintentar automáticamente la carga de la pantalla una vez, con espera animada y límite de un minuto por página; conservar la recuperación de archivos antiguos y el registro de errores.
 - [x] Recuperación sin tocar botones y fallo persistente comprobados con errores simulados a 390/1280 px; reintento manual conservado.
