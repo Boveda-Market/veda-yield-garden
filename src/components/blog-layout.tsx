@@ -22,6 +22,15 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    cover: COVERS.tokenizedassets,
+    to: "/blog/acciones-tokenizadas-y-oro-digital", toEn: "/en/blog/tokenized-stocks-and-gold-explained", date: "2026-12-24", minutes: 4, author: "sofia",
+    category: "Investigación y protocolos", categoryEn: "Research & protocols",
+    title: "Acciones tokenizadas y oro digital: qué son",
+    titleEn: "Tokenized Stocks & Gold: How They Work",
+    desc: "Qué son las acciones tokenizadas, los xStocks y el oro tokenizado, en qué se diferencian de la acción real y qué riesgos revisar antes de comprarlos.",
+    descEn: "What tokenized stocks, xStocks and tokenized gold are, how they differ from the real share, and which risks to check before buying tokenized assets.",
+  },
+  {
     cover: COVERS.bovedasecurity,
     to: "/blog/seguridad-boveda-google-email-passkeys", toEn: "/en/blog/boveda-security-google-email-passkeys", date: "2026-12-24", minutes: 4, author: "sofia",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",

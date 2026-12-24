@@ -50,6 +50,7 @@ import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogAccionesEtfOCuentaDeAhorroRouteImport } from './routes/blog/acciones-etf-o-cuenta-de-ahorro'
+import { Route as BlogAccionesTokenizadasYOroDigitalRouteImport } from './routes/blog/acciones-tokenizadas-y-oro-digital'
 import { Route as BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRouteImport } from './routes/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico'
 import { Route as BlogAhorrarEnBitcoinODolaresDigitalesRouteImport } from './routes/blog/ahorrar-en-bitcoin-o-dolares-digitales'
 import { Route as BlogAhorrarEnCooperativaRouteImport } from './routes/blog/ahorrar-en-cooperativa'
@@ -290,6 +291,7 @@ import { Route as EnBlogStocksEtfsOrASavingsAccountRouteImport } from './routes/
 import { Route as EnBlogStory1400BitcoinRadioInfluencerRouteImport } from './routes/en/blog/story-1400-bitcoin-radio-influencer'
 import { Route as EnBlogStrategicBitcoinReserveStartFrom20RouteImport } from './routes/en/blog/strategic-bitcoin-reserve-start-from-20'
 import { Route as EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRouteImport } from './routes/en/blog/submarine-cable-caribbean-energy-digital-economy'
+import { Route as EnBlogTokenizedStocksAndGoldExplainedRouteImport } from './routes/en/blog/tokenized-stocks-and-gold-explained'
 import { Route as EnBlogTravelSavingsDominicanRepublicDollarsEurosRouteImport } from './routes/en/blog/travel-savings-dominican-republic-dollars-euros'
 import { Route as EnBlogUsDollarToColombianPesoRouteImport } from './routes/en/blog/us-dollar-to-colombian-peso'
 import { Route as EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRouteImport } from './routes/en/blog/what-happens-to-my-money-if-boveda-disappears'
@@ -559,6 +561,12 @@ const BlogAccionesEtfOCuentaDeAhorroRoute =
   BlogAccionesEtfOCuentaDeAhorroRouteImport.update({
     id: '/blog/acciones-etf-o-cuenta-de-ahorro',
     path: '/blog/acciones-etf-o-cuenta-de-ahorro',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogAccionesTokenizadasYOroDigitalRoute =
+  BlogAccionesTokenizadasYOroDigitalRouteImport.update({
+    id: '/blog/acciones-tokenizadas-y-oro-digital',
+    path: '/blog/acciones-tokenizadas-y-oro-digital',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRoute =
@@ -1951,6 +1959,12 @@ const EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRoute =
     path: '/en/blog/submarine-cable-caribbean-energy-digital-economy',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogTokenizedStocksAndGoldExplainedRoute =
+  EnBlogTokenizedStocksAndGoldExplainedRouteImport.update({
+    id: '/en/blog/tokenized-stocks-and-gold-explained',
+    path: '/en/blog/tokenized-stocks-and-gold-explained',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute =
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRouteImport.update({
     id: '/en/blog/travel-savings-dominican-republic-dollars-euros',
@@ -2355,6 +2369,7 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof WalletRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/blog/acciones-etf-o-cuenta-de-ahorro': typeof BlogAccionesEtfOCuentaDeAhorroRoute
+  '/blog/acciones-tokenizadas-y-oro-digital': typeof BlogAccionesTokenizadasYOroDigitalRoute
   '/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico': typeof BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRoute
   '/blog/ahorrar-en-bitcoin-o-dolares-digitales': typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
@@ -2595,6 +2610,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/story-1400-bitcoin-radio-influencer': typeof EnBlogStory1400BitcoinRadioInfluencerRoute
   '/en/blog/strategic-bitcoin-reserve-start-from-20': typeof EnBlogStrategicBitcoinReserveStartFrom20Route
   '/en/blog/submarine-cable-caribbean-energy-digital-economy': typeof EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRoute
+  '/en/blog/tokenized-stocks-and-gold-explained': typeof EnBlogTokenizedStocksAndGoldExplainedRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/us-dollar-to-colombian-peso': typeof EnBlogUsDollarToColombianPesoRoute
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
@@ -2701,6 +2717,7 @@ export interface FileRoutesByTo {
   '/wallet': typeof WalletRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/blog/acciones-etf-o-cuenta-de-ahorro': typeof BlogAccionesEtfOCuentaDeAhorroRoute
+  '/blog/acciones-tokenizadas-y-oro-digital': typeof BlogAccionesTokenizadasYOroDigitalRoute
   '/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico': typeof BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRoute
   '/blog/ahorrar-en-bitcoin-o-dolares-digitales': typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
@@ -2941,6 +2958,7 @@ export interface FileRoutesByTo {
   '/en/blog/story-1400-bitcoin-radio-influencer': typeof EnBlogStory1400BitcoinRadioInfluencerRoute
   '/en/blog/strategic-bitcoin-reserve-start-from-20': typeof EnBlogStrategicBitcoinReserveStartFrom20Route
   '/en/blog/submarine-cable-caribbean-energy-digital-economy': typeof EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRoute
+  '/en/blog/tokenized-stocks-and-gold-explained': typeof EnBlogTokenizedStocksAndGoldExplainedRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/us-dollar-to-colombian-peso': typeof EnBlogUsDollarToColombianPesoRoute
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
@@ -3048,6 +3066,7 @@ export interface FileRoutesById {
   '/wallet': typeof WalletRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/blog/acciones-etf-o-cuenta-de-ahorro': typeof BlogAccionesEtfOCuentaDeAhorroRoute
+  '/blog/acciones-tokenizadas-y-oro-digital': typeof BlogAccionesTokenizadasYOroDigitalRoute
   '/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico': typeof BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRoute
   '/blog/ahorrar-en-bitcoin-o-dolares-digitales': typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   '/blog/ahorrar-en-cooperativa': typeof BlogAhorrarEnCooperativaRoute
@@ -3288,6 +3307,7 @@ export interface FileRoutesById {
   '/en/blog/story-1400-bitcoin-radio-influencer': typeof EnBlogStory1400BitcoinRadioInfluencerRoute
   '/en/blog/strategic-bitcoin-reserve-start-from-20': typeof EnBlogStrategicBitcoinReserveStartFrom20Route
   '/en/blog/submarine-cable-caribbean-energy-digital-economy': typeof EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRoute
+  '/en/blog/tokenized-stocks-and-gold-explained': typeof EnBlogTokenizedStocksAndGoldExplainedRoute
   '/en/blog/travel-savings-dominican-republic-dollars-euros': typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   '/en/blog/us-dollar-to-colombian-peso': typeof EnBlogUsDollarToColombianPesoRoute
   '/en/blog/what-happens-to-my-money-if-boveda-disappears': typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
@@ -3396,6 +3416,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/.well-known/oauth-protected-resource'
     | '/blog/acciones-etf-o-cuenta-de-ahorro'
+    | '/blog/acciones-tokenizadas-y-oro-digital'
     | '/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico'
     | '/blog/ahorrar-en-bitcoin-o-dolares-digitales'
     | '/blog/ahorrar-en-cooperativa'
@@ -3636,6 +3657,7 @@ export interface FileRouteTypes {
     | '/en/blog/story-1400-bitcoin-radio-influencer'
     | '/en/blog/strategic-bitcoin-reserve-start-from-20'
     | '/en/blog/submarine-cable-caribbean-energy-digital-economy'
+    | '/en/blog/tokenized-stocks-and-gold-explained'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/us-dollar-to-colombian-peso'
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
@@ -3742,6 +3764,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/.well-known/oauth-protected-resource'
     | '/blog/acciones-etf-o-cuenta-de-ahorro'
+    | '/blog/acciones-tokenizadas-y-oro-digital'
     | '/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico'
     | '/blog/ahorrar-en-bitcoin-o-dolares-digitales'
     | '/blog/ahorrar-en-cooperativa'
@@ -3982,6 +4005,7 @@ export interface FileRouteTypes {
     | '/en/blog/story-1400-bitcoin-radio-influencer'
     | '/en/blog/strategic-bitcoin-reserve-start-from-20'
     | '/en/blog/submarine-cable-caribbean-energy-digital-economy'
+    | '/en/blog/tokenized-stocks-and-gold-explained'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/us-dollar-to-colombian-peso'
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
@@ -4088,6 +4112,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/.well-known/oauth-protected-resource'
     | '/blog/acciones-etf-o-cuenta-de-ahorro'
+    | '/blog/acciones-tokenizadas-y-oro-digital'
     | '/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico'
     | '/blog/ahorrar-en-bitcoin-o-dolares-digitales'
     | '/blog/ahorrar-en-cooperativa'
@@ -4328,6 +4353,7 @@ export interface FileRouteTypes {
     | '/en/blog/story-1400-bitcoin-radio-influencer'
     | '/en/blog/strategic-bitcoin-reserve-start-from-20'
     | '/en/blog/submarine-cable-caribbean-energy-digital-economy'
+    | '/en/blog/tokenized-stocks-and-gold-explained'
     | '/en/blog/travel-savings-dominican-republic-dollars-euros'
     | '/en/blog/us-dollar-to-colombian-peso'
     | '/en/blog/what-happens-to-my-money-if-boveda-disappears'
@@ -4435,6 +4461,7 @@ export interface RootRouteChildren {
   WalletRoute: typeof WalletRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   BlogAccionesEtfOCuentaDeAhorroRoute: typeof BlogAccionesEtfOCuentaDeAhorroRoute
+  BlogAccionesTokenizadasYOroDigitalRoute: typeof BlogAccionesTokenizadasYOroDigitalRoute
   BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRoute: typeof BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRoute
   BlogAhorrarEnBitcoinODolaresDigitalesRoute: typeof BlogAhorrarEnBitcoinODolaresDigitalesRoute
   BlogAhorrarEnCooperativaRoute: typeof BlogAhorrarEnCooperativaRoute
@@ -4675,6 +4702,7 @@ export interface RootRouteChildren {
   EnBlogStory1400BitcoinRadioInfluencerRoute: typeof EnBlogStory1400BitcoinRadioInfluencerRoute
   EnBlogStrategicBitcoinReserveStartFrom20Route: typeof EnBlogStrategicBitcoinReserveStartFrom20Route
   EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRoute: typeof EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRoute
+  EnBlogTokenizedStocksAndGoldExplainedRoute: typeof EnBlogTokenizedStocksAndGoldExplainedRoute
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute: typeof EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute
   EnBlogUsDollarToColombianPesoRoute: typeof EnBlogUsDollarToColombianPesoRoute
   EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute: typeof EnBlogWhatHappensToMyMoneyIfBovedaDisappearsRoute
@@ -5028,6 +5056,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/acciones-etf-o-cuenta-de-ahorro'
       fullPath: '/blog/acciones-etf-o-cuenta-de-ahorro'
       preLoaderRoute: typeof BlogAccionesEtfOCuentaDeAhorroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/acciones-tokenizadas-y-oro-digital': {
+      id: '/blog/acciones-tokenizadas-y-oro-digital'
+      path: '/blog/acciones-tokenizadas-y-oro-digital'
+      fullPath: '/blog/acciones-tokenizadas-y-oro-digital'
+      preLoaderRoute: typeof BlogAccionesTokenizadasYOroDigitalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico': {
@@ -6710,6 +6745,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/tokenized-stocks-and-gold-explained': {
+      id: '/en/blog/tokenized-stocks-and-gold-explained'
+      path: '/en/blog/tokenized-stocks-and-gold-explained'
+      fullPath: '/en/blog/tokenized-stocks-and-gold-explained'
+      preLoaderRoute: typeof EnBlogTokenizedStocksAndGoldExplainedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/travel-savings-dominican-republic-dollars-euros': {
       id: '/en/blog/travel-savings-dominican-republic-dollars-euros'
       path: '/en/blog/travel-savings-dominican-republic-dollars-euros'
@@ -7196,6 +7238,8 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   BlogAccionesEtfOCuentaDeAhorroRoute: BlogAccionesEtfOCuentaDeAhorroRoute,
+  BlogAccionesTokenizadasYOroDigitalRoute:
+    BlogAccionesTokenizadasYOroDigitalRoute,
   BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRoute:
     BlogAdiosDineroEnEfectivoLeyCentavoPuertoRicoRoute,
   BlogAhorrarEnBitcoinODolaresDigitalesRoute:
@@ -7545,6 +7589,8 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogStrategicBitcoinReserveStartFrom20Route,
   EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRoute:
     EnBlogSubmarineCableCaribbeanEnergyDigitalEconomyRoute,
+  EnBlogTokenizedStocksAndGoldExplainedRoute:
+    EnBlogTokenizedStocksAndGoldExplainedRoute,
   EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute:
     EnBlogTravelSavingsDominicanRepublicDollarsEurosRoute,
   EnBlogUsDollarToColombianPesoRoute: EnBlogUsDollarToColombianPesoRoute,

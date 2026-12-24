@@ -1,5 +1,9 @@
 # Roadmap
 
+## Artículo: acciones tokenizadas y oro digital
+- [x] Artículo bilingüe con portada, tabla, riesgos, preguntas frecuentes y enlaces internos; datos de xStocks y GLDx contrastados con el emisor.
+- [ ] Publicación: requiere despliegue confirmado.
+
 ## Oro digital vs. Bitcoin
 - [x] Títulos y descripciones ES/EN, explicación de oro tokenizado con fuente primaria, tres preguntas frecuentes, enlace al artículo de USDC y fecha de actualización; portada y direcciones conservadas.
 - [x] Cuatro comprobaciones ES/EN en 390/1280 px: títulos, descripciones, canonical, fecha, tres preguntas y enlace de USDC; sin desbordes. Doce pruebas del blog pasan y compilación correcta.
