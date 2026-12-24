@@ -35,6 +35,14 @@ const ES = <>
   <p className="text-sm text-muted-foreground">Fórmula: 2√k / (1 + k) − 1, donde k es el cambio de precio. En rangos concentrados el efecto se amplifica dentro del rango. La estrategia es rentable cuando las comisiones cobradas superan esa pérdida.</p>
   <section><h2>6. Automatizar sin ceder la custodia</h2><p>Gestionar rangos a mano exige vigilar el precio, retirar, recomponer y volver a depositar. Las <strong>bóvedas inteligentes</strong> automatizan ese trabajo: el piloto automático recentra la posición cuando sale de rango y cosecha las comisiones, mientras la posición sigue en contratos públicos a nombre de tu propia billetera y cada movimiento queda verificable en el explorador.</p><p>Ninguna automatización elimina el riesgo de mercado. Las tasas son estimaciones que cambian con el volumen, y existe la posibilidad de perder capital.</p></section>
   <p>Si quieres empezar por lo básico, lee <Link to="/blog/piscina-de-liquidez-explicada">la piscina de liquidez explicada</Link>; para la historia de la plataforma detrás de las bóvedas, <Link to="/blog/meteora-historia-y-como-funciona">su historia y cómo funciona</Link>; y para entender el término desde tu cuenta, <Link to="/blog/que-es-liquidez-dolares-cuenta-app">qué es la liquidez de tus dólares</Link>.</p>
+  <section><h2>Preguntas frecuentes sobre la liquidez concentrada</h2>
+    <h3 className="font-semibold">¿En qué se diferencia de un AMM tradicional?</h3>
+    <p>Un AMM tradicional reparte el capital por todos los precios posibles. La liquidez concentrada lo coloca solo en un rango elegido alrededor del precio actual, donde realmente ocurren los intercambios.</p>
+    <h3 className="font-semibold">¿Qué pasa si el precio sale del rango?</h3>
+    <p>La posición deja de cobrar comisiones y queda completamente en uno de los dos activos hasta que el precio regresa o se recentra. Lee <Link to="/blog/liquidez-fuera-de-rango">qué pasa con la liquidez fuera de rango</Link>.</p>
+    <h3 className="font-semibold">¿Por qué aumenta la eficiencia de capital?</h3>
+    <p>Porque el mismo dólar aporta más profundidad cuando trabaja en un rango estrecho, así que puede cobrar más comisiones por dólar. A cambio, la pérdida impermanente también se amplifica dentro del rango.</p>
+  </section>
 </>;
 
 const EN = <>
@@ -57,4 +65,12 @@ const EN = <>
   <p className="text-sm text-muted-foreground">Formula: 2√k / (1 + k) − 1, where k is the price change. In concentrated ranges the effect is amplified within the range. The strategy pays off when fees earned exceed that loss.</p>
   <section><h2>6. Automation without giving up custody</h2><p>Managing ranges by hand means watching the price, withdrawing, rebalancing and redepositing. <strong>Smart vaults</strong> automate that work: the autopilot recenters the position when it leaves the range and harvests fees, while the position stays in public contracts owned by your own wallet and every move is verifiable on the explorer.</p><p>No automation removes market risk. Rates are estimates that change with volume, and you can lose capital.</p></section>
   <p>If you'd rather start with the basics, read <Link to="/en/blog/crypto-liquidity-pool-explained">a liquidity pool explained</Link>; for the history of the platform behind the vaults, <Link to="/en/blog/meteora-history-and-how-it-works">its history and how it works</Link>; and to understand the term from your own account, <Link to="/en/blog/what-is-liquidity-bank-account-app">what liquidity means for your dollars</Link>.</p>
+  <section><h2>Concentrated liquidity FAQ</h2>
+    <h3 className="font-semibold">How is it different from a traditional AMM?</h3>
+    <p>A traditional AMM spreads capital across every possible price. Concentrated liquidity places it only in a chosen range around the current price, where trades actually happen.</p>
+    <h3 className="font-semibold">What happens if the price leaves the range?</h3>
+    <p>The position stops earning fees and ends up entirely in one of the two assets until the price returns or it is recentered. Read <Link to="/en/blog/out-of-range-liquidity">what happens to out-of-range liquidity</Link>.</p>
+    <h3 className="font-semibold">Why does it improve capital efficiency?</h3>
+    <p>Because the same dollar provides more depth when it works in a narrow range, so it can earn more fees per dollar. In exchange, impermanent loss is also amplified inside the range.</p>
+  </section>
 </>;

@@ -65,6 +65,14 @@ const ES = <>
     ]} />
     <p>Si alguien te ofrece duplicar tu dinero, primero lee <Link to="/blog/mito-hacerse-millonario-cripto-leyes">el mito de hacerse millonario de un día para otro</Link>. La próxima vez que entregues una llave, que sea la del carro en el valet, no la de tus ahorros.</p>
   </section>
+  <section><h2>Preguntas frecuentes sobre la autocustodia</h2>
+    <h3 className="font-semibold">¿Qué diferencia hay entre la autocustodia y un exchange?</h3>
+    <p>En un exchange, la empresa guarda tus monedas y puede pausar tus retiros. Con autocustodia, la billetera está a tu nombre y solo tu firma autoriza los movimientos.</p>
+    <h3 className="font-semibold">¿Necesito una frase de 24 palabras?</h3>
+    <p>No siempre. Hoy existen billeteras que se crean al entrar con Google o con tu email y se protegen con huella o reconocimiento facial. La llave sigue siendo tuya, así que cuidar ese acceso es tu responsabilidad.</p>
+    <h3 className="font-semibold">¿Qué riesgos siguen existiendo con la autocustodia?</h3>
+    <p>El precio de las monedas sube y baja, los programas pueden fallar y, si pierdes el acceso a tu cuenta o compartes tus códigos, nadie puede devolverte los fondos.</p>
+  </section>
 </>;
 
 const EN = <>
@@ -119,5 +127,13 @@ const EN = <>
       "Be wary of anyone promising safe returns in exchange for holding your funds.",
     ]} />
     <p>If someone offers to double your money, first read <Link to="/en/blog/myth-getting-rich-overnight-crypto-laws">the myth of getting rich overnight</Link>. The next time you hand over a key, make it the car key at the valet, not the key to your savings.</p>
+  </section>
+  <section><h2>Self-custody FAQ</h2>
+    <h3 className="font-semibold">What is the difference between self-custody and an exchange?</h3>
+    <p>On an exchange, the company holds your coins and can pause your withdrawals. With self-custody, the wallet is in your name and only your signature authorizes moves.</p>
+    <h3 className="font-semibold">Do I need a 24-word phrase?</h3>
+    <p>Not always. Some wallets are now created when you sign in with Google or email and are protected with a fingerprint or Face ID. The key is still yours, so protecting that access is your responsibility.</p>
+    <h3 className="font-semibold">Which risks remain with self-custody?</h3>
+    <p>Coin prices go up and down, programs can fail, and if you lose access to your account or share your codes, nobody can return your funds.</p>
   </section>
 </>;

@@ -64,6 +64,14 @@ const ES = <>
     ]} />
     <p>Si todavía te seduce la idea de hacerte rico de golpe, lee <Link to="/blog/mito-hacerse-millonario-cripto-leyes">El mito de hacerse millonario de un día para otro</Link>, y para comparar opciones, <Link to="/blog/sitios-secretos-dinero-dolares-digitales">Sitios para ganar dinero con dólares digitales</Link>. Ser la ventanilla no es emocionante como una apuesta, y justamente por eso tiene sentido.</p>
   </section>
+  <section><h2>Preguntas frecuentes sobre los pools de liquidez</h2>
+    <h3 className="font-semibold">¿De dónde salen las comisiones de un pool de liquidez?</h3>
+    <p>De las personas que intercambian una moneda por otra dentro del pool. Cada intercambio paga una comisión, y esa comisión se reparte entre quienes aportaron los fondos, según su participación.</p>
+    <h3 className="font-semibold">¿Puedo perder dinero en un pool de liquidez?</h3>
+    <p>Sí. Si el precio de una de las monedas cambia mucho, tu posición puede valer menos que si solo las hubieras guardado. Las comisiones ayudan, pero no siempre compensan esa diferencia.</p>
+    <h3 className="font-semibold">¿Cómo elegir un pool de liquidez?</h3>
+    <p>Mira qué monedas contiene, cuánto se intercambia en relación con los fondos depositados y si entiendes cómo retirar. Un rendimiento alto suele venir con más movimiento de precio y más riesgo.</p>
+  </section>
 </>;
 
 const EN = <>
@@ -117,5 +125,13 @@ const EN = <>
       "Start small and learn how to withdraw before adding more.",
     ]} />
     <p>If the idea of getting rich all at once still tempts you, read <Link to="/en/blog/myth-getting-rich-overnight-crypto-laws">The myth of getting rich overnight</Link>, and to compare options, <Link to="/en/blog/secret-sites-make-money-digital-dollars">Sites to make money with digital dollars</Link>. Being the booth isn't as thrilling as a bet, and that's exactly why it makes sense.</p>
+  </section>
+  <section><h2>Crypto liquidity pool FAQ</h2>
+    <h3 className="font-semibold">Where do liquidity pool fees come from?</h3>
+    <p>From people swapping one currency for another inside the pool. Each swap pays a fee, and that fee is shared among those who supplied the funds, in proportion to their share.</p>
+    <h3 className="font-semibold">Can I lose money in a liquidity pool?</h3>
+    <p>Yes. If the price of one currency moves a lot, your position can be worth less than if you had simply held both. Fees help, but they do not always make up the difference.</p>
+    <h3 className="font-semibold">How do I choose a liquidity pool?</h3>
+    <p>Look at which currencies it holds, how much is traded relative to the funds deposited, and whether you understand how to withdraw. A high yield usually comes with more price movement and more risk.</p>
   </section>
 </>;

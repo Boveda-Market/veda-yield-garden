@@ -1,5 +1,10 @@
 # Roadmap
 
+## Tanda 1 (segunda parte): SEO de cuatro artículos centrales
+- [x] Títulos y descripciones ES/EN para Pool de liquidez, Autocustodia, Meteora DLMM vs. Bóveda y Liquidez concentrada; tres preguntas frecuentes añadidas en los tres que no las tenían; fecha de actualización 2026-12-24.
+- [x] Veinte pruebas del blog aprobadas; ocho páginas ES/EN comprobadas en 390/1280 px con título, descripción, preguntas frecuentes y sin desbordes; compilación correcta.
+- [ ] Publicación: requiere despliegue confirmado.
+
 ## Tanda 1: SEO de tres artículos centrales
 - [x] Títulos, descripciones y tres preguntas frecuentes en español e inglés para Seguridad DeFi, APR vs. APY y Bóveda Bitcoin con cbBTC; fecha de actualización 2026-12-24.
 - [x] Doce pruebas del blog/búsqueda aprobadas; seis artículos ES/EN comprobados en 390/1280 px con metadatos, preguntas frecuentes y ausencia de desbordes; compilación correcta.
