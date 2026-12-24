@@ -1,3 +1,9 @@
+## Regreso de Coinbase a Billetera
+- [x] Normalizar el regreso con Atrás a Billetera y evitar la cotización inicial en Bóvedas durante la compra pendiente.
+- [x] Mantener el monto elegido al tocar «Volver a intentar», con cotización nueva.
+- [x] Regreso a Billetera sin tarjeta automática comprobado en navegador a 390/1280 px; pruebas del monto, recuperación e historial aprobadas.
+- [ ] Recorrido real con cuenta nueva: requiere publicación y sesión del usuario en su teléfono.
+
 ## Primer depósito: espera y términos visibles
 - [x] Términos y botones juntos en la primera pantalla; comprobados con la tarjeta real y datos simulados a 360/390/1280 px, también en inglés.
 - [x] Consultas verificadas paralelas; historial profundo omitido únicamente tras confirmar en la red que la billetera no tiene transacciones. Precios, reserva y verificación conservados.

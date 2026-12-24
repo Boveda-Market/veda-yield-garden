@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ authenticated: true, userId: "account-a", externalWallet: false }) }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
 vi.mock("@/components/strategy-deposit", () => ({ StrategyDeposit: ({ onPause, onClose }: { onPause: () => void; onClose: () => void }) => <div><p>card strategy</p><button onClick={onPause}>close strategy</button><button onClick={onClose}>cancel strategy</button></div> }));
-vi.mock("@/components/deposit-simulation", () => ({ DepositSimulation: ({ vault, amount, initialAmount, autoContinue, onPause, onClose }: { vault: { name: string }; amount?: string; initialAmount?: string; autoContinue?: boolean; onPause: () => void; onClose: () => void }) => <div><p>card {vault.name}</p>{autoContinue && <p>automatic {initialAmount ?? amount}</p>}<button onClick={onPause}>close</button><button onClick={onClose}>cancel</button></div> }));
+vi.mock("@/components/deposit-simulation", () => ({ DepositSimulation: ({ vault, amount, initialAmount, autoContinue, onPause, onClose }: { vault: { name: string }; amount?: string; initialAmount?: string; autoContinue?: boolean; onPause: () => void; onClose: () => void }) => <div><p>card {vault.name}</p><p>chosen {initialAmount ?? amount}</p>{autoContinue && <p>automatic {initialAmount ?? amount}</p>}<button onClick={onPause}>close</button><button onClick={onClose}>cancel</button></div> }));
 import { ResumeDepositHost } from "@/components/resume-deposit-host";
 import { peekResumeDeposit, resumeDepositInTab, saveResumeDeposit, savePendingDeposit, syncDepositAccount } from "@/lib/resume-deposit";
 import { readWalletJourney, saveWalletJourney } from "@/lib/wallet-journey";
@@ -149,6 +149,7 @@ describe("waiting for Coinbase dollars is never a dead end", () => {
     fireEvent.click(screen.getByRole("button", { name: "Volver a intentar" }));
     expect(screen.getByText("card Bóveda Bitcoin")).toBeVisible();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByText("chosen 5")).toBeVisible();
     expect(peekResumeDeposit()?.amount).toBe("5");
   });
 });

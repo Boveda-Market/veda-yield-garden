@@ -105,7 +105,8 @@ export function resumeDepositInTab() { pausedVault = null; }
 export function depositPausedInTab(vaultId: string): boolean { return pausedVault === vaultId; }
 /** A saved visitor draft is not a session: reopen only after verified access and wallet readiness. */
 export function peekSessionPendingDeposit(authenticated: boolean, wallet: string | null | undefined, store: Pick<Storage, "getItem" | "removeItem"> = ls(), now = Date.now()): ResumeDeposit | null {
-  return authenticated && wallet ? peekPendingDeposit(store, now) : null;
+  // A Coinbase handoff belongs to Billetera's host, not the initial Vaults quote.
+  return authenticated && wallet && !peekResumeDeposit(store, now) ? peekPendingDeposit(store, now) : null;
 }
 /** Reads and clears the pending deposit. */
 export function takeResumeDeposit(store: Pick<Storage, "getItem" | "removeItem"> = ls(), now = Date.now()): ResumeDeposit | null {

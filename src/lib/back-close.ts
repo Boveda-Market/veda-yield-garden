@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from "react";
-import { consumeCoinbaseReturn } from "@/lib/coinbase-navigation";
+import { consumeCoinbaseReturn, redirectCoinbaseReturn } from "@/lib/coinbase-navigation";
 
 /**
  * Phone back button closes the open card instead of leaving the screen.
@@ -50,6 +50,7 @@ export function installBackClose() {
   if (rawPush || typeof window === "undefined") return;
   rawPush = window.history.pushState;
   rawReplace = window.history.replaceState;
+  if (redirectCoinbaseReturn()) return;
   armExternalReturnGuard();
   window.addEventListener("popstate", (e) => {
     if (skip > 0) { skip--; e.stopImmediatePropagation(); return; }
