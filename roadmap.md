@@ -1,5 +1,10 @@
 # Roadmap
 
+## Tercer artículo: staking vs. liquidez
+- [x] Borrador aprobado, contenido ES/EN y metadatos localizados.
+- [x] Portada ilustrada; ES/EN comprobados en 390/1280 px, portada cargada, metadatos, preguntas frecuentes, enlace relacionado, listado y sin desbordes. Ocho pruebas del blog aprobadas.
+- [ ] Publicación: requiere despliegue confirmado.
+
 ## Máximo al añadir a una bóveda existente
 - [x] Cotización y preparación verifican la bóveda de destino en la red: reserva hasta 0.01 SOL para añadir, 0.065 SOL para abrir; precios y autorización conservados.
 - [x] 110 pruebas aprobadas; tarjeta real con saldos ilustrativos comprobada en 390/1280 px y ES/EN; compilación correcta y revisión independiente sin hallazgos críticos o altos.

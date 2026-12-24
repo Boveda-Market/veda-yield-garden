@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/staking-vs-liquidez", toEn: "/en/blog/staking-vs-liquidity", date: "2026-12-24", minutes: 3, author: "sofia",
+    category: "Investigación y protocolos", categoryEn: "Research & protocols",
+    title: "Staking vs. liquidez: diferencias y riesgos",
+    titleEn: "Staking vs. Liquidity Pools: Key Risks",
+    desc: "Compara staking y pools de liquidez: de dónde salen los ingresos, qué riesgos asumes y por qué un porcentaje más alto no garantiza más ganancias.",
+    descEn: "Compare staking and liquidity pools: where income comes from, which risks you take and why a higher rate does not guarantee more profit.",
+  },
+  {
     to: "/blog/liquidez-fuera-de-rango", toEn: "/en/blog/out-of-range-liquidity", date: "2026-12-24", minutes: 3, author: "sofia",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
     title: "Liquidez fuera de rango: ¿me liquidan?",

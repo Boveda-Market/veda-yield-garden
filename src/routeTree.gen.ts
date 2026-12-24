@@ -139,6 +139,7 @@ import { Route as BlogSeguridadDefiPerdidaImpermanenteLlavesRouteImport } from '
 import { Route as BlogSenalesEstafaPrestamoPuertoRicoRouteImport } from './routes/blog/senales-estafa-prestamo-puerto-rico'
 import { Route as BlogSitiosSecretosDineroDolaresDigitalesRouteImport } from './routes/blog/sitios-secretos-dinero-dolares-digitales'
 import { Route as BlogSolicitarPanEnLineaOEnOficinaRouteImport } from './routes/blog/solicitar-pan-en-linea-o-en-oficina'
+import { Route as BlogStakingVsLiquidezRouteImport } from './routes/blog/staking-vs-liquidez'
 import { Route as BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRouteImport } from './routes/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales'
 import { Route as BlogTeCobraOtraCompaniaPuertoRicoRouteImport } from './routes/blog/te-cobra-otra-compania-puerto-rico'
 import { Route as BlogTrumpOfrece5000DolaresRouteImport } from './routes/blog/trump-ofrece-5000-dolares'
@@ -276,6 +277,7 @@ import { Route as EnBlogSavingWhileReceivingBenefitsRouteImport } from './routes
 import { Route as EnBlogSecretSitesMakeMoneyDigitalDollarsRouteImport } from './routes/en/blog/secret-sites-make-money-digital-dollars'
 import { Route as EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRouteImport } from './routes/en/blog/send-money-puerto-rico-dominican-republic-colombia'
 import { Route as EnBlogSmallBusinessAssistancePuertoRicoRouteImport } from './routes/en/blog/small-business-assistance-puerto-rico'
+import { Route as EnBlogStakingVsLiquidityRouteImport } from './routes/en/blog/staking-vs-liquidity'
 import { Route as EnBlogStocksEtfsOrASavingsAccountRouteImport } from './routes/en/blog/stocks-etfs-or-a-savings-account'
 import { Route as EnBlogStory1400BitcoinRadioInfluencerRouteImport } from './routes/en/blog/story-1400-bitcoin-radio-influencer'
 import { Route as EnBlogStrategicBitcoinReserveStartFrom20RouteImport } from './routes/en/blog/strategic-bitcoin-reserve-start-from-20'
@@ -1079,6 +1081,11 @@ const BlogSolicitarPanEnLineaOEnOficinaRoute =
     path: '/blog/solicitar-pan-en-linea-o-en-oficina',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogStakingVsLiquidezRoute = BlogStakingVsLiquidezRouteImport.update({
+  id: '/blog/staking-vs-liquidez',
+  path: '/blog/staking-vs-liquidez',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRoute =
   BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRouteImport.update({
     id: '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales',
@@ -1858,6 +1865,12 @@ const EnBlogSmallBusinessAssistancePuertoRicoRoute =
     path: '/en/blog/small-business-assistance-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogStakingVsLiquidityRoute =
+  EnBlogStakingVsLiquidityRouteImport.update({
+    id: '/en/blog/staking-vs-liquidity',
+    path: '/en/blog/staking-vs-liquidity',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogStocksEtfsOrASavingsAccountRoute =
   EnBlogStocksEtfsOrASavingsAccountRouteImport.update({
     id: '/en/blog/stocks-etfs-or-a-savings-account',
@@ -2375,6 +2388,7 @@ export interface FileRoutesByFullPath {
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/solicitar-pan-en-linea-o-en-oficina': typeof BlogSolicitarPanEnLineaOEnOficinaRoute
+  '/blog/staking-vs-liquidez': typeof BlogStakingVsLiquidezRoute
   '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales': typeof BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRoute
   '/blog/te-cobra-otra-compania-puerto-rico': typeof BlogTeCobraOtraCompaniaPuertoRicoRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
@@ -2512,6 +2526,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/send-money-puerto-rico-dominican-republic-colombia': typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
+  '/en/blog/staking-vs-liquidity': typeof EnBlogStakingVsLiquidityRoute
   '/en/blog/stocks-etfs-or-a-savings-account': typeof EnBlogStocksEtfsOrASavingsAccountRoute
   '/en/blog/story-1400-bitcoin-radio-influencer': typeof EnBlogStory1400BitcoinRadioInfluencerRoute
   '/en/blog/strategic-bitcoin-reserve-start-from-20': typeof EnBlogStrategicBitcoinReserveStartFrom20Route
@@ -2711,6 +2726,7 @@ export interface FileRoutesByTo {
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/solicitar-pan-en-linea-o-en-oficina': typeof BlogSolicitarPanEnLineaOEnOficinaRoute
+  '/blog/staking-vs-liquidez': typeof BlogStakingVsLiquidezRoute
   '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales': typeof BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRoute
   '/blog/te-cobra-otra-compania-puerto-rico': typeof BlogTeCobraOtraCompaniaPuertoRicoRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
@@ -2848,6 +2864,7 @@ export interface FileRoutesByTo {
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/send-money-puerto-rico-dominican-republic-colombia': typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
+  '/en/blog/staking-vs-liquidity': typeof EnBlogStakingVsLiquidityRoute
   '/en/blog/stocks-etfs-or-a-savings-account': typeof EnBlogStocksEtfsOrASavingsAccountRoute
   '/en/blog/story-1400-bitcoin-radio-influencer': typeof EnBlogStory1400BitcoinRadioInfluencerRoute
   '/en/blog/strategic-bitcoin-reserve-start-from-20': typeof EnBlogStrategicBitcoinReserveStartFrom20Route
@@ -3048,6 +3065,7 @@ export interface FileRoutesById {
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   '/blog/solicitar-pan-en-linea-o-en-oficina': typeof BlogSolicitarPanEnLineaOEnOficinaRoute
+  '/blog/staking-vs-liquidez': typeof BlogStakingVsLiquidezRoute
   '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales': typeof BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRoute
   '/blog/te-cobra-otra-compania-puerto-rico': typeof BlogTeCobraOtraCompaniaPuertoRicoRoute
   '/blog/trump-ofrece-5000-dolares': typeof BlogTrumpOfrece5000DolaresRoute
@@ -3185,6 +3203,7 @@ export interface FileRoutesById {
   '/en/blog/secret-sites-make-money-digital-dollars': typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   '/en/blog/send-money-puerto-rico-dominican-republic-colombia': typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   '/en/blog/small-business-assistance-puerto-rico': typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
+  '/en/blog/staking-vs-liquidity': typeof EnBlogStakingVsLiquidityRoute
   '/en/blog/stocks-etfs-or-a-savings-account': typeof EnBlogStocksEtfsOrASavingsAccountRoute
   '/en/blog/story-1400-bitcoin-radio-influencer': typeof EnBlogStory1400BitcoinRadioInfluencerRoute
   '/en/blog/strategic-bitcoin-reserve-start-from-20': typeof EnBlogStrategicBitcoinReserveStartFrom20Route
@@ -3386,6 +3405,7 @@ export interface FileRouteTypes {
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/solicitar-pan-en-linea-o-en-oficina'
+    | '/blog/staking-vs-liquidez'
     | '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales'
     | '/blog/te-cobra-otra-compania-puerto-rico'
     | '/blog/trump-ofrece-5000-dolares'
@@ -3523,6 +3543,7 @@ export interface FileRouteTypes {
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/send-money-puerto-rico-dominican-republic-colombia'
     | '/en/blog/small-business-assistance-puerto-rico'
+    | '/en/blog/staking-vs-liquidity'
     | '/en/blog/stocks-etfs-or-a-savings-account'
     | '/en/blog/story-1400-bitcoin-radio-influencer'
     | '/en/blog/strategic-bitcoin-reserve-start-from-20'
@@ -3722,6 +3743,7 @@ export interface FileRouteTypes {
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/solicitar-pan-en-linea-o-en-oficina'
+    | '/blog/staking-vs-liquidez'
     | '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales'
     | '/blog/te-cobra-otra-compania-puerto-rico'
     | '/blog/trump-ofrece-5000-dolares'
@@ -3859,6 +3881,7 @@ export interface FileRouteTypes {
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/send-money-puerto-rico-dominican-republic-colombia'
     | '/en/blog/small-business-assistance-puerto-rico'
+    | '/en/blog/staking-vs-liquidity'
     | '/en/blog/stocks-etfs-or-a-savings-account'
     | '/en/blog/story-1400-bitcoin-radio-influencer'
     | '/en/blog/strategic-bitcoin-reserve-start-from-20'
@@ -4058,6 +4081,7 @@ export interface FileRouteTypes {
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
     | '/blog/solicitar-pan-en-linea-o-en-oficina'
+    | '/blog/staking-vs-liquidez'
     | '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales'
     | '/blog/te-cobra-otra-compania-puerto-rico'
     | '/blog/trump-ofrece-5000-dolares'
@@ -4195,6 +4219,7 @@ export interface FileRouteTypes {
     | '/en/blog/secret-sites-make-money-digital-dollars'
     | '/en/blog/send-money-puerto-rico-dominican-republic-colombia'
     | '/en/blog/small-business-assistance-puerto-rico'
+    | '/en/blog/staking-vs-liquidity'
     | '/en/blog/stocks-etfs-or-a-savings-account'
     | '/en/blog/story-1400-bitcoin-radio-influencer'
     | '/en/blog/strategic-bitcoin-reserve-start-from-20'
@@ -4395,6 +4420,7 @@ export interface RootRouteChildren {
   BlogSenalesEstafaPrestamoPuertoRicoRoute: typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   BlogSitiosSecretosDineroDolaresDigitalesRoute: typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
   BlogSolicitarPanEnLineaOEnOficinaRoute: typeof BlogSolicitarPanEnLineaOEnOficinaRoute
+  BlogStakingVsLiquidezRoute: typeof BlogStakingVsLiquidezRoute
   BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRoute: typeof BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRoute
   BlogTeCobraOtraCompaniaPuertoRicoRoute: typeof BlogTeCobraOtraCompaniaPuertoRicoRoute
   BlogTrumpOfrece5000DolaresRoute: typeof BlogTrumpOfrece5000DolaresRoute
@@ -4532,6 +4558,7 @@ export interface RootRouteChildren {
   EnBlogSecretSitesMakeMoneyDigitalDollarsRoute: typeof EnBlogSecretSitesMakeMoneyDigitalDollarsRoute
   EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute: typeof EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute
   EnBlogSmallBusinessAssistancePuertoRicoRoute: typeof EnBlogSmallBusinessAssistancePuertoRicoRoute
+  EnBlogStakingVsLiquidityRoute: typeof EnBlogStakingVsLiquidityRoute
   EnBlogStocksEtfsOrASavingsAccountRoute: typeof EnBlogStocksEtfsOrASavingsAccountRoute
   EnBlogStory1400BitcoinRadioInfluencerRoute: typeof EnBlogStory1400BitcoinRadioInfluencerRoute
   EnBlogStrategicBitcoinReserveStartFrom20Route: typeof EnBlogStrategicBitcoinReserveStartFrom20Route
@@ -5514,6 +5541,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSolicitarPanEnLineaOEnOficinaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/staking-vs-liquidez': {
+      id: '/blog/staking-vs-liquidez'
+      path: '/blog/staking-vs-liquidez'
+      fullPath: '/blog/staking-vs-liquidez'
+      preLoaderRoute: typeof BlogStakingVsLiquidezRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales': {
       id: '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales'
       path: '/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales'
@@ -6473,6 +6507,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogSmallBusinessAssistancePuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/staking-vs-liquidity': {
+      id: '/en/blog/staking-vs-liquidity'
+      path: '/en/blog/staking-vs-liquidity'
+      fullPath: '/en/blog/staking-vs-liquidity'
+      preLoaderRoute: typeof EnBlogStakingVsLiquidityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/stocks-etfs-or-a-savings-account': {
       id: '/en/blog/stocks-etfs-or-a-savings-account'
       path: '/en/blog/stocks-etfs-or-a-savings-account'
@@ -7128,6 +7169,7 @@ const rootRouteChildren: RootRouteChildren = {
     BlogSitiosSecretosDineroDolaresDigitalesRoute,
   BlogSolicitarPanEnLineaOEnOficinaRoute:
     BlogSolicitarPanEnLineaOEnOficinaRoute,
+  BlogStakingVsLiquidezRoute: BlogStakingVsLiquidezRoute,
   BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRoute:
     BlogSubidaTasasFedDeudasVsAhorrosDolaresDigitalesRoute,
   BlogTeCobraOtraCompaniaPuertoRicoRoute:
@@ -7313,6 +7355,7 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogSendMoneyPuertoRicoDominicanRepublicColombiaRoute,
   EnBlogSmallBusinessAssistancePuertoRicoRoute:
     EnBlogSmallBusinessAssistancePuertoRicoRoute,
+  EnBlogStakingVsLiquidityRoute: EnBlogStakingVsLiquidityRoute,
   EnBlogStocksEtfsOrASavingsAccountRoute:
     EnBlogStocksEtfsOrASavingsAccountRoute,
   EnBlogStory1400BitcoinRadioInfluencerRoute:
