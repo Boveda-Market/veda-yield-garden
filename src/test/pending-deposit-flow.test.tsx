@@ -1,26 +1,56 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-const state = vi.hoisted(() => ({ balance: 18_418_243n as bigint | undefined, charge: 8_880_000n as bigint | undefined, allowed: true, pilot: vi.fn(), submit: vi.fn() }));
+const state = vi.hoisted(() => ({ balance: 18_418_243n as bigint | undefined, charge: 8_880_000n as bigint | undefined, allowed: true, permissionLoading: false, authenticated: false, pilot: vi.fn(), submit: vi.fn() }));
 vi.mock("@tanstack/react-start", async (original) => ({ ...(await original<object>()), useServerFn: (fn: unknown) => fn }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn(), Link: () => null }));
 vi.mock("@tanstack/react-query", async (original) => ({ ...(await original<object>()), useQuery: ({ queryKey }: { queryKey: string[] }) => ({ data: queryKey[0] === "my-wallet" ? state.balance == null ? undefined : { usdc: state.balance, sol: 0n } : queryKey[0] === "dexscreener-pool-stats" ? {} : { feePct: 0.1 }, isPending: state.balance == null, isError: false, refetch: vi.fn() }) }));
 vi.mock("@/lib/session-host", () => ({ useHostedSession: () => null }));
-vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ beginnerGuides: true, autopilot: {}, walletAddress: "wallet" }) }));
+vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ authenticated: state.authenticated, ready: true, userId: "owner", beginnerGuides: true, autopilot: {}, walletAddress: "wallet" }) }));
 vi.mock("@/hooks/use-real-wallet", () => ({ useRealWallet: () => ({ data: undefined }) }));
 vi.mock("@/hooks/use-activation-quote", () => ({ useActivationQuote: () => ({ data: state.charge == null ? undefined : { charge: state.charge, fee: 5_000_000n }, isPending: state.charge == null, isFetching: false, refetch: vi.fn() }) }));
 vi.mock("@/components/sofia-guide", () => ({ SofiaGuide: ({ children }: { children: import("react").ReactNode }) => <div>{children}</div> }));
 vi.mock("@/lib/back-close", () => ({ BackToClose: () => null }));
 vi.mock("@/components/range-alerts-gate", () => ({ RangeAlertsGate: () => null }));
-vi.mock("@/components/deposit-autopilot", async () => { const { useEffect } = await import("react"); return { DepositAutopilot: ({ onAuthorizedChange }: { onAuthorizedChange: (v: boolean) => void }) => { useEffect(() => onAuthorizedChange(state.allowed), [onAuthorizedChange]); return null; } }; });
-vi.mock("@/components/pilot-deposit", () => ({ PilotDeposit: (props: { amount: string; disabled: boolean; confirmLabel: string }) => { state.pilot(props); return <button disabled={props.disabled} onClick={() => state.submit(props.amount)}>{props.confirmLabel || "Confirmar y depositar"}</button>; } }));
+vi.mock("@/components/deposit-autopilot", async () => { const { useEffect } = await import("react"); return { DepositAutopilot: ({ onAuthorizedChange, onPendingChange }: { onAuthorizedChange: (v: boolean) => void; onPendingChange?: (v: boolean) => void }) => { useEffect(() => { onAuthorizedChange(state.allowed); onPendingChange?.(state.permissionLoading); }, [onAuthorizedChange, onPendingChange]); return null; } }; });
+vi.mock("@/components/pilot-deposit", () => ({ PilotDeposit: (props: { amount: string; disabled: boolean; confirmLabel: string; hideAutomaticConfirm?: boolean }) => { state.pilot(props); return props.hideAutomaticConfirm ? null : <button disabled={props.disabled} onClick={() => state.submit(props.amount)}>{props.confirmLabel || "Confirmar y depositar"}</button>; } }));
 import { DepositSimulation } from "@/components/deposit-simulation";
 import { VAULTS } from "@/lib/vaults";
 import { peekPendingDeposit, peekResumeDeposit, resumeDepositInTab, saveResumeDeposit } from "@/lib/resume-deposit";
 vi.mock("@/components/buy-usdc", () => ({ BuyUsdc: () => <button>Continuar</button> }));
 const vault = VAULTS.find(v => v.id === "btc")!;
-beforeEach(() => { state.balance = 18_418_243n; state.charge = 8_880_000n; state.allowed = true; state.pilot.mockClear(); state.submit.mockClear(); localStorage.clear(); resumeDepositInTab(); });
+beforeEach(() => { state.balance = 18_418_243n; state.charge = 8_880_000n; state.allowed = true; state.permissionLoading = false; state.authenticated = false; state.pilot.mockClear(); state.submit.mockClear(); localStorage.clear(); resumeDepositInTab(); });
 afterEach(cleanup);
 describe("compact funded-deposit integration", () => {
+ it("shows preparation instead of the themed review and button while automatic checks load", () => {
+  state.authenticated = true; state.charge = undefined;
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="5" resumed autoContinue onClose={() => {}} />);
+  expect(screen.getByRole("heading", { name: "Preparando tu bóveda…" })).toBeVisible();
+  expect(screen.getByText("Esto puede tardar unos minutos. No cierres esta ventana.")).toBeVisible();
+  expect(screen.queryByTestId("pending-deposit-quote")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Autorizar depósito" })).not.toBeInTheDocument();
+  expect(state.pilot).toHaveBeenLastCalledWith(expect.objectContaining({ amount: "5", disabled: true, autoStart: true }));
+ });
+ it("does not flash manual review while checking an already granted permission", () => {
+  state.authenticated = true; state.allowed = false; state.permissionLoading = true;
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="5" resumed autoContinue onClose={() => {}} />);
+  expect(screen.getByRole("heading", { name: "Preparando tu bóveda…" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Autorizar depósito" })).not.toBeInTheDocument();
+  expect(state.pilot).toHaveBeenLastCalledWith(expect.objectContaining({ disabled: true }));
+ });
+ it.each(["permission", "funds", "intervention"])("keeps manual review for a real %s requirement", (missing) => {
+  state.authenticated = true;
+  if (missing === "permission") state.allowed = false;
+  if (missing === "funds") state.balance = 9_000_000n;
+  render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="5" resumed autoContinue onClose={() => {}} />);
+  if (missing === "intervention") {
+   const props = state.pilot.mock.lastCall![0] as { onInterventionChange: (v: boolean) => void };
+   act(() => props.onInterventionChange(true));
+  }
+  expect(screen.getByTestId("pending-deposit-quote")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Autorizar depósito" })).toBeVisible();
+  expect(screen.queryByRole("heading", { name: "Preparando tu bóveda…" })).not.toBeInTheDocument();
+ });
+
  it.each([["25%", "4.05"], ["50%", "8.1"], ["75%", "12.15"], ["Máx", "16.2"]])("keeps the normal deposit card after choosing %s with a missing reserve", (label, expected) => {
   state.balance = 20_000_000n; state.charge = 3_800_000n;
   render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="1" onClose={() => {}} />);

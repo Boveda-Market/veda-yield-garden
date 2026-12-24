@@ -12,7 +12,7 @@ import { ActivationSheet } from "@/components/gas-refill-card";
 import { LoaderCircle, PenLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ActionSuccess } from "@/components/action-success";
-import { DepositProgress } from "@/components/deposit-progress";
+import { DepositProgress, FundedDepositProgress } from "@/components/deposit-progress";
 import { InstallAppBanner } from "@/components/install-app";
 import { markTrumpTouched } from "@/lib/weekly-ad";
 import { useBovedaSession, type SignStage } from "@/hooks/use-boveda-session";
@@ -41,7 +41,7 @@ const SLOW_AFTER = 12;
 const labels: Record<Step, string> = { idle: "", activating: "Preparando tu cuenta…", preparing: "Preparando tu depósito…", signing: "Aprueba en tu billetera…", confirming: "Aprobado. Confirmando tu depósito…", waiting: "", done: "", error: "" };
 
 /** Selected real deposit with fresh simulation and owner signature. */
-export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosition, migrate, usdc, autoStart = false, allowFundingFit = false, onAutoStart, onBusyChange, onClose, onDoneChange, onAmountFit, confirmLabel, disabled = false }: { disabled?: boolean; confirmLabel?: string; onAmountFit?: (amount: string) => void; autoStart?: boolean; allowFundingFit?: boolean; onAutoStart?: (() => boolean) | undefined; usdc?: bigint | undefined; vaultId: string; amount: string; position?: string | undefined; migrate?: boolean; onBusyChange: (busy: boolean) => void; onClose?: () => void; onDoneChange?: (done: boolean) => void }) {
+export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosition, migrate, usdc, autoStart = false, allowFundingFit = false, onAutoStart, onBusyChange, onClose, onDoneChange, onAmountFit, onInterventionChange, hideAutomaticConfirm = false, confirmLabel, disabled = false }: { disabled?: boolean; hideAutomaticConfirm?: boolean; onInterventionChange?: (needed: boolean) => void; confirmLabel?: string; onAmountFit?: (amount: string) => void; autoStart?: boolean; allowFundingFit?: boolean; onAutoStart?: (() => boolean) | undefined; usdc?: bigint | undefined; vaultId: string; amount: string; position?: string | undefined; migrate?: boolean; onBusyChange: (busy: boolean) => void; onClose?: () => void; onDoneChange?: (done: boolean) => void }) {
   const t = useT();
   const session = useBovedaSession();
   const { walletAddress, signAndSend } = session;
@@ -108,7 +108,10 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
 
   // Migration step 2 runs on its own: the user already approved the move.
   const autoRan = useRef(false);
-  useEffect(() => { if (autoStart && !disabled && !autoRan.current && walletAddress && valid.success && step === "idle") { autoRan.current = true; if (!onAutoStart || onAutoStart()) void run(true); } }); // eslint-disable-line react-hooks/exhaustive-deps
+  const [autoDeclined, setAutoDeclined] = useState(false);
+  useEffect(() => { if (autoStart && !disabled && !autoRan.current && walletAddress && valid.success && step === "idle") { autoRan.current = true; if (!onAutoStart || onAutoStart()) void run(true); else setAutoDeclined(true); } }); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { onInterventionChange?.(autoDeclined || needsReserve || step === "error" || step === "waiting"); }, [autoDeclined, needsReserve, step, onInterventionChange]);
 
   /** Same tap as the deposit: pays the account activation from the same dollars and returns the amount that still fits. "sheet" = dollars fall short or no quote, so the add-funds sheet takes over. */
   async function activateInline(want: string): Promise<{ amount: string } | "sheet" | null> {
@@ -330,7 +333,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
   return <section aria-labelledby="pilot-title" className="grid gap-3 text-sm">
     <h3 id="pilot-title" className="sr-only">{t("Confirmar depósito")}</h3>
     {!walletAddress ? <p className="text-xs text-muted-foreground">{t("Inicia sesión con una wallet para firmar.")}</p> : <>
-      {busy && (allowFundingFit && veilTarget ? createPortal(<div data-testid="funded-deposit-veil" className="fixed inset-0 z-[100] grid place-items-center bg-background/95 p-5 backdrop-blur-sm"><div className="grid w-full max-w-md gap-4"><h2 className="text-center font-display text-2xl font-bold">{t("Preparando tu bóveda…")}</h2><DepositProgress stage={!fundingChecked ? 1 : !reserveResolved ? 2 : 3} steps={[t("Recibiendo tus USDC"), t("Activando tu reserva"), t("Abriendo tu bóveda"), t("Listo")]} text={waitText} /><p className="text-center text-sm text-muted-foreground">{t("Esto puede tardar unos minutos. No cierres esta ventana.")}</p></div></div>, veilTarget) : <DepositProgress stage={step === "confirming" ? 3 : step === "signing" ? 2 : 1} text={waitText} />)}
+      {busy && (allowFundingFit && veilTarget ? createPortal(<div data-testid="funded-deposit-veil" className="fixed inset-0 z-[100] grid place-items-center bg-background/95 p-5 backdrop-blur-sm"><FundedDepositProgress stage={!fundingChecked ? 1 : !reserveResolved ? 2 : 3} text={waitText} /></div>, veilTarget) : <DepositProgress stage={step === "confirming" ? 3 : step === "signing" ? 2 : 1} text={waitText} />)}
       {step === "waiting" && <div role="status" data-testid="deposit-on-its-way" className="grid gap-2 rounded-2xl border border-primary/20 bg-primary/5 p-4">
         <p className="text-sm font-semibold">{t("Tu depósito sigue en camino")}</p>
         <div aria-hidden="true" className="wait-bar relative h-2 overflow-hidden rounded-full bg-primary/40" />
@@ -338,7 +341,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
       </div>}
       {step === "error" && message && <SignalErrorCard message={message} charged={activated} />}
       {step === "error" && activated && <p role="status" className="rounded-xl bg-primary/10 px-3 py-2 text-xs font-medium">{t("Tu cuenta ya quedó activada y tu dinero sigue en Billetera. Solo falta tu depósito: toca «Intentar de nuevo».")}</p>}
-      {!(allowFundingFit && busy) && <Button size="lg" disabled={disabled || busy || !valid.success} onClick={() => void run()}>{busy ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <PenLine className="mr-2 h-4 w-4" />}{busy ? waitText : step === "error" ? t("Intentar de nuevo") : step === "waiting" ? t("Comprobar ahora") : confirmLabel ?? t("Confirmar y depositar")}</Button>}
+      {!(allowFundingFit && (busy || (hideAutomaticConfirm && step === "idle" && !autoDeclined && !needsReserve))) && <Button size="lg" disabled={disabled || busy || !valid.success} onClick={() => void run()}>{busy ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <PenLine className="mr-2 h-4 w-4" />}{busy ? waitText : step === "error" ? t("Intentar de nuevo") : step === "waiting" ? t("Comprobar ahora") : confirmLabel ?? t("Confirmar y depositar")}</Button>}
       {canCancelSign && <Button type="button" variant="ghost" size="sm" onClick={() => signAbortRef.current?.abort()}>{t("Cancelar autorización")}</Button>}
     </>}
     {walletAddress && <ActivationSheet open={needsReserve} usdc={usdc ?? 0n} {...(depositMicro != null ? { depositMicro } : {})} autoActivate resume={{ vaultId, amount, ...(position ? { position } : {}), ...(migrate ? { migrate: true } : {}) }} onClose={() => setNeedsReserve(false)} onActivated={(adj, ch) => { setNeedsReserve(false); setCharge(ch ?? null); setStep("preparing"); if (adj != null && adj > 0n) { const a = unitsToDecimal(adj, 6); setFitted(a); onAmountFit?.(a); } void queryClient.invalidateQueries({ queryKey: ["my-wallet", walletAddress] }); setTimeout(() => { setStep("idle"); setTimeout(() => void runRef.current(true), 0); }, 1500); }} />}

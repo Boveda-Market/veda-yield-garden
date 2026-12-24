@@ -1,3 +1,9 @@
+## Preparación continua después de Coinbase
+- [x] Reutilizar la presentación de preparación desde las comprobaciones iniciales, sin botón intermedio en el avance automático.
+- [x] Conservar revisión para permisos pendientes, lecturas fallidas, saldo insuficiente y errores; sin modificar transferencias ni firmas.
+- [x] 86 pruebas aprobadas; preparación sin botón y revisión con permiso pendiente comprobadas con la tarjeta real a 390/1280 px y en inglés, sin mover fondos.
+- [ ] Repetir el regreso real desde Coinbase: requiere publicación y teléfono del usuario.
+
 ## Regreso de Coinbase a Billetera
 - [x] Normalizar el regreso con Atrás a Billetera y evitar la cotización inicial en Bóvedas durante la compra pendiente.
 - [x] Mantener el monto elegido al tocar «Volver a intentar», con cotización nueva.

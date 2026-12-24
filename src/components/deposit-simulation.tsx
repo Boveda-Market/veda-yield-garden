@@ -12,6 +12,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { TapAmount } from "@/components/ui/tap-amount";
+import { FundedDepositProgress } from "@/components/deposit-progress";
 import { MoveSteps } from "@/components/move-steps";
 import { Dialog, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ActionSheetContent } from "@/components/ui/action-sheet";
@@ -63,7 +64,9 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
   const [kept, setKept] = useState(false);
   const [login, setLogin] = useState(false);
   const [editPending, setEditPending] = useState(false);
+  const [intervention, setIntervention] = useState(false);
   const [pendingPermission, setPendingPermission] = useState(false);
+  const [permissionLoading, setPermissionLoading] = useState(true);
   const bovedaSession = useBovedaSession();
   // Only range vaults mount the permission card that reports back; other vaults must not wait for it.
   const pendingPermissionRequired = bovedaSession.beginnerGuides === true && !!bovedaSession.autopilot && isDlmmVault(vault.id);
@@ -148,6 +151,12 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
   }, [resumed, activationReady, typed, activationReserve, usdc]);
   const firstFund = !!wallet && !migrate && !done && !busy && ((!resumed && activationReady && typed != null && typed >= 500_000n && usdc != null && typed + activationReserve > usdc) || (!resumed && fundingPicker && (typed == null || typed < 500_000n)) || stage === "explorer");
   const compactPending = resumed && !migrate && !!wallet && !editPending && !firstFund;
+  // Presentation only: never bypass a missing permission, failed read or insufficient funds.
+  const automaticPreparing = autoContinue && !editPending && !intervention && !done && !busy
+    && bovedaSession.authenticated && bovedaSession.ready && !bovedaSession.externalWallet
+    && !balances.isError && !activationQ.isError
+    && (!pendingPermissionRequired || permissionLoading || pendingPermission)
+    && (usdc == null || !activationReady || (typed != null && fundedDeposit(typed, usdc, activationReserve) != null));
   // A new account's first deposit is remembered from step 1 (vault and amount only), so closing the card or the app returns here.
   useEffect(() => {
     if (!firstFund || !/^\d+(\.\d{1,6})?$/.test(amount) || peekResumeDeposit() || peekPendingDeposit()) return;
@@ -176,7 +185,8 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
     </HotBanner>}
     <DialogTitle className={done || showBanner || compactPending ? "sr-only" : undefined}>{migrate ? t("Cambiar a {v}", { v: t(vault.name) }) : <>{position ? t("Depositar más ·") : t("Depositar ·")}{" "}{t(vault.name)}</>}</DialogTitle>
     <DialogDescription className={done || compactPending ? "sr-only" : undefined}>{migrate ? t("Depositamos en la nueva bóveda lo que moviste.") : t("Elige cuánto quieres depositar y confirma.")}</DialogDescription>
-    {compactPending && !done && !busy && <PendingDepositQuote vault={vault} balance={balances.isError ? undefined : usdc} quote={activationReady && usdc != null && usdc > 0n && !balances.isError ? quote : null} loading={balances.isPending || activationPending || activationQ.isFetching} retrying={activationQ.failureCount > 0 || balances.failureCount > 0} onRetry={() => { void balances.refetch(); retryActivation(); }} />}
+    {automaticPreparing && <FundedDepositProgress />}
+    {compactPending && !done && !busy && !automaticPreparing && <PendingDepositQuote vault={vault} balance={balances.isError ? undefined : usdc} quote={activationReady && usdc != null && usdc > 0n && !balances.isError ? quote : null} loading={balances.isPending || activationPending || activationQ.isFetching} retrying={activationQ.failureCount > 0 || balances.failureCount > 0} onRetry={() => { void balances.refetch(); retryActivation(); }} />}
     {migrate && !done && <MoveSteps current={2} to={t(vault.name)} />}
     {migrate && !done && <p className="text-center font-display text-3xl font-bold tabular-nums">${amount || "—"}</p>}
     {!done && !migrate && !compactPending && <>
@@ -216,11 +226,11 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
     </dl>}
     {!position && !migrate && <p role="note" className="rounded-xl border border-border p-3 text-xs leading-5 text-muted-foreground">{t("Tu capital se combina con la otra moneda de la bóveda y su valor fluctuará con el precio de mercado, mientras acumulas intereses en cada operación.")} <a href="/faq#vaults-fluctuation" className="underline">{t("¿Por qué cambia mi balance?")}</a></p>}
     </>}
-    {!done && !migrate && isDlmmVault(vault.id) && <><DepositAutopilot hideStatus authorization={resumed && pendingPermissionRequired} onAuthorizedChange={setPendingPermission} /><RangeAlertsGate compact={compactPending} /></>}
+    {!done && !migrate && isDlmmVault(vault.id) && <><DepositAutopilot hideStatus authorization={resumed && pendingPermissionRequired} onAuthorizedChange={setPendingPermission} onPendingChange={setPermissionLoading} /><RangeAlertsGate compact={compactPending} /></>}
     {/* First vault only (server says this would be the account's first vault): keep the one-tap promise in view right above the confirm button. */}
     {!done && !busy && !position && !migrate && !compactPending && activationQ.data?.first === true && <OneTapNote />}
-    <div data-sofia="confirm" data-sheet-actions={done ? undefined : ""} className={done ? undefined : compactPending ? "sticky bottom-0 z-10 grid gap-2 border-t border-border bg-background/95 pt-3" : "sticky -bottom-5 z-10 -mx-5 -mb-5 grid gap-2 border-t border-border bg-background/95 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6"}>{wallet ? <PilotDeposit {...(compactPending ? { confirmLabel: t("Autorizar depósito") } : {})} disabled={resumed && !migrate && (!activationReady || balances.isError || usdc == null || usdc <= 0n || !quote || (autoContinue ? typed == null || fundedDeposit(typed, usdc, activationReserve) == null : quote.net < 500_000n) || (pendingPermissionRequired && !pendingPermission))} usdc={usdc} autoStart={migrate || (autoContinue && bovedaSession.authenticated && bovedaSession.ready && !bovedaSession.externalWallet)} allowFundingFit={autoContinue} onAutoStart={autoContinue ? () => !!wallet && beginCoinbaseDeposit(bovedaSession.userId, wallet, vault.id, initialAmount) : undefined} vaultId={vault.id} amount={payAmount} position={position} migrate={migrate} onBusyChange={onBusy} onAmountFit={onFit} onClose={onClose} onDoneChange={setDone} /> : <><div className="grid grid-cols-[auto_1fr] gap-2"><Button type="button" variant="outline" size="lg" onClick={() => { clearPendingDeposit(); clearResumeDeposit(); onClose(); }}>{t("Cancelar")}</Button><Button type="button" className="w-full" size="lg" disabled={!quote || typed == null || typed < 500_000n || typed > MAX_MICRO} onClick={() => { savePendingDeposit({ vaultId: vault.id, amount }); setLogin(true); }}>{t("Confirmar")}</Button></div><p className="text-center text-xs text-muted-foreground">{t("Esta es la cotización de una cuenta nueva. Al entrar te traemos de vuelta aquí.")}</p><LoginSheet open={login} onOpenChange={setLogin} title={t("Entra para confirmar tu depósito")} body={t("Al entrar te llevamos directo a {v} para depositar.", { v: t(vault.name) })} /></>}</div>
-    {compactPending && !busy && !done && <div className="grid grid-cols-2 gap-2"><Button type="button" variant="ghost" onClick={() => setEditPending(true)}>{t("Cambiar monto")}</Button><Button type="button" variant="ghost" onClick={() => { clearResumeDeposit(); clearPendingDeposit(); setKept(true); }}>{t("Ahora no")}</Button></div>}
+    <div data-sofia="confirm" data-sheet-actions={done ? undefined : ""} className={done ? undefined : compactPending ? "sticky bottom-0 z-10 grid gap-2 border-t border-border bg-background/95 pt-3" : "sticky -bottom-5 z-10 -mx-5 -mb-5 grid gap-2 border-t border-border bg-background/95 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6"}>{wallet ? <PilotDeposit {...(compactPending ? { confirmLabel: t("Autorizar depósito") } : {})} disabled={resumed && !migrate && (!activationReady || balances.isError || usdc == null || usdc <= 0n || !quote || (autoContinue ? typed == null || fundedDeposit(typed, usdc, activationReserve) == null : quote.net < 500_000n) || (pendingPermissionRequired && !pendingPermission))} usdc={usdc} autoStart={migrate || (autoContinue && bovedaSession.authenticated && bovedaSession.ready && !bovedaSession.externalWallet)} hideAutomaticConfirm={automaticPreparing} allowFundingFit={autoContinue} onAutoStart={autoContinue ? () => !!wallet && beginCoinbaseDeposit(bovedaSession.userId, wallet, vault.id, initialAmount) : undefined} vaultId={vault.id} amount={payAmount} position={position} migrate={migrate} onBusyChange={onBusy} onAmountFit={onFit} onInterventionChange={setIntervention} onClose={onClose} onDoneChange={setDone} /> : <><div className="grid grid-cols-[auto_1fr] gap-2"><Button type="button" variant="outline" size="lg" onClick={() => { clearPendingDeposit(); clearResumeDeposit(); onClose(); }}>{t("Cancelar")}</Button><Button type="button" className="w-full" size="lg" disabled={!quote || typed == null || typed < 500_000n || typed > MAX_MICRO} onClick={() => { savePendingDeposit({ vaultId: vault.id, amount }); setLogin(true); }}>{t("Confirmar")}</Button></div><p className="text-center text-xs text-muted-foreground">{t("Esta es la cotización de una cuenta nueva. Al entrar te traemos de vuelta aquí.")}</p><LoginSheet open={login} onOpenChange={setLogin} title={t("Entra para confirmar tu depósito")} body={t("Al entrar te llevamos directo a {v} para depositar.", { v: t(vault.name) })} /></>}</div>
+    {compactPending && !busy && !done && !automaticPreparing && <div className="grid grid-cols-2 gap-2"><Button type="button" variant="ghost" onClick={() => setEditPending(true)}>{t("Cambiar monto")}</Button><Button type="button" variant="ghost" onClick={() => { clearResumeDeposit(); clearPendingDeposit(); setKept(true); }}>{t("Ahora no")}</Button></div>}
     {step3 && !compactPending && !busy && !done && <Button type="button" variant="ghost" className="w-full" onClick={() => { clearResumeDeposit(); setKept(true); }}>{t("Cancelar")}</Button>}
     </>}
   </SofiaGuide></ActionSheetContent></Dialog>;

@@ -15,7 +15,7 @@ export function useAutopilot() {
   const read = useServerFn(autopilotStatus);
   const available = !!session.autopilot && !!wallet;
   const query = useQuery({ queryKey: ["autopilot", wallet], queryFn: () => read({ data: { wallet } }), enabled: available, staleTime: 60_000, refetchInterval: 60_000, retry: 1 });
-  return { available, wallet, status: query.isError ? null : query.data ?? null, session };
+  return { available, wallet, status: query.isError ? null : query.data ?? null, pending: available && query.isPending && !query.isError, session };
 }
 
 /**

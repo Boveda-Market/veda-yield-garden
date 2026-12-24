@@ -20,6 +20,24 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 beforeEach(() => { vi.resetAllMocks(); mocks.gas.mockResolvedValue({ success: false, error: "sin cotización" }); mocks.wallet.mockResolvedValue({ success: false, error: "sin lectura" }); mocks.prepare.mockResolvedValue({ success: true, prepared: { transaction: "AQID" } }); mocks.sign.mockResolvedValue("signature"); mocks.status.mockResolvedValue({ status: "confirmed" }); });
 
 describe("selectable Real deposit review", () => {
+  it("hides only the redundant automatic button while checks are pending, then signs once", async () => {
+    mocks.gas.mockResolvedValue({ success: false, ready: true });
+    mocks.wallet.mockResolvedValue({ success: true, data: { usdc: "10" } });
+    const start = vi.fn(() => true);
+    const view = render(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit hideAutomaticConfirm disabled onAutoStart={start} onBusyChange={() => {}} />);
+    expect(screen.queryByRole("button", { name: "Confirmar y depositar" })).toBeNull();
+    expect(mocks.sign).not.toHaveBeenCalled();
+    view.rerender(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit hideAutomaticConfirm onAutoStart={start} onBusyChange={() => {}} />);
+    await screen.findByText("Depósito confirmado en la red (confirmado).");
+    expect(start).toHaveBeenCalledTimes(1); expect(mocks.sign).toHaveBeenCalledTimes(1);
+  });
+  it("restores manual review when the automatic continuation was already consumed", async () => {
+    const intervention = vi.fn();
+    render(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit hideAutomaticConfirm onAutoStart={() => false} onInterventionChange={intervention} onBusyChange={() => {}} />);
+    expect(await screen.findByRole("button", { name: "Confirmar y depositar" })).toBeVisible();
+    expect(intervention).toHaveBeenLastCalledWith(true);
+    expect(mocks.sign).not.toHaveBeenCalled(); expect(mocks.prepare).not.toHaveBeenCalled();
+  });
   it("recovers quotes and wallet reads after more than two automatic retries", async () => {
     vi.useFakeTimers();
     mocks.gas.mockRejectedValueOnce(new Error("offline")).mockRejectedValueOnce(new Error("offline")).mockRejectedValueOnce(new Error("offline")).mockResolvedValue({ success: false, ready: true });

@@ -10,9 +10,9 @@ import { autopilotStatus, enableAutopilot } from "@/lib/autopilot.functions";
 const dot = "h-2 w-2 shrink-0 animate-pulse rounded-full bg-live shadow-[0_0_6px_var(--live)] motion-reduce:animate-none";
 
 /** Compact deposit indicator. New Google users explicitly grant the same rebalance-only permission; no withdrawal or transfer authority is added. */
-export function DepositAutopilot({ authorization = false, hideStatus = false, onAuthorizedChange }: { authorization?: boolean; hideStatus?: boolean; onAuthorizedChange?: (ready: boolean) => void }) {
+export function DepositAutopilot({ authorization = false, hideStatus = false, onAuthorizedChange, onPendingChange }: { authorization?: boolean; hideStatus?: boolean; onAuthorizedChange?: (ready: boolean) => void; onPendingChange?: (pending: boolean) => void }) {
   const t = useT();
-  const { session, wallet, status } = useAutopilot();
+  const { session, wallet, status, pending } = useAutopilot();
   const enable = useServerFn(enableAutopilot);
   const verify = useServerFn(autopilotStatus);
   const queryClient = useQueryClient();
@@ -22,6 +22,7 @@ export function DepositAutopilot({ authorization = false, hideStatus = false, on
   // Granted + enrolled counts as accepted even while an operator pauses Autopilot globally, so first deposits never get stuck.
   const accepted = active || (status?.permissionGranted === true && status?.enrolled === true);
   useEffect(() => { onAuthorizedChange?.(accepted); }, [accepted, onAuthorizedChange]);
+  useEffect(() => { onPendingChange?.(pending); }, [pending, onPendingChange]);
   const authorize = async () => {
     if (!session.autopilot || !wallet || busy || accepted) return;
     setBusy(true); setError(false);

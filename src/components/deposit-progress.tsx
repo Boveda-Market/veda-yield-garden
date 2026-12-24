@@ -23,3 +23,13 @@ export function DepositProgress({ stage, text, steps: custom, label }: { stage: 
     </ol>
   </div>;
 }
+
+/** One presentation for the Coinbase continuation, from initial checks to execution. */
+export function FundedDepositProgress({ stage = 1, text }: { stage?: number; text?: string }) {
+  const t = useT();
+  return <div className="grid w-full max-w-md gap-4">
+    <h2 className="text-center font-display text-2xl font-bold">{t("Preparando tu bóveda…")}</h2>
+    <DepositProgress stage={stage} steps={[t("Recibiendo tus USDC"), t("Activando tu reserva"), t("Abriendo tu bóveda"), t("Listo")]} text={text ?? t("Preparando tu depósito…")} />
+    <p className="text-center text-sm text-muted-foreground">{t("Esto puede tardar unos minutos. No cierres esta ventana.")}</p>
+  </div>;
+}
