@@ -24,10 +24,10 @@ export const POSTS = [
   {
     to: "/blog/holdear-o-proveer-liquidez", toEn: "/en/blog/hold-or-provide-liquidity", date: "2026-12-24", minutes: 3, author: "sofia",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
-    title: "¿Holdear o proveer liquidez? Qué conviene cuando el mercado no se decide",
-    titleEn: "Hold or provide liquidity? What makes sense when the market cannot decide",
-    desc: "Guardar tus activos o cobrar comisiones por los intercambios: compara mercados laterales, subidas, caídas y el riesgo de salir del rango.",
-    descEn: "Hold your assets or earn trading fees: compare sideways markets, rallies, declines and the risk of moving out of range.",
+    title: "Holdear Bitcoin o proveer liquidez: riesgos",
+    titleEn: "Hold Bitcoin vs. provide liquidity: risks",
+    desc: "¿Holdear Bitcoin o proveer liquidez? Compara comisiones, mercados laterales y pérdida impermanente. Qué pasa si el precio sube, baja o sale del rango.",
+    descEn: "Hold Bitcoin or provide liquidity? Compare trading fees, sideways markets and impermanent loss. Learn what happens when prices rise, fall or move out of range.",
   },
   {
     to: "/blog/que-es-un-exchange-cripto-como-elegir-seguro", toEn: "/en/blog/what-is-a-crypto-exchange-how-to-choose-safe", date: "2026-12-22", minutes: 6, author: "sofia",
@@ -780,7 +780,7 @@ export function blogIndexHead(lang: Lang) {
   };
 }
 
-export function postHead(lang: Lang, path: PostPath) {
+export function postHead(lang: Lang, path: PostPath, options?: { dateModified: string }) {
   const p = byPath(path); const en = lang === "en";
   const title = en ? p.titleEn : p.title; const d = en ? p.descEn : p.desc;
   const url = `${SITE_URL}${en ? p.toEn : p.to}`;
@@ -799,11 +799,12 @@ export function postHead(lang: Lang, path: PostPath) {
       { property: "og:type", content: "article" }, { property: "og:url", content: url },
       { property: "og:locale", content: en ? "en_US" : "es_ES" },
       { property: "article:published_time", content: p.date }, { name: "twitter:card", content: cover ? "summary_large_image" : "summary" },
+      ...(options ? [{ property: "article:modified_time", content: options.dateModified }] : []),
       ...coverMeta,
     ],
     links: langLinks(lang, p.to, p.toEn),
     scripts: [{ type: "application/ld+json", children: JSON.stringify([
-      { "@context": "https://schema.org", "@type": "BlogPosting", headline: title, description: d, inLanguage: lang, datePublished: p.date, mainEntityOfPage: url, author: { "@type": "Organization", name: en ? AUTHORS[p.author].nameEn : AUTHORS[p.author].name }, publisher: { "@type": "Organization", name: "Bóveda Strategic Solutions", logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png` } } },
+      { "@context": "https://schema.org", "@type": "BlogPosting", headline: title, description: d, inLanguage: lang, datePublished: p.date, ...(options ? { dateModified: options.dateModified, ...(cover ? { image: `${SITE_URL}${cover.url}` } : {}) } : {}), mainEntityOfPage: url, author: { "@type": "Organization", name: en ? AUTHORS[p.author].nameEn : AUTHORS[p.author].name }, publisher: { "@type": "Organization", name: "Bóveda Strategic Solutions", logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png` } } },
       { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: en ? "Home" : "Inicio", item: `${SITE_URL}${en ? "/en" : "/"}` },
         { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_URL}${en ? "/en/blog" : "/blog"}` },

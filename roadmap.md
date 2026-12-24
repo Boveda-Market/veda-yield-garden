@@ -367,6 +367,7 @@
 - [x] Regla central: lectura automática de balances tras cualquier operación firmada; velo al cerrar los avisos de retiro a Coinbase, Cash App y MoneyGram. Pruebas automáticas aprobadas; retiro real no ejecutado y publicación pendiente.
 
 ## Artículo: holdear o proveer liquidez
+- [x] SEO ES/EN optimizado: títulos cortos con Bitcoin, descripciones, subtítulos, enlaces, tres preguntas breves y datos estructurados con portada y fecha de actualización. Once pruebas pasan; metadatos, canonical/hreflang, portada y lectura sin desbordes comprobados en 390/1280 px en ambos idiomas; compilación correcta. Cambios sin publicar ni verificar indexación en Google.
 - [x] Artículo corto PAS ES/EN con riesgos, portada en tinta y acuarela y enlaces internos.
 - [x] Cinco pruebas del blog aprobadas; navegación blog → artículo → relacionado, portada y canonical comprobados ES celular/EN escritorio sin desbordes; compilación correcta.
 - [x] Publicación autorizada solicitada; el servicio programó el despliegue.
