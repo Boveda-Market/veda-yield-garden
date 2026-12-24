@@ -1,5 +1,10 @@
 # Roadmap
 
+## Cuarto artículo: lending vs. liquidez
+- [x] Borrador aprobado, contenido ES/EN, enfoque latinoamericano y metadatos.
+- [x] Portada ilustrada, ES/EN en 390/1280 px, metadatos, preguntas frecuentes, enlace relacionado, listado y sin desbordes; ocho pruebas del blog aprobadas.
+- [ ] Publicación: requiere despliegue confirmado.
+
 ## Tercer artículo: staking vs. liquidez
 - [x] Borrador aprobado, contenido ES/EN y metadatos localizados.
 - [x] Portada ilustrada; ES/EN comprobados en 390/1280 px, portada cargada, metadatos, preguntas frecuentes, enlace relacionado, listado y sin desbordes. Ocho pruebas del blog aprobadas.

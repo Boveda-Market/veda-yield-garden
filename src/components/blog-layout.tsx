@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/prestar-cripto-vs-liquidez", toEn: "/en/blog/crypto-lending-vs-liquidity", date: "2026-12-24", minutes: 3, author: "sofia",
+    category: "Investigación y protocolos", categoryEn: "Research & protocols",
+    title: "Lending de criptomonedas vs. pools de liquidez",
+    titleEn: "Crypto Lending vs. Liquidity Pools: Risks",
+    desc: "Compara lending y pools de liquidez: ingresos, riesgos y retiros. Qué revisar desde Colombia, Venezuela, Paraguay, Ecuador o Argentina antes de depositar.",
+    descEn: "Compare crypto lending and liquidity pools: income, risks and withdrawals. What to check before depositing from Latin America.",
+  },
+  {
     to: "/blog/staking-vs-liquidez", toEn: "/en/blog/staking-vs-liquidity", date: "2026-12-24", minutes: 3, author: "sofia",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
     title: "Staking vs. liquidez: diferencias y riesgos",

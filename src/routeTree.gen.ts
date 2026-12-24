@@ -120,6 +120,7 @@ import { Route as BlogPlan401kBloqueadoRetiroPuertoRicoRouteImport } from './rou
 import { Route as BlogPorQueElAprEsTanAltoRouteImport } from './routes/blog/por-que-el-apr-es-tan-alto'
 import { Route as BlogPrecioBitcoinVolatilidadComisionesBovedaRouteImport } from './routes/blog/precio-bitcoin-volatilidad-comisiones-boveda'
 import { Route as BlogPrestamoRapidoNoLoQuemesBitcoinRouteImport } from './routes/blog/prestamo-rapido-no-lo-quemes-bitcoin'
+import { Route as BlogPrestarCriptoVsLiquidezRouteImport } from './routes/blog/prestar-cripto-vs-liquidez'
 import { Route as BlogPrivacidadBitcoin35CentavosRouteImport } from './routes/blog/privacidad-bitcoin-35-centavos'
 import { Route as BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRouteImport } from './routes/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas'
 import { Route as BlogQueEsElPanYSnapPuertoRicoRouteImport } from './routes/blog/que-es-el-pan-y-snap-puerto-rico'
@@ -229,6 +230,7 @@ import { Route as EnBlogCheapestWayToSendMoneyFamilyDigitalDollarsRouteImport } 
 import { Route as EnBlogConcentratedLiquidityRouteImport } from './routes/en/blog/concentrated-liquidity'
 import { Route as EnBlogCostToStartMoneyMakingAppRouteImport } from './routes/en/blog/cost-to-start-money-making-app'
 import { Route as EnBlogCryptoDollarArgentinaWhatItIsRateInterestRouteImport } from './routes/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
+import { Route as EnBlogCryptoLendingVsLiquidityRouteImport } from './routes/en/blog/crypto-lending-vs-liquidity'
 import { Route as EnBlogCryptoLiquidityPoolExplainedRouteImport } from './routes/en/blog/crypto-liquidity-pool-explained'
 import { Route as EnBlogDailyLiquidityVsFixedTermDepositsRouteImport } from './routes/en/blog/daily-liquidity-vs-fixed-term-deposits'
 import { Route as EnBlogDeepfakesNvidiaMassiveSwingsRouteImport } from './routes/en/blog/deepfakes-nvidia-massive-swings'
@@ -968,6 +970,12 @@ const BlogPrestamoRapidoNoLoQuemesBitcoinRoute =
     path: '/blog/prestamo-rapido-no-lo-quemes-bitcoin',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogPrestarCriptoVsLiquidezRoute =
+  BlogPrestarCriptoVsLiquidezRouteImport.update({
+    id: '/blog/prestar-cripto-vs-liquidez',
+    path: '/blog/prestar-cripto-vs-liquidez',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogPrivacidadBitcoin35CentavosRoute =
   BlogPrivacidadBitcoin35CentavosRouteImport.update({
     id: '/blog/privacidad-bitcoin-35-centavos',
@@ -1577,6 +1585,12 @@ const EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute =
   EnBlogCryptoDollarArgentinaWhatItIsRateInterestRouteImport.update({
     id: '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest',
     path: '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogCryptoLendingVsLiquidityRoute =
+  EnBlogCryptoLendingVsLiquidityRouteImport.update({
+    id: '/en/blog/crypto-lending-vs-liquidity',
+    path: '/en/blog/crypto-lending-vs-liquidity',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogCryptoLiquidityPoolExplainedRoute =
@@ -2369,6 +2383,7 @@ export interface FileRoutesByFullPath {
   '/blog/por-que-el-apr-es-tan-alto': typeof BlogPorQueElAprEsTanAltoRoute
   '/blog/precio-bitcoin-volatilidad-comisiones-boveda': typeof BlogPrecioBitcoinVolatilidadComisionesBovedaRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
+  '/blog/prestar-cripto-vs-liquidez': typeof BlogPrestarCriptoVsLiquidezRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas': typeof BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute
   '/blog/que-es-el-pan-y-snap-puerto-rico': typeof BlogQueEsElPanYSnapPuertoRicoRoute
@@ -2478,6 +2493,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
   '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest': typeof EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute
+  '/en/blog/crypto-lending-vs-liquidity': typeof EnBlogCryptoLendingVsLiquidityRoute
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/daily-liquidity-vs-fixed-term-deposits': typeof EnBlogDailyLiquidityVsFixedTermDepositsRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
@@ -2707,6 +2723,7 @@ export interface FileRoutesByTo {
   '/blog/por-que-el-apr-es-tan-alto': typeof BlogPorQueElAprEsTanAltoRoute
   '/blog/precio-bitcoin-volatilidad-comisiones-boveda': typeof BlogPrecioBitcoinVolatilidadComisionesBovedaRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
+  '/blog/prestar-cripto-vs-liquidez': typeof BlogPrestarCriptoVsLiquidezRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas': typeof BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute
   '/blog/que-es-el-pan-y-snap-puerto-rico': typeof BlogQueEsElPanYSnapPuertoRicoRoute
@@ -2816,6 +2833,7 @@ export interface FileRoutesByTo {
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
   '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest': typeof EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute
+  '/en/blog/crypto-lending-vs-liquidity': typeof EnBlogCryptoLendingVsLiquidityRoute
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/daily-liquidity-vs-fixed-term-deposits': typeof EnBlogDailyLiquidityVsFixedTermDepositsRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
@@ -3046,6 +3064,7 @@ export interface FileRoutesById {
   '/blog/por-que-el-apr-es-tan-alto': typeof BlogPorQueElAprEsTanAltoRoute
   '/blog/precio-bitcoin-volatilidad-comisiones-boveda': typeof BlogPrecioBitcoinVolatilidadComisionesBovedaRoute
   '/blog/prestamo-rapido-no-lo-quemes-bitcoin': typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
+  '/blog/prestar-cripto-vs-liquidez': typeof BlogPrestarCriptoVsLiquidezRoute
   '/blog/privacidad-bitcoin-35-centavos': typeof BlogPrivacidadBitcoin35CentavosRoute
   '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas': typeof BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute
   '/blog/que-es-el-pan-y-snap-puerto-rico': typeof BlogQueEsElPanYSnapPuertoRicoRoute
@@ -3155,6 +3174,7 @@ export interface FileRoutesById {
   '/en/blog/concentrated-liquidity': typeof EnBlogConcentratedLiquidityRoute
   '/en/blog/cost-to-start-money-making-app': typeof EnBlogCostToStartMoneyMakingAppRoute
   '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest': typeof EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute
+  '/en/blog/crypto-lending-vs-liquidity': typeof EnBlogCryptoLendingVsLiquidityRoute
   '/en/blog/crypto-liquidity-pool-explained': typeof EnBlogCryptoLiquidityPoolExplainedRoute
   '/en/blog/daily-liquidity-vs-fixed-term-deposits': typeof EnBlogDailyLiquidityVsFixedTermDepositsRoute
   '/en/blog/deepfakes-nvidia-massive-swings': typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
@@ -3386,6 +3406,7 @@ export interface FileRouteTypes {
     | '/blog/por-que-el-apr-es-tan-alto'
     | '/blog/precio-bitcoin-volatilidad-comisiones-boveda'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
+    | '/blog/prestar-cripto-vs-liquidez'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas'
     | '/blog/que-es-el-pan-y-snap-puerto-rico'
@@ -3495,6 +3516,7 @@ export interface FileRouteTypes {
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/cost-to-start-money-making-app'
     | '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
+    | '/en/blog/crypto-lending-vs-liquidity'
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/daily-liquidity-vs-fixed-term-deposits'
     | '/en/blog/deepfakes-nvidia-massive-swings'
@@ -3724,6 +3746,7 @@ export interface FileRouteTypes {
     | '/blog/por-que-el-apr-es-tan-alto'
     | '/blog/precio-bitcoin-volatilidad-comisiones-boveda'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
+    | '/blog/prestar-cripto-vs-liquidez'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas'
     | '/blog/que-es-el-pan-y-snap-puerto-rico'
@@ -3833,6 +3856,7 @@ export interface FileRouteTypes {
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/cost-to-start-money-making-app'
     | '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
+    | '/en/blog/crypto-lending-vs-liquidity'
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/daily-liquidity-vs-fixed-term-deposits'
     | '/en/blog/deepfakes-nvidia-massive-swings'
@@ -4062,6 +4086,7 @@ export interface FileRouteTypes {
     | '/blog/por-que-el-apr-es-tan-alto'
     | '/blog/precio-bitcoin-volatilidad-comisiones-boveda'
     | '/blog/prestamo-rapido-no-lo-quemes-bitcoin'
+    | '/blog/prestar-cripto-vs-liquidez'
     | '/blog/privacidad-bitcoin-35-centavos'
     | '/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas'
     | '/blog/que-es-el-pan-y-snap-puerto-rico'
@@ -4171,6 +4196,7 @@ export interface FileRouteTypes {
     | '/en/blog/concentrated-liquidity'
     | '/en/blog/cost-to-start-money-making-app'
     | '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
+    | '/en/blog/crypto-lending-vs-liquidity'
     | '/en/blog/crypto-liquidity-pool-explained'
     | '/en/blog/daily-liquidity-vs-fixed-term-deposits'
     | '/en/blog/deepfakes-nvidia-massive-swings'
@@ -4401,6 +4427,7 @@ export interface RootRouteChildren {
   BlogPorQueElAprEsTanAltoRoute: typeof BlogPorQueElAprEsTanAltoRoute
   BlogPrecioBitcoinVolatilidadComisionesBovedaRoute: typeof BlogPrecioBitcoinVolatilidadComisionesBovedaRoute
   BlogPrestamoRapidoNoLoQuemesBitcoinRoute: typeof BlogPrestamoRapidoNoLoQuemesBitcoinRoute
+  BlogPrestarCriptoVsLiquidezRoute: typeof BlogPrestarCriptoVsLiquidezRoute
   BlogPrivacidadBitcoin35CentavosRoute: typeof BlogPrivacidadBitcoin35CentavosRoute
   BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute: typeof BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute
   BlogQueEsElPanYSnapPuertoRicoRoute: typeof BlogQueEsElPanYSnapPuertoRicoRoute
@@ -4510,6 +4537,7 @@ export interface RootRouteChildren {
   EnBlogConcentratedLiquidityRoute: typeof EnBlogConcentratedLiquidityRoute
   EnBlogCostToStartMoneyMakingAppRoute: typeof EnBlogCostToStartMoneyMakingAppRoute
   EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute: typeof EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute
+  EnBlogCryptoLendingVsLiquidityRoute: typeof EnBlogCryptoLendingVsLiquidityRoute
   EnBlogCryptoLiquidityPoolExplainedRoute: typeof EnBlogCryptoLiquidityPoolExplainedRoute
   EnBlogDailyLiquidityVsFixedTermDepositsRoute: typeof EnBlogDailyLiquidityVsFixedTermDepositsRoute
   EnBlogDeepfakesNvidiaMassiveSwingsRoute: typeof EnBlogDeepfakesNvidiaMassiveSwingsRoute
@@ -5408,6 +5436,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogPrestamoRapidoNoLoQuemesBitcoinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/prestar-cripto-vs-liquidez': {
+      id: '/blog/prestar-cripto-vs-liquidez'
+      path: '/blog/prestar-cripto-vs-liquidez'
+      fullPath: '/blog/prestar-cripto-vs-liquidez'
+      preLoaderRoute: typeof BlogPrestarCriptoVsLiquidezRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/privacidad-bitcoin-35-centavos': {
       id: '/blog/privacidad-bitcoin-35-centavos'
       path: '/blog/privacidad-bitcoin-35-centavos'
@@ -6169,6 +6204,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
       fullPath: '/en/blog/crypto-dollar-argentina-what-it-is-rate-interest'
       preLoaderRoute: typeof EnBlogCryptoDollarArgentinaWhatItIsRateInterestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/crypto-lending-vs-liquidity': {
+      id: '/en/blog/crypto-lending-vs-liquidity'
+      path: '/en/blog/crypto-lending-vs-liquidity'
+      fullPath: '/en/blog/crypto-lending-vs-liquidity'
+      preLoaderRoute: typeof EnBlogCryptoLendingVsLiquidityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/crypto-liquidity-pool-explained': {
@@ -7135,6 +7177,7 @@ const rootRouteChildren: RootRouteChildren = {
     BlogPrecioBitcoinVolatilidadComisionesBovedaRoute,
   BlogPrestamoRapidoNoLoQuemesBitcoinRoute:
     BlogPrestamoRapidoNoLoQuemesBitcoinRoute,
+  BlogPrestarCriptoVsLiquidezRoute: BlogPrestarCriptoVsLiquidezRoute,
   BlogPrivacidadBitcoin35CentavosRoute: BlogPrivacidadBitcoin35CentavosRoute,
   BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute:
     BlogPuedenConfiscarTuBitcoinPrendasComputadorasCuanticasRoute,
@@ -7276,6 +7319,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogCostToStartMoneyMakingAppRoute: EnBlogCostToStartMoneyMakingAppRoute,
   EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute:
     EnBlogCryptoDollarArgentinaWhatItIsRateInterestRoute,
+  EnBlogCryptoLendingVsLiquidityRoute: EnBlogCryptoLendingVsLiquidityRoute,
   EnBlogCryptoLiquidityPoolExplainedRoute:
     EnBlogCryptoLiquidityPoolExplainedRoute,
   EnBlogDailyLiquidityVsFixedTermDepositsRoute:
