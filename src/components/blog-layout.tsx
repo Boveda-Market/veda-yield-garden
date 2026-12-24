@@ -72,10 +72,10 @@ export const POSTS = [
   {
     to: "/blog/que-es-un-exchange-cripto-como-elegir-seguro", toEn: "/en/blog/what-is-a-crypto-exchange-how-to-choose-safe", date: "2026-12-22", minutes: 6, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
-    title: "¿Qué es un exchange cripto y cómo elegir uno seguro en Latinoamérica?",
-    titleEn: "What Is a Crypto Exchange and How Do You Choose a Safe One in Latin America?",
-    desc: "Seis señales para elegir un exchange seguro y usar Coinbase como entrada y salida de stablecoins como USDC, según tu país y cuenta.",
-    descEn: "Six checks for choosing a safe exchange and using Coinbase to add and withdraw stablecoins such as USDC, depending on your country and account.",
+    title: "Qué es un exchange cripto y cómo elegirlo",
+    titleEn: "What Is a Crypto Exchange? Fees & Safety",
+    desc: "Aprende qué es un exchange de criptomonedas, cómo comparar comisiones y retiros, y cómo usar Coinbase para traer USDC a Bóveda.",
+    descEn: "Learn what a crypto exchange is, how to compare fees and withdrawals, and how to use Coinbase to bring USDC to Bóveda.",
   },
   {
     to: "/blog/meteora-directo-vs-boveda", toEn: "/en/blog/meteora-direct-vs-boveda", date: "2026-12-19", minutes: 7, author: "sofia",
@@ -280,10 +280,10 @@ export const POSTS = [
   {
     to: "/blog/cambio-de-bitcoin-a-dolar", toEn: "/en/blog/bitcoin-to-us-dollar-exchange", date: "2026-12-04", minutes: 5, author: "sofia",
     category: "Bitcoin", categoryEn: "Bitcoin",
-    title: "Cambio de Bitcoin a dólar hoy: comisiones reales, cálculo rápido y cómo cambiar sin perder dinero",
-    titleEn: "Bitcoin to US Dollar Exchange: Real Fees, Quick Math and How to Cash Out Without Overpaying",
-    desc: "Cuánto vale tu Bitcoin en dólares, dónde se pierde dinero al cambiar y cómo asegurar ganancias en dólares digitales o ponerlo a trabajar sin vender.",
-    descEn: "What your Bitcoin is worth in dollars, where money gets lost when exchanging, and how to lock in gains in digital dollars or put it to work without selling.",
+    title: "Convertir Bitcoin a dólares: costos y pasos",
+    titleEn: "Convert Bitcoin to Cash or USDC: Fees",
+    desc: "Calcula cuánto recibes al convertir Bitcoin a dólares, compara comisiones y distingue entre conservar USDC y retirar dinero al banco.",
+    descEn: "Work out what you receive when converting Bitcoin to dollars, compare fees, and tell keeping USDC apart from cashing out to your bank.",
   },
   {
     to: "/blog/de-reserva-de-oro-a-reserva-de-bitcoin", toEn: "/en/blog/from-gold-reserve-to-bitcoin-reserve", date: "2026-12-04", minutes: 6, author: "sofia",
@@ -320,10 +320,10 @@ export const POSTS = [
   {
     to: "/blog/generar-intereses-con-bitcoin", toEn: "/en/blog/earn-interest-on-bitcoin", date: "2026-12-04", minutes: 5, author: "sofia",
     category: "Bitcoin", categoryEn: "Bitcoin",
-    title: "Cómo generar intereses con tu Bitcoin en vez de tenerlo guardado sin hacer nada",
-    titleEn: "How to Earn Interest on Your Bitcoin Instead of Keeping It Idle",
-    desc: "Pon tu Bitcoin a facilitar intercambios en la Bóveda Bitcoin sin entregar tus llaves, y entiende cómo cambia tu mezcla de monedas.",
-    descEn: "Put your Bitcoin to work facilitating trades in the Bitcoin Vault without handing over your keys, and understand how your coin mix changes.",
+    title: "Cómo generar rendimiento con Bitcoin y cbBTC",
+    titleEn: "Bitcoin Yield: How cbBTC Liquidity Works",
+    desc: "Descubre cómo una posición con cbBTC recibe comisiones por intercambios, qué cambia frente a holdear Bitcoin y cómo entrar y salir.",
+    descEn: "See how a cbBTC position earns trading fees, what changes compared with holding Bitcoin, and how to get in and out.",
   },
   {
     to: "/blog/bitcoin-vs-cbbtc-seguridad-cuantica", toEn: "/en/blog/bitcoin-vs-cbbtc-quantum-security", date: "2026-12-03", minutes: 5, author: "research",
