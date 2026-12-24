@@ -12,10 +12,10 @@ function tag(o: WithdrawOption, t: (s: string) => string) {
   return WITHDRAW_BRANDS[o].coin === "USDC" ? t("Dólares") : WITHDRAW_BRANDS[o].coin;
 }
 
-/** Brand-tinted tiles: the Coinbase offramp leads as the recommended full-width card, the rest keep logo and color. */
+/** Only Coinbase is currently offered; other destinations and their tiles stay saved for later. */
 export function WithdrawPicker({ onPick, disabled, cash = false }: { onPick: (o: WithdrawOption) => void; disabled?: boolean; cash?: boolean }) {
   const { t } = useI18n();
-  const order = withdrawOrder(cash);
+  const order = withdrawOrder(cash).filter((o): boolean => o === "bank");
   const featured = order.filter((o) => o === "bank");
   const rest = order.filter((o) => o !== "bank");
   return <div data-sofia="destination" role="list" aria-label={t("Destino")} className="grid gap-2">
@@ -25,14 +25,14 @@ export function WithdrawPicker({ onPick, disabled, cash = false }: { onPick: (o:
       <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{b.name}</span><span className="block text-xs text-muted-foreground">{t(b.network)} · {t(b.eta)}</span></span>
       <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">{t("Recomendado")}</span>
     </button>; })}
-    <div className="grid grid-cols-3 gap-2">
+    {rest.length > 0 && <div className="grid grid-cols-3 gap-2">
       {rest.map((o) => { const b = WITHDRAW_BRANDS[o]; return <button role="listitem" key={o} type="button" disabled={disabled} onClick={() => onPick(o)} style={tint(b.color)}
         className="grid min-w-0 justify-items-center gap-1 rounded-xl border border-border bg-card px-1 py-2.5 text-center transition hover:border-(--svc) focus-visible:outline-2 focus-visible:outline-(--svc) disabled:opacity-50">
         <img src={b.logo} alt="" width={32} height={32} className="size-8 rounded-lg ring-1 ring-border" />
         <span className="line-clamp-2 w-full text-xs font-semibold leading-tight">{o === "billetera" ? t("Billetera externa") : b.name}</span>
         <span className="rounded-full bg-[color-mix(in_oklab,var(--svc)_14%,transparent)] px-1.5 text-[10px] font-medium leading-4 text-muted-foreground">{tag(o, t)}</span>
       </button>; })}
-    </div>
+    </div>}
   </div>;
 }
 
