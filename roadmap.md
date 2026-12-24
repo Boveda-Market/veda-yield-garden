@@ -1,5 +1,11 @@
 # Roadmap
 
+## Tanda 4: cinco artículos prioritarios
+- [x] Títulos y descripciones ES/EN, enlaces internos y fecha de actualización 2026-12-24; portadas y direcciones conservadas.
+- [x] Preguntas frecuentes añadidas a Meteora, predicción, Money Market y reserva personal; remesas conserva las suyas.
+- [x] Diez páginas ES/EN comprobadas a 390/1280 px: títulos, descripciones, preguntas frecuentes, fechas, JSON-LD e imagen compartida; sin desbordes. Las 27 pruebas del blog pasan y compilación correcta. No se comprobó indexación en Google.
+- [ ] Publicación: requiere despliegue confirmado.
+
 ## Tanda 3: comparativas y conceptos financieros
 - [x] Seis artículos ES/EN: títulos y descripciones, tres preguntas frecuentes, enlaces internos y fecha de actualización 2026-12-24, conservando direcciones y portadas.
 - [x] Doce páginas comprobadas en 390/1280 px: títulos, descripciones, preguntas frecuentes, fecha, imagen compartida y sin desbordes de página; 27 pruebas del blog pasan y compilación correcta. La vista previa emite avisos de analítica y carga diferida; no se comprobó indexación en Google.

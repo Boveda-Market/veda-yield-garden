@@ -211,6 +211,15 @@ function Body({ en }: { en: boolean }) {
         </Link>
         .
       </SofiaTip>
+  <section>
+    <h2>{en ? "Frequently asked questions" : "Preguntas frecuentes"}</h2>
+    <h3>{en ? "What are prediction markets?" : "¿Qué son los mercados de predicción?"}</h3>
+    <p>{en ? "They are markets for contracts on an event’s outcome. In Up or Down rounds, the payout depends on the correct answer under the round’s settlement rules." : "Son mercados de contratos sobre el resultado de un evento. En las rondas de Sube o Baja, el pago depende de la respuesta correcta según las reglas de cierre."}</p>
+    <h3>{en ? "Can a prediction round be liquidated before it ends?" : "¿Una ronda de predicción puede liquidarse antes de terminar?"}</h3>
+    <p>{en ? "In the rounds described here, a temporary price move does not liquidate your participation for insufficient margin. The outcome is settled at the close; an early exit depends on available prices and liquidity." : "En las rondas descritas aquí, un movimiento temporal del precio no liquida tu participación por falta de margen. El resultado se decide al cierre; salir antes depende del precio y la liquidez disponibles."}</p>
+    <h3>{en ? "Can I lose everything I put in?" : "¿Puedo perder todo lo que pongo?"}</h3>
+    <p>{en ? "Yes. An incorrect prediction can leave your contract worthless. With leverage, liquidation can also consume your margin; neither product is savings." : "Sí. Una predicción incorrecta puede dejar tu contrato sin valor. Con apalancamiento, la liquidación también puede consumir tu margen; ninguno de los dos es ahorro."}</p>
+  </section>
       <h2>{bilingual("Fuentes y alcance", "Sources and scope")}</h2>
       <ol>
         {SOURCES.map(([es, english, href]) => (

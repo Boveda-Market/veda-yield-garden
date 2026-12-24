@@ -96,10 +96,10 @@ export const POSTS = [
   {
     to: "/blog/mercados-de-prediccion-vs-apalancamiento", toEn: "/en/blog/prediction-markets-vs-leveraged-trading", date: "2026-12-15", minutes: 6, author: "research",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
-    title: "Mercados de predicción vs. trading con apalancamiento: ¿dónde está realmente el riesgo?",
-    titleEn: "Prediction Markets vs. Leveraged Trading: Where Is the Risk, Really?",
-    desc: "En los dos puedes perder todo lo que pones, pero no de la misma forma. Cómo se decide una ronda de predicción, qué es una liquidación y tres preguntas antes de elegir.",
-    descEn: "In both you can lose everything you put in, but not in the same way. How a prediction round is decided, what a liquidation is and three questions before choosing.",
+    title: "Mercados de predicción vs. apalancamiento",
+    titleEn: "Prediction Markets vs. Leveraged Trading",
+    desc: "Compara mercados de predicción y trading con apalancamiento: pagos, liquidaciones y pérdida máxima. Entiende las rondas de Doble o Nada antes de participar.",
+    descEn: "Compare prediction markets with leveraged trading: payouts, liquidations and maximum loss. Understand Bóveda Market’s Up or Down rounds before taking part.",
   },
   {
     to: "/blog/reservas-bitcoin-gobiernos-empresas-personal", toEn: "/en/blog/bitcoin-reserves-governments-companies-personal", date: "2026-12-14", minutes: 8, author: "sofia",
@@ -144,10 +144,10 @@ export const POSTS = [
   {
     to: "/blog/que-es-money-market-account-vs-bovedas-digitales", toEn: "/en/blog/what-is-a-money-market-account-vs-digital-vaults", date: "2026-12-10", minutes: 5, author: "sofia",
     category: "Ahorro", categoryEn: "Savings",
-    title: "Money Market o Money App: de dólares quietos a intereses variables desde el celular",
-    titleEn: "Money Market or Money App: From Idle Dollars to Variable Interest on Your Phone",
-    desc: "Antes, después y el puente: compara Money Market y Money Apps con bóvedas inteligentes desde $20, sin confundir intereses variables con protección bancaria.",
-    descEn: "Before, after and the bridge: compare Money Market and Money Apps with smart vaults from $20, without confusing variable interest with bank protection.",
+    title: "Qué es Money Market vs. bóvedas digitales",
+    titleEn: "What Is a Money Market Account vs. Vaults",
+    desc: "Qué es una Money Market Account y cómo se diferencia de un fondo money market y una bóveda digital. Compara intereses, acceso, mínimos y riesgos.",
+    descEn: "What is a Money Market Account? Compare bank accounts, money market funds and digital vaults by earnings, access, minimums, protection and risks.",
   },
   {
     to: "/blog/liquidez-diaria-vs-plazos-fijos", toEn: "/en/blog/daily-liquidity-vs-fixed-term-deposits", date: "2026-12-09", minutes: 6, author: "sofia",
@@ -232,10 +232,10 @@ export const POSTS = [
   {
     to: "/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales", toEn: "/en/blog/cheapest-way-to-send-money-family-digital-dollars", date: "2026-12-07", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
-    title: "La forma más barata de enviar dinero a tu familia: cómo transferir dólares digitales sin comisiones y en segundos",
-    titleEn: "The Cheapest Way to Send Money to Family: How to Transfer Digital Dollars with Zero Fees in Seconds",
-    desc: "Bancos y agencias se quedan entre 6% y 15% de cada envío: aprende a transferir dólares digitales de celular a celular sin comisión de Bóveda, al instante y con opción de generar intereses.",
-    descEn: "Banks and agencies keep 6% to 15% of each transfer: learn to send digital dollars phone to phone with no Bóveda fee, instantly, with the option to earn interest.",
+    title: "Enviar dinero barato con dólares digitales",
+    titleEn: "Cheapest Way to Send Money With USDC",
+    desc: "Aprende a enviar dólares digitales a tu familia y compara el costo total: fondeo, transferencia y conversión a moneda local. Revisa la salida con Coinbase.",
+    descEn: "Explore sending USDC to family and compare total costs: funding, transfers and conversion to local currency. Review the withdrawal route through Coinbase.",
   },
   {
     to: "/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico", toEn: "/en/blog/invest-in-stock-market-from-puerto-rico", date: "2026-12-07", minutes: 6, author: "sofia",
@@ -296,10 +296,10 @@ export const POSTS = [
   {
     to: "/blog/reserva-estrategica-bitcoin-desde-20-dolares", toEn: "/en/blog/strategic-bitcoin-reserve-start-from-20", date: "2026-12-04", minutes: 6, author: "sofia",
     category: "Bitcoin", categoryEn: "Bitcoin",
-    title: "Qué es la Reserva Estratégica de Bitcoin de EE. UU. y qué significa para tus ahorros en Puerto Rico",
-    titleEn: "What the U.S. Strategic Bitcoin Reserve Means for Everyday Savers",
-    desc: "Washington habla de un millón de bitcoins; tu familia, de proteger la quincena. Qué es la reserva, qué no es y cómo crear la tuya desde $20.",
-    descEn: "Washington talks about a million bitcoins; your family talks about protecting the paycheck. What the reserve is, what it is not, and how to start your own from $20.",
+    title: "Reserva Estratégica de Bitcoin desde $20",
+    titleEn: "Strategic Bitcoin Reserve: Start From $20",
+    desc: "Qué es la reserva de Bitcoin de EE. UU. y cómo se diferencia de tu reserva personal desde $20. Compara holdear BTC y aportar liquidez con cbBTC.",
+    descEn: "Understand the U.S. Strategic Bitcoin Reserve and how it differs from a personal reserve from $20. Compare holding BTC with providing cbBTC liquidity.",
   },
   {
     to: "/blog/retirar-bitcoin-a-cash-app", toEn: "/en/blog/withdraw-bitcoin-to-cash-app", date: "2026-12-04", minutes: 4, author: "sofia",
@@ -776,10 +776,10 @@ export const POSTS = [
   {
     to: "/blog/meteora-historia-y-como-funciona", toEn: "/en/blog/meteora-history-and-how-it-works", date: "2026-11-26", minutes: 8, author: "research",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
-    title: "Meteora: la historia y el motor detrás de la liquidez",
-    titleEn: "Meteora: the history and engine behind liquidity",
-    desc: "Una casa de cambio explica la idea. De Mercurial a Meteora: cómo funcionan sus pools, qué aportan a los traders y cómo los proveedores de liquidez cobran por asumir riesgo.",
-    descEn: "A currency exchange explains the idea. From Mercurial to Meteora: how its pools work, what traders gain and how liquidity providers earn for taking risk.",
+    title: "Meteora en Solana: cómo funciona su liquidez",
+    titleEn: "Meteora Solana Liquidity Pools Explained",
+    desc: "Qué es Meteora en Solana, cómo funciona DLMM y cómo los proveedores cobran comisiones. Conoce su historia, sus pools y su relación con Bóveda Market.",
+    descEn: "Learn how Meteora on Solana works, how DLMM pools generate trading fees and where Bóveda Market fits. Explore its history, liquidity and risks.",
   },
   {
     to: "/blog/liquidez-concentrada", toEn: "/en/blog/concentrated-liquidity", date: "2026-11-26", minutes: 7, author: "research",

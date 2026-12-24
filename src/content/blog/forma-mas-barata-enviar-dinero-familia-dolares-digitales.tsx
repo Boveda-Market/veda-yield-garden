@@ -37,6 +37,7 @@ const ES = <>
     "Tu familiar decide: retira lo que necesita a su moneda o empieza su reserva con Sofía desde $20.",
   ]} />
   <p>Para el camino de salida, mira la <Link to="/guias/retirar-coinbase">guía de retiro</Link>. Si comparas con apps locales, lee <Link to="/blog/ath-movil-o-dolares-digitales">ATH Móvil o dólares digitales</Link>, y para las comisiones de las remesas tradicionales, <Link to="/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia">enviar dinero a República Dominicana o Colombia</Link>.</p>
+  <p>Antes de guardar lo recibido, compara <Link to="/blog/ahorrar-en-bitcoin-o-dolares-digitales">Bitcoin y dólares digitales</Link> y aprende <Link to="/blog/como-boveda-genera-rendimiento-usdc">de dónde sale el rendimiento con USDC</Link>.</p>
   <h2>Preguntas frecuentes</h2>
   <h3>¿Qué necesita mi familiar para recibir?</h3>
   <p>Un celular con internet y una billetera de dólares digitales. Puede abrir la suya en Bóveda con su correo o su cuenta de Google, sin papeleo bancario.</p>
@@ -78,6 +79,7 @@ const EN = <>
     "Your relative decides: withdraw what they need to local currency or start a reserve with Sofía from $20.",
   ]} />
   <p>For the way out, see the <Link to="/en/guides/withdraw-to-coinbase">withdrawal guide</Link>. Comparing with local apps? Read <Link to="/en/blog/ath-movil-or-digital-dollars">ATH Móvil or digital dollars</Link>, and for traditional remittance fees, <Link to="/en/blog/send-money-puerto-rico-dominican-republic-colombia">sending money to the Dominican Republic or Colombia</Link>.</p>
+  <p>Before setting aside what you receive, compare <Link to="/en/blog/save-in-bitcoin-or-digital-dollars">Bitcoin and digital dollars</Link> and learn <Link to="/en/blog/how-boveda-generates-usdc-yield">where USDC yield comes from</Link>.</p>
   <h2>Frequently asked questions</h2>
   <h3>What does my relative need to receive it?</h3>
   <p>A phone with internet and a digital-dollar wallet. They can open one in Bóveda with their email or Google account, no bank paperwork.</p>
