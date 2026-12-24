@@ -4,6 +4,7 @@ export const about: Record<string, string> = {
   "Imagen ilustrativa · No representa al propietario.": "Illustrative image · Does not depict the owner.",
   "Persona trabajando de espaldas en una oficina; imagen ilustrativa.": "Person working at a desk, seen from behind; illustrative image.",
   "Por qué existe Bóveda Market": "Why Bóveda Market exists",
+  "Lee cómo funciona Bóveda Market y de dónde salen los intereses": "Read how Bóveda Market works and where earnings come from",
   "Bóveda Market nace para acercar las bóvedas digitales a personas que quieren empezar sin sentirse perdidas entre términos complicados.": "Bóveda Market was created to bring digital vaults closer to people who want to get started without getting lost in complicated terminology.",
   "Puedes conocer las bóvedas, entender cómo trabajan y revisar lo que vas a hacer antes de decidir.": "You can explore the vaults, understand how they work and review your next move before deciding.",
   "Lo que nos guía": "What guides us",

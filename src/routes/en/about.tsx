@@ -4,7 +4,7 @@ import { langLinks } from "@/lib/seo-lang";
 import { shareMeta } from "@/lib/share-meta";
 
 const title = "About Bóveda Market — Project and development";
-const description = "Learn why Bóveda Market exists, what guides it and how to contact developer @whalewatcherpro on Telegram.";
+const description = "Learn why Bóveda Market exists, how its smart vaults work and what guides it. Official contact: @bovedamarket on Telegram.";
 export const Route = createFileRoute("/en/about")({
   staticData: { sitemap: true },
   head: () => ({ meta: [
