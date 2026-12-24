@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/holdear-o-proveer-liquidez", toEn: "/en/blog/hold-or-provide-liquidity", date: "2026-12-24", minutes: 3, author: "sofia",
+    category: "Investigación y protocolos", categoryEn: "Research & protocols",
+    title: "¿Holdear o proveer liquidez? Qué conviene cuando el mercado no se decide",
+    titleEn: "Hold or provide liquidity? What makes sense when the market cannot decide",
+    desc: "Guardar tus activos o cobrar comisiones por los intercambios: compara mercados laterales, subidas, caídas y el riesgo de salir del rango.",
+    descEn: "Hold your assets or earn trading fees: compare sideways markets, rallies, declines and the risk of moving out of range.",
+  },
+  {
     to: "/blog/que-es-un-exchange-cripto-como-elegir-seguro", toEn: "/en/blog/what-is-a-crypto-exchange-how-to-choose-safe", date: "2026-12-22", minutes: 6, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "¿Qué es un exchange cripto y cómo elegir uno seguro en Latinoamérica?",

@@ -101,6 +101,7 @@ import { Route as BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRouteImpo
 import { Route as BlogGenerarInteresesConBitcoinRouteImport } from './routes/blog/generar-intereses-con-bitcoin'
 import { Route as BlogHackeoBinanceLlavesRouteImport } from './routes/blog/hackeo-binance-llaves'
 import { Route as BlogHistoria1400BitcoinInfluencerRadioRouteImport } from './routes/blog/historia-1400-bitcoin-influencer-radio'
+import { Route as BlogHoldearOProveerLiquidezRouteImport } from './routes/blog/holdear-o-proveer-liquidez'
 import { Route as BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRouteImport } from './routes/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
 import { Route as BlogLiquidezConcentradaRouteImport } from './routes/blog/liquidez-concentrada'
 import { Route as BlogLiquidezDiariaVsPlazosFijosRouteImport } from './routes/blog/liquidez-diaria-vs-plazos-fijos'
@@ -243,6 +244,7 @@ import { Route as EnBlogFromGoldReserveToBitcoinReserveRouteImport } from './rou
 import { Route as EnBlogFromMicroloansToMicroSavingsRouteImport } from './routes/en/blog/from-microloans-to-micro-savings'
 import { Route as EnBlogGoodbyeCashPuertoRicoPennyLawRouteImport } from './routes/en/blog/goodbye-cash-puerto-rico-penny-law'
 import { Route as EnBlogHighYieldSavingsPuertoRicoRouteImport } from './routes/en/blog/high-yield-savings-puerto-rico'
+import { Route as EnBlogHoldOrProvideLiquidityRouteImport } from './routes/en/blog/hold-or-provide-liquidity'
 import { Route as EnBlogHomeBitcoinMiningVsVaultRouteImport } from './routes/en/blog/home-bitcoin-mining-vs-vault'
 import { Route as EnBlogHomeBuyingAssistancePuertoRicoRouteImport } from './routes/en/blog/home-buying-assistance-puerto-rico'
 import { Route as EnBlogHowBitcoinVaultWorksRouteImport } from './routes/en/blog/how-bitcoin-vault-works'
@@ -847,6 +849,12 @@ const BlogHistoria1400BitcoinInfluencerRadioRoute =
   BlogHistoria1400BitcoinInfluencerRadioRouteImport.update({
     id: '/blog/historia-1400-bitcoin-influencer-radio',
     path: '/blog/historia-1400-bitcoin-influencer-radio',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogHoldearOProveerLiquidezRoute =
+  BlogHoldearOProveerLiquidezRouteImport.update({
+    id: '/blog/holdear-o-proveer-liquidez',
+    path: '/blog/holdear-o-proveer-liquidez',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute =
@@ -1658,6 +1666,12 @@ const EnBlogHighYieldSavingsPuertoRicoRoute =
     path: '/en/blog/high-yield-savings-puerto-rico',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogHoldOrProvideLiquidityRoute =
+  EnBlogHoldOrProvideLiquidityRouteImport.update({
+    id: '/en/blog/hold-or-provide-liquidity',
+    path: '/en/blog/hold-or-provide-liquidity',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogHomeBitcoinMiningVsVaultRoute =
   EnBlogHomeBitcoinMiningVsVaultRouteImport.update({
     id: '/en/blog/home-bitcoin-mining-vs-vault',
@@ -2309,6 +2323,7 @@ export interface FileRoutesByFullPath {
   '/blog/generar-intereses-con-bitcoin': typeof BlogGenerarInteresesConBitcoinRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/historia-1400-bitcoin-influencer-radio': typeof BlogHistoria1400BitcoinInfluencerRadioRoute
+  '/blog/holdear-o-proveer-liquidez': typeof BlogHoldearOProveerLiquidezRoute
   '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico': typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/liquidez-diaria-vs-plazos-fijos': typeof BlogLiquidezDiariaVsPlazosFijosRoute
@@ -2451,6 +2466,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/goodbye-cash-puerto-rico-penny-law': typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
+  '/en/blog/hold-or-provide-liquidity': typeof EnBlogHoldOrProvideLiquidityRoute
   '/en/blog/home-bitcoin-mining-vs-vault': typeof EnBlogHomeBitcoinMiningVsVaultRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-bitcoin-vault-works': typeof EnBlogHowBitcoinVaultWorksRoute
@@ -2641,6 +2657,7 @@ export interface FileRoutesByTo {
   '/blog/generar-intereses-con-bitcoin': typeof BlogGenerarInteresesConBitcoinRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/historia-1400-bitcoin-influencer-radio': typeof BlogHistoria1400BitcoinInfluencerRadioRoute
+  '/blog/holdear-o-proveer-liquidez': typeof BlogHoldearOProveerLiquidezRoute
   '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico': typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/liquidez-diaria-vs-plazos-fijos': typeof BlogLiquidezDiariaVsPlazosFijosRoute
@@ -2783,6 +2800,7 @@ export interface FileRoutesByTo {
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/goodbye-cash-puerto-rico-penny-law': typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
+  '/en/blog/hold-or-provide-liquidity': typeof EnBlogHoldOrProvideLiquidityRoute
   '/en/blog/home-bitcoin-mining-vs-vault': typeof EnBlogHomeBitcoinMiningVsVaultRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-bitcoin-vault-works': typeof EnBlogHowBitcoinVaultWorksRoute
@@ -2974,6 +2992,7 @@ export interface FileRoutesById {
   '/blog/generar-intereses-con-bitcoin': typeof BlogGenerarInteresesConBitcoinRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/historia-1400-bitcoin-influencer-radio': typeof BlogHistoria1400BitcoinInfluencerRadioRoute
+  '/blog/holdear-o-proveer-liquidez': typeof BlogHoldearOProveerLiquidezRoute
   '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico': typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/liquidez-diaria-vs-plazos-fijos': typeof BlogLiquidezDiariaVsPlazosFijosRoute
@@ -3116,6 +3135,7 @@ export interface FileRoutesById {
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
   '/en/blog/goodbye-cash-puerto-rico-penny-law': typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
+  '/en/blog/hold-or-provide-liquidity': typeof EnBlogHoldOrProvideLiquidityRoute
   '/en/blog/home-bitcoin-mining-vs-vault': typeof EnBlogHomeBitcoinMiningVsVaultRoute
   '/en/blog/home-buying-assistance-puerto-rico': typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   '/en/blog/how-bitcoin-vault-works': typeof EnBlogHowBitcoinVaultWorksRoute
@@ -3308,6 +3328,7 @@ export interface FileRouteTypes {
     | '/blog/generar-intereses-con-bitcoin'
     | '/blog/hackeo-binance-llaves'
     | '/blog/historia-1400-bitcoin-influencer-radio'
+    | '/blog/holdear-o-proveer-liquidez'
     | '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
     | '/blog/liquidez-concentrada'
     | '/blog/liquidez-diaria-vs-plazos-fijos'
@@ -3450,6 +3471,7 @@ export interface FileRouteTypes {
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/goodbye-cash-puerto-rico-penny-law'
     | '/en/blog/high-yield-savings-puerto-rico'
+    | '/en/blog/hold-or-provide-liquidity'
     | '/en/blog/home-bitcoin-mining-vs-vault'
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-bitcoin-vault-works'
@@ -3640,6 +3662,7 @@ export interface FileRouteTypes {
     | '/blog/generar-intereses-con-bitcoin'
     | '/blog/hackeo-binance-llaves'
     | '/blog/historia-1400-bitcoin-influencer-radio'
+    | '/blog/holdear-o-proveer-liquidez'
     | '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
     | '/blog/liquidez-concentrada'
     | '/blog/liquidez-diaria-vs-plazos-fijos'
@@ -3782,6 +3805,7 @@ export interface FileRouteTypes {
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/goodbye-cash-puerto-rico-penny-law'
     | '/en/blog/high-yield-savings-puerto-rico'
+    | '/en/blog/hold-or-provide-liquidity'
     | '/en/blog/home-bitcoin-mining-vs-vault'
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-bitcoin-vault-works'
@@ -3972,6 +3996,7 @@ export interface FileRouteTypes {
     | '/blog/generar-intereses-con-bitcoin'
     | '/blog/hackeo-binance-llaves'
     | '/blog/historia-1400-bitcoin-influencer-radio'
+    | '/blog/holdear-o-proveer-liquidez'
     | '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
     | '/blog/liquidez-concentrada'
     | '/blog/liquidez-diaria-vs-plazos-fijos'
@@ -4114,6 +4139,7 @@ export interface FileRouteTypes {
     | '/en/blog/from-microloans-to-micro-savings'
     | '/en/blog/goodbye-cash-puerto-rico-penny-law'
     | '/en/blog/high-yield-savings-puerto-rico'
+    | '/en/blog/hold-or-provide-liquidity'
     | '/en/blog/home-bitcoin-mining-vs-vault'
     | '/en/blog/home-buying-assistance-puerto-rico'
     | '/en/blog/how-bitcoin-vault-works'
@@ -4305,6 +4331,7 @@ export interface RootRouteChildren {
   BlogGenerarInteresesConBitcoinRoute: typeof BlogGenerarInteresesConBitcoinRoute
   BlogHackeoBinanceLlavesRoute: typeof BlogHackeoBinanceLlavesRoute
   BlogHistoria1400BitcoinInfluencerRadioRoute: typeof BlogHistoria1400BitcoinInfluencerRadioRoute
+  BlogHoldearOProveerLiquidezRoute: typeof BlogHoldearOProveerLiquidezRoute
   BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute: typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   BlogLiquidezConcentradaRoute: typeof BlogLiquidezConcentradaRoute
   BlogLiquidezDiariaVsPlazosFijosRoute: typeof BlogLiquidezDiariaVsPlazosFijosRoute
@@ -4447,6 +4474,7 @@ export interface RootRouteChildren {
   EnBlogFromMicroloansToMicroSavingsRoute: typeof EnBlogFromMicroloansToMicroSavingsRoute
   EnBlogGoodbyeCashPuertoRicoPennyLawRoute: typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   EnBlogHighYieldSavingsPuertoRicoRoute: typeof EnBlogHighYieldSavingsPuertoRicoRoute
+  EnBlogHoldOrProvideLiquidityRoute: typeof EnBlogHoldOrProvideLiquidityRoute
   EnBlogHomeBitcoinMiningVsVaultRoute: typeof EnBlogHomeBitcoinMiningVsVaultRoute
   EnBlogHomeBuyingAssistancePuertoRicoRoute: typeof EnBlogHomeBuyingAssistancePuertoRicoRoute
   EnBlogHowBitcoinVaultWorksRoute: typeof EnBlogHowBitcoinVaultWorksRoute
@@ -5190,6 +5218,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/historia-1400-bitcoin-influencer-radio'
       fullPath: '/blog/historia-1400-bitcoin-influencer-radio'
       preLoaderRoute: typeof BlogHistoria1400BitcoinInfluencerRadioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/holdear-o-proveer-liquidez': {
+      id: '/blog/holdear-o-proveer-liquidez'
+      path: '/blog/holdear-o-proveer-liquidez'
+      fullPath: '/blog/holdear-o-proveer-liquidez'
+      preLoaderRoute: typeof BlogHoldearOProveerLiquidezRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico': {
@@ -6186,6 +6221,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogHighYieldSavingsPuertoRicoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/hold-or-provide-liquidity': {
+      id: '/en/blog/hold-or-provide-liquidity'
+      path: '/en/blog/hold-or-provide-liquidity'
+      fullPath: '/en/blog/hold-or-provide-liquidity'
+      preLoaderRoute: typeof EnBlogHoldOrProvideLiquidityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/home-bitcoin-mining-vs-vault': {
       id: '/en/blog/home-bitcoin-mining-vs-vault'
       path: '/en/blog/home-bitcoin-mining-vs-vault'
@@ -6982,6 +7024,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogHackeoBinanceLlavesRoute: BlogHackeoBinanceLlavesRoute,
   BlogHistoria1400BitcoinInfluencerRadioRoute:
     BlogHistoria1400BitcoinInfluencerRadioRoute,
+  BlogHoldearOProveerLiquidezRoute: BlogHoldearOProveerLiquidezRoute,
   BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute:
     BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute,
   BlogLiquidezConcentradaRoute: BlogLiquidezConcentradaRoute,
@@ -7177,6 +7220,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogGoodbyeCashPuertoRicoPennyLawRoute:
     EnBlogGoodbyeCashPuertoRicoPennyLawRoute,
   EnBlogHighYieldSavingsPuertoRicoRoute: EnBlogHighYieldSavingsPuertoRicoRoute,
+  EnBlogHoldOrProvideLiquidityRoute: EnBlogHoldOrProvideLiquidityRoute,
   EnBlogHomeBitcoinMiningVsVaultRoute: EnBlogHomeBitcoinMiningVsVaultRoute,
   EnBlogHomeBuyingAssistancePuertoRicoRoute:
     EnBlogHomeBuyingAssistancePuertoRicoRoute,

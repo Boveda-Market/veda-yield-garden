@@ -365,3 +365,8 @@
 
 ## Balances siempre al día
 - [x] Regla central: lectura automática de balances tras cualquier operación firmada; velo al cerrar los avisos de retiro a Coinbase, Cash App y MoneyGram. Pruebas automáticas aprobadas; retiro real no ejecutado y publicación pendiente.
+
+## Artículo: holdear o proveer liquidez
+- [x] Artículo corto PAS ES/EN con riesgos, portada en tinta y acuarela y enlaces internos.
+- [x] Cinco pruebas del blog aprobadas; navegación blog → artículo → relacionado, portada y canonical comprobados ES celular/EN escritorio sin desbordes; compilación correcta.
+- [ ] Solicitar publicación autorizada y comprobar disponibilidad pública.
