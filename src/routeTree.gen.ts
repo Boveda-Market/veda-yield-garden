@@ -135,6 +135,7 @@ import { Route as BlogQueHacerDespuesDeGanarEnUnCasinoRouteImport } from './rout
 import { Route as BlogQuePasaConMiDineroSiBovedaDesapareceRouteImport } from './routes/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
 import { Route as BlogQuePidenParaUnPrestamoRapidoPuertoRicoRouteImport } from './routes/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
 import { Route as BlogQueSignificaScamLikelyEstafasDefiRouteImport } from './routes/blog/que-significa-scam-likely-estafas-defi'
+import { Route as BlogRegalarUnaBovedaExperienciaBitcoinRouteImport } from './routes/blog/regalar-una-boveda-experiencia-bitcoin'
 import { Route as BlogRepararCreditoGratisPuertoRicoRouteImport } from './routes/blog/reparar-credito-gratis-puerto-rico'
 import { Route as BlogReservaEstrategicaBitcoinDesde20DolaresRouteImport } from './routes/blog/reserva-estrategica-bitcoin-desde-20-dolares'
 import { Route as BlogReservasBitcoinGobiernosEmpresasPersonalRouteImport } from './routes/blog/reservas-bitcoin-gobiernos-empresas-personal'
@@ -252,6 +253,7 @@ import { Route as EnBlogEmergencyFundAt40StartingFromZeroRouteImport } from './r
 import { Route as EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRouteImport } from './routes/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars'
 import { Route as EnBlogFromGoldReserveToBitcoinReserveRouteImport } from './routes/en/blog/from-gold-reserve-to-bitcoin-reserve'
 import { Route as EnBlogFromMicroloansToMicroSavingsRouteImport } from './routes/en/blog/from-microloans-to-micro-savings'
+import { Route as EnBlogGiftAVaultBitcoinExperienceRouteImport } from './routes/en/blog/gift-a-vault-bitcoin-experience'
 import { Route as EnBlogGoodbyeCashPuertoRicoPennyLawRouteImport } from './routes/en/blog/goodbye-cash-puerto-rico-penny-law'
 import { Route as EnBlogHighYieldSavingsPuertoRicoRouteImport } from './routes/en/blog/high-yield-savings-puerto-rico'
 import { Route as EnBlogHoldOrProvideLiquidityRouteImport } from './routes/en/blog/hold-or-provide-liquidity'
@@ -1067,6 +1069,12 @@ const BlogQueSignificaScamLikelyEstafasDefiRoute =
     path: '/blog/que-significa-scam-likely-estafas-defi',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogRegalarUnaBovedaExperienciaBitcoinRoute =
+  BlogRegalarUnaBovedaExperienciaBitcoinRouteImport.update({
+    id: '/blog/regalar-una-boveda-experiencia-bitcoin',
+    path: '/blog/regalar-una-boveda-experiencia-bitcoin',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogRepararCreditoGratisPuertoRicoRoute =
   BlogRepararCreditoGratisPuertoRicoRouteImport.update({
     id: '/blog/reparar-credito-gratis-puerto-rico',
@@ -1725,6 +1733,12 @@ const EnBlogFromMicroloansToMicroSavingsRoute =
   EnBlogFromMicroloansToMicroSavingsRouteImport.update({
     id: '/en/blog/from-microloans-to-micro-savings',
     path: '/en/blog/from-microloans-to-micro-savings',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogGiftAVaultBitcoinExperienceRoute =
+  EnBlogGiftAVaultBitcoinExperienceRouteImport.update({
+    id: '/en/blog/gift-a-vault-bitcoin-experience',
+    path: '/en/blog/gift-a-vault-bitcoin-experience',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogGoodbyeCashPuertoRicoPennyLawRoute =
@@ -2454,6 +2468,7 @@ export interface FileRoutesByFullPath {
   '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   '/blog/que-piden-para-un-prestamo-rapido-puerto-rico': typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
+  '/blog/regalar-una-boveda-experiencia-bitcoin': typeof BlogRegalarUnaBovedaExperienciaBitcoinRoute
   '/blog/reparar-credito-gratis-puerto-rico': typeof BlogRepararCreditoGratisPuertoRicoRoute
   '/blog/reserva-estrategica-bitcoin-desde-20-dolares': typeof BlogReservaEstrategicaBitcoinDesde20DolaresRoute
   '/blog/reservas-bitcoin-gobiernos-empresas-personal': typeof BlogReservasBitcoinGobiernosEmpresasPersonalRoute
@@ -2571,6 +2586,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars': typeof EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRoute
   '/en/blog/from-gold-reserve-to-bitcoin-reserve': typeof EnBlogFromGoldReserveToBitcoinReserveRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
+  '/en/blog/gift-a-vault-bitcoin-experience': typeof EnBlogGiftAVaultBitcoinExperienceRoute
   '/en/blog/goodbye-cash-puerto-rico-penny-law': typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
   '/en/blog/hold-or-provide-liquidity': typeof EnBlogHoldOrProvideLiquidityRoute
@@ -2802,6 +2818,7 @@ export interface FileRoutesByTo {
   '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   '/blog/que-piden-para-un-prestamo-rapido-puerto-rico': typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
+  '/blog/regalar-una-boveda-experiencia-bitcoin': typeof BlogRegalarUnaBovedaExperienciaBitcoinRoute
   '/blog/reparar-credito-gratis-puerto-rico': typeof BlogRepararCreditoGratisPuertoRicoRoute
   '/blog/reserva-estrategica-bitcoin-desde-20-dolares': typeof BlogReservaEstrategicaBitcoinDesde20DolaresRoute
   '/blog/reservas-bitcoin-gobiernos-empresas-personal': typeof BlogReservasBitcoinGobiernosEmpresasPersonalRoute
@@ -2919,6 +2936,7 @@ export interface FileRoutesByTo {
   '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars': typeof EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRoute
   '/en/blog/from-gold-reserve-to-bitcoin-reserve': typeof EnBlogFromGoldReserveToBitcoinReserveRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
+  '/en/blog/gift-a-vault-bitcoin-experience': typeof EnBlogGiftAVaultBitcoinExperienceRoute
   '/en/blog/goodbye-cash-puerto-rico-penny-law': typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
   '/en/blog/hold-or-provide-liquidity': typeof EnBlogHoldOrProvideLiquidityRoute
@@ -3151,6 +3169,7 @@ export interface FileRoutesById {
   '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece': typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   '/blog/que-piden-para-un-prestamo-rapido-puerto-rico': typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   '/blog/que-significa-scam-likely-estafas-defi': typeof BlogQueSignificaScamLikelyEstafasDefiRoute
+  '/blog/regalar-una-boveda-experiencia-bitcoin': typeof BlogRegalarUnaBovedaExperienciaBitcoinRoute
   '/blog/reparar-credito-gratis-puerto-rico': typeof BlogRepararCreditoGratisPuertoRicoRoute
   '/blog/reserva-estrategica-bitcoin-desde-20-dolares': typeof BlogReservaEstrategicaBitcoinDesde20DolaresRoute
   '/blog/reservas-bitcoin-gobiernos-empresas-personal': typeof BlogReservasBitcoinGobiernosEmpresasPersonalRoute
@@ -3268,6 +3287,7 @@ export interface FileRoutesById {
   '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars': typeof EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRoute
   '/en/blog/from-gold-reserve-to-bitcoin-reserve': typeof EnBlogFromGoldReserveToBitcoinReserveRoute
   '/en/blog/from-microloans-to-micro-savings': typeof EnBlogFromMicroloansToMicroSavingsRoute
+  '/en/blog/gift-a-vault-bitcoin-experience': typeof EnBlogGiftAVaultBitcoinExperienceRoute
   '/en/blog/goodbye-cash-puerto-rico-penny-law': typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   '/en/blog/high-yield-savings-puerto-rico': typeof EnBlogHighYieldSavingsPuertoRicoRoute
   '/en/blog/hold-or-provide-liquidity': typeof EnBlogHoldOrProvideLiquidityRoute
@@ -3501,6 +3521,7 @@ export interface FileRouteTypes {
     | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
     | '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
     | '/blog/que-significa-scam-likely-estafas-defi'
+    | '/blog/regalar-una-boveda-experiencia-bitcoin'
     | '/blog/reparar-credito-gratis-puerto-rico'
     | '/blog/reserva-estrategica-bitcoin-desde-20-dolares'
     | '/blog/reservas-bitcoin-gobiernos-empresas-personal'
@@ -3618,6 +3639,7 @@ export interface FileRouteTypes {
     | '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars'
     | '/en/blog/from-gold-reserve-to-bitcoin-reserve'
     | '/en/blog/from-microloans-to-micro-savings'
+    | '/en/blog/gift-a-vault-bitcoin-experience'
     | '/en/blog/goodbye-cash-puerto-rico-penny-law'
     | '/en/blog/high-yield-savings-puerto-rico'
     | '/en/blog/hold-or-provide-liquidity'
@@ -3849,6 +3871,7 @@ export interface FileRouteTypes {
     | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
     | '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
     | '/blog/que-significa-scam-likely-estafas-defi'
+    | '/blog/regalar-una-boveda-experiencia-bitcoin'
     | '/blog/reparar-credito-gratis-puerto-rico'
     | '/blog/reserva-estrategica-bitcoin-desde-20-dolares'
     | '/blog/reservas-bitcoin-gobiernos-empresas-personal'
@@ -3966,6 +3989,7 @@ export interface FileRouteTypes {
     | '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars'
     | '/en/blog/from-gold-reserve-to-bitcoin-reserve'
     | '/en/blog/from-microloans-to-micro-savings'
+    | '/en/blog/gift-a-vault-bitcoin-experience'
     | '/en/blog/goodbye-cash-puerto-rico-penny-law'
     | '/en/blog/high-yield-savings-puerto-rico'
     | '/en/blog/hold-or-provide-liquidity'
@@ -4197,6 +4221,7 @@ export interface FileRouteTypes {
     | '/blog/que-pasa-con-mi-dinero-si-boveda-desaparece'
     | '/blog/que-piden-para-un-prestamo-rapido-puerto-rico'
     | '/blog/que-significa-scam-likely-estafas-defi'
+    | '/blog/regalar-una-boveda-experiencia-bitcoin'
     | '/blog/reparar-credito-gratis-puerto-rico'
     | '/blog/reserva-estrategica-bitcoin-desde-20-dolares'
     | '/blog/reservas-bitcoin-gobiernos-empresas-personal'
@@ -4314,6 +4339,7 @@ export interface FileRouteTypes {
     | '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars'
     | '/en/blog/from-gold-reserve-to-bitcoin-reserve'
     | '/en/blog/from-microloans-to-micro-savings'
+    | '/en/blog/gift-a-vault-bitcoin-experience'
     | '/en/blog/goodbye-cash-puerto-rico-penny-law'
     | '/en/blog/high-yield-savings-puerto-rico'
     | '/en/blog/hold-or-provide-liquidity'
@@ -4546,6 +4572,7 @@ export interface RootRouteChildren {
   BlogQuePasaConMiDineroSiBovedaDesapareceRoute: typeof BlogQuePasaConMiDineroSiBovedaDesapareceRoute
   BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute: typeof BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute
   BlogQueSignificaScamLikelyEstafasDefiRoute: typeof BlogQueSignificaScamLikelyEstafasDefiRoute
+  BlogRegalarUnaBovedaExperienciaBitcoinRoute: typeof BlogRegalarUnaBovedaExperienciaBitcoinRoute
   BlogRepararCreditoGratisPuertoRicoRoute: typeof BlogRepararCreditoGratisPuertoRicoRoute
   BlogReservaEstrategicaBitcoinDesde20DolaresRoute: typeof BlogReservaEstrategicaBitcoinDesde20DolaresRoute
   BlogReservasBitcoinGobiernosEmpresasPersonalRoute: typeof BlogReservasBitcoinGobiernosEmpresasPersonalRoute
@@ -4663,6 +4690,7 @@ export interface RootRouteChildren {
   EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRoute: typeof EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRoute
   EnBlogFromGoldReserveToBitcoinReserveRoute: typeof EnBlogFromGoldReserveToBitcoinReserveRoute
   EnBlogFromMicroloansToMicroSavingsRoute: typeof EnBlogFromMicroloansToMicroSavingsRoute
+  EnBlogGiftAVaultBitcoinExperienceRoute: typeof EnBlogGiftAVaultBitcoinExperienceRoute
   EnBlogGoodbyeCashPuertoRicoPennyLawRoute: typeof EnBlogGoodbyeCashPuertoRicoPennyLawRoute
   EnBlogHighYieldSavingsPuertoRicoRoute: typeof EnBlogHighYieldSavingsPuertoRicoRoute
   EnBlogHoldOrProvideLiquidityRoute: typeof EnBlogHoldOrProvideLiquidityRoute
@@ -5653,6 +5681,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogQueSignificaScamLikelyEstafasDefiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/regalar-una-boveda-experiencia-bitcoin': {
+      id: '/blog/regalar-una-boveda-experiencia-bitcoin'
+      path: '/blog/regalar-una-boveda-experiencia-bitcoin'
+      fullPath: '/blog/regalar-una-boveda-experiencia-bitcoin'
+      preLoaderRoute: typeof BlogRegalarUnaBovedaExperienciaBitcoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/reparar-credito-gratis-puerto-rico': {
       id: '/blog/reparar-credito-gratis-puerto-rico'
       path: '/blog/reparar-credito-gratis-puerto-rico'
@@ -6470,6 +6505,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/from-microloans-to-micro-savings'
       fullPath: '/en/blog/from-microloans-to-micro-savings'
       preLoaderRoute: typeof EnBlogFromMicroloansToMicroSavingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/gift-a-vault-bitcoin-experience': {
+      id: '/en/blog/gift-a-vault-bitcoin-experience'
+      path: '/en/blog/gift-a-vault-bitcoin-experience'
+      fullPath: '/en/blog/gift-a-vault-bitcoin-experience'
+      preLoaderRoute: typeof EnBlogGiftAVaultBitcoinExperienceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/goodbye-cash-puerto-rico-penny-law': {
@@ -7371,6 +7413,8 @@ const rootRouteChildren: RootRouteChildren = {
     BlogQuePidenParaUnPrestamoRapidoPuertoRicoRoute,
   BlogQueSignificaScamLikelyEstafasDefiRoute:
     BlogQueSignificaScamLikelyEstafasDefiRoute,
+  BlogRegalarUnaBovedaExperienciaBitcoinRoute:
+    BlogRegalarUnaBovedaExperienciaBitcoinRoute,
   BlogRepararCreditoGratisPuertoRicoRoute:
     BlogRepararCreditoGratisPuertoRicoRoute,
   BlogReservaEstrategicaBitcoinDesde20DolaresRoute:
@@ -7525,6 +7569,8 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogFromGoldReserveToBitcoinReserveRoute,
   EnBlogFromMicroloansToMicroSavingsRoute:
     EnBlogFromMicroloansToMicroSavingsRoute,
+  EnBlogGiftAVaultBitcoinExperienceRoute:
+    EnBlogGiftAVaultBitcoinExperienceRoute,
   EnBlogGoodbyeCashPuertoRicoPennyLawRoute:
     EnBlogGoodbyeCashPuertoRicoPennyLawRoute,
   EnBlogHighYieldSavingsPuertoRicoRoute: EnBlogHighYieldSavingsPuertoRicoRoute,

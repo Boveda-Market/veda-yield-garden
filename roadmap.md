@@ -1,5 +1,10 @@
 # Roadmap
 
+## Regalar una bóveda como experiencia
+- [x] Artículo emocional bilingüe con portada ilustrada, metadatos y enlaces internos.
+- [x] Cuatro comprobaciones ES/EN a 390/1280 px: portada cargada, título, canonical, preguntas, enlaces y sin desbordes; seis pruebas del blog pasan y compilación correcta.
+- [ ] Publicación e indexación: requieren despliegue y comprobación posterior en Google.
+
 ## Artículo: acciones tokenizadas y oro digital
 - [x] Artículo bilingüe con portada, tabla, riesgos, preguntas frecuentes y enlaces internos; datos de xStocks y GLDx contrastados con el emisor.
 - [ ] Publicación: requiere despliegue confirmado.

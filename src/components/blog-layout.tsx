@@ -22,6 +22,15 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    cover: COVERS.giftexperience,
+    to: "/blog/regalar-una-boveda-experiencia-bitcoin", toEn: "/en/blog/gift-a-vault-bitcoin-experience", date: "2026-12-24", minutes: 3, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "Regalar experiencias: una bóveda con propósito",
+    titleEn: "Experience gifts: a vault with purpose",
+    desc: "Regala una experiencia con una tarjeta digital desde $10 más costos de red. El regalo espera en dólares; al reclamarlo, tu ser querido puede abrir su Bóveda Bitcoin.",
+    descEn: "Give an experience with a digital gift card from $10 plus network costs. The gift waits in digital dollars; once claimed, your recipient can open a Bitcoin Vault.",
+  },
+  {
     cover: COVERS.tokenizedassets,
     to: "/blog/acciones-tokenizadas-y-oro-digital", toEn: "/en/blog/tokenized-stocks-and-gold-explained", date: "2026-12-24", minutes: 4, author: "sofia",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
