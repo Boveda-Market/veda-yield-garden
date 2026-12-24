@@ -33,6 +33,11 @@ export function dlmmRange(activeId: number, moved: number, halfWidth = DLMM_HALF
   return { min: center - halfWidth, max: center + halfWidth };
 }
 
+/** New NVIDIA positions use 15 bins per side (31 inclusive); other vaults keep 69. */
+export function dlmmOpeningRange(activeId: number, moved: number, vaultId: string) {
+  return dlmmRange(activeId, moved, vaultId === "nvda" ? 15 : DLMM_HALF_WIDTH);
+}
+
 /** Percent tolerance for the active bin to drift between quote and execution: expected move plus 3 bins. */
 export function dlmmSlippagePct(moved: number, binStep: number) {
   return (moved + 3) * binStep / 100;

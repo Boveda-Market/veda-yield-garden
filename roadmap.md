@@ -1,3 +1,8 @@
+## Rango de apertura NVIDIA
+- [x] Apertura NVIDIA con 15 bins por lado (31 incluyendo el central); otras bóvedas y rebalanceo sin cambios.
+- [x] 48 pruebas de rango, acceso NVIDIA y rebalanceo pasan; compilación correcta. Sin mover fondos.
+- [ ] Apertura real tras publicar: requiere autorización y sesión del usuario.
+
 # Roadmap
 
 ## Atrás después de Coinbase

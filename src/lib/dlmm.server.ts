@@ -16,7 +16,7 @@ import { rebalanceGainsUsd } from "@/lib/autopilot";
 import { strategyFeesMicro, strategyCompanionWorthIt } from "@/lib/strategy-autopilot";
 import { compoundSpendValid, type CompoundInput, type CompoundResult } from "@/lib/compound";
 import type { RebalanceResult } from "@/lib/dlmm";
-import { dlmmRange, dlmmSlippagePct, binsMoved, rebalanceSwapPlan, feesToTokenSwapPlan, autopilotSlippageBps, DLMM_MIN_SOL_LAMPORTS, DLMM_MAX_SWAP_IMPACT_PCT, DLMM_EXIT_MIN_PCT } from "@/lib/dlmm";
+import { dlmmOpeningRange, dlmmSlippagePct, binsMoved, rebalanceSwapPlan, feesToTokenSwapPlan, autopilotSlippageBps, DLMM_MIN_SOL_LAMPORTS, DLMM_MAX_SWAP_IMPACT_PCT, DLMM_EXIT_MIN_PCT } from "@/lib/dlmm";
 
 type Sdk = Awaited<ReturnType<typeof loadDlmmSdk>>;
 type Pool = Awaited<ReturnType<Sdk["DLMM"]["create"]>>;
@@ -201,7 +201,7 @@ export async function simulateDlmmDeposit(connection: Connection, input: Simulat
       if (active + moved < minBinId || active + moved >= maxBinId || active < minBinId) return { ...result(false, "Tu bóveda está fuera de la zona de ganancias; primero la recentramos."), outOfRange: true };
     } else {
       // Only use bin arrays that already exist: creating new ones costs non-refundable rent.
-      const wanted = dlmmRange(active, moved);
+      const wanted = dlmmOpeningRange(active, moved, config.id);
       const lowIdx = sdk.binIdToBinArrayIndex(new BN(wanted.min)).toNumber(), highIdx = sdk.binIdToBinArrayIndex(new BN(wanted.max)).toNumber();
       const indexes = Array.from({ length: highIdx - lowIdx + 1 }, (_, i) => lowIdx + i);
       const arrays = await connection.getMultipleAccountsInfo(indexes.map((i) => sdk.deriveBinArray(pool.pubkey, new BN(i), pool.program.programId)[0]));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { binsMoved, dlmmRange, dlmmSlippagePct, DLMM_HALF_WIDTH } from "./dlmm";
+import { binsMoved, dlmmRange, dlmmOpeningRange, dlmmSlippagePct, DLMM_HALF_WIDTH } from "./dlmm";
 import { bestUpgrade } from "./migrate";
 import { refillLamports } from "./gas-refill";
 
@@ -8,6 +8,16 @@ describe("range vault rules", () => {
     expect(dlmmRange(-1485, 2)).toEqual({ min: -1517, max: -1449 });
     const r = dlmmRange(0, 0);
     expect(r.max - r.min + 1).toBe(2 * DLMM_HALF_WIDTH + 1);
+  });
+  it("opens NVIDIA with 15 bins per side, 31 inclusive, centred after the swap", () => {
+    const r = dlmmOpeningRange(-1485, 2, "nvda");
+    expect(r).toEqual({ min: -1498, max: -1468 });
+    expect(r.max - r.min + 1).toBe(31);
+  });
+  it.each(["btc", "trump", "gta6", "dcty"])("keeps %s at 69 opening bins", (id) => {
+    const r = dlmmOpeningRange(-1485, 2, id);
+    expect(r).toEqual({ min: -1517, max: -1449 });
+    expect(r.max - r.min + 1).toBe(69);
   });
   it("counts whole bins moved at 0.8% steps", () => {
     expect(binsMoved(1, 1.008, 80)).toBe(1);
