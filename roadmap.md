@@ -3,7 +3,7 @@
 ## Tanda 2 (primera parte): SEO de exchange, rendimiento con Bitcoin y convertir Bitcoin a dólares
 - [x] Títulos y descripciones ES/EN, subtítulos orientados a búsquedas, enlaces internos, tres preguntas frecuentes y fecha de actualización 2026-12-24 en los tres artículos.
 - [ ] Publicación: requiere despliegue confirmado.
-- [ ] Resto de la Tanda 2: retirar Bitcoin a Cash App, dólar a peso colombiano, ahorrar en Bitcoin o dólares digitales y mínimo para empezar (propuesta pendiente de aprobación).
+- [x] Resto de la Tanda 2 aplicado ES/EN: mínimo para invertir en Bitcoin, Bitcoin vs. dólares digitales y dólar a peso colombiano. Retirar Bitcoin a Cash App queda sin optimizar por decisión aprobada (método no visible en Retirar).
 
 ## Tanda 1 (segunda parte): SEO de cuatro artículos centrales
 - [x] Títulos y descripciones ES/EN para Pool de liquidez, Autocustodia, Meteora DLMM vs. Bóveda y Liquidez concentrada; tres preguntas frecuentes añadidas en los tres que no las tenían; fecha de actualización 2026-12-24.
