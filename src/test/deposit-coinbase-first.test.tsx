@@ -69,17 +69,17 @@ describe("deposit USDC sheet", () => {
     expect(screen.queryByText("Añade $23.92 a tu billetera")).not.toBeInTheDocument();
     expect(window.open).not.toHaveBeenCalled();
   });
-  it("quotes the intent with $0.59 available and sends the reserve plus cushion to Coinbase", async () => {
+  it("quotes the intent with $0.59 available and sends only the rounded shortfall to Coinbase", async () => {
     const vault = VAULTS.find((v) => v.id === "btc")!;
     vi.mocked(getRealWallet).mockResolvedValueOnce({ success: true, data: { sol: "0", usdc: "0.59" } } as Awaited<ReturnType<typeof getRealWallet>>);
     vi.mocked(startCoinbaseBuy).mockClear();
     render(<FirstDepositSteps vault={vault} amount="5" available={590_000n} reserve={3_800_000n} setAmount={vi.fn()} onClose={vi.fn()} />);
     expect(screen.getByText("$8.80", { exact: true })).toBeVisible();
-    expect(screen.getByText("$11.00", { exact: true })).toBeVisible();
+    expect(screen.getByText("$9.00", { exact: true })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: /^Continuar$/ }));
     fireEvent.click(await screen.findByRole("button", { name: /^Coinbase.*Recomendado/ }));
     await screen.findByRole("alert");
-    expect(startCoinbaseBuy).toHaveBeenCalledExactlyOnceWith({ data: { wallet: "W1", asset: "USDC", origin: window.location.origin, amountUsd: 11 } });
+    expect(startCoinbaseBuy).toHaveBeenCalledExactlyOnceWith({ data: { wallet: "W1", asset: "USDC", origin: window.location.origin, amountUsd: 9 } });
   });
   it("Back returns to all methods, preserves Venmo and reopens the same address without creating or cancelling an order", async () => {
     incoming.pending = true;

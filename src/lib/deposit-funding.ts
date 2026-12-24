@@ -10,9 +10,9 @@ export function depositPortion(available: bigint, reserve: bigint, percent: bigi
 export function depositFunding(wanted: bigint, reserve: bigint, available: bigint) {
   const total = wanted + (reserve > 0n ? reserve : 0n);
   const missing = total > available ? total - available : 0n;
-  const cushion = missing === 0n ? 0n : missing / 10n > 2_000_000n ? missing / 10n : 2_000_000n;
-  const buy = missing === 0n ? 0n : ((missing + cushion + 999_999n) / 1_000_000n) * 1_000_000n;
-  return { total, missing, cushion, buy };
+  // Round only the missing dollars upward; never add a fixed or percentage buffer.
+  const buy = ((missing + 999_999n) / 1_000_000n) * 1_000_000n;
+  return { total, missing, buy };
 }
 
 /** Only the Coinbase return may absorb a larger shortfall, within the user's reviewed upper limit. */

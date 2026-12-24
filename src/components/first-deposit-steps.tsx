@@ -62,7 +62,7 @@ export function FirstDepositSteps({ vault, amount, setAmount, reserve = 0n, avai
         {funding && <div className="flex justify-between font-semibold"><dt>{t("Sugerido para Coinbase")}</dt><dd>{usd(funding.buy)}</dd></div>}
       </dl>}
       <div className="grid gap-1 text-xs leading-4 text-muted-foreground">
-        <p>{t("Incluye un margen para cargos variables. El depósito puede ser un poco menor; lo que sobre queda en Billetera.")}</p>
+        <p>{t("Los montos son estimados y puedes recibir un poco menos. Redondeamos al dólar entero; lo que sobre queda en Billetera.")}</p>
         <p>{t("Al recibir tus USDC de Coinbase, continuaremos con la reserva y la apertura de tu bóveda, hasta el monto elegido. Tu billetera mantiene las aprobaciones de seguridad.")}</p>
       </div>
     </>

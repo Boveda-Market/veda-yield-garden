@@ -81,7 +81,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
         if (resumePlay) saveResumePlay({ ...resumePlay, baseline: before.usdc.toString() });
         // Always USDC in US dollars (never SOL); the network reserve refills from USDC.
         const buyMicro = fundingTotalMicro != null ? depositFunding(fundingTotalMicro, 0n, before.usdc).buy : needMicro;
-        if (buyMicro != null && buyMicro > 5_000_000_000n) throw new Error(t("El total con reserva y margen supera el máximo de Coinbase. Reduce el monto del depósito."));
+        if (buyMicro != null && buyMicro > 5_000_000_000n) throw new Error(t("El monto sugerido supera el máximo de Coinbase. Reduce el monto del depósito."));
         const r = await cbBuy({ data: { wallet: address ?? "", asset: "USDC", origin: window.location.origin, ...(buyMicro && buyMicro > 0n ? { amountUsd: Number(buyMicro) / 1e6 } : {}) } });
         if (!mountedRef.current) return;
         if (!r.success) throw new Error(r.error);

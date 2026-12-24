@@ -19,12 +19,12 @@ describe("deposit percentages after the operations reserve", () => {
   });
 });
 describe("Coinbase deposit funding", () => {
-  it("quotes $5 plus $3.80 reserve less the existing $0.59, with a $2 cushion rounded up", () => {
-    expect(depositFunding(5_000_000n, 3_800_000n, 590_000n)).toEqual({ total: 8_800_000n, missing: 8_210_000n, cushion: 2_000_000n, buy: 11_000_000n });
+  it("rounds the missing deposit plus reserve upward without an extra buffer", () => {
+    expect(depositFunding(5_000_000n, 3_800_000n, 590_000n)).toEqual({ total: 8_800_000n, missing: 8_210_000n, buy: 9_000_000n });
   });
-  it("uses ten percent for larger shortfalls", () => { expect(depositFunding(50_000_000n, 0n, 0n).buy).toBe(55_000_000n); });
+  it.each([[3_000_000n, 3_000_000n], [3_380_000n, 4_000_000n], [3_000_001n, 4_000_000n], [50_000_000n, 50_000_000n]])("rounds missing %s micro-dollars to %s without a percentage buffer", (missing, expected) => { expect(depositFunding(missing, 0n, 0n).buy).toBe(expected); });
   it("adds no cushion when the wallet already covers both amounts", () => { expect(depositFunding(5_000_000n, 0n, 6_000_000n).buy).toBe(0n); });
-  it("only buys the missing amount, including reserve when the deposit itself is covered", () => { expect(depositFunding(10_000_000n, 3_800_000n, 10_000_000n).buy).toBe(6_000_000n); });
+  it("only buys the missing amount, including reserve when the deposit itself is covered", () => { expect(depositFunding(10_000_000n, 3_800_000n, 10_000_000n).buy).toBe(4_000_000n); });
   it("never deposits above the chosen amount and leaves excess available", () => { expect(fundedDeposit(5_000_000n, 11_000_000n, 3_800_000n)).toBe(5_000_000n); });
   it("absorbs variable charges by lowering the deposit without buying again", () => { expect(fundedDeposit(5_000_000n, 8_500_000n, 3_800_000n)).toBe(4_700_000n); });
   it("cannot pay reserve when that would leave less than the minimum", () => { expect(fundedDeposit(5_000_000n, 4_299_999n, 3_800_000n)).toBeNull(); expect(fundedDeposit(5_000_000n, 4_300_000n, 3_800_000n)).toBe(500_000n); });

@@ -1,3 +1,8 @@
+## Redondeo de Coinbase sin margen extra
+- [x] Redondear solo el faltante hacia arriba al dólar entero, sin colchón fijo ni porcentual.
+- [x] Nota ES/EN: montos estimados, posible recepción menor y sobrante disponible.
+- [x] 36 pruebas aprobadas: dólares exactos, fracciones, saldo existente, reserva y monto enviado a Coinbase. Compilación correcta; sin compras ni firmas.
+
 ## Depósito adicional tras Coinbase
 - [x] Reintentar la lectura temporal de la bóveda con límite, sin repetir pagos ni firmas.
 - [x] Mostrar «Añadiendo fondos a tu bóveda…» y etapas de depósito adicional en ES/EN.
