@@ -94,6 +94,17 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
       if (signAbortRef.current === controller) signAbortRef.current = null;
     });
   }
+  /** The embedded wallet shows no prompt, so a signature that timed out was never sent: sign freshly prepared bytes once before asking for a tap. */
+  async function signPatiently(first: string, again: () => Promise<string | null>): Promise<string> {
+    const bytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    try { return await signWithStages(bytes(first)); }
+    catch (error) {
+      if (!(error instanceof Error) || error.name !== "SignTimeout" || session.externalWallet) throw error;
+      const next = await again().catch(() => null);
+      if (!next) throw error;
+      return signWithStages(bytes(next));
+    }
+  }
   function signErrorText(error: unknown, fallback: string, suffix: string): string {
     if (error instanceof Error && (error.name === "SignTimeout" || error.name === "SignerNotReady")) return `${t(error.message)}${suffix}`;
     if (error instanceof Error && error.name === "SendTimeout") return t(error.message);
@@ -137,10 +148,20 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
     // The final reserve price must still leave the minimum BEFORE signing the refill.
     if (balance < BigInt(r.chargeMicro) + 500_000n) { setStep("error"); setMessage(t("El saldo recibido no alcanza para la reserva y el depósito mínimo. No hemos cobrado la reserva.")); return null; }
     let sig: string;
-    try { sig = await signWithStages(Uint8Array.from(atob(r.transaction), (c) => c.charCodeAt(0))); }
+    // The reserve really signed: the first preparation, or the fresh one after a signature that timed out.
+    let paid = r;
+    try {
+      sig = await signPatiently(r.transaction, async () => {
+        const next = await prepareGas({ data: base });
+        // Same guard as the first attempt: the refreshed price must still leave the minimum deposit.
+        if (!next.success || !next.transaction || balance < BigInt(next.chargeMicro) + 500_000n) return null;
+        paid = next;
+        return next.transaction;
+      });
+    }
     catch (error) { console.error("[pilot-deposit] activation", error instanceof Error ? error.message.slice(0, 160) : ""); setStep("error"); setMessage(signErrorText(error, "No se completó la aprobación.", ` ${t("No se movió dinero.")}`)); return null; }
     let reserveConfirmed = false;
-    setCharge({ feeMicro: 0n, reserveMicro: BigInt(r.chargeMicro) }); setActivated(true); paidRef.current = true;
+    setCharge({ feeMicro: 0n, reserveMicro: BigInt(paid.chargeMicro) }); setActivated(true); paidRef.current = true;
     for (let attempt = 0; attempt < CONFIRMATION_ATTEMPTS; attempt++) {
       const next = await readSent(sig);
       if (next === "failed") { setActivated(false); paidRef.current = false; setCharge(null); setStep("error"); setMessage(t("La red rechazó la activación. Tu dinero sigue en tu billetera.")); return null; }
@@ -151,7 +172,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
     }
     if (!reserveConfirmed) { setStep("error"); setMessage(t("La confirmación tarda más de lo habitual. Revisa tu billetera antes de intentarlo otra vez.")); return null; }
     // The price can move between the quote and the signed refill: fit to what was really charged, never to the earlier estimate.
-    const total = BigInt(r.chargeMicro);
+    const total = BigInt(paid.chargeMicro);
     const fit = balance - total < wanted ? (balance - total > 0n ? balance - total : 0n) : wanted;
     setCharge({ feeMicro: 0n, reserveMicro: total }); setActivated(true); paidRef.current = true;
     void queryClient.invalidateQueries({ queryKey: ["real-solana", walletAddress] }, { cancelRefetch: false });
@@ -307,7 +328,16 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
       depositedPosition.current = prepared.prepared.position;
       setStep("signing");
       let sig: string;
-      try { sig = await signWithStages(Uint8Array.from(atob(prepared.prepared.transaction), (c) => c.charCodeAt(0))); }
+      try {
+        sig = await signPatiently(prepared.prepared.transaction, async () => {
+          setStep("preparing");
+          const next = await simulate();
+          if (!next.success || !next.prepared) return null;
+          depositedPosition.current = next.prepared.position;
+          setStep("signing");
+          return next.prepared.transaction;
+        });
+      }
       catch (error) {
         const detail = error instanceof Error ? error.message.slice(0, 160) : "";
         console.error("[pilot-deposit] wallet", detail);

@@ -581,5 +581,17 @@ describe("selectable Real deposit review", () => {
     fireEvent.click(screen.getByRole("button", { name: /depositar/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent("La billetera tardó demasiado en responder.");
     expect(mocks.status).not.toHaveBeenCalled();
+    // One quiet second attempt with a fresh preparation, then it stops and asks.
+    expect(mocks.prepare).toHaveBeenCalledTimes(2);
+    expect(mocks.sign).toHaveBeenCalledTimes(2);
+  });
+  it("signs a freshly prepared deposit on its own when the first signature timed out", async () => {
+    mocks.prepare.mockResolvedValueOnce({ success: true, prepared: { transaction: "AQID" } }).mockResolvedValueOnce({ success: true, prepared: { transaction: "BAUG" } });
+    mocks.sign.mockRejectedValueOnce(Object.assign(new Error("La billetera tardó demasiado en responder. Inténtalo de nuevo."), { name: "SignTimeout" })).mockResolvedValueOnce("signature");
+    render(<PilotDeposit vaultId="btc" amount="2" onBusyChange={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /depositar/i }));
+    expect(await screen.findByText("Depósito confirmado en la red (confirmado).")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(mocks.sign.mock.calls.map((c) => [...(c[0] as Uint8Array)])).toEqual([[1, 2, 3], [4, 5, 6]]);
   });
 });

@@ -24,6 +24,7 @@ describe("tracking a sent operation", () => {
   it("retries the exact transient pool read but not ownership, locks or insufficient balance", () => {
     const pool = { success: false, stage: "pool", message: "No se pudo preparar el depósito en esta bóveda. No se firmó ni envió nada." };
     expect(transientPreparation(pool)).toBe(true);
+    expect(transientPreparation({ success: false, stage: "pool", message: "No se pudo completar esta etapa de la simulación. No se firmó ni envió ninguna transacción." })).toBe(true);
     expect(transientPreparation({ ...pool, availableMicro: "1" })).toBe(false);
     expect(transientPreparation({ ...pool, outOfRange: true })).toBe(false);
     expect(transientPreparation({ ...pool, existingPosition: "other" })).toBe(false);

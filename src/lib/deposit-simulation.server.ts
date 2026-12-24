@@ -2,6 +2,7 @@ import BN from "bn.js";
 import { Buffer } from "buffer";
 import { z } from "zod";
 import { ComputeBudgetProgram, Keypair, PublicKey, SystemProgram, SystemInstruction, TransactionInstruction, TransactionMessage, VersionedTransaction } from "@solana/web3.js";
+import { spendableBalance } from "@/lib/token-balance.server";
 import { getAssociatedTokenAddressSync, getAccount, TOKEN_PROGRAM_ID, AccountLayout, NATIVE_MINT, createAssociatedTokenAccountIdempotentInstruction, createTransferCheckedInstruction } from "@solana/spl-token";
 import { FEE_WALLET } from "@/lib/fees";
 import { CpAmm, derivePositionAddress, cpAmmCoder } from "@meteora-ag/cp-amm-sdk/dist/index.js";
@@ -57,8 +58,9 @@ export async function simulateDeposit(apiKey: string, input: SimulationInput, op
     // Extension-adjusted transfer amounts are not yet independently verified.
     if (pool.tokenAFlag !== 0 || pool.tokenBFlag !== 0) return result(false, "Este pool utiliza Token-2022; la simulación queda pendiente de validar sus extensiones.");
     const source = getAssociatedTokenAddressSync(usdc, owner);
-    const balance = await getAccount(connection, source).catch(() => null);
-    if (!balance || balance.amount < amounts.gross) return { ...result(false, "Tu saldo en dólares no alcanza para este depósito."), availableMicro: (balance?.amount ?? 0n).toString() };
+    // A failed read is not a shortfall: it throws and is reported as a temporary failure the app retries.
+    const balance = await spendableBalance(connection, source);
+    if (balance < amounts.gross) return { ...result(false, "Tu saldo en dólares no alcanza para este depósito."), availableMicro: balance.toString() };
 
     // Meteora opens a position account, NFT mint and NFT account (~0.0099 SOL
     // refundable rent) plus temporary token accounts and network fees.
@@ -160,7 +162,7 @@ export async function simulateDeposit(apiKey: string, input: SimulationInput, op
     }
     if (sourceAccount?.owner === TOKEN_PROGRAM_ID.toBase58() && sourceAccount.data[0]) {
       const decoded = AccountLayout.decode(Buffer.from(sourceAccount.data[0], "base64"));
-      feeVerified = feeReceived && decoded.mint.equals(usdc) && decoded.owner.equals(owner) && decoded.amount >= balance.amount - amounts.gross && decoded.amount <= balance.amount;
+      feeVerified = feeReceived && decoded.mint.equals(usdc) && decoded.owner.equals(owner) && decoded.amount >= balance - amounts.gross && decoded.amount <= balance;
     }
     if (positionAccount?.data[0]) {
       const state = cpAmmCoder.accounts.decode("Position", Buffer.from(positionAccount.data[0], "base64"));

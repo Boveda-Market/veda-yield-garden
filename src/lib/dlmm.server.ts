@@ -1,6 +1,7 @@
 import BN from "bn.js";
 import { Buffer } from "buffer";
 import { ComputeBudgetProgram, Keypair, PublicKey, TransactionMessage, VersionedTransaction, type AccountInfo, type AddressLookupTableAccount, type Connection, TransactionInstruction } from "@solana/web3.js";
+import { spendableBalance } from "@/lib/token-balance.server";
 import { AccountLayout, ExtensionType, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID, createAssociatedTokenAccountIdempotentInstruction, createTransferCheckedInstruction, getAccount, getAssociatedTokenAddressSync, getExtensionTypes, getMint, getExtensionData, type Mint } from "@solana/spl-token";
 import { loadDlmmSdk } from "@/lib/dlmm-sdk.server";
 import { ALL_POOLS, USDC_MINT, tokenAmount, type ChainPoolConfig, type ChainPosition } from "@/lib/solana-data";
@@ -164,8 +165,9 @@ export async function simulateDlmmDeposit(connection: Connection, input: Simulat
     const { sdk, pool } = opened;
     const owner = new PublicKey(input.wallet), usdc = new PublicKey(USDC_MINT), mintX = new PublicKey(config.mint);
     const source = getAssociatedTokenAddressSync(usdc, owner), tokenX = xAta(config, owner);
-    const balance = await getAccount(connection, source).catch(() => null);
-    if (!balance || balance.amount < amounts.gross) return { ...result(false, "Tu saldo en dólares no alcanza para este depósito."), availableMicro: (balance?.amount ?? 0n).toString() };
+    // A failed read is not a shortfall: it throws and is reported as a temporary failure the app retries.
+    const balance = await spendableBalance(connection, source);
+    if (balance < amounts.gross) return { ...result(false, "Tu saldo en dólares no alcanza para este depósito."), availableMicro: balance.toString() };
     let existing: Awaited<ReturnType<typeof ownedPosition>> = null;
     if (input.position) {
       existing = await ownedPosition(connection, sdk, pool, owner, new PublicKey(input.position));
@@ -250,7 +252,7 @@ export async function simulateDlmmDeposit(connection: Connection, input: Simulat
     const [sourceAccount, positionAccount, feeAccount, ownerAccount] = simulated.value.accounts ?? [];
     const feeReceived = amounts.fee === 0n || tokenBalance(feeAccount, usdc, feeOwner) - (feeBefore ?? 0n) === amounts.fee;
     const after = tokenBalance(sourceAccount, usdc, owner);
-    const feeVerified = feeReceived && after >= balance.amount - amounts.gross && after <= balance.amount;
+    const feeVerified = feeReceived && after >= balance - amounts.gross && after <= balance;
     let positionVerified = false, rent = 0n;
     if (positionAccount?.data[0] && positionAccount.owner === pool.program.programId.toBase58()) {
       const state = sdk.wrapPosition(pool.program, positionAddress, { data: Buffer.from(positionAccount.data[0], "base64"), owner: pool.program.programId, lamports: positionAccount.lamports, executable: false } as AccountInfo<Buffer>);

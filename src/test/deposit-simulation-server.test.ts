@@ -144,6 +144,14 @@ describe("unsigned composed deposit simulation", () => {
     expect(result.net).toBe("5000");
     expect(mocks.connection.sendRawTransaction).not.toHaveBeenCalled();
   });
+  it("reports a failed balance read as a temporary failure, never as missing funds", async () => {
+    mocks.getAccount.mockRejectedValue(new Error("429 Too Many Requests"));
+    const result = await simulateDeposit("test-credential", { wallet, vaultId: "met", amount: "1" }, { preparePilot: true });
+    expect(result).toMatchObject({ success: false, stage: "pool" });
+    expect(result.message).not.toContain("saldo");
+    expect("availableMicro" in result).toBe(false);
+    expect(mocks.connection.simulateTransaction).not.toHaveBeenCalled();
+  });
   it("does not prepare 5,000 USDC when the wallet only has 2 USDC", async () => {
     const result = await simulateDeposit("test-credential", { wallet, vaultId: "met", amount: "5000" }, { preparePilot: true });
     expect(result.success).toBe(false);
