@@ -1,4 +1,9 @@
 export const realOps: Record<string, string> = {
+  "Presiona para continuar": "Press to continue",
+  "Presiona para continuar.": "Press to continue.",
+  "No se pudo completar el depósito.": "The deposit could not be completed.",
+  "La aprobación no se completó.": "The approval was not completed.",
+  "Tu cuenta ya quedó activada. Presiona para continuar con tu depósito.": "Your account is already activated. Press to continue with your deposit.",
   "Comenzar": "Start",
   "Sugerido para Coinbase": "Suggested for Coinbase",
   "Ya tienes en Billetera": "Already in Wallet",

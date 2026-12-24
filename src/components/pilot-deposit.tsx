@@ -145,7 +145,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
       const next = await readSent(sig);
       if (next === "failed") { setActivated(false); paidRef.current = false; setCharge(null); setStep("error"); setMessage(t("La red rechazó la activación. Tu dinero sigue en tu billetera.")); return null; }
       // Never landed and never will: nothing was charged, so a new approval is safe.
-      if (next === "expired") { setActivated(false); paidRef.current = false; setCharge(null); setStep("error"); setMessage(t("La red estaba congestionada y no procesó la activación a tiempo. No se cobró nada: toca «Intentar de nuevo».")); return null; }
+      if (next === "expired") { setActivated(false); paidRef.current = false; setCharge(null); setStep("error"); setMessage(t("La red estaba congestionada y no procesó la activación a tiempo. No se cobró nada: toca «Presiona para continuar».")); return null; }
       if (next !== "pending") { reserveConfirmed = true; break; }
       await new Promise((resolve) => setTimeout(resolve, attempt < 3 ? 400 : attempt < 8 ? 800 : 2_000));
     }
@@ -168,7 +168,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
       if (dismissed.current) notify("info", t("Tu depósito no se completó"), t("Revisa tu saldo en Billetera antes de volver a depositar."));
       // Nothing was deposited, so the next tap may prepare a fresh deposit instead of re-reading this one forever.
       sentRef.current = null; setSignature(null); setStep("error");
-      setMessage(t(next === "failed" ? "La red rechazó el depósito. Tu dinero sigue en tu billetera." : "La red estaba congestionada y no procesó tu depósito a tiempo. Tu dinero sigue seguro en tu billetera: toca «Intentar de nuevo» para aprobarlo otra vez."));
+      setMessage(t(next === "failed" ? "La red rechazó el depósito. Tu dinero sigue en tu billetera." : "La red estaba congestionada y no procesó tu depósito a tiempo. Tu dinero sigue seguro en tu billetera: toca «Presiona para continuar» para aprobarlo otra vez."));
       for (const k of ["real-solana", "my-wallet"]) void queryClient.invalidateQueries({ queryKey: [k, walletAddress] });
       return true;
     }
@@ -278,7 +278,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
         let ok = false;
         for (let attempt = 0; attempt < CONFIRMATION_ATTEMPTS && !ok; attempt++) {
           const next = await readSent(rbSig);
-          if (next === "expired") { setStep("error"); setMessage(t("La red estaba congestionada y no procesó el recentrado a tiempo. Tu dinero sigue en tu bóveda: toca «Intentar de nuevo».")); return; }
+          if (next === "expired") { setStep("error"); setMessage(t("La red estaba congestionada y no procesó el recentrado a tiempo. Tu dinero sigue en tu bóveda: toca «Presiona para continuar».")); return; }
           if (next === "failed") { setStep("error"); setMessage(t("La red rechazó el recentrado. Tu dinero sigue en tu billetera.")); return; }
           if (next !== "pending") ok = true; else await new Promise((resolve) => setTimeout(resolve, attempt < 3 ? 400 : attempt < 8 ? 800 : 2_000));
         }
@@ -346,9 +346,9 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
         <div aria-hidden="true" className="wait-bar relative h-2 overflow-hidden rounded-full bg-primary/40" />
         <p className="text-xs leading-5 text-muted-foreground">{t("La red está tardando más de lo normal. Lo seguimos comprobando por ti: no tienes que aprobar nada otra vez y tu dinero está seguro.")}</p>
       </div>}
-      {step === "error" && message && <SignalErrorCard message={message} charged={activated} />}
-      {step === "error" && activated && <p role="status" className="rounded-xl bg-primary/10 px-3 py-2 text-xs font-medium">{t("Tu cuenta ya quedó activada y tu dinero sigue en Billetera. Solo falta tu depósito: toca «Intentar de nuevo».")}</p>}
-      {!(allowFundingFit && (busy || (hideAutomaticConfirm && step === "idle" && !autoDeclined && !needsReserve))) && <Button size="lg" disabled={disabled || busy || !valid.success} onClick={() => void run()}>{busy ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <PenLine className="mr-2 h-4 w-4" />}{busy ? waitText : step === "error" ? t("Intentar de nuevo") : step === "waiting" ? t("Comprobar ahora") : confirmLabel ?? t("Confirmar y depositar")}</Button>}
+      {step === "error" && message && <SignalErrorCard message={message} charged={activated} compactDeposit />}
+      {step === "error" && activated && <p role="status" className="rounded-xl bg-primary/10 px-3 py-2 text-xs font-medium">{t("Tu cuenta ya quedó activada. Presiona para continuar con tu depósito.")}</p>}
+      {!(allowFundingFit && (busy || (hideAutomaticConfirm && step === "idle" && !autoDeclined && !needsReserve))) && <Button size="lg" disabled={disabled || busy || !valid.success} onClick={() => void run()}>{busy ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <PenLine className="mr-2 h-4 w-4" />}{busy ? waitText : step === "error" ? t("Presiona para continuar") : step === "waiting" ? t("Comprobar ahora") : confirmLabel ?? t("Confirmar y depositar")}</Button>}
       {canCancelSign && <Button type="button" variant="ghost" size="sm" onClick={() => signAbortRef.current?.abort()}>{t("Cancelar autorización")}</Button>}
     </>}
     {walletAddress && <ActivationSheet open={needsReserve} usdc={usdc ?? 0n} {...(depositMicro != null ? { depositMicro } : {})} autoActivate resume={{ vaultId, amount, ...(position ? { position } : {}), ...(migrate ? { migrate: true } : {}) }} onClose={() => setNeedsReserve(false)} onActivated={(adj, ch) => { setNeedsReserve(false); setCharge(ch ?? null); setStep("preparing"); if (adj != null && adj > 0n) { const a = unitsToDecimal(adj, 6); setFitted(a); onAmountFit?.(a); } void queryClient.invalidateQueries({ queryKey: ["real-solana", walletAddress] }, { cancelRefetch: false }); setTimeout(() => { setStep("idle"); setTimeout(() => void runRef.current(true), 0); }, 1500); }} />}

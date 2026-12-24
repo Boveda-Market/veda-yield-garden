@@ -54,7 +54,7 @@ describe("selectable Real deposit review", () => {
     render(<PilotDeposit vaultId="btc" amount="5" position={FEE_WALLET} autoStart allowFundingFit onBusyChange={() => {}} />);
     await act(async () => { await vi.advanceTimersByTimeAsync(400); });
     expect(screen.getByRole("heading", { name: "Añadiendo fondos a tu bóveda…" })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Intentar de nuevo" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Presiona para continuar" })).toBeNull();
     expect(mocks.sign).toHaveBeenCalledTimes(1);
     await act(async () => { await vi.runAllTimersAsync(); });
     expect(screen.getByText("Depósito confirmado en la red (confirmado).")).toBeInTheDocument();
@@ -71,7 +71,7 @@ describe("selectable Real deposit review", () => {
     render(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit onBusyChange={() => {}} />);
     await act(async () => { await vi.advanceTimersByTimeAsync(0); });
     expect(screen.getByRole("heading", { name: "Preparando tu bóveda…" })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Intentar de nuevo" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Presiona para continuar" })).toBeNull();
     await act(async () => { await vi.runAllTimersAsync(); });
     expect(screen.getByText("Depósito confirmado en la red (confirmado).")).toBeInTheDocument();
     expect(mocks.prepare).toHaveBeenCalledTimes(2);
@@ -84,7 +84,7 @@ describe("selectable Real deposit review", () => {
     mocks.prepare.mockResolvedValue({ success: false, stage: "pool", message: "No se pudo preparar el depósito en esta bóveda. No se firmó ni envió nada." });
     render(<PilotDeposit vaultId="btc" amount="5" position={FEE_WALLET} autoStart onBusyChange={() => {}} />);
     await act(async () => { await vi.runAllTimersAsync(); });
-    expect(screen.getByRole("button", { name: "Intentar de nuevo" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Presiona para continuar" })).toBeVisible();
     expect(mocks.prepare).toHaveBeenCalledTimes(7);
     expect(mocks.sign).not.toHaveBeenCalled();
     expect(mocks.gas).not.toHaveBeenCalled();
@@ -98,7 +98,7 @@ describe("selectable Real deposit review", () => {
     mocks.prepare.mockResolvedValue({ success: false, stage: "pool", ...failure });
     render(<PilotDeposit vaultId="btc" amount="5" position={FEE_WALLET} autoStart onBusyChange={() => {}} />);
     await act(async () => { await vi.runAllTimersAsync(); });
-    expect(screen.getByRole("button", { name: "Intentar de nuevo" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Presiona para continuar" })).toBeVisible();
     expect(mocks.prepare).toHaveBeenCalledTimes(1);
     expect(mocks.sign).not.toHaveBeenCalled();
     expect(mocks.gas).not.toHaveBeenCalled();
@@ -137,7 +137,7 @@ describe("selectable Real deposit review", () => {
     render(<PilotDeposit vaultId="sol" amount="5" autoStart onBusyChange={() => {}} />);
     await act(async () => { await vi.advanceTimersByTimeAsync(6_800); });
     expect(screen.getByRole("list", { name: "Progreso del depósito" })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Intentar de nuevo" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Presiona para continuar" })).toBeNull();
     expect(mocks.sign).not.toHaveBeenCalled();
     await act(async () => { await vi.runAllTimersAsync(); });
     expect(screen.getByText("Depósito confirmado en la red (confirmado).")).toBeInTheDocument();
@@ -167,7 +167,7 @@ describe("selectable Real deposit review", () => {
     for (let i = 0; i < 95; i++) mocks.status.mockResolvedValueOnce({ status: "pending" });
     render(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit onBusyChange={() => {}} />);
     await act(async () => { await vi.advanceTimersByTimeAsync(180_000); });
-    expect(screen.queryByRole("button", { name: "Intentar de nuevo" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Presiona para continuar" })).toBeNull();
     expect(mocks.sign).toHaveBeenCalledTimes(1);
     await act(async () => { await vi.runAllTimersAsync(); });
     expect(screen.getByText("Depósito confirmado en la red (confirmado).")).toBeInTheDocument();
@@ -187,7 +187,7 @@ describe("selectable Real deposit review", () => {
     mocks.prepare.mockRejectedValue(new Error("offline"));
     render(<PilotDeposit vaultId="sol" amount="5" autoStart onBusyChange={() => {}} />);
     await act(async () => { await vi.runAllTimersAsync(); });
-    expect(screen.getByRole("button", { name: "Intentar de nuevo" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Presiona para continuar" })).toBeVisible();
     expect(mocks.prepare).toHaveBeenCalledTimes(7); expect(mocks.sign).not.toHaveBeenCalled();
   });
   it("stops a cancelled reserve signature instead of automatically asking again", async () => {
@@ -198,7 +198,7 @@ describe("selectable Real deposit review", () => {
     mocks.sign.mockRejectedValue(new Error("User rejected"));
     render(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit onBusyChange={() => {}} />);
     await act(async () => { await vi.runAllTimersAsync(); });
-    expect(screen.getByRole("button", { name: "Intentar de nuevo" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Presiona para continuar" })).toBeVisible();
     expect(mocks.sign).toHaveBeenCalledTimes(1); expect(mocks.status).not.toHaveBeenCalled();
   });
   it("keeps a deposit of unknown outcome on a calm wait, checks it quietly and never signs again", async () => {
@@ -210,11 +210,11 @@ describe("selectable Real deposit review", () => {
     expect(mocks.status).toHaveBeenCalledTimes(180);
     expect(screen.getByTestId("deposit-on-its-way")).toBeVisible();
     await act(async () => { await vi.runAllTimersAsync(); });
-    // 180 polls while confirming, then 60 quiet checks: never an error card, never "Intentar de nuevo".
+    // 180 polls while confirming, then 60 quiet checks: never an error card, never "Presiona para continuar".
     expect(mocks.status).toHaveBeenCalledTimes(240);
     expect(screen.getByTestId("deposit-on-its-way")).toBeVisible();
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Intentar de nuevo" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Presiona para continuar" })).toBeNull();
     expect(busy).toHaveBeenLastCalledWith(false);
     fireEvent.click(screen.getByRole("button", { name: "Comprobar ahora" }));
     await act(async () => { await vi.runAllTimersAsync(); });
@@ -238,15 +238,16 @@ describe("selectable Real deposit review", () => {
     mocks.status.mockImplementation(async () => ({ status: "expired" }));
     render(<PilotDeposit vaultId="sol" amount="5" autoStart onBusyChange={() => {}} />);
     await act(async () => { await vi.advanceTimersByTimeAsync(140_000); });
-    expect(screen.queryByRole("button", { name: "Intentar de nuevo" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Presiona para continuar" })).toBeNull();
     expect(mocks.sign).toHaveBeenCalledTimes(1);
     await act(async () => { await vi.advanceTimersByTimeAsync(15_000); });
     mocks.sign.mockImplementation(async () => { forgetSent("signature"); return "signature"; });
     mocks.status.mockResolvedValue({ status: "confirmed" });
+    fireEvent.click(screen.getByText("Ver detalle"));
     expect(screen.getByText(/no procesó tu depósito a tiempo. Tu dinero sigue seguro en tu billetera/)).toBeVisible();
-    expect(screen.getByText("Tus dólares están seguros. No se cobró nada.")).toBeVisible();
+
     expect(mocks.sign).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Presiona para continuar" }));
     await act(async () => { await vi.runAllTimersAsync(); });
     expect(screen.getByText("Depósito confirmado en la red (confirmado).")).toBeInTheDocument();
     // A fresh simulation and one new approval: the expired one could never land, so nothing is paid twice.
@@ -257,7 +258,7 @@ describe("selectable Real deposit review", () => {
     mocks.status.mockResolvedValueOnce({ status: "failed" });
     render(<PilotDeposit vaultId="sol" amount="5" autoStart onBusyChange={() => {}} />);
     await act(async () => { await vi.runAllTimersAsync(); });
-    fireEvent.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Presiona para continuar" }));
     await act(async () => { await vi.runAllTimersAsync(); });
     expect(screen.getByText("Depósito confirmado en la red (confirmado).")).toBeInTheDocument();
     expect(mocks.prepare).toHaveBeenCalledTimes(2); expect(mocks.sign).toHaveBeenCalledTimes(2);
@@ -272,10 +273,11 @@ describe("selectable Real deposit review", () => {
     render(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit onBusyChange={() => {}} />);
     await act(async () => { await vi.runAllTimersAsync(); });
     forgetSent("signature");
+    fireEvent.click(screen.getByText("Ver detalle"));
     expect(screen.getByText(/no procesó la activación a tiempo. No se cobró nada/)).toBeVisible();
     expect(screen.queryByText(/Tu cuenta ya quedó activada/)).toBeNull();
     expect(mocks.sign).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Presiona para continuar" }));
     await act(async () => { await vi.runAllTimersAsync(); });
     expect(screen.getByText("Depósito confirmado en la red (confirmado).")).toBeInTheDocument();
     // Reserve approved again (it never landed), then the deposit: three approvals in total, none duplicated on chain.
@@ -411,7 +413,7 @@ describe("selectable Real deposit review", () => {
     fireEvent.click(screen.getByRole("button", { name: /depositar/i }));
     await screen.findByText(/Tu cuenta ya quedó activada/);
     expect(mocks.sign).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "Intentar de nuevo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Presiona para continuar" }));
     await waitFor(() => expect(mocks.prepare).toHaveBeenCalledTimes(3));
     expect(mocks.gas).toHaveBeenCalledTimes(2);
     expect(mocks.sign).toHaveBeenCalledTimes(1);
