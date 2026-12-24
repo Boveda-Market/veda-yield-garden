@@ -102,6 +102,7 @@ import { Route as BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRouteImpo
 import { Route as BlogFondoDeEmergenciaALos40EmpezarDeCeroRouteImport } from './routes/blog/fondo-de-emergencia-a-los-40-empezar-de-cero'
 import { Route as BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRouteImport } from './routes/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales'
 import { Route as BlogGenerarInteresesConBitcoinRouteImport } from './routes/blog/generar-intereses-con-bitcoin'
+import { Route as BlogGuardarLlavePrivadaEnPapelRouteImport } from './routes/blog/guardar-llave-privada-en-papel'
 import { Route as BlogHackeoBinanceLlavesRouteImport } from './routes/blog/hackeo-binance-llaves'
 import { Route as BlogHistoria1400BitcoinInfluencerRadioRouteImport } from './routes/blog/historia-1400-bitcoin-influencer-radio'
 import { Route as BlogHoldearOProveerLiquidezRouteImport } from './routes/blog/holdear-o-proveer-liquidez'
@@ -307,6 +308,7 @@ import { Route as EnBlogWhatIsSelfCustodyCryptoRouteImport } from './routes/en/b
 import { Route as EnBlogWhatToDoAfterWinningAtACasinoRouteImport } from './routes/en/blog/what-to-do-after-winning-at-a-casino'
 import { Route as EnBlogWhyIsTheAprSoHighRouteImport } from './routes/en/blog/why-is-the-apr-so-high'
 import { Route as EnBlogWithdrawBitcoinToCashAppRouteImport } from './routes/en/blog/withdraw-bitcoin-to-cash-app'
+import { Route as EnBlogWritePrivateKeyOnPaperRouteImport } from './routes/en/blog/write-private-key-on-paper'
 import { Route as EnBlogWyomingLlcVsPuertoRicoPrivacyRouteImport } from './routes/en/blog/wyoming-llc-vs-puerto-rico-privacy'
 import { Route as EnGuidesIndexRouteImport } from './routes/en/guides/index'
 import { Route as EnGuidesAddDollarsWithCoinbaseRouteImport } from './routes/en/guides/add-dollars-with-coinbase'
@@ -872,6 +874,12 @@ const BlogGenerarInteresesConBitcoinRoute =
   BlogGenerarInteresesConBitcoinRouteImport.update({
     id: '/blog/generar-intereses-con-bitcoin',
     path: '/blog/generar-intereses-con-bitcoin',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogGuardarLlavePrivadaEnPapelRoute =
+  BlogGuardarLlavePrivadaEnPapelRouteImport.update({
+    id: '/blog/guardar-llave-privada-en-papel',
+    path: '/blog/guardar-llave-privada-en-papel',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogHackeoBinanceLlavesRoute = BlogHackeoBinanceLlavesRouteImport.update({
@@ -2055,6 +2063,12 @@ const EnBlogWithdrawBitcoinToCashAppRoute =
     path: '/en/blog/withdraw-bitcoin-to-cash-app',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogWritePrivateKeyOnPaperRoute =
+  EnBlogWritePrivateKeyOnPaperRouteImport.update({
+    id: '/en/blog/write-private-key-on-paper',
+    path: '/en/blog/write-private-key-on-paper',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogWyomingLlcVsPuertoRicoPrivacyRoute =
   EnBlogWyomingLlcVsPuertoRicoPrivacyRouteImport.update({
     id: '/en/blog/wyoming-llc-vs-puerto-rico-privacy',
@@ -2435,6 +2449,7 @@ export interface FileRoutesByFullPath {
   '/blog/fondo-de-emergencia-a-los-40-empezar-de-cero': typeof BlogFondoDeEmergenciaALos40EmpezarDeCeroRoute
   '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales': typeof BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute
   '/blog/generar-intereses-con-bitcoin': typeof BlogGenerarInteresesConBitcoinRoute
+  '/blog/guardar-llave-privada-en-papel': typeof BlogGuardarLlavePrivadaEnPapelRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/historia-1400-bitcoin-influencer-radio': typeof BlogHistoria1400BitcoinInfluencerRadioRoute
   '/blog/holdear-o-proveer-liquidez': typeof BlogHoldearOProveerLiquidezRoute
@@ -2640,6 +2655,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/what-to-do-after-winning-at-a-casino': typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
   '/en/blog/why-is-the-apr-so-high': typeof EnBlogWhyIsTheAprSoHighRoute
   '/en/blog/withdraw-bitcoin-to-cash-app': typeof EnBlogWithdrawBitcoinToCashAppRoute
+  '/en/blog/write-private-key-on-paper': typeof EnBlogWritePrivateKeyOnPaperRoute
   '/en/blog/wyoming-llc-vs-puerto-rico-privacy': typeof EnBlogWyomingLlcVsPuertoRicoPrivacyRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
@@ -2785,6 +2801,7 @@ export interface FileRoutesByTo {
   '/blog/fondo-de-emergencia-a-los-40-empezar-de-cero': typeof BlogFondoDeEmergenciaALos40EmpezarDeCeroRoute
   '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales': typeof BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute
   '/blog/generar-intereses-con-bitcoin': typeof BlogGenerarInteresesConBitcoinRoute
+  '/blog/guardar-llave-privada-en-papel': typeof BlogGuardarLlavePrivadaEnPapelRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/historia-1400-bitcoin-influencer-radio': typeof BlogHistoria1400BitcoinInfluencerRadioRoute
   '/blog/holdear-o-proveer-liquidez': typeof BlogHoldearOProveerLiquidezRoute
@@ -2990,6 +3007,7 @@ export interface FileRoutesByTo {
   '/en/blog/what-to-do-after-winning-at-a-casino': typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
   '/en/blog/why-is-the-apr-so-high': typeof EnBlogWhyIsTheAprSoHighRoute
   '/en/blog/withdraw-bitcoin-to-cash-app': typeof EnBlogWithdrawBitcoinToCashAppRoute
+  '/en/blog/write-private-key-on-paper': typeof EnBlogWritePrivateKeyOnPaperRoute
   '/en/blog/wyoming-llc-vs-puerto-rico-privacy': typeof EnBlogWyomingLlcVsPuertoRicoPrivacyRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
@@ -3136,6 +3154,7 @@ export interface FileRoutesById {
   '/blog/fondo-de-emergencia-a-los-40-empezar-de-cero': typeof BlogFondoDeEmergenciaALos40EmpezarDeCeroRoute
   '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales': typeof BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute
   '/blog/generar-intereses-con-bitcoin': typeof BlogGenerarInteresesConBitcoinRoute
+  '/blog/guardar-llave-privada-en-papel': typeof BlogGuardarLlavePrivadaEnPapelRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
   '/blog/historia-1400-bitcoin-influencer-radio': typeof BlogHistoria1400BitcoinInfluencerRadioRoute
   '/blog/holdear-o-proveer-liquidez': typeof BlogHoldearOProveerLiquidezRoute
@@ -3341,6 +3360,7 @@ export interface FileRoutesById {
   '/en/blog/what-to-do-after-winning-at-a-casino': typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
   '/en/blog/why-is-the-apr-so-high': typeof EnBlogWhyIsTheAprSoHighRoute
   '/en/blog/withdraw-bitcoin-to-cash-app': typeof EnBlogWithdrawBitcoinToCashAppRoute
+  '/en/blog/write-private-key-on-paper': typeof EnBlogWritePrivateKeyOnPaperRoute
   '/en/blog/wyoming-llc-vs-puerto-rico-privacy': typeof EnBlogWyomingLlcVsPuertoRicoPrivacyRoute
   '/en/guides/add-dollars-with-coinbase': typeof EnGuidesAddDollarsWithCoinbaseRoute
   '/en/guides/avoid-investment-scams': typeof EnGuidesAvoidInvestmentScamsRoute
@@ -3488,6 +3508,7 @@ export interface FileRouteTypes {
     | '/blog/fondo-de-emergencia-a-los-40-empezar-de-cero'
     | '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales'
     | '/blog/generar-intereses-con-bitcoin'
+    | '/blog/guardar-llave-privada-en-papel'
     | '/blog/hackeo-binance-llaves'
     | '/blog/historia-1400-bitcoin-influencer-radio'
     | '/blog/holdear-o-proveer-liquidez'
@@ -3693,6 +3714,7 @@ export interface FileRouteTypes {
     | '/en/blog/what-to-do-after-winning-at-a-casino'
     | '/en/blog/why-is-the-apr-so-high'
     | '/en/blog/withdraw-bitcoin-to-cash-app'
+    | '/en/blog/write-private-key-on-paper'
     | '/en/blog/wyoming-llc-vs-puerto-rico-privacy'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
@@ -3838,6 +3860,7 @@ export interface FileRouteTypes {
     | '/blog/fondo-de-emergencia-a-los-40-empezar-de-cero'
     | '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales'
     | '/blog/generar-intereses-con-bitcoin'
+    | '/blog/guardar-llave-privada-en-papel'
     | '/blog/hackeo-binance-llaves'
     | '/blog/historia-1400-bitcoin-influencer-radio'
     | '/blog/holdear-o-proveer-liquidez'
@@ -4043,6 +4066,7 @@ export interface FileRouteTypes {
     | '/en/blog/what-to-do-after-winning-at-a-casino'
     | '/en/blog/why-is-the-apr-so-high'
     | '/en/blog/withdraw-bitcoin-to-cash-app'
+    | '/en/blog/write-private-key-on-paper'
     | '/en/blog/wyoming-llc-vs-puerto-rico-privacy'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
@@ -4188,6 +4212,7 @@ export interface FileRouteTypes {
     | '/blog/fondo-de-emergencia-a-los-40-empezar-de-cero'
     | '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales'
     | '/blog/generar-intereses-con-bitcoin'
+    | '/blog/guardar-llave-privada-en-papel'
     | '/blog/hackeo-binance-llaves'
     | '/blog/historia-1400-bitcoin-influencer-radio'
     | '/blog/holdear-o-proveer-liquidez'
@@ -4393,6 +4418,7 @@ export interface FileRouteTypes {
     | '/en/blog/what-to-do-after-winning-at-a-casino'
     | '/en/blog/why-is-the-apr-so-high'
     | '/en/blog/withdraw-bitcoin-to-cash-app'
+    | '/en/blog/write-private-key-on-paper'
     | '/en/blog/wyoming-llc-vs-puerto-rico-privacy'
     | '/en/guides/add-dollars-with-coinbase'
     | '/en/guides/avoid-investment-scams'
@@ -4539,6 +4565,7 @@ export interface RootRouteChildren {
   BlogFondoDeEmergenciaALos40EmpezarDeCeroRoute: typeof BlogFondoDeEmergenciaALos40EmpezarDeCeroRoute
   BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute: typeof BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute
   BlogGenerarInteresesConBitcoinRoute: typeof BlogGenerarInteresesConBitcoinRoute
+  BlogGuardarLlavePrivadaEnPapelRoute: typeof BlogGuardarLlavePrivadaEnPapelRoute
   BlogHackeoBinanceLlavesRoute: typeof BlogHackeoBinanceLlavesRoute
   BlogHistoria1400BitcoinInfluencerRadioRoute: typeof BlogHistoria1400BitcoinInfluencerRadioRoute
   BlogHoldearOProveerLiquidezRoute: typeof BlogHoldearOProveerLiquidezRoute
@@ -4744,6 +4771,7 @@ export interface RootRouteChildren {
   EnBlogWhatToDoAfterWinningAtACasinoRoute: typeof EnBlogWhatToDoAfterWinningAtACasinoRoute
   EnBlogWhyIsTheAprSoHighRoute: typeof EnBlogWhyIsTheAprSoHighRoute
   EnBlogWithdrawBitcoinToCashAppRoute: typeof EnBlogWithdrawBitcoinToCashAppRoute
+  EnBlogWritePrivateKeyOnPaperRoute: typeof EnBlogWritePrivateKeyOnPaperRoute
   EnBlogWyomingLlcVsPuertoRicoPrivacyRoute: typeof EnBlogWyomingLlcVsPuertoRicoPrivacyRoute
   EnGuidesAddDollarsWithCoinbaseRoute: typeof EnGuidesAddDollarsWithCoinbaseRoute
   EnGuidesAvoidInvestmentScamsRoute: typeof EnGuidesAvoidInvestmentScamsRoute
@@ -5448,6 +5476,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/generar-intereses-con-bitcoin'
       fullPath: '/blog/generar-intereses-con-bitcoin'
       preLoaderRoute: typeof BlogGenerarInteresesConBitcoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/guardar-llave-privada-en-papel': {
+      id: '/blog/guardar-llave-privada-en-papel'
+      path: '/blog/guardar-llave-privada-en-papel'
+      fullPath: '/blog/guardar-llave-privada-en-papel'
+      preLoaderRoute: typeof BlogGuardarLlavePrivadaEnPapelRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/hackeo-binance-llaves': {
@@ -6885,6 +6920,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogWithdrawBitcoinToCashAppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/write-private-key-on-paper': {
+      id: '/en/blog/write-private-key-on-paper'
+      path: '/en/blog/write-private-key-on-paper'
+      fullPath: '/en/blog/write-private-key-on-paper'
+      preLoaderRoute: typeof EnBlogWritePrivateKeyOnPaperRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/wyoming-llc-vs-puerto-rico-privacy': {
       id: '/en/blog/wyoming-llc-vs-puerto-rico-privacy'
       path: '/en/blog/wyoming-llc-vs-puerto-rico-privacy'
@@ -7362,6 +7404,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute:
     BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute,
   BlogGenerarInteresesConBitcoinRoute: BlogGenerarInteresesConBitcoinRoute,
+  BlogGuardarLlavePrivadaEnPapelRoute: BlogGuardarLlavePrivadaEnPapelRoute,
   BlogHackeoBinanceLlavesRoute: BlogHackeoBinanceLlavesRoute,
   BlogHistoria1400BitcoinInfluencerRadioRoute:
     BlogHistoria1400BitcoinInfluencerRadioRoute,
@@ -7657,6 +7700,7 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogWhatToDoAfterWinningAtACasinoRoute,
   EnBlogWhyIsTheAprSoHighRoute: EnBlogWhyIsTheAprSoHighRoute,
   EnBlogWithdrawBitcoinToCashAppRoute: EnBlogWithdrawBitcoinToCashAppRoute,
+  EnBlogWritePrivateKeyOnPaperRoute: EnBlogWritePrivateKeyOnPaperRoute,
   EnBlogWyomingLlcVsPuertoRicoPrivacyRoute:
     EnBlogWyomingLlcVsPuertoRicoPrivacyRoute,
   EnGuidesAddDollarsWithCoinbaseRoute: EnGuidesAddDollarsWithCoinbaseRoute,
