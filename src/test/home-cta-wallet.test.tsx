@@ -36,7 +36,7 @@ function renderFold() {
 describe("home main action", () => {
   it("points the main button at Mi Billetera", () => {
     renderFold();
-    const cta = screen.getByRole("link", { name: /Bienvenido/ });
+    const cta = screen.getByRole("link", { name: /Ver el App/ });
     expect(cta).toHaveAttribute("href", "/wallet");
     expect(cta).not.toHaveAttribute("href", "/app");
   });
@@ -44,7 +44,7 @@ describe("home main action", () => {
   it("still resets the saved tour and pins the variant when pressed", () => {
     localStorage.removeItem("boveda:returning"); vi.mocked(clearWalletJourney).mockClear();
     renderFold();
-    fireEvent.click(screen.getByRole("link", { name: /Bienvenido/ }));
+    fireEvent.click(screen.getByRole("link", { name: /Ver el App/ }));
     expect(clearWalletJourney).toHaveBeenCalledOnce();
     expect(engageHomeVariant).toHaveBeenCalledWith("reserva-accesible", "direct");
   });
@@ -53,7 +53,7 @@ describe("home main action", () => {
     vi.mocked(clearWalletJourney).mockClear(); vi.mocked(clearPendingDeposit).mockClear();
     localStorage.setItem("boveda:returning", "1");
     renderFold();
-    fireEvent.click(screen.getByRole("link", { name: /Bienvenido/ }));
+    fireEvent.click(screen.getByRole("link", { name: /Ver el App/ }));
     expect(clearWalletJourney).not.toHaveBeenCalled(); expect(clearPendingDeposit).not.toHaveBeenCalled();
     localStorage.removeItem("boveda:returning");
   });

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
@@ -6,6 +6,10 @@ import { en } from "@/i18n/en";
 import { LanguageProvider, translate } from "@/lib/i18n";
 import { HERO_VARIANTS } from "@/lib/hero-variants";
 import { BitcoinSections } from "@/components/home-bitcoin";
+
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children, to }: { children?: import("react").ReactNode; to?: string }) => <a href={to}>{children}</a>,
+}));
 
 afterEach(cleanup);
 

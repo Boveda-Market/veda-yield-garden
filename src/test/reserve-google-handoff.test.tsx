@@ -11,15 +11,15 @@ vi.mock("@/lib/passkey-device", () => ({ deviceHasPasskey: () => true }));
 vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ ready: true, authenticated: false, login: mock.login, signAndSend: mock.sign }) }));
 vi.mock("@/components/coinbase-note", () => ({ CoinbaseNote: () => null }));
 vi.mock("@/components/app-tour", () => ({
-  SofiaTour: ({ open, onFinish }: { open: boolean; onFinish?: () => void }) => open ? <div role="dialog" aria-label="Tour con Sofía"><button onClick={onFinish}>Continuar</button></div> : null,
+  SofiaTour: ({ open, onFinish, finishLabel }: { open: boolean; onFinish?: () => void; finishLabel?: string }) => open ? <div role="dialog" aria-label="Tour con Sofía"><button onClick={onFinish}>{finishLabel}</button></div> : null,
 }));
 
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); vi.clearAllMocks(); window.history.replaceState({}, "", "/wallet"); });
 afterEach(cleanup);
-const finish = () => { fireEvent.click(screen.getByRole("button", { name: "Oprime para comenzar" })); fireEvent.click(screen.getByRole("button", { name: /^Continuar$/ })); };
+const finish = () => { fireEvent.click(screen.getByRole("button", { name: "Oprime para comenzar" })); fireEvent.click(screen.getByRole("button", { name: /^Siguiente$/ })); };
 
 describe("first-reserve visitor handoff", () => {
-  it("keeps exactly three guide steps", () => { expect(WALLET_STATIONS).toHaveLength(3); });
+  it("keeps one introduction before access", () => { expect(WALLET_STATIONS).toHaveLength(1); });
   it("opens Google access rather than the catalog, without signing or creating a deposit", () => {
     render(<WalletJourneyWelcome />); finish();
     expect(screen.queryByRole("dialog", { name: "Tour con Sofía" })).not.toBeInTheDocument();

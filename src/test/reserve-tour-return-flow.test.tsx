@@ -12,13 +12,13 @@ vi.mock("@/components/app-tour", () => ({
 beforeEach(() => { sessionStorage.clear(); localStorage.clear(); window.history.replaceState({}, "", "/wallet"); });
 afterEach(cleanup);
 describe("returning to the reserve welcome from the article", () => {
-  it("reopens step two after returning to the original screen", () => {
+  it("normalizes an older step-two return to the single account introduction", () => {
     const first = render(<WalletJourneyWelcome />);
     fireEvent.click(screen.getByRole("button", { name: "Oprime para comenzar" }));
     fireEvent.click(screen.getByRole("button", { name: "Leer artículo" }));
     first.unmount();
     render(<WalletJourneyWelcome />);
-    expect(screen.getByRole("dialog").dataset["step"]).toBe("1");
+    expect(screen.getByRole("dialog").dataset["step"]).toBe("0");
     expect(takeReserveTourReturn("/wallet")).toBeNull();
   });
   it("a closed returned tour starts from step one when opened again", () => {

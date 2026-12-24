@@ -2341,6 +2341,7 @@ export const extra: Record<string, string> = {
   "Tomar tour": "Take tour",
   "Explora las bóvedas con Sofía": "Explore the vaults with Sophia",
   "Bienvenido": "Get started",
+  "Ver el App": "View the App",
   "Abrir el App": "Open the app",
   "Tour cerrado": "Tour closed",
   "Puedes tomarlo desde el menú: Tomar tour.": "Find it in the menu: Take tour.",

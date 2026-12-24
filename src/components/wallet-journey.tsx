@@ -11,8 +11,6 @@ import { journeySource, measurementAllowed, rememberGuidance } from "@/lib/journ
 import { saveReserveTourReturn, takeReserveTourReturn } from "@/lib/reserve-tour-return";
 
 export const WALLET_STATIONS: Station[] = [
-  { target: "[data-journey='reserve']", tone: "btc", area: "Tu reserva de Bitcoin", text: "Te guiaré paso a paso para activar tu billetera, añadir tus primeros dólares digitales y revisar el depósito juntos." },
-  { target: "[data-journey='reserve']", tone: "btc", area: "Consejo de manejo de riesgo", text: "Regla de oro: deposita solo lo que estés dispuesto a arriesgar, nunca dinero que necesites para tus gastos esenciales o deudas. Comienza con poco ($20) para familiarizarte con las fluctuaciones y la pérdida impermanente antes de sumar más capital.", article: { es: "/blog/seguridad-defi-perdida-impermanente-llaves", en: "/en/blog/defi-safety-impermanent-loss-wallet-keys", label: "Seguridad y recuperación" } },
   { target: "[data-journey='reserve']", tone: "btc", area: "Tu cuenta inteligente", text: "Para comenzar, el primer paso es crear tu cuenta inteligente con Google o email. Al completar el registro tendrás una billetera digital vinculada a tu cuenta. Sofía te estará esperando para continuar con tu primera reserva de Bitcoin." },
 ];
 /** Visitor-first introduction; Google remains a secondary, real sign-in action. */
@@ -24,14 +22,14 @@ export function WalletJourneyWelcome({ visitor = true }: { visitor?: boolean }) 
   const [initialStep, setInitialStep] = useState(0);
   useEffect(() => {
     const step = takeReserveTourReturn(window.location.pathname);
-    if (step !== null) { setInitialStep(step); setOpen(true); }
+    if (step !== null) { setInitialStep(Math.min(step, WALLET_STATIONS.length - 1)); setOpen(true); }
   }, []);
   // The #open-btc address opens the Bitcoin card by itself, so the button never depends on how Bóvedas classifies the account.
   const explore = () => { saveWalletJourney("catalog"); void navigate({ to: "/app", hash: "open-btc" }); };
   const beginAccess = () => {
     const source = journeySource(window.location.pathname);
     rememberGuidance(source, true, true);
-    const properties = { action: "access", guide: "reserve", source, step: 3, entry: "manual" };
+    const properties = { action: "access", guide: "reserve", source, step: WALLET_STATIONS.length, entry: "manual" };
     if (measurementAllowed()) { window.__lovableEvents?.track?.("project.sofia_tour_action", properties); window.gtag?.("event", "sofia_tour_action", properties); }
     setOpen(false); setInitialStep(0); setLogin(true);
   };
@@ -51,7 +49,7 @@ export function WalletJourneyWelcome({ visitor = true }: { visitor?: boolean }) 
     <p className="mt-2 text-sm leading-5 text-muted-foreground">{t("\n")}</p>
     <Button size="lg" {...(visitor ? { "data-journey": "access" } : {})} className="sofia-fab mt-4 min-h-12 w-full whitespace-normal text-sofia-foreground" onClick={visitor ? () => setOpen(true) : explore}><Headset size={18} className="shrink-0" />{t(visitor ? "Oprime para comenzar" : "Activar mi reserva")}<ArrowRight size={16} className="shrink-0" /></Button>
     {!visitor && <p data-journey="access" className="mt-2 text-center text-xs text-muted-foreground">{t("Tu billetera está activa. Abre tu primera bóveda o explora antes de depositar.")}</p>}
-    <SofiaTour guideName="reserve" open={open} onClose={closeTour} stations={WALLET_STATIONS} onFinish={visitor ? beginAccess : explore} finishLabel={t("Continuar")} initialStep={initialStep} onArticleOpen={(step) => saveReserveTourReturn(window.location.pathname, step)} />
+    <SofiaTour guideName="reserve" open={open} onClose={closeTour} stations={WALLET_STATIONS} onFinish={visitor ? beginAccess : explore} finishLabel={t("Siguiente")} initialStep={initialStep} onArticleOpen={(step) => saveReserveTourReturn(window.location.pathname, step)} />
     <LoginSheet open={login} onOpenChange={accessChanged} preferGoogle title={t("Crea tu cuenta inteligente")} body={t("Elige por dónde comenzar. Sofía te acompañará para activar tu primera reserva de Bitcoin.")} />
   </section>;
 }

@@ -1,3 +1,8 @@
+## Inicio simplificado con Sofía
+- [x] Cambiar el botón de portada a «Ver el App» y conservar Billetera como destino.
+- [x] Dejar una sola introducción «Tu cuenta inteligente»; «Siguiente» abre el acceso sin las dos paradas intermedias.
+- [x] Recorrido portada → una introducción → acceso directo → cierre comprobado a 393 y 1280 px; 20 pruebas aprobadas y compilación correcta. Traducciones ES/EN conservadas; sin iniciar sesión ni mover fondos.
+
 ## Reserva en Billetera
 - [x] Añadir el desglose en dólares y explicación al tocarlo, sin cambiar el total ni las operaciones.
 - [x] Explicación, ocultación y precio no disponible comprobados con valores ilustrativos en 390/1280 px y ES/EN; tres pruebas de valoración pasan y compilación correcta. Sin sesión real ni movimientos de fondos.
