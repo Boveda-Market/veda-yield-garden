@@ -1,4 +1,5 @@
 /** Editorial covers (AI-generated ink-and-watercolor illustrations; no live data) that open each post by picturing its problem. */
+import paperKeyCover from "@/assets/blog/private-key-paper.jpg.asset.json";
 import giftExperienceCover from "@/assets/blog/gift-vault-experience.jpg.asset.json";
 import tokenizedAssetsCover from "@/assets/blog/tokenized-stocks-gold.jpg.asset.json";
 import bovedaSecurityCover from "@/assets/blog/boveda-security-login.jpg.asset.json";
@@ -104,13 +105,20 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "giftexperience" | "tokenizedassets" | "bovedasecurity" | "coinbasecolombia" | "usdcdefi" | "lendingliquidity" | "stakingliquidity" | "outofrange" | "holdliquidity" | "safeexchange" | "manualvault" | "homemining" | "predictionleverage" | "institutionalreserve" | "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "paperkey" | "giftexperience" | "tokenizedassets" | "bovedasecurity" | "coinbasecolombia" | "usdcdefi" | "lendingliquidity" | "stakingliquidity" | "outofrange" | "holdliquidity" | "safeexchange" | "manualvault" | "homemining" | "predictionleverage" | "institutionalreserve" | "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 
 
 export type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 export const COVERS: Record<Scene, Cover> = {
+  paperkey: {
+    url: paperKeyCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela de una libreta, un bolígrafo y una llave dorada junto a un teléfono boca abajo.",
+    altEn: "Ink-and-watercolor illustration of a notebook, a pen and a golden key beside a face-down phone.",
+    capEs: "Respaldo fuera de internet, representado de forma conceptual. No contiene llaves privadas reales.",
+    capEn: "Conceptual illustration of an offline backup. Contains no real private keys.",
+  },
   giftexperience: {
     url: giftExperienceCover.url, width: 1792, height: 1008,
     altEs: "Ilustración en tinta y acuarela de manos compartiendo un sobre abierto con una pequeña bóveda dorada, una moneda Bitcoin y un brote verde.",

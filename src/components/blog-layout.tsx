@@ -22,6 +22,15 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    cover: COVERS.paperkey,
+    to: "/blog/guardar-llave-privada-en-papel", toEn: "/en/blog/write-private-key-on-paper", date: "2026-12-24", minutes: 4, author: "sofia",
+    category: "Investigación y protocolos", categoryEn: "Research & protocols",
+    title: "Hacks y datos: guarda tu llave privada en papel",
+    titleEn: "Data Breaches: Back Up Your Private Key on Paper",
+    desc: "Los robos de datos recuerdan por qué conviene guardar tu llave privada fuera de internet. Cómo respaldarla en papel y qué riesgos no elimina.",
+    descEn: "Data breaches are a reminder to keep your private key backup offline. Learn how to write it on paper and which risks a backup cannot remove.",
+  },
+  {
     cover: COVERS.giftexperience,
     to: "/blog/regalar-una-boveda-experiencia-bitcoin", toEn: "/en/blog/gift-a-vault-bitcoin-experience", date: "2026-12-24", minutes: 3, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",

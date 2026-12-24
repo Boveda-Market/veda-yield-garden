@@ -1,3 +1,10 @@
+## Artículo: llave privada en papel
+- [x] Portada original y datos de seguridad revisados.
+- [x] Artículo bilingüe con enlaces, SEO y advertencias claras.
+- [x] Verificar en celular/escritorio: ES/EN, portada, enlaces y SEO; seis pruebas del blog aprobadas.
+- [ ] Publicar y confirmar disponibilidad pública.
+- [x] Guardar versiones breves de X y Threads en Buffer: dos borradores confirmados, sin publicar en redes.
+
 ## Activar una reserva desde cero
 - [x] El toque explícito reemplaza el borrador anterior por Bitcoin con $10, limpia su pausa y abre el selector sin priorizar el recordatorio ni los centavos.
 - [x] Conservar recuperación normal, historial y registros de operaciones iniciadas; 37 pruebas aprobadas y tarjeta real comprobada con datos ilustrativos a 393/1280 px. Sin firmas ni fondos reales.
