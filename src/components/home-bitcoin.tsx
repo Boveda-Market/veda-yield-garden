@@ -48,6 +48,21 @@ export function BitcoinSections() {
         <Link to={lang === "en" ? "/en/blog/staking-vs-liquidity" : "/blog/staking-vs-liquidez"} className="underline underline-offset-4">{lang === "en" ? "Staking vs. providing liquidity" : "Staking vs. proveer liquidez"} →</Link>
       </div>
     </section>
+    <section aria-label={t("Por qué existe Bóveda Market")} className="mb-4 rounded-3xl border border-primary/25 bg-primary/5 p-5 sm:p-8">
+      <h2 className="font-display text-2xl font-bold">{t("Por qué existe Bóveda Market")}</h2>
+      <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">{t("Abrir una posición en Meteora y mantenerla activa a mano es tedioso: preparar las dos monedas, elegir el rango y rebalancear cuando el precio sale de él. Bóveda Market nació para simplificar ese trabajo.")}</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-2xl border border-border bg-card p-4">
+          <h3 className="font-display font-bold">{t("A mano en Meteora")}</h3>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("Preparas las dos monedas, eliges el rango y vigilas el precio para rebalancear tu posición cuando sale de él.")}</p>
+        </div>
+        <div className="rounded-2xl border border-primary/30 bg-card p-4">
+          <h3 className="font-display font-bold text-primary">{t("Con Bóveda Market")}</h3>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("Entras con dólares y el sistema prepara tu posición. El Piloto automático vigila y recentra por ti, con tu autorización y dentro de sus controles de seguridad.")}</p>
+        </div>
+      </div>
+      <p className="mt-4 text-sm leading-6 text-muted-foreground">{t("El objetivo es mantener tu liquidez activa para generar comisiones, no garantizar rentabilidad. Los intereses son variables y el valor de tu posición puede bajar.")}</p>
+    </section>
     <section aria-label={t("¿Compraste Dogecoin o Shiba y solo esperaste?")} className="mb-4 py-8">
       <h2 className="font-display text-2xl font-bold">{t("¿Compraste Dogecoin o Shiba y solo esperaste?")}</h2>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{t("Hay otra forma de tener Bitcoin: que trabaje para ti mientras lo tienes.")}</p>
