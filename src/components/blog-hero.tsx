@@ -1,4 +1,5 @@
 /** Editorial covers (AI-generated ink-and-watercolor illustrations; no live data) that open each post by picturing its problem. */
+import bovedaSecurityCover from "@/assets/blog/boveda-security-login.jpg.asset.json";
 import coinbaseColombiaCover from "@/assets/blog/coinbase-colombia.jpg.asset.json";
 import usdcDefiCover from "@/assets/blog/usdc-defi.jpg.asset.json";
 import lendingCover from "@/assets/blog/crypto-lending-vs-liquidity.jpg.asset.json";
@@ -101,9 +102,10 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "coinbasecolombia" | "usdcdefi" | "lendingliquidity" | "stakingliquidity" | "outofrange" | "holdliquidity" | "safeexchange" | "manualvault" | "homemining" | "predictionleverage" | "institutionalreserve" | "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "bovedasecurity" | "coinbasecolombia" | "usdcdefi" | "lendingliquidity" | "stakingliquidity" | "outofrange" | "holdliquidity" | "safeexchange" | "manualvault" | "homemining" | "predictionleverage" | "institutionalreserve" | "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/seguridad-boveda-google-email-passkeys": "bovedasecurity",
   "/blog/coinbase-colombia-guia-boveda-bitcoin": "coinbasecolombia",
   "/blog/como-boveda-genera-rendimiento-usdc": "usdcdefi",
   "/blog/prestar-cripto-vs-liquidez": "lendingliquidity",
@@ -206,6 +208,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  bovedasecurity: {
+    url: bovedaSecurityCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una mujer sostiene un celular con un escudo verde y una huella digital junto a una pequeña bóveda de vidrio con una llave dorada dividida en dos piezas y un sobre verificado.",
+    altEn: "Ink-and-watercolor illustration: a woman holds a smartphone showing a green shield and fingerprint beside a small glass vault containing a golden key split into two pieces and a verified envelope.",
+    capEs: "Acceso por capas sin contraseñas propias y billetera sin custodia, representados de forma conceptual.",
+    capEn: "Conceptual view of layered passwordless sign-in and a non-custodial wallet.",
+  },
   coinbasecolombia: {
     url: coinbaseColombiaCover.url, width: 1792, height: 1008,
     altEs: "Ilustración en tinta y acuarela: un hombre consulta un teléfono junto a monedas digitales y un depósito de liquidez Bitcoin.",

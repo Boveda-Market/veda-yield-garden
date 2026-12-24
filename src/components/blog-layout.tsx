@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/seguridad-boveda-google-email-passkeys", toEn: "/en/blog/boveda-security-google-email-passkeys", date: "2026-12-24", minutes: 4, author: "sofia",
+    category: "Investigación y protocolos", categoryEn: "Research & protocols",
+    title: "Seguridad en Bóveda: Google, email y passkeys",
+    titleEn: "Bóveda Security: Google, Email & Passkeys",
+    desc: "Por qué Bóveda Market usa Google, correo y passkeys sin contraseñas propias: billetera sin custodia con Privy, qué protegemos y qué depende de ti.",
+    descEn: "Why Bóveda Market uses Google, email codes and passkeys instead of passwords: non-custodial Privy wallet security, what we protect and what is on you.",
+  },
+  {
     to: "/blog/coinbase-colombia-guia-boveda-bitcoin", toEn: "/en/blog/coinbase-colombia-cbbtc-guide", date: "2026-12-24", minutes: 4, author: "sofia",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
     title: "Coinbase en Colombia: guía y Bóveda Bitcoin",

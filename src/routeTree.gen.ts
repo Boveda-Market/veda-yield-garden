@@ -138,6 +138,7 @@ import { Route as BlogRepararCreditoGratisPuertoRicoRouteImport } from './routes
 import { Route as BlogReservaEstrategicaBitcoinDesde20DolaresRouteImport } from './routes/blog/reserva-estrategica-bitcoin-desde-20-dolares'
 import { Route as BlogReservasBitcoinGobiernosEmpresasPersonalRouteImport } from './routes/blog/reservas-bitcoin-gobiernos-empresas-personal'
 import { Route as BlogRetirarBitcoinACashAppRouteImport } from './routes/blog/retirar-bitcoin-a-cash-app'
+import { Route as BlogSeguridadBovedaGoogleEmailPasskeysRouteImport } from './routes/blog/seguridad-boveda-google-email-passkeys'
 import { Route as BlogSeguridadDefiPerdidaImpermanenteLlavesRouteImport } from './routes/blog/seguridad-defi-perdida-impermanente-llaves'
 import { Route as BlogSenalesEstafaPrestamoPuertoRicoRouteImport } from './routes/blog/senales-estafa-prestamo-puerto-rico'
 import { Route as BlogSitiosSecretosDineroDolaresDigitalesRouteImport } from './routes/blog/sitios-secretos-dinero-dolares-digitales'
@@ -222,6 +223,7 @@ import { Route as EnBlogBitcoinReservesGovernmentsCompaniesPersonalRouteImport }
 import { Route as EnBlogBitcoinToUsDollarExchangeRouteImport } from './routes/en/blog/bitcoin-to-us-dollar-exchange'
 import { Route as EnBlogBitcoinVsCbbtcQuantumSecurityRouteImport } from './routes/en/blog/bitcoin-vs-cbbtc-quantum-security'
 import { Route as EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20RouteImport } from './routes/en/blog/bitcoin-without-crypto-know-how-reserve-from-20'
+import { Route as EnBlogBovedaSecurityGoogleEmailPasskeysRouteImport } from './routes/en/blog/boveda-security-google-email-passkeys'
 import { Route as EnBlogCamerasPrivacyGooglePrivyRouteImport } from './routes/en/blog/cameras-privacy-google-privy'
 import { Route as EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRouteImport } from './routes/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers'
 import { Route as EnBlogCashAppToDigitalDollarsEarnInterestRouteImport } from './routes/en/blog/cash-app-to-digital-dollars-earn-interest'
@@ -1081,6 +1083,12 @@ const BlogRetirarBitcoinACashAppRoute =
     path: '/blog/retirar-bitcoin-a-cash-app',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BlogSeguridadBovedaGoogleEmailPasskeysRoute =
+  BlogSeguridadBovedaGoogleEmailPasskeysRouteImport.update({
+    id: '/blog/seguridad-boveda-google-email-passkeys',
+    path: '/blog/seguridad-boveda-google-email-passkeys',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BlogSeguridadDefiPerdidaImpermanenteLlavesRoute =
   BlogSeguridadDefiPerdidaImpermanenteLlavesRouteImport.update({
     id: '/blog/seguridad-defi-perdida-impermanente-llaves',
@@ -1541,6 +1549,12 @@ const EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route =
   EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20RouteImport.update({
     id: '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20',
     path: '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EnBlogBovedaSecurityGoogleEmailPasskeysRoute =
+  EnBlogBovedaSecurityGoogleEmailPasskeysRouteImport.update({
+    id: '/en/blog/boveda-security-google-email-passkeys',
+    path: '/en/blog/boveda-security-google-email-passkeys',
     getParentRoute: () => rootRouteImport,
   } as any)
 const EnBlogCamerasPrivacyGooglePrivyRoute =
@@ -2429,6 +2443,7 @@ export interface FileRoutesByFullPath {
   '/blog/reserva-estrategica-bitcoin-desde-20-dolares': typeof BlogReservaEstrategicaBitcoinDesde20DolaresRoute
   '/blog/reservas-bitcoin-gobiernos-empresas-personal': typeof BlogReservasBitcoinGobiernosEmpresasPersonalRoute
   '/blog/retirar-bitcoin-a-cash-app': typeof BlogRetirarBitcoinACashAppRoute
+  '/blog/seguridad-boveda-google-email-passkeys': typeof BlogSeguridadBovedaGoogleEmailPasskeysRoute
   '/blog/seguridad-defi-perdida-impermanente-llaves': typeof BlogSeguridadDefiPerdidaImpermanenteLlavesRoute
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
@@ -2513,6 +2528,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/bitcoin-to-us-dollar-exchange': typeof EnBlogBitcoinToUsDollarExchangeRoute
   '/en/blog/bitcoin-vs-cbbtc-quantum-security': typeof EnBlogBitcoinVsCbbtcQuantumSecurityRoute
   '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20': typeof EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route
+  '/en/blog/boveda-security-google-email-passkeys': typeof EnBlogBovedaSecurityGoogleEmailPasskeysRoute
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers': typeof EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute
   '/en/blog/cash-app-to-digital-dollars-earn-interest': typeof EnBlogCashAppToDigitalDollarsEarnInterestRoute
@@ -2773,6 +2789,7 @@ export interface FileRoutesByTo {
   '/blog/reserva-estrategica-bitcoin-desde-20-dolares': typeof BlogReservaEstrategicaBitcoinDesde20DolaresRoute
   '/blog/reservas-bitcoin-gobiernos-empresas-personal': typeof BlogReservasBitcoinGobiernosEmpresasPersonalRoute
   '/blog/retirar-bitcoin-a-cash-app': typeof BlogRetirarBitcoinACashAppRoute
+  '/blog/seguridad-boveda-google-email-passkeys': typeof BlogSeguridadBovedaGoogleEmailPasskeysRoute
   '/blog/seguridad-defi-perdida-impermanente-llaves': typeof BlogSeguridadDefiPerdidaImpermanenteLlavesRoute
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
@@ -2857,6 +2874,7 @@ export interface FileRoutesByTo {
   '/en/blog/bitcoin-to-us-dollar-exchange': typeof EnBlogBitcoinToUsDollarExchangeRoute
   '/en/blog/bitcoin-vs-cbbtc-quantum-security': typeof EnBlogBitcoinVsCbbtcQuantumSecurityRoute
   '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20': typeof EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route
+  '/en/blog/boveda-security-google-email-passkeys': typeof EnBlogBovedaSecurityGoogleEmailPasskeysRoute
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers': typeof EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute
   '/en/blog/cash-app-to-digital-dollars-earn-interest': typeof EnBlogCashAppToDigitalDollarsEarnInterestRoute
@@ -3118,6 +3136,7 @@ export interface FileRoutesById {
   '/blog/reserva-estrategica-bitcoin-desde-20-dolares': typeof BlogReservaEstrategicaBitcoinDesde20DolaresRoute
   '/blog/reservas-bitcoin-gobiernos-empresas-personal': typeof BlogReservasBitcoinGobiernosEmpresasPersonalRoute
   '/blog/retirar-bitcoin-a-cash-app': typeof BlogRetirarBitcoinACashAppRoute
+  '/blog/seguridad-boveda-google-email-passkeys': typeof BlogSeguridadBovedaGoogleEmailPasskeysRoute
   '/blog/seguridad-defi-perdida-impermanente-llaves': typeof BlogSeguridadDefiPerdidaImpermanenteLlavesRoute
   '/blog/senales-estafa-prestamo-puerto-rico': typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   '/blog/sitios-secretos-dinero-dolares-digitales': typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
@@ -3202,6 +3221,7 @@ export interface FileRoutesById {
   '/en/blog/bitcoin-to-us-dollar-exchange': typeof EnBlogBitcoinToUsDollarExchangeRoute
   '/en/blog/bitcoin-vs-cbbtc-quantum-security': typeof EnBlogBitcoinVsCbbtcQuantumSecurityRoute
   '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20': typeof EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route
+  '/en/blog/boveda-security-google-email-passkeys': typeof EnBlogBovedaSecurityGoogleEmailPasskeysRoute
   '/en/blog/cameras-privacy-google-privy': typeof EnBlogCamerasPrivacyGooglePrivyRoute
   '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers': typeof EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute
   '/en/blog/cash-app-to-digital-dollars-earn-interest': typeof EnBlogCashAppToDigitalDollarsEarnInterestRoute
@@ -3464,6 +3484,7 @@ export interface FileRouteTypes {
     | '/blog/reserva-estrategica-bitcoin-desde-20-dolares'
     | '/blog/reservas-bitcoin-gobiernos-empresas-personal'
     | '/blog/retirar-bitcoin-a-cash-app'
+    | '/blog/seguridad-boveda-google-email-passkeys'
     | '/blog/seguridad-defi-perdida-impermanente-llaves'
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
@@ -3548,6 +3569,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-to-us-dollar-exchange'
     | '/en/blog/bitcoin-vs-cbbtc-quantum-security'
     | '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20'
+    | '/en/blog/boveda-security-google-email-passkeys'
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers'
     | '/en/blog/cash-app-to-digital-dollars-earn-interest'
@@ -3808,6 +3830,7 @@ export interface FileRouteTypes {
     | '/blog/reserva-estrategica-bitcoin-desde-20-dolares'
     | '/blog/reservas-bitcoin-gobiernos-empresas-personal'
     | '/blog/retirar-bitcoin-a-cash-app'
+    | '/blog/seguridad-boveda-google-email-passkeys'
     | '/blog/seguridad-defi-perdida-impermanente-llaves'
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
@@ -3892,6 +3915,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-to-us-dollar-exchange'
     | '/en/blog/bitcoin-vs-cbbtc-quantum-security'
     | '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20'
+    | '/en/blog/boveda-security-google-email-passkeys'
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers'
     | '/en/blog/cash-app-to-digital-dollars-earn-interest'
@@ -4152,6 +4176,7 @@ export interface FileRouteTypes {
     | '/blog/reserva-estrategica-bitcoin-desde-20-dolares'
     | '/blog/reservas-bitcoin-gobiernos-empresas-personal'
     | '/blog/retirar-bitcoin-a-cash-app'
+    | '/blog/seguridad-boveda-google-email-passkeys'
     | '/blog/seguridad-defi-perdida-impermanente-llaves'
     | '/blog/senales-estafa-prestamo-puerto-rico'
     | '/blog/sitios-secretos-dinero-dolares-digitales'
@@ -4236,6 +4261,7 @@ export interface FileRouteTypes {
     | '/en/blog/bitcoin-to-us-dollar-exchange'
     | '/en/blog/bitcoin-vs-cbbtc-quantum-security'
     | '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20'
+    | '/en/blog/boveda-security-google-email-passkeys'
     | '/en/blog/cameras-privacy-google-privy'
     | '/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers'
     | '/en/blog/cash-app-to-digital-dollars-earn-interest'
@@ -4497,6 +4523,7 @@ export interface RootRouteChildren {
   BlogReservaEstrategicaBitcoinDesde20DolaresRoute: typeof BlogReservaEstrategicaBitcoinDesde20DolaresRoute
   BlogReservasBitcoinGobiernosEmpresasPersonalRoute: typeof BlogReservasBitcoinGobiernosEmpresasPersonalRoute
   BlogRetirarBitcoinACashAppRoute: typeof BlogRetirarBitcoinACashAppRoute
+  BlogSeguridadBovedaGoogleEmailPasskeysRoute: typeof BlogSeguridadBovedaGoogleEmailPasskeysRoute
   BlogSeguridadDefiPerdidaImpermanenteLlavesRoute: typeof BlogSeguridadDefiPerdidaImpermanenteLlavesRoute
   BlogSenalesEstafaPrestamoPuertoRicoRoute: typeof BlogSenalesEstafaPrestamoPuertoRicoRoute
   BlogSitiosSecretosDineroDolaresDigitalesRoute: typeof BlogSitiosSecretosDineroDolaresDigitalesRoute
@@ -4581,6 +4608,7 @@ export interface RootRouteChildren {
   EnBlogBitcoinToUsDollarExchangeRoute: typeof EnBlogBitcoinToUsDollarExchangeRoute
   EnBlogBitcoinVsCbbtcQuantumSecurityRoute: typeof EnBlogBitcoinVsCbbtcQuantumSecurityRoute
   EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route: typeof EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route
+  EnBlogBovedaSecurityGoogleEmailPasskeysRoute: typeof EnBlogBovedaSecurityGoogleEmailPasskeysRoute
   EnBlogCamerasPrivacyGooglePrivyRoute: typeof EnBlogCamerasPrivacyGooglePrivyRoute
   EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute: typeof EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute
   EnBlogCashAppToDigitalDollarsEarnInterestRoute: typeof EnBlogCashAppToDigitalDollarsEarnInterestRoute
@@ -5618,6 +5646,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogRetirarBitcoinACashAppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/seguridad-boveda-google-email-passkeys': {
+      id: '/blog/seguridad-boveda-google-email-passkeys'
+      path: '/blog/seguridad-boveda-google-email-passkeys'
+      fullPath: '/blog/seguridad-boveda-google-email-passkeys'
+      preLoaderRoute: typeof BlogSeguridadBovedaGoogleEmailPasskeysRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/seguridad-defi-perdida-impermanente-llaves': {
       id: '/blog/seguridad-defi-perdida-impermanente-llaves'
       path: '/blog/seguridad-defi-perdida-impermanente-llaves'
@@ -6204,6 +6239,13 @@ declare module '@tanstack/react-router' {
       path: '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20'
       fullPath: '/en/blog/bitcoin-without-crypto-know-how-reserve-from-20'
       preLoaderRoute: typeof EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/blog/boveda-security-google-email-passkeys': {
+      id: '/en/blog/boveda-security-google-email-passkeys'
+      path: '/en/blog/boveda-security-google-email-passkeys'
+      fullPath: '/en/blog/boveda-security-google-email-passkeys'
+      preLoaderRoute: typeof EnBlogBovedaSecurityGoogleEmailPasskeysRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/blog/cameras-privacy-google-privy': {
@@ -7292,6 +7334,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogReservasBitcoinGobiernosEmpresasPersonalRoute:
     BlogReservasBitcoinGobiernosEmpresasPersonalRoute,
   BlogRetirarBitcoinACashAppRoute: BlogRetirarBitcoinACashAppRoute,
+  BlogSeguridadBovedaGoogleEmailPasskeysRoute:
+    BlogSeguridadBovedaGoogleEmailPasskeysRoute,
   BlogSeguridadDefiPerdidaImpermanenteLlavesRoute:
     BlogSeguridadDefiPerdidaImpermanenteLlavesRoute,
   BlogSenalesEstafaPrestamoPuertoRicoRoute:
@@ -7392,6 +7436,8 @@ const rootRouteChildren: RootRouteChildren = {
     EnBlogBitcoinVsCbbtcQuantumSecurityRoute,
   EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route:
     EnBlogBitcoinWithoutCryptoKnowHowReserveFrom20Route,
+  EnBlogBovedaSecurityGoogleEmailPasskeysRoute:
+    EnBlogBovedaSecurityGoogleEmailPasskeysRoute,
   EnBlogCamerasPrivacyGooglePrivyRoute: EnBlogCamerasPrivacyGooglePrivyRoute,
   EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute:
     EnBlogCanBitcoinBeConfiscatedSeizedJewelryQuantumComputersRoute,
