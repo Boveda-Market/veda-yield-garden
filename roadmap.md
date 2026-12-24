@@ -1,3 +1,7 @@
+## Reserva en Billetera
+- [x] Añadir el desglose en dólares y explicación al tocarlo, sin cambiar el total ni las operaciones.
+- [x] Explicación, ocultación y precio no disponible comprobados con valores ilustrativos en 390/1280 px y ES/EN; tres pruebas de valoración pasan y compilación correcta. Sin sesión real ni movimientos de fondos.
+
 ## Preparación continua después de Coinbase
 - [x] Reutilizar la presentación de preparación desde las comprobaciones iniciales, sin botón intermedio en el avance automático.
 - [x] Conservar revisión para permisos pendientes, lecturas fallidas, saldo insuficiente y errores; sin modificar transferencias ni firmas.

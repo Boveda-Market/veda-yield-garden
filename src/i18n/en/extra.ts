@@ -2413,6 +2413,10 @@ export const extra: Record<string, string> = {
   "La red estaba congestionada y no procesó tu depósito a tiempo. Tu dinero sigue seguro en tu billetera: toca «Intentar de nuevo» para aprobarlo otra vez.": "The network was congested and did not process your deposit in time. Your money is still safe in your wallet: tap “Try again” to approve it again.",
   "Tu depósito sigue en camino": "Your deposit is still on its way",
   "La red está tardando más de lo normal. Lo seguimos comprobando por ti: no tienes que aprobar nada otra vez y tu dinero está seguro.": "The network is taking longer than usual. We keep checking for you: you don't need to approve anything again and your money is safe.",
+  "Reserva": "Reserve",
+  "Ver explicación de la reserva": "View reserve explanation",
+  "Es el saldo que tu cuenta utiliza para cubrir los costos de sus movimientos. Ya está incluido en tu balance total; no es dinero trabajando en una bóveda.": "This is the balance your account uses to cover the costs of its transactions. It is already included in your total balance; it is not money working in a vault.",
+  "Se muestra en dólares al precio actual, por lo que su valor puede cambiar.": "It is shown in dollars at the current price, so its value may change.",
   "Comprobar ahora": "Check now",
   "La red está tardando un poco. Seguimos confirmando tu depósito…": "The network is taking a little longer. We're still confirming your deposit…",
 };

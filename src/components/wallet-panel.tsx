@@ -49,6 +49,7 @@ import { ResumeDepositHost } from "@/components/resume-deposit-host";
 import { DobleShortcut } from "@/components/wallet-hero-shortcuts";
 import { WeeklyAd } from "@/components/weekly-ad";
 import { ActionTile, WalletActionGrid } from "@/components/wallet-action-grid";
+import { WalletReserve } from "@/components/wallet-reserve";
 
 import { IncomingFunds } from "./incoming-funds";
 import { BuyUsdc } from "@/components/buy-usdc";
@@ -268,7 +269,12 @@ export function WalletPanel() {
         </div>;
       })()}
       {balances.data && balances.data.usdc === 0n && balances.data.sol === 0n && working === 0 ? <p role="status" className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground"><RefreshCw size={12} className="animate-spin" />{t("Comprobando llegada de fondos…")}</p> : null}
-      {vaultPositions.length > 0 && balances.data?.usdc !== undefined && <div className="mt-2 flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-muted px-3 py-1"><span className="text-muted-foreground">{t("Disponible")}:</span> <span className="font-medium">{hidden ? MASK : `$${fmt(Number(balances.data.usdc) / 1e6)}`}</span></span>{balances.data.usdc >= 20_000_000n && <Link to="/app" className="reinvest-attn relative inline-flex items-center gap-1 overflow-hidden rounded-full border border-primary/30 bg-primary/10 px-3 py-1 font-medium text-primary transition-colors hover:bg-primary/15"><ArrowLeft size={14} strokeWidth={2.75} aria-hidden />{t("Reinvertir")}</Link>}<Link to="/portfolio" className="rounded-full bg-primary/10 px-3 py-1 text-primary"><span>{t("Trabajando")}:</span> <span className="font-medium">{hidden ? MASK : working === null ? <BalanceLoading compact /> : `$${fmt(working)}`}</span></Link></div>}
+      {vaultPositions.length > 0 && balances.data?.usdc !== undefined && <div className="mt-2 grid grid-cols-3 gap-2 text-xs">
+        <span className="inline-flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-muted px-2 py-2"><span className="text-muted-foreground">{t("Disponible")}</span> <span className="font-medium">{hidden ? MASK : `$${fmt(Number(balances.data.usdc) / 1e6)}`}</span></span>
+        <Link to="/portfolio" className="inline-flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-primary/10 px-2 py-2 text-primary"><span>{t("Trabajando")}</span> <span className="font-medium">{hidden ? MASK : working === null ? <BalanceLoading compact /> : `$${fmt(working)}`}</span></Link>
+        <WalletReserve value={balances.data.sol === 0n || (Number.isFinite(prices.data?.["SOL"]) && (prices.data?.["SOL"] ?? 0) > 0) ? held.reserve : null} hidden={hidden} />
+        {balances.data.usdc >= 20_000_000n && <Link to="/app" className="reinvest-attn relative col-span-3 inline-flex min-h-11 w-fit items-center gap-1 overflow-hidden rounded-full border border-primary/30 bg-primary/10 px-3 py-1 font-medium text-primary transition-colors hover:bg-primary/15"><ArrowLeft size={14} strokeWidth={2.75} aria-hidden />{t("Reinvertir")}</Link>}
+      </div>}
       {(vaults.isLoading || (vaultPositions.length > 0 && pricesLoading && totalFees === 0)) && <SyncPill />}
       {unclaimedPrizes >= 0.01 && <Link to="/portfolio" className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-xs text-primary"><Gift size={12} aria-hidden />{t("Por reclamar")}: <span className="font-semibold">{hidden ? MASK : `+$${fmt(unclaimedPrizes)}`}</span></Link>}
       {vaultPositions.length > 0 && working === null && <p className="mt-1 text-xs text-muted-foreground">{t("Calculando el valor de tus bóvedas…")}</p>}
