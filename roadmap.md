@@ -1,3 +1,8 @@
+## Reintento de carga de Billetera
+- [x] Reintentar automáticamente la carga de la pantalla una vez, con espera animada y límite de un minuto por página; conservar la recuperación de archivos antiguos y el registro de errores.
+- [x] Recuperación sin tocar botones y fallo persistente comprobados con errores simulados a 390/1280 px; reintento manual conservado.
+- [ ] Recorrido real con cuenta nueva: requiere publicación y sesión del usuario.
+
 ## Tour sin sesión y cuentas existentes
 - [x] Separar intentos de visitante de depósitos propios usando la fecha de registro del acceso seguro.
 - [x] Recordatorio, nuevo registro y pendientes legítimos comprobados: 91 pruebas pasan y regla ejercitada en navegador a 390/1280 px. Revisión independiente detectó diferencia de reloj de registro y se corrigió con regresión.

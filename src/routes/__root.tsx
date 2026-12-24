@@ -14,7 +14,7 @@ import {
 // Keep initialization reachable in optimized bundles, before any account screen renders.
 installBufferPolyfill();
 const APP_PATHS = ["/app", "/portfolio", "/mercados", "/wallet", "/invita", "/cuenta", "/seguridad", "/notificaciones", "/actividad", "/admin"];
-import { useEffect, type ReactNode } from "react";
+import { useCallback, useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -35,6 +35,7 @@ import { ClarityAnalytics } from "../components/clarity-analytics";
 import consentDefaults from "../lib/consent-defaults.js?raw";
 import { PresenceBeacon } from "../components/presence-beacon";
 import { REF_STORAGE_KEY, normalizeCode } from "../lib/affiliate";
+import { PageLoadError } from "../components/page-load-error";
 
 function NotFoundComponent() {
   const t = useT();
@@ -60,43 +61,17 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
-  const t = useT();
-  console.error(error);
   const router = useRouter();
   useEffect(() => {
+    console.error(error);
     if (isChunkLoadError(error) && reloadForNewVersion()) return;
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          {t("Esta página no cargó")}
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t("Algo falló de nuestro lado. Puedes intentar de nuevo o volver al inicio.")}
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            {t("Intentar de nuevo")}
-          </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            {t("Ir al inicio")}
-          </a>
-        </div>
-      </div>
-    </div>
-  );
+  const retry = useCallback(() => {
+    void router.invalidate().catch((cause: unknown) => reportLovableError(cause, { boundary: "tanstack_root_retry" }));
+    reset();
+  }, [router, reset]);
+  return <PageLoadError error={error} retry={retry} />;
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
