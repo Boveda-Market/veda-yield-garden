@@ -47,7 +47,7 @@ function ownedDeposit(r: ResumeDeposit, store: Pick<Storage, "getItem">): boolea
   return r.owner === depositOwner(store);
 }
 /** Called only after the secure provider knows the identity, not while it is still restoring it. */
-export function syncDepositAccount(account: string | null, store: Store = ls()) {
+export function syncDepositAccount(account: string | null, store: Store = ls(), accountCreatedAt: number | null = null) {
   try {
     const previous = store.getItem(DEPOSIT_ACCOUNT_KEY);
     let adoptedGuest = false;
@@ -57,8 +57,12 @@ export function syncDepositAccount(account: string | null, store: Store = ls()) 
       try {
         const draft = JSON.parse(raw) as ResumeDeposit;
         if (account && draft.owner === account) continue;
-        // Only freshly marked visitor drafts can follow the next sign-in. Legacy unowned drafts cannot.
-        if (account && !previous && draft.owner === GUEST_DEPOSIT_OWNER) {
+        // A visitor draft follows registration only, never login to an existing account.
+        // Unknown creation time fails closed; account-owned funding receipts remain untouched.
+        const registeredAfterDraft = accountCreatedAt != null && Number.isFinite(accountCreatedAt) &&
+          Number.isFinite(draft.at) && accountCreatedAt >= draft.at &&
+          Date.now() - draft.at <= DEPOSIT_RESUME_MAX_MS;
+        if (account && !previous && draft.owner === GUEST_DEPOSIT_OWNER && registeredAfterDraft) {
           store.setItem(key, JSON.stringify({ ...draft, owner: account })); adoptedGuest = true;
         } else if (!account && !previous && draft.owner === GUEST_DEPOSIT_OWNER) continue;
         else store.removeItem(key);

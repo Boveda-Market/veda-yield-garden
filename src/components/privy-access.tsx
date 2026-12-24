@@ -288,6 +288,7 @@ function SessionBridge({ children }: { children: ReactNode }) {
     },
     // Autopilot: one Privy permission lets Bóveda Market's signer sign only range rebalances (Privy policy), revocable at any time.
     beginnerGuides: authenticated && showBeginnerGuides(embedded, user?.linkedAccounts ?? []),
+    accountCreatedAt: user?.createdAt?.getTime() ?? null,
     externalWallet: authenticated && !!walletAddress && !embedded,
     creatingWallet: authenticated && !walletAddress && (creatingWallet || (viaAccount && !hasOwnSolana)),
     loginCount,

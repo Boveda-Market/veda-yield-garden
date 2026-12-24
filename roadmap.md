@@ -1,3 +1,8 @@
+## Tour sin sesión y cuentas existentes
+- [x] Separar intentos de visitante de depósitos propios usando la fecha de registro del acceso seguro.
+- [x] Recordatorio, nuevo registro y pendientes legítimos comprobados: 91 pruebas pasan y regla ejercitada en navegador a 390/1280 px. Revisión independiente detectó diferencia de reloj de registro y se corrigió con regresión.
+- [ ] Recorrido en el celular con la cuenta real: requiere sesión del usuario y publicación.
+
 ## Rango de apertura NVIDIA
 - [x] Apertura NVIDIA con 15 bins por lado (31 incluyendo el central); otras bóvedas y rebalanceo sin cambios.
 - [x] 48 pruebas de rango, acceso NVIDIA y rebalanceo pasan; compilación correcta. Sin mover fondos.

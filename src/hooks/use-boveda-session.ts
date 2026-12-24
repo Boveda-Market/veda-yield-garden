@@ -24,6 +24,8 @@ export type BovedaSession = {
   sessionKnown?: boolean;
   authenticated: boolean;
   userId: string | null;
+  /** Privy account creation time, used only to reconcile visitor deposit drafts. */
+  accountCreatedAt?: number | null;
   label: string;
   walletAddress: string | null;
   /** Derived from verified Privy accounts and the selected wallet, never browser flags. */

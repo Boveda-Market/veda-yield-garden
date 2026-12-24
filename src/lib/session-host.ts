@@ -15,7 +15,7 @@ const notify = () => listeners.forEach((l) => l());
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 
 export function publishSession(value: BovedaSession | null, identityReady = value?.sessionKnown === true) {
-  if (identityReady && value && (!value.authenticated || value.userId)) syncDepositAccount(value.authenticated ? value.userId : null);
+  if (identityReady && value && (!value.authenticated || value.userId)) syncDepositAccount(value.authenticated ? value.userId : null, undefined, value.accountCreatedAt ?? null);
   syncTestAccountSession(value); session = protectTestAccountSession(value); notify();
 }
 export function requestSessionEngine() { if (wanted) return; wanted = true; notify(); }

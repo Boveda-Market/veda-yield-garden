@@ -86,6 +86,14 @@ describe("pending first deposit survives closing and reloading", () => {
 
 
 describe("stale mobile reminder recovery", () => {
+  it("shows neither the visitor deposit nor its reminder when an existing account signs in", () => {
+    savePendingDeposit({ vaultId: "btc", amount: "20" }); saveWalletJourney("deposit");
+    syncDepositAccount("account-a", undefined, Date.now() - 86_400_000);
+    render(<ResumeDepositHost wallet="wallet" usdc={210_000n} checkedAt={1} positionsComplete vaultIds={[]} onClose={() => {}} idle={<p>Normal wallet</p>} />);
+    expect(screen.queryByText("card Bóveda Bitcoin")).not.toBeInTheDocument();
+    expect(screen.queryByText("Sigamos donde te quedaste")).not.toBeInTheDocument();
+    expect(screen.getByText("Normal wallet")).toBeVisible();
+  });
   it("waits for a confirmed balance instead of opening an unavailable quote", () => {
     savePendingDeposit({ vaultId: "btc", amount: "20" });
     const view = render(<ResumeDepositHost wallet="wallet" usdc={undefined} checkedAt={0} positionsComplete vaultIds={[]} onClose={() => {}} />);
