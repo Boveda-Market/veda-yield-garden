@@ -284,7 +284,7 @@ export function WalletPanel() {
 
     <WalletActionGrid onQr={() => setReceiveOpen(true)}>
       <ActionTile icon={CreditCard} label={t("Comprar USDC")} onClick={() => setBuyOpen((v) => v + 1)} />
-      <OfframpButton wallet={address} trial={false} reserveUsd={balances.data && (balances.data.sol === 0n || prices.data?.["SOL"]) ? held.reserve : null} trigger={(open) => <ActionTile icon={Banknote} label={t("Retirar")} onClick={open} />} />
+      <OfframpButton wallet={address} trial={false} reserveUsd={balances.data && (balances.data.sol === 0n || prices.data?.["SOL"]) ? held.reserve : null} trigger={(open) => <ActionTile icon={Banknote} label={t("Retirar al banco")} onClick={open} />} />
       <ActionTile icon={Vault} label={t("Mis Bóvedas")} to="/portfolio" />
       <ActionTile icon={Send} label={t("Transferir")} onClick={() => openSend("USDC")} />
       <ActionTile icon={ArrowLeftRight} label={t("DEX")} onClick={() => openSwap("USDC")} />

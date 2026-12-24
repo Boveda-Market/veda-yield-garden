@@ -14,7 +14,7 @@ export function VisitorWallet() {
     <WalletJourneyWelcome />
     <WalletActionGrid onQr={() => setLogin(true)}>
       <ActionTile icon={CreditCard} label={t("Comprar USDC")} onClick={() => setLogin(true)} />
-      <ActionTile icon={Banknote} label={t("Retirar")} onClick={() => setLogin(true)} />
+      <ActionTile icon={Banknote} label={t("Retirar al banco")} onClick={() => setLogin(true)} />
       <ActionTile icon={Vault} label={t("Mis Bóvedas")} to="/portfolio" />
       <ActionTile icon={Send} label={t("Transferir")} onClick={() => setLogin(true)} />
       <ActionTile icon={ArrowLeftRight} label={t("DEX")} onClick={() => setLogin(true)} />

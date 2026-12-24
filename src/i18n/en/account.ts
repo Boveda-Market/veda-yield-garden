@@ -226,6 +226,7 @@ export const account: Record<string, string> = {
   "Enviar": "Send",
   "Cambiar": "Swap",
   "Mis Bóvedas": "My Vaults",
+  "Retirar al banco": "Withdraw to bank",
   "Transferir": "Transfer",
   "DEX": "DEX",
   "Dirección de destino": "Destination address",
