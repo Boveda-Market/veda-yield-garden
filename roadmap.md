@@ -2,7 +2,8 @@
 - [x] Portada original y datos de seguridad revisados.
 - [x] Artículo bilingüe con enlaces, SEO y advertencias claras.
 - [x] Verificar en celular/escritorio: ES/EN, portada, enlaces y SEO; seis pruebas del blog aprobadas.
-- [ ] Publicar y confirmar disponibilidad pública.
+- [x] Publicación solicitada.
+- [ ] Confirmar disponibilidad pública: el despliegue sigue pendiente; la comprobación todavía devuelve 404.
 - [x] Guardar versiones breves de X y Threads en Buffer: dos borradores confirmados, sin publicar en redes.
 
 ## Activar una reserva desde cero
