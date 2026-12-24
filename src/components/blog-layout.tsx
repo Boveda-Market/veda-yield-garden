@@ -22,6 +22,14 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    to: "/blog/liquidez-fuera-de-rango", toEn: "/en/blog/out-of-range-liquidity", date: "2026-12-24", minutes: 3, author: "sofia",
+    category: "Investigación y protocolos", categoryEn: "Research & protocols",
+    title: "Liquidez fuera de rango: ¿me liquidan?",
+    titleEn: "Out-of-range LP: do you get liquidated?",
+    desc: "Qué pasa cuando tu liquidez sale de rango: comisiones, posición en un solo token y riesgos. Cómo decidir entre esperar, rebalancear o retirar.",
+    descEn: "What happens when liquidity goes out of range: trading fees, single-sided balances and risks. How to decide whether to wait, rebalance or withdraw.",
+  },
+  {
     to: "/blog/holdear-o-proveer-liquidez", toEn: "/en/blog/hold-or-provide-liquidity", date: "2026-12-24", minutes: 3, author: "sofia",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
     title: "Holdear Bitcoin o proveer liquidez: riesgos",

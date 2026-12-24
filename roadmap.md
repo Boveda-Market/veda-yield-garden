@@ -372,3 +372,8 @@
 - [x] Cinco pruebas del blog aprobadas; navegación blog → artículo → relacionado, portada y canonical comprobados ES celular/EN escritorio sin desbordes; compilación correcta.
 - [x] Publicación autorizada solicitada; el servicio programó el despliegue.
 - [ ] Confirmar disponibilidad pública cuando termine el despliegue.
+
+## Artículo: liquidez fuera de rango
+- [x] Borrador aprobado y mecanismo contrastado con documentación oficial; portada en tinta y acuarela.
+- [x] Versiones ES/EN, SEO, tabla conceptual, preguntas frecuentes y enlaces internos.
+- [x] Metadatos, portada y navegación blog → artículo → relacionado comprobados en ES/EN a 390/1280 px; tabla desplazable en celular, ocho pruebas del blog aprobadas y compilación correcta.

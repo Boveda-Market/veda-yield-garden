@@ -1,4 +1,5 @@
 /** Editorial covers (AI-generated ink-and-watercolor illustrations; no live data) that open each post by picturing its problem. */
+import outOfRangeCover from "@/assets/blog/out-of-range-liquidity.jpg.asset.json";
 import holdLiquidityCover from "@/assets/blog/hold-or-provide-liquidity.jpg.asset.json";
 import safeExchangeCover from "@/assets/blog/crypto-exchange-safety.jpg.asset.json";
 import atmCover from "@/assets/blog/ink-atm.jpg.asset.json";
@@ -96,9 +97,10 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "holdliquidity" | "safeexchange" | "manualvault" | "homemining" | "predictionleverage" | "institutionalreserve" | "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "outofrange" | "holdliquidity" | "safeexchange" | "manualvault" | "homemining" | "predictionleverage" | "institutionalreserve" | "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 export const HERO_BY_PATH: Record<string, Scene> = {
+  "/blog/liquidez-fuera-de-rango": "outofrange",
   "/blog/holdear-o-proveer-liquidez": "holdliquidity",
   "/blog/que-es-un-exchange-cripto-como-elegir-seguro": "safeexchange",
   "/blog/meteora-directo-vs-boveda": "manualvault",
@@ -196,6 +198,13 @@ export const HERO_BY_PATH: Record<string, Scene> = {
 type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 const COVERS: Record<Scene, Cover> = {
+  outofrange: {
+    url: outOfRangeCover.url, width: 1792, height: 1008,
+    altEs: "Ilustración en tinta y acuarela: una mujer observa una línea que cruza un intervalo verde entre dos postes, junto a bandejas de monedas Bitcoin y dólares digitales.",
+    altEn: "Ink-and-watercolor illustration: a woman watches a line cross a green interval between two posts, beside trays of Bitcoin coins and digital dollars.",
+    capEs: "Esquema conceptual de una posición fuera de rango. No representa precios reales ni garantiza conservar el capital.",
+    capEn: "Conceptual illustration of an out-of-range position. Not real prices or a guarantee of preserving capital.",
+  },
   holdliquidity: {
     url: holdLiquidityCover.url, width: 1920, height: 1008,
     altEs: "Ilustración en tinta y acuarela: una mujer compara un frasco con monedas Bitcoin y un mostrador de intercambio con monedas y manos.",

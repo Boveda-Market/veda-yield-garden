@@ -105,6 +105,7 @@ import { Route as BlogHoldearOProveerLiquidezRouteImport } from './routes/blog/h
 import { Route as BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRouteImport } from './routes/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
 import { Route as BlogLiquidezConcentradaRouteImport } from './routes/blog/liquidez-concentrada'
 import { Route as BlogLiquidezDiariaVsPlazosFijosRouteImport } from './routes/blog/liquidez-diaria-vs-plazos-fijos'
+import { Route as BlogLiquidezFueraDeRangoRouteImport } from './routes/blog/liquidez-fuera-de-rango'
 import { Route as BlogLlcWyomingVsPuertoRicoPrivacidadRouteImport } from './routes/blog/llc-wyoming-vs-puerto-rico-privacidad'
 import { Route as BlogMejoresInteresesAhorroPuertoRicoRouteImport } from './routes/blog/mejores-intereses-ahorro-puerto-rico'
 import { Route as BlogMejoresRegalosDigitalesNavidadRouteImport } from './routes/blog/mejores-regalos-digitales-navidad'
@@ -259,6 +260,7 @@ import { Route as EnBlogMeteoraHistoryAndHowItWorksRouteImport } from './routes/
 import { Route as EnBlogMinimumBalanceFeeBankPuertoRicoRouteImport } from './routes/en/blog/minimum-balance-fee-bank-puerto-rico'
 import { Route as EnBlogMinimumToStartBitcoinRouteImport } from './routes/en/blog/minimum-to-start-bitcoin'
 import { Route as EnBlogMythGettingRichOvernightCryptoLawsRouteImport } from './routes/en/blog/myth-getting-rich-overnight-crypto-laws'
+import { Route as EnBlogOutOfRangeLiquidityRouteImport } from './routes/en/blog/out-of-range-liquidity'
 import { Route as EnBlogPredictionMarketsVsLeveragedTradingRouteImport } from './routes/en/blog/prediction-markets-vs-leveraged-trading'
 import { Route as EnBlogQuickLoanDontBurnItBitcoinRouteImport } from './routes/en/blog/quick-loan-dont-burn-it-bitcoin'
 import { Route as EnBlogQuickLoanRequirementsPuertoRicoRouteImport } from './routes/en/blog/quick-loan-requirements-puerto-rico'
@@ -872,6 +874,12 @@ const BlogLiquidezDiariaVsPlazosFijosRoute =
   BlogLiquidezDiariaVsPlazosFijosRouteImport.update({
     id: '/blog/liquidez-diaria-vs-plazos-fijos',
     path: '/blog/liquidez-diaria-vs-plazos-fijos',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogLiquidezFueraDeRangoRoute =
+  BlogLiquidezFueraDeRangoRouteImport.update({
+    id: '/blog/liquidez-fuera-de-rango',
+    path: '/blog/liquidez-fuera-de-rango',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogLlcWyomingVsPuertoRicoPrivacidadRoute =
@@ -1756,6 +1764,12 @@ const EnBlogMythGettingRichOvernightCryptoLawsRoute =
     path: '/en/blog/myth-getting-rich-overnight-crypto-laws',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogOutOfRangeLiquidityRoute =
+  EnBlogOutOfRangeLiquidityRouteImport.update({
+    id: '/en/blog/out-of-range-liquidity',
+    path: '/en/blog/out-of-range-liquidity',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogPredictionMarketsVsLeveragedTradingRoute =
   EnBlogPredictionMarketsVsLeveragedTradingRouteImport.update({
     id: '/en/blog/prediction-markets-vs-leveraged-trading',
@@ -2327,6 +2341,7 @@ export interface FileRoutesByFullPath {
   '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico': typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/liquidez-diaria-vs-plazos-fijos': typeof BlogLiquidezDiariaVsPlazosFijosRoute
+  '/blog/liquidez-fuera-de-rango': typeof BlogLiquidezFueraDeRangoRoute
   '/blog/llc-wyoming-vs-puerto-rico-privacidad': typeof BlogLlcWyomingVsPuertoRicoPrivacidadRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/mejores-regalos-digitales-navidad': typeof BlogMejoresRegalosDigitalesNavidadRoute
@@ -2481,6 +2496,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/minimum-balance-fee-bank-puerto-rico': typeof EnBlogMinimumBalanceFeeBankPuertoRicoRoute
   '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
+  '/en/blog/out-of-range-liquidity': typeof EnBlogOutOfRangeLiquidityRoute
   '/en/blog/prediction-markets-vs-leveraged-trading': typeof EnBlogPredictionMarketsVsLeveragedTradingRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   '/en/blog/quick-loan-requirements-puerto-rico': typeof EnBlogQuickLoanRequirementsPuertoRicoRoute
@@ -2661,6 +2677,7 @@ export interface FileRoutesByTo {
   '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico': typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/liquidez-diaria-vs-plazos-fijos': typeof BlogLiquidezDiariaVsPlazosFijosRoute
+  '/blog/liquidez-fuera-de-rango': typeof BlogLiquidezFueraDeRangoRoute
   '/blog/llc-wyoming-vs-puerto-rico-privacidad': typeof BlogLlcWyomingVsPuertoRicoPrivacidadRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/mejores-regalos-digitales-navidad': typeof BlogMejoresRegalosDigitalesNavidadRoute
@@ -2815,6 +2832,7 @@ export interface FileRoutesByTo {
   '/en/blog/minimum-balance-fee-bank-puerto-rico': typeof EnBlogMinimumBalanceFeeBankPuertoRicoRoute
   '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
+  '/en/blog/out-of-range-liquidity': typeof EnBlogOutOfRangeLiquidityRoute
   '/en/blog/prediction-markets-vs-leveraged-trading': typeof EnBlogPredictionMarketsVsLeveragedTradingRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   '/en/blog/quick-loan-requirements-puerto-rico': typeof EnBlogQuickLoanRequirementsPuertoRicoRoute
@@ -2996,6 +3014,7 @@ export interface FileRoutesById {
   '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico': typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   '/blog/liquidez-concentrada': typeof BlogLiquidezConcentradaRoute
   '/blog/liquidez-diaria-vs-plazos-fijos': typeof BlogLiquidezDiariaVsPlazosFijosRoute
+  '/blog/liquidez-fuera-de-rango': typeof BlogLiquidezFueraDeRangoRoute
   '/blog/llc-wyoming-vs-puerto-rico-privacidad': typeof BlogLlcWyomingVsPuertoRicoPrivacidadRoute
   '/blog/mejores-intereses-ahorro-puerto-rico': typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   '/blog/mejores-regalos-digitales-navidad': typeof BlogMejoresRegalosDigitalesNavidadRoute
@@ -3150,6 +3169,7 @@ export interface FileRoutesById {
   '/en/blog/minimum-balance-fee-bank-puerto-rico': typeof EnBlogMinimumBalanceFeeBankPuertoRicoRoute
   '/en/blog/minimum-to-start-bitcoin': typeof EnBlogMinimumToStartBitcoinRoute
   '/en/blog/myth-getting-rich-overnight-crypto-laws': typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
+  '/en/blog/out-of-range-liquidity': typeof EnBlogOutOfRangeLiquidityRoute
   '/en/blog/prediction-markets-vs-leveraged-trading': typeof EnBlogPredictionMarketsVsLeveragedTradingRoute
   '/en/blog/quick-loan-dont-burn-it-bitcoin': typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   '/en/blog/quick-loan-requirements-puerto-rico': typeof EnBlogQuickLoanRequirementsPuertoRicoRoute
@@ -3332,6 +3352,7 @@ export interface FileRouteTypes {
     | '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
     | '/blog/liquidez-concentrada'
     | '/blog/liquidez-diaria-vs-plazos-fijos'
+    | '/blog/liquidez-fuera-de-rango'
     | '/blog/llc-wyoming-vs-puerto-rico-privacidad'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/mejores-regalos-digitales-navidad'
@@ -3486,6 +3507,7 @@ export interface FileRouteTypes {
     | '/en/blog/minimum-balance-fee-bank-puerto-rico'
     | '/en/blog/minimum-to-start-bitcoin'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
+    | '/en/blog/out-of-range-liquidity'
     | '/en/blog/prediction-markets-vs-leveraged-trading'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
     | '/en/blog/quick-loan-requirements-puerto-rico'
@@ -3666,6 +3688,7 @@ export interface FileRouteTypes {
     | '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
     | '/blog/liquidez-concentrada'
     | '/blog/liquidez-diaria-vs-plazos-fijos'
+    | '/blog/liquidez-fuera-de-rango'
     | '/blog/llc-wyoming-vs-puerto-rico-privacidad'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/mejores-regalos-digitales-navidad'
@@ -3820,6 +3843,7 @@ export interface FileRouteTypes {
     | '/en/blog/minimum-balance-fee-bank-puerto-rico'
     | '/en/blog/minimum-to-start-bitcoin'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
+    | '/en/blog/out-of-range-liquidity'
     | '/en/blog/prediction-markets-vs-leveraged-trading'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
     | '/en/blog/quick-loan-requirements-puerto-rico'
@@ -4000,6 +4024,7 @@ export interface FileRouteTypes {
     | '/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico'
     | '/blog/liquidez-concentrada'
     | '/blog/liquidez-diaria-vs-plazos-fijos'
+    | '/blog/liquidez-fuera-de-rango'
     | '/blog/llc-wyoming-vs-puerto-rico-privacidad'
     | '/blog/mejores-intereses-ahorro-puerto-rico'
     | '/blog/mejores-regalos-digitales-navidad'
@@ -4154,6 +4179,7 @@ export interface FileRouteTypes {
     | '/en/blog/minimum-balance-fee-bank-puerto-rico'
     | '/en/blog/minimum-to-start-bitcoin'
     | '/en/blog/myth-getting-rich-overnight-crypto-laws'
+    | '/en/blog/out-of-range-liquidity'
     | '/en/blog/prediction-markets-vs-leveraged-trading'
     | '/en/blog/quick-loan-dont-burn-it-bitcoin'
     | '/en/blog/quick-loan-requirements-puerto-rico'
@@ -4335,6 +4361,7 @@ export interface RootRouteChildren {
   BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute: typeof BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute
   BlogLiquidezConcentradaRoute: typeof BlogLiquidezConcentradaRoute
   BlogLiquidezDiariaVsPlazosFijosRoute: typeof BlogLiquidezDiariaVsPlazosFijosRoute
+  BlogLiquidezFueraDeRangoRoute: typeof BlogLiquidezFueraDeRangoRoute
   BlogLlcWyomingVsPuertoRicoPrivacidadRoute: typeof BlogLlcWyomingVsPuertoRicoPrivacidadRoute
   BlogMejoresInteresesAhorroPuertoRicoRoute: typeof BlogMejoresInteresesAhorroPuertoRicoRoute
   BlogMejoresRegalosDigitalesNavidadRoute: typeof BlogMejoresRegalosDigitalesNavidadRoute
@@ -4489,6 +4516,7 @@ export interface RootRouteChildren {
   EnBlogMinimumBalanceFeeBankPuertoRicoRoute: typeof EnBlogMinimumBalanceFeeBankPuertoRicoRoute
   EnBlogMinimumToStartBitcoinRoute: typeof EnBlogMinimumToStartBitcoinRoute
   EnBlogMythGettingRichOvernightCryptoLawsRoute: typeof EnBlogMythGettingRichOvernightCryptoLawsRoute
+  EnBlogOutOfRangeLiquidityRoute: typeof EnBlogOutOfRangeLiquidityRoute
   EnBlogPredictionMarketsVsLeveragedTradingRoute: typeof EnBlogPredictionMarketsVsLeveragedTradingRoute
   EnBlogQuickLoanDontBurnItBitcoinRoute: typeof EnBlogQuickLoanDontBurnItBitcoinRoute
   EnBlogQuickLoanRequirementsPuertoRicoRoute: typeof EnBlogQuickLoanRequirementsPuertoRicoRoute
@@ -5246,6 +5274,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/liquidez-diaria-vs-plazos-fijos'
       fullPath: '/blog/liquidez-diaria-vs-plazos-fijos'
       preLoaderRoute: typeof BlogLiquidezDiariaVsPlazosFijosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/liquidez-fuera-de-rango': {
+      id: '/blog/liquidez-fuera-de-rango'
+      path: '/blog/liquidez-fuera-de-rango'
+      fullPath: '/blog/liquidez-fuera-de-rango'
+      preLoaderRoute: typeof BlogLiquidezFueraDeRangoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/llc-wyoming-vs-puerto-rico-privacidad': {
@@ -6326,6 +6361,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogMythGettingRichOvernightCryptoLawsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/out-of-range-liquidity': {
+      id: '/en/blog/out-of-range-liquidity'
+      path: '/en/blog/out-of-range-liquidity'
+      fullPath: '/en/blog/out-of-range-liquidity'
+      preLoaderRoute: typeof EnBlogOutOfRangeLiquidityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/prediction-markets-vs-leveraged-trading': {
       id: '/en/blog/prediction-markets-vs-leveraged-trading'
       path: '/en/blog/prediction-markets-vs-leveraged-trading'
@@ -7029,6 +7071,7 @@ const rootRouteChildren: RootRouteChildren = {
     BlogInvertirEnLaBolsaDeValoresDesdePuertoRicoRoute,
   BlogLiquidezConcentradaRoute: BlogLiquidezConcentradaRoute,
   BlogLiquidezDiariaVsPlazosFijosRoute: BlogLiquidezDiariaVsPlazosFijosRoute,
+  BlogLiquidezFueraDeRangoRoute: BlogLiquidezFueraDeRangoRoute,
   BlogLlcWyomingVsPuertoRicoPrivacidadRoute:
     BlogLlcWyomingVsPuertoRicoPrivacidadRoute,
   BlogMejoresInteresesAhorroPuertoRicoRoute:
@@ -7244,6 +7287,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogMinimumToStartBitcoinRoute: EnBlogMinimumToStartBitcoinRoute,
   EnBlogMythGettingRichOvernightCryptoLawsRoute:
     EnBlogMythGettingRichOvernightCryptoLawsRoute,
+  EnBlogOutOfRangeLiquidityRoute: EnBlogOutOfRangeLiquidityRoute,
   EnBlogPredictionMarketsVsLeveragedTradingRoute:
     EnBlogPredictionMarketsVsLeveragedTradingRoute,
   EnBlogQuickLoanDontBurnItBitcoinRoute: EnBlogQuickLoanDontBurnItBitcoinRoute,
