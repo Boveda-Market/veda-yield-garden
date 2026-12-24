@@ -4,6 +4,9 @@ const COINBASE_RETURN_MAX_MS = 30 * 60_000;
 /** Leave and return in one browsing context; never create a second Bóveda tab. */
 export function navigateToCoinbase(url: string) {
   try { sessionStorage.setItem(COINBASE_RETURN_KEY, String(Date.now())); } catch { /* storage unavailable */ }
+  // Back from Coinbase can restore this page frozen as it was left (button still waiting, card half open).
+  // Reload once so the return always goes through the normal recovery on Billetera.
+  window.addEventListener("pageshow", (e) => { if (e.persisted) window.location.reload(); }, { once: true });
   window.location.assign(url);
 }
 

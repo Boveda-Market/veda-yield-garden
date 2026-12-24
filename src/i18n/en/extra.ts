@@ -8,6 +8,8 @@ export const extra: Record<string, string> = {
   "Retirar {amount} a Coinbase": "Withdraw {amount} to Coinbase",
   "Abriendo Coinbase…": "Opening Coinbase…",
   "Abriendo Google…": "Opening Google…",
+  "Volver a intentar": "Try again",
+  "¿No terminaste la compra en Coinbase? Puedes intentarlo otra vez o cancelar.": "Didn't finish the purchase on Coinbase? You can try again or cancel.",
   "Google no respondió. Inténtalo de nuevo o entra con email.": "Google didn't respond. Try again or sign in with email.",
   "Este navegador integrado no permite entrar con Google. Abre bovedamarket.app en Safari o Chrome, o usa «Entrar con email».": "This in-app browser can't sign in with Google. Open bovedamarket.app in Safari or Chrome, or use “Sign in with email”.",
   "Continúa en Coinbase con este monto. Al volver, tu retiro se envía solo.": "Continue in Coinbase with this amount. When you return, your withdrawal is sent automatically.",

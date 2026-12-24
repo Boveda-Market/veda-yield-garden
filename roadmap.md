@@ -468,3 +468,6 @@
 - [x] Borrador aprobado y mecanismo contrastado con documentación oficial; portada en tinta y acuarela.
 - [x] Versiones ES/EN, SEO, tabla conceptual, preguntas frecuentes y enlaces internos.
 - [x] Metadatos, portada y navegación blog → artículo → relacionado comprobados en ES/EN a 390/1280 px; tabla desplazable en celular, ocho pruebas del blog aprobadas y compilación correcta.
+
+## Salida y regreso de Coinbase
+- [x] Aviso «Abriendo Coinbase…», recarga única al volver con Atrás y botones «Cancelar» / «Volver a intentar» en «Esperando tus USDC». 82 pruebas aprobadas; aviso comprobado a 390 y 1280 px con datos simulados. Sin publicar; el regreso real desde Coinbase en el celular queda por repetir.

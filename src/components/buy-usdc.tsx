@@ -39,6 +39,8 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const [waiting, setWaiting] = useState(false);
+  // Preparing the Coinbase link takes a few seconds: say so instead of leaving a silent screen.
+  const [opening, setOpening] = useState(false);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [cashIn, setCashIn] = useState(false);
@@ -69,6 +71,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
     setChoosing(false); setError(null);
     window.__lovableEvents?.track?.("project.deposit_method_selected", { method, list: "methods" });
     const release = provider === "coinbase" ? holdSessionForExternalFlow() : () => {};
+    if (provider === "coinbase") setOpening(true);
     try {
       const before = await balances();
       if (!mountedRef.current) return;
@@ -84,6 +87,8 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
         if (!r.success) throw new Error(r.error);
         if (fundingTotalMicro != null && resume && session.userId && !session.externalWallet) rememberCoinbaseDeposit(session.userId, address!, resume.vaultId, resume.amount);
         navigateToCoinbase(r.url);
+        // If the browser never leaves, stop saying so and fall back to the normal wait.
+        setTimeout(() => { if (mountedRef.current) setOpening(false); }, 10_000);
       } else {
         // Card purchases are always USDC priced in US dollars, so a typed "10" can never mean 10 SOL; the network reserve refills from USDC.
         if (!session.buyUsdc) throw new Error("Pago con tarjeta no disponible");
@@ -99,12 +104,12 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
     } catch (e) {
       const m = e instanceof Error ? e.message : String(e);
       if (!/exit|clos|cancel/i.test(m)) setError(t("No se pudo abrir la compra: {message}", { message: t(m) }));
-    } finally { setWaiting(false); release(); }
+    } finally { setWaiting(false); setOpening(false); release(); }
   }
 
   return <div className={className}>
-    {auto ? waiting && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 size={16} className="animate-spin" />{t("Esperando tus USDC…")}</p> : <div className="flex flex-wrap gap-2">
-      <Button onClick={() => void add()} disabled={waiting || disabled} className={hot ? "hot-cta w-full font-bold text-hot-surface" : undefined}>{waiting ? <Loader2 size={16} className="animate-spin" /> : <CreditCard size={16} />}{waiting ? t("Esperando tus USDC…") : (label ?? t("Depositar USDC"))}</Button>
+    {auto ? (waiting || opening) && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 size={16} className="animate-spin" />{t(opening ? "Abriendo Coinbase…" : "Esperando tus USDC…")}</p> : <div className="flex flex-wrap gap-2">
+      <Button onClick={() => void add()} disabled={waiting || opening || disabled} className={hot ? "hot-cta w-full font-bold text-hot-surface" : undefined}>{waiting || opening ? <Loader2 size={16} className="animate-spin" /> : <CreditCard size={16} />}{opening ? t("Abriendo Coinbase…") : waiting ? t("Esperando tus USDC…") : (label ?? t("Depositar USDC"))}</Button>
     </div>}
     <Dialog open={choosing} onOpenChange={(v) => { if (!incomingBusy) setChoosing(v); }}><ActionSheetContent closeLabel={t("Cerrar")}>
       <SofiaGuide reserveClose steps={FIRST_FUND_METHOD_STEPS} stage="funding-method" autoStart={resume?.vaultId === "btc" && readWalletJourney() === "deposit"} blocked={transferring || incomingBusy || waiting}>

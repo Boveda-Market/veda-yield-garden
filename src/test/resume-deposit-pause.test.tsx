@@ -131,3 +131,24 @@ describe("stale mobile reminder recovery", () => {
     expect(screen.queryByText("Sigamos donde te quedaste")).not.toBeInTheDocument(); expect(screen.getByText("Normal wallet")).toBeVisible();
   });
 });
+
+describe("waiting for Coinbase dollars is never a dead end", () => {
+  const waiting = () => render(<ResumeDepositHost wallet="wallet" usdc={0n} checkedAt={1} onClose={() => {}} idle={<p>Activa tu cuenta</p>} />);
+  it("«Cancelar» discards the abandoned purchase and brings back the normal Billetera cards", () => {
+    saveResumeDeposit({ vaultId: "btc", amount: "5", baseline: "0" }); saveWalletJourney("deposit");
+    waiting();
+    expect(screen.getByRole("status")).toHaveTextContent("Esperando tus USDC para Bóveda Bitcoin");
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(peekResumeDeposit()).toBeNull(); expect(readWalletJourney()).toBeNull();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByText("Activa tu cuenta")).toBeVisible();
+  });
+  it("«Volver a intentar» reopens the same deposit card with the chosen amount, keeping the intent", () => {
+    saveResumeDeposit({ vaultId: "btc", amount: "5", baseline: "0" });
+    waiting();
+    fireEvent.click(screen.getByRole("button", { name: "Volver a intentar" }));
+    expect(screen.getByText("card Bóveda Bitcoin")).toBeVisible();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(peekResumeDeposit()?.amount).toBe("5");
+  });
+});
