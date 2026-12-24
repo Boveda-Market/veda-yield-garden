@@ -1,5 +1,6 @@
 import { Bot, DollarSign, ShieldCheck, Wallet } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { Link } from "@tanstack/react-router";
+import { useI18n, useT } from "@/lib/i18n";
 import trumpLogo from "@/assets/trump-logo.png";
 
 const PILLARS = [
@@ -37,11 +38,15 @@ const HOW = [
 
 /** Extra blocks for the Bitcoin home version: hold vs. hype coins vs. vault and where the interest comes from. */
 export function BitcoinSections() {
-  const t = useT();
+  const { t, lang } = useI18n();
   return <>
     <section aria-label={t("¿De dónde salen los intereses?")} className="mb-4 pb-8 pt-4">
       <h2 className="font-display text-2xl font-bold">{t("¿De dónde salen los intereses?")}</h2>
       <ol className="mt-5 grid gap-3 sm:grid-cols-3">{HOW.map(([h, d], i) => <li key={h} className="rounded-2xl border border-border bg-card p-4"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary font-display text-sm font-bold text-primary-foreground">{i + 1}</span><h3 className="mt-3 font-display font-bold">{t(h)}</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">{t(d)}</p></li>)}</ol>
+      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-3 text-sm font-semibold text-primary">
+        <Link to={lang === "en" ? "/en/blog/how-bitcoin-vault-works" : "/blog/como-funciona-boveda-bitcoin"} className="underline underline-offset-4">{lang === "en" ? "How the Bitcoin Vault works" : "Cómo funciona la Bóveda Bitcoin"} →</Link>
+        <Link to={lang === "en" ? "/en/blog/staking-vs-liquidity" : "/blog/staking-vs-liquidez"} className="underline underline-offset-4">{lang === "en" ? "Staking vs. providing liquidity" : "Staking vs. proveer liquidez"} →</Link>
+      </div>
     </section>
     <section aria-label={t("¿Compraste Dogecoin o Shiba y solo esperaste?")} className="mb-4 py-8">
       <h2 className="font-display text-2xl font-bold">{t("¿Compraste Dogecoin o Shiba y solo esperaste?")}</h2>

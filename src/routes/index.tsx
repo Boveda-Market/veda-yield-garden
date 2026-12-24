@@ -1,8 +1,6 @@
 import { BrandLogo } from "@/components/brand-logo";
 import { HomeFooter } from "@/components/home-footer";
-import { langLinks } from "@/lib/seo-lang";
-import shareVideo from "@/assets/share/og-preview-bitcoin.mp4.asset.json";
-import { shareMeta } from "@/lib/share-meta";
+import { homeSeoHead, HOME_FAQS, HOME_STEPS } from "@/lib/home-seo";
 import dobleLogo from "@/assets/doble-o-nada-logo.png";
 import { HERO_VARIANTS, HERO_SLUGS, DEFAULT_HERO, heroIndex, isHomeRotationSlug, selectHomeRotation, isHeroReview, legacyHeroRedirect } from "@/lib/hero-variants";
 import { BitcoinSections } from "@/components/home-bitcoin";
@@ -39,27 +37,8 @@ function ReturningCover() {
 export const Route = createFileRoute("/")({ staticData: { sitemap: true },
   // Old campaign links (/?v=N) now live at their own address (/gta6, /bitcoin…).
   beforeLoad: ({ location }) => { const to = legacyHeroRedirect(location.searchStr); if (to) throw redirect({ href: to, statusCode: 301 }); },
-  head: () => ({ meta: [
-    { title: "Bóveda Market — Crea tu reserva de Bitcoin con intereses" },
-    { name: "description", content: "Crea tu reserva personal de Bitcoin en minutos. Genera intereses variables con Piloto Automático y conserva el control de tus fondos. Puedes perder capital." },
-    { property: "og:title", content: "Bóveda Market — Crea tu reserva de Bitcoin con intereses" },
-    { property: "og:description", content: "Crea tu reserva personal de Bitcoin en minutos. Genera intereses variables con Piloto Automático y conserva el control de tus fondos. Puedes perder capital." },
-    { property: "og:locale", content: "es_ES" }, { property: "og:locale:alternate", content: "en_US" }, { property: "og:type", content: "website" },
-    ...shareMeta("es"), { property: "og:video", content: `https://bovedamarket.app${shareVideo.url}` }, { property: "og:video:secure_url", content: `https://bovedamarket.app${shareVideo.url}` }, { property: "og:video:type", content: "video/mp4" }, { property: "og:video:width", content: "1200" }, { property: "og:video:height", content: "630" },
-    { property: "og:url", content: "https://bovedamarket.app/" },
-  ], links: langLinks("es", "/", "/en"),
-  scripts: [{ type: "application/ld+json", children: JSON.stringify({"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Bóveda Market","url":"https://bovedamarket.app/","logo":"https://bovedamarket.app/favicon.png","email":"solutions@bovedamarket.app"},{"@type":"WebApplication","name":"Bóveda Market","url":"https://bovedamarket.app/","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"es","description":"Crea tu reserva personal de Bitcoin en minutos. Genera intereses variables con Piloto Automático y conserva el control de tus fondos. Puedes perder capital.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"HowTo","name":"Cómo abrir tu bóveda en 4 pasos","inLanguage":"es","step":[{"@type":"HowToStep","position":1,"name":"Crea una cuenta digital","text":"Crea una cuenta digital con tu email de Google, protegida por Privy."},{"@type":"HowToStep","position":2,"name":"Añade saldo","text":"Añade saldo a tu cuenta digital en dólares digitales."},{"@type":"HowToStep","position":3,"name":"Abre tu bóveda en un solo toque","text":"Confirmas una vez y el sistema compra las monedas a precio de mercado, arma la bóveda y empieza a generar intereses."},{"@type":"HowToStep","position":4,"name":"Sigue tus ganancias en vivo","text":"Desde Mi Portafolio ves tu balance, tus ganancias y lo que tienes por cosechar."}]}]}) }] }), component: Landing,
+  head: () => homeSeoHead("es"), component: Landing,
 });
-
-const FAQS = [
-  { q: "¿Qué rayos es Bóveda Market?", a: "Bóveda Market es una interfaz hecha con inteligencia artificial que conecta tu dinero con bóvedas (liquidity pools) públicas en la red Solana. Solo depositas dólares digitales y el sistema se encarga de comprar las monedas, armar una bóveda inteligente única para ti y mantenerla activa con el Piloto Automático. Cada vez que alguien intercambia monedas digitales en la bóveda se generan intereses y se reparten entre quienes aportan liquidez. Las tasas son estimaciones, cambian y existe riesgo de pérdida." },
-  { q: "¿Qué es una reserva estratégica personal?", a: "Es una forma de acumular activos como Bitcoin y ponerlos a trabajar mediante una bóveda inteligente. Tu reserva aporta liquidez para que otras personas intercambien monedas digitales en mercados públicos como Meteora; parte de los cargos de esos intercambios genera tus intereses. Bóveda Market facilita la apertura y, si autorizas el Piloto Automático, mantiene la posición y reinvierte las ganancias en la misma bóveda. Tú conservas el control de tu posición: Bóveda Market no custodia tus fondos. Los intereses son variables y no están garantizados; el valor de tu reserva también puede bajar." },
-  { q: "¿Cómo funciona el Piloto Automático?", a: "Es un bot que vigila tu bóveda las 24 horas. Si el precio sale de la zona donde tu dinero está produciendo y se queda fuera unos 5 minutos, la vuelve a centrar por ti, siempre que el movimiento valga la pena: si el costo sería alto, mejor te avisa. Suba o baje el precio, reinvierte tus ganancias en la misma bóveda. No firmas nada cada vez: das el permiso una sola vez y ese permiso solo sirve para mantener tu bóveda produciendo —no puede retirar tu dinero ni enviarlo a otra parte—. Cada movimiento te llega por Telegram y en la campanita." },
-  { q: "¿Tengo que comprar Bitcoin, Trump u otras monedas para entrar?", a: "No es necesario. Si eres un usuario nuevo, te recomendamos empezar simplemente con dólares digitales (USDC): tú confirmas una sola vez y el sistema se encarga de comprar las monedas a precio de mercado y armar tu bóveda inteligente automáticamente. Si eres un usuario avanzado y ya tienes Bitcoin (cbBTC) o TRUMP, también puedes traerlos directamente desde Coinbase o tu billetera externa. Al retirar o liquidar, el sistema reconvierte tu posición y tus ganancias a dólares disponibles en tu cuenta, para que nunca tengas que gestionar ventas manualmente." },
-  { q: "¿Qué son los dólares digitales?", a: "Son dólares que viven en internet en lugar de en un banco. En Bóveda Market se usa USDC, un dólar digital emitido por la empresa Circle y respaldado por efectivo y bonos del Tesoro de EE. UU.: 1 USDC vale lo mismo que 1 dólar, así que el saldo no sube ni baja como otras monedas. Se envía en segundos a cualquier hora, se recarga con tarjeta o Apple Pay y se puede retirar al banco o a Coinbase. No es un depósito bancario ni está asegurado por el gobierno." },
-  { q: "¿Puedo retirar en cualquier momento?", a: "Sí. Puedes cosechar tus ganancias o cerrar tus posiciones en cualquier momento, sin plazos forzosos de permanencia. Una vez que tus dólares están disponibles en tu billetera, puedes transferirlos a tu cuenta de banco o retirarlos directamente a aplicaciones como Cash App (en Bitcoin), Venmo, PayPal, Robinhood o a tu propia billetera externa. Cada movimiento se revisa en pantalla y se autoriza con tu firma antes de enviarse." },
-  { q: "¿Dónde puedo ver los recibos de cada transacción?", a: "Al terminar cada operación, la app te muestra un comprobante con el detalle y el resultado. Después los encuentras en «Actividad», dentro del menú: allí aparecen tus movimientos recientes con su estado y un enlace al comprobante público en la red. Son las 20 transacciones más recientes que incluyen tu dirección, así que no es un historial completo de todos tus tokens." },
-];
 
 const GUARANTEES = [
   { icon: ShieldCheck, title: "Control y firma propia", body: "Cada operación requiere autorización del titular. Bóveda Market nunca mueve fondos sin firma del titular." },
@@ -76,12 +55,6 @@ const CALM_HOLD = [
   { icon: Smartphone, title: "Mira tu bóveda cuando quieras", body: "Desde Mi Portafolio ves cuánto depositaste, cuánto tienes hoy y cuánto has ganado. Te avisamos por Telegram y en la campanita cuando el Piloto Automático mueve algo." },
 ];
 
-const STEPS: [string, string][] = [
-  ["Crea una cuenta digital con tu email de Google", "La cuenta digital y sus llaves de seguridad se crean al instante."],
-  ["Añade saldo a tu cuenta digital", "Recarga dólares digitales con Apple Pay, Tarjeta de Crédito o Coinbase."],
-  ["Abre tu bóveda en un solo toque", "Eliges la bóveda y confirmas una vez: el sistema compra las monedas a precio de mercado, arma tu bóveda y empieza a generar intereses las 24 horas. También puedes jugar las rondas relámpago de Doble o Nada. Retira al banco o a Coinbase cuando quieras."],
-  ["Sigue tus ganancias en vivo", "Abre Mi Portafolio para ver tu balance, tus ganancias y lo que tienes por cosechar. Sin hojas de cálculo ni cuentas complicadas."],
-];
 
 const REVIEWS = [
   { stars: 5, name: "Carlos M.", photo: reviewCarlos, title: "Mi dinero digital está seguro y lo saco cuando quiero", tag: "Miembro Platino", text: "En otros sitios me engañaron y no me dejaban sacar mi plata. Aquí todo es diferente. Mi dinero digital está en mi propia cuenta digital. Cuando quiero pasarlo a mi banco, llega en minutos y nadie me pone trabas." },
@@ -161,7 +134,7 @@ export function Landing({ variant }: { variant?: number } = {}) {
 
       <section aria-label={t("Cómo abrir tu bóveda en 4 pasos")} className="mb-4 py-8">
         <h2 className="font-display text-2xl font-bold">{t("Cómo abrir tu bóveda en 4 pasos")}</h2>
-        <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{STEPS.map(([h, d], i) => <li key={h} className="rounded-2xl border border-border bg-card p-5"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary font-display font-bold text-primary-foreground">{i + 1}</span><p className="mt-4 font-display font-semibold">{t(h)}</p><p className="mt-1 text-sm leading-6 text-muted-foreground">{t(d)}</p></li>)}</ol>
+        <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{HOME_STEPS.map(([h, d], i) => <li key={h} className="rounded-2xl border border-border bg-card p-5"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary font-display font-bold text-primary-foreground">{i + 1}</span><p className="mt-4 font-display font-semibold">{t(h)}</p><p className="mt-1 text-sm leading-6 text-muted-foreground">{t(d)}</p></li>)}</ol>
       </section>
 
       {!compoundHero && <section aria-label={t("Abre tu bóveda y olvídate de las gráficas")} className="mb-4 py-8">
@@ -180,6 +153,7 @@ export function Landing({ variant }: { variant?: number } = {}) {
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {TRUST.map(({ icon: Icon, title, body }) => <div key={title} className="rounded-2xl border border-border bg-card p-4"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary"><Icon size={16} /></span><p className="mt-3 font-display text-sm font-semibold">{t(title)}</p><p className="mt-1 text-xs leading-5 text-muted-foreground">{t(body)}</p></div>)}
         </div>
+        <Link to={lang === "en" ? "/en/blog/defi-safety-impermanent-loss-wallet-keys" : "/blog/seguridad-defi-perdida-impermanente-llaves"} className="mt-4 inline-block text-sm font-semibold text-primary underline underline-offset-4">{lang === "en" ? "DeFi safety: impermanent loss and wallet keys" : "Seguridad en DeFi: pérdida impermanente y llaves"} →</Link>
       </section>
 
       <section id="transparencia" className="mb-12 scroll-mt-6 rounded-3xl border border-primary/30 bg-primary/5 p-6 sm:p-8">
@@ -215,7 +189,7 @@ export function Landing({ variant }: { variant?: number } = {}) {
 
       <section className="py-12">
         <div className="mb-3 flex items-center justify-between"><h2 className="font-display text-2xl font-bold">{t("Preguntas frecuentes")}</h2><Link to={lang === "en" ? "/en/faq" : "/faq"} className="text-sm text-primary underline">{t("Ver todas")}</Link></div>
-        {FAQS.map(({ q, a }) => <details key={q} className="group border-b border-border">
+        {HOME_FAQS.map(({ q, a }) => <details key={q} className="group border-b border-border">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-display text-sm font-medium [&::-webkit-details-marker]:hidden"><span>{t(q)}</span><ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" /></summary>
           <p className="max-w-2xl pb-4 text-sm leading-7 text-muted-foreground">{t(a)}</p>
         </details>)}

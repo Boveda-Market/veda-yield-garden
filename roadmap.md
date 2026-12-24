@@ -1,5 +1,11 @@
 # Roadmap
 
+## SEO de la portada
+- [x] Metadatos orientados a Bitcoin/USDC, preguntas y pasos compartidos ES/EN, Organization y enlaces a tres artículos pilar; titular visible conservado.
+- [x] Versiones accesibles conservadas para campañas, con canonical a / y /en y fuera del sitemap.
+- [x] Ocho comprobaciones de portadas ES/EN en 390/1280 px: títulos, canonical, preguntas, enlaces y sin desbordes; 24 pruebas pasan y compilación correcta.
+- [ ] Publicación e indexación: requieren despliegue y comprobación posterior en Google.
+
 ## Tanda 4: cinco artículos prioritarios
 - [x] Títulos y descripciones ES/EN, enlaces internos y fecha de actualización 2026-12-24; portadas y direcciones conservadas.
 - [x] Preguntas frecuentes añadidas a Meteora, predicción, Money Market y reserva personal; remesas conserva las suyas.
