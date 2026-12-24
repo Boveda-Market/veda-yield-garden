@@ -1,3 +1,9 @@
+## Depósito adicional tras Coinbase
+- [x] Reintentar la lectura temporal de la bóveda con límite, sin repetir pagos ni firmas.
+- [x] Mostrar «Añadiendo fondos a tu bóveda…» y etapas de depósito adicional en ES/EN.
+- [x] 83 pruebas aprobadas: recuperación tras reserva pagada, fallo persistente y rechazos reales sin repetir firmas. Tarjeta real aislada comprobada ES/EN a 393/1280 px; compilación correcta.
+- [ ] Recorrido real: requiere publicación y sesión del usuario; no mover fondos en las comprobaciones.
+
 ## Activación directa con $10
 - [x] Abrir el selector desde Billetera sin pasar por «Comenzar»; conservar montos pendientes.
 - [x] Sugerir $10 en el primer depósito y añadirlo a los montos rápidos.

@@ -23,7 +23,7 @@ import { prepareGasRefill } from "@/lib/gas-refill.functions";
 import { getRealWallet } from "@/lib/solana.functions";
 import { prepareRealRebalance } from "@/lib/rebalance.functions";
 import { decimalToUnits, unitsToDecimal } from "@/lib/onboarding";
-import { DEPOSIT_VAULTS, pilotInput, type TrackedStatus } from "@/lib/pilot-deposit";
+import { DEPOSIT_VAULTS, pilotInput, transientPreparation, type TrackedStatus } from "@/lib/pilot-deposit";
 import { fitToBalance, retryRead } from "@/lib/deposit-fit";
 import { fundedDeposit } from "@/lib/deposit-funding";
 import { isDlmmVault } from "@/lib/solana-data";
@@ -243,7 +243,12 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
               data = { ...data, amount: next }; setFitted(next); onAmountFit?.(next);
               continue;
             }
-            if (out.success || (out.stage !== "jupiter" && out.stage !== "simulation") || out.outOfRange || out.existingPosition) return out;
+            // Only the sanitized upstream read failure is transient at the pool stage;
+            // ownership, locked positions and real shortfalls must stop immediately.
+            const poolReadFailed = !out.success && out.stage === "pool"
+              && out.message === "No se pudo preparar el depósito en esta bóveda. No se firmó ni envió nada."
+              && !out.outOfRange && !out.existingPosition && out.availableMicro == null;
+            if (!transientPreparation(out) && !poolReadFailed) return out;
           } catch (error) { if (attempt === READ_RETRY_DELAYS.length) throw error; }
           const delay = READ_RETRY_DELAYS[attempt];
           if (delay != null) await new Promise((resolve) => setTimeout(resolve, delay));
@@ -333,7 +338,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
   return <section aria-labelledby="pilot-title" className="grid gap-3 text-sm">
     <h3 id="pilot-title" className="sr-only">{t("Confirmar depósito")}</h3>
     {!walletAddress ? <p className="text-xs text-muted-foreground">{t("Inicia sesión con una wallet para firmar.")}</p> : <>
-      {busy && (allowFundingFit && veilTarget ? createPortal(<div data-testid="funded-deposit-veil" className="fixed inset-0 z-[100] grid place-items-center bg-background/95 p-5 backdrop-blur-sm"><FundedDepositProgress stage={!fundingChecked ? 1 : !reserveResolved ? 2 : 3} text={waitText} /></div>, veilTarget) : <DepositProgress stage={step === "confirming" ? 3 : step === "signing" ? 2 : 1} text={waitText} />)}
+      {busy && (allowFundingFit && veilTarget ? createPortal(<div data-testid="funded-deposit-veil" className="fixed inset-0 z-[100] grid place-items-center bg-background/95 p-5 backdrop-blur-sm"><FundedDepositProgress adding={!!position} stage={!fundingChecked ? 1 : !reserveResolved ? 2 : 3} text={waitText} /></div>, veilTarget) : <DepositProgress stage={step === "confirming" ? 3 : step === "signing" ? 2 : 1} text={waitText} />)}
       {step === "waiting" && <div role="status" data-testid="deposit-on-its-way" className="grid gap-2 rounded-2xl border border-primary/20 bg-primary/5 p-4">
         <p className="text-sm font-semibold">{t("Tu depósito sigue en camino")}</p>
         <div aria-hidden="true" className="wait-bar relative h-2 overflow-hidden rounded-full bg-primary/40" />

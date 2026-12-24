@@ -185,7 +185,7 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
     </HotBanner>}
     <DialogTitle className={done || showBanner || compactPending ? "sr-only" : undefined}>{migrate ? t("Cambiar a {v}", { v: t(vault.name) }) : <>{position ? t("Depositar más ·") : t("Depositar ·")}{" "}{t(vault.name)}</>}</DialogTitle>
     <DialogDescription className={done || compactPending ? "sr-only" : undefined}>{migrate ? t("Depositamos en la nueva bóveda lo que moviste.") : t("Elige cuánto quieres depositar y confirma.")}</DialogDescription>
-    {automaticPreparing && <FundedDepositProgress />}
+    {automaticPreparing && <FundedDepositProgress adding={!!position} />}
     {compactPending && !done && !busy && !automaticPreparing && <PendingDepositQuote vault={vault} balance={balances.isError ? undefined : usdc} quote={activationReady && usdc != null && usdc > 0n && !balances.isError ? quote : null} loading={balances.isPending || activationPending || activationQ.isFetching} retrying={activationQ.failureCount > 0 || balances.failureCount > 0} onRetry={() => { void balances.refetch(); retryActivation(); }} />}
     {migrate && !done && <MoveSteps current={2} to={t(vault.name)} />}
     {migrate && !done && <p className="text-center font-display text-3xl font-bold tabular-nums">${amount || "—"}</p>}
