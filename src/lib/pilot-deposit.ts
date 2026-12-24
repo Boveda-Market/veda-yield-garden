@@ -26,8 +26,9 @@ export function unseenVerdict(validConfirmed: boolean, validFinalized: boolean):
 }
 
 /** Upstream hiccups worth one more server-side attempt; balance, range and existing-position answers go back at once. */
-export function transientPreparation(result: { success: boolean; stage?: string; outOfRange?: boolean | undefined; existingPosition?: string | undefined; availableMicro?: string | undefined }): boolean {
-  return !result.success && (result.stage === "jupiter" || result.stage === "simulation") && !result.outOfRange && !result.existingPosition && result.availableMicro == null;
+export function transientPreparation(result: { success: boolean; stage?: string; message?: string; outOfRange?: boolean | undefined; existingPosition?: string | undefined; availableMicro?: string | undefined }): boolean {
+  const poolReadFailed = result.stage === "pool" && result.message === "No se pudo preparar el depósito en esta bóveda. No se firmó ni envió nada.";
+  return !result.success && (poolReadFailed || result.stage === "jupiter" || result.stage === "simulation") && !result.outOfRange && !result.existingPosition && result.availableMicro == null;
 }
 
 /** Wallets that signed a transaction: the first `required` account keys (fee payer first, co-signers after). */

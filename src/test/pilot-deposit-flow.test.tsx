@@ -4,10 +4,11 @@ import { PilotDeposit } from "@/components/pilot-deposit";
 import { FEE_WALLET } from "@/lib/fees";
 import { forgetSent, rememberSent } from "@/lib/sent-transactions";
 
-const mocks = vi.hoisted(() => ({ gas: vi.fn(), wallet: vi.fn(), prepare: vi.fn(), status: vi.fn(), sign: vi.fn(), rebalance: vi.fn() }));
+const mocks = vi.hoisted(() => ({ gas: vi.fn(), wallet: vi.fn(), prepare: vi.fn(), status: vi.fn(), sign: vi.fn(), rebalance: vi.fn(), notify: vi.fn() }));
 vi.mock("@tanstack/react-query", async (orig) => ({ ...(await orig<object>()), useQueryClient: () => ({ invalidateQueries: () => Promise.resolve() }), useQuery: () => ({ data: undefined }) }));
 vi.mock("@tanstack/react-router", () => ({ Link: ({ children }: { children: unknown }) => children, useRouter: () => null }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/lib/notify", () => ({ notify: mocks.notify }));
 vi.mock("@/components/gas-refill-card", () => ({ ActivationSheet: ({ open }: { open: boolean }) => (open ? <div role="dialog">activation</div> : null) }));
 vi.mock("@/hooks/use-affiliate-report", () => ({ useAffiliateReport: () => async () => undefined }));
 vi.mock("@/lib/gas-refill.functions", () => ({ prepareGasRefill: mocks.gas }));
@@ -20,6 +21,30 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 beforeEach(() => { vi.resetAllMocks(); mocks.gas.mockResolvedValue({ success: false, error: "sin cotización" }); mocks.wallet.mockResolvedValue({ success: false, error: "sin lectura" }); mocks.prepare.mockResolvedValue({ success: true, prepared: { transaction: "AQID" } }); mocks.sign.mockResolvedValue("signature"); mocks.status.mockResolvedValue({ status: "confirmed" }); });
 
 describe("selectable Real deposit review", () => {
+  it("offers close only after the deposit was sent and confirms after the card unmounts without signing again", async () => {
+    vi.useFakeTimers();
+    mocks.gas.mockResolvedValue({ success: false, ready: true });
+    mocks.wallet.mockResolvedValue({ success: true, data: { usdc: "10" } });
+    let release!: (signature: string) => void;
+    mocks.sign.mockImplementation(() => new Promise<string>((resolve) => { release = resolve; }));
+    mocks.status.mockResolvedValue({ status: "pending" });
+    const close = vi.fn();
+    const view = render(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit onClose={close} onBusyChange={() => {}} />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(screen.queryByRole("button", { name: "Cerrar" })).toBeNull();
+    await act(async () => { release("signature"); });
+    expect(screen.getByRole("button", { name: "Cerrar" })).toBeVisible();
+    expect(screen.getByText(/Tu depósito ya fue enviado/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(close).toHaveBeenCalledTimes(1);
+    view.unmount();
+    mocks.status.mockResolvedValue({ status: "confirmed" });
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(mocks.notify).toHaveBeenCalledWith("success", "¡Depósito exitoso!", "Puedes ver tu bóveda en Mi Portafolio.");
+    expect(mocks.sign).toHaveBeenCalledTimes(1);
+    expect(mocks.prepare).toHaveBeenCalledTimes(1);
+  });
+
   it("recovers the initial pool read after a paid reserve without another tap or reserve payment", async () => {
     vi.useFakeTimers();
     mocks.prepare.mockResolvedValueOnce({ success: false, stage: "reserve", message: "reserve" })
@@ -37,6 +62,22 @@ describe("selectable Real deposit review", () => {
     expect(mocks.prepare.mock.calls.every(([input]) => input.data.position === FEE_WALLET && input.data.amount === "5")).toBe(true);
     expect(mocks.sign.mock.calls.map((c) => [...(c[0] as Uint8Array)])).toEqual([[4, 5, 6], [1, 2, 3]]);
     expect(mocks.gas.mock.calls.filter(([input]) => !input.data.quoteOnly)).toHaveLength(1);
+  });
+  it("recovers a temporary initial read when opening a new vault, without another tap", async () => {
+    vi.useFakeTimers();
+    mocks.gas.mockResolvedValue({ success: false, ready: true });
+    mocks.wallet.mockResolvedValue({ success: true, data: { usdc: "10" } });
+    mocks.prepare.mockResolvedValueOnce({ success: false, stage: "pool", message: "No se pudo preparar el depósito en esta bóveda. No se firmó ni envió nada." });
+    render(<PilotDeposit vaultId="btc" amount="5" autoStart allowFundingFit onBusyChange={() => {}} />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(screen.getByRole("heading", { name: "Preparando tu bóveda…" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Intentar de nuevo" })).toBeNull();
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(screen.getByText("Depósito confirmado en la red (confirmado).")).toBeInTheDocument();
+    expect(mocks.prepare).toHaveBeenCalledTimes(2);
+    expect(mocks.prepare.mock.calls.every(([input]) => input.data.position == null && input.data.amount === "5")).toBe(true);
+    expect(mocks.sign).toHaveBeenCalledTimes(1);
+    expect(mocks.gas.mock.calls.every(([input]) => input.data.quoteOnly === true)).toBe(true);
   });
   it("bounds a persistent pool read failure without signing or paying", async () => {
     vi.useFakeTimers();

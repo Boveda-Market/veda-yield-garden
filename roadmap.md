@@ -1,3 +1,9 @@
+## Cierre tras envío y reintentos de depósito
+- [x] Añadir ✕ solo tras enviar el depósito; comprobar que cerrar la tarjeta no interrumpe la confirmación ya iniciada.
+- [x] Reintentar lecturas transitorias con límite y diagnósticos sin datos privados; compartir la regla de lectura inicial entre teléfono y servidor.
+- [x] Tarjeta real aislada comprobada en ES/EN a 393 y 1280 px; pruebas de cierre, recuperación y validaciones aprobadas.
+- [ ] Repetir el recorrido real en el teléfono tras publicar; requiere sesión y autorización del usuario.
+
 ## Redondeo de Coinbase sin margen extra
 - [x] Redondear solo el faltante hacia arriba al dólar entero, sin colchón fijo ni porcentual.
 - [x] Nota ES/EN: montos estimados, posible recepción menor y sobrante disponible.

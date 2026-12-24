@@ -21,6 +21,15 @@ describe("tracking a sent operation", () => {
     expect(transientPreparation({ success: false, stage: "simulation", existingPosition: "x" })).toBe(false);
     expect(transientPreparation({ success: false, stage: "simulation", availableMicro: "4990000" })).toBe(false);
   });
+  it("retries the exact transient pool read but not ownership, locks or insufficient balance", () => {
+    const pool = { success: false, stage: "pool", message: "No se pudo preparar el depósito en esta bóveda. No se firmó ni envió nada." };
+    expect(transientPreparation(pool)).toBe(true);
+    expect(transientPreparation({ ...pool, availableMicro: "1" })).toBe(false);
+    expect(transientPreparation({ ...pool, outOfRange: true })).toBe(false);
+    expect(transientPreparation({ ...pool, existingPosition: "other" })).toBe(false);
+    expect(transientPreparation({ ...pool, message: "La posición no pertenece a esta wallet y bóveda." })).toBe(false);
+    expect(transientPreparation({ ...pool, message: "Esta posición está bloqueada y no admite más depósitos." })).toBe(false);
+  });
   it("offers the signed bytes only for operations this tab sent, after 15 s and at most every 6 s", () => {
     expect(sentProof(SIG, 1_000)).toBeUndefined();
     rememberSent(SIG, "AQID", 1_000);

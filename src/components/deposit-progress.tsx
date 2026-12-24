@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { useT } from "@/lib/i18n";
 
 /** Segments represent actual stages, never elapsed time or estimated percentages. */
@@ -25,11 +25,14 @@ export function DepositProgress({ stage, text, steps: custom, label }: { stage: 
 }
 
 /** One presentation for the Coinbase continuation, from initial checks to execution. */
-export function FundedDepositProgress({ stage = 1, text, adding = false }: { stage?: number; text?: string; adding?: boolean }) {
+export function FundedDepositProgress({ stage = 1, text, adding = false, onClose }: { stage?: number; text?: string; adding?: boolean; onClose?: (() => void) | undefined }) {
   const t = useT();
   return <div className="grid w-full max-w-md gap-4">
-    <h2 className="text-center font-display text-2xl font-bold">{adding ? t("Añadiendo fondos a tu bóveda…") : t("Preparando tu bóveda…")}</h2>
+    <div className="relative">
+      <h2 className={`text-center font-display text-2xl font-bold ${onClose ? "px-11" : ""}`}>{adding ? t("Añadiendo fondos a tu bóveda…") : t("Preparando tu bóveda…")}</h2>
+      {onClose && <button type="button" aria-label={t("Cerrar")} onClick={onClose} className="absolute -right-1 -top-1 grid size-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><X size={18} aria-hidden /></button>}
+    </div>
     <DepositProgress stage={stage} steps={[t("Recibiendo tus USDC"), adding ? t("Verificando tu reserva") : t("Activando tu reserva"), adding ? t("Añadiendo tu depósito") : t("Abriendo tu bóveda"), t("Listo")]} text={text ?? t("Preparando tu depósito…")} />
-    <p className="text-center text-sm text-muted-foreground">{t("Esto puede tardar unos minutos. No cierres esta ventana.")}</p>
+    <p className="text-center text-sm text-muted-foreground">{t(onClose ? "Esta operación puede tardar unos minutos. Tu depósito ya fue enviado; puedes cerrar esta ventana." : "Esto puede tardar unos minutos. No cierres esta ventana.")}</p>
   </div>;
 }

@@ -27,6 +27,7 @@ import { DEPOSIT_VAULTS, pilotInput, transientPreparation, type TrackedStatus } 
 import { fitToBalance, retryRead } from "@/lib/deposit-fit";
 import { fundedDeposit } from "@/lib/deposit-funding";
 import { isDlmmVault } from "@/lib/solana-data";
+import { notify } from "@/lib/notify";
 
 // "waiting": the deposit was sent and its outcome is still unknown; it is checked quietly, never signed again.
 type Step = "idle" | "activating" | "preparing" | "signing" | "confirming" | "waiting" | "done" | "error";
@@ -62,6 +63,8 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
   const paidRef = useRef(false);
   const runningRef = useRef(false);
   const sentRef = useRef<string | null>(null);
+  // Closing the card after sending never aborts the already-running confirmation loop.
+  const dismissed = useRef(false);
   const depositedPosition = useRef<string | null>(null);
   const queryClient = useQueryClient();
   const [needsReserve, setNeedsReserve] = useState(false);
@@ -162,6 +165,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
     setStatus(next);
     if (next === "pending") return false;
     if (next === "failed" || next === "expired") {
+      if (dismissed.current) notify("info", t("Tu depósito no se completó"), t("Revisa tu saldo en Billetera antes de volver a depositar."));
       // Nothing was deposited, so the next tap may prepare a fresh deposit instead of re-reading this one forever.
       sentRef.current = null; setSignature(null); setStep("error");
       setMessage(t(next === "failed" ? "La red rechazó el depósito. Tu dinero sigue en tu billetera." : "La red estaba congestionada y no procesó tu depósito a tiempo. Tu dinero sigue seguro en tu billetera: toca «Intentar de nuevo» para aprobarlo otra vez."));
@@ -169,6 +173,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
       return true;
     }
     setStep("done");
+    if (dismissed.current) notify("success", t("¡Depósito exitoso!"), t("Puedes ver tu bóveda en Mi Portafolio."));
     if (!migrate && !isTestAccount(session)) {
       void (async () => {
         if (!(await canTrack("analytics"))) return;
@@ -245,10 +250,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
             }
             // Only the sanitized upstream read failure is transient at the pool stage;
             // ownership, locked positions and real shortfalls must stop immediately.
-            const poolReadFailed = !out.success && out.stage === "pool"
-              && out.message === "No se pudo preparar el depósito en esta bóveda. No se firmó ni envió nada."
-              && !out.outOfRange && !out.existingPosition && out.availableMicro == null;
-            if (!transientPreparation(out) && !poolReadFailed) return out;
+            if (!transientPreparation(out)) return out;
           } catch (error) { if (attempt === READ_RETRY_DELAYS.length) throw error; }
           const delay = READ_RETRY_DELAYS[attempt];
           if (delay != null) await new Promise((resolve) => setTimeout(resolve, delay));
@@ -338,7 +340,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
   return <section aria-labelledby="pilot-title" className="grid gap-3 text-sm">
     <h3 id="pilot-title" className="sr-only">{t("Confirmar depósito")}</h3>
     {!walletAddress ? <p className="text-xs text-muted-foreground">{t("Inicia sesión con una wallet para firmar.")}</p> : <>
-      {busy && (allowFundingFit && veilTarget ? createPortal(<div data-testid="funded-deposit-veil" className="fixed inset-0 z-[100] grid place-items-center bg-background/95 p-5 backdrop-blur-sm"><FundedDepositProgress adding={!!position} stage={!fundingChecked ? 1 : !reserveResolved ? 2 : 3} text={waitText} /></div>, veilTarget) : <DepositProgress stage={step === "confirming" ? 3 : step === "signing" ? 2 : 1} text={waitText} />)}
+      {busy && (allowFundingFit && veilTarget ? createPortal(<div data-testid="funded-deposit-veil" className="fixed inset-0 z-[100] grid place-items-center bg-background/95 p-5 backdrop-blur-sm"><FundedDepositProgress adding={!!position} stage={!fundingChecked ? 1 : !reserveResolved ? 2 : 3} text={waitText} onClose={step === "confirming" && signature && onClose ? () => { dismissed.current = true; onClose(); } : undefined} /></div>, veilTarget) : <DepositProgress stage={step === "confirming" ? 3 : step === "signing" ? 2 : 1} text={waitText} />)}
       {step === "waiting" && <div role="status" data-testid="deposit-on-its-way" className="grid gap-2 rounded-2xl border border-primary/20 bg-primary/5 p-4">
         <p className="text-sm font-semibold">{t("Tu depósito sigue en camino")}</p>
         <div aria-hidden="true" className="wait-bar relative h-2 overflow-hidden rounded-full bg-primary/40" />
