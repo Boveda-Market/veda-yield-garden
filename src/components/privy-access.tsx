@@ -67,7 +67,8 @@ function SessionBridge({ children }: { children: ReactNode }) {
     onComplete: () => setError(null),
     onError: () => setError(t("No se pudo iniciar sesión. Inténtalo de nuevo o prueba con otro método (Google, email o billetera).")),
   });
-  const loginFailed = () => setError(t("No se pudo iniciar sesión. Inténtalo de nuevo o prueba con otro método (Google, email o billetera)."));
+  // Apps such as Threads, X or Instagram open links in their own browser, where Google refuses to sign in.
+  const loginFailed = (cause?: unknown) => setError(t(/in-app browser/i.test(cause instanceof Error ? cause.message : String(cause ?? "")) ? "Este navegador integrado no permite entrar con Google. Abre bovedamarket.app en Safari o Chrome, o usa «Entrar con email»." : "No se pudo iniciar sesión. Inténtalo de nuevo o prueba con otro método (Google, email o billetera)."));
   const [emailOpen, setEmailOpen] = useState(false);
   const { sendCode, loginWithCode } = useLoginWithEmail();
   // Email uses the native Bóveda card; wallet linking/MFA retain Privy's secure UI.

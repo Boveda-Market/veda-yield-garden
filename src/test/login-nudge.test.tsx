@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { LoginSheet } from "@/components/login-nudge";
@@ -27,7 +27,34 @@ describe("first deposit access", () => {
     expect(screen.getByRole("button", { name: /^Recarga dólares/ })).toBeVisible();
     expect(login).not.toHaveBeenCalled();
   });
-  it.each([["Continuar con Google", "google"], ["Entrar con email", "email"], ["Avanzado", "wallet"]])("starts only the chosen method: %s", (label, method) => {
+  it("keeps the card open while Google opens and shows why it failed", () => {
+    const login = vi.fn();
+    const close = vi.fn();
+    const view = (error: string | null) => <BovedaSessionContext.Provider value={{ authenticated: false, login, error } as unknown as BovedaSession}><LoginSheet open preferGoogle onOpenChange={close} /></BovedaSessionContext.Provider>;
+    const { rerender } = render(view(null));
+    fireEvent.click(screen.getByRole("button", { name: /^Confirma/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Continuar con Google" }));
+    expect(login).toHaveBeenCalledExactlyOnceWith("google");
+    expect(close).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Abriendo Google…" })).toBeDisabled();
+    rerender(view("No se pudo iniciar sesión. Inténtalo de nuevo."));
+    expect(screen.getByRole("alert")).toHaveTextContent("No se pudo iniciar sesión. Inténtalo de nuevo.");
+    expect(screen.getByRole("button", { name: "Continuar con Google" })).toBeEnabled();
+    expect(close).not.toHaveBeenCalled();
+  });
+  it("lets the person retry when Google never opens", () => {
+    vi.useFakeTimers();
+    try {
+      const login = vi.fn();
+      render(<BovedaSessionContext.Provider value={{ authenticated: false, login, error: null } as unknown as BovedaSession}><LoginSheet open preferGoogle onOpenChange={vi.fn()} /></BovedaSessionContext.Provider>);
+      fireEvent.click(screen.getByRole("button", { name: /^Confirma/ }));
+      fireEvent.click(screen.getByRole("button", { name: "Continuar con Google" }));
+      act(() => { vi.advanceTimersByTime(20_000); });
+      expect(screen.getByRole("alert")).toHaveTextContent("Google no respondió. Inténtalo de nuevo o entra con email.");
+      expect(screen.getByRole("button", { name: "Continuar con Google" })).toBeEnabled();
+    } finally { vi.useRealTimers(); }
+  });
+  it.each([["Entrar con email", "email"], ["Avanzado", "wallet"]])("starts only the chosen method: %s", (label, method) => {
     const login = vi.fn();
     const close = vi.fn();
     const session = { authenticated: false, login } as unknown as BovedaSession;
