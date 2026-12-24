@@ -59,4 +59,56 @@ describe("phone back button with an open card", () => {
     expect(consumeCoinbaseReturn("")).toBe(true);
     expect(consumeCoinbaseReturn("")).toBe(false);
   });
+
+  it("lets Back and Forward reach in-app routes before guarding the Coinbase landing", async () => {
+    installBackClose();
+    window.history.replaceState({ routerData: "keep" }, "", "/wallet");
+    armExternalReturnGuard("https://pay.coinbase.com/buy");
+    expect(window.history.state["routerData"]).toBe("keep");
+    window.history.pushState({}, "", "/vaults");
+    window.history.pushState({}, "", "/portfolio");
+    const seen: string[] = [];
+    const router = () => { seen.push(window.location.pathname); };
+    window.addEventListener("popstate", router);
+    try {
+      window.history.back();
+      await wait(120);
+      expect(seen).toEqual(["/vaults"]);
+      expect(window.location.pathname).toBe("/vaults");
+      window.history.forward();
+      await wait(120);
+      expect(seen).toEqual(["/vaults", "/portfolio"]);
+      window.history.back();
+      await wait(120);
+      window.history.back();
+      await wait(120);
+      expect(seen).toEqual(["/vaults", "/portfolio", "/vaults", "/wallet"]);
+      window.history.back();
+      await wait(120);
+      expect(seen).toHaveLength(4);
+      expect(window.location.pathname).toBe("/wallet");
+      expect(window.history.state["__bovedaExternalGuard"]).toBe(true);
+    } finally {
+      window.removeEventListener("popstate", router);
+    }
+  });
+
+  it("does not swallow a different history entry with the same landing URL", async () => {
+    window.history.replaceState({}, "", "/wallet");
+    armExternalReturnGuard("https://coinbase.com");
+    window.history.pushState({}, "", "/wallet");
+    window.history.pushState({}, "", "/portfolio");
+    let seen = 0;
+    const router = () => { seen++; };
+    window.addEventListener("popstate", router);
+    try {
+      window.history.back();
+      await wait(120);
+      expect(seen).toBe(1);
+      expect(window.location.pathname).toBe("/wallet");
+      expect(window.history.state["__bovedaExternalGuard"]).toBeUndefined();
+    } finally {
+      window.removeEventListener("popstate", router);
+    }
+  });
 });

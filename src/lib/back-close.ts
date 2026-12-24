@@ -12,12 +12,14 @@ import { consumeCoinbaseReturn } from "@/lib/coinbase-navigation";
 type Entry = { id: number; close: () => void; popped: boolean };
 const KEY = "__bovedaSheet";
 const EXTERNAL_GUARD_KEY = "__bovedaExternalGuard";
+const EXTERNAL_LANDING_KEY = "__bovedaExternalLanding";
 const stack: Entry[] = [];
 let seq = 0;
 let skip = 0;
 let rawPush: History["pushState"] | null = null;
 let rawReplace: History["replaceState"] | null = null;
 let guardExternalReturn = false;
+let externalLanding: { id: number; href: string } | null = null;
 
 const markerOf = (state: unknown) => (state && typeof state === "object" ? (state as Record<string, unknown>)[KEY] : undefined) as number | undefined;
 const isExternalGuard = (state: unknown) => Boolean(state && typeof state === "object" && (state as Record<string, unknown>)[EXTERNAL_GUARD_KEY] === true);
@@ -36,6 +38,11 @@ export function armExternalReturnGuard(referrer?: string) {
   if (!rawPush || typeof window === "undefined") return;
   if (!consumeCoinbaseReturn(referrer)) return;
   guardExternalReturn = true;
+  // Identify the original landing entry, not just any unguarded in-app route.
+  const state = window.history.state as Record<string, unknown> | null;
+  const existing = state?.[EXTERNAL_LANDING_KEY];
+  externalLanding = { id: isExternalGuard(state) && typeof existing === "number" ? existing : ++seq, href: window.location.href };
+  rawReplace?.call(window.history, { ...(state ?? {}), [EXTERNAL_LANDING_KEY]: externalLanding.id }, "", externalLanding.href);
   if (!isExternalGuard(window.history.state)) pushExternalGuard();
 }
 
@@ -56,7 +63,9 @@ export function installBackClose() {
       setTimeout(() => { if (stack.includes(top)) { top.popped = false; pushEntry(top.id); } }, 0);
       return;
     }
-    if (!top && guardExternalReturn && !isExternalGuard(e.state)) {
+    if (!top && guardExternalReturn && externalLanding && !isExternalGuard(e.state)
+      && (e.state as Record<string, unknown> | null)?.[EXTERNAL_LANDING_KEY] === externalLanding.id
+      && window.location.href === externalLanding.href) {
       e.stopImmediatePropagation();
       guardExternalReturn = false;
       pushExternalGuard();

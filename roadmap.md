@@ -1,5 +1,9 @@
 # Roadmap
 
+## Atrás después de Coinbase
+- [x] Confirmar el desajuste de dirección y pantalla al navegar después del regreso.
+- [x] Protección limitada a la entrada original; seis pruebas pasan, incluidos Atrás, Adelante, URLs repetidas y cierre de tarjetas. Recorrido comprobado en navegador a 390/1280 px; compilación correcta.
+
 ## Regalar una bóveda como experiencia
 - [x] Artículo emocional bilingüe con portada ilustrada, metadatos y enlaces internos.
 - [x] Cuatro comprobaciones ES/EN a 390/1280 px: portada cargada, título, canonical, preguntas, enlaces y sin desbordes; seis pruebas del blog pasan y compilación correcta.
