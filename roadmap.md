@@ -1,5 +1,10 @@
 # Roadmap
 
+## Oro digital vs. Bitcoin
+- [x] Títulos y descripciones ES/EN, explicación de oro tokenizado con fuente primaria, tres preguntas frecuentes, enlace al artículo de USDC y fecha de actualización; portada y direcciones conservadas.
+- [x] Cuatro comprobaciones ES/EN en 390/1280 px: títulos, descripciones, canonical, fecha, tres preguntas y enlace de USDC; sin desbordes. Doce pruebas del blog pasan y compilación correcta.
+- [ ] Publicación e indexación: requieren despliegue y comprobación posterior en Google.
+
 ## Portadas unidas a los artículos
 - [x] Portada vinculada a cada ficha; página, listado y vista compartida usan la misma imagen, sin lista por dirección.
 - [x] Las 98 asociaciones y el contenido de las portadas se conservaron exactamente; 34 pruebas pasan y navegación del blog al artículo comprobada ES/EN en 390/1280 px, con imagen cargada y vista compartida correcta.
