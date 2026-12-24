@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { PostLayout } from "@/components/blog-layout";
-import { Callout, Checklist, CompareTable } from "@/components/blog-visuals";
+import { Checklist, CompareTable } from "@/components/blog-visuals";
 
 const P = "/blog/seguridad-boveda-google-email-passkeys";
 
@@ -33,7 +33,6 @@ function Body({ en }: { en: boolean }) {
       { label: "Passkey", cells: [t("Inicio de sesión con huella o Face ID", "Sign-in with fingerprint or Face ID")] },
       { label: "Privy", cells: [t("Billetera sin custodia y llave dividida", "Non-custodial wallet with split key")] },
     ]} />
-    <Callout>{t("No custodiamos tu dinero: Bóveda Market no puede retirar tus fondos ni firmar transacciones por ti. Cada movimiento muestra una tarjeta de resumen antes de autorizarlo.", "We do not hold your money: Bóveda Market cannot withdraw your funds or sign transactions for you. Every move shows a review card before you authorize it.")}</Callout>
     <p>{t("Si quieres profundizar en estas capas, lee ", "To go deeper into these layers, read ")}<Link to={en ? "/en/blog/cameras-privacy-google-privy" : "/blog/camaras-privacidad-google-privy"}>{t("cómo funcionan Google y Privy juntos", "how Google and Privy work together")}</Link>{t(", ", ", ")}<Link to={en ? "/en/blog/what-is-self-custody-crypto" : "/blog/autocustodia-llave-inteligente"}>{t("qué es la autocustodia", "what self-custody means")}</Link>{t(" y ", " and ")}<Link to={en ? "/en/blog/what-happens-to-my-money-if-boveda-disappears" : "/blog/que-pasa-con-mi-dinero-si-boveda-desaparece"}>{t("qué pasa con tu dinero si Bóveda desaparece", "what happens to your money if Bóveda disappears")}</Link>.</p>
 
     <h2>{t("Lo que sigue dependiendo de ti", "What still depends on you")}</h2>
