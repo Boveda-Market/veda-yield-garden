@@ -22,11 +22,11 @@ const ES = <>
     { label: "¿Pueden congelar tus retiros?", cells: ["Sí", "Bóveda no puede"] },
   ]} />
 
-  <h2>Miedo 1: «Si la app no abre, pierdo todo»</h2>
+  <h2>Cómo acceder a tu billetera si Bóveda no abre</h2>
   <p>La app es solo una puerta. Tu billetera tiene una <strong>llave privada</strong> que puedes ver hoy en <strong>Billetera → Avanzado → Ver mi llave privada</strong>. Con esa llave abres la misma billetera en apps conocidas como Phantom o Solflare y ves los mismos dólares.</p>
   <Callout>Guarda tu llave hoy, no el día de la emergencia.</Callout>
 
-  <h2>Miedo 2: «¿Y si nunca guardé la llave?»</h2>
+  <h2>Cómo recuperar el acceso si no guardaste la llave</h2>
   <p>Tu billetera no la crea Bóveda en su propio servidor: la crea y protege <strong>Privy</strong>, una empresa independiente. Privy ofrece <a href={PRIVY_HOME} {...ext}>Privy Home</a>, un sitio aparte donde entras con el mismo correo o Google y, según Privy, puedes exportar la llave. Además, <a href={PRIVY_EXPORT} {...ext}>Privy explica</a> que sus billeteras están pensadas para que el usuario conserve el acceso a su llave aunque la app no tenga ese botón. Ojo: si solo entras con huella o Face ID, añade también tu correo, porque así lo exige Privy para exportar.</p>
 
   <h2>Miedo 3: «¿Y el dinero que estaba generando intereses?»</h2>
@@ -45,6 +45,12 @@ const ES = <>
     "Guarda el enlace de la guía de emergencia.",
   ]} />
   <p>Así, si un día la app no abre, en vez de pánico tienes un plan. Tranquilo, que la llave está en tu bolsillo.</p>
+  <section><h2>Preguntas frecuentes si Bóveda deja de funcionar</h2>
+    <h3>¿Dónde quedan mis activos?</h3><p>Los saldos están en tu billetera y las posiciones en el protocolo correspondiente. Que la app cierre no transfiere esos activos a Bóveda.</p>
+    <h3>¿Qué hago si no guardé la llave?</h3><p>Revisa las opciones de exportación de Privy mientras conservas acceso a tu cuenta. Si pierdes también ese acceso, la recuperación no está garantizada.</p>
+    <h3>¿Cómo accedo a una posición sin la app?</h3><p>Necesitas la billetera propietaria y una interfaz compatible del protocolo. Consulta la <Link to="/guias/recuperar-fondos-sin-la-app">guía de recuperación sin Bóveda</Link> antes de una emergencia.</p>
+  </section>
+
 </>;
 
 const EN = <>
@@ -59,11 +65,11 @@ const EN = <>
     { label: "Can they freeze withdrawals?", cells: ["Yes", "Bóveda can't"] },
   ]} />
 
-  <h2>Fear 1: "If the app won't open, I lose everything"</h2>
+  <h2>How to access your wallet if Bóveda won’t open</h2>
   <p>The app is just a door. Your wallet has a <strong>private key</strong> you can view today under <strong>Wallet → Advanced → View my private key</strong>. With that key you open the same wallet in well-known apps like Phantom or Solflare and see the same dollars.</p>
   <Callout>Save your key today, not on the day of the emergency.</Callout>
 
-  <h2>Fear 2: "What if I never saved the key?"</h2>
+  <h2>How to recover access if you never saved the key</h2>
   <p>Your wallet isn't created by Bóveda on its own server: it's created and protected by <strong>Privy</strong>, an independent company. Privy offers <a href={PRIVY_HOME} {...ext}>Privy Home</a>, a separate site where you sign in with the same email or Google and, according to Privy, can export the key. <a href={PRIVY_EXPORT} {...ext}>Privy also explains</a> that its wallets are designed so users keep access to their key even if the app has no such button. Note: if you only sign in with fingerprint or Face ID, add your email too, because Privy requires it for export.</p>
 
   <h2>Fear 3: "What about the money that was earning interest?"</h2>
@@ -82,4 +88,10 @@ const EN = <>
     "Save the link to the emergency guide.",
   ]} />
   <p>That way, if the app ever won't open, you have a plan instead of panic. Relax: the key is in your pocket.</p>
+  <section><h2>If Bóveda stops working FAQ</h2>
+    <h3>Where do my assets remain?</h3><p>Balances remain in your wallet and positions in the corresponding protocol. The app closing does not transfer those assets to Bóveda.</p>
+    <h3>What if I did not save my key?</h3><p>Check Privy’s export options while you still have account access. If you lose that access too, recovery is not guaranteed.</p>
+    <h3>How do I access a position without the app?</h3><p>You need the owner wallet and a compatible protocol interface. Read the <Link to="/en/guides/recover-funds-without-the-app">recovery guide without Bóveda</Link> before an emergency.</p>
+  </section>
+
 </>;

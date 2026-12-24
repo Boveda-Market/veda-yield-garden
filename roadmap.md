@@ -1,5 +1,10 @@
 # Roadmap
 
+## Tanda 3: comparativas y conceptos financieros
+- [x] Seis artículos ES/EN: títulos y descripciones, tres preguntas frecuentes, enlaces internos y fecha de actualización 2026-12-24, conservando direcciones y portadas.
+- [x] Doce páginas comprobadas en 390/1280 px: títulos, descripciones, preguntas frecuentes, fecha, imagen compartida y sin desbordes de página; 27 pruebas del blog pasan y compilación correcta. La vista previa emite avisos de analítica y carga diferida; no se comprobó indexación en Google.
+- [ ] Publicación: requiere despliegue confirmado.
+
 ## Tanda 2 (primera parte): SEO de exchange, rendimiento con Bitcoin y convertir Bitcoin a dólares
 - [x] Títulos y descripciones ES/EN, subtítulos orientados a búsquedas, enlaces internos, tres preguntas frecuentes y fecha de actualización 2026-12-24 en los tres artículos.
 - [ ] Publicación: requiere despliegue confirmado.
