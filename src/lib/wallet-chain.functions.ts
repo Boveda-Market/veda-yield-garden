@@ -46,6 +46,19 @@ export const getTxContext = createServerFn({ method: "POST" })
 const SWAP_MINTS = SWAP_TOKENS.map((t) => t.mint);
 const balanceInput = z.object({ wallet: solanaAddressSchema, mint: z.string().refine((m) => SWAP_MINTS.includes(m)) }).strict();
 
+export const getWalletTokenBalances = createServerFn({ method: "POST" })
+  .middleware([requirePrivyAuth])
+  .inputValidator((input: unknown) => z.object({ wallet: solanaAddressSchema }).strict().parse(input))
+  .handler(async ({ data, context }): Promise<{ success: true; amounts: Record<string, string> } | { success: false; error: string }> => {
+    try { const { assertReadableWallet } = await import("@/lib/trade-guard.server"); await assertReadableWallet(context.privyUserId, data.wallet); } catch { return { success: false, error: "No se pudo verificar tu billetera. Inténtalo de nuevo." }; }
+    const key = process.env["HELIUS_API_KEY"];
+    if (!key) return { success: false, error: "La conexión todavía no está configurada." };
+    try {
+      const { readWalletTokenBalances } = await import("@/lib/wallet-token-balances.server");
+      return { success: true, amounts: await readWalletTokenBalances(key, data.wallet, SWAP_MINTS) };
+    } catch { return { success: false, error: "No se pudo leer el saldo." }; }
+  });
+
 export const getTokenBalance = createServerFn({ method: "POST" })
   .middleware([requirePrivyAuth])
   .inputValidator((input: unknown) => balanceInput.parse(input))

@@ -6,7 +6,7 @@ vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn(), Link: () 
 vi.mock("@tanstack/react-query", async (original) => ({ ...(await original<object>()), useQuery: ({ queryKey }: { queryKey: string[] }) => ({ data: queryKey[0] === "my-wallet" ? state.balance == null ? undefined : { usdc: state.balance, sol: 0n } : queryKey[0] === "dexscreener-pool-stats" ? {} : { feePct: 0.1 }, isPending: state.balance == null, isError: false, refetch: vi.fn() }) }));
 vi.mock("@/lib/session-host", () => ({ useHostedSession: () => null }));
 vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ authenticated: state.authenticated, ready: true, userId: "owner", beginnerGuides: true, autopilot: {}, walletAddress: "wallet" }) }));
-vi.mock("@/hooks/use-real-wallet", () => ({ useRealWallet: () => ({ data: undefined }) }));
+vi.mock("@/hooks/use-real-wallet", async (original) => ({ ...(await original<object>()), useRealWallet: () => ({ data: state.balance == null ? undefined : { success: true, data: { sol: "0", usdc: String(Number(state.balance) / 1e6), positions: [], positionsComplete: true } }, isPending: state.balance == null, isError: false, refetch: vi.fn() }) }));
 vi.mock("@/hooks/use-activation-quote", () => ({ useActivationQuote: () => ({ data: state.charge == null ? undefined : { charge: state.charge, fee: 5_000_000n }, isPending: state.charge == null, isFetching: false, refetch: vi.fn() }) }));
 vi.mock("@/components/sofia-guide", () => ({ SofiaGuide: ({ children }: { children: import("react").ReactNode }) => <div>{children}</div> }));
 vi.mock("@/lib/back-close", () => ({ BackToClose: () => null }));
@@ -126,7 +126,7 @@ describe("compact funded-deposit integration", () => {
   render(<DepositSimulation vault={vault} wallet="wallet" initialAmount="5" onClose={() => {}} />);
   expect(screen.getByText("$5.00", { exact: true })).toBeVisible();
   expect(screen.getByText("$8.80", { exact: true })).toBeVisible();
-  expect(screen.getByText("$11.00", { exact: true })).toBeVisible();
+  expect(screen.getByText("$9.00", { exact: true })).toBeVisible();
   expect(state.pilot).not.toHaveBeenCalled();
  });
  it("keeps the same amount input while clearing and rewriting a funding intent", () => {

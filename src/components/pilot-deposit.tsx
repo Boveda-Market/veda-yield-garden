@@ -154,7 +154,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
     const total = BigInt(r.chargeMicro);
     const fit = balance - total < wanted ? (balance - total > 0n ? balance - total : 0n) : wanted;
     setCharge({ feeMicro: 0n, reserveMicro: total }); setActivated(true); paidRef.current = true;
-    void queryClient.invalidateQueries({ queryKey: ["my-wallet", walletAddress] });
+    void queryClient.invalidateQueries({ queryKey: ["real-solana", walletAddress] }, { cancelRefetch: false });
     const amount = unitsToDecimal(fit, 6);
     if (fit !== wanted) { setFitted(amount); onAmountFit?.(amount); }
     return { amount };
@@ -351,7 +351,7 @@ export function PilotDeposit({ vaultId, amount: typedAmount, position: givenPosi
       {!(allowFundingFit && (busy || (hideAutomaticConfirm && step === "idle" && !autoDeclined && !needsReserve))) && <Button size="lg" disabled={disabled || busy || !valid.success} onClick={() => void run()}>{busy ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <PenLine className="mr-2 h-4 w-4" />}{busy ? waitText : step === "error" ? t("Intentar de nuevo") : step === "waiting" ? t("Comprobar ahora") : confirmLabel ?? t("Confirmar y depositar")}</Button>}
       {canCancelSign && <Button type="button" variant="ghost" size="sm" onClick={() => signAbortRef.current?.abort()}>{t("Cancelar autorización")}</Button>}
     </>}
-    {walletAddress && <ActivationSheet open={needsReserve} usdc={usdc ?? 0n} {...(depositMicro != null ? { depositMicro } : {})} autoActivate resume={{ vaultId, amount, ...(position ? { position } : {}), ...(migrate ? { migrate: true } : {}) }} onClose={() => setNeedsReserve(false)} onActivated={(adj, ch) => { setNeedsReserve(false); setCharge(ch ?? null); setStep("preparing"); if (adj != null && adj > 0n) { const a = unitsToDecimal(adj, 6); setFitted(a); onAmountFit?.(a); } void queryClient.invalidateQueries({ queryKey: ["my-wallet", walletAddress] }); setTimeout(() => { setStep("idle"); setTimeout(() => void runRef.current(true), 0); }, 1500); }} />}
+    {walletAddress && <ActivationSheet open={needsReserve} usdc={usdc ?? 0n} {...(depositMicro != null ? { depositMicro } : {})} autoActivate resume={{ vaultId, amount, ...(position ? { position } : {}), ...(migrate ? { migrate: true } : {}) }} onClose={() => setNeedsReserve(false)} onActivated={(adj, ch) => { setNeedsReserve(false); setCharge(ch ?? null); setStep("preparing"); if (adj != null && adj > 0n) { const a = unitsToDecimal(adj, 6); setFitted(a); onAmountFit?.(a); } void queryClient.invalidateQueries({ queryKey: ["real-solana", walletAddress] }, { cancelRefetch: false }); setTimeout(() => { setStep("idle"); setTimeout(() => void runRef.current(true), 0); }, 1500); }} />}
     {message && step !== "error" && <p role="alert" className="text-muted-foreground">{message}</p>}
     {signature && <a className="text-xs underline" href={`https://solscan.io/tx/${signature}`} target="_blank" rel="noreferrer">{t("Ver comprobante")}</a>}
   </section>;

@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { readTokenBalance, STABLE_SYMBOLS, SWAP_TOKENS } from "@/lib/wallet-actions";
+import { STABLE_SYMBOLS, SWAP_TOKENS } from "@/lib/wallet-actions";
+import { useServerFn } from "@tanstack/react-start";
+import { getWalletTokenBalances } from "@/lib/wallet-chain.functions";
 import { walletExtrasUsd } from "@/lib/wallet-holdings";
 
 const SOL_MINT = "So11111111111111111111111111111111111111112";
@@ -24,8 +26,12 @@ export function useWalletPrices() {
 }
 
 export function useWalletTokens(address: string | null | undefined) {
-  return useQuery({ queryKey: ["my-wallet-tokens", address], enabled: !!address && EXTRA_TOKENS.length > 0, queryFn: async () =>
-    Object.fromEntries(await Promise.all(EXTRA_TOKENS.map(async (x) => [x.symbol, await readTokenBalance(address!, x.mint).catch(() => undefined)] as const))) as Record<string, bigint | undefined> });
+  const read = useServerFn(getWalletTokenBalances);
+  return useQuery({ queryKey: ["my-wallet-tokens", address], enabled: !!address && EXTRA_TOKENS.length > 0, staleTime: 30_000, refetchOnWindowFocus: false, queryFn: async () => {
+    const result = await read({ data: { wallet: address! } });
+    if (!result.success) throw new Error(result.error);
+    return Object.fromEntries(EXTRA_TOKENS.map((token) => [token.symbol, BigInt(result.amounts[token.mint] ?? "0")])) as Record<string, bigint | undefined>;
+  } });
 }
 
 /** Dollar value of the network reserve and every other held coin (same cache as Billetera). */

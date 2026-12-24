@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MONITOR_BUDGET_MS, MONITOR_LEASE_MS, processMonitorBatch } from "@/lib/monitor-jobs";
+import { MONITOR_BUDGET_MS, MONITOR_LEASE_MS, MONITOR_START_DELAY_MS, processMonitorBatch } from "@/lib/monitor-jobs";
 import { executeMonitorJob, respondWithMonitorJob } from "@/lib/monitor-job-runtime.server";
 
 afterEach(() => vi.restoreAllMocks());
@@ -53,6 +53,24 @@ function store() {
 }
 
 describe("bounded, durable monitor work", () => {
+  it("spaces each group without reducing its 20-second admission budget", async () => {
+    vi.useFakeTimers();
+    try {
+      for (const group of [["range", "autopilot", "incoming", "treasury"], ["health", "predict", "cashapp", "pyusd", "migrate"]] as const) {
+        expect(new Set(group.map((job) => MONITOR_START_DELAY_MS[job])).size).toBe(group.length);
+      }
+      expect(Math.max(...Object.values(MONITOR_START_DELAY_MS)) + MONITOR_BUDGET_MS).toBeLessThan(30_000);
+      const work = vi.fn(async () => undefined);
+      const pending: Promise<unknown>[] = [];
+      const request = Object.assign(new Request("https://example.test/"), { waitUntil: (promise: Promise<unknown>) => pending.push(promise) });
+      expect(respondWithMonitorJob(request, "migrate", work).status).toBe(202);
+      await vi.advanceTimersByTimeAsync(7_999);
+      expect(work).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      await Promise.all(pending);
+      expect(work).toHaveBeenCalledOnce();
+    } finally { vi.useRealTimers(); }
+  });
   it("acknowledges immediately while registered work continues after caller cancellation", async () => {
     let finish: (() => void) | undefined;
     const block = new Promise<void>((resolve) => {

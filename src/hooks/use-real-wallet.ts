@@ -4,6 +4,12 @@ import { getRealWallet } from "@/lib/solana.functions";
 import { readCache, writeCache } from "@/lib/cached-query";
 import { holdsTrump, markTrumpTouched } from "@/lib/weekly-ad";
 import type { RealWalletResult } from "@/lib/solana-data";
+import { decimalToUnits } from "@/lib/onboarding";
+
+/** Both cash and positions come from the same verified read, never a second full scan. */
+export function walletBalances(result: RealWalletResult | undefined) {
+  return result?.success ? { sol: decimalToUnits(result.data.sol, 9) ?? 0n, usdc: decimalToUnits(result.data.usdc, 6) ?? 0n } : undefined;
+}
 
 /** Keeps the last complete read when a newer one failed or came back with incomplete positions. */
 export function pickWalletRead(next: RealWalletResult, prev: RealWalletResult | undefined): RealWalletResult {
@@ -16,7 +22,7 @@ export function pickWalletRead(next: RealWalletResult, prev: RealWalletResult | 
  * ["real-solana", wallet] cache must go through here so a transient failure never replaces
  * good positions with an empty list (totals would jump, e.g. $4 → $0.04).
  */
-export function useRealWallet(wallet: string | null | undefined) {
+export function useRealWallet(wallet: string | null | undefined, pollInterval: number | false = false) {
   const read = useServerFn(getRealWallet);
   const queryClient = useQueryClient();
   const key = ["real-solana", wallet] as const;
@@ -35,6 +41,6 @@ export function useRealWallet(wallet: string | null | undefined) {
     retry: 3,
     retryDelay: (n) => Math.min(1000 * 2 ** n, 4000),
     // Until a successful read arrives (e.g. right after sign-in), keep trying every few seconds instead of waiting for a manual refresh.
-    refetchInterval: (q) => (q.state.data?.success ? false : 5_000),
+    refetchInterval: (q) => (q.state.data?.success ? pollInterval : 5_000),
   });
 }

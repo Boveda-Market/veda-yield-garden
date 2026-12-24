@@ -1,4 +1,4 @@
-import { MONITOR_BUDGET_MS, MONITOR_LEASE_MS, type MonitorJob } from "@/lib/monitor-jobs";
+import { MONITOR_BUDGET_MS, MONITOR_LEASE_MS, MONITOR_START_DELAY_MS, type MonitorJob } from "@/lib/monitor-jobs";
 
 export type MonitorDb = { from: (table: string) => any };
 export type MonitorContext = {
@@ -91,7 +91,11 @@ export function respondWithMonitorJob(
   if (typeof runtimeRequest.waitUntil !== "function")
     return Response.json({ ok: false, error: "Background execution unavailable" }, { status: 503 });
   const pending = Promise.resolve()
-    .then(work)
+    .then(async () => {
+      const delay = MONITOR_START_DELAY_MS[job];
+      if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+      return work();
+    })
     .catch(() => {
       console.error("[monitor-job]", job, "failed");
     });

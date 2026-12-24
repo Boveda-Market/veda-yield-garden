@@ -6,10 +6,9 @@ import { readJourneyDraft } from "@/lib/journey-attribution";
 import { recordJourneyObservation } from "@/lib/journey-analytics.functions";
 import { useNavigate } from "@tanstack/react-router";
 import { useT } from "@/lib/i18n";
-import { useRealWallet } from "@/hooks/use-real-wallet";
+import { useRealWallet, walletBalances } from "@/hooks/use-real-wallet";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { TapAmount } from "@/components/ui/tap-amount";
 import { FundedDepositProgress } from "@/components/deposit-progress";
@@ -25,7 +24,6 @@ import { clearResumeDeposit, clearPendingDeposit, peekPendingDeposit, peekResume
 import { notify } from "@/lib/notify";
 import { BuyUsdc } from "@/components/buy-usdc";
 import { RangeAlertsGate } from "@/components/range-alerts-gate";
-import { getRealWallet } from "@/lib/solana.functions";
 import { decimalToUnits } from "@/lib/onboarding";
 import { poolYieldOptions } from "@/lib/pool-yield";
 import { Wallet } from "lucide-react";
@@ -104,12 +102,7 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
     document.addEventListener("visibilitychange", expire);
     return () => { clearTimeout(timer); document.removeEventListener("visibilitychange", expire); };
   }, [busy, done, migrate, kept, login, amount, vault.id, onClose, t]);
-  const readWallet = useServerFn(getRealWallet);
-  const balances = useQuery({ queryKey: ["my-wallet", wallet], enabled: !!wallet, queryFn: async () => {
-    const r = await readWallet({ data: { wallet: wallet ?? "" } });
-    if (!r.success) throw new Error(r.error);
-    return { sol: decimalToUnits(r.data.sol, 9) ?? 0n, usdc: decimalToUnits(r.data.usdc, 6) ?? 0n };
-  } });
+  const balances = { ...real, data: walletBalances(real.data), isError: real.isError || real.data?.success === false };
   const activationQ = useActivationQuote(wallet, !migrate && isDlmmVault(vault.id), false, vault.id);
   const activationReserve = activationQ.data?.charge ?? 0n;
   const yieldQ = useQuery(poolYieldOptions(vault.pool));

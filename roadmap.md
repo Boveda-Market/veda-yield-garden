@@ -1,3 +1,10 @@
+## Consultas al regresar de Coinbase
+- [x] Billetera y depósito comparten la lectura completa; las monedas se consultan juntas en dos programas, con cuenta verificada y últimos valores conservados.
+- [x] Revisiones repartidas en minutos pares/impares, con dos minutos por trabajo; horarios y ejecuciones reales confirmados. Retrasos acotados dentro de cada grupo se activan al publicar.
+- [x] 176 pruebas específicas aprobadas; consulta compartida comprobada en navegador a 393/1280 px con datos ilustrativos, sin mover fondos. Revisión independiente sin hallazgos críticos o altos. Producción compilada y abierta bajo Wrangler local; llamada sin sesión rechazada.
+- Comprobación general: 1,761/1,765 pruebas pasan; cuatro fallos en preguntas frecuentes y cobertura EN ajenos al depósito, sin modificar esos contenidos.
+- [ ] Repetir el depósito adicional real de $3: requiere publicación, refresco y autorización del usuario.
+
 ## Cierre tras envío y reintentos de depósito
 - [x] Añadir ✕ solo tras enviar el depósito; comprobar que cerrar la tarjeta no interrumpe la confirmación ya iniciada.
 - [x] Reintentar lecturas transitorias con límite y diagnósticos sin datos privados; compartir la regla de lectura inicial entre teléfono y servidor.

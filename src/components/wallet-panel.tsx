@@ -22,7 +22,6 @@ import { notify } from "@/lib/notify";
 import { useQuery, useQueries, useQueryClient } from "@tanstack/react-query";
 import { fetchDailyCloses } from "@/lib/pool-candles";
 import { changeOverDaysUsd } from "@/lib/position-value";
-import { useServerFn } from "@tanstack/react-start";
 import { Copy, KeyRound, Send, ArrowLeft, ArrowLeftRight, RefreshCw, CreditCard, CheckCircle2, ShieldAlert, ChevronDown, ChevronRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Banknote, Vault } from "lucide-react";
@@ -31,7 +30,7 @@ import { useT } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n";
 import { guideHref } from "@/components/guide-layout";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
-import { getRealWallet } from "@/lib/solana.functions";
+import { useRealWallet, walletBalances } from "@/hooks/use-real-wallet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MASK, useContacts, useHideBalances } from "@/lib/preferences";
@@ -58,7 +57,7 @@ import { BuyUsdc } from "@/components/buy-usdc";
 import { InstallAppBanner } from "@/components/install-app";
 import { GasRefillCard } from "@/components/gas-refill-card";
 import { PendingClaims } from "@/components/pending-claims";
-import { WalletPositions, useWalletVaults, WalletRangeBanner } from "@/components/wallet-positions";
+import { WalletPositions, WalletRangeBanner } from "@/components/wallet-positions";
 import { usePositionRows } from "@/hooks/use-position-rows";
 import { WalletOpenPredictions } from "@/components/open-predictions";
 import { ReportProblem } from "@/components/report-problem";
@@ -72,9 +71,9 @@ export function WalletPanel() {
   const session = useBovedaSession();
   const address = session.walletAddress;
   const [depositRequest, setDepositRequest] = useState(0);
-  const readWallet = useServerFn(getRealWallet);
   const queryClient = useQueryClient();
-  const vaults = useWalletVaults(address ?? "");
+  const [depositPending, setDepositPending] = useState(false);
+  const vaults = useRealWallet(address, depositPending ? false : 20_000);
   const refunds = usePredictRefunds(address);
   const vaultPositions = vaults.data?.success ? vaults.data.data.positions : [];
   const { rows: vaultRows, capital, knownCapital, loading: pricesLoading, totalFees, change24h } = usePositionRows(vaultPositions);
@@ -112,17 +111,11 @@ export function WalletPanel() {
   // If a price stays unavailable after lookups settle, show the known part instead of loading forever.
   const partialWorking = liveWorking === null && lastWorking.current === null && !pricesLoading;
   const working = liveWorking ?? lastWorking.current ?? (pricesLoading ? null : knownCapital);
-  const balances = useQuery({ queryKey: ["my-wallet", address], enabled: !!address, refetchOnWindowFocus: "always", refetchInterval: (qq) => { const d = qq.state.data; return !d || (d.usdc === 0n && d.sol === 0n) ? 3_000 : 20_000; }, queryFn: async () => {
-    if (!address) throw new Error(t("Todavía no hay una wallet conectada a tu cuenta."));
-    const r = await readWallet({ data: { wallet: address } });
-    if (!r.success) throw new Error(r.error);
-    return { sol: decimalToUnits(r.data.sol, 9) ?? 0n, usdc: decimalToUnits(r.data.usdc, 6) ?? 0n };
-  } });
+  const balances = { ...vaults, data: walletBalances(vaults.data) };
   const extraTokens = EXTRA_TOKENS;
   const extra = useWalletTokens(address);
   // Wallets that brought their own SOL or coins skip the new-user layout and use the app right away.
   // First deposit pending: Billetera shows only the balance, the actions and the way back to it.
-  const [depositPending, setDepositPending] = useState(false);
   const firstDepositFocus = depositPending && vaultPositions.length === 0;
   const stage = walletStage({ usdcMicro: balances.data?.usdc, solLamports: balances.data?.sol, vaultCount: vaultPositions.length, vaultsLoading: vaults.isLoading, otherTokens: extra.data });
   const exploring = session.beginnerGuides === true && stage === "explorer";
@@ -162,13 +155,13 @@ export function WalletPanel() {
       if (autoJup.current || !autoJupUsdDue(bal, last, Date.now())) return;
       autoJup.current = true;
       try { sessionStorage.setItem(key, String(Date.now())); } catch { /* ignore */ }
-      try { const r = await sweepLeftovers(address, session.signAndSend, undefined, ["JupUSD"]); if (r.converted > 0) { void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] }); void extra.refetch(); } }
+      try { const r = await sweepLeftovers(address, session.signAndSend, undefined, ["JupUSD"]); if (r.converted > 0) { void queryClient.invalidateQueries({ queryKey: ["real-solana", address] }); void extra.refetch(); } }
       catch { /* silent: the balance still counts in the total and is retried later */ }
       finally { autoJup.current = false; }
     });
   }, [address, extra.data, converting]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const pollWallet = useCallback(() => { void balances.refetch(); }, [balances.refetch]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pollWallet = useCallback(() => { void balances.refetch({ cancelRefetch: false }); }, [balances.refetch]); // eslint-disable-line react-hooks/exhaustive-deps
   // Visitors without an account see the same Billetera at $0; money buttons open the 3-step sign-in.
   if (!session.authenticated) return <VisitorWallet />;
   if (!address) return session.creatingWallet ? <p className="flex items-center gap-2 text-muted-foreground"><RefreshCw size={16} className="animate-spin" />{t("Activando tu billetera digital…")}</p> : <p className="text-muted-foreground">{t("Todavía no hay una wallet conectada a tu cuenta.")}</p>;
@@ -248,14 +241,14 @@ export function WalletPanel() {
       <h1 className="font-display text-3xl font-semibold">{t("Billetera")}</h1>
       <ReportProblem trigger={(open) => <button type="button" onClick={open} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"><LifeBuoy size={14} className="text-primary" />{t("Reportar")}</button>} />
     </div>
-    <ResumeDepositHost depositRequest={depositRequest} key={address} vaultIds={vaultPositions.map((p) => p.vaultId)} positionsComplete={Boolean(vaults.data?.success && vaults.data.data.positionsComplete && !vaults.isPlaceholderData)} wallet={address} usdc={balances.data?.usdc} checkedAt={balances.dataUpdatedAt} onClose={() => void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] })} onPoll={pollWallet} onPending={setDepositPending} idle={<GasRefillCard sol={balances.data?.sol} usdc={balances.data?.usdc} onDone={() => void queryClient.invalidateQueries({ queryKey: ["my-wallet", address] })} />} />
+    <ResumeDepositHost depositRequest={depositRequest} key={address} vaultIds={vaultPositions.map((p) => p.vaultId)} positionsComplete={Boolean(vaults.data?.success && vaults.data.data.positionsComplete && !vaults.isPlaceholderData)} wallet={address} usdc={balances.data?.usdc} checkedAt={balances.dataUpdatedAt} onClose={() => void queryClient.invalidateQueries({ queryKey: ["real-solana", address] })} onPoll={pollWallet} onPending={setDepositPending} idle={<GasRefillCard sol={balances.data?.sol} usdc={balances.data?.usdc} onDone={() => void queryClient.invalidateQueries({ queryKey: ["real-solana", address] })} />} />
     {/* New accounts at $0 keep the welcome; the install reminder is skipped. */}
     {exploring && !firstDepositFocus && <WalletJourneyWelcome visitor={false} onActivate={() => { clearWalletJourney(); savePendingDeposit({ vaultId: "btc", amount: BITCOIN_START_AMOUNT }); setDepositRequest((value) => value + 1); }} />}
     <PendingClaims />
     <WalletRangeBanner wallet={address} />
 
     <section className="rounded-3xl border border-border bg-card p-6">
-      <div className="flex items-center justify-between"><p className="text-sm text-muted-foreground">{vaultPositions.length > 0 || held.total >= 0.01 ? t("Balance total") : t("Balance en USDC")}</p><Button variant="ghost" size="sm" onClick={() => { void balances.refetch(); void extra.refetch(); void prices.refetch(); void queryClient.invalidateQueries({ queryKey: ["real-solana", address] }); void queryClient.invalidateQueries({ queryKey: ["predict-positions", address] }); }} aria-label={t("Actualizar")}><RefreshCw size={16} /></Button></div>
+      <div className="flex items-center justify-between"><p className="text-sm text-muted-foreground">{vaultPositions.length > 0 || held.total >= 0.01 ? t("Balance total") : t("Balance en USDC")}</p><Button variant="ghost" size="sm" onClick={() => { void balances.refetch({ cancelRefetch: false }); void extra.refetch({ cancelRefetch: false }); void prices.refetch(); void queryClient.invalidateQueries({ queryKey: ["predict-positions", address] }); }} aria-label={t("Actualizar")}><RefreshCw size={16} /></Button></div>
       <div className="mt-1 flex items-center gap-2">{balances.data?.usdc !== undefined && (hidden || working !== null) ? <p className="font-display text-4xl">{hidden ? MASK : <AnimatedMoney value={(Number(balances.data.usdc) / 1e6) + held.total + (working ?? 0) + totalFees} ratePerMs={liveRate} />}</p> : <BalanceLoading />}<button type="button" onClick={() => setHidden(!hidden)} aria-label={hidden ? t("Mostrar saldos") : t("Ocultar saldos")} className="rounded-full p-2 text-muted-foreground hover:bg-muted">{hidden ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
       {(() => {
         if (hidden || balances.data?.usdc === undefined || working === null) return null;
