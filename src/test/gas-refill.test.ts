@@ -74,3 +74,15 @@ describe("vault history proves a vault was opened", () => {
   it("withdraw and close also count", () => expect(usedPools([{ kind: "withdraw", pool: "a" }, { kind: "close", pool: "b" }]).sort()).toEqual(["a", "b"]));
   it("records without a pool are ignored", () => expect(usedPools([{ kind: "deposit" }])).toEqual([]));
 });
+
+describe("refill preparation failures", () => {
+  it("mentions dollars only when the exchange simulation failed", async () => {
+    const { refillFailureMessage } = await import("@/lib/gas-refill");
+    expect(refillFailureMessage(new Error("simulation failed"))).toContain("suficientes dólares");
+    for (const error of [new Error("quote"), new Error("429 Too Many Requests"), new Error("La consulta de Solana no está disponible"), "unknown"]) {
+      const message = refillFailureMessage(error);
+      expect(message).toBe("No se pudo preparar la recarga. Inténtalo de nuevo.");
+      expect(/suficientes|saldo/i.test(message)).toBe(false);
+    }
+  });
+});

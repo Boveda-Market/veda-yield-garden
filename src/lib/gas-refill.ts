@@ -32,6 +32,16 @@ export function refillCharge(marketMicro: bigint) {
 }
 
 /** The treasury only sponsors a refill when it keeps its own low-reserve floor afterwards (it also pays the network fee). */
+/**
+ * Message for a refill that could not be prepared. Only the failed exchange simulation points at the person's dollars;
+ * quotes, reads and network hiccups stay neutral so the app retries them instead of claiming funds are short.
+ */
+export function refillFailureMessage(error: unknown): string {
+  return error instanceof Error && error.message === "simulation failed"
+    ? "No se pudo preparar la recarga. Revisa que tengas suficientes dólares disponibles e inténtalo de nuevo."
+    : "No se pudo preparar la recarga. Inténtalo de nuevo.";
+}
+
 export function treasuryCanRefill(treasuryLamports: bigint, lamports: bigint, floor: bigint) {
   return treasuryLamports >= lamports + floor;
 }

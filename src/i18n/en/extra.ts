@@ -1361,6 +1361,7 @@ export const extra: Record<string, string> = {
   "No se pudo completar la recarga.": "The refill couldn't be completed.",
   "La recarga de reserva no está disponible ahora. Inténtalo de nuevo en unos minutos.": "Reserve refill isn't available right now. Try again in a few minutes.",
   "Tu reserva para operaciones ya está bien.": "Your operations reserve is already fine.",
+  "No se pudo preparar la recarga. Inténtalo de nuevo.": "Couldn't prepare the refill. Try again.",
   "No se pudo preparar la recarga. Revisa que tengas suficientes dólares disponibles e inténtalo de nuevo.": "Couldn't prepare the refill. Check you have enough available dollars and try again.",
   "Modo operador: la wallet de tesorería no puede operar en Bóveda Market.": "Operator mode: the treasury wallet cannot trade on Bóveda Market.",
   "Modo solo consulta: para operar, entra con Google, email o passkey y usa tu billetera protegida de Bóveda Market.": "View-only mode: to trade, sign in with Google, email or passkey and use your protected Bóveda Market wallet.",

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requirePrivyAuth } from "@/lib/privy-auth.middleware";
-import { usedPools, activationKindFor, type ActivationKind, gasRefillInput, playNeedsActivation, refillCharge, refillLamports, vaultRefillLamports, treasuryCanRefill } from "@/lib/gas-refill";
+import { usedPools, activationKindFor, type ActivationKind, gasRefillInput, playNeedsActivation, refillCharge, refillLamports, vaultRefillLamports, treasuryCanRefill, refillFailureMessage } from "@/lib/gas-refill";
 import { STRATEGY_LIVE_ENABLED, strategyActivationFees, strategyReserveTarget } from "@/lib/strategies";
 
 const UNAVAILABLE = "La recarga automática no está disponible en este momento. Ya avisamos al equipo; inténtalo de nuevo más tarde. No se movió dinero.";
@@ -151,6 +151,6 @@ export const prepareGasRefill = createServerFn({ method: "POST" })
       return { success: true, transaction, lamports: lamports.toString(), chargeMicro: charge.toString(), extraVault, feeMicro, first, lastValidBlockHeight, refundable };
     } catch (e) {
       console.error("gas refill failed", e instanceof Error ? e.message : "unknown");
-      return { success: false, error: "No se pudo preparar la recarga. Revisa que tengas suficientes dólares disponibles e inténtalo de nuevo." };
+      return { success: false, error: refillFailureMessage(e) };
     }
   });
