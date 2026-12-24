@@ -2,7 +2,6 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { POSTS, postHead } from "@/components/blog-layout";
-import { heroCover } from "@/components/blog-hero";
 import { Page } from "@/content/blog/meteora-directo-vs-boveda";
 
 let english = false;
@@ -34,7 +33,7 @@ describe("artículo bilingüe de Meteora directo y Bóveda", () => {
   it("registra las dos rutas, la portada y metadatos localizados", () => {
     const post = POSTS.find((entry) => entry.to === path);
     expect(post?.toEn).toBe("/en/blog/meteora-direct-vs-boveda");
-    expect(heroCover(path)?.capEs).toContain("no garantiza ganancias");
+    expect(post?.cover.capEs).toContain("no garantiza ganancias");
     for (const lang of ["es", "en"] as const) {
       const head = postHead(lang, path);
       const image = head.meta.find((entry) => "property" in entry && entry.property === "og:image");

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Portadas unidas a los artículos
+- [x] Portada vinculada a cada ficha; página, listado y vista compartida usan la misma imagen, sin lista por dirección.
+- [x] Las 98 asociaciones y el contenido de las portadas se conservaron exactamente; 34 pruebas pasan y navegación del blog al artículo comprobada ES/EN en 390/1280 px, con imagen cargada y vista compartida correcta.
+- [ ] Publicación: requiere despliegue confirmado.
+
 ## SEO de la portada
 - [x] Metadatos orientados a Bitcoin/USDC, preguntas y pasos compartidos ES/EN, Organization y enlaces a tres artículos pilar; titular visible conservado.
 - [x] Versiones accesibles conservadas para campañas, con canonical a / y /en y fuera del sitemap.

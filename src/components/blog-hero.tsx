@@ -104,110 +104,11 @@ import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.jso
 
 type Scene = "bovedasecurity" | "coinbasecolombia" | "usdcdefi" | "lendingliquidity" | "stakingliquidity" | "outofrange" | "holdliquidity" | "safeexchange" | "manualvault" | "homemining" | "predictionleverage" | "institutionalreserve" | "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
-export const HERO_BY_PATH: Record<string, Scene> = {
-  "/blog/seguridad-boveda-google-email-passkeys": "bovedasecurity",
-  "/blog/coinbase-colombia-guia-boveda-bitcoin": "coinbasecolombia",
-  "/blog/como-boveda-genera-rendimiento-usdc": "usdcdefi",
-  "/blog/prestar-cripto-vs-liquidez": "lendingliquidity",
-  "/blog/staking-vs-liquidez": "stakingliquidity",
-  "/blog/liquidez-fuera-de-rango": "outofrange",
-  "/blog/holdear-o-proveer-liquidez": "holdliquidity",
-  "/blog/que-es-un-exchange-cripto-como-elegir-seguro": "safeexchange",
-  "/blog/meteora-directo-vs-boveda": "manualvault",
-  "/blog/minar-bitcoin-en-casa-vs-boveda": "homemining",
-  "/blog/mercados-de-prediccion-vs-apalancamiento": "predictionleverage",
-  "/blog/reservas-bitcoin-gobiernos-empresas-personal": "institutionalreserve",
-  "/blog/llc-wyoming-vs-puerto-rico-privacidad": "llcprivacy",
-  "/blog/plan-401k-bloqueado-retiro-puerto-rico": "blackout401k",
-  "/blog/mejores-regalos-digitales-navidad": "christmasgifts",
-  "/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales": "fedrate",
-  "/blog/que-es-money-market-account-vs-bovedas-digitales": "moneymarket",
-  "/blog/liquidez-diaria-vs-plazos-fijos": "dailyliquidity",
-  "/blog/dolar-cripto-argentina-que-es-cotizacion-intereses": "cryptodollar",
-  "/blog/precio-bitcoin-volatilidad-comisiones-boveda": "bitcoinprice",
-  "/blog/de-cash-app-a-dolares-digitales-intereses": "cashdollars",
-  "/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico": "coopdollars",
-  "/blog/cable-submarino-caribe-energia-economia-digital": "cable",
-  "/blog/como-funciona-boveda-bitcoin": "btcmechanism",
-  "/blog/por-que-el-apr-es-tan-alto": "booth",
-  "/blog/seguridad-defi-perdida-impermanente-llaves": "defisafety",
-  "/blog/dolar-a-peso-colombiano": "usdcop",
-  "/blog/cambio-de-bitcoin-a-dolar": "btcusd",
-  "/blog/de-reserva-de-oro-a-reserva-de-bitcoin": "goldreserve",
-  "/blog/reserva-estrategica-bitcoin-desde-20-dolares": "personalreserve",
-  "/blog/retirar-bitcoin-a-cash-app": "cashappwithdraw",
-  "/blog/cuentas-alto-rendimiento-puerto-rico": "highyield",
-  "/blog/generar-intereses-con-bitcoin": "btcinterest",
-  "/blog/bitcoin-vs-cbbtc-seguridad-cuantica": "cbbtcquantum",
-  "/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas": "confiscation",
-  "/blog/bitcoin-seguro-computadoras-cuanticas": "quantum",
-  "/blog/historia-1400-bitcoin-influencer-radio": "radio",
-  "/blog/bitcoin-casino-cash-app": "casinocashapp",
-  "/blog/comision-transferir-cash-app-al-banco": "cashapp",
-  "/blog/cargo-balance-minimo-banco-puerto-rico": "minbalance",
-  "/blog/que-hacer-despues-de-ganar-en-un-casino": "casino",
-  "/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico": "stockspr",
-  "/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico": "cashpenny",
-  "/blog/ahorrar-sin-perder-ath-movil-puerto-rico": "athsavings",
-  "/blog/como-reparar-credito-usando-chatgpt-puerto-rico": "creditchatgpt",
-  "/blog/reparar-credito-gratis-puerto-rico": "creditrepair",
-  "/blog/te-cobra-otra-compania-puerto-rico": "debtbuyer",
-  "/blog/acciones-etf-o-cuenta-de-ahorro": "stocksetf",
-  "/blog/app-seguro-depositos-puerto-rico": "depositinsurance",
-  "/blog/app-dinero-facil-tareas-o-ahorros": "taskssavings",
-  "/blog/cuanto-cuesta-empezar-app-para-ganar-dinero": "startcost",
-  "/blog/que-es-el-pan-y-snap-puerto-rico": "pan",
-  "/blog/solicitar-pan-en-linea-o-en-oficina": "panonline",
-  "/blog/documentos-para-solicitar-pan-puerto-rico": "pandocs",
-  "/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos": "chatbudget",
-  "/blog/senales-estafa-prestamo-puerto-rico": "loanscam",
-  "/blog/que-piden-para-un-prestamo-rapido-puerto-rico": "quickloan",
-  "/blog/que-pasa-con-mi-dinero-si-boveda-desaparece": "appgone",
-  "/blog/cuanto-minimo-empezar-bitcoin": "btcmin",
-  "/blog/ahorrar-en-bitcoin-o-dolares-digitales": "btcorusd",
-  "/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos": "usdphone",
-  "/blog/cuanto-pierden-tus-ahorros-por-inflacion": "inflation",
-  "/blog/ath-movil-o-dolares-digitales": "ath",
-  "/blog/mejores-intereses-ahorro-puerto-rico": "rates",
-  "/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia": "remit",
-  "/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales": "sendfamily",
-  "/blog/bitcoin-sin-saber-de-cripto-reserva-desde-20": "btcpillar",
-  "/blog/fondo-de-emergencia-a-los-40-empezar-de-cero": "fund40",
-  "/blog/que-es-liquidez-dolares-cuenta-app": "available",
-  "/blog/ahorrar-pesos-o-dolares-republica-dominicana": "dominicangoals",
-  "/blog/ahorrar-viaje-republica-dominicana-dolares-euros": "dominicantravel",
-  "/blog/ahorrar-en-dolares-desde-colombia": "colombia",
-  "/blog/comprar-casa-puerto-rico": "homebuy",
-  "/blog/ahorrar-y-recibir-ayudas": "benefits",
-  "/blog/ayudas-pequenos-negocios": "smallbiz",
-  "/blog/ahorrar-o-pagar-deudas": "debt",
-  "/blog/ahorrar-en-cooperativa": "coop",
-  "/blog/trump-ofrece-5000-dolares": "trumpcheck",
-  "/blog/ahorrar-vs-invertir": "saveinvest",
-  "/blog/dolares-o-plazo-fijo": "fixedterm",
-  "/blog/autocustodia-llave-inteligente": "smartkey",
-  "/blog/piscina-de-liquidez-explicada": "booth",
-  "/blog/mito-hacerse-millonario-cripto-leyes": "thanksgiving",
-  "/blog/de-microprestamos-a-microahorro": "micro",
-  "/blog/prestamo-rapido-no-lo-quemes-bitcoin": "loan",
-  "/blog/desempleo-ahorro-bitcoin-piloto-automatico": "jobs",
-  "/blog/camaras-privacidad-google-privy": "porch",
-  "/blog/que-significa-scam-likely-estafas-defi": "scam",
-  "/blog/que-es-gta6-coin": "gta6",
-  "/blog/sitios-secretos-dinero-dolares-digitales": "home",
-  "/blog/bitcoin-atms-forma-cara-riesgosa": "atm",
-  "/blog/deepfakes-nvidia-swings-masivos": "swings",
-  "/blog/hackeo-binance-llaves": "keys",
-  "/blog/privacidad-bitcoin-35-centavos": "privacy",
-  "/blog/miedo-caida-bitcoin-holdear": "fear",
-  "/blog/meteora-historia-y-como-funciona": "exchange",
-  "/blog/liquidez-concentrada": "pool",
-  "/blog/dolares-digitales-en-el-celular": "phone",
-};
 
-type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
-const COVERS: Record<Scene, Cover> = {
+export type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
+
+export const COVERS: Record<Scene, Cover> = {
   bovedasecurity: {
     url: bovedaSecurityCover.url, width: 1792, height: 1008,
     altEs: "Ilustración en tinta y acuarela: una mujer sostiene un celular con un escudo verde y una huella digital junto a una pequeña bóveda de vidrio con una llave dorada dividida en dos piezas y un sobre verificado.",
@@ -901,15 +802,8 @@ const COVERS: Record<Scene, Cover> = {
   },
 };
 
-/** Cover for a post path, or null when the post has none. */
-export function heroCover(path: string): Cover | null {
-  const scene = HERO_BY_PATH[path];
-  return scene ? COVERS[scene] : null;
-}
-
-export function BlogHero({ path, en }: { path: string; en: boolean }) {
-  const cover = heroCover(path);
-  if (!cover) return null;
+/** Render the cover attached to the article, independent of its URLs. */
+export function BlogHero({ cover, en }: { cover: Cover; en: boolean }) {
   return <figure className="not-prose mt-6 overflow-hidden rounded-2xl border border-border bg-card">
     <img
       src={cover.url}

@@ -5,7 +5,7 @@ import { SiteNavigation } from "@/components/site-navigation";
 import { Button } from "@/components/ui/button";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { SITE_URL, langLinks } from "@/lib/seo-lang";
-import { BlogHero, heroCover } from "@/components/blog-hero";
+import { BlogHero, COVERS } from "@/components/blog-hero";
 import { BlogAudio } from "@/components/blog-audio";
 import { EditorialLinks } from "@/components/editorial-links";
 import { GUIDES } from "@/components/guide-layout";
@@ -22,6 +22,7 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    cover: COVERS.bovedasecurity,
     to: "/blog/seguridad-boveda-google-email-passkeys", toEn: "/en/blog/boveda-security-google-email-passkeys", date: "2026-12-24", minutes: 4, author: "sofia",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
     title: "Seguridad en Bóveda: Google, email y passkeys",
@@ -30,6 +31,7 @@ export const POSTS = [
     descEn: "Why Bóveda Market uses Google, email codes and passkeys instead of passwords: non-custodial Privy wallet security, what we protect and what is on you.",
   },
   {
+    cover: COVERS.coinbasecolombia,
     to: "/blog/coinbase-colombia-guia-boveda-bitcoin", toEn: "/en/blog/coinbase-colombia-cbbtc-guide", date: "2026-12-24", minutes: 4, author: "sofia",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
     title: "Coinbase en Colombia: guía y Bóveda Bitcoin",
@@ -38,6 +40,7 @@ export const POSTS = [
     descEn: "A guide for Coinbase users in Colombia: USDC, cbBTC, fees and risks. Explore Bitcoin Vault with a clear funding and withdrawal plan.",
   },
   {
+    cover: COVERS.usdcdefi,
     to: "/blog/como-boveda-genera-rendimiento-usdc", toEn: "/en/blog/how-boveda-generates-usdc-yield", date: "2026-12-24", minutes: 5, author: "sofia",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
     title: "Cómo Bóveda genera rendimiento con USDC",
@@ -46,6 +49,7 @@ export const POSTS = [
     descEn: "USDC, the GENIUS Act and DeFi: where Bóveda Market trading fees come from, how self-custody works and the risks of providing liquidity.",
   },
   {
+    cover: COVERS.lendingliquidity,
     to: "/blog/prestar-cripto-vs-liquidez", toEn: "/en/blog/crypto-lending-vs-liquidity", date: "2026-12-24", minutes: 3, author: "sofia",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
     title: "Lending de criptomonedas vs. pools de liquidez",
@@ -54,6 +58,7 @@ export const POSTS = [
     descEn: "Compare crypto lending and liquidity pools: income, risks and withdrawals. What to check before depositing from Latin America.",
   },
   {
+    cover: COVERS.stakingliquidity,
     to: "/blog/staking-vs-liquidez", toEn: "/en/blog/staking-vs-liquidity", date: "2026-12-24", minutes: 3, author: "sofia",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
     title: "Staking vs. liquidez: diferencias y riesgos",
@@ -62,6 +67,7 @@ export const POSTS = [
     descEn: "Compare staking and liquidity pools: where income comes from, which risks you take and why a higher rate does not guarantee more profit.",
   },
   {
+    cover: COVERS.outofrange,
     to: "/blog/liquidez-fuera-de-rango", toEn: "/en/blog/out-of-range-liquidity", date: "2026-12-24", minutes: 3, author: "sofia",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
     title: "Liquidez fuera de rango: ¿me liquidan?",
@@ -70,6 +76,7 @@ export const POSTS = [
     descEn: "What happens when liquidity goes out of range: trading fees, single-sided balances and risks. How to decide whether to wait, rebalance or withdraw.",
   },
   {
+    cover: COVERS.holdliquidity,
     to: "/blog/holdear-o-proveer-liquidez", toEn: "/en/blog/hold-or-provide-liquidity", date: "2026-12-24", minutes: 3, author: "sofia",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
     title: "Holdear Bitcoin o proveer liquidez: riesgos",
@@ -78,6 +85,7 @@ export const POSTS = [
     descEn: "Hold Bitcoin or provide liquidity? Compare trading fees, sideways markets and impermanent loss. Learn what happens when prices rise, fall or move out of range.",
   },
   {
+    cover: COVERS.safeexchange,
     to: "/blog/que-es-un-exchange-cripto-como-elegir-seguro", toEn: "/en/blog/what-is-a-crypto-exchange-how-to-choose-safe", date: "2026-12-22", minutes: 6, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "Qué es un exchange cripto y cómo elegirlo",
@@ -86,6 +94,7 @@ export const POSTS = [
     descEn: "Learn what a crypto exchange is, how to compare fees and withdrawals, and how to use Coinbase to bring USDC to Bóveda.",
   },
   {
+    cover: COVERS.manualvault,
     to: "/blog/meteora-directo-vs-boveda", toEn: "/en/blog/meteora-direct-vs-boveda", date: "2026-12-19", minutes: 7, author: "sofia",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
     title: "Meteora DLMM directo vs. Bóveda Market",
@@ -94,6 +103,7 @@ export const POSTS = [
     descEn: "Compare managing Meteora DLMM manually vs. using Bóveda Market: access, ranges, reinvestment, and shared risks.",
   },
   {
+    cover: COVERS.homemining,
     to: "/blog/minar-bitcoin-en-casa-vs-boveda", toEn: "/en/blog/home-bitcoin-mining-vs-vault", date: "2026-12-19", minutes: 8, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "La trampa de minar Bitcoin en casa: transformadores, calor y paneles solares frente a una bóveda digital",
@@ -102,6 +112,7 @@ export const POSTS = [
     descEn: "The real cost of an ASIC, what changes when earning interest with cbBTC and how to recognize pig butchering scams. A vault does not mine Bitcoin or guarantee profits.",
   },
   {
+    cover: COVERS.predictionleverage,
     to: "/blog/mercados-de-prediccion-vs-apalancamiento", toEn: "/en/blog/prediction-markets-vs-leveraged-trading", date: "2026-12-15", minutes: 6, author: "research",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
     title: "Mercados de predicción vs. apalancamiento",
@@ -110,6 +121,7 @@ export const POSTS = [
     descEn: "Compare prediction markets with leveraged trading: payouts, liquidations and maximum loss. Understand Bóveda Market’s Up or Down rounds before taking part.",
   },
   {
+    cover: COVERS.institutionalreserve,
     to: "/blog/reservas-bitcoin-gobiernos-empresas-personal", toEn: "/en/blog/bitcoin-reserves-governments-companies-personal", date: "2026-12-14", minutes: 8, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Si los gobiernos y las empresas crean reservas de Bitcoin, ¿qué puedes aprender para la tuya?",
@@ -118,6 +130,7 @@ export const POSTS = [
     descEn: "The U.S. reserve, congressional proposals and examples from El Salvador, Bhutan and private companies: what is confirmed and how to consider a personal reserve without promises or pressure.",
   },
   {
+    cover: COVERS.llcprivacy,
     to: "/blog/llc-wyoming-vs-puerto-rico-privacidad", toEn: "/en/blog/wyoming-llc-vs-puerto-rico-privacy", date: "2026-12-14", minutes: 6, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "Tu dirección en Google por abrir un negocio: la privacidad de una LLC en Wyoming frente a Puerto Rico",
@@ -126,6 +139,7 @@ export const POSTS = [
     descEn: "What data becomes public when you register an LLC, how Wyoming anonymity works with a registered agent, what it costs and when Puerto Rico is still required.",
   },
   {
+    cover: COVERS.blackout401k,
     to: "/blog/plan-401k-bloqueado-retiro-puerto-rico", toEn: "/en/blog/401k-blackout-retirement-savings", date: "2026-12-12", minutes: 6, author: "sofia",
     category: "Ahorro", categoryEn: "Savings",
     title: "¿Tu plan 401(k) es realmente tuyo? Lo que el bloqueo de Liberty Energy revela sobre tu dinero de retiro",
@@ -134,6 +148,7 @@ export const POSTS = [
     descEn: "A record-keeper incident left employees unable to move their 401(k), with no return date. What a blackout period is, what to check in your plan and how to diversify access to your money.",
   },
   {
+    cover: COVERS.christmasgifts,
     to: "/blog/mejores-regalos-digitales-navidad", toEn: "/en/blog/best-digital-christmas-gifts", date: "2026-12-12", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "5 regalos de Navidad virtuales para enviar en minutos (y uno que puede generar intereses)",
@@ -142,6 +157,7 @@ export const POSTS = [
     descEn: "Missing a Christmas gift? Five last-minute virtual ideas: audiobooks, games, apps, experiences and Gift a Vault from $10.",
   },
   {
+    cover: COVERS.fedrate,
     to: "/blog/subida-tasas-fed-deudas-vs-ahorros-dolares-digitales", toEn: "/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars", date: "2026-12-10", minutes: 5, author: "sofia",
     category: "Ahorro", categoryEn: "Savings",
     title: "La Fed subió las tasas: por qué tu tarjeta puede cobrarte más antes de que tus ahorros paguen mejor",
@@ -150,6 +166,7 @@ export const POSTS = [
     descEn: "How a rate hike affects debt and savings: what to check on your card, how to compare accounts and when to consider smart vaults without confusing interest with safety.",
   },
   {
+    cover: COVERS.moneymarket,
     to: "/blog/que-es-money-market-account-vs-bovedas-digitales", toEn: "/en/blog/what-is-a-money-market-account-vs-digital-vaults", date: "2026-12-10", minutes: 5, author: "sofia",
     category: "Ahorro", categoryEn: "Savings",
     title: "Qué es Money Market vs. bóvedas digitales",
@@ -158,6 +175,7 @@ export const POSTS = [
     descEn: "What is a Money Market Account? Compare bank accounts, money market funds and digital vaults by earnings, access, minimums, protection and risks.",
   },
   {
+    cover: COVERS.dailyliquidity,
     to: "/blog/liquidez-diaria-vs-plazos-fijos", toEn: "/en/blog/daily-liquidity-vs-fixed-term-deposits", date: "2026-12-09", minutes: 6, author: "sofia",
     category: "Ahorro", categoryEn: "Savings",
     title: "Liquidez diaria vs. plazo fijo: qué comparar",
@@ -166,6 +184,7 @@ export const POSTS = [
     descEn: "Compare daily liquidity and fixed-term deposits by access, returns and risks. Understand D+0, D+1 and the steps between closing a vault and a bank withdrawal.",
   },
   {
+    cover: COVERS.cryptodollar,
     to: "/blog/dolar-cripto-argentina-que-es-cotizacion-intereses", toEn: "/en/blog/crypto-dollar-argentina-what-it-is-rate-interest", date: "2026-12-09", minutes: 5, author: "sofia",
     category: "Ahorro", categoryEn: "Savings",
     title: "Dólar cripto en Argentina: cotización y USDC",
@@ -174,6 +193,7 @@ export const POSTS = [
     descEn: "Understand Argentina’s crypto dollar, why its peso rate changes and how to compare the final USDC price, self-custody and risks.",
   },
   {
+    cover: COVERS.bitcoinprice,
     to: "/blog/precio-bitcoin-volatilidad-comisiones-boveda", toEn: "/en/blog/bitcoin-price-volatility-vault-fees", date: "2026-12-09", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Mirando el precio de Bitcoin cada 5 minutos? Por qué a las bóvedas les conviene que suba y baje",
@@ -182,6 +202,7 @@ export const POSTS = [
     descEn: "Searching for Bitcoin price? Learn how trades generate earnings in the Bitcoin Vault, why volume matters and when volatility can cause losses.",
   },
   {
+    cover: COVERS.cashdollars,
     to: "/blog/de-cash-app-a-dolares-digitales-intereses", toEn: "/en/blog/cash-app-to-digital-dollars-earn-interest", date: "2026-12-09", minutes: 5, author: "sofia",
     category: "Ahorro", categoryEn: "Savings",
     title: "Cómo pasar tu dinero de Cash App a dólares digitales y ganar intereses diarios",
@@ -190,6 +211,7 @@ export const POSTS = [
     descEn: "Yes, but there is no direct button: the 3-step route from Cash App to a dollar vault, what it costs, the risks and how to bring the money back.",
   },
   {
+    cover: COVERS.coopdollars,
     to: "/blog/cuenta-ahorro-dolares-vs-cooperativas-puerto-rico", toEn: "/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico", date: "2026-12-09", minutes: 5, author: "sofia",
     category: "Ahorro", categoryEn: "Savings",
     title: "Cuenta de ahorro en dólares vs. cooperativas en Puerto Rico: cómo generar intereses desde $20 sin papeleo",
@@ -198,6 +220,7 @@ export const POSTS = [
     descEn: "Compare credit unions with digital dollars: official insurance and a branch versus variable earnings, no minimum balance and your phone. When to use each, or both.",
   },
   {
+    cover: COVERS.cable,
     to: "/blog/cable-submarino-caribe-energia-economia-digital", toEn: "/en/blog/submarine-cable-caribbean-energy-digital-economy", date: "2026-12-08", minutes: 5, author: "sofia",
     category: "Tecnología e infraestructura", categoryEn: "Technology & infrastructure",
     title: "La batalla por el cable submarino en el Caribe: cómo la energía y la interconexión deciden quién participa en la nueva economía digital",
@@ -206,6 +229,7 @@ export const POSTS = [
     descEn: "The debate over a power cable between the Dominican Republic and Puerto Rico hides a bigger question: without stable, connected energy there is no AI, no data centers and no digital finance.",
   },
   {
+    cover: COVERS.confiscation,
     to: "/blog/pueden-confiscar-tu-bitcoin-prendas-computadoras-cuanticas", toEn: "/en/blog/can-bitcoin-be-confiscated-seized-jewelry-quantum-computers", date: "2026-12-08", minutes: 5, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "¿Te pueden confiscar tu Bitcoin? De las prendas incautadas en la isla al mito de las computadoras cuánticas",
@@ -214,6 +238,7 @@ export const POSTS = [
     descEn: "Jewelry and cars get towed; bank accounts get frozen. Why Bitcoin under your own keys is far harder to seize or steal, and what is true about quantum computers.",
   },
   {
+    cover: COVERS.btcmechanism,
     to: "/blog/como-funciona-boveda-bitcoin", toEn: "/en/blog/how-bitcoin-vault-works", date: "2026-12-07", minutes: 8, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Cómo funciona la Bóveda Bitcoin con cbBTC",
@@ -222,6 +247,7 @@ export const POSTS = [
     descEn: "How the Bitcoin Vault works with cbBTC and digital dollars: where trading fees come from, automated maintenance, risks and how withdrawals work.",
   },
   {
+    cover: COVERS.btcpillar,
     to: "/blog/bitcoin-sin-saber-de-cripto-reserva-desde-20", toEn: "/en/blog/bitcoin-without-crypto-know-how-reserve-from-20", date: "2026-12-07", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Quieres tener Bitcoin pero no entiendes de cripto? Cómo crear tu reserva desde $20 sin enredos técnicos",
@@ -230,6 +256,7 @@ export const POSTS = [
     descEn: "You don't need a whole Bitcoin or to know charts or keys. Start your reserve with $20: Bóveda creates and maintains it for you, and Sofía walks with you.",
   },
   {
+    cover: COVERS.fund40,
     to: "/blog/fondo-de-emergencia-a-los-40-empezar-de-cero", toEn: "/en/blog/emergency-fund-at-40-starting-from-zero", date: "2026-12-07", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Cómo crear un fondo de emergencia a los 40 si empiezas de cero (y por qué nunca es tarde)",
@@ -238,6 +265,7 @@ export const POSTS = [
     descEn: "At 40 there's pressure to have life figured out, but shame doesn't pay for emergencies. Learn to build your first cushion from $20 with a smart vault and Sofía.",
   },
   {
+    cover: COVERS.sendfamily,
     to: "/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales", toEn: "/en/blog/cheapest-way-to-send-money-family-digital-dollars", date: "2026-12-07", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Enviar dinero barato con dólares digitales",
@@ -246,6 +274,7 @@ export const POSTS = [
     descEn: "Explore sending USDC to family and compare total costs: funding, transfers and conversion to local currency. Review the withdrawal route through Coinbase.",
   },
   {
+    cover: COVERS.stockspr,
     to: "/blog/invertir-en-la-bolsa-de-valores-desde-puerto-rico", toEn: "/en/blog/invest-in-stock-market-from-puerto-rico", date: "2026-12-07", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Cómo invertir en la bolsa de valores desde Puerto Rico: guía para principiantes (y por qué no siempre es la mejor opción para empezar)",
@@ -254,6 +283,7 @@ export const POSTS = [
     descEn: "Yes, you can invest in stocks from Puerto Rico. How to start in 3 steps, what fixed fees cost when you start small and which alternatives you have from $20.",
   },
   {
+    cover: COVERS.cashpenny,
     to: "/blog/adios-dinero-en-efectivo-ley-centavo-puerto-rico", toEn: "/en/blog/goodbye-cash-puerto-rico-penny-law", date: "2026-12-07", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Adiós al dinero en efectivo? La nueva ley del centavo en Puerto Rico y por qué el cambio digital te conviene más",
@@ -262,6 +292,7 @@ export const POSTS = [
     descEn: "Under Act 242-2026, cash payments round to the nearest 5 cents while digital payments don't. What changes at the register and how to put your cents to work.",
   },
   {
+    cover: COVERS.booth,
     to: "/blog/por-que-el-apr-es-tan-alto", toEn: "/en/blog/why-is-the-apr-so-high", date: "2026-12-05", minutes: 3, author: "sofia",
     category: "Bitcoin", categoryEn: "Bitcoin",
     title: "Qué es APR vs. APY y por qué varía en bóvedas",
@@ -270,6 +301,7 @@ export const POSTS = [
     descEn: "Understand APR vs. APY and why projected fees in a liquidity pool change every day instead of acting like a fixed bank rate.",
   },
   {
+    cover: COVERS.defisafety,
     to: "/blog/seguridad-defi-perdida-impermanente-llaves", toEn: "/en/blog/defi-safety-impermanent-loss-wallet-keys", date: "2026-12-05", minutes: 9, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "Seguridad DeFi: pérdida impermanente y llaves",
@@ -278,6 +310,7 @@ export const POSTS = [
     descEn: "What impermanent loss is, how to protect your wallet keys and how to prepare a recovery plan before providing liquidity in DeFi.",
   },
   {
+    cover: COVERS.usdcop,
     to: "/blog/dolar-a-peso-colombiano", toEn: "/en/blog/us-dollar-to-colombian-peso", date: "2026-12-04", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Dólar a peso colombiano: TRM y tasa real",
@@ -286,6 +319,7 @@ export const POSTS = [
     descEn: "Understand the gap between the TRM and the rate you get when changing dollars to Colombian pesos, and how to compare the cost of a transfer.",
   },
   {
+    cover: COVERS.btcusd,
     to: "/blog/cambio-de-bitcoin-a-dolar", toEn: "/en/blog/bitcoin-to-us-dollar-exchange", date: "2026-12-04", minutes: 5, author: "sofia",
     category: "Bitcoin", categoryEn: "Bitcoin",
     title: "Convertir Bitcoin a dólares: costos y pasos",
@@ -294,6 +328,7 @@ export const POSTS = [
     descEn: "Work out what you receive when converting Bitcoin to dollars, compare fees, and tell keeping USDC apart from cashing out to your bank.",
   },
   {
+    cover: COVERS.goldreserve,
     to: "/blog/de-reserva-de-oro-a-reserva-de-bitcoin", toEn: "/en/blog/from-gold-reserve-to-bitcoin-reserve", date: "2026-12-04", minutes: 6, author: "sofia",
     category: "Bitcoin", categoryEn: "Bitcoin",
     title: "De la reserva de oro a la reserva de Bitcoin: cómo proteger tu dinero si el dólar sigue perdiendo fuerza",
@@ -302,6 +337,7 @@ export const POSTS = [
     descEn: "From Fort Knox and 1971 to Bitcoin: why it is compared to gold, its risks and how to start a personal reserve from $20.",
   },
   {
+    cover: COVERS.personalreserve,
     to: "/blog/reserva-estrategica-bitcoin-desde-20-dolares", toEn: "/en/blog/strategic-bitcoin-reserve-start-from-20", date: "2026-12-04", minutes: 6, author: "sofia",
     category: "Bitcoin", categoryEn: "Bitcoin",
     title: "Reserva Estratégica de Bitcoin desde $20",
@@ -310,6 +346,7 @@ export const POSTS = [
     descEn: "Understand the U.S. Strategic Bitcoin Reserve and how it differs from a personal reserve from $20. Compare holding BTC with providing cbBTC liquidity.",
   },
   {
+    cover: COVERS.cashappwithdraw,
     to: "/blog/retirar-bitcoin-a-cash-app", toEn: "/en/blog/withdraw-bitcoin-to-cash-app", date: "2026-12-04", minutes: 4, author: "sofia",
     category: "Retiros", categoryEn: "Withdrawals",
     title: "Cómo retirar Bitcoin directo a tu Cash App en minutos, sin comisiones sorpresa",
@@ -318,6 +355,7 @@ export const POSTS = [
     descEn: "Send your digital dollars to Cash App as Bitcoin in 3 steps and review every charge before approving.",
   },
   {
+    cover: COVERS.highyield,
     to: "/blog/cuentas-alto-rendimiento-puerto-rico", toEn: "/en/blog/high-yield-savings-puerto-rico", date: "2026-12-04", minutes: 5, author: "sofia",
     category: "Ahorro", categoryEn: "Savings",
     title: "Cuentas de alto rendimiento en Puerto Rico: por qué tus dólares pierden valor en el banco",
@@ -326,6 +364,7 @@ export const POSTS = [
     descEn: "Compare traditional savings with a digital-dollar vault: variable earnings, no minimum balance or lock-up, and its risks.",
   },
   {
+    cover: COVERS.btcinterest,
     to: "/blog/generar-intereses-con-bitcoin", toEn: "/en/blog/earn-interest-on-bitcoin", date: "2026-12-04", minutes: 5, author: "sofia",
     category: "Bitcoin", categoryEn: "Bitcoin",
     title: "Cómo generar rendimiento con Bitcoin y cbBTC",
@@ -334,6 +373,7 @@ export const POSTS = [
     descEn: "See how a cbBTC position earns trading fees, what changes compared with holding Bitcoin, and how to get in and out.",
   },
   {
+    cover: COVERS.cbbtcquantum,
     to: "/blog/bitcoin-vs-cbbtc-seguridad-cuantica", toEn: "/en/blog/bitcoin-vs-cbbtc-quantum-security", date: "2026-12-03", minutes: 5, author: "research",
     category: "Seguridad", categoryEn: "Security",
     title: "Bitcoin vs. cbBTC: custodia y riesgo cuántico",
@@ -342,6 +382,7 @@ export const POSTS = [
     descEn: "Compare Bitcoin and cbBTC by custody, backing and quantum risk. See what your key controls and what depends on Coinbase and the token network.",
   },
   {
+    cover: COVERS.quantum,
     to: "/blog/bitcoin-seguro-computadoras-cuanticas", toEn: "/en/blog/bitcoin-quantum-computer-safety", date: "2026-12-03", minutes: 4, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "¿Es seguro el Bitcoin en Bóveda Market frente a las computadoras cuánticas?",
@@ -350,6 +391,7 @@ export const POSTS = [
     descEn: "There is no guarantee of quantum immunity: what the risk means for Bitcoin, cbBTC and your account, and how to prepare without panic.",
   },
   {
+    cover: COVERS.radio,
     to: "/blog/historia-1400-bitcoin-influencer-radio", toEn: "/en/blog/story-1400-bitcoin-radio-influencer", date: "2026-12-03", minutes: 4, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Tenía 1,400 Bitcoin y los vendió por miedo: la confesión de un influencer en la radio mañanera",
@@ -358,6 +400,7 @@ export const POSTS = [
     descEn: "An illustrative story set in Puerto Rico about headlines, rumors and money decisions: verify the source, protect essentials and make a plan.",
   },
   {
+    cover: COVERS.casinocashapp,
     to: "/blog/bitcoin-casino-cash-app", toEn: "/en/blog/casino-bitcoin-cash-app", date: "2026-12-02", minutes: 4, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Puedes cobrar Bitcoin de un casino en Cash App? Cómo separar tu premio",
@@ -366,6 +409,7 @@ export const POSTS = [
     descEn: "Do not assume Cash App accepts casino winnings: check its rules, set aside bills and taxes, and compare optional liquidity investing and its risks.",
   },
   {
+    cover: COVERS.casino,
     to: "/blog/que-hacer-despues-de-ganar-en-un-casino", toEn: "/en/blog/what-to-do-after-winning-at-a-casino", date: "2026-12-02", minutes: 4, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Qué hacer luego de ganarse un premio grande en un casino online?",
@@ -374,6 +418,7 @@ export const POSTS = [
     descEn: "Buying and holding Bitcoin earns nothing on its own. How to withdraw, protect and put your win to work in 3 steps, knowing your way out.",
   },
   {
+    cover: COVERS.cashapp,
     to: "/blog/comision-transferir-cash-app-al-banco", toEn: "/en/blog/cash-app-transfer-fee-to-bank", date: "2026-12-02", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Cuánto cobra Cash App por transferir a tu banco? Cómo evitar la comisión",
@@ -382,6 +427,7 @@ export const POSTS = [
     descEn: "Free standard transfer or instant with a fee: how much a typical transfer costs and habits to avoid overpaying.",
   },
   {
+    cover: COVERS.minbalance,
     to: "/blog/cargo-balance-minimo-banco-puerto-rico", toEn: "/en/blog/minimum-balance-fee-bank-puerto-rico", date: "2026-12-02", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Cargo por balance mínimo en Puerto Rico: por qué te cobran y cómo evitarlo",
@@ -390,6 +436,7 @@ export const POSTS = [
     descEn: "If your bank charges you for having little money: which condition you missed, what to ask and when to switch without losing ATH Móvil.",
   },
   {
+    cover: COVERS.athsavings,
     to: "/blog/ahorrar-sin-perder-ath-movil-puerto-rico", toEn: "/en/blog/save-without-losing-ath-movil-puerto-rico", date: "2026-12-02", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Cómo ahorrar sin perder ATH Móvil en Puerto Rico",
@@ -398,6 +445,7 @@ export const POSTS = [
     descEn: "Keep the convenience of ATH Móvil while comparing where to save: separate spending, compare net interest, test transfers and check deposit protection.",
   },
   {
+    cover: COVERS.creditchatgpt,
     to: "/blog/como-reparar-credito-usando-chatgpt-puerto-rico", toEn: "/en/blog/repair-credit-using-chatgpt-puerto-rico", date: "2026-12-01", minutes: 6, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "Cómo reparar tu crédito usando ChatGPT: qué sí hace la IA y qué errores evitar en Puerto Rico",
@@ -406,6 +454,7 @@ export const POSTS = [
     descEn: "ChatGPT helps you understand your report and draft dispute letters, but it erases nothing: how to use it without sharing your data and what to check before sending.",
   },
   {
+    cover: COVERS.creditrepair,
     to: "/blog/reparar-credito-gratis-puerto-rico", toEn: "/en/blog/repair-credit-free-puerto-rico", date: "2026-12-01", minutes: 6, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "¿Puedes reparar tu crédito gratis en Puerto Rico o necesitas pagarle a una compañía?",
@@ -414,6 +463,7 @@ export const POSTS = [
     descEn: "Whatever a credit repair company can legally do, you can do for free: how to get your reports, dispute errors and spot promises nobody can keep.",
   },
   {
+    cover: COVERS.debtbuyer,
     to: "/blog/te-cobra-otra-compania-puerto-rico", toEn: "/en/blog/another-company-collecting-debt-puerto-rico", date: "2026-12-01", minutes: 6, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "Te cobra otra compañía en Puerto Rico: ¿pueden vender tu deuda y cómo verificas el cobro?",
@@ -422,6 +472,7 @@ export const POSTS = [
     descEn: "Yes, a debt can be sold or assigned. That does not prove the collection is valid: what federal law requires, how to check an agency in Puerto Rico and what to ask before paying.",
   },
   {
+    cover: COVERS.stocksetf,
     to: "/blog/acciones-etf-o-cuenta-de-ahorro", toEn: "/en/blog/stocks-etfs-or-a-savings-account", date: "2026-11-30", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Acciones, ETF o cuenta de ahorro? Dónde poner el dinero que separas del cheque",
@@ -430,6 +481,7 @@ export const POSTS = [
     descEn: "What a stock really buys you, what an ETF brings and what a savings account does: differences in diversification, protection and interest, explained from Puerto Rico.",
   },
   {
+    cover: COVERS.depositinsurance,
     to: "/blog/app-seguro-depositos-puerto-rico", toEn: "/en/blog/app-deposit-insurance-puerto-rico", date: "2026-11-30", minutes: 6, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "¿Dinero fácil y seguro en una app? Cómo verificar si tu saldo tiene seguro de depósitos en Puerto Rico",
@@ -438,6 +490,7 @@ export const POSTS = [
     descEn: "What FDIC and COSSEC cover, how to check the institution and product, and why digital dollars are not insured deposits.",
   },
   {
+    cover: COVERS.startcost,
     to: "/blog/cuanto-cuesta-empezar-app-para-ganar-dinero", toEn: "/en/blog/cost-to-start-money-making-app", date: "2026-11-30", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Vas a probar una app para ganar dinero: cuánto cuesta empezar y qué revisar antes de depositar",
@@ -446,6 +499,7 @@ export const POSTS = [
     descEn: "How to separate what you deposit from what you pay in fees, how long your money takes to come back and which risks a simple app doesn't remove.",
   },
   {
+    cover: COVERS.taskssavings,
     to: "/blog/app-dinero-facil-tareas-o-ahorros", toEn: "/en/blog/easy-money-app-tasks-or-savings", date: "2026-11-30", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Apps de «dinero fácil»: ¿cuáles pagan de verdad por tareas y cuáles son una trampa para tus ahorros?",
@@ -454,6 +508,7 @@ export const POSTS = [
     descEn: "The truth behind apps promising quick income: how to spot the ones that ask you to deposit, what real tasks pay and which alternatives are safer.",
   },
   {
+    cover: COVERS.pandocs,
     to: "/blog/documentos-para-solicitar-pan-puerto-rico", toEn: "/en/blog/documents-to-apply-for-pan-puerto-rico", date: "2026-11-30", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Vas a solicitar asistencia nutricional en Puerto Rico: qué documentos preparar antes de empezar",
@@ -462,6 +517,7 @@ export const POSTS = [
     descEn: "How to organize by topic the documents the official PAN sheet asks for, what to do if one is missing and what to ask about your savings.",
   },
   {
+    cover: COVERS.chatbudget,
     to: "/blog/chatgpt-separar-dinero-del-cheque-sin-compartir-datos", toEn: "/en/blog/chatgpt-set-aside-paycheck-without-sharing-account", date: "2026-11-30", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Cómo usar ChatGPT para separar algo de tu cheque sin compartir datos de tu cuenta",
@@ -470,6 +526,7 @@ export const POSTS = [
     descEn: "An exercise with made-up numbers to build your budget with ChatGPT, check the math and protect your privacy, per OpenAI's official help pages.",
   },
   {
+    cover: COVERS.panonline,
     to: "/blog/solicitar-pan-en-linea-o-en-oficina", toEn: "/en/blog/apply-for-pan-online-or-in-person", date: "2026-11-30", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Vas a solicitar el PAN en Puerto Rico: ¿qué puedes hacer en línea y qué requiere ir a una oficina?",
@@ -478,6 +535,7 @@ export const POSTS = [
     descEn: "What ADSEF Digital lets you do for PAN, when you need the local office and how to protect your data, per the official requirements sheet.",
   },
   {
+    cover: COVERS.pan,
     to: "/blog/que-es-el-pan-y-snap-puerto-rico", toEn: "/en/blog/what-is-pan-vs-snap-puerto-rico", date: "2026-11-30", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Buscas asistencia nutricional en Puerto Rico: qué es el PAN y por qué no es lo mismo que SNAP",
@@ -486,6 +544,7 @@ export const POSTS = [
     descEn: "What PAN is, how it differs from SNAP, how to apply through ADSEF Digital and which documents it asks for, per official sources.",
   },
   {
+    cover: COVERS.loanscam,
     to: "/blog/senales-estafa-prestamo-puerto-rico", toEn: "/en/blog/loan-scam-warning-signs-puerto-rico", date: "2026-11-30", minutes: 6, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "Te piden dinero antes de darte el préstamo: cómo detectar señales de estafa en Puerto Rico",
@@ -494,6 +553,7 @@ export const POSTS = [
     descEn: "Why paying to \"release\" a loan is a classic scam sign, how to check a license with OCIF and what to do if you already sent money.",
   },
   {
+    cover: COVERS.quickloan,
     to: "/blog/que-piden-para-un-prestamo-rapido-puerto-rico", toEn: "/en/blog/quick-loan-requirements-puerto-rico", date: "2026-11-30", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Necesitas cubrir un gasto en Puerto Rico: qué te piden para solicitar un préstamo rápido",
@@ -502,6 +562,7 @@ export const POSTS = [
     descEn: "The documents lenders usually ask for, how to see offers without hurting your credit and why approved doesn't mean money available.",
   },
   {
+    cover: COVERS.appgone,
     to: "/blog/que-pasa-con-mi-dinero-si-boveda-desaparece", toEn: "/en/blog/what-happens-to-my-money-if-boveda-disappears", date: "2026-11-30", minutes: 5, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "Si Bóveda desaparece: cómo acceder a tus fondos",
@@ -510,6 +571,7 @@ export const POSTS = [
     descEn: "Learn where your assets remain if Bóveda stops working, how to save your private key and how to access a liquidity position without the app.",
   },
   {
+    cover: COVERS.btcorusd,
     to: "/blog/ahorrar-en-bitcoin-o-dolares-digitales", toEn: "/en/blog/save-in-bitcoin-or-digital-dollars", date: "2026-11-30", minutes: 4, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Bitcoin vs. dólares digitales: cuál ahorrar",
@@ -518,6 +580,7 @@ export const POSTS = [
     descEn: "Compare Bitcoin and stablecoins such as USDC by stability, risks and goals, and see how a half-and-half savings split works.",
   },
   {
+    cover: COVERS.btcmin,
     to: "/blog/cuanto-minimo-empezar-bitcoin", toEn: "/en/blog/minimum-to-start-bitcoin", date: "2026-11-30", minutes: 4, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Mínimo para invertir en Bitcoin: desde cuánto",
@@ -526,6 +589,7 @@ export const POSTS = [
     descEn: "You don't need a whole bitcoin. Learn the minimum to start, the fees to check and what happens if the price drops.",
   },
   {
+    cover: COVERS.inflation,
     to: "/blog/cuanto-pierden-tus-ahorros-por-inflacion", toEn: "/en/blog/how-much-savings-lose-to-inflation", date: "2026-11-30", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Cuánto poder de compra pierden tus ahorros al año por la inflación? Ejemplos en pesos colombianos y dominicanos",
@@ -534,6 +598,7 @@ export const POSTS = [
     descEn: "Using official inflation in Colombia and the Dominican Republic, we calculate what interest-free savings lose and how to give each peso a job.",
   },
   {
+    cover: COVERS.usdphone,
     to: "/blog/dolares-en-el-celular-sin-cuenta-en-estados-unidos", toEn: "/en/blog/dollars-on-your-phone-without-us-bank-account", date: "2026-11-30", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Dólares digitales sin cuenta bancaria en EE. UU.",
@@ -542,6 +607,7 @@ export const POSTS = [
     descEn: "Learn how to hold digital dollars such as USDC without a US bank account, what you need to start and how to convert back to your currency.",
   },
   {
+    cover: COVERS.ath,
     to: "/blog/ath-movil-o-dolares-digitales", toEn: "/en/blog/ath-movil-or-digital-dollars", date: "2026-11-30", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "ATH Móvil vs. dólares digitales: qué hacer cuando llegas al límite de $500 y cuál te conviene",
@@ -550,6 +616,7 @@ export const POSTS = [
     descEn: "A direct comparison from Puerto Rico: what to do when you hit ATH Móvil's $500 daily limit, how to send money to family off the island and where each option wins.",
   },
   {
+    cover: COVERS.rates,
     to: "/blog/mejores-intereses-ahorro-puerto-rico", toEn: "/en/blog/best-savings-interest-puerto-rico", date: "2026-11-30", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Qué banco o cooperativa paga mejores intereses por tus ahorros en Puerto Rico?",
@@ -558,6 +625,7 @@ export const POSTS = [
     descEn: "Official average rate, FDIC and COSSEC insurance, fees and CDs: how to compare where to save in Puerto Rico without falling for an ad.",
   },
   {
+    cover: COVERS.remit,
     to: "/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia", toEn: "/en/blog/send-money-puerto-rico-dominican-republic-colombia", date: "2026-11-30", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Enviar dinero de Puerto Rico a República Dominicana o Colombia: comisiones reales y cómo no perder en el cambio",
@@ -566,6 +634,7 @@ export const POSTS = [
     descEn: "Transfer fees and exchange-rate margins: how much gets lost, what rights the law gives you and how to compare before sending money to family.",
   },
   {
+    cover: COVERS.available,
     to: "/blog/que-es-liquidez-dolares-cuenta-app", toEn: "/en/blog/what-is-liquidity-bank-account-app", date: "2026-11-30", minutes: 7, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Tienes dólares en la cuenta y en una app: qué es la liquidez y cuándo puedes usarlos",
@@ -574,6 +643,7 @@ export const POSTS = [
     descEn: "Visible balances, available funds and received money are not the same. Check deposits, withdrawals and risks using official U.S. sources.",
   },
   {
+    cover: COVERS.dominicangoals,
     to: "/blog/ahorrar-pesos-o-dolares-republica-dominicana", toEn: "/en/blog/save-pesos-or-dollars-dominican-republic", date: "2026-11-30", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Gastas en pesos dominicanos y quieres ahorrar: ¿pesos o dólares para cada meta?",
@@ -582,6 +652,7 @@ export const POSTS = [
     descEn: "Pesos for near-term expenses, dollars for goals that require them: compare exchange costs, access and risks using official Dominican sources.",
   },
   {
+    cover: COVERS.dominicantravel,
     to: "/blog/ahorrar-viaje-republica-dominicana-dolares-euros", toEn: "/en/blog/travel-savings-dominican-republic-dollars-euros", date: "2026-11-30", minutes: 7, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Ahorras para un viaje desde República Dominicana: ¿dólares o euros?",
@@ -590,6 +661,7 @@ export const POSTS = [
     descEn: "How to split your budget by currency, compare exchange costs and check banks, payments and digital dollars before traveling, using official Dominican sources.",
   },
   {
+    cover: COVERS.colombia,
     to: "/blog/ahorrar-en-dolares-desde-colombia", toEn: "/en/blog/saving-dollars-from-colombia", date: "2026-11-30", minutes: 7, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Cobras en pesos y quieres separar dólares: cómo empezar a ahorrar desde Colombia",
@@ -598,6 +670,7 @@ export const POSTS = [
     descEn: "From paycheck pesos to digital dollars: what to check on every leg, what the Superintendencia Financiera says, how Fogafín and Fogacoop work, and why a vault is not a deposit.",
   },
   {
+    cover: COVERS.homebuy,
     to: "/blog/comprar-casa-puerto-rico", toEn: "/en/blog/home-buying-assistance-puerto-rico", date: "2026-11-29", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Quieres comprar casa en Puerto Rico: qué ayudas buscar y cómo cuidar el ahorro del pronto",
@@ -606,6 +679,7 @@ export const POSTS = [
     descEn: "Pronto Pa' Tu Casa, Homebuyer Direct Assistance, Vivienda Joven and HUD counseling: what each program provides, what to ask and how to protect closing money.",
   },
   {
+    cover: COVERS.smallbiz,
     to: "/blog/ayudas-pequenos-negocios", toEn: "/en/blog/small-business-assistance-puerto-rico", date: "2026-11-29", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Tu negocio necesita un empujón: cómo buscar ayudas para pequeños negocios en Puerto Rico",
@@ -614,6 +688,7 @@ export const POSTS = [
     descEn: "DDEC incentives, free SBTDC consulting and the SBA: what each kind of help is, what to ask before signing and how to separate the money.",
   },
   {
+    cover: COVERS.benefits,
     to: "/blog/ahorrar-y-recibir-ayudas", toEn: "/en/blog/saving-while-receiving-benefits", date: "2026-11-29", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Ahorrar te quita las ayudas del gobierno? Lo que puedes tener en la cuenta sin perder beneficios",
@@ -622,6 +697,7 @@ export const POSTS = [
     descEn: "A clear guide: which programs like SNAP, Medicaid or SSI count your savings, which ones set no limit and how to protect your money without surprises.",
   },
   {
+    cover: COVERS.debt,
     to: "/blog/ahorrar-o-pagar-deudas", toEn: "/en/blog/save-or-pay-off-debt", date: "2026-11-29", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Te sobran $100 y tienes saldo en la tarjeta: ¿ahorrar o pagar deudas?",
@@ -630,6 +706,7 @@ export const POSTS = [
     descEn: "Your card is a leak and your emergency fund is a bucket. How to split your $100 between saving and paying off debt without falling back into it.",
   },
   {
+    cover: COVERS.coop,
     to: "/blog/ahorrar-en-cooperativa", toEn: "/en/blog/how-saving-at-a-credit-union-works", date: "2026-11-29", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Cobraste y quieres separar algo: cómo funciona ahorrar en una cooperativa",
@@ -638,6 +715,7 @@ export const POSTS = [
     descEn: "What a credit union is, what to ask before opening an account and how it differs from keeping digital dollars in your own wallet.",
   },
   {
+    cover: COVERS.trumpcheck,
     to: "/blog/trump-ofrece-5000-dolares", toEn: "/en/blog/is-trump-offering-5000-dollars", date: "2026-11-29", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Trump ofrece $5,000? Qué verificar antes de contar con ese dinero",
@@ -646,6 +724,7 @@ export const POSTS = [
     descEn: "A proposal isn't a deposit. How to tell whether a government payment is real, what to check before making plans and how to avoid scams that ask for money to “activate” it.",
   },
   {
+    cover: COVERS.saveinvest,
     to: "/blog/ahorrar-vs-invertir", toEn: "/en/blog/saving-vs-investing", date: "2026-11-29", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Para una emergencia o para el futuro? Ahorrar vs. invertir sin enredos",
@@ -654,6 +733,7 @@ export const POSTS = [
     descEn: "Saving is stocking the pantry; investing is planting. How to give each part of your money a job before thinking about how much it can grow.",
   },
   {
+    cover: COVERS.fixedterm,
     to: "/blog/dolares-o-plazo-fijo", toEn: "/en/blog/dollars-or-fixed-term-deposit", date: "2026-11-29", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Dólares o plazo fijo? Cómo decidir dónde guardar lo que te sobró del mes",
@@ -662,6 +742,7 @@ export const POSTS = [
     descEn: "Before comparing rates, ask when you'll need the money. A simple guide to choosing between dollars, fixed-term deposits and other options.",
   },
   {
+    cover: COVERS.smartkey,
     to: "/blog/autocustodia-llave-inteligente", toEn: "/en/blog/what-is-self-custody-crypto", date: "2026-11-29", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Qué es la autocustodia en cripto y riesgos",
@@ -670,6 +751,7 @@ export const POSTS = [
     descEn: "Learn what a self-custody crypto wallet is, who controls your funds, and how to stay safe without complex seed phrases.",
   },
   {
+    cover: COVERS.booth,
     to: "/blog/piscina-de-liquidez-explicada", toEn: "/en/blog/crypto-liquidity-pool-explained", date: "2026-11-29", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Qué es un pool de liquidez y cómo funciona",
@@ -678,6 +760,7 @@ export const POSTS = [
     descEn: "Learn what a crypto liquidity pool is, where trading fees come from, and the real risks before you deposit.",
   },
   {
+    cover: COVERS.thanksgiving,
     to: "/blog/mito-hacerse-millonario-cripto-leyes", toEn: "/en/blog/myth-getting-rich-overnight-crypto-laws", date: "2026-11-29", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "El mito de hacerse millonario de un día para otro: por qué ni las leyes pro-cripto cambian las reglas del dinero real",
@@ -686,6 +769,7 @@ export const POSTS = [
     descEn: "A Thanksgiving dinner, a new job and a lesson about crypto: digital money, interest and how to save without chasing miracles when facing unemployment.",
   },
   {
+    cover: COVERS.micro,
     to: "/blog/de-microprestamos-a-microahorro", toEn: "/en/blog/from-microloans-to-micro-savings", date: "2026-11-28", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "De micropréstamos a microahorro: deja de pagar intereses y empieza a cobrarlos",
@@ -694,6 +778,7 @@ export const POSTS = [
     descEn: "A $15 fee per $100 looks small, but it's almost 400% a year. How to turn the same small-money logic in your favor with the Bitcoin Vault, from $20 and $0.50 deposits.",
   },
   {
+    cover: COVERS.loan,
     to: "/blog/prestamo-rapido-no-lo-quemes-bitcoin", toEn: "/en/blog/quick-loan-dont-burn-it-bitcoin", date: "2026-11-28", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Préstamo rápido (Kiwi)? No lo quemes: separa en Bitcoin",
@@ -702,6 +787,7 @@ export const POSTS = [
     descEn: "You got approved in minutes and see stories of people living off interest. Why betting it all on new coins is dangerous, and the rule of always setting aside your Bitcoin reserve with the Vault.",
   },
   {
+    cover: COVERS.jobs,
     to: "/blog/desempleo-ahorro-bitcoin-piloto-automatico", toEn: "/en/blog/job-uncertainty-saving-bitcoin-autopilot", date: "2026-11-28", minutes: 7, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Incertidumbre laboral y dinero quieto: cómo ahorrar en Bitcoin con piloto automático",
@@ -710,6 +796,7 @@ export const POSTS = [
     descEn: "Broad unemployment is rising, banks pay 0.39% and new US rules bring Bitcoin closer to big institutions. How to start small, with no bank paperwork, and let Autopilot look after your vault.",
   },
   {
+    cover: COVERS.porch,
     to: "/blog/camaras-privacidad-google-privy", toEn: "/en/blog/cameras-privacy-google-privy", date: "2026-11-28", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Cámaras en la puerta y dinero en vitrina: cómo Google y Privy cuidan tu privacidad",
@@ -718,6 +805,7 @@ export const POSTS = [
     descEn: "We watch our front door on video, but identity theft arrives online. How to sign in without new passwords using Google and keep your wallet with Privy, so nobody else can open it.",
   },
   {
+    cover: COVERS.scam,
     to: "/blog/que-significa-scam-likely-estafas-defi", toEn: "/en/blog/what-is-scam-likely-calls-defi-security", date: "2026-11-28", minutes: 6, author: "sofia",
     category: "Seguridad", categoryEn: "Security",
     title: "¿Qué significa «Scam Likely»? De las llamadas al escudo DeFi",
@@ -726,6 +814,7 @@ export const POSTS = [
     descEn: "What scam likely means, how vishing and phishing work, and why cryptographic DeFi security can't be talked into anything by social engineering.",
   },
   {
+    cover: COVERS.gta6,
     to: "/blog/que-es-gta6-coin", toEn: "/en/blog/what-is-gta6-coin", date: "2026-11-28", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "¿Qué es GTA6 Coin? Lo que nadie te explica antes de comprar",
@@ -734,6 +823,7 @@ export const POSTS = [
     descEn: "A community coin with no company behind it and outside the big exchanges, with thousands of holders and sharp ups and downs. What it is, its risks and how to earn fees with it instead of betting on the price.",
   },
   {
+    cover: COVERS.home,
     to: "/blog/sitios-secretos-dinero-dolares-digitales", toEn: "/en/blog/secret-sites-make-money-digital-dollars", date: "2026-11-28", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Sitios secretos para ganar dinero desde casa con dólares digitales",
@@ -742,6 +832,7 @@ export const POSTS = [
     descEn: "Coinbase, Robinhood, Jupiter, Pump.fun and liquidity vaults: what each one does, how risky they are and why chasing luck is not the same as earning like the house.",
   },
   {
+    cover: COVERS.atm,
     to: "/blog/bitcoin-atms-forma-cara-riesgosa", toEn: "/en/blog/bitcoin-atms-expensive-risky", date: "2026-11-28", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Cajeros de Bitcoin: comisiones y estafas",
@@ -750,6 +841,7 @@ export const POSTS = [
     descEn: "Check Bitcoin ATM fees and price markups with a $1,000 example. Learn how to spot scam calls and verify the amount before depositing cash.",
   },
   {
+    cover: COVERS.swings,
     to: "/blog/deepfakes-nvidia-swings-masivos", toEn: "/en/blog/deepfakes-nvidia-massive-swings", date: "2026-11-27", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Deepfakes, Nvidia y swings masivos: cómo ganar con la volatilidad sin volverte loco",
@@ -758,6 +850,7 @@ export const POSTS = [
     descEn: "Yahoo Finance reports how Jensen Huang's return to Nvidia unleashed AI deepfakes, and Google fills with nerves. Why news shakes prices and how to live through those swings calmly.",
   },
   {
+    cover: COVERS.keys,
     to: "/blog/hackeo-binance-llaves", toEn: "/en/blog/binance-hack-keys", date: "2026-11-27", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "El hackeo de $1,000M a Binance: por qué darle tus llaves a otro siempre es una trampa",
@@ -766,6 +859,7 @@ export const POSTS = [
     descEn: "The US seeks to recover over a billion dollars stolen from Binance and Google fills with “is my money safe?”. How your own wallet protects your security and privacy.",
   },
   {
+    cover: COVERS.privacy,
     to: "/blog/privacidad-bitcoin-35-centavos", toEn: "/en/blog/bitcoin-privacy-35-cents", date: "2026-11-27", minutes: 5, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Tu dirección de casa por 35 centavos: la falla que expone el holdear a la antigua",
@@ -774,6 +868,7 @@ export const POSTS = [
     descEn: "Yahoo Finance reports how a payment of cents could reveal a Bitcoin wallet's connection, and Google fills with doubts. Why storing Bitcoin shouldn't require being a technician.",
   },
   {
+    cover: COVERS.fear,
     to: "/blog/miedo-caida-bitcoin-holdear", toEn: "/en/blog/bitcoin-fear-and-holding", date: "2026-11-27", minutes: 6, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Bitcoin cae, Google se llena de miedo: por qué holdear a la antigua es el verdadero problema",
@@ -782,6 +877,7 @@ export const POSTS = [
     descEn: "Yahoo Finance calls it the worst month since 2022 and Google fills with “Is Bitcoin going to zero?”. What can happen if it rises or falls, and why waiting with idle money wears you down.",
   },
   {
+    cover: COVERS.exchange,
     to: "/blog/meteora-historia-y-como-funciona", toEn: "/en/blog/meteora-history-and-how-it-works", date: "2026-11-26", minutes: 8, author: "research",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
     title: "Meteora en Solana: cómo funciona su liquidez",
@@ -790,6 +886,7 @@ export const POSTS = [
     descEn: "Learn how Meteora on Solana works, how DLMM pools generate trading fees and where Bóveda Market fits. Explore its history, liquidity and risks.",
   },
   {
+    cover: COVERS.pool,
     to: "/blog/liquidez-concentrada", toEn: "/en/blog/concentrated-liquidity", date: "2026-11-26", minutes: 7, author: "research",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
     title: "Qué es la liquidez concentrada en DeFi",
@@ -798,6 +895,7 @@ export const POSTS = [
     descEn: "How concentrated liquidity compares to traditional AMMs: capital efficiency, price ranges, and impermanent loss.",
   },
   {
+    cover: COVERS.phone,
     to: "/blog/dolares-digitales-en-el-celular", toEn: "/en/blog/digital-dollars-on-your-phone", date: "2026-11-26", minutes: 4, author: "editorial",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
     title: "Por qué cada vez más personas guardan dólares en el celular",
@@ -832,7 +930,7 @@ export function postHead(lang: Lang, path: PostPath, options?: { dateModified: s
   const p = byPath(path); const en = lang === "en";
   const title = en ? p.titleEn : p.title; const d = en ? p.descEn : p.desc;
   const url = `${SITE_URL}${en ? p.toEn : p.to}`;
-  const cover = heroCover(p.to);
+  const cover = p.cover;
   const coverMeta = cover ? [
     { property: "og:image", content: `${SITE_URL}${cover.url}` },
     { property: "og:image:width", content: String(cover.width ?? 1672) },
@@ -872,7 +970,7 @@ export function BlogIndex() {
   const categoryList = POSTS.filter((p) => !cat || (en ? p.categoryEn : p.category) === cat);
   const list = searchContent(categoryList, query, lang);
   const guideMatches = query.trim() ? searchContent(GUIDES, query, lang).slice(0, 3) : [];
-  const leadCover = heroCover(POSTS[0]?.to ?? "");
+  const leadCover = POSTS[0]?.cover;
   const pill = (on: boolean) => `shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${on ? "bg-primary text-primary-foreground" : "border border-border bg-card text-foreground hover:border-primary"}`;
   return <main className="min-h-screen text-foreground">
     <section className="mx-auto max-w-5xl px-5 pb-8 pt-6">
@@ -892,7 +990,7 @@ export function BlogIndex() {
           <button type="button" aria-pressed={!cat} onClick={() => setCat(null)} className={pill(!cat)}>{en ? "All" : "Todos"}</button>
           {cats.map((c) => <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={pill(cat === c)}>{c}</button>)}
         </div>
-        <ul id="blog-results" className={list.length ? "mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" : "hidden"}>{list.map((p) => { const c = heroCover(p.to); return <li key={p.to}>
+        <ul id="blog-results" className={list.length ? "mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" : "hidden"}>{list.map((p) => { const c = p.cover; return <li key={p.to}>
           <Link to={en ? p.toEn : p.to} className="flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card p-2 transition hover:border-primary">
             {c ? <img src={c.url} alt={en ? c.altEn : c.altEs} width={1672} height={941} loading="lazy" decoding="async" className="aspect-[16/10] w-full rounded-2xl object-cover" /> : <div aria-hidden className="grid aspect-[16/10] w-full place-items-center rounded-2xl bg-sofia-surface"><Headset className="size-8 text-sofia-text" /></div>}
             <div className="flex flex-1 flex-col px-2 pb-2 pt-3">
@@ -926,7 +1024,7 @@ export function PostLayout({ path, es, enBody }: { path: PostPath; es: ReactNode
     <h1 className="mt-1 font-display text-3xl font-bold leading-tight">{en ? p.titleEn : p.title}</h1>
     <AuthorLine id={p.author} date={fmt(p.date, lang)} minutes={p.minutes} en={en} />
     <BlogAudio key={`${path}-${lang}`} en={en} getText={() => `${en ? p.titleEn : p.title}. ${article.current?.innerText ?? ""} ${en ? "Educational content, not financial advice. Vaults can lose capital and there are no guaranteed earnings." : "Contenido educativo, no es asesoría financiera. Las bóvedas pueden perder capital y no hay ganancias garantizadas."}`} />
-    <BlogHero path={p.to} en={en} />
+    <BlogHero cover={p.cover} en={en} />
     <article ref={article} className="mt-8 space-y-6 text-base leading-8 text-foreground/90 [&_h2]:mb-2 [&_h2]:mt-2 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-foreground [&_strong]:text-foreground [&_a:not(.bg-primary)]:text-primary [&_a:not(.bg-primary)]:underline">{en ? enBody : es}<EditorialLinks path={path} en={en} /></article>
     <RelatedPosts path={p.to} en={en} />
     <section className="mt-10 border-t border-border pt-6">

@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { HERO_BY_PATH, heroCover } from "@/components/blog-hero";
+import { BlogHero } from "@/components/blog-hero";
 import { Callout, Checklist, ProsCons } from "@/components/blog-visuals";
 import { POSTS, postHead } from "@/components/blog-layout";
 
@@ -9,7 +9,7 @@ afterEach(cleanup);
 describe("blog editorial covers", () => {
   it("gives every post a cover with alt and caption in both languages", () => {
     for (const p of POSTS) {
-      const cover = heroCover(p.to);
+      const cover = p.cover;
       expect(cover, `missing cover for ${p.to}`).not.toBeNull();
       if (!cover) throw new Error(`Missing cover for ${p.to}`);
       expect(cover.url.startsWith("/__l5e/assets-v1/"), `${p.to} cover url`).toBe(true);
@@ -19,10 +19,27 @@ describe("blog editorial covers", () => {
     }
   });
 
-  it("maps covers only through the Spanish path and returns null elsewhere", () => {
-    expect(Object.keys(HERO_BY_PATH).every((k) => k.startsWith("/blog/"))).toBe(true);
-    expect(heroCover("/en/blog/bitcoin-atms-expensive-risky")).toBeNull();
-    expect(heroCover("/blog")).toBeNull();
+  it("keeps the cover attached when either article URL changes", () => {
+    const original = POSTS[0];
+    if (!original) throw new Error("No blog articles");
+    const renamed = { ...original, to: "/blog/nueva-direccion", toEn: "/en/blog/new-address" };
+    for (const en of [false, true]) {
+      render(<BlogHero cover={renamed.cover} en={en} />);
+      expect(screen.getByRole("img").getAttribute("src")).toBe(original.cover.url);
+      expect(screen.getByRole("img").getAttribute("alt")).toBe(en ? original.cover.altEn : original.cover.altEs);
+      expect(screen.getByText(en ? original.cover.capEn : original.cover.capEs)).toBeTruthy();
+      cleanup();
+    }
+  });
+
+  it("uses each article's own cover in sharing metadata in both languages", () => {
+    for (const post of POSTS) {
+      for (const lang of ["es", "en"] as const) {
+        const head = postHead(lang, post.to);
+        const image = head.meta.find((m) => "property" in m && m.property === "og:image");
+        expect(image && "content" in image ? image.content : "").toBe(`https://bovedamarket.app${post.cover.url}`);
+      }
+    }
   });
 
   it("puts the cover in the post head as an absolute og:image", () => {
