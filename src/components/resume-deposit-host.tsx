@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ChevronRight, Headset, RefreshCw } from "lucide-react";
 import { useT } from "@/lib/i18n";
@@ -25,14 +25,28 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, depositRequest = 0,
   const t = useT();
   const session = useBovedaSession();
   const navigate = useNavigate();
-  const [deposit, setDeposit] = useState<{ vault: Vault; amount: string; position?: string; migrate?: boolean; autoContinue?: boolean } | null>(null);
+  const [deposit, setDeposit] = useState<{ vault: Vault; amount: string; position?: string; migrate?: boolean; autoContinue?: boolean; fresh?: boolean } | null>(null);
   const [waitingFor, setWaitingFor] = useState<string | null>(null);
   const [waitPlay, setWaitPlay] = useState(false);
   const [strategy, setStrategy] = useState<string | null>(null);
   // Closed without cancelling: the deposit stays pending behind a visible reminder; a reload reopens it.
   const [paused, setPaused] = useState<Pick<Vault, "id" | "name"> | null>(null);
+  const handledRequest = useRef(0);
   useEffect(() => {
     if (!session.authenticated || session.ready === false) return;
+    // An explicit activation opens the new amount form, even with dust or a stale in-memory reminder.
+    // Never replace a card already preparing/signing or a durable strategy operation.
+    if (depositRequest > handledRequest.current && positionsComplete !== false && usdc != null) {
+      handledRequest.current = depositRequest;
+      if (deposit || strategy || readStrategyJournal(wallet, localStorage)) return;
+      const fresh = peekPendingDeposit();
+      const freshVault = fresh ? findVault(fresh.vaultId) : undefined;
+      if (fresh && freshVault && isOperableVault(freshVault.id) && !vaultIds.includes(freshVault.id)) {
+        setPaused(null); setWaitingFor(null); setWaitPlay(false);
+        setDeposit({ vault: freshVault, amount: fresh.amount, fresh: true });
+        return;
+      }
+    }
     // Reconcile before opening a stale first-deposit draft. Never interrupt a card already signing.
     if (!deposit && !strategy && discardCompletedDeposit(vaultIds, positionsComplete === true)) { setPaused(null); setWaitingFor(null); return; }
     if (deposit || strategy || paused || positionsComplete === false) return;
@@ -86,7 +100,7 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, depositRequest = 0,
         {!waitPlay && <Button type="button" onClick={retryWait}>{t("Volver a intentar")}</Button>}
       </div>
     </div>}
-    {deposit && <DepositSimulation key={`${deposit.vault.id}-${deposit.position ?? "new"}`} vault={deposit.vault} wallet={wallet} {...(deposit.position ? { position: deposit.position } : {})} initialAmount={deposit.amount} autoContinue={deposit.autoContinue === true} migrate={Boolean(deposit.migrate)} resumed onPause={() => { pauseDepositInTab(deposit.vault.id); setPaused(deposit.vault); setDeposit(null); onClose(); }} onClose={() => { clearWalletJourney(); clearResumeDeposit(); clearPendingDeposit(); setDeposit(null); onClose(); }} />}
+    {deposit && <DepositSimulation key={`${deposit.vault.id}-${deposit.position ?? "new"}`} vault={deposit.vault} wallet={wallet} {...(deposit.position ? { position: deposit.position } : {})} initialAmount={deposit.amount} autoContinue={deposit.autoContinue === true} migrate={Boolean(deposit.migrate)} resumed={!deposit.fresh} onPause={() => { pauseDepositInTab(deposit.vault.id); setPaused(deposit.vault); setDeposit(null); onClose(); }} onClose={() => { clearWalletJourney(); clearResumeDeposit(); clearPendingDeposit(); setDeposit(null); onClose(); }} />}
     {paused && !deposit && <button type="button" onClick={() => {
       resumeDepositInTab();
       const intent = peekResumeDeposit() ?? peekPendingDeposit();

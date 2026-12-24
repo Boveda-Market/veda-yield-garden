@@ -1,5 +1,6 @@
 import { FIRST_DEPOSIT_DEFAULT } from "@/lib/first-deposit";
-import { peekPendingDeposit, peekResumeDeposit, savePendingDeposit } from "@/lib/resume-deposit";
+import { clearPendingDeposit, clearResumeDeposit, peekPendingDeposit, peekResumeDeposit, resumeDepositInTab, savePendingDeposit } from "@/lib/resume-deposit";
+import { readStrategyJournal } from "@/lib/strategy-flow";
 
 /** Display-only handoff between tours. Never stores a session, quote or permission. */
 export const WALLET_JOURNEY_KEY = "boveda:wallet-journey:v1";
@@ -17,6 +18,17 @@ export function saveWalletJourney(stage: JourneyStage, store: Store = browserSto
 export function saveBitcoinAccessIntent(store: Store = browserStore(), now = Date.now()) {
   if (!peekPendingDeposit(store, now) && !peekResumeDeposit(store, now)) savePendingDeposit({ vaultId: "btc", amount: BITCOIN_START_AMOUNT }, store, now);
   saveWalletJourney("deposit", store, now);
+}
+
+/** Explicit activation replaces only display drafts; an existing operation journal must be reconciled first. */
+export function startFreshBitcoinDeposit(wallet: string, store: Store = browserStore(), now = Date.now()): boolean {
+  if (readStrategyJournal(wallet, store, now)) return false;
+  clearResumeDeposit(store);
+  clearPendingDeposit(store);
+  clearWalletJourney(store);
+  resumeDepositInTab();
+  savePendingDeposit({ vaultId: "btc", amount: BITCOIN_START_AMOUNT }, store, now);
+  return true;
 }
 
 export function clearWalletJourney(store: Pick<Storage, "removeItem"> = browserStore()) {

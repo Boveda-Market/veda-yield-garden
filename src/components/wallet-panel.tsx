@@ -42,8 +42,7 @@ import { EXTRA_TOKENS, useWalletPrices, useWalletTokens } from "@/hooks/use-wall
 import { walletExtrasUsd } from "@/lib/wallet-holdings";
 import { decimalToUnits, PAYOUT_MOVE_MIN_USD } from "@/lib/onboarding";
 import { WalletJourneyWelcome } from "@/components/wallet-journey";
-import { clearWalletJourney, BITCOIN_START_AMOUNT } from "@/lib/wallet-journey";
-import { savePendingDeposit } from "@/lib/resume-deposit";
+import { startFreshBitcoinDeposit } from "@/lib/wallet-journey";
 import { walletStage } from "@/lib/explore-state";
 import { showTestVaultWelcome } from "@/lib/test-account";
 import { VisitorWallet } from "@/components/visitor-views";
@@ -245,7 +244,7 @@ export function WalletPanel() {
     </div>
     <ResumeDepositHost depositRequest={depositRequest} key={address} vaultIds={vaultPositions.map((p) => p.vaultId)} positionsComplete={Boolean(vaults.data?.success && vaults.data.data.positionsComplete && !vaults.isPlaceholderData)} wallet={address} usdc={balances.data?.usdc} checkedAt={balances.dataUpdatedAt} onClose={() => void queryClient.invalidateQueries({ queryKey: ["real-solana", address] })} onPoll={pollWallet} onPending={setDepositPending} idle={<GasRefillCard sol={balances.data?.sol} usdc={balances.data?.usdc} onDone={() => void queryClient.invalidateQueries({ queryKey: ["real-solana", address] })} />} />
     {/* New accounts at $0 keep the welcome; the install reminder is skipped. */}
-    {exploring && !firstDepositFocus && <WalletJourneyWelcome visitor={false} onActivate={() => { clearWalletJourney(); savePendingDeposit({ vaultId: "btc", amount: BITCOIN_START_AMOUNT }); setDepositRequest((value) => value + 1); }} />}
+    {exploring && !firstDepositFocus && <WalletJourneyWelcome visitor={false} onActivate={() => { if (address && startFreshBitcoinDeposit(address)) setDepositRequest((value) => value + 1); }} />}
     <PendingClaims />
     <WalletRangeBanner wallet={address} />
 

@@ -5,14 +5,37 @@ vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
 vi.mock("@/components/strategy-deposit", () => ({ StrategyDeposit: ({ onPause, onClose }: { onPause: () => void; onClose: () => void }) => <div><p>card strategy</p><button onClick={onPause}>close strategy</button><button onClick={onClose}>cancel strategy</button></div> }));
 vi.mock("@/components/deposit-simulation", () => ({ DepositSimulation: ({ vault, amount, initialAmount, autoContinue, onPause, onClose }: { vault: { name: string }; amount?: string; initialAmount?: string; autoContinue?: boolean; onPause: () => void; onClose: () => void }) => <div><p>card {vault.name}</p><p>chosen {initialAmount ?? amount}</p>{autoContinue && <p>automatic {initialAmount ?? amount}</p>}<button onClick={onPause}>close</button><button onClick={onClose}>cancel</button></div> }));
 import { ResumeDepositHost } from "@/components/resume-deposit-host";
-import { peekResumeDeposit, resumeDepositInTab, saveResumeDeposit, savePendingDeposit, syncDepositAccount } from "@/lib/resume-deposit";
-import { readWalletJourney, saveWalletJourney } from "@/lib/wallet-journey";
+import { peekPendingDeposit, peekResumeDeposit, resumeDepositInTab, saveResumeDeposit, savePendingDeposit, syncDepositAccount } from "@/lib/resume-deposit";
+import { readWalletJourney, saveWalletJourney, startFreshBitcoinDeposit } from "@/lib/wallet-journey";
 import { rememberCoinbaseDeposit } from "@/lib/deposit-funding";
 
 const host = () => <ResumeDepositHost wallet="wallet" usdc={18_418_243n} checkedAt={1} onClose={() => {}} idle={<p>Activa tu cuenta</p>} />;
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); resumeDepositInTab(); });
 afterEach(cleanup);
 describe("pending first deposit survives closing and reloading", () => {
+  it.each([0n, 210_000n, 18_418_243n])("explicit activation replaces the paused old amount with $10 at balance %s", (usdc) => {
+    syncDepositAccount("account-a");
+    saveResumeDeposit({ vaultId: "btc", amount: "5" });
+    const props = { wallet: "wallet", usdc, checkedAt: 1, positionsComplete: true, onClose: () => {} };
+    const view = render(<ResumeDepositHost {...props} depositRequest={0} />);
+    if (usdc >= 500_000n) fireEvent.click(screen.getByRole("button", { name: "close" }));
+    expect(startFreshBitcoinDeposit("wallet")).toBe(true);
+    view.rerender(<ResumeDepositHost {...props} depositRequest={1} />);
+    expect(screen.getByText("chosen 10")).toBeVisible();
+    expect(screen.queryByText("chosen 5")).not.toBeInTheDocument();
+    expect(screen.queryByText("Sigamos donde te quedaste")).not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(peekResumeDeposit()).toBeNull();
+    expect(peekPendingDeposit()?.amount).toBe("10");
+  });
+  it("does not replace an already open deposit card on a duplicate activation request", () => {
+    saveResumeDeposit({ vaultId: "btc", amount: "5" });
+    const props = { wallet: "wallet", usdc: 20_000_000n, checkedAt: 1, positionsComplete: true, onClose: () => {} };
+    const view = render(<ResumeDepositHost {...props} depositRequest={0} />);
+    view.rerender(<ResumeDepositHost {...props} depositRequest={1} />);
+    expect(screen.getByText("chosen 5")).toBeVisible();
+    expect(peekResumeDeposit()?.amount).toBe("5");
+  });
   it("opens the $10 amount directly after activation with unchanged balances", () => {
     syncDepositAccount("account-a");
     const props = { wallet: "wallet", usdc: 0n, checkedAt: 1, positionsComplete: true, onClose: () => {} };

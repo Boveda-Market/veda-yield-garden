@@ -1,3 +1,8 @@
+## Activar una reserva desde cero
+- [x] El toque explícito reemplaza el borrador anterior por Bitcoin con $10, limpia su pausa y abre el selector sin priorizar el recordatorio ni los centavos.
+- [x] Conservar recuperación normal, historial y registros de operaciones iniciadas; 37 pruebas aprobadas y tarjeta real comprobada con datos ilustrativos a 393/1280 px. Sin firmas ni fondos reales.
+- [ ] Repetir con packratagent en el teléfono: requiere publicación y sesión del usuario.
+
 ## Consultas al regresar de Coinbase
 - [x] Billetera y depósito comparten la lectura completa; las monedas se consultan juntas en dos programas, con cuenta verificada y últimos valores conservados.
 - [x] Revisiones repartidas en minutos pares/impares, con dos minutos por trabajo; horarios y ejecuciones reales confirmados. Retrasos acotados dentro de cada grupo se activan al publicar.
