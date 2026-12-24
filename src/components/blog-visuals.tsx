@@ -65,10 +65,10 @@ export function Donut({ percent, title, label, note }: { percent: number; title:
   </figure>;
 }
 
-export function CompareTable({ cols, rows, highlight }: { cols: string[]; rows: { label: string; cells: string[] }[]; highlight?: number }) {
+export function CompareTable({ cols, rows, highlight, rowHeader }: { cols: string[]; rows: { label: string; cells: string[] }[]; highlight?: number; rowHeader?: string }) {
   return <div className="overflow-x-auto rounded-2xl border border-border bg-card">
     <table className="w-full min-w-[480px] text-left text-sm leading-5">
-      <thead><tr className="border-b border-border"><th className="p-3" />{cols.map((c, i) => <th key={c} className={`p-3 font-semibold ${i === highlight ? "bg-primary/10 text-primary" : "text-foreground"}`}>{c}</th>)}</tr></thead>
+      <thead><tr className="border-b border-border"><th className="p-3">{rowHeader}</th>{cols.map((c, i) => <th key={c} className={`p-3 font-semibold ${i === highlight ? "bg-primary/10 text-primary" : "text-foreground"}`}>{c}</th>)}</tr></thead>
       <tbody>{rows.map((r) => <tr key={r.label} className="border-b border-border last:border-0">
         <th className="p-3 font-medium text-muted-foreground">{r.label}</th>
         {r.cells.map((x, i) => <td key={i} className={`p-3 ${i === highlight ? "bg-primary/10 text-foreground" : "text-foreground/80"}`}>{x}</td>)}
