@@ -15,9 +15,9 @@ export function VisitorWallet() {
     <WalletActionGrid onQr={() => setLogin(true)}>
       <ActionTile icon={CreditCard} label={t("Comprar USDC")} onClick={() => setLogin(true)} />
       <ActionTile icon={Banknote} label={t("Retirar")} onClick={() => setLogin(true)} />
-      <ActionTile icon={Vault} label={t("Bóvedas")} to="/app" />
-      <ActionTile icon={Send} label={t("Enviar")} onClick={() => setLogin(true)} />
-      <ActionTile icon={ArrowLeftRight} label={t("Cambiar")} onClick={() => setLogin(true)} />
+      <ActionTile icon={Vault} label={t("Mis Bóvedas")} to="/portfolio" />
+      <ActionTile icon={Send} label={t("Transferir")} onClick={() => setLogin(true)} />
+      <ActionTile icon={ArrowLeftRight} label={t("DEX")} onClick={() => setLogin(true)} />
       <ActionTile icon={Gift} label={t("Regalar")} onClick={() => setLogin(true)} />
     </WalletActionGrid>
     <LoginSheet open={login} onOpenChange={setLogin} title={t("Entra para usar tu Billetera")} />
