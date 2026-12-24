@@ -83,7 +83,7 @@ describe("Home Spanish/English translation parity", () => {
   it("keeps the approved English strategic-reserve headline on the selected variant", () => {
     const hero = HERO_VARIANTS.find(({ theme }) => theme === "accessible");
     expect(hero).toBeDefined();
-    expect(translate("es", hero!.title)).toBe("No necesitas comprar un Bitcoin entero para tener tu propia reserva.");
-    expect(translate("en", hero!.title)).toBe("You don't need to buy a whole Bitcoin to have your personal strategic reserve.");
+    expect(translate("es", hero!.title)).toBe("No necesitas comprar un Bitcoin entero para tener tu propia reserva estratégica activada.");
+    expect(translate("en", hero!.title)).toBe("You don't need to buy a whole Bitcoin to have your own strategic reserve activated.");
   });
 });
