@@ -1,3 +1,8 @@
+## Acceso rápido para usuarios que regresan
+- [x] Recuperar «Bienvenido de nuevo» en / y /en; conservar carta cbBTC para visitantes nuevos y campañas.
+- [x] Once pruebas aprobadas; bienvenida, portada completa, recarga y campañas comprobadas ES/EN a 390/1280 px. Compilación correcta; huella y sesión real pendientes del dispositivo del usuario.
+- [x] Explicar navegador vs. apertura desde el ícono; no cambiar la instalación sin confirmación.
+
 ## Jornada de Avanzado (Opción A)
 - [x] Billeteras propias exploran y retiran libres; antes de depositar o mover a otra bóveda completan llave → email, con comprobación también en el servidor.
 - [x] Aviso y botón «Cerrar sesión y cambiar billetera»; cerrar sesión desconecta la extensión.

@@ -9,6 +9,25 @@ import { useI18n } from "@/lib/i18n";
 import { isReturning } from "@/lib/preferences";
 import { clearWalletJourney } from "@/lib/wallet-journey";
 import { clearPendingDeposit } from "@/lib/resume-deposit";
+import { useEffect, useState } from "react";
+import { EntryAccess } from "@/components/entry-access";
+import { BootSplash } from "@/components/boot-splash";
+import { isHeroReview } from "@/lib/hero-variants";
+
+/** Main homepage only: a device that has already signed in gets quick access. Campaign pages remain public. */
+export function MainBitcoinHome() {
+  const { t } = useI18n();
+  const [returning, setReturning] = useState<boolean | null>(null);
+  useEffect(() => { setReturning(isReturning() && !isHeroReview()); }, []);
+  if (returning) return <div className="flex min-h-screen flex-col items-center justify-center bg-background px-5 pb-8 pt-16 text-foreground sm:py-10">
+    <BrandLogo size="lg" />
+    <h1 className="mt-4 text-center font-display text-3xl font-bold">{t("Bienvenido de nuevo")}</h1>
+    <p className="mt-2 max-w-sm text-center text-sm text-muted-foreground">{t("Inicia sesión para ver la cuenta digital y las ganancias.")}</p>
+    <div className="mt-5 w-full max-w-sm rounded-3xl border border-border bg-card p-4 shadow-sm [&>div]:mt-0 sm:p-6"><EntryAccess /></div>
+    <button type="button" onClick={() => setReturning(false)} className="mt-3 min-h-11 text-sm text-primary underline underline-offset-4">{t("Ver portada completa")}</button>
+  </div>;
+  return <>{returning === null && <div className="boveda-returning-cover"><BootSplash /></div>}<CoinbaseBitcoinHome /></>;
+}
 
 const COPY = {
   es: {
