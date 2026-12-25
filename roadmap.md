@@ -1,3 +1,7 @@
+## Portada principal cbBTC
+- [x] Usar la carta de venta en / y /en, con metadatos propios; conservar variantes y enlaces antiguos.
+- [x] Portada y canonical comprobados en ES/EN a 390/1280 px, Día/Noche, preguntas y botón a Billetera; ocho pruebas aprobadas y compilación correcta.
+
 ## Carta de venta Bitcoin de Coinbase
 - [x] Página propia ES/EN, beneficios visuales, interés compuesto, origen de intereses, tres pasos y preguntas frecuentes; portada principal intacta.
 - [x] Verificado a 390/1280 px en ES/EN y Día/Noche: acción visible en primera pantalla, preguntas, sin desbordes y navegación a Billetera; ocho pruebas de portadas pasan y compilación correcta. Sin operaciones financieras.
