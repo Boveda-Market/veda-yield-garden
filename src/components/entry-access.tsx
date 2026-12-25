@@ -110,10 +110,46 @@ export function EntryAccess() {
   const t = useT();
   return <ClientOnly fallback={<p className="mt-8 text-sm text-muted-foreground">{t("Preparando acceso…")}</p>}><HostedSession fallback={<p className="mt-8 text-sm text-muted-foreground">{t("Preparando acceso…")}</p>}><EntryButtons /></HostedSession></ClientOnly>;
 }
+const ADVANCED_FLAG = "boveda:advanced-login";
+/** True for a few minutes after the visitor tapped «Avanzado», so a remount or reload during wallet approval still lands in the app. */
+const advancedStarted = () => { try { const at = Number(sessionStorage.getItem(ADVANCED_FLAG)); return at > 0 && Date.now() - at < 5 * 60_000; } catch { return false; } };
 function AdvancedButton() {
   const t = useT();
   const session = useBovedaSession();
-  return <button type="button" disabled={!session.ready} onClick={() => session.login("wallet")} className="underline-offset-2 hover:underline disabled:opacity-50">{t("Avanzado")}</button>;
+  const navigate = useNavigate();
+  const readWallet = useServerFn(getRealWallet);
+  const [started, setStarted] = useState(false);
+  useEffect(() => { if (advancedStarted()) setStarted(true); }, []);
+  // The footer button has no sign-in card around it, so it takes the visitor into the app itself once the wallet session opens.
+  useEffect(() => {
+    if (!started || !session.ready || !session.authenticated) return;
+    let cancelled = false;
+    let id: ReturnType<typeof setTimeout> | undefined;
+    const from = window.location.pathname;
+    try { sessionStorage.removeItem(ADVANCED_FLAG); sessionStorage.setItem("boveda:auth-pending", String(Date.now())); } catch { /* ignore */ }
+    markReturning();
+    const go = (to: "/wallet" | "/portfolio") => {
+      if (cancelled) return;
+      void navigate({ to, replace: true });
+      id = setTimeout(() => { if (window.location.pathname === from) window.location.replace(to); }, 2500);
+    };
+    const wallet = session.walletAddress;
+    const cached = wallet ? readCache<RealWalletResult>(`vaults:${wallet}`) : null;
+    if (!wallet) go("/wallet");
+    else if (cached?.success) go(landingFor(cached));
+    else {
+      const timeout = new Promise<null>((r) => setTimeout(() => r(null), 1500));
+      void Promise.race([readWallet({ data: { wallet } }).catch(() => null), timeout]).then((r) => go(landingFor(r)));
+    }
+    return () => { cancelled = true; if (id) clearTimeout(id); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [started, session.ready, session.authenticated]);
+  const open = () => {
+    try { sessionStorage.setItem(ADVANCED_FLAG, String(Date.now())); } catch { /* ignore */ }
+    setStarted(true);
+    if (!session.authenticated) session.login("wallet");
+  };
+  return <button type="button" disabled={!session.ready} onClick={open} className="underline-offset-2 hover:underline disabled:opacity-50">{t("Avanzado")}</button>;
 }
 /** Footer-only external wallet access, kept out of the main sign-in card. */
 export function AdvancedAccess() {
