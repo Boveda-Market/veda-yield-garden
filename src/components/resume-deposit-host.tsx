@@ -3,6 +3,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { ChevronRight, Headset, RefreshCw } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { ActionSheetContent } from "@/components/ui/action-sheet";
+import { FundedDepositProgress } from "@/components/deposit-progress";
 import { findVault, type Vault } from "@/lib/vaults";
 import { isOperableVault } from "@/lib/solana-data";
 import { clearResumeDeposit, clearResumePlay, clearPendingDeposit, peekPendingDeposit, peekResumeDeposit, peekResumePlay, resumeStep, depositPausedInTab, pauseDepositInTab, resumeDepositInTab, discardCompletedDeposit } from "@/lib/resume-deposit";
@@ -27,6 +30,7 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, depositRequest = 0,
   const navigate = useNavigate();
   const [deposit, setDeposit] = useState<{ vault: Vault; amount: string; position?: string; migrate?: boolean; autoContinue?: boolean; fresh?: boolean } | null>(null);
   const [waitingFor, setWaitingFor] = useState<string | null>(null);
+  const [waitingAdding, setWaitingAdding] = useState(false);
   const [waitPlay, setWaitPlay] = useState(false);
   const [strategy, setStrategy] = useState<string | null>(null);
   // Closed without cancelling: the deposit stays pending behind a visible reminder; a reload reopens it.
@@ -65,7 +69,7 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, depositRequest = 0,
     }
     const step = resumeStep(play, dep, usdc);
     if (step.kind === "deposit" && step.vaultId === STRATEGY_ID) { setWaitingFor(null); if (depositPausedInTab(STRATEGY_ID)) setPaused(STRATEGY_PAUSED); else setStrategy(step.amount); return; }
-    if (step.kind === "wait") { setWaitPlay(step.for === "play"); setWaitingFor(step.for === "play" ? t("tu jugada") : t(v?.name ?? "tu bóveda")); return; }
+    if (step.kind === "wait") { setWaitPlay(step.for === "play"); setWaitingAdding(Boolean(dep?.position)); setWaitingFor(step.for === "play" ? t("tu jugada") : t(v?.name ?? "tu bóveda")); return; }
     setWaitingFor(null);
     // The play itself reopens on Doble o Nada, which takes the entry once its ticket is open.
     if (step.kind === "play") { void navigate({ to: "/mercados" }); return; }
@@ -92,7 +96,17 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, depositRequest = 0,
   useEffect(() => { if (!waitingFor || !onPoll) return; const id = setInterval(onPoll, 4_000); return () => clearInterval(id); }, [waitingFor, onPoll]);
   return <>
     {strategy && <StrategyDeposit wallet={wallet} initialAmount={strategy} onPause={() => { setPaused(STRATEGY_PAUSED); setStrategy(null); onClose(); }} onClose={() => { clearResumeDeposit(); clearPendingDeposit(); setStrategy(null); onClose(); }} />}
-    {waitingFor && !deposit && <div className="grid gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4">
+    {waitingFor && !deposit && !waitPlay && <Dialog open onOpenChange={(open) => { if (!open) retryWait(); }}><ActionSheetContent hideClose>
+      <DialogTitle className="sr-only">{waitingFor}</DialogTitle>
+      <DialogDescription className="sr-only">{t("Esperando tus USDC para {v}. Cuando lleguen, seguimos donde ibas.", { v: waitingFor })}</DialogDescription>
+      <FundedDepositProgress stage={1} adding={waitingAdding} text={t("Esperando tus USDC para {v}. Cuando lleguen, seguimos donde ibas.", { v: waitingFor })} />
+      <p className="text-xs leading-5 text-muted-foreground">{t("¿No terminaste la compra en Coinbase? Puedes intentarlo otra vez o cancelar.")}</p>
+      <div data-sheet-actions className="sticky bottom-0 grid grid-cols-2 gap-2 bg-background pt-2">
+        <Button type="button" variant="outline" onClick={cancelWait}>{t("Cancelar")}</Button>
+        <Button type="button" onClick={retryWait}>{t("Volver a intentar")}</Button>
+      </div>
+    </ActionSheetContent></Dialog>}
+    {waitingFor && !deposit && waitPlay && <div className="grid gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4">
       <p role="status" className="flex items-center gap-2 text-sm font-medium"><RefreshCw size={16} className="shrink-0 animate-spin text-primary motion-reduce:animate-none" />{t("Esperando tus USDC para {v}. Cuando lleguen, seguimos donde ibas.", { v: waitingFor })}</p>
       <p className="text-xs leading-5 text-muted-foreground">{t("¿No terminaste la compra en Coinbase? Puedes intentarlo otra vez o cancelar.")}</p>
       <div className={waitPlay ? "grid" : "grid grid-cols-2 gap-2"}>
@@ -111,6 +125,6 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, depositRequest = 0,
       }
       setPaused(null);
     }} className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4 text-left"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-background text-sofia-text"><Headset size={20} aria-hidden /></span><span className="min-w-0"><span className="block text-sm font-semibold">{t("Sigamos donde te quedaste")}</span><span className="block text-xs leading-5 text-muted-foreground">{usdc != null && usdc >= 500_000n ? t("Tu dinero sigue en Billetera. Solo falta autorizar tu depósito en {v}.", { v: t(paused.name) }) : t("Tu depósito en {v} quedó pendiente.", { v: t(paused.name) })}</span></span><span className="inline-flex shrink-0 items-center gap-0.5 text-sm font-bold text-primary">{t("Continuar")}<ChevronRight size={16} aria-hidden /></span></button>}
-    {!deposit && !paused && !strategy && idle}
+    {!deposit && !paused && !strategy && !waitingFor && idle}
   </>;
 }

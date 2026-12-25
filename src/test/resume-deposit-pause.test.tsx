@@ -5,7 +5,7 @@ vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
 vi.mock("@/components/strategy-deposit", () => ({ StrategyDeposit: ({ onPause, onClose }: { onPause: () => void; onClose: () => void }) => <div><p>card strategy</p><button onClick={onPause}>close strategy</button><button onClick={onClose}>cancel strategy</button></div> }));
 vi.mock("@/components/deposit-simulation", () => ({ DepositSimulation: ({ vault, amount, initialAmount, autoContinue, onPause, onClose }: { vault: { name: string }; amount?: string; initialAmount?: string; autoContinue?: boolean; onPause: () => void; onClose: () => void }) => <div><p>card {vault.name}</p><p>chosen {initialAmount ?? amount}</p>{autoContinue && <p>automatic {initialAmount ?? amount}</p>}<button onClick={onPause}>close</button><button onClick={onClose}>cancel</button></div> }));
 import { ResumeDepositHost } from "@/components/resume-deposit-host";
-import { peekPendingDeposit, peekResumeDeposit, resumeDepositInTab, saveResumeDeposit, savePendingDeposit, syncDepositAccount } from "@/lib/resume-deposit";
+import { peekPendingDeposit, peekResumeDeposit, resumeDepositInTab, saveResumeDeposit, saveResumePlay, savePendingDeposit, syncDepositAccount } from "@/lib/resume-deposit";
 import { readWalletJourney, saveWalletJourney, startFreshBitcoinDeposit } from "@/lib/wallet-journey";
 import { rememberCoinbaseDeposit } from "@/lib/deposit-funding";
 
@@ -51,9 +51,12 @@ describe("pending first deposit survives closing and reloading", () => {
     saveResumeDeposit({ vaultId: "btc", amount: "20", baseline: "590000" });
     rememberCoinbaseDeposit("account-a", "wallet", "btc", "20");
     const view = render(<ResumeDepositHost wallet="wallet" usdc={590_000n} checkedAt={1} onClose={() => {}} />);
+    expect(screen.getByRole("dialog")).toHaveTextContent("Recibiendo tus USDC");
+    expect(screen.getByRole("list", { name: "Progreso del depósito" }).querySelector('[aria-current="step"]')).toHaveTextContent("Recibiendo tus USDC");
     expect(screen.queryByText("automatic 20")).not.toBeInTheDocument();
     view.rerender(<ResumeDepositHost wallet="wallet" usdc={18_418_243n} checkedAt={2} onClose={() => {}} />);
     expect(screen.getByText("automatic 20")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Volver a intentar" })).not.toBeInTheDocument();
   });
 
   it("keeps the vault, the tour stage and hides the loose activation card after closing; a reload reopens the same card", () => {
@@ -167,6 +170,24 @@ describe("stale mobile reminder recovery", () => {
 
 describe("waiting for Coinbase dollars is never a dead end", () => {
   const waiting = () => render(<ResumeDepositHost wallet="wallet" usdc={0n} checkedAt={1} onClose={() => {}} idle={<p>Activa tu cuenta</p>} />);
+  it("keeps Doble o Nada's existing inline wait, without a vault sequence or a deposit retry", () => {
+    saveResumePlay({ market: "btc", window: "5m", side: "up", amount: "5", baseline: "0" });
+    waiting();
+    expect(screen.getByRole("status")).toHaveTextContent("Esperando tus USDC para tu jugada");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Progreso del depósito" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Volver a intentar" })).not.toBeInTheDocument();
+  });
+  it("shows the additional-deposit sequence while funds are still arriving, without a competing activation card", () => {
+    saveResumeDeposit({ vaultId: "btc", amount: "5", position: "existing-position", baseline: "0" });
+    waiting();
+    expect(screen.getByRole("dialog")).toHaveTextContent("Añadiendo fondos a tu bóveda…");
+    expect(screen.getByRole("list", { name: "Progreso del depósito" })).toHaveTextContent("Verificando tu reserva");
+    expect(screen.getByRole("list", { name: "Progreso del depósito" })).toHaveTextContent("Añadiendo tu depósito");
+    expect(screen.queryByText("Activa tu cuenta")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cerrar" })).not.toBeInTheDocument();
+    expect(peekResumeDeposit()?.position).toBe("existing-position");
+  });
   it("«Cancelar» discards the abandoned purchase and brings back the normal Billetera cards", () => {
     saveResumeDeposit({ vaultId: "btc", amount: "5", baseline: "0" }); saveWalletJourney("deposit");
     waiting();

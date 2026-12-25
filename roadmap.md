@@ -1,3 +1,8 @@
+## Espera Coinbase dentro de la secuencia
+- [x] Mostrar la tarjeta de progreso desde «Recibiendo tus USDC», con Cancelar y Volver a intentar; conservar espera de jugadas y controles de depósito.
+- [x] 125 pruebas de recuperación y depósito aprobadas; tarjeta real y cancelación comprobadas en ocho vistas ES/EN a 390/1280 px. Compilación correcta; sin mover fondos.
+- [ ] Repetir regreso real después de publicar: requiere sesión y compra del usuario.
+
 ## Recuperar el verde de la app
 - [x] Verde en controles y navegación, neutros limpios; conservar portada cbBTC y bóveda Bitcoin naranja.
 - [x] Portada, Billetera y Bóvedas comprobadas a 390/1280 px en Día/Noche, sin desbordes; contraste compartido mínimo 4.65:1. Tres pruebas de portada pasan y compilación correcta. Sin sesión privada ni movimientos de fondos.
