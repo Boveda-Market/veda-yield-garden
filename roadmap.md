@@ -1,3 +1,7 @@
+## Cómo reclamar en Doble o Nada
+- [x] Guía y artículo ES/EN: disponibilidad tras el cierre, autorización, dólares disponibles, comisión y conversión pendiente, sin plazo garantizado.
+- [x] Ocho vistas ES/EN en 393/1280 px comprobadas, sin desbordes; textos de espera y conversión visibles. Sin reclamos ni firmas reales.
+
 ## Esperas de Doble o Nada
 - [x] Conservar rondas abiertas con cuotas extremas o ausentes, bloquear nuevas jugadas y distinguir esperas con ruedas animadas en artículo y sección.
 - [x] 54 pruebas aprobadas; artículo ES/EN en 393/1280 px y sección en celular comprobados con rondas ilustrativas: extremo → cuota ausente → próxima ronda → recuperación, reloj, gráfica conservada, pausa y movimiento reducido. Compilación correcta; revisión independiente sin hallazgos críticos o altos. Sin firmas ni fondos reales.
