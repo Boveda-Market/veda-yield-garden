@@ -27,3 +27,34 @@ describe("activation card for own-wallet accounts", () => {
     expect(screen.getByText("Cuenta activada. Ya puedes depositar.")).toBeInTheDocument();
   });
 });
+
+import { fireEvent } from "@testing-library/react";
+import { AdvancedJourneyWelcome } from "@/components/advanced-activation";
+import { advancedJourneyActive } from "@/lib/advanced-wallet";
+
+describe("Sofía's journey for own-wallet accounts in Billetera", () => {
+  const journey = (advancedSetup: { needsKey: boolean; needsEmail: boolean }, onActivate = vi.fn()) => { render(<BovedaSessionContext.Provider value={{ ...base, advancedSetup, security }}><AdvancedJourneyWelcome onActivate={onActivate} /></BovedaSessionContext.Provider>); return onActivate; };
+  it("starts with the key and does not open a vault yet", () => {
+    const activate = journey({ needsKey: true, needsEmail: true });
+    fireEvent.click(screen.getByRole("button", { name: "Conectar mi llave" }));
+    expect(screen.getByTestId("key-step")).toBeInTheDocument();
+    expect(activate).not.toHaveBeenCalled();
+  });
+  it("asks for the email once the key is connected", () => {
+    security.linkEmail.mockClear();
+    const activate = journey({ needsKey: false, needsEmail: true });
+    fireEvent.click(screen.getByRole("button", { name: "Vincular mi email" }));
+    expect(security.linkEmail).toHaveBeenCalledOnce();
+    expect(activate).not.toHaveBeenCalled();
+  });
+  it("continues with the normal first vault once key and email are done", () => {
+    const activate = journey({ needsKey: false, needsEmail: false });
+    fireEvent.click(screen.getByRole("button", { name: "Activar mi reserva" }));
+    expect(activate).toHaveBeenCalledOnce();
+  });
+  it("lasts until the first vault and never applies to Google or email accounts", () => {
+    expect(advancedJourneyActive({ needsKey: false, needsEmail: false }, 0)).toBe(true);
+    expect(advancedJourneyActive({ needsKey: true, needsEmail: true }, 1)).toBe(false);
+    expect(advancedJourneyActive(null, 0)).toBe(false);
+  });
+});

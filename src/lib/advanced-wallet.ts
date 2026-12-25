@@ -33,3 +33,15 @@ export function advancedSetup(wallet: string | null, accounts: readonly SetupAcc
 export function advancedSetupPending(setup: AdvancedSetup | null | undefined): boolean {
   return !!setup && (setup.needsKey || setup.needsEmail);
 }
+
+export type AdvancedJourneyStep = "key" | "email" | "vault";
+
+/** Next stop of Sofía's journey for an own-wallet account: key, then email, then the first vault. */
+export function advancedJourneyStep(setup: AdvancedSetup): AdvancedJourneyStep {
+  return setup.needsKey ? "key" : setup.needsEmail ? "email" : "vault";
+}
+
+/** Own-wallet accounts keep Sofía's journey (and no tracking offers) until their first vault exists. */
+export function advancedJourneyActive(setup: AdvancedSetup | null | undefined, vaultCount: number): boolean {
+  return !!setup && vaultCount === 0;
+}

@@ -3,7 +3,8 @@ import { balanceRefresh } from "@/lib/balance-refresh";
 import { InitialSyncVeil } from "@/components/initial-sync-veil";
 import { WalletGiftPreview as WalletGiftPreviewBase } from "@/components/wallet-gift-preview";
 import { AdvancedAutopilot as AdvancedAutopilotBase } from "@/components/advanced-autopilot";
-import { AdvancedActivationCard } from "@/components/advanced-activation";
+import { AdvancedJourneyWelcome } from "@/components/advanced-activation";
+import { advancedJourneyActive } from "@/lib/advanced-wallet";
 import { TelegramAlerts as TelegramAlertsBase } from "@/components/telegram-alerts";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { ActivityView as ActivityViewBase } from "@/components/activity-view";
@@ -135,7 +136,10 @@ export function WalletPanel() {
   const stage = walletStage({ usdcMicro: balances.data?.usdc, solLamports: balances.data?.sol, vaultCount: vaultPositions.length, vaultsLoading: vaults.isLoading, otherTokens: extra.data });
   const testVaultWelcome = showTestVaultWelcome(session, vaultPositions.length, Boolean(vaults.data?.success && vaults.data.data.positionsComplete && !vaults.isPlaceholderData));
   const exploring = testVaultWelcome || (session.beginnerGuides === true && stage === "explorer");
-  const hidePromos = exploring || stage === "returning" || firstDepositFocus;
+  // Own-wallet accounts: Sofía leads key → email → first vault, and tracking offers wait until that vault exists.
+  const advancedJourney = advancedJourneyActive(session.advancedSetup, vaultPositions.length);
+  const activateReserve = () => { if (address && startFreshBitcoinDeposit(address)) setDepositRequest((value) => value + 1); };
+  const hidePromos = exploring || advancedJourney || stage === "returning" || firstDepositFocus;
   const swapBalances: Record<string, bigint | undefined> = { SOL: balances.data?.sol, USDC: balances.data?.usdc, ...(extra.data ?? {}) };
   const [swapFrom, setSwapFrom] = useState({ key: 0, from: "USDC", amount: "" });
   const [tab, setTab] = useState<"send" | "swap">("swap");
@@ -259,7 +263,8 @@ export function WalletPanel() {
     </div>
     <ResumeDepositHost depositRequest={depositRequest} key={address} vaultIds={vaultPositions.map((p) => p.vaultId)} positionsComplete={Boolean(vaults.data?.success && vaults.data.data.positionsComplete && !vaults.isPlaceholderData)} wallet={address} usdc={balances.data?.usdc} checkedAt={balances.dataUpdatedAt} onClose={() => void queryClient.invalidateQueries({ queryKey: ["real-solana", address] })} onPoll={pollWallet} onPending={setDepositPending} idle={<GasRefillCard sol={balances.data?.sol} usdc={balances.data?.usdc} onDone={() => void queryClient.invalidateQueries({ queryKey: ["real-solana", address] })} />} />
     {/* New accounts at $0 keep the welcome; the install reminder is skipped. */}
-    {exploring && !firstDepositFocus && <WalletJourneyWelcome visitor={false} onActivate={() => { if (address && startFreshBitcoinDeposit(address)) setDepositRequest((value) => value + 1); }} />}
+    {exploring && !firstDepositFocus && <WalletJourneyWelcome visitor={false} onActivate={activateReserve} />}
+    {!exploring && advancedJourney && !firstDepositFocus && !vaults.isLoading && <AdvancedJourneyWelcome onActivate={activateReserve} />}
     <PendingClaims />
     <WalletRangeBanner wallet={address} />
 
@@ -307,12 +312,11 @@ export function WalletPanel() {
     </WalletActionGrid>
 
     {/* Promotions and reminders sit below the actions so balance and buttons stay in the phone's first view. */}
-    <AdvancedActivationCard />
     {!firstDepositFocus && <WalletGiftPreview banner />}
     {!hidePromos && <WeeklyAd />}
     {!hidePromos && <InstallAppBanner />}
-    {!firstDepositFocus && <AdvancedAutopilot reminder onOpen={openAdvanced} />}
-    {session.beginnerGuides !== true && !firstDepositFocus && <TelegramAlerts />}
+    {!firstDepositFocus && !advancedJourney && <AdvancedAutopilot reminder onOpen={openAdvanced} />}
+    {session.beginnerGuides !== true && !firstDepositFocus && !advancedJourney && <TelegramAlerts />}
     {!firstDepositFocus && <DobleShortcut />}
 
     {address === AFFILIATE_PAYOUT_WALLET && <Link to="/invita" hash="tesoreria" className="flex items-center gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4 hover:bg-primary/15">

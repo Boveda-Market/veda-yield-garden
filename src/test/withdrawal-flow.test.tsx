@@ -11,6 +11,7 @@ vi.mock("@/hooks/use-affiliate-report", () => ({ useAffiliateReport: () => async
 vi.mock("@/lib/pilot-deposit.functions", () => ({ pilotDepositStatus: mocks.status }));
 vi.mock("@tanstack/react-query", async (original) => ({ ...(await original<object>()), useQueryClient: () => ({ invalidateQueries: mocks.invalidate }), useQueries: () => [] }));
 vi.mock("@/lib/sweep-leftovers", () => ({ leftoverSymbols: async () => [], sweepLeftovers: async () => ({ usdc: 0n, converted: 0, failed: [] }) }));
+vi.mock("@/components/advanced-activation", () => ({ ActivationSheet: () => null, useActivationGate: () => ({ open: false, done: () => {} }) }));
 import { WithdrawalSimulation } from "@/components/withdrawal-simulation";
 
 beforeEach(() => { vi.clearAllMocks(); });
