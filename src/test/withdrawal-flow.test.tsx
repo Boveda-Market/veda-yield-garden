@@ -32,3 +32,18 @@ it("re-simulates with reviewed limits, signs only as the connected owner and ref
   expect(Array.from(mocks.send.mock.calls[0]?.[0] ?? [])).toEqual(Array.from("unsigned").map((c) => c.charCodeAt(0)));
   expect(mocks.status).toHaveBeenCalledWith({ data: { signature: "pilot-signature" } });
 });
+
+// A withdrawal puts dollars back in the wallet, so its receipt must lead there, not to the position.
+it("ends the withdrawal receipt on a button that goes to the wallet", async () => {
+  const result = { success: true, sent: false, message: "Verified", feeRaw: "9640", minimumNetRaw: "954400", fee: "0.00964", minimumGross: "0.96404", minimumNet: "0.9544" };
+  mocks.preview.mockResolvedValue(result);
+  mocks.prepare.mockResolvedValue({ ...result, prepared: { transaction: btoa("unsigned"), expiresAt: Date.now() + 30_000, wallet: WITHDRAWAL_PILOT.wallet, position: "BnztueWcXv93mgW7yJe8WYpnCxpz34nujPhfjQT6SLu1" } });
+  mocks.send.mockResolvedValue("pilot-signature");
+  mocks.status.mockResolvedValue({ status: "confirmed" });
+  const session: BovedaSession = { ready: true, authenticated: true, userId: "verified-owner", label: "Owner", walletAddress: WITHDRAWAL_PILOT.wallet, error: null, login: vi.fn(), logout: vi.fn(), signAndSend: mocks.send };
+  render(<BovedaSessionContext.Provider value={session}><WithdrawalSimulation wallet={WITHDRAWAL_PILOT.wallet} position={"BnztueWcXv93mgW7yJe8WYpnCxpz34nujPhfjQT6SLu1"} vaultId="met" onClose={vi.fn()} /></BovedaSessionContext.Provider>);
+  await waitFor(() => expect(screen.getByRole("button", { name: /Confirmar retiro/ })).toBeEnabled());
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Confirmar retiro" })); });
+  await waitFor(() => expect(screen.getByRole("button", { name: "Ir a mi Billetera" })).toBeVisible());
+  expect(screen.queryByRole("button", { name: /ver mi posición/ })).toBeNull();
+});

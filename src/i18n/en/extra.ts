@@ -363,6 +363,7 @@ export const extra: Record<string, string> = {
   "{n} de {m}": "{n} of {m}",
   "Listo · ver mi posición": "Done · see my position",
   "Listo · ver billetera": "Done · see wallet",
+  "Ir a mi Billetera": "Go to my wallet",
   "Vuelve a generar ganancias al centrar tu posición.": "It earns again once re-centered.",
   "Porcentaje a retirar": "Percent to withdraw",
   // Entry
