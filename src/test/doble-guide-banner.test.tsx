@@ -69,6 +69,11 @@ describe("interactive guide round", () => {
     expect(screen.getByRole("button", { name: "Elegir Sube" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Elegir Baja" })).toBeEnabled();
   });
+  it("uses real odds for the $10 estimated payout, not a fixed 2X", () => {
+    view();
+    expect(screen.getByRole("button", { name: "Elegir Sube" })).toHaveTextContent("$10 → $25.00 si aciertas");
+    expect(screen.getByRole("button", { name: "Elegir Baja" })).toHaveTextContent("$10 → $16.67 si aciertas");
+  });
   it("does not let paused data start a play", () => {
     view(); fireEvent.click(screen.getByRole("button", { name: "Pausar datos en vivo" }));
     expect(screen.getByRole("button", { name: "Elegir Sube" })).toBeDisabled();
@@ -81,7 +86,7 @@ describe("interactive guide round", () => {
     expect(screen.getByRole("button", { name: "Elegir Sube" })).toBeDisabled();
   });
   it("keeps the interactive choices readable in English", () => {
-    view("en"); expect(screen.getByRole("button", { name: "Choose Up" })).toBeEnabled();
+    view("en"); expect(screen.getByRole("button", { name: "Choose Up" })).toHaveTextContent("$10 → $25.00 if you win");
     expect(screen.getByRole("button", { name: "Pause live data" })).toBeVisible();
   });
 });

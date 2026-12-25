@@ -1,7 +1,7 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { ArrowRight, Pause, Play } from "lucide-react";
+import { useI18n, useT } from "@/lib/i18n";
 import { useLiveRounds } from "@/lib/predict-rounds-query";
 import { useLivePrices } from "@/hooks/use-live-price";
 import { usePriceToBeatInfo } from "@/hooks/use-price-to-beat";
@@ -20,6 +20,7 @@ const validPrice = (n: number | null | undefined): n is number => typeof n === "
 /** Live BTC 5m preview. Picking a side saves only an intent: the normal ticket still quotes, reviews and signs. */
 export function DobleGuideBanner() {
   const t = useT();
+  const { lang } = useI18n();
   const navigate = useNavigate();
   const session = useHostedSession();
   const [paused, setPaused] = useState(false);
@@ -74,8 +75,13 @@ export function DobleGuideBanner() {
     </div>
     <GuideDuel key={round?.marketId ?? "waiting"} active={active} up={round?.upPrice} down={round?.downPrice} />
     <div className="mt-2 grid grid-cols-2 gap-2">
-      <button type="button" aria-label={t("Elegir Sube")} disabled={!active || !validPrice(round?.upPrice)} onClick={() => choose("up")} className="min-h-11 rounded-lg border border-bolt-neon/60 bg-bolt-neon/10 px-2 py-2 text-center font-display text-sm font-bold text-bolt-neon disabled:opacity-50">▲ {t("SUBE")} {active && validPrice(round?.upPrice) ? `${Math.round(round.upPrice * 100)}%` : "—"}</button>
-      <button type="button" aria-label={t("Elegir Baja")} disabled={!active || !validPrice(round?.downPrice)} onClick={() => choose("down")} className="min-h-11 rounded-lg border border-destructive/60 bg-destructive/10 px-2 py-2 text-center font-display text-sm font-bold text-destructive disabled:opacity-50">▼ {t("BAJA")} {active && validPrice(round?.downPrice) ? `${Math.round(round.downPrice * 100)}%` : "—"}</button>
+      <button type="button" aria-label={t("Elegir Sube")} disabled={!active || !validPrice(round?.upPrice)} onClick={() => choose("up")} className="min-h-11 rounded-lg border border-bolt-neon/60 bg-bolt-neon/10 px-2 py-2 text-center font-display text-sm font-bold text-bolt-neon disabled:opacity-50">▲ {t("SUBE")} {active && validPrice(round?.upPrice) ? `${Math.round(round.upPrice * 100)}%` : "—"}<span className="block text-[11px] font-medium">{t("$10 → {p} si aciertas", { p: dollars(active && validPrice(round?.upPrice) ? 10 / round.upPrice : undefined) })}</span></button>
+      <button type="button" aria-label={t("Elegir Baja")} disabled={!active || !validPrice(round?.downPrice)} onClick={() => choose("down")} className="min-h-11 rounded-lg border border-destructive/60 bg-destructive/10 px-2 py-2 text-center font-display text-sm font-bold text-destructive disabled:opacity-50">▼ {t("BAJA")} {active && validPrice(round?.downPrice) ? `${Math.round(round.downPrice * 100)}%` : "—"}<span className="block text-[11px] font-medium">{t("$10 → {p} si aciertas", { p: dollars(active && validPrice(round?.downPrice) ? 10 / round.downPrice : undefined) })}</span></button>
+    </div>
+    <p className="mt-2 text-[11px] leading-4 text-hot-muted">{t("Premio estimado, no ganancia neta.")}</p>
+    <div className="mt-1 flex flex-wrap items-center gap-x-4">
+      <Link to="/mercados" className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-bolt-neon">{t("Ver rondas en vivo")}<ArrowRight size={13} aria-hidden /></Link>
+      <Link to={lang === "en" ? "/en/blog/double-or-nothing-who-decides-result" : "/blog/doble-o-nada-quien-decide-resultado"} className="inline-flex min-h-11 items-center text-xs text-hot-muted underline underline-offset-4">{t("Cómo se decide")}</Link>
     </div>
     {askLogin && <HostedSession fallback={<p role="status" className="relative mt-2 text-sm">{t("Preparando acceso…")}</p>}><LoginSheet open={askLogin} onOpenChange={setAskLogin} title={t("Entra para confirmar tu jugada")} body={t("Al entrar te traemos de vuelta a esta jugada, lista para confirmar.")} /></HostedSession>}
   </section>;
