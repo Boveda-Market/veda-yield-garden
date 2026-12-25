@@ -1,15 +1,7 @@
-import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { useT } from "@/lib/i18n";
-import { DuelLines } from "@/components/home-gta6";
+import { DuelLines, useRoundClock } from "@/components/doble-duel-visuals";
 import dobleLogo from "@/assets/doble-o-nada-logo.png";
-
-/** Seconds left in the current 5-minute round (rounds start on 5-minute marks); client-only to avoid hydration drift. */
-function useRoundClock() {
-  const [left, setLeft] = useState<number | null>(null);
-  useEffect(() => { const tick = () => setLeft(300 - (Math.floor(Date.now() / 1000) % 300)); tick(); const id = setInterval(tick, 1000); return () => clearInterval(id); }, []);
-  return left == null ? "5:00" : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
-}
 
 const cta = "relative mt-1.5 flex items-center justify-between gap-2 rounded-xl border-2 border-bolt-neon bg-bolt-ink px-3 py-1.5 text-xs font-extrabold text-hot-foreground shadow-[0_0_18px_-4px_var(--bolt-neon)]";
 const live = <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-bolt-ink opacity-75 motion-reduce:animate-none" /><span className="relative inline-flex size-2 rounded-full bg-bolt-ink" /></span>;

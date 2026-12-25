@@ -1,4 +1,5 @@
 import { LightningBadge } from "@/components/lightning-badge";
+import { DuelLines } from "@/components/doble-duel-visuals";
 import type React from "react";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -71,21 +72,6 @@ export function HomeCtas() {
     </Link>)}</div>
     <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1"><PoweredBy brand="meteora" to={brandArticleHref("meteora", lang)} /><span aria-hidden className="text-[11px] text-muted-foreground">·</span><VerifyPoolsLink /></div>
   </div>;
-}
-
-/** Decorative Sube/Baja duel: green and red lines keep crossing a dashed target line, looping behind the logo. */
-export function DuelLines() {
-  const up = "M0 34 C25 14 50 14 75 30 S125 50 150 26 S200 8 225 28 S275 46 300 34";
-  const down = "M0 30 C25 48 50 46 75 32 S125 12 150 34 S200 52 225 32 S275 16 300 30";
-  return <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-60">
-    <span className="absolute inset-x-0 top-1/2 border-t border-dashed border-hot-foreground/40" />
-    <svg viewBox="0 0 300 64" preserveAspectRatio="none" className="duel-scroll absolute inset-y-0 left-0 h-full w-[200%]">
-      {[0, 300].map((x) => <g key={x} transform={`translate(${x / 2} 0) scale(0.5 1)`}>
-        <path d={up} fill="none" stroke="var(--primary)" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-        <path d={down} fill="none" stroke="var(--destructive)" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-      </g>)}
-    </svg>
-  </span>;
 }
 
 /** Shared GTA6 tile body for Mi Billetera: Sunset, GTA-style title, shimmer and a big live APR badge, identical with or without a position. */

@@ -20,7 +20,7 @@ import type { Vault } from "@/lib/vaults";
 import { ChevronRight } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { VAULTS } from "@/lib/vaults";
-import { DuelLines } from "@/components/home-gta6";
+import { DuelLines } from "@/components/doble-duel-visuals";
 
 const STEPS = 9;
 /** Rotation order per round; GTA6 and DCTY stay on their vault cards but left the rotation. */
