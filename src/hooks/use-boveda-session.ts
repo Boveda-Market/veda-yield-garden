@@ -31,6 +31,12 @@ export type BovedaSession = {
   /** Derived from verified Privy accounts and the selected wallet, never browser flags. */
   beginnerGuides?: boolean;
   externalWallet?: boolean;
+  /** Own-wallet accounts only: what is still missing before deposits (key, email). Display and routing; the server re-checks. */
+  advancedSetup?: import("@/lib/advanced-wallet").AdvancedSetup | null;
+  /** Short address this own-wallet session belongs to while the extension offers a different one. */
+  walletMismatch?: string | null;
+  /** Signs out, disconnects the extension and opens the wallet sign-in again. */
+  switchWallet?: (() => Promise<void>) | undefined;
   /** True while the account's protected wallet is being created after sign-in. */
   creatingWallet?: boolean;
   /** Display-only login cadence; never an authorization. */

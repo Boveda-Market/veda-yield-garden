@@ -20,6 +20,7 @@ import { MoveSteps, ProgressSteps, WorkingLine } from "@/components/move-steps";
 import { simulateRealWithdrawal, prepareRealWithdrawal } from "@/lib/withdrawal.functions";
 import { exitInput, EXIT_PERCENTS, type WithdrawalResult } from "@/lib/withdrawal";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
+import { AdvancedActivation, useActivationGate } from "@/components/advanced-activation";
 import type { Vault } from "@/lib/vaults";
 import { ActionSuccess, ReceiveCard } from "@/components/action-success";
 import { pilotDepositStatus } from "@/lib/pilot-deposit.functions";
@@ -43,6 +44,7 @@ export function WithdrawalSimulation({ wallet, position, vaultId, onClose, migra
   const readStatus = useServerFn(pilotDepositStatus);
   const reportAffiliate = useAffiliateReport();
   const session = useBovedaSession();
+  const activation = useActivationGate();
   const queryClient = useQueryClient();
   const [address, setAddress] = useState(wallet ?? "");
   const [positionAddress, setPositionAddress] = useState(position ?? "");
@@ -142,6 +144,8 @@ export function WithdrawalSimulation({ wallet, position, vaultId, onClose, migra
     <label className="grid gap-2 text-sm">{t("Wallet propietaria")}<Input aria-label={t("Wallet propietaria")} value={address} disabled={pending || Boolean(wallet) || Boolean(signature)} maxLength={44} onChange={(e) => { setAddress(e.target.value.trim()); setResult(null); setAccepted(false); }} /></label>
     <label className="grid gap-2 text-sm">{t("Dirección de la posición")}<Input aria-label={t("Dirección de la posición")} value={positionAddress} disabled={pending || Boolean(position) || Boolean(signature)} maxLength={44} onChange={(e) => { setPositionAddress(e.target.value.trim()); setResult(null); setAccepted(false); }} /></label>
   </>;
+  // A move ends in a deposit: own-wallet accounts activate before anything leaves the current vault.
+  if (migrateTo && activation.open && !signature && !pending) return <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}><ActionSheetContent closeLabel={t("Cerrar")}><AdvancedActivation onDone={activation.done} onCancel={onClose} /></ActionSheetContent></Dialog>;
   return <Dialog open onOpenChange={(open) => { if (open || pending) return; if (ready && !kept) setKept(true); else onClose(); }}><ActionSheetContent closeLabel={t("Cerrar")}>
     {kept ? <FundsKeptCard where="vault" onDone={onClose} /> : <>
     <DialogTitle>{migrateTo ? t("Cambiar a {v}", { v: t((dest ?? migrateTo).name) }) : <>{t("Retirar ·")}{" "}{coinLabel(vaultSymbol(vaultId))}</>}</DialogTitle>

@@ -31,3 +31,39 @@ describe("advanced wallet rules", () => {
     expect(exactAutopilotPermission([{ ...permission, override_policy_ids: [AUTOPILOT_POLICY_ID, "other"] }], AUTOPILOT_SIGNER_ID, AUTOPILOT_POLICY_ID)).toBe(false);
   });
 });
+import { advancedSetup, advancedSetupPending } from "@/lib/advanced-wallet";
+import { sessionWalletAddress } from "@/lib/session-wallet";
+
+describe("own-wallet accounts activate before depositing", () => {
+  const W = "Ext11111111111111111111111111111111111111111";
+  const ext = { type: "wallet", address: W, embedded: false, imported: false };
+  const key = { type: "wallet", address: W, embedded: true, imported: true };
+  const email = { type: "email", address: "a@b.co", embedded: false, imported: false };
+  it("asks for the key and the email when the person came in with only a wallet", () => {
+    expect(advancedSetup(W, [ext])).toEqual({ needsKey: true, needsEmail: true });
+    expect(advancedSetupPending(advancedSetup(W, [ext]))).toBe(true);
+  });
+  it("still asks for the missing step when only one is done", () => {
+    expect(advancedSetup(W, [ext, key])).toEqual({ needsKey: false, needsEmail: true });
+    expect(advancedSetup(W, [ext, email])).toEqual({ needsKey: true, needsEmail: false });
+  });
+  it("lets the person deposit once the key is connected and the email linked", () => {
+    expect(advancedSetupPending(advancedSetup(W, [ext, key, email]))).toBe(false);
+    expect(advancedSetupPending(advancedSetup(W, [key, email]))).toBe(false);
+  });
+  it("never asks Google or email accounts with a protected wallet", () => {
+    const own = { type: "wallet", address: "Own", embedded: true, imported: false };
+    expect(advancedSetup("Own", [{ ...email, type: "google_oauth" }, own])).toBeNull();
+    expect(advancedSetup("Own", [email, own, ext])).toBeNull();
+    expect(advancedSetup(null, [ext])).toBeNull();
+  });
+  it("keeps the same wallet after linking an email, even with an older spare wallet", () => {
+    const linked = [
+      { type: "email" },
+      { type: "wallet", chainType: "solana", walletClientType: "privy", address: "Spare" },
+      { type: "wallet", chainType: "solana", walletClientType: "phantom", address: W },
+      { type: "wallet", chainType: "solana", walletClientType: "privy", address: W, imported: true },
+    ];
+    expect(sessionWalletAddress([], true, linked)).toBe(W);
+  });
+});

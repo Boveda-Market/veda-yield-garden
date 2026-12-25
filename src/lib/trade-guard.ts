@@ -1,4 +1,4 @@
-export type LinkedWallet = { type: string; address?: string; chain_type?: string; wallet_client_type?: string; connector_type?: string };
+export type LinkedWallet = { type: string; address?: string; chain_type?: string; wallet_client_type?: string; connector_type?: string; imported?: boolean };
 
 /** Pure decision shared by tests: null means the wallet may trade. */
 export function tradeBlockReason(wallet: string, treasury: string, linked: LinkedWallet[]): "treasury" | "external" | "not_owner" | null {

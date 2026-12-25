@@ -32,7 +32,7 @@ export function AdvancedAutopilot({ reminder = false, onOpen }: { reminder?: boo
   useEffect(() => () => { if (keyInput.current) keyInput.current.value = ""; }, []);
   useEffect(() => { setDismissed(false); setError(null); setFormOpen(false); setShowKey(false); setDisconnectOpen(false); if (keyInput.current) keyInput.current.value = ""; }, [session.walletAddress, session.loginCount]);
   const active = status?.enabled === true;
-  const canDisconnect = autopilotDisconnectAllowed(session.externalWallet, !!session.autopilot && (status?.permissionGranted === true || active));
+  const canDisconnect = autopilotDisconnectAllowed(session.externalWallet === true || session.advancedSetup != null, !!session.autopilot && (status?.permissionGranted === true || active));
   if (reminder && (!session.externalWallet || dismissed || !autopilotReminderDue(session.loginCount ?? 0, active))) return null;
   const activate = async () => {
     const permission = session.autopilot;

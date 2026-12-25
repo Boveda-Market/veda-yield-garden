@@ -1,13 +1,18 @@
 import { FEE_WALLET } from "@/lib/fees";
 import { tradeBlockReason, walletReadAllowed, type LinkedWallet } from "@/lib/trade-guard";
+import { advancedSetup, advancedSetupPending } from "@/lib/advanced-wallet";
 
 const APP_ID = "cmw6ftcf900ge0hl0jyw3rc75";
 const TTL = 5 * 60_000;
-const cache = new Map<string, { wallets: LinkedWallet[]; at: number }>();
+const cache = new Map<string, { accounts: LinkedWallet[]; at: number }>();
 
 async function linkedWallets(privyUserId: string, fresh = false): Promise<LinkedWallet[]> {
+  return (await linkedAccounts(privyUserId, fresh)).filter((a) => a.type === "wallet");
+}
+
+async function linkedAccounts(privyUserId: string, fresh = false): Promise<LinkedWallet[]> {
   const hit = cache.get(privyUserId);
-  if (!fresh && hit && Date.now() - hit.at < TTL) return hit.wallets;
+  if (!fresh && hit && Date.now() - hit.at < TTL) return hit.accounts;
   const secret = process.env["PRIVY_APP_SECRET"];
   if (!secret) throw new Error("Las operaciones están en pausa mientras se configura la verificación de billeteras.");
   const res = await fetch(`https://api.privy.io/v1/users/${encodeURIComponent(privyUserId)}`, {
@@ -16,9 +21,24 @@ async function linkedWallets(privyUserId: string, fresh = false): Promise<Linked
   });
   if (!res.ok) throw new Error("No se pudo verificar tu billetera. Inténtalo de nuevo.");
   const body = (await res.json()) as { linked_accounts?: LinkedWallet[] };
-  const wallets = (body.linked_accounts ?? []).filter((a) => a.type === "wallet");
-  cache.set(privyUserId, { wallets, at: Date.now() });
-  return wallets;
+  const accounts = body.linked_accounts ?? [];
+  cache.set(privyUserId, { accounts, at: Date.now() });
+  return accounts;
+}
+
+export const ACTIVATION_REQUIRED = "Para depositar con tu propia billetera, primero activa tu cuenta: conecta su llave y vincula tu email desde Billetera.";
+
+/** Deposit-only gate for accounts that came in with their own wallet: key connected and email linked. Exits and harvests never call it. */
+export async function assertAdvancedActivated(privyUserId: string, wallet: string) {
+  const read = async (fresh: boolean) => advancedSetup(wallet, (await linkedAccounts(privyUserId, fresh)).map((a) => ({
+    type: a.type, address: a.address,
+    embedded: a.chain_type === "solana" && (a.wallet_client_type === "privy" || a.wallet_client_type === "privy-v2" || a.connector_type === "embedded"),
+    imported: a.imported === true,
+  })));
+  let setup = await read(false);
+  // The person may have finished activating seconds ago: re-read once before refusing.
+  if (advancedSetupPending(setup)) setup = await read(true);
+  if (advancedSetupPending(setup)) throw new Error(ACTIVATION_REQUIRED);
 }
 
 /** Server-side trading gate: only the caller's own Privy embedded wallet may operate; the treasury never trades. */

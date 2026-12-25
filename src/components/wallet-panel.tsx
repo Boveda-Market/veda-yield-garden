@@ -3,6 +3,7 @@ import { balanceRefresh } from "@/lib/balance-refresh";
 import { InitialSyncVeil } from "@/components/initial-sync-veil";
 import { WalletGiftPreview as WalletGiftPreviewBase } from "@/components/wallet-gift-preview";
 import { AdvancedAutopilot as AdvancedAutopilotBase } from "@/components/advanced-autopilot";
+import { AdvancedActivationCard } from "@/components/advanced-activation";
 import { TelegramAlerts as TelegramAlertsBase } from "@/components/telegram-alerts";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { ActivityView as ActivityViewBase } from "@/components/activity-view";
@@ -306,6 +307,7 @@ export function WalletPanel() {
     </WalletActionGrid>
 
     {/* Promotions and reminders sit below the actions so balance and buttons stay in the phone's first view. */}
+    <AdvancedActivationCard />
     {!firstDepositFocus && <WalletGiftPreview banner />}
     {!hidePromos && <WeeklyAd />}
     {!hidePromos && <InstallAppBanner />}
@@ -357,6 +359,9 @@ export function WalletPanel() {
     <details id="wallet-advanced" className="group rounded-2xl border border-border bg-card p-5">
       <summary className="flex cursor-pointer list-none items-center justify-between font-display text-lg"><span className="flex items-center gap-2"><ShieldAlert size={18} />{t("Avanzado")}</span><ChevronDown size={18} className="transition-transform group-open:rotate-180" /></summary>
       <div className="mt-3"><AdvancedAutopilot /></div>
+      {session.switchWallet && <div className="mt-4"><h4 className="flex items-center gap-2 font-medium"><RefreshCw size={16} />{lang === "en" ? "Use a different wallet" : "Usar otra billetera"}</h4>
+        <p className="mt-2 text-sm text-muted-foreground">{lang === "en" ? "This session belongs to the wallet you signed in with. To use another one, sign out here and choose it when you come back in." : "Esta sesión pertenece a la billetera con la que entraste. Para usar otra, cierra sesión aquí y elígela al volver a entrar."}</p>
+        <Button className="mt-3" variant="outline" onClick={() => void session.switchWallet?.().catch(fail)}>{lang === "en" ? "Sign out and switch wallet" : "Cerrar sesión y cambiar billetera"}</Button></div>}
       <h4 className="mt-4 flex items-center gap-2 font-medium"><KeyRound size={16} />{t("Tu llave privada")}</h4>
       {session.exportWallet ? <>
         <p className="mt-2 text-sm text-muted-foreground">{t("Puedes ver y copiar tu llave privada para usar esta wallet en otra app. Quien tenga esta llave controla tus fondos: nunca la compartas.")}</p>

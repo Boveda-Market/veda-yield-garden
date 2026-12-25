@@ -1,3 +1,8 @@
+## Jornada de Avanzado (Opción A)
+- [x] Billeteras propias exploran y retiran libres; antes de depositar o mover a otra bóveda completan llave → email, con comprobación también en el servidor.
+- [x] Aviso y botón «Cerrar sesión y cambiar billetera»; cerrar sesión desconecta la extensión.
+- [ ] Probar con una billetera real (Phantom/Jupiter) tras publicar: requiere la extensión y la llave del usuario.
+
 ## Espera Coinbase dentro de la secuencia
 - [x] Mostrar la tarjeta de progreso desde «Recibiendo tus USDC», con Cancelar y Volver a intentar; conservar espera de jugadas y controles de depósito.
 - [x] 125 pruebas de recuperación y depósito aprobadas; tarjeta real y cancelación comprobadas en ocho vistas ES/EN a 390/1280 px. Compilación correcta; sin mover fondos.

@@ -6,7 +6,7 @@ import { installPrivyApiFallback } from "@/lib/privy-api-fallback";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { setPrivyTokenGetter } from "@/lib/privy-token";
 import { sessionWalletAddress, SOLANA_CREATE_ON_LOGIN } from "@/lib/session-wallet";
-import { showBeginnerGuides } from "@/lib/advanced-wallet";
+import { advancedSetup, showBeginnerGuides } from "@/lib/advanced-wallet";
 import { PrivyProvider, useAddFunds, useLinkAccount, useLogin, useLoginWithEmail, useLoginWithOAuth, useLoginWithPasskey, useMfaEnrollment, usePrivy, useSigners } from "@privy-io/react-auth";
 import { EmailLoginSheet } from "@/components/email-login-sheet";
 import { AUTOPILOT_POLICY_ID, AUTOPILOT_SIGNER_ID } from "@/lib/autopilot";
@@ -100,6 +100,17 @@ function SessionBridge({ children }: { children: ReactNode }) {
   }, [ready, authenticated, user?.id, hasOwnSolana, viaAccount, createWallet]);
   const walletAddress = sessionWalletAddress(wallets, authenticated, user?.linkedAccounts as Parameters<typeof sessionWalletAddress>[2]);
   const embedded = !!walletAddress && !!user?.linkedAccounts.some(a => a.type === "wallet" && a.address === walletAddress && (a.walletClientType === "privy" || a.walletClientType === "privy-v2"));
+  const advanced = authenticated ? advancedSetup(walletAddress, (user?.linkedAccounts ?? []).map((a) => {
+    const w = a as { address?: string; walletClientType?: string; imported?: boolean };
+    return { type: a.type, address: w.address, embedded: w.walletClientType === "privy" || w.walletClientType === "privy-v2", imported: w.imported === true };
+  })) : null;
+  // Own-wallet session whose address the extension no longer offers (the person switched accounts there).
+  const sessionOwnWallet = authenticated && !user?.linkedAccounts.some((a) => a.type === "google_oauth" || a.type === "email" || a.type === "passkey")
+    ? (user?.linkedAccounts.find((a) => a.type === "wallet" && (a as { chainType?: string }).chainType === "solana" && a.walletClientType !== "privy" && a.walletClientType !== "privy-v2") as { address?: string } | undefined)?.address ?? null : null;
+  const walletMissing = ready && !!sessionOwnWallet && !walletAddress;
+  // The extension can take a few seconds to reconnect after a reload: only say so once it clearly is not coming.
+  const [missingShown, setMissingShown] = useState(false);
+  useEffect(() => { if (!walletMissing) { setMissingShown(false); return; } const id = setTimeout(() => setMissingShown(true), 4000); return () => clearTimeout(id); }, [walletMissing]);
   const [loginCount, setLoginCount] = useState(0);
   useEffect(() => {
     if (!authenticated || !user?.id) { setLoginCount(0); return; }
@@ -216,7 +227,15 @@ function SessionBridge({ children }: { children: ReactNode }) {
     if (tradeBlock === "treasury") throw new Error(t("Modo operador: la wallet de tesorería no puede operar en Bóveda Market."));
     if (tradeBlock === "external") throw new Error(t("Modo solo consulta: para operar, entra con Google, email o passkey y usa tu billetera protegida de Bóveda Market."));
   };
-  const doLogout = useCallback(async (options?: { throwOnError?: boolean }) => { try { await queryClient.cancelQueries(); queryClient.clear(); await logout(); if (user?.id) { try { sessionStorage.removeItem(`boveda:advanced-logins:${user.id}`); } catch { /* display preference only */ } } setError(null); } catch { const message = t("No se pudo cerrar sesión. Inténtalo de nuevo."); setError(message); if (options?.throwOnError) throw new Error(message); } }, [queryClient, logout, user?.id, t]);
+  // Signing out also releases the browser extension, so the next wallet sign-in can pick a different address.
+  const releaseExtensions = useCallback(async () => {
+    const own = new Set(user?.linkedAccounts.filter((a) => a.type === "wallet" && (a.walletClientType === "privy" || a.walletClientType === "privy-v2")).map((a) => (a as { address: string }).address));
+    await Promise.all(wallets.filter((w) => !own.has(w.address)).map((w) => w.disconnect().catch(() => undefined)));
+  }, [wallets, user?.linkedAccounts]);
+  const doLogout = useCallback(async (options?: { throwOnError?: boolean }) => { try { await queryClient.cancelQueries(); queryClient.clear(); await releaseExtensions(); await logout(); if (user?.id) { try { sessionStorage.removeItem(`boveda:advanced-logins:${user.id}`); } catch { /* display preference only */ } } setError(null); } catch { const message = t("No se pudo cerrar sesión. Inténtalo de nuevo."); setError(message); if (options?.throwOnError) throw new Error(message); } }, [queryClient, logout, releaseExtensions, user?.id, t]);
+  // «Cambiar billetera»: sign out first, then open the wallet sign-in once the old session is really gone.
+  const [reopenWallet, setReopenWallet] = useState(false);
+  useEffect(() => { if (!reopenWallet || !ready || authenticated) return; setReopenWallet(false); startLogin("wallet"); }, [reopenWallet, ready, authenticated, startLogin]);
   const value: BovedaSession = {
     ready: ready || stalled, sessionKnown: ready || stalled, authenticated, userId: authenticated ? user?.id ?? null : null,
     label: user?.email?.address ?? user?.google?.email ?? (walletAddress ? `${walletAddress.slice(0, 4)}…${walletAddress.slice(-4)}` : t("Mi cuenta")),
@@ -288,9 +307,12 @@ function SessionBridge({ children }: { children: ReactNode }) {
       await fundWallet({ address: walletAddress, options: { chain: "solana:mainnet", asset: "native-currency", amount: solAmount ?? GAS_TOP_UP_SOL, defaultFundingMethod: "card", card: { preferredProvider: "moonpay" } } });
     },
     // Autopilot: one Privy permission lets Bóveda Market's signer sign only range rebalances (Privy policy), revocable at any time.
-    beginnerGuides: authenticated && showBeginnerGuides(embedded, user?.linkedAccounts ?? []),
+    beginnerGuides: authenticated && advanced === null && showBeginnerGuides(embedded, user?.linkedAccounts ?? []),
     accountCreatedAt: user?.createdAt?.getTime() ?? null,
     externalWallet: authenticated && !!walletAddress && !embedded,
+    advancedSetup: advanced,
+    walletMismatch: missingShown && sessionOwnWallet ? `${sessionOwnWallet.slice(0, 4)}…${sessionOwnWallet.slice(-4)}` : null,
+    switchWallet: authenticated && (!!sessionOwnWallet || advanced !== null || walletAddress === FEE_WALLET) ? async () => { await doLogout({ throwOnError: true }); setReopenWallet(true); } : undefined,
     creatingWallet: authenticated && !walletAddress && (creatingWallet || (viaAccount && !hasOwnSolana)),
     loginCount,
     autopilot: embedded && walletAddress && tradeBlock === null ? {

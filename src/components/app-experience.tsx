@@ -224,6 +224,7 @@ function Dashboard({
     | "admin";
 }) {
   const t = useT();
+  const { lang } = useI18n();
   const fmt = (n: number, d = 2) =>
     n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
   const session = useBovedaSession();
@@ -443,6 +444,24 @@ function Dashboard({
                 {t("Entrar con Google")}
               </Button>
             )}
+            {session.tradeBlock === "treasury" && session.switchWallet && (
+              <Button className="mt-3" size="sm" variant="outline" onClick={() => void session.switchWallet?.().catch(() => undefined)}>
+                {lang === "en" ? "Sign out and switch wallet" : "Cerrar sesión y cambiar billetera"}
+              </Button>
+            )}
+          </section>
+        )}
+        {session.authenticated && session.walletMismatch && (
+          <section role="alert" className="mb-4 rounded-2xl border border-primary/40 bg-primary/5 p-4 text-sm">
+            <p className="font-semibold">{lang === "en" ? "Your wallet changed" : "Cambiaste de billetera"}</p>
+            <p className="mt-1 text-muted-foreground">
+              {lang === "en"
+                ? `This session belongs to wallet ${session.walletMismatch}. Select it again in your wallet app to continue, or sign out to come in with another one.`
+                : `Esta sesión pertenece a la billetera ${session.walletMismatch}. Vuelve a elegirla en tu app de billetera para continuar, o cierra sesión para entrar con otra.`}
+            </p>
+            <Button className="mt-3 min-h-11" size="sm" onClick={() => void session.switchWallet?.().catch(() => undefined)}>
+              {lang === "en" ? "Sign out and switch wallet" : "Cerrar sesión y cambiar billetera"}
+            </Button>
           </section>
         )}
         {activeView === "markets" ? (

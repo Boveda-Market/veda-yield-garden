@@ -15,3 +15,21 @@ export function autopilotReminderDue(logins: number, authorized: boolean): boole
 export function exactAutopilotPermission(signers: readonly { signer_id?: string; override_policy_ids?: string[] }[], signerId: string, policyId: string): boolean {
   return signers.some((signer) => signer.signer_id === signerId && signer.override_policy_ids?.length === 1 && signer.override_policy_ids[0] === policyId);
 }
+
+export type SetupAccount = { type: string; address: string | undefined; embedded: boolean; imported: boolean };
+export type AdvancedSetup = { needsKey: boolean; needsEmail: boolean };
+
+/**
+ * Activation state of an account that came in with its own wallet; null for Google/email accounts.
+ * Read from verified Privy accounts only. Key first, then email, so the email always opens this same wallet.
+ */
+export function advancedSetup(wallet: string | null, accounts: readonly SetupAccount[]): AdvancedSetup | null {
+  if (!wallet) return null;
+  const same = accounts.filter((a) => a.type === "wallet" && a.address === wallet);
+  if (!same.some((a) => !a.embedded || a.imported)) return null;
+  return { needsKey: !same.some((a) => a.embedded), needsEmail: !accounts.some((a) => a.type === "email" || a.type === "google_oauth") };
+}
+
+export function advancedSetupPending(setup: AdvancedSetup | null | undefined): boolean {
+  return !!setup && (setup.needsKey || setup.needsEmail);
+}
