@@ -1,5 +1,8 @@
 /** English strings for the homepage, wallet, portfolio, operation dialogs, affiliates and account redesigns. */
 export const extra: Record<string, string> = {
+  "Premio estimado, no ganancia neta.": "Estimated payout, not net profit.",
+  "El precio de referencia de Polymarket decide el resultado.": "Polymarket’s reference price determines the result.",
+  "Cómo se decide": "How it’s decided",
   "Ronda BTC 5 min": "BTC 5 min round",
   "En pausa": "Paused",
   "Esperando ronda": "Waiting for a round",
