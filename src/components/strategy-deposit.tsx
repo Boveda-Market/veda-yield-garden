@@ -18,7 +18,7 @@ import { poolYieldOptions } from "@/lib/pool-yield";
 import { VAULTS } from "@/lib/vaults";
 import { decimalToUnits, unitsToDecimal } from "@/lib/onboarding";
 import { STRATEGY_CUSTOM_PCTS, STRATEGY_ID, STRATEGY_LIVE_ENABLED, STRATEGY_SPLITS, strategyBudget } from "@/lib/strategies";
-import { readStrategyJournal, runStrategy, strategyLegAmounts, strategyJournalKey, type StrategyJournal, type StrategyStep } from "@/lib/strategy-flow";
+import { readStrategyJournal, runStrategy, strategyLegAmounts, strategyPairPositions, strategyJournalKey, type StrategyJournal, type StrategyStep } from "@/lib/strategy-flow";
 import { clearPendingDeposit, clearResumeDeposit, peekPendingDeposit, peekResumeDeposit, pauseDepositInTab, savePendingDeposit } from "@/lib/resume-deposit";
 import { StrategyPilot } from "@/components/strategy-pilot";
 import { StrategyProgress } from "@/components/strategy-progress";
@@ -169,7 +169,7 @@ export function StrategyDeposit({ wallet, initialAmount = "20", pair, onClose, o
           },
         }, { checkOnly: current.steps.some((s) => s.state === "pending") });
         setJournal(result.journal); refresh();
-        if (result.kind === "done") { const b = result.journal.steps[2]?.position, tr = result.journal.steps[4]?.position; if (b && tr) void recordPair({ data: { wallet, btc: b, trump: tr } }).then(() => queryClient.invalidateQueries({ queryKey: ["strategy-pairs", wallet] })).catch(() => {}); setDone(true); clearPendingDeposit(); clearResumeDeposit(); { let sum = 0n, last: string | null = null; for (const s of result.journal.steps) if ((s.id === "btc" || s.id === "trump") && s.signature) { sum += BigInt(s.amount); last = s.signature; void report(s.signature, "deposit", { amountUsd: unitsToDecimal(BigInt(s.amount), 6), vault: s.id.toUpperCase(), silent: true }); } if (last) void report.notifyOnly(last, "deposit", { amountUsd: unitsToDecimal(sum, 6), vault: "Estrategia BTC TRUMP" }); } }
+        if (result.kind === "done") { const made = strategyPairPositions(result.journal); if (made) void recordPair({ data: { wallet, btc: made.btc, trump: made.trump } }).then(() => queryClient.invalidateQueries({ queryKey: ["strategy-pairs", wallet] })).catch(() => {}); setDone(true); clearPendingDeposit(); clearResumeDeposit(); { let sum = 0n, last: string | null = null; for (const s of result.journal.steps) if ((s.id === "btc" || s.id === "trump") && s.signature) { sum += BigInt(s.amount); last = s.signature; void report(s.signature, "deposit", { amountUsd: unitsToDecimal(BigInt(s.amount), 6), vault: s.id.toUpperCase(), silent: true }); } if (last) void report.notifyOnly(last, "deposit", { amountUsd: unitsToDecimal(sum, 6), vault: "Estrategia BTC TRUMP" }); } }
         else setMessage(t(result.kind === "pending" ? "Hay una confirmación pendiente. Comprueba su estado; no repitas el depósito." : result.kind === "ready" ? "Estado comprobado. Continúa para autorizar únicamente el paso pendiente." : "Un paso no se completó. Lo confirmado se conserva; puedes continuar con el paso pendiente."));
       });
     } catch (e) {

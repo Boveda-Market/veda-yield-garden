@@ -11,7 +11,7 @@ import { computeBudgetIxs, computeLimit, MAX_COMPUTE_UNITS, networkFeeOf, PRIORI
 import { simulationAmounts, simulationDisplay, type SimulationInput, type SimulationResult, type SimulationStage } from "@/lib/deposit-simulation";
 import type { PreparedPilot } from "@/lib/pilot-deposit";
 import { harvestAmounts, type HarvestResult } from "@/lib/harvest";
-import { withdrawalAmounts, exitFeeMode, type WithdrawalInput, type WithdrawalResult } from "@/lib/withdrawal";
+import { withdrawalAmounts, exitQuoteNeedsReview, exitFeeMode, type WithdrawalInput, type WithdrawalResult } from "@/lib/withdrawal";
 import { ledgerSwapToUsdc, freshIntermediates, closeIntermediates } from "@/lib/ledger-swap.server";
 import { rebalanceGainsUsd } from "@/lib/autopilot";
 import { strategyFeesMicro, strategyCompanionWorthIt } from "@/lib/strategy-autopilot";
@@ -439,7 +439,7 @@ export async function simulateDlmmWithdrawal(connection: Connection, input: With
     const minimumGross = minimumY + minimumSwap;
     const breakdown = withdrawalAmounts(minimumGross, exitFeeMode(input));
     if (minimumGross <= 0n) return fail("No hay un mínimo de USDC protegido.");
-    if (options.prepare && (options.maximumFeeRaw === undefined || options.minimumNetRaw === undefined || breakdown.fee > BigInt(options.maximumFeeRaw) * 101n / 100n + 1n || breakdown.net < BigInt(options.minimumNetRaw) * 99n / 100n)) return fail("La cotización cambió: vuelve a revisar el mínimo y la comisión antes de firmar.");
+    if (options.prepare && exitQuoteNeedsReview(breakdown, options)) return fail("La cotización cambió: vuelve a revisar el mínimo y la comisión antes de firmar.");
     if (breakdown.fee > 0n) {
       if (!before[2]) instructions.push(createAssociatedTokenAccountIdempotentInstruction(owner, recipient, feeOwner, usdc));
       instructions.push(createTransferCheckedInstruction(source, usdc, recipient, owner, breakdown.fee, 6));

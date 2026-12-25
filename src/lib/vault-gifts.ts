@@ -109,9 +109,10 @@ export function shouldReleaseGiftFunding(input: { hasSignature: boolean; updated
   return input.currentHeight > input.lastValidBlockHeight && !input.blockhashValid;
 }
 
-export function protectedGiftReserveMicro(rows: readonly { status: string; reserve_charge_micro: string }[]): bigint {
-  return rows.reduce((sum, row) => sum + (["funding", "pending", "claiming", "cancelling", "review"].includes(row.status) ? BigInt(row.reserve_charge_micro) : 0n), 0n);
-}
+/** Every status a gift row can hold; the database CHECK accepts exactly these. */
+export const VAULT_GIFT_STATUSES = ["awaiting_funding", "funding", "pending", "claiming", "cancelling", "claimed", "cancelled", "review"] as const satisfies readonly VaultGiftStatus[];
+/** Statuses that hold no refund owed to the sender: nothing funded yet, already delivered, or already refunded. Everything else must stay reserved by the database function. */
+export const GIFT_STATUSES_WITHOUT_REFUND = ["awaiting_funding", "claimed", "cancelled"] as const satisfies readonly VaultGiftStatus[];
 
 export type VaultGiftQuote = {
   vaultId: string;

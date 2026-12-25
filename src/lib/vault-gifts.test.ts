@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canCancelGift, giftCancellationDeltasMatch, giftFundingDeltasMatch, giftQuoteBreakdown, giftReserveLamports, newVaultGiftClaimToken, parseGiftAmount, protectedGiftReserveMicro, shouldReleaseGiftFunding } from "@/lib/vault-gifts";
+import { canCancelGift, giftCancellationDeltasMatch, giftFundingDeltasMatch, giftQuoteBreakdown, giftReserveLamports, newVaultGiftClaimToken, parseGiftAmount, shouldReleaseGiftFunding } from "@/lib/vault-gifts";
 
  describe("vault gift rules", () => {
   it("accepts exactly $5 and rejects smaller gifts", () => {
@@ -50,19 +50,6 @@ import { canCancelGift, giftCancellationDeltasMatch, giftFundingDeltasMatch, gif
     const a = newVaultGiftClaimToken(), b = newVaultGiftClaimToken();
     expect(a).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(b).not.toBe(a);
-  });
-
-  it("protects cancellation refunds from treasury self-refills, including ambiguous receipts", () => {
-    expect(protectedGiftReserveMicro([
-      { status: "funding", reserve_charge_micro: "25" },
-      { status: "pending", reserve_charge_micro: "100" },
-      { status: "cancelling", reserve_charge_micro: "200" },
-      { status: "claiming", reserve_charge_micro: "50" },
-      { status: "review", reserve_charge_micro: "400" },
-      { status: "awaiting_funding", reserve_charge_micro: "800" },
-      { status: "claimed", reserve_charge_micro: "1600" },
-      { status: "cancelled", reserve_charge_micro: "3200" },
-    ])).toBe(775n);
   });
 
   it("releases expired unbroadcast funding without releasing a live or observed transaction", () => {

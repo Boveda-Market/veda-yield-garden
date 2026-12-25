@@ -1,4 +1,5 @@
 import { useWalletExtrasUsd } from "@/hooks/use-wallet-extras";
+import { balanceTotalUsd } from "@/lib/wallet-holdings";
 import { MAX_HISTORY_PAGES } from "@/lib/meteora-history";
 import { AnimatedMoney } from "@/components/ui/animated-money";
 import { earningRatePerMs } from "@/lib/live-earnings";
@@ -65,7 +66,7 @@ export function PortfolioSummary({ wallet, cashUsd, solLamports, positions, posi
     <h2 className="flex items-center gap-2 font-display text-base font-semibold sm:text-lg"><TrendingUp size={18} className="text-primary" />{t("Mi rendimiento")}</h2>
     <MarketPulse vaults={byVault.map((v) => v.id)} />
 
-    {showSince && <SinceDepositTile balance={cashUsd != null && Number.isFinite(cashUsd) && valued ? cashUsd + held.total + total + totalFees : null} since={since} loading={sinceLoading} money={money} hidden={hidden} />}
+    {showSince && <SinceDepositTile balance={cashUsd != null && Number.isFinite(cashUsd) && valued ? balanceTotalUsd({ cashUsd, heldUsd: held.total, vaultsUsd: vaultTotal, feesUsd: totalFees, playsUsd: plays }) : null} since={since} loading={sinceLoading} money={money} hidden={hidden} />}
 
     <div className={`${tile} mt-3`}>
       <div className="flex flex-wrap items-end justify-between gap-3">

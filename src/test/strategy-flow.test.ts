@@ -55,3 +55,30 @@ describe("strategy recovery", () => {
     expect(prepared).toEqual(["trump"]);
   });
 });
+
+import { strategyJournalSchema, strategyLegAmounts, strategyPairPositions, strategyStep, STRATEGY_STEP_ORDER } from "@/lib/strategy-flow";
+describe("combined deposit record is read by step name", () => {
+  const w = "93bF1K1dWMJseMuf15WLaNt1diVGACQ9gUFA7szsSbs7";
+  const base = () => ({ version: 1 as const, wallet: w, at: 1, charge: "300000", steps: [{ id: "reserve" as const, state: "ready" as const, amount: "300000" }, { id: "btc-center" as const, state: "ready" as const, amount: "0" }, { id: "btc" as const, state: "ready" as const, amount: "30000000" }, { id: "trump-center" as const, state: "ready" as const, amount: "0" }, { id: "trump" as const, state: "ready" as const, amount: "20000000" }] });
+  it("reads each vault's amount and the reserve by name", () => {
+    const j = strategyJournalSchema.parse(base());
+    expect(strategyLegAmounts(j)).toEqual({ btc: 30_000_000n, trump: 20_000_000n });
+    expect(strategyStep(j, "reserve")?.amount).toBe("300000");
+    expect(j.steps.map((s) => s.id)).toEqual([...STRATEGY_STEP_ORDER]);
+  });
+  it("still rejects a stored record whose steps are in another order or whose reserve differs", () => {
+    const swapped = base(); swapped.steps.reverse();
+    expect(strategyJournalSchema.safeParse(swapped).success).toBe(false);
+    expect(strategyJournalSchema.safeParse({ ...base(), charge: "1" }).success).toBe(false);
+  });
+  it("registers the pair only when both deposits have their own position", () => {
+    const j = strategyJournalSchema.parse(base());
+    expect(strategyPairPositions(j)).toBeNull();
+    const btc = strategyStep(j, "btc"), trump = strategyStep(j, "trump");
+    if (!btc || !trump) throw new Error("steps");
+    btc.position = "GZ3wFmrMdXJAigwooa8GTginE6tLeTzgGLbXhgYTp7HR";
+    expect(strategyPairPositions(j)).toBeNull();
+    trump.position = "BnztueWcXv93mgW7yJe8WYpnCxpz34nujPhfjQT6SLu1";
+    expect(strategyPairPositions(j)).toEqual({ btc: "GZ3wFmrMdXJAigwooa8GTginE6tLeTzgGLbXhgYTp7HR", trump: "BnztueWcXv93mgW7yJe8WYpnCxpz34nujPhfjQT6SLu1" });
+  });
+});

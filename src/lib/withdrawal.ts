@@ -38,6 +38,14 @@ export type WithdrawalResult = {
 export type ExitFeeMode = boolean | "rotate";
 /** Any vault move (migrate or rotate) = fixed move fee; otherwise the normal exit fee. */
 export function exitFeeMode(input: { migrate?: true | undefined; rotate?: true | undefined }): ExitFeeMode { return input.rotate === true ? "rotate" : input.migrate === true; }
+/**
+ * One rule for every vault: a fresh exit quote must be reviewed again when the reviewed caps are missing,
+ * the fee grew past 1% (+1 unit of rounding) or the minimum proceeds fell by more than 1%.
+ */
+export function exitQuoteNeedsReview(fresh: { fee: bigint; net: bigint }, reviewed: { maximumFeeRaw?: string | undefined; minimumNetRaw?: string | undefined }): boolean {
+  if (reviewed.maximumFeeRaw === undefined || reviewed.minimumNetRaw === undefined) return true;
+  return fresh.fee > BigInt(reviewed.maximumFeeRaw) * 101n / 100n + 1n || fresh.net < BigInt(reviewed.minimumNetRaw) * 99n / 100n;
+}
 export function withdrawalAmounts(minimumGross: bigint, migrate: ExitFeeMode = false) {
   if (minimumGross < 0n) throw new Error("Importe inválido");
   const fee = migrate ? rotateFee(minimumGross) : progressiveFee(minimumGross);

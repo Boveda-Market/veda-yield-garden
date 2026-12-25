@@ -12,7 +12,7 @@ import { compactDepositInstructions, dropExistingAtaCreates } from "@/lib/compac
 import { computeBudgetIxs, computeLimit, MAX_COMPUTE_UNITS, networkFeeOf } from "@/lib/compute-budget";
 import { ledgerSwapToUsdc, freshIntermediates, closeIntermediates } from "@/lib/ledger-swap.server";
 import { simulateDlmmWithdrawal } from "@/lib/dlmm.server";
-import { withdrawalAmounts, exitFeeMode, partialLiquidity, type WithdrawalInput, type WithdrawalResult } from "@/lib/withdrawal";
+import { withdrawalAmounts, exitQuoteNeedsReview, exitFeeMode, partialLiquidity, type WithdrawalInput, type WithdrawalResult } from "@/lib/withdrawal";
 
 
 /** Share of each quoted token the pool must release on exit (basis points). */
@@ -127,7 +127,7 @@ export async function simulateWithdrawal(apiKey: string, input: WithdrawalInput 
     const minimumGross = BigInt(minimumB.toString()) + minimumSwap;
     const breakdown = withdrawalAmounts(minimumGross, exitFeeMode(input));
     if (minimumGross <= 0n) return fail("No hay un mínimo de USDC protegido por los contratos.");
-    if (options.prepare && (options.maximumFeeRaw === undefined || options.minimumNetRaw === undefined || breakdown.fee > BigInt(options.maximumFeeRaw) * 101n / 100n + 1n || breakdown.net < BigInt(options.minimumNetRaw) * 99n / 100n)) return fail("La cotización cambió: vuelve a revisar el mínimo y la comisión antes de firmar.");
+    if (options.prepare && exitQuoteNeedsReview(breakdown, options)) return fail("La cotización cambió: vuelve a revisar el mínimo y la comisión antes de firmar.");
     if (breakdown.fee > 0n) {
       if (!before[2]) instructions.push(createAssociatedTokenAccountIdempotentInstruction(owner, recipient, feeOwner, usdc));
       instructions.push(createTransferCheckedInstruction(source, usdc, recipient, owner, breakdown.fee, 6));

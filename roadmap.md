@@ -1,3 +1,10 @@
+## Sugerencias de Memoria (25 dic 2026)
+- [x] Cierre de bóvedas: una sola regla para volver a revisar la cotización, usada por bóvedas regulares y de rango.
+- [x] Depósito combinado: montos y posiciones leídos por nombre de paso; registros guardados siguen siendo válidos.
+- [x] «Balance total»: cálculo compartido en Billetera y Mi Portafolio; las jugadas abiertas de Doble o Nada cuentan (decisión de Angel).
+- [x] Regalos: la regla de reembolsos apartados queda solo en la base de datos, con prueba que avisa si aparece un estado nuevo; definición activa comprobada.
+- [ ] Ver el nuevo total en Billetera con una jugada abierta real: requiere sesión y una jugada del usuario.
+
 ## Artículo: llave privada en papel
 - [x] Portada original y datos de seguridad revisados.
 - [x] Artículo bilingüe con enlaces, SEO y advertencias claras.

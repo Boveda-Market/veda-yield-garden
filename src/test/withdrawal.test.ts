@@ -29,3 +29,28 @@ describe("partial exit", () => {
     expect(_ei.safeParse({ ...base, percent: 0 }).success).toBe(false);
   });
 });
+
+import { exitQuoteNeedsReview } from "@/lib/withdrawal";
+import { readFileSync } from "node:fs";
+describe("one re-review rule for every vault exit", () => {
+  const reviewed = { maximumFeeRaw: "10000", minimumNetRaw: "1000000" };
+  it("proceeds while the fee is within +1% (+1 unit) and the minimum within -1%", () => {
+    expect(exitQuoteNeedsReview({ fee: 10_101n, net: 990_000n }, reviewed)).toBe(false);
+    expect(exitQuoteNeedsReview({ fee: 0n, net: 2_000_000n }, reviewed)).toBe(false);
+  });
+  it("asks to review again just outside either bound", () => {
+    expect(exitQuoteNeedsReview({ fee: 10_102n, net: 1_000_000n }, reviewed)).toBe(true);
+    expect(exitQuoteNeedsReview({ fee: 10_000n, net: 989_999n }, reviewed)).toBe(true);
+  });
+  it("always asks when a reviewed cap is missing", () => {
+    expect(exitQuoteNeedsReview({ fee: 0n, net: 1n }, { maximumFeeRaw: "1" })).toBe(true);
+    expect(exitQuoteNeedsReview({ fee: 0n, net: 1n }, { minimumNetRaw: "1" })).toBe(true);
+  });
+  it("regular and range vaults both use the shared rule, with no private copy of the tolerance", () => {
+    for (const file of ["src/lib/withdrawal.server.ts", "src/lib/dlmm.server.ts"]) {
+      const source = readFileSync(file, "utf8");
+      expect(source).toContain("exitQuoteNeedsReview(breakdown, options)");
+      expect(source).not.toMatch(/minimumNetRaw\) \* 99n/);
+    }
+  });
+});

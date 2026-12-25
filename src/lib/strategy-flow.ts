@@ -3,18 +3,29 @@ import { STRATEGY_MAX, STRATEGY_MIN_LEG } from "@/lib/strategies";
 import { solanaAddressSchema } from "@/lib/solana-data";
 
 const integer = z.string().regex(/^\d+$/);
+/** The v1 record's step order, defined once: stored records are valid only in exactly this order. */
+export const STRATEGY_STEP_ORDER = ["reserve", "btc-center", "btc", "trump-center", "trump"] as const;
 export const strategyStepSchema = z.object({
-  id: z.enum(["reserve", "btc-center", "btc", "trump-center", "trump"]), state: z.enum(["ready", "signing", "pending", "confirmed"]),
+  id: z.enum(STRATEGY_STEP_ORDER), state: z.enum(["ready", "signing", "pending", "confirmed"]),
   signature: z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{64,88}$/).optional(), blockhash: solanaAddressSchema.optional(),
   position: solanaAddressSchema.optional(), amount: integer, lastValidBlockHeight: z.number().int().positive().optional(), lamports: integer.optional(),
 });
 export const strategyJournalSchema = z.object({ version: z.literal(1), wallet: solanaAddressSchema, at: z.number().finite(), half: integer.optional(), charge: integer, steps: z.array(strategyStepSchema).length(5) }).superRefine((r, ctx) => {
-  if (r.steps.map((s) => s.id).join(",") !== "reserve,btc-center,btc,trump-center,trump" || BigInt(r.steps[2]?.amount ?? "0") < STRATEGY_MIN_LEG || BigInt(r.steps[4]?.amount ?? "0") < STRATEGY_MIN_LEG || BigInt(r.steps[2]?.amount ?? "0") + BigInt(r.steps[4]?.amount ?? "0") > STRATEGY_MAX || r.steps[0]?.amount !== r.charge || r.steps.some((s) => (s.state === "pending" || s.state === "confirmed") && s.amount !== "0" && (!s.signature || !s.blockhash))) ctx.addIssue({ code: "custom", message: "Invalid operation record" });
+  const amount = (id: StrategyStepId) => BigInt(r.steps.find((s) => s.id === id)?.amount ?? "0");
+  if (r.steps.map((s) => s.id).join(",") !== STRATEGY_STEP_ORDER.join(",") || amount("btc") < STRATEGY_MIN_LEG || amount("trump") < STRATEGY_MIN_LEG || amount("btc") + amount("trump") > STRATEGY_MAX || r.steps.find((s) => s.id === "reserve")?.amount !== r.charge || r.steps.some((s) => (s.state === "pending" || s.state === "confirmed") && s.amount !== "0" && (!s.signature || !s.blockhash))) ctx.addIssue({ code: "custom", message: "Invalid operation record" });
 });
 /** Dollars going into each vault, read from the record's own steps. */
-export const strategyLegAmounts = (j: StrategyJournal) => ({ btc: BigInt(j.steps[2]?.amount ?? "0"), trump: BigInt(j.steps[4]?.amount ?? "0") });
+export const strategyLegAmounts = (j: StrategyJournal) => ({ btc: BigInt(strategyStep(j, "btc")?.amount ?? "0"), trump: BigInt(strategyStep(j, "trump")?.amount ?? "0") });
+export type StrategyStepId = (typeof STRATEGY_STEP_ORDER)[number];
 export type StrategyStep = z.infer<typeof strategyStepSchema>;
 export type StrategyJournal = z.infer<typeof strategyJournalSchema>;
+/** Looks a step up by its name, never by its place in the list. */
+export function strategyStep(j: Pick<StrategyJournal, "steps">, id: StrategyStepId): StrategyStep | undefined { return j.steps.find((s) => s.id === id); }
+/** The two vault positions of a finished record, or null while either deposit has none. */
+export function strategyPairPositions(j: Pick<StrategyJournal, "steps">): { btc: string; trump: string } | null {
+  const btc = strategyStep(j, "btc")?.position, trump = strategyStep(j, "trump")?.position;
+  return btc && trump ? { btc, trump } : null;
+}
 export type StrategyPrepared = { bytes: Uint8Array; blockhash: string; lastValidBlockHeight: number; position?: string; lamports?: string };
 export type StrategyCheck = "pending" | "confirmed" | "failed" | "expired";
 export type StrategyDeps = {
