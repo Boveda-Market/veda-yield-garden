@@ -324,7 +324,7 @@ function CandleView({ controls, candles: all0, reference, referenceLabel, hover,
 
 /** Sube vs Baja duel driven only by the live market odds (same numbers as the buttons): green sits at the Sube share,
  * red mirrors it, so the line on top is always the side with the higher percentage. */
-function OddsDuel({ series, odds, reference, referenceLabel }: { series: OddsPoint[]; odds: { up: number | null; down: number | null }; reference?: number | undefined; referenceLabel?: string | undefined }) {
+export function OddsDuel({ series, odds, reference, referenceLabel, compact = false }: { series: OddsPoint[]; odds: { up: number | null; down: number | null }; reference?: number | undefined; referenceLabel?: string | undefined; compact?: boolean }) {
   const t = useT();
   const [, setFrame] = useState(0);
   const anim = useRef({ at: 0, from: 0.5, to: 0.5, len: 0 });
@@ -336,18 +336,19 @@ function OddsDuel({ series, odds, reference, referenceLabel }: { series: OddsPoi
     anim.current = { at: now, from: shown, to: last.up, len: series.length };
   }
   useEffect(() => {
+    if (compact) return;
     let id = 0;
     const loop = () => { setFrame((f) => (f + 1) % 1e6); id = requestAnimationFrame(loop); };
     id = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(id);
-  }, []);
+  }, [compact]);
 
   const upPct = odds.up ? Math.round(odds.up * 100) : null, downPct = odds.down ? Math.round(odds.down * 100) : null;
   if (!last || upPct === null || downPct === null) return <div className="flex h-44 items-center justify-center text-xs text-muted-foreground">{t("Cargando precio en vivo…")}</div>;
 
   const a = anim.current;
-  const head = a.from + (a.to - a.from) * ease(Math.min(1, (performance.now() - a.at) / 1000));
-  const nowMs = Date.now();
+  const head = compact ? last.up : a.from + (a.to - a.from) * ease(Math.min(1, (performance.now() - a.at) / 1000));
+  const nowMs = compact ? last.t : Date.now();
   const t0 = series[0]!.t, span = Math.max(30_000, nowMs - t0);
   // Keep the live heads centered; only observed history occupies the left half.
   const headX = W / 2;
@@ -366,13 +367,13 @@ function OddsDuel({ series, odds, reference, referenceLabel }: { series: OddsPoi
 
   return (
     <div className="relative overflow-hidden px-1">
-      <div className="flex items-center justify-between px-3 pb-1 text-xs font-bold">
+      {!compact && <div className="flex items-center justify-between px-3 pb-1 text-xs font-bold">
         <span className={`tabular-nums transition-colors ${upWins ? "text-success" : "text-muted-foreground"}`}>▲ {t("Sube")} {upPct}%</span>
         <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition-colors ${upWins ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>{upWins ? t("Va ganando Sube") : t("Va ganando Baja")}</span>
         <span className={`tabular-nums transition-colors ${!upWins ? "text-destructive" : "text-muted-foreground"}`}>{t("Baja")} {downPct}% ▼</span>
-      </div>
+      </div>}
       <div className="relative">
-        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="h-40 w-full" aria-label={upWins ? t("Va ganando Sube") : t("Va ganando Baja")}>
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className={compact ? "h-24 w-full" : "h-40 w-full"} aria-label={upWins ? t("Va ganando Sube") : t("Va ganando Baja")}>
           <defs>
             <linearGradient id="odds-up" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="currentColor" stopOpacity="0.3" /><stop offset="100%" stopColor="currentColor" stopOpacity="0" /></linearGradient>
             <linearGradient id="odds-down" x1="0" x2="0" y1="1" y2="0"><stop offset="0%" stopColor="currentColor" stopOpacity="0.3" /><stop offset="100%" stopColor="currentColor" stopOpacity="0" /></linearGradient>
@@ -388,12 +389,12 @@ function OddsDuel({ series, odds, reference, referenceLabel }: { series: OddsPoi
         </svg>
         {([[eu, "bg-success", upWins], [ed, "bg-destructive", !upWins]] as const).map(([e, bg, lead], i) => (
           <span key={i} className={`pointer-events-none absolute h-2.5 w-2.5 -translate-y-1/2 -translate-x-1/2 rounded-full ${bg}`} style={{ top: `${(e[1] / H) * 100}%`, left: `${(e[0] / W) * 100}%` }}>
-            {lead && <span className={`absolute inset-0 animate-ping rounded-full ${bg} opacity-60`} />}
+            {lead && !compact && <span className={`absolute inset-0 animate-ping rounded-full ${bg} opacity-60`} />}
           </span>
         ))}
         {reference && <div className="pointer-events-none absolute left-1 top-1/2 -translate-y-1/2 rounded bg-strike px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-background">🎯 {referenceLabel} · {fmt(reference)}</div>}
       </div>
-      <p className="px-3 pt-1 text-center text-[10px] text-muted-foreground">{t("La línea que va arriba es la que va ganando según los porcentajes del mercado: verde para Sube, roja para Baja.")}</p>
+      {!compact && <p className="px-3 pt-1 text-center text-[10px] text-muted-foreground">{t("La línea que va arriba es la que va ganando según los porcentajes del mercado: verde para Sube, roja para Baja.")}</p>}
     </div>
   );
 }

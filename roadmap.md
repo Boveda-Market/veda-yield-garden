@@ -1,4 +1,5 @@
 ## Tarjeta interactiva BTC 5 min
+- [x] Versión ligera con duelo real de 96 px, sin explicaciones, enlaces ni ejemplos de dinero; pausa sin destellos. Catorce pruebas y cuatro recorridos ES/EN a 393/1280 px aprobados, altura 244–252 px y sin desbordes.
 - [x] Datos reales, reloj de la ronda y precios; sin porcentajes ni premios inventados.
 - [x] Sube/Baja guarda la elección y abre acceso o revisión normal; sin firmar ni mover fondos.
 - [x] 35 pruebas aprobadas; ronda real, pausa y acceso con intención conservada comprobados ES/EN a 393/1280 px, sin desbordes. Estado de ronda ausente comprobado con respuesta ilustrativa.
