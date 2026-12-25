@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { PostLayout } from "@/components/blog-layout";
+import { DobleGuideBanner } from "@/components/doble-guide-banner";
 
 export function Page() {
   return <PostLayout path="/blog/doble-o-nada-quien-decide-resultado" es={<Body en={false} />} enBody={<Body en />} />;
@@ -10,9 +11,9 @@ function Body({ en }: { en: boolean }) {
     <div className="rounded-2xl border border-primary/30 bg-primary/10 p-5">
       <h2>{text("La respuesta corta", "The short answer")}</h2>
       <p>{text("Doble o Nada refleja en tiempo real los mercados binarios Sube/Baja de Polymarket (vía Jupiter Prediction API). Cada entrada es una orden no custodial firmada solo por tu billetera, sin que Bóveda actúe como contraparte; la liquidación compara el precio de referencia Chainlink TWAP de cierre frente al de apertura según las reglas del mercado, no la probabilidad implícita en pantalla.", "Double or Nothing mirrors Polymarket’s binary Up/Down markets in real time (via the Jupiter Prediction API). Each entry is a non-custodial order signed solely by your wallet—never against Bóveda as counterparty. Settlement compares the closing vs. opening Chainlink TWAP reference price under the market’s rules, not the implied probability shown on screen.")}</p>
-      <Link to="/mercados" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">{text("Ver rondas en vivo", "View live rounds")}</Link>
       <p className="mt-2 text-xs">{text("Puedes mirar sin registrarte. Participar implica riesgo de perder todo el monto.", "You can watch without signing up. Taking part risks losing your entire stake.")}</p>
     </div>
+    <DobleGuideBanner context="article" />
     <h2>{text("Cómo funciona Polymarket dentro de Bóveda", "How Polymarket works inside Bóveda")}</h2>
     <p>{text("No compras Bitcoin, Ethereum o Solana: compras una respuesta sobre su precio. Eliges Sube o Baja en una ronda de 5 minutos, 15 minutos o 4 horas. Antes de confirmar ves el monto que arriesgas y el pago estimado si aciertas. Bóveda es la interfaz, no la contraparte de tu jugada.", "You do not buy Bitcoin, Ethereum or Solana: you buy an answer about its price. Choose Up or Down in a 5-minute, 15-minute or 4-hour round. Before confirming, you see your stake and estimated winning payout. Bóveda is the interface, not the counterparty to your play.")}</p>
     <p>{text("Para el recorrido completo, consulta la ", "For the full walkthrough, read the ")}<Link to={en ? "/en/guides/prediction-markets" : "/guias/mercados-de-prediccion"}>{text("guía de mercados de predicción", "prediction markets guide")}</Link>.</p>

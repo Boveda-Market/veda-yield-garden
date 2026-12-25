@@ -18,7 +18,7 @@ const dollars = (n: number | undefined) => n && Number.isFinite(n) ? `$${n.toFix
 const validPrice = (n: number | null | undefined): n is number => typeof n === "number" && Number.isFinite(n) && n > 0 && n < 1;
 
 /** Live BTC 5m preview. Picking a side saves only an intent: the normal ticket still quotes, reviews and signs. */
-export function DobleGuideBanner() {
+export function DobleGuideBanner({ context = "guide" }: { context?: "guide" | "article" }) {
   const t = useT();
   const { lang } = useI18n();
   const navigate = useNavigate();
@@ -61,7 +61,7 @@ export function DobleGuideBanner() {
     setPicked(true);
     if (!session?.authenticated || !session.walletAddress) { requestSessionEngine(); setAskLogin(true); }
   };
-  return <section aria-label={t("Ronda BTC 5 min")} className="mt-4 rounded-xl border border-bolt-neon/40 bg-hot-surface p-3 text-hot-foreground sm:p-4">
+  return <section aria-label={t("Ronda BTC 5 min")} className="mt-4 rounded-xl border border-bolt-neon/40 bg-hot-surface p-3 leading-normal text-hot-foreground sm:p-4">
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
       <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-bold">{active && live}<span>{t(paused ? "En pausa" : active ? "En vivo" : "Esperando ronda")} · BTC · 5 min</span></span>
       <div className="flex shrink-0 items-center gap-1">
@@ -70,8 +70,8 @@ export function DobleGuideBanner() {
       </div>
     </div>
     <div className="grid grid-cols-2 gap-3 text-xs text-hot-muted">
-      <div>{t("Precio a batir")}<strong className="ml-1 inline-block font-semibold tabular-nums text-bolt">{dollars(active ? ptb?.price : undefined)}</strong></div>
-      <div>{t("Precio actual")}<strong className="ml-1 inline-block font-semibold tabular-nums text-hot-foreground">{dollars(active ? displayPrice : undefined)}</strong></div>
+      <div>{t("Precio a batir")}<strong className="ml-1 inline-block font-semibold tabular-nums text-bolt!">{dollars(active ? ptb?.price : undefined)}</strong></div>
+      <div>{t("Precio actual")}<strong className="ml-1 inline-block font-semibold tabular-nums text-hot-foreground!">{dollars(active ? displayPrice : undefined)}</strong></div>
     </div>
     <GuideDuel key={round?.marketId ?? "waiting"} active={active} up={round?.upPrice} down={round?.downPrice} />
     <div className="mt-2 grid grid-cols-2 gap-2">
@@ -81,7 +81,7 @@ export function DobleGuideBanner() {
     <p className="mt-2 text-[11px] leading-4 text-hot-muted">{t("Premio estimado, no ganancia neta.")}</p>
     <div className="mt-1 flex flex-wrap items-center gap-x-4">
       <Link to="/mercados" className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-bolt-neon">{t("Ver rondas en vivo")}<ArrowRight size={13} aria-hidden /></Link>
-      <Link to={lang === "en" ? "/en/blog/double-or-nothing-who-decides-result" : "/blog/doble-o-nada-quien-decide-resultado"} className="inline-flex min-h-11 items-center text-xs text-hot-muted underline underline-offset-4">{t("Cómo se decide")}</Link>
+      <Link to={context === "article" ? (lang === "en" ? "/en/guides/prediction-markets" : "/guias/mercados-de-prediccion") : (lang === "en" ? "/en/blog/double-or-nothing-who-decides-result" : "/blog/doble-o-nada-quien-decide-resultado")} className="inline-flex min-h-11 items-center text-xs text-hot-muted underline underline-offset-4">{context === "article" ? (lang === "en" ? "Full guide" : "Guía completa") : t("Cómo se decide")}</Link>
     </div>
     {askLogin && <HostedSession fallback={<p role="status" className="relative mt-2 text-sm">{t("Preparando acceso…")}</p>}><LoginSheet open={askLogin} onOpenChange={setAskLogin} title={t("Entra para confirmar tu jugada")} body={t("Al entrar te traemos de vuelta a esta jugada, lista para confirmar.")} /></HostedSession>}
   </section>;
