@@ -1,8 +1,6 @@
-## Identidad visual uniforme
-- [x] Naranja Bitcoin, dorado y neutros cálidos en Día/Noche; resultados verdes separados de la marca, pieles y servicios conservados.
-- [x] Pruebas específicas de portadas, jugadas, intereses y acceso aprobadas; compilación correcta.
-- [x] Portada, Billetera, Portafolio, Bóvedas, blog e introducción comprobados en celular/escritorio, Día/Noche; contraste de colores compartidos ≥5.66:1 y sin desbordes. Navegación a Billetera y apertura de acceso comprobadas sin iniciar sesión ni mover fondos.
-- Doble o Nada: comprobación móvil Día completada; una repetición Noche quedó esperando el acceso externo. Las tarjetas privadas con fondos requieren sesión del usuario para revisión visual.
+## Recuperar el verde de la app
+- [x] Verde en controles y navegación, neutros limpios; conservar portada cbBTC y bóveda Bitcoin naranja.
+- [x] Portada, Billetera y Bóvedas comprobadas a 390/1280 px en Día/Noche, sin desbordes; contraste compartido mínimo 4.65:1. Tres pruebas de portada pasan y compilación correcta. Sin sesión privada ni movimientos de fondos.
 
 ## Portada principal cbBTC
 - [x] Usar la carta de venta en / y /en, con metadatos propios; conservar variantes y enlaces antiguos.

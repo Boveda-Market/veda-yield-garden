@@ -210,29 +210,29 @@
   --gradient-duel-surface: radial-gradient(110% 90% at 100% 0%, oklch(0.55 0.2 150 / 0.45), transparent 55%), radial-gradient(90% 80% at 0% 100%, oklch(0.5 0.2 25 / 0.4), transparent 60%), linear-gradient(var(--hot-surface), var(--hot-surface));
   --shadow-duel: 0 18px 50px -18px oklch(0.7 0.2 150 / 0.75);
   --radius: 1rem;
-  /* Green belongs to positive results, independently of the orange brand. */
+  /* Results stay independent of branding and per-vault skins. */
   --success: oklch(0.8 0.2 152);
   --success-foreground: oklch(0.18 0.03 160);
-  --background: oklch(0.18 0.012 60);
-  --foreground: oklch(0.97 0.005 80);
-  --card: oklch(0.225 0.014 60);
-  --card-foreground: oklch(0.97 0.005 80);
-  --popover: oklch(0.24 0.014 60);
-  --popover-foreground: oklch(0.97 0.005 80);
-  --primary: oklch(0.75 0.17 60);
-  --primary-foreground: oklch(0.18 0.025 60);
-  --secondary: oklch(0.29 0.014 60);
-  --secondary-foreground: oklch(0.97 0.005 80);
-  --muted: oklch(0.27 0.012 60);
-  --muted-foreground: oklch(0.8 0.012 70);
-  --accent: oklch(0.3 0.045 60);
-  --accent-foreground: oklch(0.9 0.12 75);
+  --background: oklch(0.18 0.012 255);
+  --foreground: oklch(0.97 0.005 250);
+  --card: oklch(0.225 0.014 255);
+  --card-foreground: oklch(0.97 0.005 250);
+  --popover: oklch(0.24 0.014 255);
+  --popover-foreground: oklch(0.97 0.005 250);
+  --primary: oklch(0.8 0.2 152);
+  --primary-foreground: oklch(0.18 0.03 160);
+  --secondary: oklch(0.29 0.014 255);
+  --secondary-foreground: oklch(0.97 0.005 250);
+  --muted: oklch(0.27 0.012 255);
+  --muted-foreground: oklch(0.8 0.012 250);
+  --accent: oklch(0.3 0.06 158);
+  --accent-foreground: oklch(0.9 0.15 152);
   --destructive: oklch(0.66 0.22 28);
   --destructive-foreground: oklch(0.98 0 0);
   --border: oklch(1 0 0 / 16%);
   --input: oklch(1 0 0 / 20%);
-  --ring: oklch(0.75 0.17 60);
-  --gradient-hero: radial-gradient(120% 120% at 0% 0%, oklch(0.4 0.09 60) 0%, oklch(0.23 0.025 70) 45%, oklch(0.18 0.012 60) 100%);
+  --ring: oklch(0.8 0.2 152);
+  --gradient-hero: radial-gradient(120% 120% at 0% 0%, oklch(0.4 0.12 155) 0%, oklch(0.23 0.03 230) 45%, oklch(0.18 0.012 255) 100%);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -266,26 +266,26 @@
   --jupiter-plugin-module: 242, 244, 246;
   --sofia-text: oklch(0.45 0.17 295);
   --sofia-surface: oklch(0.94 0.025 295);
-  --background: oklch(0.984 0.003 80);
-  --foreground: oklch(0.21 0.025 60);
+  --background: oklch(0.984 0.003 248);
+  --foreground: oklch(0.21 0.04 266);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.025 60);
+  --card-foreground: oklch(0.21 0.04 266);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.025 60);
-  --primary: oklch(0.51 0.13 50);
+  --popover-foreground: oklch(0.21 0.04 266);
+  --primary: oklch(0.53 0.15 152);
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.95 0.006 80);
-  --secondary-foreground: oklch(0.21 0.025 60);
-  --muted: oklch(0.96 0.005 80);
-  --muted-foreground: oklch(0.44 0.02 60);
-  --accent: oklch(0.94 0.035 75);
-  --accent-foreground: oklch(0.38 0.09 50);
+  --secondary: oklch(0.95 0.006 250);
+  --secondary-foreground: oklch(0.21 0.04 266);
+  --muted: oklch(0.96 0.005 250);
+  --muted-foreground: oklch(0.44 0.03 260);
+  --accent: oklch(0.94 0.05 155);
+  --accent-foreground: oklch(0.35 0.1 155);
   --destructive: oklch(0.6 0.22 28);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.21 0.025 60 / 13%);
-  --input: oklch(0.21 0.025 60 / 20%);
-  --ring: oklch(0.51 0.13 50);
-  --gradient-hero: radial-gradient(120% 120% at 0% 0%, oklch(0.93 0.055 75) 0%, oklch(0.97 0.015 80) 45%, oklch(0.984 0.003 80) 100%);
+  --border: oklch(0.21 0.04 266 / 13%);
+  --input: oklch(0.21 0.04 266 / 20%);
+  --ring: oklch(0.53 0.15 152);
+  --gradient-hero: radial-gradient(120% 120% at 0% 0%, oklch(0.9 0.08 155) 0%, oklch(0.96 0.02 220) 45%, oklch(0.984 0.003 248) 100%);
   --strike: oklch(0.68 0.15 75);
   --google: #ffffff;
   --google-foreground: #1f1f1f;
@@ -301,7 +301,7 @@
   --brand-word-glow: color-mix(in oklab, var(--brand-gold) 22%, transparent);
   color-scheme: light;
 }
-:root.light .bg-card { box-shadow: 0 1px 2px oklch(0.21 0.025 60 / 6%), 0 4px 14px oklch(0.21 0.025 60 / 5%); }
+:root.light .bg-card { box-shadow: 0 1px 2px oklch(0.21 0.04 266 / 6%), 0 4px 14px oklch(0.21 0.04 266 / 5%); }
 
 .jupiter-swap-host {
   --boveda-jupiter-height: max(300px, min(450px, calc(92dvh - 200px)));
@@ -492,6 +492,32 @@ html.boveda-returning .boveda-returning-cover { display: contents; }
   --gradient-hot-surface: radial-gradient(110% 90% at 100% 0%, oklch(0.72 0.17 60 / 0.42), transparent 55%), radial-gradient(90% 80% at 0% 100%, oklch(0.6 0.17 45 / 0.3), transparent 60%), linear-gradient(var(--hot-surface), var(--hot-surface));
   --shadow-hot: 0 18px 50px -18px oklch(0.72 0.17 60 / 0.7);
 }
+
+/* The cbBTC sales page keeps its warm/orange identity; app screens use green. */
+.vault-btc.min-h-screen {
+  --background: oklch(0.18 0.012 60);
+  --foreground: oklch(0.97 0.005 80);
+  --card: oklch(0.225 0.014 60);
+  --card-foreground: oklch(0.97 0.005 80);
+  --primary: oklch(0.75 0.17 60);
+  --primary-foreground: oklch(0.18 0.025 60);
+  --muted-foreground: oklch(0.8 0.012 70);
+  --accent: oklch(0.3 0.045 60);
+  --accent-foreground: oklch(0.9 0.12 75);
+  --ring: oklch(0.75 0.17 60);
+}
+:root.light .vault-btc.min-h-screen {
+  --background: oklch(0.984 0.003 80);
+  --foreground: oklch(0.21 0.025 60);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.025 60);
+  --primary: oklch(0.51 0.13 50);
+  --primary-foreground: oklch(0.99 0 0);
+  --muted-foreground: oklch(0.44 0.02 60);
+  --accent: oklch(0.94 0.035 75);
+  --accent-foreground: oklch(0.38 0.09 50);
+  --ring: oklch(0.51 0.13 50);
+}
 /* Sales-page headline: deeper Bitcoin ink in daylight, orange in night mode. */
 .cb-sales-accent { color: var(--hot); }
 :root.light .cb-sales-accent { color: var(--hot-3); }
@@ -591,18 +617,18 @@ html.boveda-returning .boveda-returning-cover { display: contents; }
 }
 .meteora-skin { background: var(--mt-gradient); }
 
-/* Public entry accents share the Bitcoin orange/gold brand. */
+/* Public account entry shares the app green brand. */
 .welcome-palette {
-  --welcome-orange: oklch(0.75 0.17 60);
-  --welcome-pink: oklch(0.86 0.14 75);
-  --welcome-ink: oklch(0.18 0.025 60);
-  --primary: oklch(0.78 0.15 43);
+  --welcome-orange: oklch(0.8 0.2 152);
+  --welcome-pink: oklch(0.85 0.14 165);
+  --welcome-ink: oklch(0.18 0.03 160);
+  --primary: oklch(0.8 0.2 152);
   --primary-foreground: var(--welcome-ink);
   --ring: var(--primary);
   --welcome-gradient: linear-gradient(105deg, var(--welcome-orange), var(--welcome-pink));
 }
 :root.light .welcome-palette {
-  --primary: oklch(0.51 0.13 50);
+  --primary: oklch(0.53 0.15 152);
 }
 .welcome-cta {
   background-image: var(--welcome-gradient);
