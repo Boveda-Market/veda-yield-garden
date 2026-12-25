@@ -46,7 +46,7 @@ import { FIRST_DEPOSIT_DEFAULT } from "@/lib/first-deposit";
 import { clearWalletJourney, readWalletJourney } from "@/lib/wallet-journey";
 
 import { SofiaGuide } from "./sofia-guide";
-import { AdvancedActivation, useActivationGate } from "@/components/advanced-activation";
+import { ActivationSheet, useActivationGate } from "@/components/advanced-activation";
 import { DEPOSIT_STEPS } from "@/lib/sofia-guide";
 
 const MAX_MICRO = 5_000_000_000n;
@@ -172,7 +172,7 @@ export function DepositSimulation({ vault, wallet, onClose, initialAmount = "", 
   useEffect(() => { if (firstFund && !amount) setAmount(FIRST_DEPOSIT_DEFAULT); }, [firstFund]); // eslint-disable-line react-hooks/exhaustive-deps
   const closeFirst = () => { onClose(); toWallet(); };
   // Own-wallet accounts activate once (key + email) before any deposit; exits never pass through here.
-  if (activation.open && wallet && !busy && !done) return <Dialog open onOpenChange={(open) => { if (open) return; if (onPause && !migrate && (resumed || ownIntent())) pause(); else onClose(); }}><ActionSheetContent closeLabel={t("Cerrar")}><AdvancedActivation onDone={activation.done} onCancel={() => { if (onPause && !migrate && (resumed || ownIntent())) pause(); else onClose(); }} /></ActionSheetContent></Dialog>;
+  if (activation.open && wallet && !busy && !done) return <ActivationSheet onDone={activation.done} onClose={() => { if (onPause && !migrate && (resumed || ownIntent())) pause(); else onClose(); }} />;
   return <Dialog open onOpenChange={(open) => { if (open || busy) return; if (onPause && !done && !kept && !migrate && (resumed || ownIntent())) pause(); else if (step3 && !kept) { clearResumeDeposit(); setKept(true); } else if (firstFund) closeFirst(); else onClose(); }}><ActionSheetContent closeLabel={t("Cerrar")} className={`${hot && !kept ? `border-hot/40 shadow-[var(--shadow-hot)] ${vaultSkin(vault.id)}` : ""} ${autoContinue ? "data-[state=open]:animate-none" : ""}`}>
     <SofiaGuide className={compactPending ? "grid gap-2" : "space-y-3"} reserveClose steps={DEPOSIT_STEPS.filter((step) => !step.portfolio)} stage={firstFund ? "first-fund" : "deposit"} allowAutoOffer={!wallet || stage === "explorer"} autoStart={stage === "explorer" && vault.id === "btc" && Boolean(wallet) && readWalletJourney() === "deposit"} blocked={busy || done || kept || migrate || firstFund || compactPending}>
     {kept ? <FundsKeptCard amountMicro={usdc} onDone={onClose} /> : firstFund ? <><DialogTitle>{t("Depositar ·")} {t(vault.name)}</DialogTitle><DialogDescription className="sr-only">{t("Elige cuánto quieres depositar y confirma.")}</DialogDescription><FirstDepositSteps vault={vault} amount={amount} setAmount={setAmount} reserve={activationReserve} available={usdc ?? 0n} position={position} quoteState={activationReady ? "ready" : activationPending || activationQ.isFetching ? "loading" : "error"} onRetry={retryActivation} onClose={closeFirst} /></> : <>

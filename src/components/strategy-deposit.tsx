@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, LoaderCircle, ShieldCheck } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
+import { ActivationSheet, useActivationGate } from "@/components/advanced-activation";
 import { useRealWallet } from "@/hooks/use-real-wallet";
 import { useAffiliateReport } from "@/hooks/use-affiliate-report";
 import { prepareGasRefill } from "@/lib/gas-refill.functions";
@@ -41,6 +42,8 @@ const titleOf = (id: StrategyStep["id"]) => id === "reserve" ? "Activación y re
 export function StrategyDeposit({ wallet, initialAmount = "20", pair, onClose, onPause }: { wallet: string | null; initialAmount?: string; pair?: { btc: string; trump: string }; onClose: () => void; /** ✕ on an unfinished first deposit: keep it pending instead of discarding it. */ onPause?: () => void }) {
   const t = useT();
   const session = useBovedaSession();
+  const activation = useActivationGate();
+  const [activating, setActivating] = useState(false);
   const real = useRealWallet(wallet);
   const queryClient = useQueryClient();
   const report = useAffiliateReport();
@@ -92,6 +95,8 @@ export function StrategyDeposit({ wallet, initialAmount = "20", pair, onClose, o
   const save = (j: StrategyJournal) => { localStorage.setItem(strategyJournalKey(j.wallet), JSON.stringify(j)); setJournal(j); };
   const refresh = () => { for (const key of ["real-solana", "my-wallet", "my-wallet-tokens", "meteora-history", "start-guide", "strategy-pilot"]) void queryClient.invalidateQueries({ queryKey: [key, wallet] }); };
   async function run() {
+    // A new strategy is a deposit: own-wallet accounts activate first. A journal already under way always continues.
+    if (!journal && activation.open) { setActivating(true); return; }
     if (!wallet || running.current || !session.signOnly || session.tradeBlock || (!journal && (!budget || !data?.positionsComplete))) return;
     if (!navigator.locks) { setMessage(t("Este navegador no permite completar la estrategia de forma segura. Usa un navegador actualizado.")); return; }
     if (!STRATEGY_LIVE_ENABLED) return;
@@ -229,6 +234,7 @@ export function StrategyDeposit({ wallet, initialAmount = "20", pair, onClose, o
       <DialogDescription>{t("La red está congestionada y la confirmación puede tardar unos minutos. Puedes cerrar esta ventana y seguir usando la app: la operación continúa y te avisaremos por Telegram cuando quede confirmada.")}</DialogDescription>
       <div className="mt-4 grid gap-2"><Button size="lg" onClick={() => { setSlowSeen(true); onClose(); }}>{t("Cerrar y avisarme por Telegram")}</Button><Button variant="ghost" onClick={() => setSlowSeen(true)}>{t("Seguir esperando aquí")}</Button></div>
     </ActionSheetContent></Dialog>
+    {activating && <ActivationSheet onDone={() => { activation.done(); setActivating(false); }} onClose={() => setActivating(false)} />}
     <LoginSheet open={login} onOpenChange={setLogin} title={t("Entra para activar la estrategia")} body={t("Al entrar volverás al reparto Bitcoin + TRUMP con una cotización nueva.")} />
   </ActionSheetContent></Dialog>;
 }

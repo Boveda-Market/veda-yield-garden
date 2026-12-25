@@ -7,6 +7,7 @@ import { HostedSession } from "@/components/session-host";
 import { GiftClaimCard, GiftClaimReceipt } from "@/components/gift-claim-card";
 import { Button } from "@/components/ui/button";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
+import { ActivationSheet, useActivationGate } from "@/components/advanced-activation";
 import { useT } from "@/lib/i18n";
 import {
   activateGift,
@@ -79,6 +80,8 @@ function ClaimFlow() {
     confirmDeposit = useServerFn(pilotDepositStatus);
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState<"idle" | GiftActivationPhase>("idle");
+  const activation = useActivationGate();
+  const [activating, setActivating] = useState(false);
   const [journal, setJournal] = useState<GiftActivationJournal | null>(null);
   const [running, setRunning] = useState(false);
   const runningRef = useRef(false);
@@ -222,6 +225,8 @@ function ClaimFlow() {
   }
 
   async function activate() {
+    // Opening the vault is a deposit: own-wallet accounts activate first. Receiving the gift and a deposit already sent never wait on this.
+    if (!journal?.depositSignature && activation.open) { setActivating(true); return; }
     if (!journal?.claimConfirmed || runningRef.current || session.tradeBlock) return;
     if (gift?.state === "claimed" && (recovery?.key !== recoveryKey || !recovery?.allowed)) return;
     runningRef.current = true;
@@ -318,7 +323,8 @@ function ClaimFlow() {
     !session.tradeBlock &&
     !running &&
     !uncertain;
-  return (
+  return (<>
+    {activating && <ActivationSheet onDone={() => { activation.done(); setActivating(false); }} onClose={() => setActivating(false)} />}
     <GiftClaimCard
       gift={shownGift}
       authenticated={session.authenticated}
@@ -341,5 +347,5 @@ function ClaimFlow() {
       onActivate={() => void activate()}
       onWallet={() => void navigate({ to: "/wallet" })}
     />
-  );
+  </>);
 }

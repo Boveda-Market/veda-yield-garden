@@ -14,6 +14,8 @@ const mock = vi.hoisted(() => ({
   deposit: vi.fn(),
   status: vi.fn(),
 }));
+// Google/email accounts in these flows never see the own-wallet activation card.
+vi.mock("@/components/advanced-activation", () => ({ ActivationSheet: () => null, useActivationGate: () => ({ open: false, done: () => {} }) }));
 vi.mock("@tanstack/react-router", () => ({
   ClientOnly: ({ children }: { children: ReactNode }) => children,
   Link: ({ children }: { children: ReactNode }) => children,

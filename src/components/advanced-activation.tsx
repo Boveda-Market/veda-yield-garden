@@ -27,7 +27,7 @@ function Step({ n, done, icon, title, why, children }: { n: number; done: boolea
 }
 
 /** Own-wallet accounts: connect the key (Autopilot needs it) and link an email once, before the first deposit. Render inside a Dialog. */
-export function AdvancedActivation({ onDone, onCancel, doneLabel }: { onDone: () => void; onCancel: () => void; doneLabel?: string }) {
+export function AdvancedActivation({ onDone, onCancel, doneLabel, onLinkEmail }: { onDone: () => void; onCancel: () => void; doneLabel?: string; onLinkEmail?: () => void }) {
   const session = useBovedaSession();
   const en = useI18n().lang === "en";
   const setup = session.advancedSetup;
@@ -42,7 +42,7 @@ export function AdvancedActivation({ onDone, onCancel, doneLabel }: { onDone: ()
         <AdvancedAutopilot />
       </Step>
       <Step n={2} done={emailDone} icon={<Mail size={15} className="shrink-0" aria-hidden />} title={en ? "Link your email" : "Vincula tu email"} why={emailDone ? session.security?.email ?? (en ? "Email linked." : "Email vinculado.") : en ? "So you can recover your account and sign in from your phone with the same wallet." : "Para recuperar tu cuenta y entrar también desde tu celular con la misma billetera."}>
-        {!emailDone && <Button variant={keyDone ? "default" : "outline"} className="min-h-11 w-full" disabled={!keyDone || !session.security} onClick={() => session.security?.linkEmail()}>{keyDone ? (en ? "Link my email" : "Vincular mi email") : (en ? "Connect the key first" : "Primero conecta la llave")}</Button>}
+        {!emailDone && <Button variant={keyDone ? "default" : "outline"} className="min-h-11 w-full" disabled={!keyDone || !session.security} onClick={() => { onLinkEmail?.(); session.security?.linkEmail(); }}>{keyDone ? (en ? "Link my email" : "Vincular mi email") : (en ? "Connect the key first" : "Primero conecta la llave")}</Button>}
         {!emailDone && session.security?.message && <p role="status" className="text-xs text-muted-foreground">{session.security.message}</p>}
       </Step>
     </ol>
@@ -52,6 +52,24 @@ export function AdvancedActivation({ onDone, onCancel, doneLabel }: { onDone: ()
       {!complete && <Button variant="ghost" onClick={onCancel}>{en ? "Not now" : "Ahora no"}</Button>}
     </div>
   </div>;
+}
+
+/**
+ * The activation card as its own sheet. While the secure email window is open the sheet stops trapping focus and ignores
+ * taps outside it, so the code can be typed there and the card underneath stays open; ✕ and «Ahora no» still close it.
+ */
+export function ActivationSheet({ onDone, onClose, doneLabel }: { onDone: () => void; onClose: () => void; doneLabel?: string }) {
+  const session = useBovedaSession();
+  const en = useI18n().lang === "en";
+  const [linking, setLinking] = useState(false);
+  const needsEmail = session.advancedSetup?.needsEmail !== false;
+  const message = session.security?.message;
+  useEffect(() => { if (!needsEmail || message) setLinking(false); }, [needsEmail, message]);
+  return <Dialog open modal={!linking} onOpenChange={(open) => { if (!open) onClose(); }}>
+    <ActionSheetContent closeLabel={en ? "Close" : "Cerrar"} onInteractOutside={(event) => { if (linking) event.preventDefault(); }}>
+      <AdvancedActivation onDone={onDone} onCancel={onClose} onLinkEmail={() => setLinking(true)} {...(doneLabel ? { doneLabel } : {})} />
+    </ActionSheetContent>
+  </Dialog>;
 }
 
 /** Billetera reminder for own-wallet accounts that have not finished activating; hidden for everyone else. */
@@ -67,6 +85,6 @@ export function AdvancedActivationCard() {
       <p className="mt-1 text-sm leading-5 text-muted-foreground">{en ? "Two steps, once: connect your wallet's key and link your email. Meanwhile you can explore and withdraw." : "Dos pasos, una sola vez: conecta la llave de tu billetera y vincula tu email. Mientras tanto puedes explorar y retirar."}</p></div>
     <div className="flex flex-wrap gap-2">{chip(!!setup && !setup.needsKey, en ? "1 · Key" : "1 · Llave")}{chip(!!setup && !setup.needsEmail, en ? "2 · Email" : "2 · Email")}</div>
     <Button className="min-h-11 w-full" onClick={() => setOpen(true)}>{en ? "Activate now" : "Activar ahora"}</Button>
-    <Dialog open={open} onOpenChange={setOpen}><ActionSheetContent closeLabel={en ? "Close" : "Cerrar"}><AdvancedActivation onDone={() => setOpen(false)} onCancel={() => setOpen(false)} doneLabel={en ? "Done" : "Listo"} /></ActionSheetContent></Dialog>
+    {open && <ActivationSheet onDone={() => setOpen(false)} onClose={() => setOpen(false)} doneLabel={en ? "Done" : "Listo"} />}
   </section>;
 }

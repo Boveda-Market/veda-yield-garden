@@ -229,9 +229,9 @@ function SessionBridge({ children }: { children: ReactNode }) {
   };
   // Signing out also releases the browser extension, so the next wallet sign-in can pick a different address.
   const releaseExtensions = useCallback(async () => {
-    const own = new Set(user?.linkedAccounts.filter((a) => a.type === "wallet" && (a.walletClientType === "privy" || a.walletClientType === "privy-v2")).map((a) => (a as { address: string }).address));
-    await Promise.all(wallets.filter((w) => !own.has(w.address)).map((w) => w.disconnect().catch(() => undefined)));
-  }, [wallets, user?.linkedAccounts]);
+    // Every connected signer: an own wallet whose key was connected shares its address with the protected copy, so none can be told apart by address.
+    await Promise.all(wallets.map((w) => Promise.resolve().then(() => w.disconnect()).catch(() => undefined)));
+  }, [wallets]);
   const doLogout = useCallback(async (options?: { throwOnError?: boolean }) => { try { await queryClient.cancelQueries(); queryClient.clear(); await releaseExtensions(); await logout(); if (user?.id) { try { sessionStorage.removeItem(`boveda:advanced-logins:${user.id}`); } catch { /* display preference only */ } } setError(null); } catch { const message = t("No se pudo cerrar sesión. Inténtalo de nuevo."); setError(message); if (options?.throwOnError) throw new Error(message); } }, [queryClient, logout, releaseExtensions, user?.id, t]);
   // «Cambiar billetera»: sign out first, then open the wallet sign-in once the old session is really gone.
   const [reopenWallet, setReopenWallet] = useState(false);
