@@ -11,7 +11,7 @@ function Body({ en }: { en: boolean }) {
     <div className="rounded-2xl border border-primary/30 bg-primary/10 p-5">
       <h2>{text("La respuesta corta", "The short answer")}</h2>
       <p>{text("Doble o Nada refleja en tiempo real los mercados binarios Sube/Baja de Polymarket (vía Jupiter Prediction API). Cada entrada es una orden no custodial firmada solo por tu billetera, sin que Bóveda actúe como contraparte; la liquidación compara el precio de referencia Chainlink TWAP de cierre frente al de apertura según las reglas del mercado, no la probabilidad implícita en pantalla.", "Double or Nothing mirrors Polymarket’s binary Up/Down markets in real time (via the Jupiter Prediction API). Each entry is a non-custodial order signed solely by your wallet—never against Bóveda as counterparty. Settlement compares the closing vs. opening Chainlink TWAP reference price under the market’s rules, not the implied probability shown on screen.")}</p>
-      <p className="mt-2 text-xs">{text("Puedes mirar sin registrarte. Participar implica riesgo de perder todo el monto.", "You can watch without signing up. Taking part risks losing your entire stake.")}</p>
+      <p className="mt-2 text-xs">{text("Puedes mirar sin registrarte. Participar implica riesgo de perder todo el monto.", "")}</p>
     </div>
     <DobleGuideBanner context="article" />
     <h2>{text("Cómo funciona Polymarket dentro de Bóveda", "How Polymarket works inside Bóveda")}</h2>
