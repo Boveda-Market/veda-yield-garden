@@ -239,7 +239,7 @@ function Dashboard({
         sessionStorage.removeItem("boveda:passkey-auto");
       } catch {}
       await session.logout();
-      window.location.replace("/");
+      window.location.replace(lang === "en" ? "/en/sign-in" : "/acceso");
     })();
   const user = guest
     ? t("Invitado")

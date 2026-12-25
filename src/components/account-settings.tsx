@@ -1,4 +1,4 @@
-import { useT } from "@/lib/i18n";
+import { useT, useI18n } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
@@ -27,6 +27,7 @@ const card = "rounded-2xl border border-border bg-card p-6";
 
 export function AccountSettings() {
   const t = useT();
+  const { lang } = useI18n();
   const session = useBovedaSession();
   const load = useServerFn(getAccountProfile);
   const save = useServerFn(saveAccountProfile);
@@ -153,6 +154,6 @@ export function AccountSettings() {
       <p className="mt-3 text-xs text-muted-foreground">Bóveda Strategic Solutions</p>
     </div>
 
-    <Button variant="outline" className="w-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => void (async () => { try { sessionStorage.removeItem("boveda:passkey-auto"); } catch {} await session.logout(); window.location.assign("/"); })()}><LogOut size={16} />{t("Cerrar sesión")}</Button>
+    <Button variant="outline" className="w-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => void (async () => { try { sessionStorage.removeItem("boveda:passkey-auto"); } catch {} await session.logout(); window.location.replace(lang === "en" ? "/en/sign-in" : "/acceso"); })()}><LogOut size={16} />{t("Cerrar sesión")}</Button>
   </section>;
 }
