@@ -23,6 +23,7 @@ vi.mock("@/lib/incoming-deposit.functions", () => ({
 vi.mock("@/components/telegram-alerts", () => ({ TelegramAlerts: () => null }));
 
 import { BuyUsdc } from "@/components/buy-usdc";
+import { peekResumePlay } from "@/lib/resume-deposit";
 import { FirstDepositSteps } from "@/components/first-deposit-steps";
 import { startCoinbaseBuy } from "@/lib/coinbase-offramp.functions";
 import { getRealWallet } from "@/lib/solana.functions";
@@ -141,6 +142,19 @@ describe("deposit USDC sheet", () => {
     fireEvent.click(screen.getByRole("button", { name: /Depositar USDC/ }));
     fireEvent.click(screen.getByRole("button", { name: /^Coinbase.*Recomendado/ }));
     await waitFor(() => expect(navigation).toHaveBeenCalledExactlyOnceWith("https://pay.coinbase.com/test-buy"));
+    expect(window.open).not.toHaveBeenCalled();
+  });
+  it("opens only Coinbase for a guided play and saves amount, baseline and new-side return", async () => {
+    localStorage.clear();
+    vi.mocked(getRealWallet).mockResolvedValueOnce({ success: true, data: { sol: "0", usdc: "2" } } as Awaited<ReturnType<typeof getRealWallet>>);
+    vi.mocked(startCoinbaseBuy).mockClear();
+    vi.mocked(startCoinbaseBuy).mockResolvedValueOnce({ success: true, url: "https://pay.coinbase.com/test-play" });
+    render(<BuyUsdc coinbaseOnly label="Comprar USDC con Coinbase" fundingTotalMicro={20_500_000n} resumePlay={{ market: "BTC", window: "5m", side: "up", amount: "20", chooseNewSide: true, followLiveRound: true }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Comprar USDC con Coinbase" }));
+    await waitFor(() => expect(navigation).toHaveBeenCalledWith("https://pay.coinbase.com/test-play"));
+    expect(startCoinbaseBuy).toHaveBeenCalledWith({ data: { wallet: "W1", asset: "USDC", origin: window.location.origin, amountUsd: 18.5 } });
+    expect(peekResumePlay()).toMatchObject({ amount: "20", baseline: "2000000", chooseNewSide: true });
+    expect(screen.queryByRole("dialog")).toBeNull(); expect(screen.queryByText(/MoonPay/)).toBeNull();
     expect(window.open).not.toHaveBeenCalled();
   });
   it("puts Coinbase first and marked recommended, with the transfer option below", () => {

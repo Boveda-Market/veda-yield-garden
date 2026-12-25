@@ -3,9 +3,10 @@ import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { lazyWithReload } from "@/lib/lazy-reload";
 import { BovedaSessionContext } from "@/hooks/use-boveda-session";
 import { requestSessionEngine, useHostedSession, useSessionEngineWanted } from "@/lib/session-host";
-import { PENDING_PLAY_CHANGED, peekPendingPlay } from "@/lib/resume-deposit";
+import { PENDING_PLAY_CHANGED, peekPendingPlay, peekResumePlay } from "@/lib/resume-deposit";
 
 const PrivyAccess = lazyWithReload(() => import("./privy-access"));
+const FirstPlayFunding = lazyWithReload(() => import("./first-play-journey").then((m) => ({ default: m.FirstPlayFunding })));
 
 /** Mounted once in the root: loads the secure-access engine the first time a screen needs it and never unmounts it. */
 export function SessionEngineHost() {
@@ -27,9 +28,12 @@ export function PendingPlayReturn() {
     return () => { window.removeEventListener(PENDING_PLAY_CHANGED, changed); window.removeEventListener("pageshow", changed); };
   }, []);
   useEffect(() => {
-    if (pathname === "/mercados" || !session?.authenticated || !session.ready || !peekPendingPlay()) return;
+    const pending = peekPendingPlay();
+    if (pathname === "/mercados" || !session?.authenticated || !session.ready || !pending || pending.entryJourney === true) return;
     void navigate({ to: "/mercados", replace: true });
   }, [pathname, session?.authenticated, session?.ready, revision, navigate]);
+  const pending = peekPendingPlay();
+  if (session?.authenticated && session.ready && pending?.entryJourney === true && !peekResumePlay()) return <HostedSession fallback={null}><Suspense fallback={null}><FirstPlayFunding draft={pending} /></Suspense></HostedSession>;
   return null;
 }
 

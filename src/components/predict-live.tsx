@@ -29,14 +29,14 @@ import { useAffiliateReport } from "@/hooks/use-affiliate-report";
 import { ActionSuccess } from "@/components/action-success";
 import { FlowSteps, WorkingLine } from "@/components/move-steps";
 import { FundsKeptCard } from "@/components/funds-kept-card";
-import { clearPendingPlay, clearResumePlay, peekPendingPlay, peekResumePlay, resumePlayRoundId, savePendingPlay } from "@/lib/resume-deposit";
+import { PENDING_PLAY_CHANGED, clearPendingPlay, clearResumePlay, peekPendingPlay, peekResumePlay, resumePlayRoundId, savePendingPlay } from "@/lib/resume-deposit";
 import { LoginSheet } from "@/components/login-nudge";
 import { DetailsToggle } from "@/components/ui/details-toggle";
 
 const usdc = (micro: string | bigint | null) => micro === null ? "—" : (Number(micro) / 1e6).toFixed(2);
 const fromB64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const dismissedLost = (wallet: string) => { try { const v = JSON.parse(localStorage.getItem(`boveda:predict-lost-seen:${wallet}`) ?? "[]"); return new Set<string>(Array.isArray(v) ? v : []); } catch { return new Set<string>(); } };
-const QUICK = [5, 10, 25, 50];
+const QUICK = [5, 10, 20, 50];
 const toB64 = (b: Uint8Array) => btoa(Array.from(b, (x) => String.fromCharCode(x)).join(""));
 
 /** Order ticket for the selected live Up/Down round. Wallet USDC only; Bóveda Market is never the counterparty. */
@@ -117,6 +117,12 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
   if (short) wasShort.current = true;
   // Back from Coinbase: reopen the same play (side + amount) on the round open right now; the live quote refreshes on its own.
   const resumedPlay = useRef(false);
+  const [pendingVersion, setPendingVersion] = useState(0);
+  useEffect(() => {
+    const changed = () => setPendingVersion((v) => v + 1);
+    window.addEventListener(PENDING_PLAY_CHANGED, changed);
+    return () => window.removeEventListener(PENDING_PLAY_CHANGED, changed);
+  }, []);
   // Round the open ticket was picked on: if it closes (during a top-up, sign-in or on screen) the person chooses what to do.
   const pickedRound = useRef<string | null>(null);
   const keepPlay = side && lastRound.current ? { market: lastRound.current.asset, window: lastRound.current.window, side, amount, roundId: pickedRound.current ?? lastRound.current.marketId, followLiveRound: true } : null;
@@ -130,13 +136,13 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
     if (resumedPlay.current || !session.authenticated || !wallet || !round || side || Date.now() < round.openTime * 1000 || Date.now() >= round.closeTime * 1000) return;
     const back = peekResumePlay();
     const p = back ?? peekPendingPlay();
-    if (!p || p.market !== round.asset || p.window !== round.window) return;
+    if (!p || p.entryJourney === true || p.market !== round.asset || p.window !== round.window) return;
     // Taken once: the open ticket now holds it, so Billetera never sends the person here again for the same play.
     resumedPlay.current = true; if (back) wasShort.current = true;
     clearResumePlay(); clearPendingPlay();
     pickedRound.current = resumePlayRoundId(p, round.marketId);
-    setAmount(p.amount); setSide(p.side);
-  }, [session.authenticated, wallet, round?.marketId, round?.asset, round?.window]); // eslint-disable-line react-hooks/exhaustive-deps
+    setAmount(p.amount); if (p.chooseNewSide !== true) setSide(p.side);
+  }, [session.authenticated, wallet, round?.marketId, round?.asset, round?.window, pendingVersion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fast follow-up refreshes after a signed order so balances and cards update in about a second.
   const sync = () => { for (const ms of [600, 1500, 4000]) setTimeout(() => { void refresh(); void loadBalance(); for (const k of ["predict-positions", "my-wallet", "my-wallet-tokens"]) void qc.invalidateQueries({ queryKey: [k, wallet] }); }, ms); };

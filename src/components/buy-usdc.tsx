@@ -27,7 +27,7 @@ type Receipt = { added: bigint; total: bigint };
 const usdc = (v: bigint) => (Number(v) / 1e6).toFixed(2);
 
 /** One "Add funds" button: users with network reserve buy USDC directly; others get the starter card purchase (auto-activated by StartGuide). */
-export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, resume, resumePlay, label, onFinished, disabled = false }: { disabled?: boolean; onFinished?: () => void; label?: string; resume?: Omit<ResumeDeposit, "at" | "baseline">; resumePlay?: Omit<ResumePlay, "at" | "baseline">; className?: string; only?: "SOL" | "USDC"; auto?: number; hot?: boolean; needMicro?: bigint | undefined; fundingTotalMicro?: bigint | undefined }) {
+export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, resume, resumePlay, label, onFinished, disabled = false, coinbaseOnly = false }: { coinbaseOnly?: boolean; disabled?: boolean; onFinished?: () => void; label?: string; resume?: Omit<ResumeDeposit, "at" | "baseline">; resumePlay?: Omit<ResumePlay, "at" | "baseline">; className?: string; only?: "SOL" | "USDC"; auto?: number; hot?: boolean; needMicro?: bigint | undefined; fundingTotalMicro?: bigint | undefined }) {
   const t = useT();
   const navigate = useNavigate();
   const [transferring, setTransferring] = useState(false);
@@ -60,7 +60,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
     if (!r.success) throw new Error(r.error);
     return { sol: decimalToUnits(r.data.sol, 9) ?? 0n, usdc: decimalToUnits(r.data.usdc, 6) ?? 0n };
   }
-  function add() { setError(null); setReceipt(null); setTransferring(false); setCashIn(false); setChoosing(true); }
+  function add() { setError(null); setReceipt(null); setTransferring(false); setCashIn(false); if (coinbaseOnly) void pay("coinbase"); else setChoosing(true); }
   async function rememberTransfer() {
     const before = await balances();
     if (resume) saveResumeDeposit({ ...resume, baseline: before.usdc.toString() });
@@ -80,7 +80,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
         if (resume) saveResumeDeposit({ ...resume, baseline: before.usdc.toString() });
         if (resumePlay) saveResumePlay({ ...resumePlay, baseline: before.usdc.toString() });
         // Always USDC in US dollars (never SOL); the network reserve refills from USDC.
-        const buyMicro = fundingTotalMicro != null ? depositFunding(fundingTotalMicro, 0n, before.usdc).buy : needMicro;
+        const buyMicro = fundingTotalMicro != null ? (coinbaseOnly ? (fundingTotalMicro > before.usdc ? fundingTotalMicro - before.usdc : 0n) : depositFunding(fundingTotalMicro, 0n, before.usdc).buy) : needMicro;
         if (buyMicro != null && buyMicro > 5_000_000_000n) throw new Error(t("El monto sugerido supera el máximo de Coinbase. Reduce el monto del depósito."));
         const r = await cbBuy({ data: { wallet: address ?? "", asset: "USDC", origin: window.location.origin, ...(buyMicro && buyMicro > 0n ? { amountUsd: Number(buyMicro) / 1e6 } : {}) } });
         if (!mountedRef.current) return;

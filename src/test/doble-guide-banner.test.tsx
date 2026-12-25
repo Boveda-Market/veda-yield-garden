@@ -57,7 +57,12 @@ describe("interactive guide round", () => {
 
   it.each(["up", "down"] as const)("preserves %s, BTC 5 min and $5 before visitor access", (side) => {
     view(); fireEvent.click(screen.getByRole("button", { name: side === "up" ? "Elegir Sube" : "Elegir Baja" }));
-    expect(peekPendingPlay()).toMatchObject({ market: "BTC", window: "5m", side, amount: "5", roundId: "POLY-123", followLiveRound: true });
+    expect(screen.getByRole("heading", { name: "Vamos a preparar tu primera jugada" })).toBeVisible();
+    expect(peekPendingPlay()).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
+    expect(screen.getByLabelText("Monto de la jugada ($)")).toHaveValue("5");
+    fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    expect(peekPendingPlay()).toMatchObject({ market: "BTC", window: "5m", side, amount: "5", followLiveRound: true, entryJourney: true, chooseNewSide: true });
     expect(screen.getByRole("dialog")).toBeVisible(); expect(state.request).toHaveBeenCalled(); expect(state.navigate).not.toHaveBeenCalled();
   });
   it("continues to the normal ticket after verified access", () => {

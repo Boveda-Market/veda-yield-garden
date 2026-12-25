@@ -1,3 +1,9 @@
+## Primera jugada guiada desde el blog
+- [x] Sofía, monto editable con botones $5/$10/$20/$50 y vista previa viva, antes del acceso compartido.
+- [x] Continuar tras Google/email con compra solo Coinbase, conservando monto y reserva real; regresar para elegir una jugada nueva.
+- [x] 82 pruebas aprobadas; Sofía → $20 → acceso ES/EN en 393/1280 px verificado con ronda ilustrativa. Revisión independiente sin hallazgos críticos o altos. Sin compras ni firmas reales.
+- [ ] Google y compra Coinbase reales: requieren publicación y el dispositivo del usuario.
+
 ## Entrada desde Doble o Nada
 - [x] Conservar la elección en un borrador de 30 minutos tras Google/email y pasar a la sección sin esperar la billetera en el blog; acceso directo Google/email sin pantalla intermedia.
 - [x] Abrir la revisión normal con $5 en la ronda actual al volver de registro o fondeo; mantener la autorización y los límites, incluyendo la reserva faltante en Comprar USDC.

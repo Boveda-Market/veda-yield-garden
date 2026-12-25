@@ -6,8 +6,7 @@ import { useLiveRounds } from "@/lib/predict-rounds-query";
 import { useLivePrices } from "@/hooks/use-live-price";
 import { usePriceToBeatInfo } from "@/hooks/use-price-to-beat";
 import { requestSessionEngine, useHostedSession } from "@/lib/session-host";
-import { HostedSession } from "@/components/session-host";
-import { LoginSheet } from "@/components/login-nudge";
+import { FirstPlayJourney } from "@/components/first-play-journey";
 import { peekPendingPlay, savePendingPlay } from "@/lib/resume-deposit";
 import { MarketWait } from "@/components/market-wait";
 import { OddsDuel, type OddsPoint } from "@/components/price-chart";
@@ -26,6 +25,7 @@ export function DobleGuideBanner({ context = "guide" }: { context?: "guide" | "a
   const [paused, setPaused] = useState(false);
   const [now, setNow] = useState(0);
   const [askLogin, setAskLogin] = useState(false);
+  const [firstSide, setFirstSide] = useState<PredictSide>("up");
   const query = useLiveRounds(!paused);
   const prices = useLivePrices();
   const [displayPrice, setDisplayPrice] = useState<number>();
@@ -52,9 +52,9 @@ export function DobleGuideBanner({ context = "guide" }: { context?: "guide" | "a
     if (!playable || !round || Date.now() >= round.closeTime * 1000 || Date.now() - query.dataUpdatedAt >= 15_000) return;
     const price = side === "up" ? round.upPrice : round.downPrice;
     if (!validPrice(price)) return;
+    if (!session?.authenticated) { setFirstSide(side); setAskLogin(true); return; }
     savePendingPlay({ market: "BTC", window: "5m", side, amount: String(PREDICT_MIN_USDC), roundId: round.marketId, followLiveRound: true });
     requestSessionEngine();
-    if (!session?.authenticated) setAskLogin(true);
   };
   return <section aria-label={t("Ronda BTC 5 min")} className="mt-4 rounded-xl border border-bolt-neon/40 bg-hot-surface p-3 leading-normal text-hot-foreground sm:p-4">
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
@@ -78,7 +78,7 @@ export function DobleGuideBanner({ context = "guide" }: { context?: "guide" | "a
       <Link to="/mercados" className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-bolt-neon">{t("Ver rondas en vivo")}<ArrowRight size={13} aria-hidden /></Link>
       <Link to={context === "article" ? (lang === "en" ? "/en/guides/prediction-markets" : "/guias/mercados-de-prediccion") : (lang === "en" ? "/en/blog/double-or-nothing-who-decides-result" : "/blog/doble-o-nada-quien-decide-resultado")} className="inline-flex min-h-11 items-center text-xs text-hot-foreground! underline underline-offset-4">{context === "article" ? (lang === "en" ? "Full guide" : "Guía completa") : t("Cómo se decide")}</Link>
     </div>
-    {askLogin && <HostedSession fallback={<p role="status" className="relative mt-2 text-sm">{t("Preparando acceso…")}</p>}><LoginSheet directAccess open={askLogin} onOpenChange={setAskLogin} title={t("Entra para confirmar tu jugada")} body={t("Al entrar te traemos de vuelta a esta jugada, lista para confirmar.")} /></HostedSession>}
+    {askLogin && <FirstPlayJourney side={firstSide} round={round ?? null} fresh={fresh} onClose={() => setAskLogin(false)} />}
   </section>;
 }
 

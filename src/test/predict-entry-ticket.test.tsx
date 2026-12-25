@@ -75,6 +75,24 @@ describe("normal first-play ticket", () => {
     savePendingPlay(draft); view();
     await waitFor(() => expect(mock.sheet).toHaveBeenLastCalledWith(expect.objectContaining({ needMicro: 5_500_000n, resumePlay: expect.objectContaining({ market: "BTC", window: "5m", side: "down", amount: "5", followLiveRound: true }) })));
   });
+  it("returns from Coinbase with the chosen amount but no selected side or automatic quote", async () => {
+    saveResumePlay({ ...draft, amount: "20", baseline: "0", chooseNewSide: true }); mock.usdc = "25"; view();
+    await waitFor(() => expect(screen.getByRole("button", { name: "$20" })).toHaveAttribute("aria-pressed", "true"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(mock.prepare).not.toHaveBeenCalled(); expect(mock.execute).not.toHaveBeenCalled();
+    expect(mock.session.signOnly).not.toHaveBeenCalled(); expect(peekPendingPlay()).toBeNull();
+  });
+  it("does not consume the account-and-Coinbase journey before funding", () => {
+    savePendingPlay({ ...draft, entryJourney: true, chooseNewSide: true }); view();
+    expect(peekPendingPlay()?.entryJourney).toBe(true);
+    expect(screen.queryByRole("dialog")).toBeNull(); expect(mock.prepare).not.toHaveBeenCalled();
+  });
+  it("accepts a new-side amount when funding finishes on the already mounted rounds page", async () => {
+    savePendingPlay({ ...draft, entryJourney: true, chooseNewSide: true }); view();
+    savePendingPlay({ ...draft, amount: "20", chooseNewSide: true });
+    await waitFor(() => expect(screen.getByRole("button", { name: "$20" })).toHaveAttribute("aria-pressed", "true"));
+    expect(peekPendingPlay()).toBeNull(); expect(screen.queryByRole("dialog")).toBeNull(); expect(mock.prepare).not.toHaveBeenCalled();
+  });
   it("keeps the closed-round warning for a previously exact-round ticket", async () => {
     savePendingPlay({ ...draft, followLiveRound: false }); view();
     expect(await screen.findByRole("heading", { name: /La ronda que elegiste ya cerró/ })).toBeVisible();
