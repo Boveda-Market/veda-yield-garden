@@ -9,7 +9,7 @@ function Body({ en }: { en: boolean }) {
   return <>
     <div className="rounded-2xl border border-primary/30 bg-primary/10 p-5">
       <h2>{text("La respuesta corta", "The short answer")}</h2>
-      <p>{text("No: Bóveda Market no decide si ganas. Doble o Nada muestra rondas de Sube o Baja de Polymarket a través de Jupiter. El resultado depende de las reglas de la ronda y su precio de referencia, no de una decisión de Bóveda ni del porcentaje que aparece junto a cada lado.", " Double or Nothing shows Polymarket Up or Down rounds through Jupiter. The result follows the round’s rules and reference price")}</p>
+      <p>{text("Doble o Nada funciona como un espejo en vivo de Polymarket: nuestros servidores muestran las rondas de Sube o Baja y sus resultados en tiempo real. El resultado depende de las reglas de la ronda y su precio de referencia.", "Double or Nothing works as a live mirror of Polymarket: our servers display its Up or Down rounds and results in real time. The result follows the round’s rules and reference price.")}</p>
       <Link to="/mercados" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">{text("Ver rondas en vivo", "View live rounds")}</Link>
       <p className="mt-2 text-xs">{text("Puedes mirar sin registrarte. Participar implica riesgo de perder todo el monto.", "You can watch without signing up. Taking part risks losing your entire stake.")}</p>
     </div>
