@@ -9,8 +9,9 @@ import { requestSessionEngine, useHostedSession } from "@/lib/session-host";
 import { HostedSession } from "@/components/session-host";
 import { LoginSheet } from "@/components/login-nudge";
 import { peekPendingPlay, savePendingPlay } from "@/lib/resume-deposit";
+import { MarketWait } from "@/components/market-wait";
 import { OddsDuel, type OddsPoint } from "@/components/price-chart";
-import type { PredictSide } from "@/lib/predict";
+import { canPlayRound, displayPredictPrice, roundWaitMessage, type PredictSide } from "@/lib/predict";
 
 const live = <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-bolt-neon" />;
 
@@ -46,7 +47,9 @@ export function DobleGuideBanner({ context = "guide" }: { context?: "guide" | "a
   const round = query.data?.find((r) => r.asset === "BTC" && r.window === "5m" && r.openTime * 1000 <= now && r.closeTime * 1000 > now);
   const ptb = usePriceToBeatInfo(!paused && round ? "BTC" : null, !paused && round ? "5m" : null, !paused ? round?.openTime ?? null : null);
   const active = fresh && !!round;
-  const seconds = active ? Math.max(0, Math.ceil(round.closeTime - now / 1000)) : null;
+  const playable = active && canPlayRound(round);
+  const waiting = roundWaitMessage(round, fresh, query.dataUpdatedAt > 0);
+  const seconds = round ? Math.max(0, Math.ceil(round.closeTime - now / 1000)) : null;
   const clock = seconds === null ? "—:—" : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   useEffect(() => {
     if (!picked || !session?.authenticated || !session.walletAddress || navigated.current) return;
@@ -54,7 +57,7 @@ export function DobleGuideBanner({ context = "guide" }: { context?: "guide" | "a
     void navigate({ to: "/mercados" });
   }, [picked, session?.authenticated, session?.walletAddress, navigate]);
   const choose = (side: PredictSide) => {
-    if (!active || !round || Date.now() >= round.closeTime * 1000 || Date.now() - query.dataUpdatedAt >= 15_000) return;
+    if (!playable || !round || Date.now() >= round.closeTime * 1000 || Date.now() - query.dataUpdatedAt >= 15_000) return;
     const price = side === "up" ? round.upPrice : round.downPrice;
     if (!validPrice(price)) return;
     savePendingPlay({ market: "BTC", window: "5m", side, amount: "10", roundId: round.marketId });
@@ -73,10 +76,10 @@ export function DobleGuideBanner({ context = "guide" }: { context?: "guide" | "a
       <div>{t("Precio a batir")}<strong className="ml-1 inline-block font-semibold tabular-nums text-bolt!">{dollars(active ? ptb?.price : undefined)}</strong></div>
       <div>{t("Precio actual")}<strong className="ml-1 inline-block font-semibold tabular-nums text-hot-foreground!">{dollars(active ? displayPrice : undefined)}</strong></div>
     </div>
-    <GuideDuel key={round?.marketId ?? "waiting"} active={active} up={round?.upPrice} down={round?.downPrice} />
+    <GuideDuel key={round?.marketId ?? "waiting"} waiting={waiting} playable={playable} paused={paused} active={active} up={round?.upPrice} down={round?.downPrice} />
     <div className="mt-2 grid grid-cols-2 gap-2">
-      <button type="button" aria-label={t("Elegir Sube")} disabled={!active || !validPrice(round?.upPrice)} onClick={() => choose("up")} className="min-h-11 rounded-lg border border-bolt-neon/60 bg-bolt-neon/10 px-2 py-2 text-center font-display text-sm font-bold text-bolt-neon disabled:opacity-50">▲ {t("SUBE")} {active && validPrice(round?.upPrice) ? `${Math.round(round.upPrice * 100)}%` : "—"}<span className="block text-[11px] font-medium">{t("$10 → {p} si aciertas", { p: dollars(active && validPrice(round?.upPrice) ? 10 / round.upPrice : undefined) })}</span></button>
-      <button type="button" aria-label={t("Elegir Baja")} disabled={!active || !validPrice(round?.downPrice)} onClick={() => choose("down")} className="min-h-11 rounded-lg border border-destructive/60 bg-destructive/10 px-2 py-2 text-center font-display text-sm font-bold text-destructive disabled:opacity-50">▼ {t("BAJA")} {active && validPrice(round?.downPrice) ? `${Math.round(round.downPrice * 100)}%` : "—"}<span className="block text-[11px] font-medium">{t("$10 → {p} si aciertas", { p: dollars(active && validPrice(round?.downPrice) ? 10 / round.downPrice : undefined) })}</span></button>
+      <button type="button" aria-label={t("Elegir Sube")} disabled={!playable} onClick={() => choose("up")} className="min-h-11 rounded-lg border border-bolt-neon/60 bg-bolt-neon/10 px-2 py-2 text-center font-display text-sm font-bold text-bolt-neon disabled:opacity-50">▲ {t("SUBE")} {active && displayPredictPrice(round?.upPrice) ? `${Math.round(round.upPrice * 100)}%` : "—"}<span className="block text-[11px] font-medium">{t("$10 → {p} si aciertas", { p: dollars(active && validPrice(round?.upPrice) ? 10 / round.upPrice : undefined) })}</span></button>
+      <button type="button" aria-label={t("Elegir Baja")} disabled={!playable} onClick={() => choose("down")} className="min-h-11 rounded-lg border border-destructive/60 bg-destructive/10 px-2 py-2 text-center font-display text-sm font-bold text-destructive disabled:opacity-50">▼ {t("BAJA")} {active && displayPredictPrice(round?.downPrice) ? `${Math.round(round.downPrice * 100)}%` : "—"}<span className="block text-[11px] font-medium">{t("$10 → {p} si aciertas", { p: dollars(active && validPrice(round?.downPrice) ? 10 / round.downPrice : undefined) })}</span></button>
     </div>
     <p className="mt-2 text-[11px] leading-4 text-hot-muted">{t("Premio estimado, no ganancia neta.")}</p>
     <div className="mt-1 flex flex-wrap items-center gap-x-4">
@@ -88,14 +91,14 @@ export function DobleGuideBanner({ context = "guide" }: { context?: "guide" | "a
 }
 
 /** Observe only this round's real odds; pausing freezes the last observed duel. */
-function GuideDuel({ active, up, down }: { active: boolean; up: number | null | undefined; down: number | null | undefined }) {
+function GuideDuel({ active, up, down, waiting, paused, playable }: { playable: boolean; waiting: string; paused: boolean; active: boolean; up: number | null | undefined; down: number | null | undefined }) {
   const t = useT();
   const [observed, setObserved] = useState<{ series: OddsPoint[]; odds: { up: number; down: number } } | null>(null);
   useEffect(() => {
-    if (!active || !validPrice(up) || !validPrice(down)) return;
+    if (!active || !displayPredictPrice(up) || !displayPredictPrice(down) || up + down <= 0) return;
     setObserved((previous) => ({ series: [...(previous?.series ?? []), { t: Date.now(), up: up / (up + down) }].slice(-300), odds: { up, down } }));
   }, [active, up, down]);
   return <div className="mt-2 rounded-lg border border-hot-muted/15" aria-label={t("Duelo")}>
-    {observed ? <OddsDuel compact animate={active} series={observed.series} odds={observed.odds} /> : <div role="status" className="flex h-24 items-center justify-center text-xs text-hot-muted">{t("Cargando porcentajes del mercado…")}</div>}
+    {observed ? <><OddsDuel compact animate={active} series={observed.series} odds={observed.odds} />{!paused && !playable && <MarketWait text={waiting} className="px-2 pb-2 text-hot-muted" />}</> : <MarketWait text={paused ? "En pausa" : waiting} spinning={!paused} className="h-24 justify-center text-hot-muted" />}
   </div>;
 }

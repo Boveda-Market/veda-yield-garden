@@ -32,6 +32,28 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("interactive guide round", () => {
+  it.each([0.99, 1, 0])("keeps an extreme %s round visible with a clock but blocks both choices", (upPrice) => {
+    state.rounds = [{ ...round, upPrice, downPrice: 1 - upPrice }]; view();
+    expect(screen.getByRole("timer")).toHaveTextContent("4:50");
+    expect(screen.getByText("Esperando el cierre de la ronda…")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Elegir Sube" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Elegir Baja" })).toBeDisabled();
+  });
+  it("keeps the observed duel when a side loses its price", () => {
+    const v = view(); expect(screen.getByLabelText("Va ganando Baja")).toBeVisible();
+    state.rounds = [{ ...round, upPrice: null }];
+    v.rerender(<LanguageProvider forced="es"><DobleGuideBanner /></LanguageProvider>);
+    expect(screen.getByLabelText("Va ganando Baja")).toBeVisible();
+    expect(screen.getByText("Esperando el cierre de la ronda…")).toBeVisible();
+  });
+  it("distinguishes delayed data from the next round", () => {
+    state.at = NOW - 20_000; const v = view();
+    expect(screen.getByText("Actualizando porcentajes del mercado…")).toBeVisible();
+    state.at = NOW; state.rounds = [];
+    v.rerender(<LanguageProvider forced="es"><DobleGuideBanner /></LanguageProvider>);
+    expect(screen.getByText("Esperando la próxima ronda…")).toBeVisible();
+  });
+
   it.each(["up", "down"] as const)("preserves %s, BTC 5 min, $10 and the exact round before visitor access", (side) => {
     view(); fireEvent.click(screen.getByRole("button", { name: side === "up" ? "Elegir Sube" : "Elegir Baja" }));
     expect(peekPendingPlay()).toMatchObject({ market: "BTC", window: "5m", side, amount: "10", roundId: "POLY-123" });
@@ -67,7 +89,7 @@ describe("interactive guide round", () => {
   it("blocks a side without a usable price instead of inventing a payout", () => {
     state.rounds = [{ ...round, upPrice: null }]; view();
     expect(screen.getByRole("button", { name: "Elegir Sube" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Elegir Baja" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Elegir Baja" })).toBeDisabled();
   });
   it("uses real odds for the $10 estimated payout, not a fixed 2X", () => {
     view();

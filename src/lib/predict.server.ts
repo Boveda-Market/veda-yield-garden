@@ -1,5 +1,5 @@
 import { parsePastRound, type PastRound } from "@/lib/predict";
-import { MARKET_ID_RE, sellEstimate, assetOfTitle, windowOfDuration, windowOfSlug, windowOfTags, type LiveRound, type PredictPosition, type PredictQuote } from "@/lib/predict";
+import { MARKET_ID_RE, canPlayRound, readPredictPrice, sellEstimate, assetOfTitle, windowOfDuration, windowOfSlug, windowOfTags, type LiveRound, type PredictPosition, type PredictQuote } from "@/lib/predict";
 import { USDC_MINT } from "@/lib/wallet-actions";
 import { orderStateOf, refundsFromHistory, type PredictOrderState, type PredictRefund } from "@/lib/predict-refunds";
 
@@ -19,7 +19,7 @@ type PolyMarket = { marketId: string; status: string; title?: string; closeTime:
 type PolyRaw = { eventId: string; isActive?: boolean; tags?: string[]; beginAt?: string; volumeUsd?: string | number; metadata?: { title?: string; slug?: string }; markets?: PolyMarket[] };
 
 let cache: { at: number; rounds: LiveRound[] } | null = null;
-const pr = (v: unknown) => { const n = Number(v); return Number.isFinite(n) && n > 0 && n < 1e6 ? n / 1e6 : null; };
+const pr = readPredictPrice;
 
 /** Current BTC/ETH/SOL Up or Down rounds (5m, 15m, 4h) with real order-book prices; one per asset and window. */
 export async function listRounds(): Promise<LiveRound[]> {
@@ -29,7 +29,7 @@ export async function listRounds(): Promise<LiveRound[]> {
   // 4 h rounds carry no tag and never show up under filter=live: read the unfiltered crypto pages instead.
   paths.push("/events?provider=polymarket&category=crypto&includeMarkets=true&start=0&end=100");
   paths.push("/events?provider=polymarket&category=crypto&includeMarkets=true&start=100&end=200");
-  const pages = await Promise.all(paths.map((path) => jup<{ data: PolyRaw[] }>(path).catch(() => ({ data: [] as PolyRaw[] }))));
+  const pages = await Promise.all(paths.map((path) => jup<{ data: PolyRaw[] }>(path)));
   const best = new Map<string, LiveRound>();
   for (const e of pages.flatMap((p) => p.data ?? [])) {
     if (!e.eventId?.startsWith("POLY-") || e.isActive === false) continue;
@@ -43,7 +43,6 @@ export async function listRounds(): Promise<LiveRound[]> {
     if (!window) continue;
     const upPrice = pr(m.pricing?.buyYesPriceUsd);
     const downPrice = pr(d.pricing?.buyYesPriceUsd);
-    if (upPrice === null || downPrice === null || upPrice >= 1 || downPrice >= 1) continue;
     const r: LiveRound = { eventId: e.eventId, asset, window, openTime, closeTime, marketId: m.marketId, downMarketId: d.marketId, upPrice, downPrice, volume: Number(m.pricing?.volume ?? 0) };
     const k = `${asset}:${window}`, prev = best.get(k);
     if (!prev || r.closeTime < prev.closeTime || (r.closeTime === prev.closeTime && r.volume > prev.volume)) best.set(k, r);
@@ -75,7 +74,7 @@ type Build = { transaction: string | null; requiredSigners?: string[]; execution
 export async function buildBuy(heliusKey: string, d: { wallet: string; marketId: string; isYes: boolean; amount: bigint }) {
   const live = await listRounds();
   const round = live.find((r) => r.marketId === d.marketId);
-  if (!round) throw new Error("market not open");
+  if (!round || !canPlayRound(round)) throw new Error("market not open");
   // "Up" = YES on the Up market; "Down" = YES on the Down market (that is how the venue fills both sides).
   const marketId = d.isYes ? round.marketId : round.downMarketId;
   const b = await jup<Build>(`/orders`, { method: "POST", body: JSON.stringify({ ownerPubkey: d.wallet, marketId, isBuy: true, isYes: true, depositAmount: d.amount.toString(), depositMint: USDC_MINT }) });

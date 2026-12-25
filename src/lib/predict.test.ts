@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { MARKET_ID_RE, assetOfTitle, potentialProfit, validPredictAmount, windowOfDuration, windowOfSlug, windowOfTags } from "./predict";
+import { MARKET_ID_RE, canPlayRound, readPredictPrice, assetOfTitle, potentialProfit, validPredictAmount, windowOfDuration, windowOfSlug, windowOfTags } from "./predict";
 
 describe("live prediction rules", () => {
+  it("displays zero and one without treating missing prices as zero", () => {
+    expect(readPredictPrice(0)).toBe(0); expect(readPredictPrice("1000000")).toBe(1);
+    expect(readPredictPrice(990000)).toBe(0.99);
+    for (const value of [null, undefined, "", NaN, -1, 1000001]) expect(readPredictPrice(value)).toBeNull();
+  });
+  it("only allows new plays with two usable, non-extreme prices", () => {
+    expect(canPlayRound({ upPrice: 0.6, downPrice: 0.4 })).toBe(true);
+    for (const upPrice of [0, 0.01, 0.99, 1, null, NaN]) expect(canPlayRound({ upPrice, downPrice: 0.4 })).toBe(false);
+    expect(canPlayRound({ upPrice: 0.4, downPrice: null })).toBe(false);
+  });
   it("accepts 5 to 250 USDC only", () => {
     expect(validPredictAmount(4_999_999n)).toBe(false);
     expect(validPredictAmount(250_000_001n)).toBe(false);

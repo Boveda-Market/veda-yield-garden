@@ -7,7 +7,11 @@ export function useLiveRounds(enabled = true) {
   return useQuery({
     queryKey: ["predict-live-rounds"],
     enabled,
-    queryFn: async (): Promise<LiveRound[]> => (await getLiveRounds()).rounds,
+    queryFn: async (): Promise<LiveRound[]> => {
+      const r = await getLiveRounds();
+      if (!r.success) throw new Error("rounds unavailable");
+      return r.rounds;
+    },
     staleTime: 3_000, refetchInterval: 4_000, retry: 1,
   });
 }

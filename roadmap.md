@@ -1,3 +1,7 @@
+## Esperas de Doble o Nada
+- [x] Conservar rondas abiertas con cuotas extremas o ausentes, bloquear nuevas jugadas y distinguir esperas con ruedas animadas en artículo y sección.
+- [x] 54 pruebas aprobadas; artículo ES/EN en 393/1280 px y sección en celular comprobados con rondas ilustrativas: extremo → cuota ausente → próxima ronda → recuperación, reloj, gráfica conservada, pausa y movimiento reducido. Compilación correcta; revisión independiente sin hallazgos críticos o altos. Sin firmas ni fondos reales.
+
 ## Tarjeta interactiva BTC 5 min
 - [x] Tarjeta retirada de la guía ES/EN y conservada en el artículo; Guía completa blanco y duelo suave comprobados con ronda ilustrativa en cuatro recorridos ES/EN a 393/1280 px; pausa congela el gráfico. Quince pruebas pasan.
 - [x] Versión ligera con duelo real de 96 px, sin explicaciones, enlaces ni ejemplos de dinero; pausa sin destellos. Catorce pruebas y cuatro recorridos ES/EN a 393/1280 px aprobados, altura 244–252 px y sin desbordes.

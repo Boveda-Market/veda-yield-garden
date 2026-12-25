@@ -42,6 +42,23 @@ export function windowOfDuration(seconds: number): PredictWindow | null {
 export const MARKET_ID_RE = /^POLY-\d{1,12}(-\d{1,3})?$/;
 
 export type LiveRound = { eventId: string; asset: PredictAsset; window: PredictWindow; openTime: number; closeTime: number; marketId: string; downMarketId: string; upPrice: number | null; downPrice: number | null; volume: number };
+/** Inclusive display prices; extreme/missing books remain visible but cannot open a new play. */
+export const displayPredictPrice = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= 1;
+export function readPredictPrice(value: unknown): number | null {
+  if (typeof value !== "number" && !(typeof value === "string" && /^\d+(?:\.\d+)?$/.test(value))) return null;
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 && n <= 1e6 ? n / 1e6 : null;
+}
+export function canPlayRound(round: Pick<LiveRound, "upPrice" | "downPrice"> | null | undefined) {
+  return !!round && displayPredictPrice(round.upPrice) && displayPredictPrice(round.downPrice) && round.upPrice > 0.01 && round.upPrice < 0.99 && round.downPrice > 0.01 && round.downPrice < 0.99;
+}
+export function roundWaitMessage(round: LiveRound | null | undefined, fresh = true, loaded = true) {
+  if (!loaded) return "Cargando porcentajes del mercado…";
+  if (!fresh) return "Actualizando porcentajes del mercado…";
+  if (!round) return "Esperando la próxima ronda…";
+  return "Esperando el cierre de la ronda…";
+}
+
 export type PredictQuote = { contractsMicro: string; costMicro: string };
 export type PredictPosition = { pubkey: string; marketId: string; title: string; side: PredictSide; outcome: string; contractsMicro: string; costMicro: string; valueMicro: string | null; payoutMicro: string; pnlMicro: string | null; closeTime: number | null; status: string; result: string | null; isYes?: boolean; eventId?: string | undefined };
 

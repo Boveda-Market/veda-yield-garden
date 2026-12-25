@@ -1,3 +1,5 @@
+import { MarketWait } from "@/components/market-wait";
+import { displayPredictPrice } from "@/lib/predict";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { fetchCandles, type Candle, type MarketId } from "@/lib/markets";
@@ -16,7 +18,7 @@ const fmt = (n: number) => n.toFixed(n >= 1000 ? 2 : 3).replace(/\B(?=(\d{3})+(?
 export type OddsPoint = { t: number; up: number };
 
 /** odds: the live market prices of each side (same numbers as the Sube/Baja buttons); the duel never invents its own percentages. */
-export function PriceChart({ market, points, price, reference, referenceLabel, window, odds, oddsSeries }: { market: MarketId; points: number[]; price?: number | undefined; reference?: number | undefined; referenceLabel?: string; window?: string | undefined; odds?: { up: number | null; down: number | null } | undefined; oddsSeries?: OddsPoint[] | undefined }) {
+export function PriceChart({ market, points, price, reference, referenceLabel, window, odds, oddsSeries, waitMessage = "Cargando porcentajes del mercado…" }: { waitMessage?: string; market: MarketId; points: number[]; price?: number | undefined; reference?: number | undefined; referenceLabel?: string; window?: string | undefined; odds?: { up: number | null; down: number | null } | undefined; oddsSeries?: OddsPoint[] | undefined }) {
   const t = useT();
   // Duel shines in 5 min rounds (price hugs the strike); longer rounds open on the classic line.
   const [style, setStyle] = useState<Style>(window && window !== "5m" ? "line" : "duel");
@@ -26,8 +28,10 @@ export function PriceChart({ market, points, price, reference, referenceLabel, w
   const [hist, setHist] = useState<Candle[]>([]);
   // Callers without their own odds history (position cards) still get a duel that follows the market odds.
   const [ownOdds, setOwnOdds] = useState<OddsPoint[]>([]);
+  const [lastOdds, setLastOdds] = useState<typeof odds>();
   const ou = odds?.up, od = odds?.down;
-  useEffect(() => { if (ou && od) setOwnOdds((h) => [...h, { t: Date.now(), up: ou / (ou + od) }].slice(-4000)); }, [ou, od]);
+  useEffect(() => { if (displayPredictPrice(ou) && displayPredictPrice(od) && ou + od > 0) setLastOdds({ up: ou, down: od }); }, [ou, od]);
+  useEffect(() => { if (displayPredictPrice(ou) && displayPredictPrice(od) && ou + od > 0) setOwnOdds((h) => [...h, { t: Date.now(), up: ou / (ou + od) }].slice(-4000)); }, [ou, od]);
   const series = oddsSeries ?? (ownOdds.length ? ownOdds : undefined);
   const sec = ZOOMS.find((z) => z.id === zoom)!.sec;
 
@@ -64,9 +68,9 @@ export function PriceChart({ market, points, price, reference, referenceLabel, w
 
   if (style === "duel") {
     // With live market odds the duel plots them, so the line on top always matches the higher percentage.
-    if (odds && series) return <>{controls}<OddsDuel series={series} odds={odds} reference={reference} referenceLabel={referenceLabel} /></>;
+    if (lastOdds && series) return <>{controls}<OddsDuel series={series} odds={lastOdds} reference={reference} referenceLabel={referenceLabel} /></>;
     // No market odds yet: never guess who leads from the price alone.
-    return <>{controls}<div className="flex h-44 items-center justify-center text-xs text-muted-foreground">{t("Cargando porcentajes del mercado…")}</div></>;
+    return <>{controls}<MarketWait text={waitMessage} className="h-44 justify-center text-muted-foreground" /></>;
   }
   if (style === "line") {
     return <>{controls}<LiveLine points={points} sec={60} reference={reference} referenceLabel={referenceLabel} odds={odds} /></>;
@@ -344,8 +348,8 @@ export function OddsDuel({ series, odds, reference, referenceLabel, compact = fa
     return () => cancelAnimationFrame(id);
   }, [animate]);
 
-  const upPct = odds.up ? Math.round(odds.up * 100) : null, downPct = odds.down ? Math.round(odds.down * 100) : null;
-  if (!last || upPct === null || downPct === null) return <div className="flex h-44 items-center justify-center text-xs text-muted-foreground">{t("Cargando precio en vivo…")}</div>;
+  const upPct = displayPredictPrice(odds.up) ? Math.round(odds.up * 100) : null, downPct = displayPredictPrice(odds.down) ? Math.round(odds.down * 100) : null;
+  if (!last || upPct === null || downPct === null) return <MarketWait text="Cargando porcentajes del mercado…" className="h-44 justify-center text-muted-foreground" />;
 
   const a = anim.current;
   const head = animate ? a.from + (a.to - a.from) * ease(Math.min(1, (performance.now() - a.at) / 1000)) : last.up;

@@ -1,3 +1,4 @@
+import { MarketWait } from "@/components/market-wait";
 import { LightningBadge } from "@/components/lightning-badge";
 import dobleLogo from "@/assets/doble-o-nada-logo.png";
 import { TokenIcon } from "@/components/token-icon";
@@ -13,7 +14,7 @@ import { MARKETS, type MarketId } from "@/lib/markets";
 import { useLiveTicks, useLivePrices } from "@/hooks/use-live-price";
 import { usePriceToBeatInfo } from "@/hooks/use-price-to-beat";
 import { minuteAverage } from "@/lib/polymarket-prices";
-import { PREDICT_WINDOWS, type LiveRound, type PredictWindow } from "@/lib/predict";
+import { PREDICT_WINDOWS, canPlayRound, displayPredictPrice, roundWaitMessage, type LiveRound, type PredictWindow } from "@/lib/predict";
 import { getLiveRounds } from "@/lib/predict.functions";
 import { PendingClaims } from "@/components/pending-claims";
 import { CompactOpenPredictions } from "@/components/open-predictions";
@@ -36,6 +37,7 @@ export function MarketsPanel(_: { identity: string }) {
   const [market, setMarket] = useState<MarketId>("BTC");
   const [win, setWin] = useState<PredictWindow>("5m");
   const [rounds, setRounds] = useState<LiveRound[]>([]);
+  const [updatedAt, setUpdatedAt] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [now, setNow] = useState(0);
   // Live odds history per round (asset:window:openTime), so the duel follows the same numbers as the buttons.
@@ -53,15 +55,17 @@ export function MarketsPanel(_: { identity: string }) {
   useEffect(() => {
     let alive = true;
     const load = async () => {
-      const r = await getLiveRounds();
+      const r = await getLiveRounds().catch(() => null);
       if (!alive) return;
-      setRounds(r.rounds); setLoaded(true);
+      setLoaded(true);
+      if (!r?.success) return;
+      setUpdatedAt(Date.now()); setRounds(r.rounds);
       setOddsHist((h) => {
         const n: Record<string, OddsPoint[]> = {}, at = Date.now();
         for (const x of r.rounds) {
           const k = `${x.asset}:${x.window}:${x.openTime}`;
           const ou = x.upPrice, od = x.downPrice;
-          n[k] = ou && od ? [...(h[k] ?? []), { t: at, up: ou / (ou + od) }].slice(-4000) : (h[k] ?? []);
+          n[k] = displayPredictPrice(ou) && displayPredictPrice(od) && ou + od > 0 ? [...(h[k] ?? []), { t: at, up: ou / (ou + od) }].slice(-4000) : (h[k] ?? []);
         }
         return n;
       });
@@ -71,6 +75,7 @@ export function MarketsPanel(_: { identity: string }) {
   }, []);
 
   const round = rounds.find((r) => r.asset === market && r.window === win && r.closeTime * 1000 > now) ?? null;
+  const fresh = updatedAt > 0 && now - updatedAt < 15_000;
   // Price to beat straight from Polymarket for this exact round.
   const ptb = usePriceToBeatInfo(round ? market : null, round ? win : null, round?.openTime ?? null);
   const ticks = useLiveTicks(market);
@@ -147,10 +152,12 @@ export function MarketsPanel(_: { identity: string }) {
           </div>; })()}
           </div>
       </section>
-      {!loaded ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="animate-spin" size={16} />{t("Buscando rondas en vivo…")}</p>
-        : !round && !rounds.some((r) => r.window === win && r.closeTime * 1000 > now) ? <div role="status" className="grid gap-2 rounded-xl border border-border bg-muted p-3 text-sm"><p><strong>{t("Las rondas de {w} no están abiertas ahora.", { w: WIN_LABEL[win] })}</strong><br /><span className="text-muted-foreground">{t("El mercado externo no las está ofreciendo en este momento. Juega en otra duración mientras vuelven.")}</span></p><div className="flex gap-2">{PREDICT_WINDOWS.filter((w) => w !== win && rounds.some((r) => r.window === w && r.closeTime * 1000 > now)).map((w) => <button key={w} type="button" onClick={() => setWin(w)} className="rounded-full border border-primary bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">{t("Jugar {w}", { w: WIN_LABEL[w] })}</button>)}</div></div>
-        : !round && <div role="status" className="flex items-start gap-2 rounded-xl border border-primary/30 bg-primary/10 p-3 text-sm"><Loader2 className="mt-0.5 shrink-0 animate-spin text-primary" size={16} /><p><strong>{t("Esperando la próxima ronda de {m} ({w})…", { m: name, w: WIN_LABEL[win] })}</strong><br /><span className="text-muted-foreground">{t("Abre en breve. Mientras tanto puedes probar otra duración o cripto arriba.")}</span></p></div>}
-      <PredictLive round={round} chart={<TradePulse slug={round ? roundSlug(market, win, round.openTime) : null}><div className="overflow-hidden rounded-3xl border border-border bg-card py-3"><PriceChart key={`${market}-${win}-${round?.openTime ?? 0}`} market={market} points={roundPoints} price={price} reference={strike} referenceLabel={t("A batir")} window={win} odds={round ? { up: round.upPrice, down: round.downPrice } : undefined} oddsSeries={round ? oddsHist[`${round.asset}:${round.window}:${round.openTime}`] : undefined} /><div className="mt-2 border-t border-border px-3 pt-2"><RoundTimeline asset={market} window={win} round={round} /></div></div></TradePulse>} />
+      {!loaded || !fresh || !round ? <div className="grid gap-2 rounded-xl border border-border bg-muted p-3">
+        <MarketWait text={roundWaitMessage(round, fresh, loaded)} className="text-muted-foreground" />
+        {loaded && !round && <div className="flex gap-2">{PREDICT_WINDOWS.filter((w) => w !== win && rounds.some((r) => r.window === w && r.closeTime * 1000 > now)).map((w) => <button key={w} type="button" onClick={() => setWin(w)} className="rounded-full border border-primary bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">{t("Jugar {w}", { w: WIN_LABEL[w] })}</button>)}</div>}
+      </div> : null}
+      {round && fresh && !canPlayRound(round) && <MarketWait text={roundWaitMessage(round, fresh, loaded)} className="rounded-xl border border-border bg-muted p-3 text-muted-foreground" />}
+      <PredictLive round={round} fresh={fresh} chart={<TradePulse slug={round ? roundSlug(market, win, round.openTime) : null}><div className="overflow-hidden rounded-3xl border border-border bg-card py-3"><PriceChart key={`${market}-${win}-${round?.openTime ?? 0}`} market={market} points={roundPoints} price={price} reference={strike} referenceLabel={t("A batir")} window={win} waitMessage={roundWaitMessage(round, fresh, loaded)} odds={round ? { up: round.upPrice, down: round.downPrice } : undefined} oddsSeries={round ? oddsHist[`${round.asset}:${round.window}:${round.openTime}`] : undefined} /><div className="mt-2 border-t border-border px-3 pt-2"><RoundTimeline asset={market} window={win} round={round} /></div></div></TradePulse>} />
       <PendingClaims />
       <CompactOpenPredictions />
       <details className="rounded-2xl border border-primary/30 bg-primary/5 p-4"><summary className="cursor-pointer text-sm font-semibold">💡 {t("¿Cómo jugar en 4 pasos?")}</summary><div className="mt-3 space-y-3"><p className="text-xs text-muted-foreground">{t("¿Ves venir la caída? Gana con la baja. ¿Ves el rebote? Gana con la subida. Tú pones la jugada, nosotros vigilamos el reloj. Si ganas, te avisamos al instante.")}</p><PredictSteps /><p className="text-xs text-muted-foreground">{t("Juegas con dólares reales contra otros participantes; Bóveda Market nunca juega en tu contra. Si ganas, te avisamos y cobras tu premio.")}</p></div></details>
