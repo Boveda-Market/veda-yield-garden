@@ -23,6 +23,7 @@ import { TradePulse } from "@/components/trade-pulse";
 import { RoundTimeline } from "@/components/round-timeline";
 import { roundSlug } from "@/lib/price-to-beat";
 import { peekPendingPlay, peekResumePlay } from "@/lib/resume-deposit";
+import { useBovedaSession } from "@/hooks/use-boveda-session";
 
 const num = (n: number, d = 2) => n.toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 const digits = (p: number) => (p >= 1000 ? 2 : 3);
@@ -32,6 +33,7 @@ const WIN_LABEL: Record<PredictWindow, string> = { "5m": "5 min", "15m": "15 min
 /** Live-only Up/Down rounds: BTC, ETH and SOL in 5 min, 15 min and 4 hours. */
 export function MarketsPanel(_: { identity: string }) {
   const t = useT();
+  const session = useBovedaSession();
   // Live prices come from Polymarket's own feed (the Chainlink prices rounds settle on), shared with every Sube/Baja screen.
   const prices = useLivePrices();
   const [market, setMarket] = useState<MarketId>("BTC");
@@ -98,6 +100,7 @@ export function MarketsPanel(_: { identity: string }) {
 
   return (
     <div className="space-y-3">
+      {session.authenticated && !session.walletAddress && <MarketWait text="Preparando tu billetera…" />}
       <header className="space-y-0.5">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="min-w-0"><img src={dobleLogo} alt={t("Doble o Nada")} width={900} height={286} className="h-9 w-auto -ml-1 sm:h-14" /><span className="sr-only">{t("Sube o Baja")}</span></h1><LightningBadge />

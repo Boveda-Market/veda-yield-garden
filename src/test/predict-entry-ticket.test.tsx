@@ -1,0 +1,72 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { BovedaSession } from "@/hooks/use-boveda-session";
+import type { LiveRound } from "@/lib/predict";
+import type { ResumePlay } from "@/lib/resume-deposit";
+
+const mock = vi.hoisted(() => ({ session: {} as BovedaSession, usdc: "0", prepare: vi.fn(), execute: vi.fn(), buy: vi.fn() }));
+vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => mock.session }));
+vi.mock("@/hooks/use-affiliate-report", () => ({ useAffiliateReport: () => vi.fn() }));
+vi.mock("@/hooks/use-activation-quote", () => ({ useActivationQuote: () => ({ data: { charge: 500_000n }, isFetching: false }) }));
+vi.mock("@/lib/predict.functions", () => ({ preparePredictBuy: mock.prepare, executePredict: mock.execute, getPredictPositions: async () => ({ success: true, positions: [] }), getPredictOrderStatus: vi.fn(), preparePredictClaim: vi.fn(), preparePredictSell: vi.fn() }));
+vi.mock("@/lib/solana.functions", () => ({ getRealWallet: async () => ({ success: true, data: { usdc: mock.usdc } }) }));
+vi.mock("@/components/buy-usdc", () => ({ BuyUsdc: (props: { label: string; needMicro: bigint; resumePlay: Omit<ResumePlay, "at" | "baseline"> }) => <button onClick={() => mock.buy(props)}>{props.label}</button> }));
+vi.mock("@/components/predict-position-card", () => ({ PredictPositionCard: () => null }));
+vi.mock("@/components/sol-convert-shortcut", () => ({ SolConvertShortcut: () => null }));
+vi.mock("@/components/share-win", () => ({ ShareWin: () => null }));
+vi.mock("@/components/gas-refill-card", () => ({ ActivationSheet: () => null }));
+vi.mock("@/components/login-nudge", () => ({ LoginSheet: () => null }));
+vi.mock("@/components/action-success", () => ({ ActionSuccess: () => null }));
+vi.mock("@tanstack/react-router", () => ({ Link: () => null }));
+import { PredictLive } from "@/components/predict-live";
+import { LanguageProvider } from "@/lib/i18n";
+import { peekPendingPlay, savePendingPlay, saveResumePlay } from "@/lib/resume-deposit";
+
+const round = (): LiveRound => ({ marketId: "POLY-456", downMarketId: "POLY-457", eventId: "new", asset: "BTC", window: "5m", openTime: Date.now() / 1000 - 30, closeTime: Date.now() / 1000 + 270, upPrice: .4, downPrice: .6, volume: 0 });
+const draft = { market: "BTC", window: "5m", side: "down" as const, amount: "5", roundId: "POLY-123", followLiveRound: true };
+function view(r: LiveRound = round()) { return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><LanguageProvider forced="es"><PredictLive round={r} /></LanguageProvider></QueryClientProvider>); }
+beforeEach(() => {
+  localStorage.clear(); mock.usdc = "0"; mock.prepare.mockReset(); mock.execute.mockClear(); mock.buy.mockClear();
+  mock.session = { ready: true, authenticated: true, userId: "test", walletAddress: "wallet", label: "Test", error: null, login: vi.fn(), logout: vi.fn(), signAndSend: vi.fn(), signOnly: vi.fn() };
+});
+afterEach(cleanup);
+
+describe("normal first-play ticket", () => {
+  it("opens five dollars on the current round, preserving the side and without signing", async () => {
+    savePendingPlay(draft); view();
+    expect(screen.getByRole("heading", { name: /Predecir Baja/ })).toBeVisible();
+    expect(screen.getByLabelText("Estás poniendo ($)")).toHaveValue("5");
+    expect(screen.queryByRole("heading", { name: /La ronda que elegiste ya cerró/ })).toBeNull();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Comprar USDC" })).toBeVisible());
+    fireEvent.click(screen.getByRole("button", { name: "Comprar USDC" }));
+    expect(mock.buy).toHaveBeenCalledWith(expect.objectContaining({ needMicro: 5_500_000n, resumePlay: expect.objectContaining({ amount: "5", side: "down", followLiveRound: true }) }));
+    expect(peekPendingPlay()).toBeNull(); expect(mock.execute).not.toHaveBeenCalled(); expect(mock.session.signOnly).not.toHaveBeenCalled();
+  });
+  it("waits for the verified wallet before consuming the pending play", () => {
+    savePendingPlay(draft); mock.session.walletAddress = null; view();
+    expect(peekPendingPlay()?.amount).toBe("5"); expect(screen.queryByRole("dialog")).toBeNull();
+  });
+  it("requires the user's confirmation when dollars and reserve are sufficient", async () => {
+    saveResumePlay({ ...draft, baseline: "0" }); mock.usdc = "6";
+    mock.prepare.mockResolvedValue({ success: true, transaction: "unsigned-test", context: "test", quote: { costMicro: "5000000", contractsMicro: "8333333" } });
+    view();
+    expect(await screen.findByRole("button", { name: "Confirmar jugada" })).toBeEnabled();
+    expect(screen.getByLabelText("Estás poniendo ($)")).toHaveValue("5");
+    expect(screen.queryByRole("button", { name: "Comprar USDC" })).toBeNull();
+    expect(mock.prepare).toHaveBeenCalledWith({ data: { wallet: "wallet", marketId: "POLY-456", isYes: false, amount: "5000000" } });
+    expect(mock.execute).not.toHaveBeenCalled(); expect(mock.session.signOnly).not.toHaveBeenCalled();
+  });
+  it("resumes a Coinbase return on the current round and includes missing reserve in funding", async () => {
+    saveResumePlay({ ...draft, baseline: "0" }); mock.usdc = "5"; view();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Comprar USDC" })).toBeVisible());
+    fireEvent.click(screen.getByRole("button", { name: "Comprar USDC" }));
+    expect(mock.buy).toHaveBeenCalledWith(expect.objectContaining({ needMicro: 500_000n }));
+    expect(screen.queryByRole("heading", { name: /La ronda que elegiste ya cerró/ })).toBeNull(); expect(mock.execute).not.toHaveBeenCalled();
+  });
+  it("keeps the closed-round warning for a previously exact-round ticket", async () => {
+    savePendingPlay({ ...draft, followLiveRound: false }); view();
+    expect(await screen.findByRole("heading", { name: /La ronda que elegiste ya cerró/ })).toBeVisible();
+    expect(mock.execute).not.toHaveBeenCalled();
+  });
+});

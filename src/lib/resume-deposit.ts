@@ -12,7 +12,7 @@ export const RESUME_MAX_MICRO = 5_000_000_000n;
 /** `baseline`: dollars (micro-USDC, as text) the wallet had before the purchase, so the flow waits for the NEW dollars. */
 export type ResumeDeposit = { vaultId: string; amount: string; position?: string; migrate?: boolean; baseline?: string; owner?: string; at: number };
 /** `roundId`: the round the play was picked on, so a closed round is flagged instead of silently moved. */
-export type ResumePlay = { market: string; window: string; side: "up" | "down"; amount: string; roundId?: string; baseline?: string; at: number };
+export type ResumePlay = { market: string; window: string; side: "up" | "down"; amount: string; roundId?: string; followLiveRound?: boolean; baseline?: string; at: number };
 
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 /** Display-only ownership: never an authentication or transaction permission. */
@@ -121,13 +121,21 @@ export function peekResumePlay(store: Pick<Storage, "getItem" | "removeItem"> = 
   return peek<ResumePlay>(RESUME_PLAY_KEY, (r) => typeof r.market === "string" && typeof r.window === "string" && (r.side === "up" || r.side === "down") && typeof r.amount === "string" && okBaseline(r.baseline), store, now);
 }
 
-/** Play a visitor picked before signing in (this tab only, like the pending vault deposit): reopened as soon as the wallet is ready. */
+/** Browser-only intent, not a quote or authorization; survives OAuth for at most 30 minutes. */
 export const PENDING_PLAY_KEY = "boveda:pending-play";
-const ss = (): Store => sessionStorage;
-export function savePendingPlay(r: Omit<ResumePlay, "at" | "baseline">, store: Pick<Storage, "setItem"> = ss(), now = Date.now()) { save(PENDING_PLAY_KEY, r, store, now); }
-export function clearPendingPlay(store: Pick<Storage, "removeItem"> = ss()) { clear(PENDING_PLAY_KEY, store); }
-export function peekPendingPlay(store: Pick<Storage, "getItem" | "removeItem"> = ss(), now = Date.now()): ResumePlay | null {
+export const PENDING_PLAY_CHANGED = "boveda:pending-play-changed";
+export function savePendingPlay(r: Omit<ResumePlay, "at" | "baseline">, store: Pick<Storage, "setItem"> = ls(), now = Date.now()) {
+  save(PENDING_PLAY_KEY, r, store, now);
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(PENDING_PLAY_CHANGED));
+}
+export function clearPendingPlay(store: Pick<Storage, "removeItem"> = ls()) { clear(PENDING_PLAY_KEY, store); }
+export function peekPendingPlay(store: Pick<Storage, "getItem" | "removeItem"> = ls(), now = Date.now()): ResumePlay | null {
   return peek<ResumePlay>(PENDING_PLAY_KEY, (r) => typeof r.market === "string" && typeof r.window === "string" && (r.side === "up" || r.side === "down") && typeof r.amount === "string", store, now);
+}
+
+/** Only registration/funding returns opt into the current round; an open review keeps its original round. */
+export function resumePlayRoundId(play: ResumePlay, currentRoundId: string): string {
+  return play.followLiveRound === true ? currentRoundId : play.roundId ?? currentRoundId;
 }
 
 /** True once dollars beyond what the wallet held before the purchase have landed (no baseline recorded → any dollars). */

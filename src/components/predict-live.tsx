@@ -29,7 +29,7 @@ import { useAffiliateReport } from "@/hooks/use-affiliate-report";
 import { ActionSuccess } from "@/components/action-success";
 import { FlowSteps, WorkingLine } from "@/components/move-steps";
 import { FundsKeptCard } from "@/components/funds-kept-card";
-import { clearPendingPlay, clearResumePlay, peekPendingPlay, peekResumePlay, savePendingPlay } from "@/lib/resume-deposit";
+import { clearPendingPlay, clearResumePlay, peekPendingPlay, peekResumePlay, resumePlayRoundId, savePendingPlay } from "@/lib/resume-deposit";
 import { LoginSheet } from "@/components/login-nudge";
 import { DetailsToggle } from "@/components/ui/details-toggle";
 
@@ -69,7 +69,7 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
   const cancelQuote = () => { clearResumePlay(); clearPendingPlay(); setSide(null); setReview(null); setKept(false); };
   // Cancelling at «Todo listo» (after a top-up) first says where the dollars are.
   // Visitors: remember the exact play (coin, duration, side, amount) so it reopens with a live quote right after signing in.
-  const askFor = (s: PredictSide) => { if (round) savePendingPlay({ market: round.asset, window: round.window, side: s, amount, roundId: round.marketId }); setAskLogin(true); };
+  const askFor = (s: PredictSide) => { if (round) savePendingPlay({ market: round.asset, window: round.window, side: s, amount, roundId: round.marketId, followLiveRound: true }); setAskLogin(true); };
   const cancelOrKeep = () => { if (review && wasShort.current && !kept) setKept(true); else cancelQuote(); };
   const refresh = useCallback(async () => {
     if (!wallet) return;
@@ -101,13 +101,13 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
   const selPrice = side ? priceOf(side) : null;
   const units = toBaseUnits(amount, "USDC");
   const inRange = !!units && units >= BigInt(PREDICT_MIN_USDC * 1e6) && units <= BigInt(PREDICT_MAX_USDC * 1e6);
-  const short = !!units && balance !== null && units > balance;
-  const valid = playable && inRange && !short && !!round && !!side && !!selPrice;
   const maxMicro = balance === null ? null : (balance < BigInt(PREDICT_MAX_USDC * 1e6) ? balance : BigInt(PREDICT_MAX_USDC * 1e6));
   const amt = units ? Number(units) / 1e6 : 0;
   // Live activation quote (first play only), refreshed with the network price while the ticket is open.
   const activationQ = useActivationQuote(wallet, !!side, true);
   const play = units && units > 0n && activationQ.data ? playQuote(units, activationQ.data.charge, 0n) : null;
+  const short = !!units && balance !== null && (play?.total ?? units) > balance;
+  const valid = playable && inRange && !short && !!round && !!side && !!selPrice;
   // Someone who was short and has just topped up gets a clear pause before the one-tap authorization.
   const wasShort = useRef(false);
   if (short) wasShort.current = true;
@@ -122,15 +122,16 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
     else if (pickedRound.current !== (round?.marketId ?? null)) { setExpired(true); setReview(null); }
   }, [side, round?.marketId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (resumedPlay.current || !wallet || !round || side) return;
+    if (resumedPlay.current || !session.authenticated || !wallet || !round || side || Date.now() < round.openTime * 1000 || Date.now() >= round.closeTime * 1000) return;
     const back = peekResumePlay();
     const p = back ?? peekPendingPlay();
     if (!p || p.market !== round.asset || p.window !== round.window) return;
     // Taken once: the open ticket now holds it, so Billetera never sends the person here again for the same play.
-    resumedPlay.current = true; if (back) { wasShort.current = true; clearResumePlay(); } else clearPendingPlay();
-    pickedRound.current = p.roundId ?? round.marketId;
+    resumedPlay.current = true; if (back) wasShort.current = true;
+    clearResumePlay(); clearPendingPlay();
+    pickedRound.current = resumePlayRoundId(p, round.marketId);
     setAmount(p.amount); setSide(p.side);
-  }, [wallet, round?.asset, round?.window]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [session.authenticated, wallet, round?.marketId, round?.asset, round?.window]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fast follow-up refreshes after a signed order so balances and cards update in about a second.
   const sync = () => { for (const ms of [600, 1500, 4000]) setTimeout(() => { void refresh(); void loadBalance(); for (const k of ["predict-positions", "my-wallet", "my-wallet-tokens"]) void qc.invalidateQueries({ queryKey: [k, wallet] }); }, ms); };
@@ -273,7 +274,7 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
 
       {chart}
       {!side && <p className="text-center text-xs text-muted-foreground">{t("Elige Sube o Baja para ver tu pago.")}</p>}
-      <LoginSheet open={askLogin} onOpenChange={setAskLogin} title={t("Entra para confirmar tu jugada")} body={t("Al entrar te traemos de vuelta a esta jugada, lista para confirmar.")} />
+      <LoginSheet directAccess open={askLogin} onOpenChange={setAskLogin} title={t("Entra para confirmar tu jugada")} body={t("Al entrar te traemos de vuelta a esta jugada, lista para confirmar.")} />
       <Dialog open={!!side} onOpenChange={(o) => { if (!o && busy !== "sign") cancelOrKeep(); }}>
         <ActionSheetContent closeLabel={t("Cerrar")} onOpenAutoFocus={(e) => e.preventDefault()}>
           {expired && !kept ? <div role="alertdialog" className="space-y-3 text-center">
@@ -290,7 +291,7 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
           <TapAmount id="predict-amount" className="mt-1" label={t("Estás poniendo ($)")} prefix="$" value={amount} onChange={(v) => { setAmount(v.replace(",", ".").replace(/[^0-9.]/g, "")); setReview(null); }} />
           <div className="mt-2 grid grid-cols-5 gap-2">{[5, 10, 25, 50].map((v) => { const on = Number(amount) === v; return <Button key={v} type="button" variant={on ? "default" : "secondary"} size="sm" aria-pressed={on} onClick={() => { setAmount(String(v)); setReview(null); }}>${v}</Button>; })}<Button type="button" variant="outline" size="sm" disabled={!maxMicro || maxMicro <= 0n} onClick={() => { if (maxMicro) { setAmount((Math.floor(Number(maxMicro) / 1e4) / 100).toFixed(2)); setReview(null); } }}>{t("Máx")}</Button></div>
           {!inRange && <p className="mt-2 text-xs text-destructive">{t("Entre {min} y ${max}.", { min: PREDICT_MIN_USDC, max: PREDICT_MAX_USDC })}</p>}
-          {short && <p className="mt-2 text-xs text-muted-foreground">{t("Estás a un paso de jugar: te faltan ${v} para esta ronda.", { v: usdc((units ?? 0n) - (balance ?? 0n)) })}</p>}
+          {short && <p className="mt-2 text-xs text-muted-foreground">{t("Estás a un paso de jugar: te faltan ${v} para esta ronda.", { v: usdc((play?.total ?? units ?? 0n) - (balance ?? 0n)) })}</p>}
           {inRange && selPrice && !review && <div className="mt-3 rounded-xl bg-secondary/50 p-3 text-center">
             <p className="text-xs text-muted-foreground">{t("Si aciertas recibes aprox.")}</p>
             <p className="font-display text-2xl font-bold text-primary tabular-nums">${(amt / selPrice).toFixed(2)}</p>
@@ -303,7 +304,7 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
             <p className="text-[11px] leading-4 text-muted-foreground">{t("Estimado con el precio actual de la red. Solo recargas la reserva que falta.")}</p>
           </dl>}
           {short && <SolConvertShortcut className="mt-3" />}
-          {short && side && <BuyUsdc className="mt-3" needMicro={(play?.total ?? units ?? 0n) - (balance ?? 0n)} {...(round ? { resumePlay: { market: round.asset, window: round.window, side, amount, roundId: pickedRound.current ?? round.marketId } } : {})} />}
+          {short && side && <BuyUsdc className="mt-3" label={t("Comprar USDC")} needMicro={(play?.total ?? units ?? 0n) - (balance ?? 0n)} {...(round ? { resumePlay: { market: round.asset, window: round.window, side, amount, roundId: pickedRound.current ?? round.marketId, followLiveRound: true } } : {})} />}
           {!side && <p className="mt-3 text-center text-xs text-muted-foreground">{t("Elige Sube o Baja para ver tu pago.")}</p>}
           {!wallet ? <p className="mt-3 rounded-xl bg-secondary p-3 text-center text-sm font-semibold">{t("Entra con tu cuenta para predecir en vivo con los dólares de tu wallet.")}</p>
             : !review && !short && <Button disabled className="mt-3 h-12 w-full rounded-xl text-base font-bold">{quoting ? <><Loader2 className="animate-spin" /> {t("Cotizando en la red…")}</> : side ? t(side === "up" ? "Predecir Sube" : "Predecir Baja") : t("Elige Sube o Baja")}</Button>}

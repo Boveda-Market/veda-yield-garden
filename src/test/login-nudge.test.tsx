@@ -10,6 +10,18 @@ vi.mock("@/components/coinbase-note", () => ({ CoinbaseNote: () => null }));
 afterEach(cleanup);
 
 describe("first deposit access", () => {
+  it("opens Google and email directly for a play without the first-deposit steps", () => {
+    const login = vi.fn();
+    const session = { authenticated: false, login, error: null } as unknown as BovedaSession;
+    const view = (open: boolean) => <BovedaSessionContext.Provider value={session}><LoginSheet open={open} directAccess onOpenChange={vi.fn()} /></BovedaSessionContext.Provider>;
+    const result = render(view(true));
+    expect(screen.getByRole("button", { name: "Continuar con Google" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: /^Recarga dólares/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Atrás" })).toBeNull();
+    expect(login).not.toHaveBeenCalled();
+    result.rerender(view(false)); result.rerender(view(true));
+    expect(screen.getByRole("button", { name: "Continuar con Google" })).toBeVisible();
+  });
   it.each(["Entrar con email", "Recarga dólares", "Confirma"])("opens access from %s without starting authentication", (entry) => {
     const login = vi.fn();
     const close = vi.fn();

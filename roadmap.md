@@ -1,3 +1,9 @@
+## Entrada desde Doble o Nada
+- [x] Conservar la elección en un borrador de 30 minutos tras Google/email y pasar a la sección sin esperar la billetera en el blog; acceso directo Google/email sin pantalla intermedia.
+- [x] Abrir la revisión normal con $5 en la ronda actual al volver de registro o fondeo; mantener la autorización y los límites, incluyendo la reserva faltante en Comprar USDC.
+- [x] 136 pruebas aprobadas; tarjeta → acceso comprobado ES/EN en 393/1280 px con ronda ilustrativa, $5 conservados y sin desbordes. Revisión independiente sin hallazgos críticos o altos. Sin firmas ni compras reales.
+- [ ] Acceso Google y compra Coinbase reales: requieren el dispositivo del usuario y publicación.
+
 ## Cómo reclamar en Doble o Nada
 - [x] Guía y artículo ES/EN: disponibilidad tras el cierre, autorización, dólares disponibles, comisión y conversión pendiente, sin plazo garantizado.
 - [x] Ocho vistas ES/EN en 393/1280 px comprobadas, sin desbordes; textos de espera y conversión visibles. Sin reclamos ni firmas reales.

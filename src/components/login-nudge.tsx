@@ -46,16 +46,16 @@ export function LoginNudge() {
 }
 
 /** Sign-in sheet (Google first), shared by the timed nudge and by actions that need an account, e.g. Depositar. */
-export function LoginSheet({ open, onOpenChange, title, body, googleLabel }: { open: boolean; onOpenChange: (o: boolean) => void; title?: string | undefined; body?: string | undefined; googleLabel?: string; preferGoogle?: boolean }) {
+export function LoginSheet({ open, onOpenChange, title, body, googleLabel, directAccess = false }: { open: boolean; onOpenChange: (o: boolean) => void; title?: string | undefined; body?: string | undefined; googleLabel?: string; preferGoogle?: boolean; directAccess?: boolean }) {
   const t = useT();
   const session = useBovedaSession();
   useEffect(() => { if (session.authenticated && open) onOpenChange(false); }, [session.authenticated, open, onOpenChange]);
   const close = () => onOpenChange(false);
-  const [access, setAccess] = useState(false);
+  const [access, setAccess] = useState(directAccess);
   // Google keeps this card open: closing it stepped the phone history back while Google was opening, and hid any failure.
   const [opening, setOpening] = useState(false);
   const [quiet, setQuiet] = useState(false);
-  useEffect(() => { if (!open) { setAccess(false); setOpening(false); setQuiet(false); } }, [open]);
+  useEffect(() => { if (!open) { setAccess(directAccess); setOpening(false); setQuiet(false); } }, [open, directAccess]);
   useEffect(() => {
     if (!opening) return;
     const id = window.setTimeout(() => { setOpening(false); setQuiet(true); }, 20_000);
@@ -70,14 +70,14 @@ export function LoginSheet({ open, onOpenChange, title, body, googleLabel }: { o
   const google = () => { setQuiet(false); setOpening(true); session.login("google"); };
   return <Dialog open={open} onOpenChange={onOpenChange}>
     <ActionSheetContent closeLabel={t("Cerrar")}>
-      <DialogTitle className="pr-10 font-display text-xl">{access ? t("Elige cómo entrar") : title ?? t("Crea tu cuenta inteligente")}</DialogTitle>
-      <DialogDescription>{access ? t("Primero entra a tu cuenta para recargar dólares o confirmar tu depósito.") : body ?? t("Elige por dónde comenzar. Para recargar o confirmar, primero necesitas entrar a tu cuenta.")}</DialogDescription>
+      <DialogTitle className="pr-10 font-display text-xl">{directAccess ? title ?? t("Elige cómo entrar") : access ? t("Elige cómo entrar") : title ?? t("Crea tu cuenta inteligente")}</DialogTitle>
+      <DialogDescription>{directAccess ? body ?? t("Elige cómo entrar") : access ? t("Primero entra a tu cuenta para recargar dólares o confirmar tu depósito.") : body ?? t("Elige por dónde comenzar. Para recargar o confirmar, primero necesitas entrar a tu cuenta.")}</DialogDescription>
       {access ? <div className="grid gap-2">
         <GoogleButton className="h-12 w-full" disabled={busy} aria-busy={busy} onClick={google}>{busy ? <><Loader2 size={16} aria-hidden className="animate-spin motion-reduce:animate-none" />{t("Abriendo Google…")}</> : googleLabel ?? t("Continuar con Google")}</GoogleButton>
         {notice && <LoginAlert message={notice} onDismiss={() => { setQuiet(false); session.clearError?.(); }} />}
         <Button variant="secondary" className="h-11 w-full" onClick={() => { close(); session.login("email"); }}>{t("Entrar con email")}</Button>
         <Button variant="outline" className="h-11 w-full" onClick={() => { close(); session.login("wallet"); }}>{t("Avanzado")}</Button>
-        <Button variant="ghost" className="h-11 w-full" onClick={() => setAccess(false)}>{t("Atrás")}</Button>
+        {!directAccess && <Button variant="ghost" className="h-11 w-full" onClick={() => setAccess(false)}>{t("Atrás")}</Button>}
         <Button variant="ghost" className="w-full" onClick={close}>{t("Seguir mirando")}</Button>
       </div> : <><FirstDepositSteps onContinue={() => setAccess(true)} /><Button variant="ghost" className="w-full" onClick={close}>{t("Seguir mirando")}</Button></>}
     </ActionSheetContent>

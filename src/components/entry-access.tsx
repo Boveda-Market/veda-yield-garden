@@ -18,6 +18,7 @@ import { readCache } from "@/lib/cached-query";
 import type { RealWalletResult } from "@/lib/solana-data";
 import { InstallStep } from "./install-app";
 import { installOfferSeen, isStandalone, markInstallOfferSeen, shouldOfferInstall } from "@/lib/install-offer";
+import { peekPendingPlay } from "@/lib/resume-deposit";
 
 /** After sign-in: people with open vaults land on Mi Portafolio, everyone else on Billetera. */
 export function landingFor(r: RealWalletResult | undefined | null): "/wallet" | "/portfolio" {
@@ -48,6 +49,8 @@ function EntryButtons() {
   if (wasReturning.current === null && typeof window !== "undefined") wasReturning.current = isReturning() && !isHeroReview();
   useEffect(() => {
     if (!session.ready || !session.authenticated) return;
+    // The root continues the pending play; don't divert it to install or the default home.
+    if (peekPendingPlay()) return;
     markReturning();
     const engagement = engageStoredHomeVariant();
     if (engagement?.changed) {

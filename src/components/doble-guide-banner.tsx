@@ -1,5 +1,5 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { ArrowRight, Pause, Play } from "lucide-react";
 import { useI18n, useT } from "@/lib/i18n";
 import { useLiveRounds } from "@/lib/predict-rounds-query";
@@ -11,7 +11,7 @@ import { LoginSheet } from "@/components/login-nudge";
 import { peekPendingPlay, savePendingPlay } from "@/lib/resume-deposit";
 import { MarketWait } from "@/components/market-wait";
 import { OddsDuel, type OddsPoint } from "@/components/price-chart";
-import { canPlayRound, displayPredictPrice, roundWaitMessage, type PredictSide } from "@/lib/predict";
+import { PREDICT_MIN_USDC, canPlayRound, displayPredictPrice, roundWaitMessage, type PredictSide } from "@/lib/predict";
 
 const live = <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-bolt-neon" />;
 
@@ -22,13 +22,10 @@ const validPrice = (n: number | null | undefined): n is number => typeof n === "
 export function DobleGuideBanner({ context = "guide" }: { context?: "guide" | "article" }) {
   const t = useT();
   const { lang } = useI18n();
-  const navigate = useNavigate();
   const session = useHostedSession();
   const [paused, setPaused] = useState(false);
   const [now, setNow] = useState(0);
   const [askLogin, setAskLogin] = useState(false);
-  const [picked, setPicked] = useState(false);
-  const navigated = useRef(false);
   const query = useLiveRounds(!paused);
   const prices = useLivePrices();
   const [displayPrice, setDisplayPrice] = useState<number>();
@@ -36,7 +33,7 @@ export function DobleGuideBanner({ context = "guide" }: { context?: "guide" | "a
   useEffect(() => {
     setPaused(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const p = peekPendingPlay();
-    if (p?.market === "BTC" && p.window === "5m") { setPicked(true); requestSessionEngine(); }
+    if (p?.market === "BTC" && p.window === "5m") requestSessionEngine();
   }, []);
   useEffect(() => {
     if (paused) return;
@@ -51,18 +48,13 @@ export function DobleGuideBanner({ context = "guide" }: { context?: "guide" | "a
   const waiting = roundWaitMessage(round, fresh, query.dataUpdatedAt > 0);
   const seconds = round ? Math.max(0, Math.ceil(round.closeTime - now / 1000)) : null;
   const clock = seconds === null ? "—:—" : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-  useEffect(() => {
-    if (!picked || !session?.authenticated || !session.walletAddress || navigated.current) return;
-    navigated.current = true;
-    void navigate({ to: "/mercados" });
-  }, [picked, session?.authenticated, session?.walletAddress, navigate]);
   const choose = (side: PredictSide) => {
     if (!playable || !round || Date.now() >= round.closeTime * 1000 || Date.now() - query.dataUpdatedAt >= 15_000) return;
     const price = side === "up" ? round.upPrice : round.downPrice;
     if (!validPrice(price)) return;
-    savePendingPlay({ market: "BTC", window: "5m", side, amount: "10", roundId: round.marketId });
-    setPicked(true);
-    if (!session?.authenticated || !session.walletAddress) { requestSessionEngine(); setAskLogin(true); }
+    savePendingPlay({ market: "BTC", window: "5m", side, amount: String(PREDICT_MIN_USDC), roundId: round.marketId, followLiveRound: true });
+    requestSessionEngine();
+    if (!session?.authenticated) setAskLogin(true);
   };
   return <section aria-label={t("Ronda BTC 5 min")} className="mt-4 rounded-xl border border-bolt-neon/40 bg-hot-surface p-3 leading-normal text-hot-foreground sm:p-4">
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
@@ -86,7 +78,7 @@ export function DobleGuideBanner({ context = "guide" }: { context?: "guide" | "a
       <Link to="/mercados" className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-bolt-neon">{t("Ver rondas en vivo")}<ArrowRight size={13} aria-hidden /></Link>
       <Link to={context === "article" ? (lang === "en" ? "/en/guides/prediction-markets" : "/guias/mercados-de-prediccion") : (lang === "en" ? "/en/blog/double-or-nothing-who-decides-result" : "/blog/doble-o-nada-quien-decide-resultado")} className="inline-flex min-h-11 items-center text-xs text-hot-foreground! underline underline-offset-4">{context === "article" ? (lang === "en" ? "Full guide" : "Guía completa") : t("Cómo se decide")}</Link>
     </div>
-    {askLogin && <HostedSession fallback={<p role="status" className="relative mt-2 text-sm">{t("Preparando acceso…")}</p>}><LoginSheet open={askLogin} onOpenChange={setAskLogin} title={t("Entra para confirmar tu jugada")} body={t("Al entrar te traemos de vuelta a esta jugada, lista para confirmar.")} /></HostedSession>}
+    {askLogin && <HostedSession fallback={<p role="status" className="relative mt-2 text-sm">{t("Preparando acceso…")}</p>}><LoginSheet directAccess open={askLogin} onOpenChange={setAskLogin} title={t("Entra para confirmar tu jugada")} body={t("Al entrar te traemos de vuelta a esta jugada, lista para confirmar.")} /></HostedSession>}
   </section>;
 }
 
