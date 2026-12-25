@@ -1,3 +1,9 @@
+## Tarjeta interactiva BTC 5 min
+- [x] Datos reales, reloj de la ronda y precios; sin porcentajes ni premios inventados.
+- [x] Sube/Baja guarda la elección y abre acceso o revisión normal; sin firmar ni mover fondos.
+- [x] 35 pruebas aprobadas; ronda real, pausa y acceso con intención conservada comprobados ES/EN a 393/1280 px, sin desbordes. Estado de ronda ausente comprobado con respuesta ilustrativa.
+- [ ] Completar acceso y revisión con una cuenta real después de publicar: requiere el dispositivo del usuario; el proveedor de acceso no admite localhost.
+
 ## Doble o Nada: quién decide el resultado
 - [x] Artículo ES/EN con fuentes oficiales, portada editorial, metadatos y enlaces de entrada/salida.
 - [x] Respuesta rápida y enlaces a rondas/artículo al inicio de la guía ES/EN.

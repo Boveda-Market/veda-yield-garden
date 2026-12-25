@@ -1,5 +1,18 @@
 /** English strings for the homepage, wallet, portfolio, operation dialogs, affiliates and account redesigns. */
 export const extra: Record<string, string> = {
+  "Ronda BTC 5 min": "BTC 5 min round",
+  "En pausa": "Paused",
+  "Esperando ronda": "Waiting for a round",
+  "Elegir Sube": "Choose Up",
+  "Elegir Baja": "Choose Down",
+  "$10 → {p} si aciertas": "$10 → {p} if you win",
+  "Premio estimado, no ganancia neta. El monto se revisa antes de confirmar.": "Estimated payout, not net profit. The amount is reviewed before confirmation.",
+  "Reanuda para ver la ronda actual y elegir un lado.": "Resume to see the current round and choose a side.",
+  "La ronda aparecerá cuando esté disponible; puedes seguir explorando.": "The round will appear when available; you can keep exploring.",
+  "Pausar datos en vivo": "Pause live data",
+  "Reanudar datos en vivo": "Resume live data",
+  "Reanudar": "Resume",
+  "Pausar": "Pause",
   "Pon a trabajar tu Bitcoin de Coinbase (cbBTC) desde $20.": "Put your Coinbase Bitcoin (cbBTC) to work from $20.",
   "Entras con tu email o Google, añades dólares digitales y el sistema prepara tu reserva con cbBTC, respaldado 1:1 por Bitcoin en Coinbase. Si autorizas el piloto automático, hace los ajustes por ti. Intereses variables; puedes perder capital.": "Sign in with your email or Google, add digital dollars, and the system sets up your reserve using cbBTC, backed 1:1 by Bitcoin held by Coinbase. If you authorize Autopilot, it makes the adjustments for you. Interest is variable; you can lose capital.",
   "Máximo disponible: {amount}": "Maximum available: {amount}",

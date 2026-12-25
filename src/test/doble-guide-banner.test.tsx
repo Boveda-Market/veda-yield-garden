@@ -1,0 +1,91 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
+import type { LiveRound } from "@/lib/predict";
+
+const state = vi.hoisted(() => ({
+  rounds: [] as LiveRound[], at: 0, error: false,
+  session: null as { authenticated: boolean; walletAddress: string | null } | null,
+  navigate: vi.fn(), request: vi.fn(),
+}));
+vi.mock("@tanstack/react-router", () => ({ useNavigate: () => state.navigate, Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a> }));
+vi.mock("@/lib/predict-rounds-query", () => ({ useLiveRounds: () => ({ data: state.rounds, dataUpdatedAt: state.at, isError: state.error }) }));
+vi.mock("@/hooks/use-live-price", () => ({ useLivePrices: () => ({ BTC: 90001 }) }));
+vi.mock("@/hooks/use-price-to-beat", () => ({ usePriceToBeatInfo: () => ({ price: 90000, official: true }) }));
+vi.mock("@/lib/session-host", () => ({ useHostedSession: () => state.session, requestSessionEngine: state.request }));
+vi.mock("@/components/session-host", () => ({ HostedSession: ({ children }: { children: ReactNode }) => children }));
+vi.mock("@/components/login-nudge", () => ({ LoginSheet: ({ open }: { open: boolean }) => open ? <div role="dialog">Acceso compartido</div> : null }));
+
+import { DobleGuideBanner } from "@/components/doble-guide-banner";
+import { LanguageProvider } from "@/lib/i18n";
+import { peekPendingPlay } from "@/lib/resume-deposit";
+
+const NOW = 1_800_000_010_000;
+const round: LiveRound = { eventId: "btc-test", asset: "BTC", window: "5m", openTime: 1_800_000_000, closeTime: 1_800_000_300, marketId: "POLY-123", downMarketId: "POLY-124", upPrice: 0.4, downPrice: 0.6, volume: 1000 };
+const view = (lang: "es" | "en" = "es") => render(<LanguageProvider forced={lang}><DobleGuideBanner /></LanguageProvider>);
+beforeEach(() => {
+  vi.useFakeTimers(); vi.setSystemTime(NOW);
+  state.rounds = [round]; state.at = NOW; state.error = false; state.session = null;
+  state.navigate.mockClear(); state.request.mockClear(); sessionStorage.clear();
+  vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false })));
+});
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+describe("interactive guide round", () => {
+  it.each(["up", "down"] as const)("preserves %s, BTC 5 min, $10 and the exact round before visitor access", (side) => {
+    view(); fireEvent.click(screen.getByRole("button", { name: side === "up" ? "Elegir Sube" : "Elegir Baja" }));
+    expect(peekPendingPlay()).toMatchObject({ market: "BTC", window: "5m", side, amount: "10", roundId: "POLY-123" });
+    expect(screen.getByRole("dialog")).toBeVisible(); expect(state.request).toHaveBeenCalled(); expect(state.navigate).not.toHaveBeenCalled();
+  });
+  it("opens the normal ticket only after a verified session and ready wallet", () => {
+    state.session = { authenticated: true, walletAddress: "wallet" }; view();
+    fireEvent.click(screen.getByRole("button", { name: "Elegir Sube" }));
+    expect(state.navigate).toHaveBeenCalledWith({ to: "/mercados" });
+    expect(peekPendingPlay()?.side).toBe("up"); expect(screen.queryByRole("dialog")).toBeNull();
+  });
+  it("waits for the wallet after login without losing the intent", () => {
+    state.session = { authenticated: true, walletAddress: null }; const v = view();
+    fireEvent.click(screen.getByRole("button", { name: "Elegir Baja" })); expect(state.navigate).not.toHaveBeenCalled();
+    state.session = { authenticated: true, walletAddress: "wallet" };
+    v.rerender(<LanguageProvider forced="es"><DobleGuideBanner /></LanguageProvider>);
+    expect(state.navigate).toHaveBeenCalledWith({ to: "/mercados" });
+  });
+  it.each(["missing", "expired", "future", "stale", "failed"])("does not allow choosing a %s round", (kind) => {
+    if (kind === "missing") state.rounds = [];
+    if (kind === "expired") state.rounds = [{ ...round, closeTime: NOW / 1000 - 1 }];
+    if (kind === "future") state.rounds = [{ ...round, openTime: NOW / 1000 + 60 }];
+    if (kind === "stale") state.at = NOW - 20_000;
+    if (kind === "failed") state.error = true;
+    view(); const button = screen.getByRole("button", { name: "Elegir Sube" });
+    expect(button).toBeDisabled(); fireEvent.click(button);
+    expect(peekPendingPlay()).toBeNull(); expect(state.navigate).not.toHaveBeenCalled();
+  });
+  it("rechecks expiry at the moment of choosing, even before the clock rerenders", () => {
+    view(); vi.setSystemTime(round.closeTime * 1000);
+    fireEvent.click(screen.getByRole("button", { name: "Elegir Sube" })); expect(peekPendingPlay()).toBeNull();
+  });
+  it("blocks a side without a usable price instead of inventing a payout", () => {
+    state.rounds = [{ ...round, upPrice: null }]; view();
+    expect(screen.getByRole("button", { name: "Elegir Sube" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Elegir Baja" })).toBeEnabled();
+  });
+  it("uses the actual odds for a clearly estimated payout rather than a fixed 2X promise", () => {
+    view(); expect(screen.getByRole("button", { name: "Elegir Sube" })).toHaveTextContent("$10 → $25.00 si aciertas");
+    expect(screen.getByRole("button", { name: "Elegir Baja" })).toHaveTextContent("$10 → $16.67 si aciertas");
+  });
+  it("does not let paused data start a play", () => {
+    view(); fireEvent.click(screen.getByRole("button", { name: "Pausar datos en vivo" }));
+    expect(screen.getByRole("button", { name: "Elegir Sube" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Reanudar datos en vivo" }));
+    expect(screen.getByRole("button", { name: "Elegir Sube" })).toBeEnabled();
+  });
+  it("starts paused when reduced motion is preferred", () => {
+    vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: true }))); view();
+    expect(screen.getByRole("button", { name: "Reanudar datos en vivo" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Elegir Sube" })).toBeDisabled();
+  });
+  it("keeps the interactive choices and payout readable in English", () => {
+    view("en"); expect(screen.getByRole("button", { name: "Choose Up" })).toHaveTextContent("$10 → $25.00 if you win");
+    expect(screen.getByRole("button", { name: "Pause live data" })).toBeVisible();
+  });
+});
