@@ -1,3 +1,8 @@
+## Carta de venta Bitcoin de Coinbase
+- [x] Página propia ES/EN, beneficios visuales, interés compuesto, origen de intereses, tres pasos y preguntas frecuentes; portada principal intacta.
+- [x] Verificado a 390/1280 px en ES/EN y Día/Noche: acción visible en primera pantalla, preguntas, sin desbordes y navegación a Billetera; ocho pruebas de portadas pasan y compilación correcta. Sin operaciones financieras.
+- [ ] Publicar la carta de venta: espera autorización del usuario.
+
 ## Sugerencias de Memoria (25 dic 2026)
 - [x] Cierre de bóvedas: una sola regla para volver a revisar la cotización, usada por bóvedas regulares y de rango.
 - [x] Depósito combinado: montos y posiciones leídos por nombre de paso; registros guardados siguen siendo válidos.

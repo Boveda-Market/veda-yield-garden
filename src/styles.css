@@ -517,6 +517,9 @@ html.boveda-returning .boveda-returning-cover { display: contents; }
   --gradient-hot-surface: radial-gradient(110% 90% at 100% 0%, oklch(0.72 0.17 60 / 0.42), transparent 55%), radial-gradient(90% 80% at 0% 100%, oklch(0.6 0.17 45 / 0.3), transparent 60%), linear-gradient(var(--hot-surface), var(--hot-surface));
   --shadow-hot: 0 18px 50px -18px oklch(0.72 0.17 60 / 0.7);
 }
+/* Sales-page headline: deeper Bitcoin ink in daylight, orange in night mode. */
+.cb-sales-accent { color: var(--hot); }
+:root.light .cb-sales-accent { color: var(--hot-3); }
 /* NVIDIA pilot skin (operator-only): signal green on near-black graphite. Same in Día and Noche. */
 .vault-nvda {
   --hot: #76b900;
