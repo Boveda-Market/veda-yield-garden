@@ -71,23 +71,23 @@ export function PortfolioSummary({ wallet, cashUsd, solLamports, positions, posi
     <div className={`${tile} mt-3`}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><p className={label}><PieChart size={14} />{t("Capital trabajando")}</p><p className="mt-1 font-display text-3xl font-semibold tabular-nums">{total > 0 ? anim(total) : "—"}</p></div>
-        {aprWeighted !== null && <div className="text-right"><p className="text-xs text-muted-foreground">{t("APR promedio")}</p><p className="font-display text-2xl font-bold tabular-nums text-primary">{aprWeighted.toFixed(1)}%</p></div>}
+        {aprWeighted !== null && <div className="text-right"><p className="text-xs text-muted-foreground">{t("APR promedio")}</p><p className="font-display text-2xl font-bold tabular-nums text-success">{aprWeighted.toFixed(1)}%</p></div>}
       </div>
       {total > 0 ? <>
         <div className="mt-4 flex h-3 w-full overflow-hidden rounded-full bg-muted" role="img" aria-label={t("Distribución de tu capital")}>{slices.map((s, i) => <div key={s.id} className={`${COLORS[i % COLORS.length]} h-full`} style={{ width: `${(s.value / total) * 100}%` }} />)}</div>
-        <ul className="mt-4 grid gap-2 sm:grid-cols-2">{slices.map((s, i) => <li key={s.id} className="flex items-center justify-between gap-2 text-sm"><span className="flex min-w-0 items-center gap-2"><span className={`h-2.5 w-2.5 shrink-0 rounded-full ${COLORS[i % COLORS.length]}`} /><span className="truncate">{s.label}</span></span><span className="shrink-0 tabular-nums"><strong>{((s.value / total) * 100).toFixed(0)}%</strong> <span className="text-muted-foreground">· {money(s.value)}</span>{s.apr !== null && <span className="ml-1 text-xs text-primary">{s.apr.toFixed(0)}% APR</span>}</span></li>)}</ul>
+        <ul className="mt-4 grid gap-2 sm:grid-cols-2">{slices.map((s, i) => <li key={s.id} className="flex items-center justify-between gap-2 text-sm"><span className="flex min-w-0 items-center gap-2"><span className={`h-2.5 w-2.5 shrink-0 rounded-full ${COLORS[i % COLORS.length]}`} /><span className="truncate">{s.label}</span></span><span className="shrink-0 tabular-nums"><strong>{((s.value / total) * 100).toFixed(0)}%</strong> <span className="text-muted-foreground">· {money(s.value)}</span>{s.apr !== null && <span className="ml-1 text-xs text-success">{s.apr.toFixed(0)}% APR</span>}</span></li>)}</ul>
       </> : <p className="mt-3 text-sm text-muted-foreground">{t("Cuando tengas dinero en bóvedas verás aquí cómo se reparte.")}</p>}
     </div>
 
     <div className={`${tile} mt-3`}>
       <p className={label}><Trophy size={14} />{t("Intereses pagados")}<HelpTip label={t("¿Qué son los intereses pagados?")}>{t("Intereses pagados = lo ya cobrado (al precio de hoy) + lo que tienes por cobrar. No incluye subidas o bajadas del precio de tu capital.")}</HelpTip></p>
-      <p className="mt-1 flex flex-wrap items-baseline gap-2"><span className="font-display text-3xl font-semibold tabular-nums text-primary">{earned ? <>+{anim(earned.total, liveRate)}</> : loading}</span>{earned?.percent != null && !hidden && <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-bold tabular-nums text-primary">+{earned.percent.toFixed(1)}%</span>}</p>
+      <p className="mt-1 flex flex-wrap items-baseline gap-2"><span className="font-display text-3xl font-semibold tabular-nums text-success">{earned ? <>+{anim(earned.total, liveRate)}</> : loading}</span>{earned?.percent != null && !hidden && <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-bold tabular-nums text-success">+{earned.percent.toFixed(1)}%</span>}</p>
     </div>
 
     <div className="mt-3">
       <div className={tile}>
         <p className={label}><Sprout size={14} />{t("Por cosechar")}</p>
-        <p className="mt-2 font-display text-xl font-semibold tabular-nums text-primary">{totalFees > 0 ? <>+{anim(totalFees, liveRate)}</> : money(0)}</p>
+        <p className="mt-2 font-display text-xl font-semibold tabular-nums text-success">{totalFees > 0 ? <>+{anim(totalFees, liveRate)}</> : money(0)}</p>
         {(() => { const pend = rows.filter((r) => !r.p.locked && typeof r.fees === "number" && r.fees > 0); const ready = pend.filter((r) => canHarvest(r.fees as number)); return ready.length > 1 && ready.length === pend.length && totalFees >= 20 && onHarvestAll ? <button type="button" className="loot-btn mt-2 w-full" onClick={() => onHarvestAll(ready.map((r) => r.p))}><Trophy size={15} aria-hidden="true" /><span>{t("Cobrar")}</span></button> : null; })() ?? (top && canHarvest(top.fees) ? <Button size="sm" className="mt-2 w-full" onClick={() => onHarvest(top.p)}>{t("Cosechar ahora")}</Button> : null)}
       </div>
     </div>
@@ -100,7 +100,7 @@ function SinceDepositTile({ balance, since, loading, money, hidden }: { balance:
   const deposited = since ? Number(since.depositedMicro) / 1e6 : null;
   const change = since ? Number(since.changeMicro) / 1e6 : null;
   const up = (change ?? 0) >= 0;
-  const tone = up ? "text-primary" : "text-destructive";
+  const tone = up ? "text-success" : "text-destructive";
   return <div className="mt-4 rounded-2xl border border-border bg-card p-4">
     {balance !== null && <div className="mb-3 flex items-baseline justify-between gap-3 border-b border-border pb-3"><p className="flex items-center gap-1.5 text-xs text-muted-foreground"><Wallet size={14} />{t("Balance total")}</p><p className="font-display text-2xl font-semibold tabular-nums">{money(balance)}</p></div>}
     <div className="flex flex-wrap items-end justify-between gap-3">
@@ -109,7 +109,7 @@ function SinceDepositTile({ balance, since, loading, money, hidden }: { balance:
       <div className="text-right"><p className="flex items-center justify-end gap-1.5 text-xs text-muted-foreground">{t("PNL estimado total")}<HelpTip label={t("¿Qué incluye el PNL estimado?")}>{t("Incluye el valor de tus bóvedas, los intereses pendientes y los ya retirados sin reinvertir, menos tu dinero depositado. Las monedas de movimientos anteriores se valoran al precio actual: no es un rendimiento neto exacto ni el cambio del mercado. No incluye tu saldo disponible ni Doble o Nada.")}</HelpTip></p>
         {since && change !== null ? <>
         <p className="flex items-baseline justify-end gap-2"><span className={`font-display text-2xl font-bold tabular-nums ${tone}`}>{hidden ? money(change) : `${up ? "+" : "−"}${money(Math.abs(change))}`}</span>
-          {since.percent !== null && !hidden && <span className={`rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${up ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive"}`}>{up ? "+" : "−"}{Math.abs(since.percent).toFixed(2)}%</span>}</p></> : <p className="mt-1 font-display text-2xl font-semibold text-muted-foreground">{loading ? t("Calculando…") : "—"}</p>}</div>
+          {since.percent !== null && !hidden && <span className={`rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${up ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>{up ? "+" : "−"}{Math.abs(since.percent).toFixed(2)}%</span>}</p></> : <p className="mt-1 font-display text-2xl font-semibold text-muted-foreground">{loading ? t("Calculando…") : "—"}</p>}</div>
     </div>
     {(!since || (deposited ?? 0) <= 0) && <p className="mt-2 text-xs leading-5 text-muted-foreground">{since
       ? (deposited ?? 0) <= 0 ? t("Ya recuperaste todo lo que depositaste.") : null

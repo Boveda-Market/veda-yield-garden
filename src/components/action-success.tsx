@@ -55,8 +55,8 @@ export function ActionSuccess({ title, body, signature, onClose, destination = "
   return <Dismissible onDismiss={done} ms={Infinity} hideClose className="rounded-2xl bg-card text-primary"><section role="status" className="grid justify-items-center gap-4 p-6 text-center text-sm text-foreground">
     <FlowSteps current={3} />
     <span className="relative grid size-16 place-items-center" aria-hidden>
-      <span className="absolute inset-0 rounded-full bg-primary/15 motion-safe:animate-ping motion-safe:[animation-iteration-count:1] motion-safe:[animation-duration:900ms]" />
-      <span className="grid size-16 place-items-center rounded-full bg-primary text-primary-foreground motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-500"><Check className="size-8" strokeWidth={3} /></span>
+      <span className="absolute inset-0 rounded-full bg-success/15 motion-safe:animate-ping motion-safe:[animation-iteration-count:1] motion-safe:[animation-duration:900ms]" />
+      <span className="grid size-16 place-items-center rounded-full bg-success text-success-foreground motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-500"><Check className="size-8" strokeWidth={3} /></span>
     </span>
     <div className="grid gap-1">
       <h3 className="font-display text-xl font-bold">{title}</h3>

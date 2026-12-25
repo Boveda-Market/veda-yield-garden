@@ -19,7 +19,7 @@ export function RoundTimeline({ asset, window, round }: { asset: PredictAsset; w
   if (!past.length && !round) return null;
   return <div className="space-y-1.5 px-1" aria-label={t("Rondas recientes y próximas")}>
     <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-      {past.map((r) => <span key={r.slug} title={`${hm(r.endTime)} · ${t(r.winner === "up" ? "Ganó Sube" : "Ganó Baja")}`} className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${r.winner === "up" ? "bg-primary text-primary-foreground" : "bg-destructive text-destructive-foreground"}`}>{r.winner === "up" ? "▲" : "▼"}</span>)}
+      {past.map((r) => <span key={r.slug} title={`${hm(r.endTime)} · ${t(r.winner === "up" ? "Ganó Sube" : "Ganó Baja")}`} className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${r.winner === "up" ? "bg-success text-success-foreground" : "bg-destructive text-destructive-foreground"}`}>{r.winner === "up" ? "▲" : "▼"}</span>)}
       {round && <span className="flex shrink-0 items-center gap-1 rounded-full bg-foreground px-2.5 py-1 text-[11px] font-bold text-background"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-destructive" />{t("Ahora")}</span>}
       {next.map((s) => <span key={s} className="shrink-0 rounded-full border border-border px-2 py-1 text-[11px] font-semibold tabular-nums text-muted-foreground">{t("Próxima")} {hm(s)}</span>)}
     </div>

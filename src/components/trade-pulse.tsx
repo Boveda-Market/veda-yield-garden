@@ -45,12 +45,12 @@ export function TradePulse({ slug, children }: { slug: string | null; children: 
     <div className="relative">
       {children}
       <div className="pointer-events-none absolute right-3 top-14 h-36 w-1/2 overflow-hidden" aria-hidden>
-        {pills.map((p) => <span key={p.id} className={`animate-trade-float absolute bottom-0 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums shadow-md ${p.side === "up" ? "bg-primary text-primary-foreground" : "bg-destructive text-destructive-foreground"}`} style={{ left: `${p.x}%` }}>+{money(p.usd)} {p.side === "up" ? "▲" : "▼"}</span>)}
+        {pills.map((p) => <span key={p.id} className={`animate-trade-float absolute bottom-0 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums shadow-md ${p.side === "up" ? "bg-success text-success-foreground" : "bg-destructive text-destructive-foreground"}`} style={{ left: `${p.x}%` }}>+{money(p.usd)} {p.side === "up" ? "▲" : "▼"}</span>)}
       </div>
     </div>
     {stats && stats.count > 0 && <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] font-semibold tabular-nums text-muted-foreground" aria-live="off">
       <span className="flex items-center gap-1"><Flame size={13} className="text-strike" />{fullMinute ? t("{n} jugadas · {v} en el último minuto", { n: stats.count, v: money(stats.usd) }) : t("{n} jugadas · {v} desde que abriste", { n: stats.count, v: money(stats.usd) })}</span>
-      <span><span className="text-primary">▲ {money(stats.up)}</span> · <span className="text-destructive">▼ {money(stats.down)}</span></span>
+      <span><span className="text-success">▲ {money(stats.up)}</span> · <span className="text-destructive">▼ {money(stats.down)}</span></span>
     </div>}
   </div>;
 }

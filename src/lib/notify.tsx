@@ -9,8 +9,8 @@ export type NotifyTone = "success" | "secure" | "round" | "info" | "error";
 
 const ICON: Record<NotifyTone, LucideIcon> = { success: CheckCircle2, secure: ShieldCheck, round: BellRing, info: Info, error: AlertCircle };
 const ICON_CLASS: Record<NotifyTone, string> = {
-  success: "bg-primary/15 text-primary",
-  secure: "bg-primary/15 text-primary",
+  success: "bg-success/15 text-success",
+  secure: "bg-success/15 text-success",
   round: "bg-accent text-accent-foreground",
   info: "bg-muted text-muted-foreground",
   error: "bg-secondary text-foreground",

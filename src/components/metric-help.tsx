@@ -15,7 +15,7 @@ export function ChangeLine({ change, className = "" }: { change: number | null |
   const abs = Math.abs(change);
   const p = `${abs.toLocaleString("en-US", { maximumFractionDigits: abs < 10 ? 1 : 0 })}%`;
   const up = change >= 0;
-  return <span className={`block text-[10px] font-bold leading-tight tabular-nums ${up ? "text-primary" : "text-destructive"} ${className}`}>{up ? "▲" : "▼"} {t("{p} vs. ayer", { p })}</span>;
+  return <span className={`block text-[10px] font-bold leading-tight tabular-nums ${up ? "text-success" : "text-destructive"} ${className}`}>{up ? "▲" : "▼"} {t("{p} vs. ayer", { p })}</span>;
 }
 
 /** Two-column grid of metrics; tapping one with `help` opens a bottom sheet with «¿Qué significa?». */

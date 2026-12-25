@@ -29,7 +29,7 @@ export function RollingNumber({ value, decimals = 2, prefix = "$", className = "
   const [int, dec] = value.toFixed(decimals).split(".");
   const intChars = int!.replace(/\B(?=(\d{3})+(?!\d))/g, ",").split("");
   const label = `${prefix}${intChars.join("")}${dec ? `.${dec}` : ""}`;
-  const color = flash === "up" ? "text-primary" : flash === "down" ? "text-destructive" : "";
+  const color = flash === "up" ? "text-success" : flash === "down" ? "text-destructive" : "";
   // Keys count from the right so a digit keeps rolling in place even when the integer part changes length.
   return <span className={`inline-flex items-baseline tabular-nums transition-colors duration-300 ${color} ${className}`} aria-label={label} role="text">
     <span aria-hidden>{prefix}</span>

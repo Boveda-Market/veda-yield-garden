@@ -17,12 +17,12 @@ export function PoolYield({ address, compact = false }: { address: string; compa
   });
   const apr = query.data?.apr;
   if (compact) return <div className="mt-2 flex items-baseline gap-2" aria-label={t("Intereses del pool")}>
-    <p className="font-display text-3xl font-bold text-primary">{apr == null ? "—" : `${apr.toLocaleString("es-MX", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}%`}</p>
+    <p className="font-display text-3xl font-bold text-success">{apr == null ? "—" : `${apr.toLocaleString("es-MX", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}%`}</p>
     <p className="text-xs text-muted-foreground">{query.isPending ? t("Consultando el pool…") : t("APR estimado · intereses 24 h")}</p>
   </div>;
   return <div className="mt-5" aria-label={t("Intereses del pool")}>
     <div className="flex items-center justify-between gap-2">
-      <p className="min-w-0 break-words font-display text-4xl font-bold text-primary">{apr == null ? "—" : `${apr.toLocaleString("es-MX", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}%`}</p>
+      <p className="min-w-0 break-words font-display text-4xl font-bold text-success">{apr == null ? "—" : `${apr.toLocaleString("es-MX", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}%`}</p>
       <Button size="icon" variant="ghost" aria-label={t("Actualizar intereses")} title={t("Actualizar intereses")} disabled={query.isFetching || stats.isFetching} onClick={() => { void query.refetch(); void stats.refetch(); }}><RefreshCw size={14} className={query.isFetching || stats.isFetching ? "animate-spin motion-reduce:animate-none" : ""} /></Button>
     </div>
     <p className="mt-1 text-sm text-muted-foreground">{t("APR estimado · intereses 24 h")}</p>

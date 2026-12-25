@@ -97,7 +97,7 @@ export function MarketPerformance({ vault }: { vault: Vault }) {
       {[[<>{t("Precio")} <span className="normal-case">{symbol}</span></>, stats.data?.price != null ? formatCoinPrice(stats.data.price) : "—", ch != null ? `${ch > 0 ? "+" : ""}${ch.toFixed(1)}% · 24 h` : ""],
         [t("Liquidez total"), liq ? usdShort(liq.totalUsd) : "—", liq ? t("En {n} mercados", { n: liq.markets }) : t("Todos sus mercados")],
         [t("Intereses totales"), m?.totalFees != null ? `+${usdShort(m.totalFees)}` : "—", feeShare != null ? t("{p} de todo lo operado", { p: pct(feeShare) }) : t("Desde que abrió el pool")]].map(([k, v, s], i) =>
-        <div key={i} className={`min-w-0 rounded-xl p-2.5 ${i >= 1 ? "bg-primary/10" : "bg-muted"}`}><p className="text-[10px] font-semibold uppercase leading-tight tracking-wide text-muted-foreground">{k}</p><p className={`truncate font-display text-base font-bold tabular-nums ${i >= 1 ? "text-primary" : ""}`}>{v}</p><p className={`text-[10px] leading-tight ${i === 0 && ch != null ? (ch >= 0 ? "font-bold text-primary" : "font-bold text-destructive") : "text-muted-foreground"}`}>{i === 0 && ch != null ? (ch >= 0 ? "▲ " : "▼ ") : ""}{s}</p></div>)}
+        <div key={i} className={`min-w-0 rounded-xl p-2.5 ${i >= 1 ? "bg-success/10" : "bg-muted"}`}><p className="text-[10px] font-semibold uppercase leading-tight tracking-wide text-muted-foreground">{k}</p><p className={`truncate font-display text-base font-bold tabular-nums ${i >= 1 ? "text-success" : ""}`}>{v}</p><p className={`text-[10px] leading-tight ${i === 0 && ch != null ? (ch >= 0 ? "font-bold text-success" : "font-bold text-destructive") : "text-muted-foreground"}`}>{i === 0 && ch != null ? (ch >= 0 ? "▲ " : "▼ ") : ""}{s}</p></div>)}
     </div>
     <PoolAddressRow vault={vault} />
     {mint && <button type="button" onClick={() => { void navigator.clipboard.writeText(mint).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }).catch(() => {}); }} aria-label={t("Copiar contrato")} className="flex w-full items-center gap-2 rounded-xl border border-border bg-muted/50 px-3 py-2 text-left">
@@ -107,9 +107,9 @@ export function MarketPerformance({ vault }: { vault: Vault }) {
     {f && <div className="rounded-2xl border border-border bg-card p-3">
       <div className="flex items-baseline justify-between gap-2">
         <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t("Depósitos netos")}</p>
-        <p className={`font-display text-lg font-bold tabular-nums ${f.netDeposits >= 0 ? "text-primary" : "text-destructive"}`}>{signedUsdShort(f.netDeposits)}</p>
+        <p className={`font-display text-lg font-bold tabular-nums ${f.netDeposits >= 0 ? "text-success" : "text-destructive"}`}>{signedUsdShort(f.netDeposits)}</p>
       </div>
-      {inShare != null && <div className="mt-2 flex h-3 overflow-hidden rounded-full bg-muted" aria-label={t("Dinero que entró y salió del pool")}><div className="bg-primary transition-all" style={{ width: `${inShare}%` }} /><div className="flex-1 bg-destructive" /></div>}
+      {inShare != null && <div className="mt-2 flex h-3 overflow-hidden rounded-full bg-muted" aria-label={t("Dinero que entró y salió del pool")}><div className="bg-success transition-all" style={{ width: `${inShare}%` }} /><div className="flex-1 bg-destructive" /></div>}
       <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">{t("Entraron {a} · Salieron {b}", { a: usdShort(f.totalDeposits), b: usdShort(f.totalWithdraws) })}</p>
     </div>}
     <section className="rounded-2xl border border-border bg-card p-3" aria-label={t("Métricas del pool")}>

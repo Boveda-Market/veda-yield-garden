@@ -33,7 +33,7 @@ export function VisitorBtcChart({ coin = "btc", onOpen }: { coin?: ChartCoin; on
   const xy = pts.map((p) => ({ x: ((p.t - t0) / tSpan) * W, y: B - ((p.c - min) / span) * (B - T) }));
   const line = xy.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
   const end = xy[xy.length - 1];
-  const color = up ? "var(--primary)" : "var(--destructive)";
+  const color = up ? "var(--success)" : "var(--destructive)";
   const cap = coin !== "btc" || btc?.marketCap == null ? null : btc.marketCap >= 1e12 ? `$${(btc.marketCap / 1e12).toLocaleString("es-MX", { maximumFractionDigits: 2 })} ${t("billones")}` : `$${Math.round(btc.marketCap / 1e9).toLocaleString("es-MX")} ${t("mil millones")}`;
   return <section aria-label={`${t("Gráfica de")} ${name}`} className="mt-2 rounded-3xl border border-border bg-card p-4" data-testid="visitor-btc-chart">
     <button type="button" onClick={onOpen} className="flex min-h-11 w-full items-center gap-2 rounded-lg text-left transition active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2">
@@ -46,7 +46,7 @@ export function VisitorBtcChart({ coin = "btc", onOpen }: { coin?: ChartCoin; on
     {pts.some((c) => c.source === "coinbase") && <p className="mt-1 text-[11px] text-muted-foreground">{locale.startsWith("en") ? "Coinbase reference price" : "Precio de referencia de Coinbase"}</p>}
     <p className="mt-2 flex items-center gap-2">
       <span className="font-display text-2xl font-extrabold tabular-nums">{live ? formatCoinPrice(last) : "…"}</span>
-      {pct != null && <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${up ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive"}`}>{up ? "▲ +" : "▼ "}{pct.toFixed(1)}%</span>}
+      {pct != null && <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${up ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>{up ? "▲ +" : "▼ "}{pct.toFixed(1)}%</span>}
     </p>
     <MarketPulse vaults={[coin]} />
     <button type="button" onClick={onOpen} className="mt-3 flex w-full items-center justify-center rounded-xl bg-primary px-3 py-2.5 text-sm font-bold text-primary-foreground transition active:scale-95">👉 {t("Oprime aquí para ver la bóveda")}</button>

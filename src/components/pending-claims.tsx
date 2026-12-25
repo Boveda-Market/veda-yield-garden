@@ -99,7 +99,7 @@ export function PendingClaims() {
   return <>{items.length > 0 && <section aria-label={t("Listo para reclamar")} className="mb-6 overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/15 via-card to-card p-5 shadow-sm">
       <div className="flex items-center gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground"><Gift size={20} /></span>
-        <div className="min-w-0"><p className="text-xs font-medium text-muted-foreground">{t("Listo para reclamar")}</p><p className="font-display text-3xl font-bold tabular-nums text-primary">+${usdc(total)}</p></div>
+        <div className="min-w-0"><p className="text-xs font-medium text-muted-foreground">{t("Listo para reclamar")}</p><p className="font-display text-3xl font-bold tabular-nums text-success">+${usdc(total)}</p></div>
       </div>
       <ul className="mt-4 divide-y divide-border rounded-2xl bg-background/60">
         {items.map((p) => { const a = assetOfTitle(p.title); const profit = BigInt(p.payoutMicro || "0") - BigInt(p.costMicro || "0"); return <li key={p.pubkey} className="flex items-center gap-3 px-3 py-3">

@@ -19,8 +19,8 @@ function PlayStatus({ p }: { p: PredictPosition }) {
   const winning = positionLeading(p.side, odds);
   const mine = p.side === "up" ? odds?.up : odds?.down;
   if (winning === null || !mine) return <p className="mt-1 text-xs text-muted-foreground">{t("Consultando…")}</p>;
-  return <p className={`mt-1 flex items-center gap-1.5 text-xs font-bold ${winning ? "text-primary" : "text-destructive"}`}>
-    <span className={`h-1.5 w-1.5 shrink-0 animate-pulse rounded-full motion-reduce:animate-none ${winning ? "bg-primary" : "bg-destructive"}`} />
+  return <p className={`mt-1 flex items-center gap-1.5 text-xs font-bold ${winning ? "text-success" : "text-destructive"}`}>
+    <span className={`h-1.5 w-1.5 shrink-0 animate-pulse rounded-full motion-reduce:animate-none ${winning ? "bg-success" : "bg-destructive"}`} />
     {t(winning ? "Vas ganando" : "Vas perdiendo")}<span className="font-medium tabular-nums text-muted-foreground">· {t("{v}% de probabilidad", { v: Math.round(mine * 100) })}</span>
   </p>;
 }
@@ -39,19 +39,19 @@ export function PortfolioPlays({ state }: { state: ReturnType<typeof useOpenPred
   const open = state.items;
   if (open.length === 0 && claims.items.length === 0) return <>{sellSheet}{claims.sheet}</>;
   const prizes = claims.items.reduce((s, p) => s + BigInt(p.payoutMicro || "0"), 0n);
-  const side = (p: PredictPosition) => { const Up = p.side === "up"; return <span className={`inline-flex items-center rounded-full px-1.5 text-[11px] font-bold ${Up ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive"}`}>{Up ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}{t(Up ? "Sube" : "Baja")}</span>; };
+  const side = (p: PredictPosition) => { const Up = p.side === "up"; return <span className={`inline-flex items-center rounded-full px-1.5 text-[11px] font-bold ${Up ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>{Up ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}{t(Up ? "Sube" : "Baja")}</span>; };
   return <section aria-label={t("Tus jugadas de Doble o Nada")} className="mt-3 rounded-2xl border border-border bg-card p-3">
     <div className="flex items-center justify-between gap-2 px-1">
       <h2 className="flex items-center gap-1.5 text-sm font-semibold"><Zap size={15} className="text-primary" aria-hidden />{t("Doble o Nada")}</h2>
-      {prizes > 0n && <p className="text-xs font-bold tabular-nums text-primary">{t("Por reclamar")} +{usd(prizes)}</p>}
+      {prizes > 0n && <p className="text-xs font-bold tabular-nums text-success">{t("Por reclamar")} +{usd(prizes)}</p>}
     </div>
-    {msg && <p role="status" className={`mt-2 px-1 text-sm ${msg.ok ? "text-primary" : "text-destructive"}`}>{msg.text}</p>}
+    {msg && <p role="status" className={`mt-2 px-1 text-sm ${msg.ok ? "text-success" : "text-destructive"}`}>{msg.text}</p>}
     <ul className="mt-2 divide-y divide-border">
       {claims.items.map((p) => { const a = assetOfTitle(p.title); const profit = BigInt(p.payoutMicro || "0") - BigInt(p.costMicro || "0"); return <li key={p.pubkey} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-1 py-2.5">
         {a ? <TokenIcon symbol={a} size={28} /> : <span className="w-7" />}
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-1.5 text-sm font-semibold">{a ?? "—"}{side(p)}<span className="rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">{t("Ganaste")}</span></p>
-          <p className="mt-0.5 text-xs text-muted-foreground">{t("Ganancia neta")} <span className="font-semibold tabular-nums text-primary">+{usd(profit)}</span></p>
+          <p className="flex flex-wrap items-center gap-1.5 text-sm font-semibold">{a ?? "—"}{side(p)}<span className="rounded-full bg-success px-1.5 text-[11px] font-bold text-success-foreground">{t("Ganaste")}</span></p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{t("Ganancia neta")} <span className="font-semibold tabular-nums text-success">+{usd(profit)}</span></p>
         </div>
         <Button size="sm" className="min-h-11 shrink-0 rounded-full" disabled={claims.busy} onClick={() => void claims.claim(p)}>{claims.busy && claims.flow?.p.pubkey === p.pubkey ? <Loader2 size={14} className="animate-spin" /> : `${t("Reclamar")} ${usd(p.payoutMicro || "0")}`}</Button>
       </li>; })}
@@ -60,7 +60,7 @@ export function PortfolioPlays({ state }: { state: ReturnType<typeof useOpenPred
           {a ? <TokenIcon symbol={a} size={28} /> : <span className="w-7" />}
           <span className="min-w-0">
             <span className="flex flex-wrap items-center gap-1.5 text-sm font-semibold">{a ?? "—"}{side(p)}<span className="text-xs font-medium text-muted-foreground"><Countdown close={p.closeTime} /></span></span>
-            <span className="mt-0.5 block text-xs text-muted-foreground">{t("Jugaste")} <span className="font-semibold tabular-nums text-foreground">{usd(p.costMicro || "0")}</span> · {t("Premio")} <span className="font-semibold tabular-nums text-primary">{usd(p.payoutMicro || "0")}</span></span>
+            <span className="mt-0.5 block text-xs text-muted-foreground">{t("Jugaste")} <span className="font-semibold tabular-nums text-foreground">{usd(p.costMicro || "0")}</span> · {t("Premio")} <span className="font-semibold tabular-nums text-success">{usd(p.payoutMicro || "0")}</span></span>
             <PlayStatus p={p} />
           </span>
           <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold">{t(shown ? "Ocultar" : "Ver jugada")}<ChevronDown size={14} className={`transition-transform ${shown ? "rotate-180" : ""}`} aria-hidden /></span>

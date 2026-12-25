@@ -6,7 +6,7 @@ const SERVICE_LABEL: Record<string, string> = {
   network: "Red y transacciones", vaults: "Bóvedas de liquidez", predict: "Predicciones Sube o Baja",
   markets: "Mercados de predicción", wallets: "Billeteras y acceso seguro", funding: "Compra y retiro de fondos",
 };
-const DOT: Record<ServiceState, string> = { up: "bg-primary", degraded: "bg-accent", down: "bg-destructive" };
+const DOT: Record<ServiceState, string> = { up: "bg-success", degraded: "bg-accent", down: "bg-destructive" };
 const usd = (n: number | null) => n == null ? "—" : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(n);
 
 export const systemStatusQuery = { queryKey: ["system-status"], queryFn: () => getSystemStatus(), refetchInterval: 60_000, staleTime: 30_000 };
@@ -18,7 +18,7 @@ export function useSystemState(): ServiceState | null {
 }
 
 export function StatusDot({ state }: { state: ServiceState | null }) {
-  return <span className="relative inline-flex h-2.5 w-2.5">{state === "up" && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />}<span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${state ? DOT[state] : "bg-muted-foreground"}`} /></span>;
+  return <span className="relative inline-flex h-2.5 w-2.5">{state === "up" && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60" />}<span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${state ? DOT[state] : "bg-muted-foreground"}`} /></span>;
 }
 
 const SERVICE_ICON: Record<string, string> = {

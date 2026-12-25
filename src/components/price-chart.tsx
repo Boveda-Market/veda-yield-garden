@@ -159,9 +159,9 @@ function LiveLine({ points, sec, reference, referenceLabel, odds }: { points: nu
 
   return (
     <div className="relative touch-none overflow-hidden" onPointerMove={pickL} onPointerDown={pickL} onPointerLeave={() => setHoverX(null)}>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className={`h-36 w-full transition-colors duration-500 ${upL ? "text-primary" : "text-destructive"}`} aria-hidden>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className={`h-36 w-full transition-colors duration-500 ${upL ? "text-success" : "text-destructive"}`} aria-hidden>
         {refY !== null && <>
-          <rect x="0" y="0" width={W} height={refY} className="fill-primary" opacity="0.05" />
+          <rect x="0" y="0" width={W} height={refY} className="fill-success" opacity="0.05" />
           <rect x="0" y={refY} width={W} height={H - refY} className="fill-destructive" opacity="0.05" />
         </>}
         <defs><linearGradient id="pc-grad" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="currentColor" stopOpacity="0.35" /><stop offset="100%" stopColor="currentColor" stopOpacity="0" /></linearGradient></defs>
@@ -178,9 +178,9 @@ function LiveLine({ points, sec, reference, referenceLabel, odds }: { points: nu
         <span className="pointer-events-none absolute bottom-0.5 left-1 font-mono text-[9px] tabular-nums text-muted-foreground">L {fmt(lo)}</span>
       </>; })()}
       {reference && refY !== null && <span className="pointer-events-none absolute right-1 -translate-y-1/2 rounded-sm bg-strike px-1 py-0.5 text-[9px] font-bold tabular-nums text-background" style={{ top: `${(refY / H) * 100}%` }}>{fmt(reference)}</span>}
-      {reference && <span className={`pointer-events-none absolute right-4 -translate-y-[130%] rounded-sm px-1 py-0.5 text-[10px] font-bold tabular-nums ${upL ? "bg-primary text-primary-foreground" : "bg-destructive text-destructive-foreground"}`} style={{ top: `${(end[1] / H) * 100}%` }}>{head >= reference ? "▲ +" : "▼ -"}${fmt(Math.abs(head - reference))}</span>}
-      <span className={`pointer-events-none absolute right-0 h-2.5 w-2.5 -translate-y-1/2 translate-x-1/2 rounded-full ${upL ? "bg-primary" : "bg-destructive"}`} style={{ top: `${(end[1] / H) * 100}%`, right: "4px" }}>
-        <span className={`absolute inset-0 animate-ping rounded-full ${upL ? "bg-primary" : "bg-destructive"} opacity-60`} />
+      {reference && <span className={`pointer-events-none absolute right-4 -translate-y-[130%] rounded-sm px-1 py-0.5 text-[10px] font-bold tabular-nums ${upL ? "bg-success text-success-foreground" : "bg-destructive text-destructive-foreground"}`} style={{ top: `${(end[1] / H) * 100}%` }}>{head >= reference ? "▲ +" : "▼ -"}${fmt(Math.abs(head - reference))}</span>}
+      <span className={`pointer-events-none absolute right-0 h-2.5 w-2.5 -translate-y-1/2 translate-x-1/2 rounded-full ${upL ? "bg-success" : "bg-destructive"}`} style={{ top: `${(end[1] / H) * 100}%`, right: "4px" }}>
+        <span className={`absolute inset-0 animate-ping rounded-full ${upL ? "bg-success" : "bg-destructive"} opacity-60`} />
       </span>
       {reference && refY !== null && <div className="pointer-events-none absolute left-1 -translate-y-1/2 rounded bg-strike px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-background" style={{ top: `${((refY + (refY > H - 16 ? -15 : refY < 16 ? 15 : 0)) / H) * 100}%` }}>🎯 {referenceLabel}</div>}
       {hv !== undefined && <>
@@ -265,8 +265,8 @@ function CandleView({ controls, candles: all0, reference, referenceLabel, hover,
         <span>O <b className="text-foreground">{fmt(sel.o)}</b></span>
         <span>H <b className="text-foreground">{fmt(sel.h)}</b></span>
         <span>L <b className="text-foreground">{fmt(sel.l)}</b></span>
-        <span>C <b className={rise ? "text-primary" : "text-destructive"}>{fmt(sel.c)}</b></span>
-        <span className={rise ? "text-primary" : "text-destructive"}>{chg >= 0 ? "+" : ""}{chg.toFixed(2)}%</span>
+        <span>C <b className={rise ? "text-success" : "text-destructive"}>{fmt(sel.c)}</b></span>
+        <span className={rise ? "text-success" : "text-destructive"}>{chg >= 0 ? "+" : ""}{chg.toFixed(2)}%</span>
         <span className="ml-auto">{hhmm(sel.t)}</span>
       </div>
       <div className="flex items-center justify-between px-4 pb-1.5"><span className="text-[10px] text-muted-foreground">{CCOUNT} {t("velas")}</span>
@@ -281,18 +281,18 @@ function CandleView({ controls, candles: all0, reference, referenceLabel, hover,
           {grid.map((g) => <line key={g} x1="0" x2={PW} y1={y(g)} y2={y(g)} className="text-border" stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
           {timeIdx.map((i) => <line key={`v${i}`} x1={cx(i)} x2={cx(i)} y1="0" y2={CH} className="text-border" stroke="currentColor" strokeWidth="1" strokeOpacity="0.6" vectorEffect="non-scaling-stroke" />)}
           {refY !== null && <>
-            <rect x="0" y="0" width={PW} height={refY} className="fill-primary" opacity="0.05" />
+            <rect x="0" y="0" width={PW} height={refY} className="fill-success" opacity="0.05" />
             <rect x="0" y={refY} width={PW} height={CH - refY} className="fill-destructive" opacity="0.05" />
           </>}
           {candles.map((c, i) => {
             const up = c.c >= c.o;
             const top = y(Math.max(c.o, c.c)), bot = y(Math.min(c.o, c.c));
-            return <g key={c.t} className={up ? "text-primary" : "text-destructive"} opacity={hover === null || hover === i ? 1 : 0.55}>
+            return <g key={c.t} className={up ? "text-success" : "text-destructive"} opacity={hover === null || hover === i ? 1 : 0.55}>
               <line x1={cx(i)} x2={cx(i)} y1={y(c.h)} y2={y(c.l)} stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke" />
               <rect x={cx(i) - bodyW / 2} width={bodyW} y={top} height={Math.max(1, bot - top)} rx="0.5" fill="currentColor" />
             </g>;
           })}
-          <line x1="0" x2={PW} y1={y(last.c)} y2={y(last.c)} className={last.c >= last.o ? "text-primary" : "text-destructive"} stroke="currentColor" strokeDasharray="2 2" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <line x1="0" x2={PW} y1={y(last.c)} y2={y(last.c)} className={last.c >= last.o ? "text-success" : "text-destructive"} stroke="currentColor" strokeDasharray="2 2" strokeWidth="1" vectorEffect="non-scaling-stroke" />
           <path d={emaD} fill="none" className="text-chart-2" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.9" vectorEffect="non-scaling-stroke" />
           {refY !== null && <>
             <line x1="0" x2={PW} y1={refY} y2={refY} className="text-strike" stroke="currentColor" strokeWidth="7" strokeOpacity="0.18" vectorEffect="non-scaling-stroke" />
@@ -304,7 +304,7 @@ function CandleView({ controls, candles: all0, reference, referenceLabel, hover,
           <div className="pointer-events-none absolute left-1 -translate-y-1/2 rounded bg-strike px-1.5 py-0.5 text-[10px] font-bold text-background" style={{ top: pct(reference) }}>🎯 {referenceLabel}</div>
           <span className={`${tag} bg-strike text-background`} style={{ top: pct(reference) }}>{fmt(reference)}</span>
         </>}
-        <span className={`${tag} ${last.c >= last.o ? "bg-primary text-primary-foreground" : "bg-destructive text-destructive-foreground"}`} style={{ top: pct(last.c) }}>{fmt(last.c)}</span>
+        <span className={`${tag} ${last.c >= last.o ? "bg-success text-success-foreground" : "bg-destructive text-destructive-foreground"}`} style={{ top: pct(last.c) }}>{fmt(last.c)}</span>
         <span className="pointer-events-none absolute -translate-x-1/2 -translate-y-full font-mono text-[9px] tabular-nums text-muted-foreground" style={{ left: `${(cx(hiI) / W) * 100}%`, top: pct(candles[hiI]!.h) }}>H {fmt(candles[hiI]!.h)}</span>
         <span className="pointer-events-none absolute -translate-x-1/2 font-mono text-[9px] tabular-nums text-muted-foreground" style={{ left: `${(cx(loI) / W) * 100}%`, top: pct(candles[loI]!.l) }}>L {fmt(candles[loI]!.l)}</span>
         <span className="pointer-events-none absolute left-1 top-1 flex items-center gap-1 text-[9px] font-semibold text-chart-2"><span className="h-0.5 w-3 rounded bg-chart-2" />EMA 9 {fmt(hc ? ema[hover!]! : ema[n - 1]!)}</span>
@@ -367,8 +367,8 @@ function OddsDuel({ series, odds, reference, referenceLabel }: { series: OddsPoi
   return (
     <div className="relative overflow-hidden px-1">
       <div className="flex items-center justify-between px-3 pb-1 text-xs font-bold">
-        <span className={`tabular-nums transition-colors ${upWins ? "text-primary" : "text-muted-foreground"}`}>▲ {t("Sube")} {upPct}%</span>
-        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition-colors ${upWins ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive"}`}>{upWins ? t("Va ganando Sube") : t("Va ganando Baja")}</span>
+        <span className={`tabular-nums transition-colors ${upWins ? "text-success" : "text-muted-foreground"}`}>▲ {t("Sube")} {upPct}%</span>
+        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition-colors ${upWins ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>{upWins ? t("Va ganando Sube") : t("Va ganando Baja")}</span>
         <span className={`tabular-nums transition-colors ${!upWins ? "text-destructive" : "text-muted-foreground"}`}>{t("Baja")} {downPct}% ▼</span>
       </div>
       <div className="relative">
@@ -377,16 +377,16 @@ function OddsDuel({ series, odds, reference, referenceLabel }: { series: OddsPoi
             <linearGradient id="odds-up" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="currentColor" stopOpacity="0.3" /><stop offset="100%" stopColor="currentColor" stopOpacity="0" /></linearGradient>
             <linearGradient id="odds-down" x1="0" x2="0" y1="1" y2="0"><stop offset="0%" stopColor="currentColor" stopOpacity="0.3" /><stop offset="100%" stopColor="currentColor" stopOpacity="0" /></linearGradient>
           </defs>
-          <rect x="0" y="0" width={W} height={mid} className="fill-primary" opacity="0.04" />
+          <rect x="0" y="0" width={W} height={mid} className="fill-success" opacity="0.04" />
           <rect x="0" y={mid} width={W} height={mid} className="fill-destructive" opacity="0.04" />
-          <path d={`${dUp} L${eu[0]},${mid} L${up[0]![0]},${mid} Z`} className="text-primary" fill="url(#odds-up)" />
+          <path d={`${dUp} L${eu[0]},${mid} L${up[0]![0]},${mid} Z`} className="text-success" fill="url(#odds-up)" />
           <path d={`${dDown} L${ed[0]},${mid} L${down[0]![0]},${mid} Z`} className="text-destructive" fill="url(#odds-down)" />
           <path d={dDown} fill="none" className="text-destructive" stroke="currentColor" strokeWidth={upWins ? 2 : 3} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-          <path d={dUp} fill="none" className="text-primary" stroke="currentColor" strokeWidth={upWins ? 3 : 2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <path d={dUp} fill="none" className="text-success" stroke="currentColor" strokeWidth={upWins ? 3 : 2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           <line x1="0" x2={W} y1={mid} y2={mid} className="text-strike" stroke="currentColor" strokeWidth="8" strokeOpacity="0.2" vectorEffect="non-scaling-stroke" />
           <line x1="0" x2={W} y1={mid} y2={mid} className="text-strike" stroke="currentColor" strokeDasharray="9 4" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
-        {([[eu, "bg-primary", upWins], [ed, "bg-destructive", !upWins]] as const).map(([e, bg, lead], i) => (
+        {([[eu, "bg-success", upWins], [ed, "bg-destructive", !upWins]] as const).map(([e, bg, lead], i) => (
           <span key={i} className={`pointer-events-none absolute h-2.5 w-2.5 -translate-y-1/2 -translate-x-1/2 rounded-full ${bg}`} style={{ top: `${(e[1] / H) * 100}%`, left: `${(e[0] / W) * 100}%` }}>
             {lead && <span className={`absolute inset-0 animate-ping rounded-full ${bg} opacity-60`} />}
           </span>

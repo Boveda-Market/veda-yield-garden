@@ -102,7 +102,7 @@ export function OpenPredictions({ state }: { state: ReturnType<typeof useOpenPre
   const { sell, busy, msg, sheet } = useSellPrediction(state);
   if (items.length === 0) return <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">{t("No tienes predicciones abiertas ahora mismo.")}</p>;
   return <div className="space-y-3">
-    {msg && <p role="status" className={`text-sm ${msg.ok ? "text-primary" : "text-destructive"}`}>{msg.text}</p>}
+    {msg && <p role="status" className={`text-sm ${msg.ok ? "text-success" : "text-destructive"}`}>{msg.text}</p>}
     <div className="grid gap-4 md:grid-cols-2">{items.map((p) => <PredictPositionCard key={p.pubkey} p={p} onSell={() => void sell(p)} selling={busy === p.pubkey} disabled={!!busy} />)}</div>
     {sheet}
   </div>;
@@ -177,8 +177,8 @@ export function CompactOpenPredictions() {
       <div key={p.pubkey} className="flex items-center gap-3 rounded-2xl border border-border bg-card px-3 py-2.5">
         {a && <TokenIcon symbol={a} size={24} />}
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 text-sm font-semibold">{a ?? "—"}<span className={`inline-flex items-center rounded-full px-1.5 text-[11px] font-bold ${Up ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive"}`}>{Up ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}{t(Up ? "Sube" : "Baja")}</span></p>
-          <p className="text-xs text-muted-foreground"><Countdown close={p.closeTime} /> · {t("Premio")} <span className="font-semibold text-primary tabular-nums">${usdcText(p.payoutMicro)}</span></p>
+          <p className="flex items-center gap-1.5 text-sm font-semibold">{a ?? "—"}<span className={`inline-flex items-center rounded-full px-1.5 text-[11px] font-bold ${Up ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>{Up ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}{t(Up ? "Sube" : "Baja")}</span></p>
+          <p className="text-xs text-muted-foreground"><Countdown close={p.closeTime} /> · {t("Premio")} <span className="font-semibold text-success tabular-nums">${usdcText(p.payoutMicro)}</span></p>
           <CompactLive p={p} />
         </div>
         <Link to="/portfolio" className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold">{t("Ver posición")}<ChevronRight size={14} /></Link>

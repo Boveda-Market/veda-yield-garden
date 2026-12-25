@@ -1,3 +1,9 @@
+## Identidad visual uniforme
+- [x] Naranja Bitcoin, dorado y neutros cálidos en Día/Noche; resultados verdes separados de la marca, pieles y servicios conservados.
+- [x] Pruebas específicas de portadas, jugadas, intereses y acceso aprobadas; compilación correcta.
+- [x] Portada, Billetera, Portafolio, Bóvedas, blog e introducción comprobados en celular/escritorio, Día/Noche; contraste de colores compartidos ≥5.66:1 y sin desbordes. Navegación a Billetera y apertura de acceso comprobadas sin iniciar sesión ni mover fondos.
+- Doble o Nada: comprobación móvil Día completada; una repetición Noche quedó esperando el acceso externo. Las tarjetas privadas con fondos requieren sesión del usuario para revisión visual.
+
 ## Portada principal cbBTC
 - [x] Usar la carta de venta en / y /en, con metadatos propios; conservar variantes y enlaces antiguos.
 - [x] Portada y canonical comprobados en ES/EN a 390/1280 px, Día/Noche, preguntas y botón a Billetera; ocho pruebas aprobadas y compilación correcta.

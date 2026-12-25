@@ -50,7 +50,7 @@ export function PortfolioChart({ points, unit }: { points: BalancePoint[]; unit:
   return <div className="min-w-0 w-full rounded-2xl border border-border bg-card p-4">
     <div className="flex flex-wrap items-baseline justify-between gap-2">
       <p className="font-display text-2xl font-semibold">{fmt(active?.balance ?? last.balance)} <span className="text-sm text-muted-foreground">{unit}</span></p>
-      <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${up ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"}`}>{up ? <TrendingUp size={13} /> : <TrendingDown size={13} />}{up ? "+" : ""}{fmt(change)} {unit}{pct !== null && ` (${up ? "+" : ""}${pct.toLocaleString("en-US", { maximumFractionDigits: 2, useGrouping: false })}%)`} · {t("en el periodo")}</span>
+      <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${up ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>{up ? <TrendingUp size={13} /> : <TrendingDown size={13} />}{up ? "+" : ""}{fmt(change)} {unit}{pct !== null && ` (${up ? "+" : ""}${pct.toLocaleString("en-US", { maximumFractionDigits: 2, useGrouping: false })}%)`} · {t("en el periodo")}</span>
     </div>
     <p className="mt-1 h-4 text-xs text-muted-foreground">{active ? new Date(active.at).toLocaleString(locale) : `${new Date(first.at).toLocaleDateString(locale)} – ${new Date(last.at).toLocaleDateString(locale)}`}</p>
     <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 h-56 w-full touch-none" role="img" aria-label={t("Evolución del saldo: {first} a {last} {unit}", { first: first.balance, last: last.balance, unit })} onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={() => setHover(null)}>

@@ -47,7 +47,7 @@ function useNow() { const [n, setN] = useState(() => Date.now()); useEffect(() =
 function Tick({ value, children, className = "" }: { value: number | undefined; children: React.ReactNode; className?: string }) {
   const prev = useRef<number | undefined>(value); const [dir, setDir] = useState<0 | 1 | -1>(0);
   useEffect(() => { if (value === undefined) return; const p = prev.current; prev.current = value; if (p === undefined || p === value) return; setDir(value > p ? 1 : -1); const id = setTimeout(() => setDir(0), 700); return () => clearTimeout(id); }, [value]);
-  return <span className={`rounded px-1 tabular-nums transition-colors duration-500 ${dir === 1 ? "bg-primary/25 text-primary" : dir === -1 ? "bg-destructive/25 text-destructive" : ""} ${className}`}>{children}</span>;
+  return <span className={`rounded px-1 tabular-nums transition-colors duration-500 ${dir === 1 ? "bg-success/25 text-success" : dir === -1 ? "bg-destructive/25 text-destructive" : ""} ${className}`}>{children}</span>;
 }
 
 const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -74,15 +74,15 @@ export function LivePositionStats({ p, price, strike, odds, compact }: { p: Pred
   const winning = positionLeading(p.side, odds);
   const gain = winning === null ? null : winning ? payout - cost : -cost;
   const gainTxt = gain === null ? "—" : `${gain >= 0 ? "+" : "-"}$${Math.abs(gain).toFixed(2)}`;
-  const tone = winning === null ? "" : winning ? "text-primary" : "text-destructive";
+  const tone = winning === null ? "" : winning ? "text-success" : "text-destructive";
   if (compact) return <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-muted-foreground">
     <span>{t("Inv.")} <span className="font-semibold text-foreground tabular-nums">{cost.toFixed(2)}</span></span>·
-    <span className="inline-flex items-center gap-1"><span className="relative flex h-1.5 w-1.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" /><span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" /></span><Tick value={price} className="font-semibold text-foreground">{price !== undefined ? money(price) : "—"}</Tick></span>·
+    <span className="inline-flex items-center gap-1"><span className="relative flex h-1.5 w-1.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" /><span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-success" /></span><Tick value={price} className="font-semibold text-foreground">{price !== undefined ? money(price) : "—"}</Tick></span>·
     <Tick value={gain ?? undefined} className={`font-bold ${tone}`}>{gainTxt}</Tick>
   </p>;
   return <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-border bg-background/40 p-2.5 text-center">
     <div><p className="text-[10px] uppercase tracking-wide text-muted-foreground">{t("Invertido")}</p><p className="font-display text-sm font-semibold tabular-nums">${cost.toFixed(2)}</p></div>
-    <div><p className="flex items-center justify-center gap-1 text-[10px] uppercase tracking-wide text-muted-foreground"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />{t("Precio en vivo")}</p><Tick value={price} className="font-display text-sm font-semibold">{price !== undefined ? money(price) : "—"}</Tick>{diff !== null && <p className={`text-[10px] font-bold tabular-nums ${diff >= 0 ? "text-primary" : "text-destructive"}`}>{diff >= 0 ? "▲ +" : "▼ -"}{money(Math.abs(diff)).slice(1)}</p>}</div>
+    <div><p className="flex items-center justify-center gap-1 text-[10px] uppercase tracking-wide text-muted-foreground"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-success" />{t("Precio en vivo")}</p><Tick value={price} className="font-display text-sm font-semibold">{price !== undefined ? money(price) : "—"}</Tick>{diff !== null && <p className={`text-[10px] font-bold tabular-nums ${diff >= 0 ? "text-success" : "text-destructive"}`}>{diff >= 0 ? "▲ +" : "▼ -"}{money(Math.abs(diff)).slice(1)}</p>}</div>
     <div><p className="text-[10px] uppercase tracking-wide text-muted-foreground">{t("Ganancia actual")}</p><Tick value={gain ?? undefined} className={`font-display text-sm font-bold ${tone}`}>{gainTxt}</Tick><p className="text-[10px] text-muted-foreground">{winning === null ? "" : winning ? t("Vas ganando") : t("Vas perdiendo")}</p></div>
   </div>;
 }
@@ -110,27 +110,27 @@ export function PredictPositionCard({ p, onSell, selling, disabled, onClaim, cla
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
         <h3 className="flex items-center gap-2 font-display text-lg font-semibold">{asset && <TokenIcon symbol={asset} size={22} />}{asset ?? "—"}
-          <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-bold ${Up ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive"}`}>{Up ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}{t(Up ? "Sube" : "Baja")}</span></h3>
+          <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-bold ${Up ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>{Up ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}{t(Up ? "Sube" : "Baja")}</span></h3>
         <p className="mt-1 text-xs text-muted-foreground">{when}</p>
         <PoweredBy brand="polymarket" className="mt-1 !justify-start" />
       </div>
-      <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums ${open ? (!mmss ? "bg-muted text-muted-foreground" : pnl !== null && pnl < 0n ? "bg-destructive/15 text-destructive" : "bg-primary/15 text-primary") : won ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}>
+      <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums ${open ? (!mmss ? "bg-muted text-muted-foreground" : pnl !== null && pnl < 0n ? "bg-destructive/15 text-destructive" : "bg-success/15 text-success") : won ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"}`}>
         {open ? (mmss ? `⏱ ${t("Cierra en {v}", { v: mmss })}` : t("Resolviendo…")) : won === null ? t("Cerrada") : won ? t("Acertaste") : t("No acertaste")}
       </span>
     </div>
     {open && asset && <LivePositionStats p={p} price={live.price} strike={strike} odds={odds} />}
     {open && asset && mmss && <div className="mt-3 overflow-hidden rounded-xl border border-border bg-background/40 py-2"><PriceChart market={asset as MarketId} points={live.points} price={live.price} reference={strike} referenceLabel={t("A batir")} odds={odds} /></div>}
     {(open || !won) && <><p className="mt-3 text-xs text-muted-foreground">{t("Premio si aciertas")}</p>
-    <p className="font-display text-3xl font-semibold text-primary tabular-nums">${usdcText(payout)}</p>
+    <p className="font-display text-3xl font-semibold text-success tabular-nums">${usdcText(payout)}</p>
     <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">{t("Pones")} ${usdcText(cost)} · {t("Ganancia posible")} +${usdcText(profit)}{cost > 0n ? ` (${(Number(payout) / Number(cost)).toFixed(2)}×)` : ""}</p></>}
     {open && onSell && <Button className="mt-3 w-full" variant="outline" disabled={disabled} onClick={onSell}>{selling ? <Loader2 className="animate-spin" size={16} /> : p.valueMicro ? t("Cerrar y vender ahora · ≈ ${v}", { v: usdcText(p.valueMicro) }) : t("Cerrar ahora")}</Button>}
-    {!open && won && <div className="mt-3 rounded-xl bg-primary/10 p-3"><p className="text-xs text-muted-foreground">{t("Cantidad final para tu wallet")}</p><p className="font-display text-3xl font-bold text-primary tabular-nums">${usdcText(payout)}</p><p className="text-xs text-muted-foreground">{t("Ganancia neta")} +${usdcText(profit)}</p>
+    {!open && won && <div className="mt-3 rounded-xl bg-success/10 p-3"><p className="text-xs text-muted-foreground">{t("Cantidad final para tu wallet")}</p><p className="font-display text-3xl font-bold text-success tabular-nums">${usdcText(payout)}</p><p className="text-xs text-muted-foreground">{t("Ganancia neta")} +${usdcText(profit)}</p>
       {onClaim && <Button className="mt-2 w-full" disabled={disabled} onClick={onClaim}>{claiming ? <Loader2 className="animate-spin" size={16} /> : t("Reclamar premio ganado")}</Button>}</div>}
     {/* Breakdown and how-it-works notes stay one tap away so the card fits one phone screen. */}
     <div className="mt-2"><DetailsToggle>
     <div className="space-y-1.5 rounded-xl bg-secondary/50 p-3 text-sm">
       {open && <Row k={t("Valor si vendes ahora")} v={p.valueMicro ? `$${usdcText(p.valueMicro)}` : t("No disponible")} />}
-      {!open && pnl !== null && <Row k={t("Resultado")} v={`${pnl >= 0n ? "+" : "-"}$${usdcText(pnl < 0n ? -pnl : pnl)}`} tone={pnl >= 0n ? "text-primary" : "text-destructive"} />}
+      {!open && pnl !== null && <Row k={t("Resultado")} v={`${pnl >= 0n ? "+" : "-"}$${usdcText(pnl < 0n ? -pnl : pnl)}`} tone={pnl >= 0n ? "text-success" : "text-destructive"} />}
       <Row k={t("Contratos")} v={`${(Number(p.contractsMicro) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 })}${ppc !== null ? ` · ${(ppc * 100).toFixed(1)}¢ ${t("c/u")}` : ""}`} />
       {p.closeTime && <Row k={t("Cierre de la ronda")} v={new Date(p.closeTime * 1000).toLocaleString(locale, { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "short" })} />}
     </div>

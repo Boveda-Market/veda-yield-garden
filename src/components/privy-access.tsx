@@ -308,7 +308,7 @@ function SessionBridge({ children }: { children: ReactNode }) {
 export default function PrivyAccess({ children }: { children: ReactNode }) {
   return <PrivyProvider appId="cmw6ftcf900ge0hl0jyw3rc75" config={{
     loginMethods: ["email", "google", "wallet", "passkey"],
-    appearance: { theme: "#0d1117", accentColor: "#22c55e", walletChainType: "solana-only", walletList: ["phantom", "jupiter", "detected_solana_wallets", "solflare", "backpack", "okx_wallet", "coinbase_wallet", "wallet_connect"], logo: "/icon-512.png", landingHeader: "Acceso seguro a Bóveda Market" },
+    appearance: { theme: "#14110e", accentColor: "#f7931a", walletChainType: "solana-only", walletList: ["phantom", "jupiter", "detected_solana_wallets", "solflare", "backpack", "okx_wallet", "coinbase_wallet", "wallet_connect"], logo: "/icon-512.png", landingHeader: "Acceso seguro a Bóveda Market" },
     externalWallets: { solana: { connectors: solanaConnectors } },
     embeddedWallets: { showWalletUIs: false, solana: { createOnLogin: SOLANA_CREATE_ON_LOGIN }, ethereum: { createOnLogin: "off" } },
     solana: { rpcs: solanaRpcs },

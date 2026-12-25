@@ -12,7 +12,7 @@ const usd = (v: number) => (v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? 
 function Pill({ label, v }: { label: string; v: number | null }) {
   if (v == null || !Number.isFinite(v)) return <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">{label} —</span>;
   const up = v >= 0;
-  return <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${up ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive"}`}>{label} {up ? "▲ +" : "▼ "}{v.toFixed(1)}%</span>;
+  return <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${up ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>{label} {up ? "▲ +" : "▼ "}{v.toFixed(1)}%</span>;
 }
 
 /** Market pulse without charts: current price, 1h/6h/24h change and today's activity from the shared DexScreener cache. */
