@@ -17,7 +17,7 @@ import { Button } from "./ui/button";
 import { MarketPulse } from "@/components/market-pulse";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 
 const COLORS = ["bg-primary", "bg-chart-1", "bg-chart-2", "bg-chart-4", "bg-chart-3", "bg-chart-5"];
 
@@ -44,7 +44,11 @@ export function PortfolioSummary({ wallet, cashUsd, solLamports, positions, posi
   const pnl = history.pnl ? Number(history.pnl.replace(/,/g, "")) : null;
   // «Desde que depositaste»: only with complete history, complete positions and every vault valued; otherwise unavailable.
   const valued = rows.every((r) => r.value != null);
-  const since = history.complete && positionsComplete && valued && rows.every((r) => r.fees != null) && history.flows.length > 0 ? sinceDeposit(history.flows, history.records, history.poolPrices, BigInt(Math.round((vaultTotal + totalFees) * 1e6))) : null;
+  const sinceReady = history.complete && positionsComplete && valued && rows.every((r) => r.fees != null) && history.flows.length > 0;
+  const worthMicro = BigInt(Math.round((vaultTotal + totalFees) * 1e6));
+  const priceKey = JSON.stringify(history.poolPrices);
+  // Replaying the whole history is the heaviest step of this screen: repeat it only when its inputs change.
+  const since = useMemo(() => sinceReady ? sinceDeposit(history.flows, history.records, history.poolPrices, worthMicro) : null, [sinceReady, history.flows, history.records, priceKey, worthMicro]); // eslint-disable-line react-hooks/exhaustive-deps
   // «Intereses pagados» percent is over «Total depositado»; unavailable while that number is unavailable.
   const earned = totalEarned(pnl, totalFees, since ? Number(since.depositedMicro) / 1e6 : 0);
   const showSince = vaultTotal > 0 || history.flows.length > 0;

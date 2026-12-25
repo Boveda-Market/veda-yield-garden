@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
-const source = readFileSync("src/routes/index.tsx", "utf8");
-const faqs = source.split("const FAQS = [")[1]?.split("\n];")[0] ?? "";
+// The home questions moved to the shared home SEO module, which also feeds the page's structured data.
+const source = readFileSync("src/lib/home-seo.ts", "utf8");
+const faqs = source.split("export const HOME_FAQS = [")[1]?.split("\n];")[0] ?? "";
 const entry = faqs.split('{ q: "¿Cómo funciona el Piloto Automático?"')[1]?.split('\n  { q:')[0] ?? "";
 
 describe("Home FAQ Autopilot question", () => {

@@ -14,9 +14,9 @@ function files(dir: string): string[] {
 describe("English coverage", () => {
   it("covers FAQ data keys as well as literal translation calls", () => {
     const missing: string[] = [];
-    for (const path of ["src/components/faq.tsx", "src/routes/index.tsx"]) {
+    for (const path of ["src/components/faq.tsx", "src/lib/home-seo.ts"]) {
       const source = readFileSync(path, "utf8");
-      const data = path.endsWith("index.tsx") ? source.split("const FAQS = [")[1]?.split("\n];")[0] : source;
+      const data = path.endsWith("home-seo.ts") ? source.split("export const HOME_FAQS = [")[1]?.split("\n];")[0] : source;
       expect(data).toBeTruthy();
       const keys = [...(data ?? "").matchAll(/\b(?:question|answer|q|a):\s*"((?:\\.|[^"\\])*)"/g)];
       expect(keys.length).toBeGreaterThan(0);

@@ -14,6 +14,12 @@ describe("Velo inicial de Billetera y Portafolio", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Sincronizando billetera…");
     expect(screen.getByText("Depositar").parentElement).toHaveAttribute("inert");
   });
+  it("oculta el contenido mientras carga para que sus cambios no cuenten como saltos, y lo muestra al terminar", () => {
+    const view = render(<InitialSyncVeil pending>{content}</InitialSyncVeil>);
+    expect(screen.getByText("Depositar").parentElement).toHaveClass("invisible");
+    view.rerender(<InitialSyncVeil pending={false}>{content}</InitialSyncVeil>);
+    expect(screen.getByText("Depositar").parentElement).not.toHaveClass("invisible");
+  });
   it.each(["cuenta con saldo", "cuenta sin saldo"])("desvanece al terminar la lectura: %s", () => {
     const view = render(<InitialSyncVeil pending>{content}</InitialSyncVeil>);
     view.rerender(<InitialSyncVeil pending={false}>{content}</InitialSyncVeil>);

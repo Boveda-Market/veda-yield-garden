@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useInfiniteQuery, useQueries } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getMeteoraHistory } from "@/lib/meteora-history.functions";
@@ -13,9 +13,10 @@ export function useMeteoraHistory(wallet: string | null, full = false) {
     queryFn: async ({ pageParam }) => { if (!wallet) throw new Error("wallet"); const result = await read({ data: { wallet, before: pageParam } }); if (!result.success) throw new Error(result.error); return result.page; },
     getNextPageParam: (last) => last.missing === 0 ? last.next ?? undefined : undefined,
     enabled: Boolean(wallet), staleTime: 5 * 60_000, retry: false, maxPages: MAX_HISTORY_PAGES });
-  const pages = query.data?.pages ?? [];
-  const records = [...new Map(pages.flatMap((page) => page.records).map((row) => [row.id, row])).values()].sort((a, b) => b.slot - a.slot);
-  const metrics = meteoraMetrics(records);
+  // The history can hold hundreds of movements: rebuild these lists only when new pages arrive, not on every screen update.
+  const pages = useMemo(() => query.data?.pages ?? [], [query.data]);
+  const records = useMemo(() => [...new Map(pages.flatMap((page) => page.records).map((row) => [row.id, row])).values()].sort((a, b) => b.slot - a.slot), [pages]);
+  const metrics = useMemo(() => meteoraMetrics(records), [records]);
   const priced = metrics.totals;
   const priceQueries = useQueries({ queries: priced.map((p) => ({ queryKey: ["dexscreener-pool-stats", p.pool], queryFn: ({ signal }: { signal: AbortSignal }) => fetchPoolStats(p.pool, signal), staleTime: 60_000, retry: 1 })) });
   const listedPrices = priced.map((p, i) => vaultTokenPrice(priceQueries[i]?.data, p.id));
@@ -28,7 +29,7 @@ export function useMeteoraHistory(wallet: string | null, full = false) {
   const pnl = ready ? harvestedUsdValue(metrics.totals, prices) : null;
   const missing = pages.reduce((sum, page) => sum + page.missing, 0);
   const scanned = pages.reduce((sum, page) => sum + page.scanned, 0);
-  const flows = pages.flatMap((page) => page.flows ?? []);
+  const flows = useMemo(() => pages.flatMap((page) => page.flows ?? []), [pages]);
   const { hasNextPage, isFetching, fetchNextPage } = query;
   useEffect(() => { if (full && hasNextPage && !isFetching && pages.length < MAX_HISTORY_PAGES) void fetchNextPage(); }, [full, hasNextPage, isFetching, pages.length, fetchNextPage]);
   /** Every wallet transaction was read and decoded, so per-transaction dollar flows form a complete basis. */

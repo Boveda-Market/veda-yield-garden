@@ -1,11 +1,11 @@
 import { FundsKeptCard } from "@/components/funds-kept-card";
 import { balanceRefresh } from "@/lib/balance-refresh";
 import { InitialSyncVeil } from "@/components/initial-sync-veil";
-import { WalletGiftPreview } from "@/components/wallet-gift-preview";
-import { AdvancedAutopilot } from "@/components/advanced-autopilot";
-import { TelegramAlerts } from "@/components/telegram-alerts";
+import { WalletGiftPreview as WalletGiftPreviewBase } from "@/components/wallet-gift-preview";
+import { AdvancedAutopilot as AdvancedAutopilotBase } from "@/components/advanced-autopilot";
+import { TelegramAlerts as TelegramAlertsBase } from "@/components/telegram-alerts";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
-import { ActivityView } from "@/components/activity-view";
+import { ActivityView as ActivityViewBase } from "@/components/activity-view";
 import { AnimatedMoney } from "@/components/ui/animated-money";
 import { earningRatePerMs } from "@/lib/live-earnings";
 import { TapAmount } from "@/components/ui/tap-amount";
@@ -14,7 +14,7 @@ import { BalanceLoading } from "@/components/ui/balance-loading";
 import { SyncPill } from "@/components/ui/sync-bar";
 import { ShieldCheck, Eye, EyeOff, LifeBuoy, Gift } from "lucide-react";
 import { AFFILIATE_PAYOUT_WALLET } from "@/lib/affiliate";
-import { useCallback, useEffect, useState, useRef } from "react";
+import { memo, useCallback, useEffect, useState, useRef } from "react";
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ActionSheetContent } from "@/components/ui/action-sheet";
 import { ActionSuccess } from "@/components/action-success";
@@ -47,23 +47,37 @@ import { walletStage } from "@/lib/explore-state";
 import { showTestVaultWelcome } from "@/lib/test-account";
 import { VisitorWallet } from "@/components/visitor-views";
 import { ResumeDepositHost } from "@/components/resume-deposit-host";
-import { DobleShortcut } from "@/components/wallet-hero-shortcuts";
-import { WeeklyAd } from "@/components/weekly-ad";
+import { DobleShortcut as DobleShortcutBase } from "@/components/wallet-hero-shortcuts";
+import { WeeklyAd as WeeklyAdBase } from "@/components/weekly-ad";
 import { ActionTile, WalletActionGrid } from "@/components/wallet-action-grid";
 import { WalletReserve } from "@/components/wallet-reserve";
 
 import { IncomingFunds } from "./incoming-funds";
 import { BuyUsdc } from "@/components/buy-usdc";
-import { InstallAppBanner } from "@/components/install-app";
+import { InstallAppBanner as InstallAppBannerBase } from "@/components/install-app";
 import { GasRefillCard } from "@/components/gas-refill-card";
-import { PendingClaims } from "@/components/pending-claims";
-import { WalletPositions, WalletRangeBanner } from "@/components/wallet-positions";
+import { PendingClaims as PendingClaimsBase } from "@/components/pending-claims";
+import { WalletPositions, WalletRangeBanner as WalletRangeBannerBase } from "@/components/wallet-positions";
 import { usePositionRows } from "@/hooks/use-position-rows";
-import { WalletOpenPredictions } from "@/components/open-predictions";
+import { WalletOpenPredictions as WalletOpenPredictionsBase } from "@/components/open-predictions";
 import { ReportProblem } from "@/components/report-problem";
 import { usePredictRefunds } from "@/lib/predict-refunds-query";
 import { usePredictPositions } from "@/lib/predict-positions-query";
 import { positionWon } from "@/lib/predict";
+
+// Opening a card or tapping a button redraws this screen; sections whose inputs did not change are skipped so the tap answers quickly.
+const PendingClaims = memo(PendingClaimsBase);
+const WeeklyAd = memo(WeeklyAdBase);
+const InstallAppBanner = memo(InstallAppBannerBase);
+const TelegramAlerts = memo(TelegramAlertsBase);
+const DobleShortcut = memo(DobleShortcutBase);
+const WalletOpenPredictions = memo(WalletOpenPredictionsBase);
+const WalletGiftPreview = memo(WalletGiftPreviewBase);
+const ActivityView = memo(ActivityViewBase);
+const AdvancedAutopilot = memo(AdvancedAutopilotBase);
+const WalletRangeBanner = memo(WalletRangeBannerBase);
+const NO_ROWS: never[] = [];
+const openAdvanced = () => { const panel = document.getElementById("wallet-advanced"); if (panel instanceof HTMLDetailsElement) { panel.open = true; panel.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); } };
 
 export function WalletPanel() {
   const t = useT();
@@ -295,7 +309,7 @@ export function WalletPanel() {
     {!firstDepositFocus && <WalletGiftPreview banner />}
     {!hidePromos && <WeeklyAd />}
     {!hidePromos && <InstallAppBanner />}
-    {!firstDepositFocus && <AdvancedAutopilot reminder onOpen={() => { const panel = document.getElementById("wallet-advanced"); if (panel instanceof HTMLDetailsElement) { panel.open = true; panel.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); } }} />}
+    {!firstDepositFocus && <AdvancedAutopilot reminder onOpen={openAdvanced} />}
     {session.beginnerGuides !== true && !firstDepositFocus && <TelegramAlerts />}
     {!firstDepositFocus && <DobleShortcut />}
 
@@ -338,7 +352,7 @@ export function WalletPanel() {
     {vaultPositions.length > 0 && <Drawer open={posOpen} onOpenChange={setPosOpen}><DrawerTrigger asChild><button type="button" className="flex w-full items-center justify-between gap-2 rounded-2xl border border-border bg-card p-4 text-left"><span className="font-display text-base font-semibold">{t("Posiciones abiertas")} · {vaultPositions.length}</span><ChevronDown size={18} className="shrink-0 text-muted-foreground" aria-hidden /></button></DrawerTrigger>
       <DrawerContent><DrawerHeader><DrawerTitle>{t("Posiciones abiertas")}</DrawerTitle></DrawerHeader><div className="max-h-[75vh] overflow-y-auto px-4 pb-6"><WalletPositions wallet={address} bare /></div></DrawerContent></Drawer>}
 
-    <ActivityView trial={false} wallet={address} rows={[]} heading="Actividad de mi billetera" level={2} collapsed />
+    <ActivityView trial={false} wallet={address} rows={NO_ROWS} heading="Actividad de mi billetera" level={2} collapsed />
 
     <details id="wallet-advanced" className="group rounded-2xl border border-border bg-card p-5">
       <summary className="flex cursor-pointer list-none items-center justify-between font-display text-lg"><span className="flex items-center gap-2"><ShieldAlert size={18} />{t("Avanzado")}</span><ChevronDown size={18} className="transition-transform group-open:rotate-180" /></summary>

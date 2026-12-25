@@ -20,7 +20,8 @@ export function InitialSyncVeil({ pending, children }: { pending: boolean; child
     return () => clearTimeout(timer);
   }, [released, removed]);
   return <>
-    <div inert={!removed} aria-busy={!released}>{children}</div>
+    {/* Hidden (not just covered) until the first read settles: rows that appear while loading must not count as the page jumping. */}
+    <div inert={!removed} aria-busy={!released} className={released ? undefined : "invisible"}>{children}</div>
     {!removed && <div
       data-testid="initial-sync-veil"
       aria-hidden={released}

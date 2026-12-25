@@ -6,24 +6,19 @@ import { HERO_VARIANTS, HERO_SLUGS, DEFAULT_HERO, heroIndex, isHomeRotationSlug,
 import { BitcoinSections } from "@/components/home-bitcoin";
 import { WelcomeFold } from "@/components/home-onboarding";
 import { Fingerprint, Landmark } from "lucide-react";
-import reviewCarlos from "@/assets/review-carlos.jpg";
-import reviewValeria from "@/assets/review-valeria.jpg";
-import reviewDavid from "@/assets/review-david.jpg";
-import reviewMarisol from "@/assets/review-marisol.jpg";
 import { Target, DollarSign, Bot, Smartphone } from "lucide-react";
-import { Lock, Gift, Search, Star, Quote, MessageSquare, Send, Activity } from "lucide-react";
+import { Lock, Gift, Search, Send, Activity } from "lucide-react";
 import { useI18n, useT } from "@/lib/i18n";
 import { guideHref } from "@/components/guide-layout";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { ArrowRight, ShieldCheck, Sparkles, ChevronDown } from "lucide-react";
+import { ArrowRight, ShieldCheck, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState } from "react";
-import { pickReviewsArm, REVIEWS_AB_KEY } from "@/lib/reviews-ab";
 import { isReturning } from "@/lib/preferences";
 import { EntryAccess } from "@/components/entry-access";
 import { PredictPromo } from "@/components/predict-promo";
-import { VerifySection } from "@/components/meteora-verify";
 import { BootSplash } from "@/components/boot-splash";
+import { VerifySection } from "@/components/meteora-verify";
 import { ThemeSections } from "@/components/home-sections";
 import { BoldEarnings } from "@/components/home-bold";
 import { SmartSections } from "@/components/home-smart";
@@ -55,28 +50,6 @@ const CALM_HOLD = [
   { icon: Smartphone, title: "Mira tu bóveda cuando quieras", body: "Desde Mi Portafolio ves cuánto depositaste, cuánto tienes hoy y cuánto has ganado. Te avisamos por Telegram y en la campanita cuando el Piloto Automático mueve algo." },
 ];
 
-
-const REVIEWS = [
-  { stars: 5, name: "Carlos M.", photo: reviewCarlos, title: "Mi dinero digital está seguro y lo saco cuando quiero", tag: "Miembro Platino", text: "En otros sitios me engañaron y no me dejaban sacar mi plata. Aquí todo es diferente. Mi dinero digital está en mi propia cuenta digital. Cuando quiero pasarlo a mi banco, llega en minutos y nadie me pone trabas." },
-  { stars: 4, name: "Valeria R.", photo: reviewValeria, title: "Veo todo clarito antes de mover un solo dólar", tag: "Miembro VIP", text: "La pantalla me muestra todo lo que va a pasar antes de tocar cualquier botón. Nadie puede tocar mi dinero digital si yo no doy permiso. Es muy fácil de usar y me da mucha tranquilidad." },
-  { stars: 3, name: "David S.", photo: reviewDavid, title: "Empecé con poco dinero digital para probar", tag: "Miembro Oro", text: "No sabía cómo funcionaba esto, así que puse poquito dinero digital para aprender. En mi cuenta digital veo cómo el saldo crece día a día. Todo es transparente y no te inventan cosas raras." },
-  { stars: 5, name: "Marisol T.", photo: reviewMarisol, title: "Gano intereses todos los días en mi cuenta digital", tag: "Miembro Diamante", text: "Puse unos ahorros en mi cuenta digital y todos los días veo cómo sube con intereses. Si tengo alguna duda, el equipo me contesta rápido por mensaje. Es como una alcancía moderna que sí da ganancias." },
-];
-
-function TrustTicker() {
-  const t = useT();
-  const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
-  useEffect(() => { if (paused) return; const id = setInterval(() => setI((n) => (n + 1) % REVIEWS.length), 4500); return () => clearInterval(id); }, [paused]);
-  const r = REVIEWS[i] ?? REVIEWS[0]!;
-  return <a href="#opiniones" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} className="mx-auto mt-4 flex w-full min-w-0 max-w-full sm:max-w-md items-center gap-3 rounded-full border border-primary/30 bg-primary/5 py-1.5 pl-1.5 pr-4 text-left md:mx-0" aria-label={t("Lo que dice la comunidad")}>
-    <span className="flex shrink-0 -space-x-2">{REVIEWS.map((x, n) => <img key={x.name} src={x.photo} alt="" width={28} height={28} className={`h-7 w-7 rounded-full border-2 object-cover transition-transform duration-500 ${n === i ? "z-10 scale-110 border-primary" : "border-background"}`} />)}</span>
-    <span className="min-w-0 flex-1">
-      <span className="flex items-center gap-1 text-[11px] font-semibold text-foreground"><span className="flex text-primary">{[1,2,3,4,5].map((n) => <Star key={n} size={10} className="fill-current" />)}</span>4.8 / 5</span>
-      <span key={i} className="block truncate text-xs text-muted-foreground animate-in fade-in slide-in-from-bottom-1 duration-500">{`«${t(r.title)}» — ${r.name}`}</span>
-    </span>
-  </a>;
-}
 
 const TRUST = [
   { icon: Fingerprint, title: "Seguridad a cargo de Privy", body: "La creación, el cifrado y la protección de cada cuenta digital corren sobre la infraestructura de Privy, con Face ID o huella. Bóveda Market nunca custodia las monedas digitales." },
