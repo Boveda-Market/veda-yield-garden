@@ -10,7 +10,7 @@ import { DepositSimulation } from "@/components/deposit-simulation";
 import { PoolDetails } from "@/components/pool-details";
 import { VAULTS } from "@/lib/vaults";
 import { BuyUsdc } from "@/components/buy-usdc";
-import type { ResumeDeposit } from "@/lib/resume-deposit";
+import type { ResumeDeposit, ResumePlay } from "@/lib/resume-deposit";
 import { notify } from "@/lib/notify";
 import { CheckCircle2, Fuel, Loader2, Sparkles } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
@@ -166,7 +166,7 @@ export function ActivationCardView({ stage, onActivate, onAddFunds, onOpenVault,
 }
 
 /** Popup used by every deposit and Doble o Nada entry when the account still needs activation or more dollars; on success it closes and the original action continues on its own. */
-export function ActivationSheet({ open, usdc, needMicro, depositMicro, autoActivate, resume, onClose, onActivated }: { open: boolean; usdc: bigint; needMicro?: bigint; depositMicro?: bigint; autoActivate?: boolean; resume?: Omit<ResumeDeposit, "at">; onClose: () => void; onActivated: (depositMicro?: bigint, charge?: { feeMicro: bigint; reserveMicro: bigint }) => void }) {
+export function ActivationSheet({ open, usdc, needMicro, depositMicro, autoActivate, resume, resumePlay, onClose, onActivated }: { /** Doble o Nada: the play to reopen after buying dollars. */ resumePlay?: Omit<ResumePlay, "at" | "baseline">; open: boolean; usdc: bigint; needMicro?: bigint; depositMicro?: bigint; autoActivate?: boolean; resume?: Omit<ResumeDeposit, "at">; onClose: () => void; onActivated: (depositMicro?: bigint, charge?: { feeMicro: bigint; reserveMicro: bigint }) => void }) {
   const t = useT();
   const client = useQueryClient();
   const session = useBovedaSession();
@@ -223,7 +223,7 @@ export function ActivationSheet({ open, usdc, needMicro, depositMicro, autoActiv
     <DialogTitle className="sr-only">{t("Activa tu cuenta")}</DialogTitle>
     <DialogDescription className="sr-only">{t("Prepara tu cuenta y seguimos solos.")}</DialogDescription>
     <ActivationCardView stage={view} continueMode onActivate={() => void activate()} onAddFunds={() => setBuy((n) => n + 1)} onOpenVault={() => onActivated(fitted, chargeParts ?? undefined)} />
-    {buy > 0 && <BuyUsdc auto={buy} needMicro={missing} className="mt-2" {...(resume ? { resume } : {})} />}
+    {buy > 0 && <BuyUsdc auto={buy} needMicro={missing} className="mt-2" {...(resume ? { resume } : {})} {...(resumePlay ? { resumePlay } : {})} />}
     </>}
   </ActionSheetContent></Dialog>;
 }

@@ -8,7 +8,7 @@ import { ActionSheetContent } from "@/components/ui/action-sheet";
 import { FundedDepositProgress } from "@/components/deposit-progress";
 import { findVault, type Vault } from "@/lib/vaults";
 import { isOperableVault } from "@/lib/solana-data";
-import { clearResumeDeposit, clearResumePlay, clearPendingDeposit, peekPendingDeposit, peekResumeDeposit, peekResumePlay, resumeStep, depositPausedInTab, pauseDepositInTab, resumeDepositInTab, discardCompletedDeposit } from "@/lib/resume-deposit";
+import { clearResumeDeposit, clearResumePlay, clearPendingDeposit, peekPendingDeposit, peekResumeDeposit, peekResumePlay, newFundsArrived, resumeStep, depositPausedInTab, pauseDepositInTab, resumeDepositInTab, discardCompletedDeposit } from "@/lib/resume-deposit";
 import { DepositSimulation } from "@/components/deposit-simulation";
 import { StrategyDeposit } from "@/components/strategy-deposit";
 import { STRATEGY_ID } from "@/lib/strategies";
@@ -53,6 +53,13 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, depositRequest = 0,
     }
     // Reconcile before opening a stale first-deposit draft. Never interrupt a card already signing.
     if (!deposit && !strategy && discardCompletedDeposit(vaultIds, positionsComplete === true)) { setPaused(null); setWaitingFor(null); return; }
+    // A Doble o Nada play only needs the new dollars: it never waits for the vault reading to finish.
+    const playBack = !deposit && !strategy && !readStrategyJournal(wallet, localStorage) ? peekResumePlay() : null;
+    if (playBack) {
+      if (newFundsArrived(usdc, playBack.baseline)) { setWaitingFor(null); void navigate({ to: "/mercados" }); }
+      else { setWaitPlay(true); setWaitingAdding(false); setWaitingFor(t("tu jugada")); }
+      return;
+    }
     if (deposit || strategy || paused || positionsComplete === false) return;
     if (readStrategyJournal(wallet, localStorage)) { setStrategy("20"); return; }
     let dep = peekResumeDeposit();

@@ -5,17 +5,17 @@ import type { BovedaSession } from "@/hooks/use-boveda-session";
 import type { LiveRound } from "@/lib/predict";
 import type { ResumePlay } from "@/lib/resume-deposit";
 
-const mock = vi.hoisted(() => ({ session: {} as BovedaSession, usdc: "0", prepare: vi.fn(), execute: vi.fn(), buy: vi.fn() }));
+const mock = vi.hoisted(() => ({ session: {} as BovedaSession, usdc: "0", wait: null as Promise<void> | null, sheet: vi.fn(), prepare: vi.fn(), execute: vi.fn(), buy: vi.fn() }));
 vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => mock.session }));
 vi.mock("@/hooks/use-affiliate-report", () => ({ useAffiliateReport: () => vi.fn() }));
 vi.mock("@/hooks/use-activation-quote", () => ({ useActivationQuote: () => ({ data: { charge: 500_000n }, isFetching: false }) }));
 vi.mock("@/lib/predict.functions", () => ({ preparePredictBuy: mock.prepare, executePredict: mock.execute, getPredictPositions: async () => ({ success: true, positions: [] }), getPredictOrderStatus: vi.fn(), preparePredictClaim: vi.fn(), preparePredictSell: vi.fn() }));
-vi.mock("@/lib/solana.functions", () => ({ getRealWallet: async () => ({ success: true, data: { usdc: mock.usdc } }) }));
+vi.mock("@/lib/solana.functions", () => ({ getRealWallet: async () => { if (mock.wait) await mock.wait; return { success: true, data: { usdc: mock.usdc } }; } }));
 vi.mock("@/components/buy-usdc", () => ({ BuyUsdc: (props: { label: string; needMicro: bigint; resumePlay: Omit<ResumePlay, "at" | "baseline"> }) => <button onClick={() => mock.buy(props)}>{props.label}</button> }));
 vi.mock("@/components/predict-position-card", () => ({ PredictPositionCard: () => null }));
 vi.mock("@/components/sol-convert-shortcut", () => ({ SolConvertShortcut: () => null }));
 vi.mock("@/components/share-win", () => ({ ShareWin: () => null }));
-vi.mock("@/components/gas-refill-card", () => ({ ActivationSheet: () => null }));
+vi.mock("@/components/gas-refill-card", () => ({ ActivationSheet: (props: { resumePlay?: Omit<ResumePlay, "at" | "baseline">; needMicro?: bigint }) => { mock.sheet(props); return null; } }));
 vi.mock("@/components/login-nudge", () => ({ LoginSheet: () => null }));
 vi.mock("@/components/action-success", () => ({ ActionSuccess: () => null }));
 vi.mock("@tanstack/react-router", () => ({ Link: () => null }));
@@ -27,7 +27,7 @@ const round = (): LiveRound => ({ marketId: "POLY-456", downMarketId: "POLY-457"
 const draft = { market: "BTC", window: "5m", side: "down" as const, amount: "5", roundId: "POLY-123", followLiveRound: true };
 function view(r: LiveRound = round()) { return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><LanguageProvider forced="es"><PredictLive round={r} /></LanguageProvider></QueryClientProvider>); }
 beforeEach(() => {
-  localStorage.clear(); mock.usdc = "0"; mock.prepare.mockReset(); mock.execute.mockClear(); mock.buy.mockClear();
+  localStorage.clear(); mock.usdc = "0"; mock.wait = null; mock.sheet.mockClear(); mock.prepare.mockReset(); mock.execute.mockClear(); mock.buy.mockClear();
   mock.session = { ready: true, authenticated: true, userId: "test", walletAddress: "wallet", label: "Test", error: null, login: vi.fn(), logout: vi.fn(), signAndSend: vi.fn(), signOnly: vi.fn() };
 });
 afterEach(cleanup);
@@ -63,6 +63,17 @@ describe("normal first-play ticket", () => {
     fireEvent.click(screen.getByRole("button", { name: "Comprar USDC" }));
     expect(mock.buy).toHaveBeenCalledWith(expect.objectContaining({ needMicro: 500_000n }));
     expect(screen.queryByRole("heading", { name: /La ronda que elegiste ya cerró/ })).toBeNull(); expect(mock.execute).not.toHaveBeenCalled();
+  });
+  it("never quotes or asks for activation before the balance is read, so the amount stays editable", async () => {
+    mock.wait = new Promise(() => {}); saveResumePlay({ ...draft, baseline: "0" }); view();
+    await new Promise((r) => setTimeout(r, 800));
+    expect(mock.prepare).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Estás poniendo ($)")).toHaveValue("5");
+    expect(screen.getByRole("button", { name: "$10" })).toBeEnabled();
+  });
+  it("hands the play to the activation card so buying dollars there still returns to the round", async () => {
+    savePendingPlay(draft); view();
+    await waitFor(() => expect(mock.sheet).toHaveBeenLastCalledWith(expect.objectContaining({ needMicro: 5_500_000n, resumePlay: expect.objectContaining({ market: "BTC", window: "5m", side: "down", amount: "5", followLiveRound: true }) })));
   });
   it("keeps the closed-round warning for a previously exact-round ticket", async () => {
     savePendingPlay({ ...draft, followLiveRound: false }); view();

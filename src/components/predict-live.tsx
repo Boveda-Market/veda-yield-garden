@@ -107,7 +107,11 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
   const activationQ = useActivationQuote(wallet, !!side, true);
   const play = units && units > 0n && activationQ.data ? playQuote(units, activationQ.data.charge, 0n) : null;
   const short = !!units && balance !== null && (play?.total ?? units) > balance;
-  const valid = playable && inRange && !short && !!round && !!side && !!selPrice;
+  // Never quote before the balance is known: an unread balance looked like enough dollars and replaced the ticket with the activation card.
+  const valid = playable && inRange && balance !== null && !short && !!round && !!side && !!selPrice;
+  // The purchase keeps the play even while one round hands over to the next.
+  const lastRound = useRef<{ asset: string; window: string; marketId: string } | null>(null);
+  if (round) lastRound.current = { asset: round.asset, window: round.window, marketId: round.marketId };
   // Someone who was short and has just topped up gets a clear pause before the one-tap authorization.
   const wasShort = useRef(false);
   if (short) wasShort.current = true;
@@ -115,6 +119,7 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
   const resumedPlay = useRef(false);
   // Round the open ticket was picked on: if it closes (during a top-up, sign-in or on screen) the person chooses what to do.
   const pickedRound = useRef<string | null>(null);
+  const keepPlay = side && lastRound.current ? { market: lastRound.current.asset, window: lastRound.current.window, side, amount, roundId: pickedRound.current ?? lastRound.current.marketId, followLiveRound: true } : null;
   const [expired, setExpired] = useState(false);
   useEffect(() => {
     if (!side) { pickedRound.current = null; setExpired(false); return; }
@@ -304,12 +309,12 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
             <p className="text-[11px] leading-4 text-muted-foreground">{t("Estimado con el precio actual de la red. Solo recargas la reserva que falta.")}</p>
           </dl>}
           {short && <SolConvertShortcut className="mt-3" />}
-          {short && side && <BuyUsdc className="mt-3" label={t("Comprar USDC")} needMicro={(play?.total ?? units ?? 0n) - (balance ?? 0n)} {...(round ? { resumePlay: { market: round.asset, window: round.window, side, amount, roundId: pickedRound.current ?? round.marketId, followLiveRound: true } } : {})} />}
+          {short && side && <BuyUsdc className="mt-3" label={t("Comprar USDC")} needMicro={(play?.total ?? units ?? 0n) - (balance ?? 0n)} {...(keepPlay ? { resumePlay: keepPlay } : {})} />}
           {!side && <p className="mt-3 text-center text-xs text-muted-foreground">{t("Elige Sube o Baja para ver tu pago.")}</p>}
           {!wallet ? <p className="mt-3 rounded-xl bg-secondary p-3 text-center text-sm font-semibold">{t("Entra con tu cuenta para predecir en vivo con los dólares de tu wallet.")}</p>
             : !review && !short && <Button disabled className="mt-3 h-12 w-full rounded-xl text-base font-bold">{quoting ? <><Loader2 className="animate-spin" /> {t("Cotizando en la red…")}</> : side ? t(side === "up" ? "Predecir Sube" : "Predecir Baja") : t("Elige Sube o Baja")}</Button>}
           {quoteErr && !needsReserve && <p className="mt-2 text-xs text-destructive">{t("No se pudo cotizar ahora mismo. Reintentando…")}</p>}
-          {wallet && <ActivationSheet open={needsReserve} usdc={balance ?? 0n} needMicro={playActivationNeedMicro(units ?? 0n)} onClose={() => setNeedsReserve(false)} onActivated={() => { setNeedsReserve(false); setReview(null); setTimeout(() => setRetryQuote((n) => n + 1), 1500); }} />}
+          {wallet && <ActivationSheet open={needsReserve} usdc={balance ?? 0n} needMicro={play && play.reserve > 0n ? play.total : playActivationNeedMicro(units ?? 0n)} {...(keepPlay ? { resumePlay: keepPlay } : {})} onClose={() => setNeedsReserve(false)} onActivated={() => { setNeedsReserve(false); setReview(null); setTimeout(() => setRetryQuote((n) => n + 1), 1500); }} />}
           {side && !review && <Button type="button" variant="ghost" className="mt-2 w-full" onClick={cancelQuote}>{t("Cancelar cotización")}</Button>}
         </section>
   
