@@ -16,18 +16,17 @@ describe("walletExtrasUsd", () => {
   });
 });
 
-import { balanceTotalUsd, openPlaysUsd } from "@/lib/wallet-holdings";
+import { balanceTotalUsd } from "@/lib/wallet-holdings";
 import { readFileSync } from "node:fs";
 describe("Balance total is one composition in Billetera and Mi Portafolio", () => {
-  it("counts open Doble o Nada plays at their sell-now value, never finished ones", () => {
-    expect(openPlaysUsd([{ status: "open", valueMicro: "2500000" }, { status: "open", valueMicro: "500000" }, { status: "closed", valueMicro: "9000000" }])).toBe(3);
+  it("adds dollars, held coins, vaults and pending interest", () => {
+    expect(balanceTotalUsd({ cashUsd: 10, heldUsd: 2, vaultsUsd: 50, feesUsd: 1.5 })).toBe(63.5);
   });
-  it("counts plays as 0 while any open play has no value yet", () => {
-    expect(openPlaysUsd([{ status: "open", valueMicro: "2500000" }, { status: "open", valueMicro: null }])).toBe(0);
-    expect(openPlaysUsd([])).toBe(0);
-  });
-  it("adds dollars, held coins, vaults, pending interest and open plays", () => {
-    expect(balanceTotalUsd({ cashUsd: 10, heldUsd: 2, vaultsUsd: 50, feesUsd: 1.5, playsUsd: 3 })).toBe(66.5);
+  it("leaves open Doble o Nada plays out: a $5 play drops the total by $5 until a prize is claimed", () => {
+    const before = balanceTotalUsd({ cashUsd: 20, heldUsd: 0, vaultsUsd: 0, feesUsd: 0 });
+    const afterPlay = balanceTotalUsd({ cashUsd: 15, heldUsd: 0, vaultsUsd: 0, feesUsd: 0, ...({ playsUsd: 5 } as object) });
+    expect(before - afterPlay).toBe(5);
+    for (const file of ["src/components/wallet-panel.tsx", "src/components/portfolio-summary.tsx"]) expect(readFileSync(file, "utf8")).not.toMatch(/playsUsd|predictionsMicro/);
   });
   it("both screens build the figure with the shared helper", () => {
     expect(readFileSync("src/components/wallet-panel.tsx", "utf8").match(/balanceTotalUsd\(/g)?.length).toBe(2);

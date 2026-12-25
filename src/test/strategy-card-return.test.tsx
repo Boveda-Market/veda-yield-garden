@@ -31,6 +31,7 @@ vi.mock("@tanstack/react-query", () => ({
 vi.mock("@/hooks/use-strategy-pairs", () => ({ useStrategyPairs: () => [mocks.pair], useStrategyEver: () => true }));
 vi.mock("@/components/open-predictions", () => ({ WalletOpenPredictions: () => null, OpenPredictions: () => null, useOpenPredictions: () => ({ items: [] }) }));
 vi.mock("@/components/pending-claims", () => ({ PendingClaims: () => null }));
+vi.mock("@/components/portfolio-plays", () => ({ PortfolioPlays: () => null }));
 vi.mock("@/lib/solana.functions", () => ({ getRealWallet: vi.fn() }));
 vi.mock("@/lib/autopilot.functions", () => ({ autopilotStatus: vi.fn(), enableAutopilot: vi.fn(), disableAutopilot: vi.fn() }));
 vi.mock("@/lib/migrate-policy.functions", () => ({ getMigratePolicy: vi.fn(async () => ({ enabled: false })), setMigratePolicy: vi.fn() }));

@@ -26,8 +26,8 @@ const toB64 = (b: Uint8Array) => btoa(Array.from(b, (x) => String.fromCharCode(x
 
 type Flow = { p: PredictPosition; phase: 1 | 2; text: string; error?: string; receipt?: { net: string; fee: string; sig: string | null; partial?: boolean } };
 
-/** Neo-bank style card at the top of Portfolio: winning predictions still waiting to be claimed. Hidden when none. */
-export function PendingClaims() {
+/** Won plays still waiting to be claimed, with the one-tap claim and its sheet; shared by the Billetera card and the Mi Portafolio plays card. */
+export function usePrizeClaims() {
   const t = useT();
   const session = useBovedaSession();
   const wallet = session.walletAddress;
@@ -87,6 +87,13 @@ export function PendingClaims() {
     </ActionSheetContent>
   </Dialog>;
 
+  return { wallet, items, claim, busy, flow, sheet };
+}
+
+/** Neo-bank style card: winning predictions still waiting to be claimed. Hidden when none. */
+export function PendingClaims() {
+  const t = useT();
+  const { wallet, items, claim, busy, flow, sheet } = usePrizeClaims();
   if (!wallet || (!items.length && !flow)) return null;
   const total = items.reduce((s, p) => s + BigInt(p.payoutMicro || "0"), 0n);
   return <>{items.length > 0 && <section aria-label={t("Listo para reclamar")} className="mb-6 overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/15 via-card to-card p-5 shadow-sm">

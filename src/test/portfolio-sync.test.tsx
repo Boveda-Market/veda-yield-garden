@@ -12,7 +12,7 @@ afterEach(() => { cleanup(); Object.assign(state, { heldPending: false, historyP
 
 it("no anuncia totales listos hasta terminar historial, precios y saldo", () => {
   const report = vi.fn();
-  const props = { wallet: "wallet", cashUsd: 10, solLamports: 0n, positions: [], positionsComplete: true, predictionsMicro: 0n, onHarvest: vi.fn(), onInitialPendingChange: report };
+  const props = { wallet: "wallet", cashUsd: 10, solLamports: 0n, positions: [], positionsComplete: true, onHarvest: vi.fn(), onInitialPendingChange: report };
   const view = render(<PortfolioSummary {...props} />);
   expect(report).toHaveBeenLastCalledWith(true);
   state.historyPending = false; state.heldPending = true;
@@ -29,7 +29,7 @@ it("no anuncia totales listos hasta terminar historial, precios y saldo", () => 
 it("espera las páginas restantes del historial y las posiciones completas", () => {
   state.historyPending = false; state.hasNextPage = true;
   const report = vi.fn();
-  const props = { wallet: "wallet", cashUsd: 10, positions: [], positionsComplete: false, predictionsMicro: 0n, onHarvest: vi.fn(), onInitialPendingChange: report };
+  const props = { wallet: "wallet", cashUsd: 10, positions: [], positionsComplete: false, onHarvest: vi.fn(), onInitialPendingChange: report };
   const view = render(<PortfolioSummary {...props} />);
   expect(report).toHaveBeenLastCalledWith(true);
   state.hasNextPage = false;

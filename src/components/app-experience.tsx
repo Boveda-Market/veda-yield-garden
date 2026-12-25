@@ -44,7 +44,6 @@ import { NotificationsCenter } from "./notifications-center";
 import { AccountSecuritySettings } from "./account-security";
 import { WalletPanel } from "./wallet-panel";
 import { MarketsPanel } from "./markets-panel";
-import { PendingClaims } from "./pending-claims";
 import { BottomNav, ProfileMenu } from "./app-nav";
 import { AppFooterLinks } from "./app-footer-links";
 import { ScrollHint } from "./scroll-hint";
@@ -494,7 +493,6 @@ function Dashboard({
           </>
         ) : mode === "real" && !guest ? (
           <>
-            {activeView === "portfolio" && <PendingClaims />}
             <RealOverview
               portfolioOnly={activeView === "portfolio"}
               walletAddress={session.walletAddress}

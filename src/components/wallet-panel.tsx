@@ -39,7 +39,7 @@ import { WalletSwap } from "@/components/wallet-swap";
 import { WalletTokenPicker } from "@/components/wallet-token-picker";
 import { swapToken } from "@/lib/wallet-actions";
 import { EXTRA_TOKENS, useWalletPrices, useWalletTokens } from "@/hooks/use-wallet-extras";
-import { walletExtrasUsd, openPlaysUsd, balanceTotalUsd } from "@/lib/wallet-holdings";
+import { walletExtrasUsd, balanceTotalUsd } from "@/lib/wallet-holdings";
 import { decimalToUnits, PAYOUT_MOVE_MIN_USD } from "@/lib/onboarding";
 import { WalletJourneyWelcome } from "@/components/wallet-journey";
 import { startFreshBitcoinDeposit } from "@/lib/wallet-journey";
@@ -118,8 +118,6 @@ export function WalletPanel() {
   const predict = usePredictPositions(address);
   const unclaimedPrizes = (predict.data ?? []).filter((p) => p.status !== "open" && positionWon(p) === true).reduce((s, p) => s + Number(p.payoutMicro || "0") / 1e6, 0);
   const unclaimed = totalFees + unclaimedPrizes;
-  // Open Doble o Nada plays count in «Balance total» at their sell-now value, exactly as in Mi Portafolio.
-  const playsUsd = openPlaysUsd(predict.data ?? []);
   // Hold the last known vault value while prices refresh so the total never drops to cash only.
   const lastWorking = useRef<number | null>(null);
   const liveWorking = vaultPositions.length > 0 ? capital : 0;
@@ -265,11 +263,11 @@ export function WalletPanel() {
     <WalletRangeBanner wallet={address} />
 
     <section className="rounded-3xl border border-border bg-card p-6">
-      <div className="flex items-center justify-between"><p className="text-sm text-muted-foreground">{vaultPositions.length > 0 || held.total >= 0.01 || playsUsd >= 0.01 ? t("Balance total") : t("Balance en USDC")}</p><Button variant="ghost" size="sm" onClick={() => { void balances.refetch({ cancelRefetch: false }); void extra.refetch({ cancelRefetch: false }); void prices.refetch(); void queryClient.invalidateQueries({ queryKey: ["predict-positions", address] }); }} aria-label={t("Actualizar")}><RefreshCw size={16} /></Button></div>
-      <div className="mt-1 flex items-center gap-2">{balances.data?.usdc !== undefined && (hidden || working !== null) ? <p className="font-display text-4xl">{hidden ? MASK : <AnimatedMoney value={balanceTotalUsd({ cashUsd: Number(balances.data.usdc) / 1e6, heldUsd: held.total, vaultsUsd: working ?? 0, feesUsd: totalFees, playsUsd })} ratePerMs={liveRate} />}</p> : <BalanceLoading />}<button type="button" onClick={() => setHidden(!hidden)} aria-label={hidden ? t("Mostrar saldos") : t("Ocultar saldos")} className="rounded-full p-2 text-muted-foreground hover:bg-muted">{hidden ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
+      <div className="flex items-center justify-between"><p className="text-sm text-muted-foreground">{vaultPositions.length > 0 || held.total >= 0.01 ? t("Balance total") : t("Balance en USDC")}</p><Button variant="ghost" size="sm" onClick={() => { void balances.refetch({ cancelRefetch: false }); void extra.refetch({ cancelRefetch: false }); void prices.refetch(); void queryClient.invalidateQueries({ queryKey: ["predict-positions", address] }); }} aria-label={t("Actualizar")}><RefreshCw size={16} /></Button></div>
+      <div className="mt-1 flex items-center gap-2">{balances.data?.usdc !== undefined && (hidden || working !== null) ? <p className="font-display text-4xl">{hidden ? MASK : <AnimatedMoney value={balanceTotalUsd({ cashUsd: Number(balances.data.usdc) / 1e6, heldUsd: held.total, vaultsUsd: working ?? 0, feesUsd: totalFees })} ratePerMs={liveRate} />}</p> : <BalanceLoading />}<button type="button" onClick={() => setHidden(!hidden)} aria-label={hidden ? t("Mostrar saldos") : t("Ocultar saldos")} className="rounded-full p-2 text-muted-foreground hover:bg-muted">{hidden ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
       {(() => {
         if (hidden || balances.data?.usdc === undefined || working === null) return null;
-        const total = balanceTotalUsd({ cashUsd: Number(balances.data.usdc) / 1e6, heldUsd: held.total, vaultsUsd: working, feesUsd: totalFees, playsUsd });
+        const total = balanceTotalUsd({ cashUsd: Number(balances.data.usdc) / 1e6, heldUsd: held.total, vaultsUsd: working, feesUsd: totalFees });
         const move = vaultPositions.length > 0 ? changeN : null;
         const base = move !== null ? total - move : 0;
         const pct = move !== null && base > 0 ? (move / base) * 100 : null;

@@ -41,9 +41,10 @@ export function useOpenPredictions() {
   return { items, refresh, session, wallet, setHeld };
 }
 
-export function OpenPredictions({ state }: { state: ReturnType<typeof useOpenPredictions> }) {
+/** Early close of an open play: review of what the market pays now, confirmation, progress and receipt in one sheet. */
+export function useSellPrediction(state: ReturnType<typeof useOpenPredictions>) {
   const t = useT();
-  const { items, refresh, session, wallet, setHeld } = state;
+  const { refresh, session, wallet, setHeld } = state;
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   // Early close sells at the live market price, which can be far below the position's reference value:
@@ -91,11 +92,19 @@ export function OpenPredictions({ state }: { state: ReturnType<typeof useOpenPre
     } catch (e) { setFlow({ phase: 1, text: "", error: e instanceof Error ? e.message : String(e) }); } finally { setBusy(null); }
   };
   const closeSheet = () => { if (busy) return; setReview(null); setFlow(null); setHeld(null); };
+  const sheet = <SellReview review={review} flow={flow} onCancel={closeSheet} onConfirm={() => void confirmSell()} />;
+  return { sell, busy, msg, sheet };
+}
+
+export function OpenPredictions({ state }: { state: ReturnType<typeof useOpenPredictions> }) {
+  const t = useT();
+  const { items } = state;
+  const { sell, busy, msg, sheet } = useSellPrediction(state);
   if (items.length === 0) return <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">{t("No tienes predicciones abiertas ahora mismo.")}</p>;
   return <div className="space-y-3">
     {msg && <p role="status" className={`text-sm ${msg.ok ? "text-primary" : "text-destructive"}`}>{msg.text}</p>}
     <div className="grid gap-4 md:grid-cols-2">{items.map((p) => <PredictPositionCard key={p.pubkey} p={p} onSell={() => void sell(p)} selling={busy === p.pubkey} disabled={!!busy} />)}</div>
-    <SellReview review={review} flow={flow} onCancel={closeSheet} onConfirm={() => void confirmSell()} />
+    {sheet}
   </div>;
 }
 
@@ -151,14 +160,14 @@ function SellReview({ review, flow, onCancel, onConfirm }: { review: { p: Predic
   </Dialog>;
 }
 
-function Countdown({ close }: { close: number | null }) {
+export function Countdown({ close }: { close: number | null }) {
   const t = useT(); const [n, setN] = useState(() => Date.now());
   useEffect(() => { const id = setInterval(() => setN(Date.now()), 1000); return () => clearInterval(id); }, []);
   const left = close ? close * 1000 - n : 0;
   return <span className="tabular-nums">{left > 0 ? `⏱ ${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}` : t("Resolviendo…")}</span>;
 }
 
-/** Sube y Baja: compact open-round rows with a link to the full card (with live chart) in Ganancias. */
+/** Sube y Baja: compact open-round rows with a link to Mi Portafolio, where each play opens in full. */
 export function CompactOpenPredictions() {
   const t = useT();
   const { items } = useOpenPredictions();

@@ -44,7 +44,8 @@ import { RealPositions, PortfolioEmpty, VaultMiniCards } from "@/components/real
 import { VisitorBtcChart } from "@/components/visitor-btc-chart";
 import { walletStage } from "@/lib/explore-state";
 import { StartGuide } from "@/components/start-guide";
-import { OpenPredictions, useOpenPredictions } from "@/components/open-predictions";
+import { useOpenPredictions } from "@/components/open-predictions";
+import { PortfolioPlays } from "@/components/portfolio-plays";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ActionSheetContent } from "@/components/ui/action-sheet";
 const PortfolioSummary = lazyWithReload(() => import("./portfolio-summary").then((module) => ({ default: module.PortfolioSummary })));
@@ -140,7 +141,6 @@ export function RealOverview({ walletAddress, onDetails, portfolioOnly = false }
   const { rows: feeRows, loading: positionPricesLoading } = usePositionRows(data?.positions ?? []);
   const feesOf = (address: string) => feeRows.find((r) => r.p.address === address)?.fees ?? null;
   const unavailable = query.isFetching ? t("Consultando…") : t("No disponible");
-  const predictionsMicro = predictions.items.every((x) => x.valueMicro !== null) ? predictions.items.reduce((sum, x) => sum + BigInt(x.valueMicro ?? "0"), 0n) : null;
   const refresh = walletAddress && <Button variant="outline" size="icon" title={data ? `${t("Actualizar saldo y posiciones")} · ${t("Lectura confirmada en la red ·")} ${new Date(data.checkedAt).toLocaleTimeString("es-MX")}` : t("Actualizar saldo y posiciones")} aria-label={t("Actualizar saldo y posiciones")} disabled={query.isFetching} onClick={() => void query.refetch()}><RefreshCw size={16} className={query.isFetching ? "animate-spin motion-reduce:animate-none" : ""} /></Button>;
   const errors = <>{query.data && !query.data.success && <p role="alert" className="mt-3 text-sm text-destructive">{query.data.error}</p>}
       {query.isError && <p role="alert" className="mt-3 text-sm text-destructive">{t("No se pudo consultar la red. Inténtalo de nuevo.")}</p>}
@@ -162,11 +162,11 @@ export function RealOverview({ walletAddress, onDetails, portfolioOnly = false }
       <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">{t("Tus dólares digitales, con una estrategia. Tú tienes el control.")}</p>
       {errors}
     </section>}
+    {portfolioOnly && walletAddress && <PortfolioPlays state={predictions} />}
     {portfolioOnly && showExplore && <><WalletJourneyWelcome visitor={visitor} />{visitor && <VisitorBtcChart onOpen={() => setHotPick("btc")} />}</>}
-    {portfolioOnly && walletAddress && !exploring && <Suspense fallback={<div className="mt-6 space-y-4"><Skeleton className="h-64" /><Skeleton className="h-28" /></div>}><PortfolioSummary onInitialPendingChange={onSummaryPendingChange} wallet={walletAddress} cashUsd={data ? Number(data.usdc) : null} solLamports={data ? decimalToUnits(data.sol, 9) ?? undefined : undefined} positions={data?.positions ?? []} positionsComplete={Boolean(data?.positionsComplete)} predictionsMicro={predictionsMicro} onHarvest={(p) => openPositionAction(p, "harvest")} onHarvestAll={(ps) => setHarvestAll(ps.filter((p) => isOperableVault(p.vaultId)).map((p) => ({ position: p.address, vaultId: p.vaultId as OperableVault })))} /></Suspense>}
+    {portfolioOnly && walletAddress && !exploring && <Suspense fallback={<div className="mt-6 space-y-4"><Skeleton className="h-64" /><Skeleton className="h-28" /></div>}><PortfolioSummary onInitialPendingChange={onSummaryPendingChange} wallet={walletAddress} cashUsd={data ? Number(data.usdc) : null} solLamports={data ? decimalToUnits(data.sol, 9) ?? undefined : undefined} positions={data?.positions ?? []} positionsComplete={Boolean(data?.positionsComplete)} onHarvest={(p) => openPositionAction(p, "harvest")} onHarvestAll={(ps) => setHarvestAll(ps.filter((p) => isOperableVault(p.vaultId)).map((p) => ({ position: p.address, vaultId: p.vaultId as OperableVault })))} /></Suspense>}
     {portfolioOnly && data && <MigrateBanner positions={data.positions.filter((p) => !paired.has(p.address))} onMigrate={migrate} />}
     {data?.positionsComplete && <StrategyPortfolio wallet={walletAddress} positions={data.positions} show={stratPick} onHide={() => setStratPick(null)} onOpenPosition={(addr) => { setStratReturn(stratPick); setStratPick(null); setPortPick(addr); }} onChanged={() => void query.refetch()} />}
-    {portfolioOnly && tab !== "vaults" && predictions.items.length > 0 && <section aria-label={t("Predicciones abiertas")} className="border-b border-border py-8"><OpenPredictions state={predictions} /></section>}
     {portfolioOnly && tab !== "predict" && walletAddress && !data && query.isFetching && <div className="mt-6 space-y-4"><Skeleton className="h-48" /><Skeleton className="h-48" /></div>}
     {data && (() => { const pp = data.positions.filter((p) => p.address === portPick); return <Dialog open={pp.length > 0} onOpenChange={(o) => { if (!o) { setPortPick(null); if (stratReturn) { setStratPick(stratReturn); setStratReturn(null); } } }}><ActionSheetContent><DialogTitle className="sr-only">{t("Tu bóveda")}</DialogTitle><DialogDescription className="sr-only">{t("Detalles de tu bóveda")}</DialogDescription>{pp.length > 0 && <RealPositions paired={paired} showHarvestBanner={false} positions={pp} onAction={(p, k) => { setPortPick(null); openPositionAction(p, k); }} onMigrate={(p, v) => { setPortPick(null); migrate(p, v); }} onRotate={(p, v) => { setPortPick(null); migrate(p, v, true); }} onDeposit={(p) => { setPortPick(null); const v = findVault(p.vaultId); if (v && walletAddress) { setAddTo(p.address); setSimulationVault(v); } }} onDetails={(v) => { setPortPick(null); onDetails(v); }} />}</ActionSheetContent></Dialog>; })()}
     {portfolioOnly && !showExplore && <Suspense fallback={<NeonLoader minHeight="min-h-40" />}><RealPortfolioPanel data={data} wallet={walletAddress} /></Suspense>}

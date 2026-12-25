@@ -22,8 +22,8 @@ import { useEffect, useMemo } from "react";
 
 const COLORS = ["bg-primary", "bg-chart-1", "bg-chart-2", "bg-chart-4", "bg-chart-3", "bg-chart-5"];
 
-/** Visual performance board: capital split by vault/plays, weighted APR, pending, harvested PNL and in/out volume. */
-export function PortfolioSummary({ wallet, cashUsd, solLamports, positions, positionsComplete, predictionsMicro, onHarvest, onHarvestAll, onInitialPendingChange }: { wallet: string | null; cashUsd?: number | null; solLamports?: bigint | undefined; positions: ChainPosition[]; positionsComplete: boolean; predictionsMicro: bigint | null; onHarvest: (p: ChainPosition) => void; onHarvestAll?: (ps: ChainPosition[]) => void; onInitialPendingChange?: (pending: boolean) => void }) {
+/** Visual performance board: capital split by vault, weighted APR, pending, harvested PNL and in/out volume. */
+export function PortfolioSummary({ wallet, cashUsd, solLamports, positions, positionsComplete, onHarvest, onHarvestAll, onInitialPendingChange }: { wallet: string | null; cashUsd?: number | null; solLamports?: bigint | undefined; positions: ChainPosition[]; positionsComplete: boolean; onHarvest: (p: ChainPosition) => void; onHarvestAll?: (ps: ChainPosition[]) => void; onInitialPendingChange?: (pending: boolean) => void }) {
   const t = useT();
   const [hidden] = useHideBalances();
   const money = (n: number | null) => n === null ? "—" : hidden ? MASK : formatUsd(n);
@@ -31,12 +31,12 @@ export function PortfolioSummary({ wallet, cashUsd, solLamports, positions, posi
   // Same «Balance total» as Billetera: also counts the network reserve and other held coins.
   const held = useWalletExtrasUsd(wallet, solLamports);
   const { rows, totalFees, top } = usePositionRows(positions);
-  const plays = predictionsMicro === null ? 0 : Number(predictionsMicro) / 1e6;
   const byVault = ALL_VAULTS.map((v) => {
     const mine = rows.filter((r) => r.p.vaultId === v.id);
     return { id: v.id, label: t(v.name), value: mine.reduce((s, r) => s + (r.value ?? 0), 0), apr: mine[0]?.apr ?? null };
   }).filter((x) => x.value > 0);
-  const slices = [...byVault, ...(plays > 0 ? [{ id: "plays", label: t("Doble o Nada"), value: plays, apr: null }] : [])].sort((a, b) => b.value - a.value);
+  // Only vaults: Doble o Nada plays have their own card and never count as working capital.
+  const slices = [...byVault].sort((a, b) => b.value - a.value);
   const total = slices.reduce((s, x) => s + x.value, 0);
   const vaultTotal = byVault.reduce((s, x) => s + x.value, 0);
   const aprWeighted = vaultTotal > 0 && byVault.every((x) => x.apr !== null) ? byVault.reduce((s, x) => s + x.value * (x.apr ?? 0), 0) / vaultTotal : null;
@@ -66,7 +66,7 @@ export function PortfolioSummary({ wallet, cashUsd, solLamports, positions, posi
     <h2 className="flex items-center gap-2 font-display text-base font-semibold sm:text-lg"><TrendingUp size={18} className="text-primary" />{t("Mi rendimiento")}</h2>
     <MarketPulse vaults={byVault.map((v) => v.id)} />
 
-    {showSince && <SinceDepositTile balance={cashUsd != null && Number.isFinite(cashUsd) && valued ? balanceTotalUsd({ cashUsd, heldUsd: held.total, vaultsUsd: vaultTotal, feesUsd: totalFees, playsUsd: plays }) : null} since={since} loading={sinceLoading} money={money} hidden={hidden} />}
+    {showSince && <SinceDepositTile balance={cashUsd != null && Number.isFinite(cashUsd) && valued ? balanceTotalUsd({ cashUsd, heldUsd: held.total, vaultsUsd: vaultTotal, feesUsd: totalFees }) : null} since={since} loading={sinceLoading} money={money} hidden={hidden} />}
 
     <div className={`${tile} mt-3`}>
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -76,7 +76,7 @@ export function PortfolioSummary({ wallet, cashUsd, solLamports, positions, posi
       {total > 0 ? <>
         <div className="mt-4 flex h-3 w-full overflow-hidden rounded-full bg-muted" role="img" aria-label={t("Distribución de tu capital")}>{slices.map((s, i) => <div key={s.id} className={`${COLORS[i % COLORS.length]} h-full`} style={{ width: `${(s.value / total) * 100}%` }} />)}</div>
         <ul className="mt-4 grid gap-2 sm:grid-cols-2">{slices.map((s, i) => <li key={s.id} className="flex items-center justify-between gap-2 text-sm"><span className="flex min-w-0 items-center gap-2"><span className={`h-2.5 w-2.5 shrink-0 rounded-full ${COLORS[i % COLORS.length]}`} /><span className="truncate">{s.label}</span></span><span className="shrink-0 tabular-nums"><strong>{((s.value / total) * 100).toFixed(0)}%</strong> <span className="text-muted-foreground">· {money(s.value)}</span>{s.apr !== null && <span className="ml-1 text-xs text-primary">{s.apr.toFixed(0)}% APR</span>}</span></li>)}</ul>
-      </> : <p className="mt-3 text-sm text-muted-foreground">{t("Cuando tengas dinero en bóvedas o jugadas verás aquí cómo se reparte.")}</p>}
+      </> : <p className="mt-3 text-sm text-muted-foreground">{t("Cuando tengas dinero en bóvedas verás aquí cómo se reparte.")}</p>}
     </div>
 
     <div className={`${tile} mt-3`}>

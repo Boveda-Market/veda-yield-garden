@@ -2421,4 +2421,11 @@ export const extra: Record<string, string> = {
   "Se muestra en dólares al precio actual, por lo que su valor puede cambiar.": "It is shown in dollars at the current price, so its value may change.",
   "Comprobar ahora": "Check now",
   "La red está tardando un poco. Seguimos confirmando tu depósito…": "The network is taking a little longer. We're still confirming your deposit…",
+  "Tus jugadas de Doble o Nada": "Your Double or Nothing plays",
+  "Confirmando el resultado…": "Confirming the result…",
+  "{v}% de probabilidad": "{v}% chance",
+  "Ganaste": "You won",
+  "Jugaste": "You played",
+  "Ver jugada": "View play",
+  "Ocultar": "Hide",
 };
