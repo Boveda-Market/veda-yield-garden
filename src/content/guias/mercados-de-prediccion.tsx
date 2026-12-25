@@ -31,7 +31,7 @@ const EN: GuideEn = { quickAnswer: <QuickAnswer en />, title: "Prediction market
 function QuickAnswer({ en }: { en: boolean }) {
   return <section className="mt-4 rounded-2xl border border-primary/30 bg-primary/10 p-4 text-sm leading-6">
     <h2 className="font-display text-lg font-semibold">{en ? "Who decides the result?" : "¿Quién decide el resultado?"}</h2>
-    <p className="mt-1">{en ? "Not Bóveda Market. Double or Nothing shows Polymarket rounds: their rules and reference price determine the winner, not the Up or Down percentages. You can lose your entire stake." : "No lo decide Bóveda Market. Doble o Nada muestra rondas de Polymarket: sus reglas y el precio de referencia determinan el ganador, no los porcentajes de Sube o Baja. Puedes perder todo lo que juegas."}</p>
+    <p className="mt-1">{en ? "Not Bóveda Market. Double or Nothing shows Polymarket rounds: their rules and reference price determine the winner, not the Up or Down percentages. You can lose your entire stake." : "Doble o Nada muestra rondas de Polymarket: sus reglas y el precio de referencia determinan el ganador, no los porcentajes de Sube o Baja. "}</p>
     <div className="mt-3 flex flex-wrap gap-2">
       <Link to="/mercados" className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 font-semibold text-primary-foreground">{en ? "View live rounds" : "Ver rondas en vivo"}</Link>
       <Link to={en ? "/en/blog/double-or-nothing-who-decides-result" : "/blog/doble-o-nada-quien-decide-resultado"} className="inline-flex min-h-11 items-center px-2 font-medium text-primary underline underline-offset-4">{en ? "How the result is decided" : "Cómo se decide el resultado"}</Link>
