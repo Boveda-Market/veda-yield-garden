@@ -93,6 +93,7 @@ import { Route as BlogDeMicroprestamosAMicroahorroRouteImport } from './routes/b
 import { Route as BlogDeReservaDeOroAReservaDeBitcoinRouteImport } from './routes/blog/de-reserva-de-oro-a-reserva-de-bitcoin'
 import { Route as BlogDeepfakesNvidiaSwingsMasivosRouteImport } from './routes/blog/deepfakes-nvidia-swings-masivos'
 import { Route as BlogDesempleoAhorroBitcoinPilotoAutomaticoRouteImport } from './routes/blog/desempleo-ahorro-bitcoin-piloto-automatico'
+import { Route as BlogDobleONadaQuienDecideResultadoRouteImport } from './routes/blog/doble-o-nada-quien-decide-resultado'
 import { Route as BlogDocumentosParaSolicitarPanPuertoRicoRouteImport } from './routes/blog/documentos-para-solicitar-pan-puerto-rico'
 import { Route as BlogDolarAPesoColombianoRouteImport } from './routes/blog/dolar-a-peso-colombiano'
 import { Route as BlogDolarCriptoArgentinaQueEsCotizacionInteresesRouteImport } from './routes/blog/dolar-cripto-argentina-que-es-cotizacion-intereses'
@@ -250,6 +251,7 @@ import { Route as EnBlogDocumentsToApplyForPanPuertoRicoRouteImport } from './ro
 import { Route as EnBlogDollarSavingsAccountVsCreditUnionsPuertoRicoRouteImport } from './routes/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico'
 import { Route as EnBlogDollarsOnYourPhoneWithoutUsBankAccountRouteImport } from './routes/en/blog/dollars-on-your-phone-without-us-bank-account'
 import { Route as EnBlogDollarsOrFixedTermDepositRouteImport } from './routes/en/blog/dollars-or-fixed-term-deposit'
+import { Route as EnBlogDoubleOrNothingWhoDecidesResultRouteImport } from './routes/en/blog/double-or-nothing-who-decides-result'
 import { Route as EnBlogEarnInterestOnBitcoinRouteImport } from './routes/en/blog/earn-interest-on-bitcoin'
 import { Route as EnBlogEasyMoneyAppTasksOrSavingsRouteImport } from './routes/en/blog/easy-money-app-tasks-or-savings'
 import { Route as EnBlogEmergencyFundAt40StartingFromZeroRouteImport } from './routes/en/blog/emergency-fund-at-40-starting-from-zero'
@@ -822,6 +824,12 @@ const BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute =
   BlogDesempleoAhorroBitcoinPilotoAutomaticoRouteImport.update({
     id: '/blog/desempleo-ahorro-bitcoin-piloto-automatico',
     path: '/blog/desempleo-ahorro-bitcoin-piloto-automatico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogDobleONadaQuienDecideResultadoRoute =
+  BlogDobleONadaQuienDecideResultadoRouteImport.update({
+    id: '/blog/doble-o-nada-quien-decide-resultado',
+    path: '/blog/doble-o-nada-quien-decide-resultado',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogDocumentosParaSolicitarPanPuertoRicoRoute =
@@ -1719,6 +1727,12 @@ const EnBlogDollarsOrFixedTermDepositRoute =
     path: '/en/blog/dollars-or-fixed-term-deposit',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogDoubleOrNothingWhoDecidesResultRoute =
+  EnBlogDoubleOrNothingWhoDecidesResultRouteImport.update({
+    id: '/en/blog/double-or-nothing-who-decides-result',
+    path: '/en/blog/double-or-nothing-who-decides-result',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogEarnInterestOnBitcoinRoute =
   EnBlogEarnInterestOnBitcoinRouteImport.update({
     id: '/en/blog/earn-interest-on-bitcoin',
@@ -2452,6 +2466,7 @@ export interface FileRoutesByFullPath {
   '/blog/de-reserva-de-oro-a-reserva-de-bitcoin': typeof BlogDeReservaDeOroAReservaDeBitcoinRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
+  '/blog/doble-o-nada-quien-decide-resultado': typeof BlogDobleONadaQuienDecideResultadoRoute
   '/blog/documentos-para-solicitar-pan-puerto-rico': typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
   '/blog/dolar-a-peso-colombiano': typeof BlogDolarAPesoColombianoRoute
   '/blog/dolar-cripto-argentina-que-es-cotizacion-intereses': typeof BlogDolarCriptoArgentinaQueEsCotizacionInteresesRoute
@@ -2609,6 +2624,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico': typeof EnBlogDollarSavingsAccountVsCreditUnionsPuertoRicoRoute
   '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
+  '/en/blog/double-or-nothing-who-decides-result': typeof EnBlogDoubleOrNothingWhoDecidesResultRoute
   '/en/blog/earn-interest-on-bitcoin': typeof EnBlogEarnInterestOnBitcoinRoute
   '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   '/en/blog/emergency-fund-at-40-starting-from-zero': typeof EnBlogEmergencyFundAt40StartingFromZeroRoute
@@ -2806,6 +2822,7 @@ export interface FileRoutesByTo {
   '/blog/de-reserva-de-oro-a-reserva-de-bitcoin': typeof BlogDeReservaDeOroAReservaDeBitcoinRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
+  '/blog/doble-o-nada-quien-decide-resultado': typeof BlogDobleONadaQuienDecideResultadoRoute
   '/blog/documentos-para-solicitar-pan-puerto-rico': typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
   '/blog/dolar-a-peso-colombiano': typeof BlogDolarAPesoColombianoRoute
   '/blog/dolar-cripto-argentina-que-es-cotizacion-intereses': typeof BlogDolarCriptoArgentinaQueEsCotizacionInteresesRoute
@@ -2963,6 +2980,7 @@ export interface FileRoutesByTo {
   '/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico': typeof EnBlogDollarSavingsAccountVsCreditUnionsPuertoRicoRoute
   '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
+  '/en/blog/double-or-nothing-who-decides-result': typeof EnBlogDoubleOrNothingWhoDecidesResultRoute
   '/en/blog/earn-interest-on-bitcoin': typeof EnBlogEarnInterestOnBitcoinRoute
   '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   '/en/blog/emergency-fund-at-40-starting-from-zero': typeof EnBlogEmergencyFundAt40StartingFromZeroRoute
@@ -3161,6 +3179,7 @@ export interface FileRoutesById {
   '/blog/de-reserva-de-oro-a-reserva-de-bitcoin': typeof BlogDeReservaDeOroAReservaDeBitcoinRoute
   '/blog/deepfakes-nvidia-swings-masivos': typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   '/blog/desempleo-ahorro-bitcoin-piloto-automatico': typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
+  '/blog/doble-o-nada-quien-decide-resultado': typeof BlogDobleONadaQuienDecideResultadoRoute
   '/blog/documentos-para-solicitar-pan-puerto-rico': typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
   '/blog/dolar-a-peso-colombiano': typeof BlogDolarAPesoColombianoRoute
   '/blog/dolar-cripto-argentina-que-es-cotizacion-intereses': typeof BlogDolarCriptoArgentinaQueEsCotizacionInteresesRoute
@@ -3318,6 +3337,7 @@ export interface FileRoutesById {
   '/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico': typeof EnBlogDollarSavingsAccountVsCreditUnionsPuertoRicoRoute
   '/en/blog/dollars-on-your-phone-without-us-bank-account': typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
+  '/en/blog/double-or-nothing-who-decides-result': typeof EnBlogDoubleOrNothingWhoDecidesResultRoute
   '/en/blog/earn-interest-on-bitcoin': typeof EnBlogEarnInterestOnBitcoinRoute
   '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   '/en/blog/emergency-fund-at-40-starting-from-zero': typeof EnBlogEmergencyFundAt40StartingFromZeroRoute
@@ -3517,6 +3537,7 @@ export interface FileRouteTypes {
     | '/blog/de-reserva-de-oro-a-reserva-de-bitcoin'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
+    | '/blog/doble-o-nada-quien-decide-resultado'
     | '/blog/documentos-para-solicitar-pan-puerto-rico'
     | '/blog/dolar-a-peso-colombiano'
     | '/blog/dolar-cripto-argentina-que-es-cotizacion-intereses'
@@ -3674,6 +3695,7 @@ export interface FileRouteTypes {
     | '/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico'
     | '/en/blog/dollars-on-your-phone-without-us-bank-account'
     | '/en/blog/dollars-or-fixed-term-deposit'
+    | '/en/blog/double-or-nothing-who-decides-result'
     | '/en/blog/earn-interest-on-bitcoin'
     | '/en/blog/easy-money-app-tasks-or-savings'
     | '/en/blog/emergency-fund-at-40-starting-from-zero'
@@ -3871,6 +3893,7 @@ export interface FileRouteTypes {
     | '/blog/de-reserva-de-oro-a-reserva-de-bitcoin'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
+    | '/blog/doble-o-nada-quien-decide-resultado'
     | '/blog/documentos-para-solicitar-pan-puerto-rico'
     | '/blog/dolar-a-peso-colombiano'
     | '/blog/dolar-cripto-argentina-que-es-cotizacion-intereses'
@@ -4028,6 +4051,7 @@ export interface FileRouteTypes {
     | '/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico'
     | '/en/blog/dollars-on-your-phone-without-us-bank-account'
     | '/en/blog/dollars-or-fixed-term-deposit'
+    | '/en/blog/double-or-nothing-who-decides-result'
     | '/en/blog/earn-interest-on-bitcoin'
     | '/en/blog/easy-money-app-tasks-or-savings'
     | '/en/blog/emergency-fund-at-40-starting-from-zero'
@@ -4225,6 +4249,7 @@ export interface FileRouteTypes {
     | '/blog/de-reserva-de-oro-a-reserva-de-bitcoin'
     | '/blog/deepfakes-nvidia-swings-masivos'
     | '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
+    | '/blog/doble-o-nada-quien-decide-resultado'
     | '/blog/documentos-para-solicitar-pan-puerto-rico'
     | '/blog/dolar-a-peso-colombiano'
     | '/blog/dolar-cripto-argentina-que-es-cotizacion-intereses'
@@ -4382,6 +4407,7 @@ export interface FileRouteTypes {
     | '/en/blog/dollar-savings-account-vs-credit-unions-puerto-rico'
     | '/en/blog/dollars-on-your-phone-without-us-bank-account'
     | '/en/blog/dollars-or-fixed-term-deposit'
+    | '/en/blog/double-or-nothing-who-decides-result'
     | '/en/blog/earn-interest-on-bitcoin'
     | '/en/blog/easy-money-app-tasks-or-savings'
     | '/en/blog/emergency-fund-at-40-starting-from-zero'
@@ -4580,6 +4606,7 @@ export interface RootRouteChildren {
   BlogDeReservaDeOroAReservaDeBitcoinRoute: typeof BlogDeReservaDeOroAReservaDeBitcoinRoute
   BlogDeepfakesNvidiaSwingsMasivosRoute: typeof BlogDeepfakesNvidiaSwingsMasivosRoute
   BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute: typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute
+  BlogDobleONadaQuienDecideResultadoRoute: typeof BlogDobleONadaQuienDecideResultadoRoute
   BlogDocumentosParaSolicitarPanPuertoRicoRoute: typeof BlogDocumentosParaSolicitarPanPuertoRicoRoute
   BlogDolarAPesoColombianoRoute: typeof BlogDolarAPesoColombianoRoute
   BlogDolarCriptoArgentinaQueEsCotizacionInteresesRoute: typeof BlogDolarCriptoArgentinaQueEsCotizacionInteresesRoute
@@ -4737,6 +4764,7 @@ export interface RootRouteChildren {
   EnBlogDollarSavingsAccountVsCreditUnionsPuertoRicoRoute: typeof EnBlogDollarSavingsAccountVsCreditUnionsPuertoRicoRoute
   EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute: typeof EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute
   EnBlogDollarsOrFixedTermDepositRoute: typeof EnBlogDollarsOrFixedTermDepositRoute
+  EnBlogDoubleOrNothingWhoDecidesResultRoute: typeof EnBlogDoubleOrNothingWhoDecidesResultRoute
   EnBlogEarnInterestOnBitcoinRoute: typeof EnBlogEarnInterestOnBitcoinRoute
   EnBlogEasyMoneyAppTasksOrSavingsRoute: typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   EnBlogEmergencyFundAt40StartingFromZeroRoute: typeof EnBlogEmergencyFundAt40StartingFromZeroRoute
@@ -5439,6 +5467,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
       fullPath: '/blog/desempleo-ahorro-bitcoin-piloto-automatico'
       preLoaderRoute: typeof BlogDesempleoAhorroBitcoinPilotoAutomaticoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/doble-o-nada-quien-decide-resultado': {
+      id: '/blog/doble-o-nada-quien-decide-resultado'
+      path: '/blog/doble-o-nada-quien-decide-resultado'
+      fullPath: '/blog/doble-o-nada-quien-decide-resultado'
+      preLoaderRoute: typeof BlogDobleONadaQuienDecideResultadoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/documentos-para-solicitar-pan-puerto-rico': {
@@ -6540,6 +6575,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogDollarsOrFixedTermDepositRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/double-or-nothing-who-decides-result': {
+      id: '/en/blog/double-or-nothing-who-decides-result'
+      path: '/en/blog/double-or-nothing-who-decides-result'
+      fullPath: '/en/blog/double-or-nothing-who-decides-result'
+      preLoaderRoute: typeof EnBlogDoubleOrNothingWhoDecidesResultRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/earn-interest-on-bitcoin': {
       id: '/en/blog/earn-interest-on-bitcoin'
       path: '/en/blog/earn-interest-on-bitcoin'
@@ -7429,6 +7471,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogDeepfakesNvidiaSwingsMasivosRoute: BlogDeepfakesNvidiaSwingsMasivosRoute,
   BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute:
     BlogDesempleoAhorroBitcoinPilotoAutomaticoRoute,
+  BlogDobleONadaQuienDecideResultadoRoute:
+    BlogDobleONadaQuienDecideResultadoRoute,
   BlogDocumentosParaSolicitarPanPuertoRicoRoute:
     BlogDocumentosParaSolicitarPanPuertoRicoRoute,
   BlogDolarAPesoColombianoRoute: BlogDolarAPesoColombianoRoute,
@@ -7644,6 +7688,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute:
     EnBlogDollarsOnYourPhoneWithoutUsBankAccountRoute,
   EnBlogDollarsOrFixedTermDepositRoute: EnBlogDollarsOrFixedTermDepositRoute,
+  EnBlogDoubleOrNothingWhoDecidesResultRoute:
+    EnBlogDoubleOrNothingWhoDecidesResultRoute,
   EnBlogEarnInterestOnBitcoinRoute: EnBlogEarnInterestOnBitcoinRoute,
   EnBlogEasyMoneyAppTasksOrSavingsRoute: EnBlogEasyMoneyAppTasksOrSavingsRoute,
   EnBlogEmergencyFundAt40StartingFromZeroRoute:

@@ -22,6 +22,15 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    cover: COVERS.predictionresolution,
+    to: "/blog/doble-o-nada-quien-decide-resultado", toEn: "/en/blog/double-or-nothing-who-decides-result", date: "2026-12-25", minutes: 4, author: "research",
+    category: "Investigación y protocolos", categoryEn: "Research & protocols",
+    title: "Doble o Nada: ¿quién decide el resultado?",
+    titleEn: "Prediction markets: who decides the result?",
+    desc: "Cómo funciona Doble o Nada en Bóveda Market: rondas de Polymarket, precio de referencia, probabilidades, premios y riesgos antes de jugar.",
+    descEn: "How Polymarket rounds work in Bóveda Market: who decides the result, reference prices, market odds, payouts and risks before you play.",
+  },
+  {
     cover: COVERS.paperkey,
     to: "/blog/guardar-llave-privada-en-papel", toEn: "/en/blog/write-private-key-on-paper", date: "2026-12-24", minutes: 4, author: "sofia",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",

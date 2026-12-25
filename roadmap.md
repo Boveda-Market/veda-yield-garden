@@ -1,3 +1,9 @@
+## Doble o Nada: quién decide el resultado
+- [x] Artículo ES/EN con fuentes oficiales, portada editorial, metadatos y enlaces de entrada/salida.
+- [x] Respuesta rápida y enlaces a rondas/artículo al inicio de la guía ES/EN.
+- [x] Cuatro recorridos ES/EN a 390/1280 px: guía → artículo → rondas, portada cargada, metadatos, enlaces y sin desbordes; compilación correcta.
+- [ ] Publicar: pendiente de despliegue.
+
 ## Acceso rápido para usuarios que regresan
 - [x] Recuperar «Bienvenido de nuevo» en / y /en; conservar carta cbBTC para visitantes nuevos y campañas.
 - [x] Once pruebas aprobadas; bienvenida, portada completa, recarga y campañas comprobadas ES/EN a 390/1280 px. Compilación correcta; huella y sesión real pendientes del dispositivo del usuario.
