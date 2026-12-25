@@ -81,7 +81,7 @@ export function DobleGuideBanner({ context = "guide" }: { context?: "guide" | "a
     <p className="mt-2 text-[11px] leading-4 text-hot-muted">{t("Premio estimado, no ganancia neta.")}</p>
     <div className="mt-1 flex flex-wrap items-center gap-x-4">
       <Link to="/mercados" className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-bolt-neon">{t("Ver rondas en vivo")}<ArrowRight size={13} aria-hidden /></Link>
-      <Link to={context === "article" ? (lang === "en" ? "/en/guides/prediction-markets" : "/guias/mercados-de-prediccion") : (lang === "en" ? "/en/blog/double-or-nothing-who-decides-result" : "/blog/doble-o-nada-quien-decide-resultado")} className="inline-flex min-h-11 items-center text-xs text-hot-muted underline underline-offset-4">{context === "article" ? (lang === "en" ? "Full guide" : "Guía completa") : t("Cómo se decide")}</Link>
+      <Link to={context === "article" ? (lang === "en" ? "/en/guides/prediction-markets" : "/guias/mercados-de-prediccion") : (lang === "en" ? "/en/blog/double-or-nothing-who-decides-result" : "/blog/doble-o-nada-quien-decide-resultado")} className="inline-flex min-h-11 items-center text-xs text-hot-foreground! underline underline-offset-4">{context === "article" ? (lang === "en" ? "Full guide" : "Guía completa") : t("Cómo se decide")}</Link>
     </div>
     {askLogin && <HostedSession fallback={<p role="status" className="relative mt-2 text-sm">{t("Preparando acceso…")}</p>}><LoginSheet open={askLogin} onOpenChange={setAskLogin} title={t("Entra para confirmar tu jugada")} body={t("Al entrar te traemos de vuelta a esta jugada, lista para confirmar.")} /></HostedSession>}
   </section>;
@@ -96,6 +96,6 @@ function GuideDuel({ active, up, down }: { active: boolean; up: number | null | 
     setObserved((previous) => ({ series: [...(previous?.series ?? []), { t: Date.now(), up: up / (up + down) }].slice(-300), odds: { up, down } }));
   }, [active, up, down]);
   return <div className="mt-2 rounded-lg border border-hot-muted/15" aria-label={t("Duelo")}>
-    {observed ? <OddsDuel compact series={observed.series} odds={observed.odds} /> : <div role="status" className="flex h-24 items-center justify-center text-xs text-hot-muted">{t("Cargando porcentajes del mercado…")}</div>}
+    {observed ? <OddsDuel compact animate={active} series={observed.series} odds={observed.odds} /> : <div role="status" className="flex h-24 items-center justify-center text-xs text-hot-muted">{t("Cargando porcentajes del mercado…")}</div>}
   </div>;
 }

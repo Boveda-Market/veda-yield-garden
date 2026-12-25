@@ -1,4 +1,5 @@
 ## Tarjeta interactiva BTC 5 min
+- [x] Tarjeta retirada de la guía ES/EN y conservada en el artículo; Guía completa blanco y duelo suave comprobados con ronda ilustrativa en cuatro recorridos ES/EN a 393/1280 px; pausa congela el gráfico. Quince pruebas pasan.
 - [x] Versión ligera con duelo real de 96 px, sin explicaciones, enlaces ni ejemplos de dinero; pausa sin destellos. Catorce pruebas y cuatro recorridos ES/EN a 393/1280 px aprobados, altura 244–252 px y sin desbordes.
 - [x] Datos reales, reloj de la ronda y precios; sin porcentajes ni premios inventados.
 - [x] Sube/Baja guarda la elección y abre acceso o revisión normal; sin firmar ni mover fondos.

@@ -324,31 +324,32 @@ function CandleView({ controls, candles: all0, reference, referenceLabel, hover,
 
 /** Sube vs Baja duel driven only by the live market odds (same numbers as the buttons): green sits at the Sube share,
  * red mirrors it, so the line on top is always the side with the higher percentage. */
-export function OddsDuel({ series, odds, reference, referenceLabel, compact = false }: { series: OddsPoint[]; odds: { up: number | null; down: number | null }; reference?: number | undefined; referenceLabel?: string | undefined; compact?: boolean }) {
+export function OddsDuel({ series, odds, reference, referenceLabel, compact = false, animate = !compact }: { series: OddsPoint[]; odds: { up: number | null; down: number | null }; reference?: number | undefined; referenceLabel?: string | undefined; compact?: boolean; animate?: boolean }) {
   const t = useT();
   const [, setFrame] = useState(0);
-  const anim = useRef({ at: 0, from: 0.5, to: 0.5, len: 0 });
+  const anim = useRef({ at: 0, from: 0.5, to: 0.5, len: 0, sample: 0 });
+  const frameTime = useRef(0);
   const last = series[series.length - 1];
-  if (last && series.length !== anim.current.len) {
+  if (last && (series.length !== anim.current.len || last.t !== anim.current.sample)) {
     const now = typeof performance !== "undefined" ? performance.now() : 0;
     const a = anim.current;
     const shown = a.len ? a.from + (a.to - a.from) * ease(Math.min(1, (now - a.at) / 1000)) : last.up;
-    anim.current = { at: now, from: shown, to: last.up, len: series.length };
+    anim.current = { at: now, from: shown, to: last.up, len: series.length, sample: last.t };
   }
   useEffect(() => {
-    if (compact) return;
+    if (!animate) return;
     let id = 0;
-    const loop = () => { setFrame((f) => (f + 1) % 1e6); id = requestAnimationFrame(loop); };
+    const loop = () => { frameTime.current = Date.now(); setFrame((f) => (f + 1) % 1e6); id = requestAnimationFrame(loop); };
     id = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(id);
-  }, [compact]);
+  }, [animate]);
 
   const upPct = odds.up ? Math.round(odds.up * 100) : null, downPct = odds.down ? Math.round(odds.down * 100) : null;
   if (!last || upPct === null || downPct === null) return <div className="flex h-44 items-center justify-center text-xs text-muted-foreground">{t("Cargando precio en vivo…")}</div>;
 
   const a = anim.current;
-  const head = compact ? last.up : a.from + (a.to - a.from) * ease(Math.min(1, (performance.now() - a.at) / 1000));
-  const nowMs = compact ? last.t : Date.now();
+  const head = animate ? a.from + (a.to - a.from) * ease(Math.min(1, (performance.now() - a.at) / 1000)) : last.up;
+  const nowMs = frameTime.current || last.t;
   const t0 = series[0]!.t, span = Math.max(30_000, nowMs - t0);
   // Keep the live heads centered; only observed history occupies the left half.
   const headX = W / 2;
