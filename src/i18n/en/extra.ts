@@ -1,5 +1,7 @@
 /** English strings for the homepage, wallet, portfolio, operation dialogs, affiliates and account redesigns. */
 export const extra: Record<string, string> = {
+  "Pon a trabajar tu Bitcoin de Coinbase (cbBTC) desde $20.": "Put your Coinbase Bitcoin (cbBTC) to work from $20.",
+  "Entras con tu email o Google, añades dólares digitales y el sistema prepara tu reserva con cbBTC, respaldado 1:1 por Bitcoin en Coinbase. Si autorizas el piloto automático, hace los ajustes por ti. Intereses variables; puedes perder capital.": "Sign in with your email or Google, add digital dollars, and the system sets up your reserve using cbBTC, backed 1:1 by Bitcoin held by Coinbase. If you authorize Autopilot, it makes the adjustments for you. Interest is variable; you can lose capital.",
   "Máximo disponible: {amount}": "Maximum available: {amount}",
   "Cargando tu saldo…": "Loading your balance…",
   "Envías a Coinbase": "You send to Coinbase",

@@ -17,6 +17,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AhorroBitcoinRouteImport } from './routes/ahorro-bitcoin'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as BitcoinRouteImport } from './routes/bitcoin'
+import { Route as BitcoinCoinbaseRouteImport } from './routes/bitcoin-coinbase'
 import { Route as BovedasInteligentesRouteImport } from './routes/bovedas-inteligentes'
 import { Route as ClasicaRouteImport } from './routes/clasica'
 import { Route as CuentaRouteImport } from './routes/cuenta'
@@ -158,6 +159,7 @@ import { Route as EnBitcoinReserveRouteImport } from './routes/en/bitcoin-reserv
 import { Route as EnBitcoinSavingsRouteImport } from './routes/en/bitcoin-savings'
 import { Route as EnBringYourCoinsRouteImport } from './routes/en/bring-your-coins'
 import { Route as EnClasicaRouteImport } from './routes/en/clasica'
+import { Route as EnCoinbaseBitcoinRouteImport } from './routes/en/coinbase-bitcoin'
 import { Route as EnCompoundInterestRouteImport } from './routes/en/compound-interest'
 import { Route as EnDobleONadaRouteImport } from './routes/en/doble-o-nada'
 import { Route as EnFaqRouteImport } from './routes/en/faq'
@@ -398,6 +400,11 @@ const AppRoute = AppRouteImport.update({
 const BitcoinRoute = BitcoinRouteImport.update({
   id: '/bitcoin',
   path: '/bitcoin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BitcoinCoinbaseRoute = BitcoinCoinbaseRouteImport.update({
+  id: '/bitcoin-coinbase',
+  path: '/bitcoin-coinbase',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BovedasInteligentesRoute = BovedasInteligentesRouteImport.update({
@@ -1198,6 +1205,11 @@ const EnBringYourCoinsRoute = EnBringYourCoinsRouteImport.update({
 const EnClasicaRoute = EnClasicaRouteImport.update({
   id: '/en/clasica',
   path: '/en/clasica',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnCoinbaseBitcoinRoute = EnCoinbaseBitcoinRouteImport.update({
+  id: '/en/coinbase-bitcoin',
+  path: '/en/coinbase-bitcoin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnCompoundInterestRoute = EnCompoundInterestRouteImport.update({
@@ -2365,6 +2377,7 @@ export interface FileRoutesByFullPath {
   '/ahorro-bitcoin': typeof AhorroBitcoinRoute
   '/app': typeof AppRoute
   '/bitcoin': typeof BitcoinRoute
+  '/bitcoin-coinbase': typeof BitcoinCoinbaseRoute
   '/bovedas-inteligentes': typeof BovedasInteligentesRoute
   '/clasica': typeof ClasicaRoute
   '/cuenta': typeof CuentaRoute
@@ -2504,6 +2517,7 @@ export interface FileRoutesByFullPath {
   '/en/bitcoin-savings': typeof EnBitcoinSavingsRoute
   '/en/bring-your-coins': typeof EnBringYourCoinsRoute
   '/en/clasica': typeof EnClasicaRoute
+  '/en/coinbase-bitcoin': typeof EnCoinbaseBitcoinRoute
   '/en/compound-interest': typeof EnCompoundInterestRoute
   '/en/doble-o-nada': typeof EnDobleONadaRoute
   '/en/faq': typeof EnFaqRoute
@@ -2717,6 +2731,7 @@ export interface FileRoutesByTo {
   '/ahorro-bitcoin': typeof AhorroBitcoinRoute
   '/app': typeof AppRoute
   '/bitcoin': typeof BitcoinRoute
+  '/bitcoin-coinbase': typeof BitcoinCoinbaseRoute
   '/bovedas-inteligentes': typeof BovedasInteligentesRoute
   '/clasica': typeof ClasicaRoute
   '/cuenta': typeof CuentaRoute
@@ -2856,6 +2871,7 @@ export interface FileRoutesByTo {
   '/en/bitcoin-savings': typeof EnBitcoinSavingsRoute
   '/en/bring-your-coins': typeof EnBringYourCoinsRoute
   '/en/clasica': typeof EnClasicaRoute
+  '/en/coinbase-bitcoin': typeof EnCoinbaseBitcoinRoute
   '/en/compound-interest': typeof EnCompoundInterestRoute
   '/en/doble-o-nada': typeof EnDobleONadaRoute
   '/en/faq': typeof EnFaqRoute
@@ -3070,6 +3086,7 @@ export interface FileRoutesById {
   '/ahorro-bitcoin': typeof AhorroBitcoinRoute
   '/app': typeof AppRoute
   '/bitcoin': typeof BitcoinRoute
+  '/bitcoin-coinbase': typeof BitcoinCoinbaseRoute
   '/bovedas-inteligentes': typeof BovedasInteligentesRoute
   '/clasica': typeof ClasicaRoute
   '/cuenta': typeof CuentaRoute
@@ -3209,6 +3226,7 @@ export interface FileRoutesById {
   '/en/bitcoin-savings': typeof EnBitcoinSavingsRoute
   '/en/bring-your-coins': typeof EnBringYourCoinsRoute
   '/en/clasica': typeof EnClasicaRoute
+  '/en/coinbase-bitcoin': typeof EnCoinbaseBitcoinRoute
   '/en/compound-interest': typeof EnCompoundInterestRoute
   '/en/doble-o-nada': typeof EnDobleONadaRoute
   '/en/faq': typeof EnFaqRoute
@@ -3424,6 +3442,7 @@ export interface FileRouteTypes {
     | '/ahorro-bitcoin'
     | '/app'
     | '/bitcoin'
+    | '/bitcoin-coinbase'
     | '/bovedas-inteligentes'
     | '/clasica'
     | '/cuenta'
@@ -3563,6 +3582,7 @@ export interface FileRouteTypes {
     | '/en/bitcoin-savings'
     | '/en/bring-your-coins'
     | '/en/clasica'
+    | '/en/coinbase-bitcoin'
     | '/en/compound-interest'
     | '/en/doble-o-nada'
     | '/en/faq'
@@ -3776,6 +3796,7 @@ export interface FileRouteTypes {
     | '/ahorro-bitcoin'
     | '/app'
     | '/bitcoin'
+    | '/bitcoin-coinbase'
     | '/bovedas-inteligentes'
     | '/clasica'
     | '/cuenta'
@@ -3915,6 +3936,7 @@ export interface FileRouteTypes {
     | '/en/bitcoin-savings'
     | '/en/bring-your-coins'
     | '/en/clasica'
+    | '/en/coinbase-bitcoin'
     | '/en/compound-interest'
     | '/en/doble-o-nada'
     | '/en/faq'
@@ -4128,6 +4150,7 @@ export interface FileRouteTypes {
     | '/ahorro-bitcoin'
     | '/app'
     | '/bitcoin'
+    | '/bitcoin-coinbase'
     | '/bovedas-inteligentes'
     | '/clasica'
     | '/cuenta'
@@ -4267,6 +4290,7 @@ export interface FileRouteTypes {
     | '/en/bitcoin-savings'
     | '/en/bring-your-coins'
     | '/en/clasica'
+    | '/en/coinbase-bitcoin'
     | '/en/compound-interest'
     | '/en/doble-o-nada'
     | '/en/faq'
@@ -4481,6 +4505,7 @@ export interface RootRouteChildren {
   AhorroBitcoinRoute: typeof AhorroBitcoinRoute
   AppRoute: typeof AppRoute
   BitcoinRoute: typeof BitcoinRoute
+  BitcoinCoinbaseRoute: typeof BitcoinCoinbaseRoute
   BovedasInteligentesRoute: typeof BovedasInteligentesRoute
   ClasicaRoute: typeof ClasicaRoute
   CuentaRoute: typeof CuentaRoute
@@ -4620,6 +4645,7 @@ export interface RootRouteChildren {
   EnBitcoinSavingsRoute: typeof EnBitcoinSavingsRoute
   EnBringYourCoinsRoute: typeof EnBringYourCoinsRoute
   EnClasicaRoute: typeof EnClasicaRoute
+  EnCoinbaseBitcoinRoute: typeof EnCoinbaseBitcoinRoute
   EnCompoundInterestRoute: typeof EnCompoundInterestRoute
   EnDobleONadaRoute: typeof EnDobleONadaRoute
   EnFaqRoute: typeof EnFaqRoute
@@ -4881,6 +4907,13 @@ declare module '@tanstack/react-router' {
       path: '/bitcoin'
       fullPath: '/bitcoin'
       preLoaderRoute: typeof BitcoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bitcoin-coinbase': {
+      id: '/bitcoin-coinbase'
+      path: '/bitcoin-coinbase'
+      fullPath: '/bitcoin-coinbase'
+      preLoaderRoute: typeof BitcoinCoinbaseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bovedas-inteligentes': {
@@ -5868,6 +5901,13 @@ declare module '@tanstack/react-router' {
       path: '/en/clasica'
       fullPath: '/en/clasica'
       preLoaderRoute: typeof EnClasicaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/coinbase-bitcoin': {
+      id: '/en/coinbase-bitcoin'
+      path: '/en/coinbase-bitcoin'
+      fullPath: '/en/coinbase-bitcoin'
+      preLoaderRoute: typeof EnCoinbaseBitcoinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/compound-interest': {
@@ -7289,6 +7329,7 @@ const rootRouteChildren: RootRouteChildren = {
   AhorroBitcoinRoute: AhorroBitcoinRoute,
   AppRoute: AppRoute,
   BitcoinRoute: BitcoinRoute,
+  BitcoinCoinbaseRoute: BitcoinCoinbaseRoute,
   BovedasInteligentesRoute: BovedasInteligentesRoute,
   ClasicaRoute: ClasicaRoute,
   CuentaRoute: CuentaRoute,
@@ -7488,6 +7529,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnBitcoinSavingsRoute: EnBitcoinSavingsRoute,
   EnBringYourCoinsRoute: EnBringYourCoinsRoute,
   EnClasicaRoute: EnClasicaRoute,
+  EnCoinbaseBitcoinRoute: EnCoinbaseBitcoinRoute,
   EnCompoundInterestRoute: EnCompoundInterestRoute,
   EnDobleONadaRoute: EnDobleONadaRoute,
   EnFaqRoute: EnFaqRoute,

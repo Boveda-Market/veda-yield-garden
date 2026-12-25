@@ -18,10 +18,11 @@ export const HERO_VARIANTS: readonly HeroVariant[] = [
   { title: "Tu reserva privada de Bitcoin. Sin intermediarios, sin bancos y a tu nombre.", sub: "Protegida por tu propia huella digital y acceso con Google. Empiezas en segundos y retiras cuando quieras.", theme: "private", cta: "Crear mi reserva privada" },
   { title: "No necesitas comprar un Bitcoin entero para tener tu propia reserva estratégica activada.", sub: "Comienza desde $20. Entras con tu correo de Google, añades saldo en dólares y el sistema arma tu reserva privada que genera intereses las 24 horas del día.", theme: "accessible", cta: "Empezar con $20" },
   { title: "Regala una tarjeta digital. Un comienzo en Bitcoin.", sub: "Desde $10 (más costos de red). Añade una dedicatoria y comparte el enlace. Tu ser querido recibe los dólares gratis y después puede activar su reserva, sin descargar nada.", theme: "gift", cta: "Regalar una tarjeta" },
+  { title: "Pon a trabajar tu Bitcoin de Coinbase (cbBTC) desde $20.", sub: "Entras con tu email o Google, añades dólares digitales y el sistema prepara tu reserva con cbBTC, respaldado 1:1 por Bitcoin en Coinbase. Si autorizas el piloto automático, hace los ajustes por ti. Intereses variables; puedes perder capital.", theme: "reserve" },
 ];
 
 /** Own address of each home version (same order as HERO_VARIANTS). Append only: old ?v=N links depend on this order. */
-export const HERO_SLUGS = ["clasica", "gta6", "trump", "doble-o-nada", "sin-ansiedad", "bitcoin", "bovedas-inteligentes", "trae-tus-monedas", "interes-compuesto", "intereses-tuyos", "gana-dinero", "reserva-bitcoin", "reserva-privada", "reserva-accesible", "regala-bitcoin"] as const;
+export const HERO_SLUGS = ["clasica", "gta6", "trump", "doble-o-nada", "sin-ansiedad", "bitcoin", "bovedas-inteligentes", "trae-tus-monedas", "interes-compuesto", "intereses-tuyos", "gana-dinero", "reserva-bitcoin", "reserva-privada", "reserva-accesible", "regala-bitcoin", "bitcoin-coinbase"] as const;
 export type HeroSlug = (typeof HERO_SLUGS)[number];
 export const heroIndex = (slug: HeroSlug) => HERO_SLUGS.indexOf(slug);
 
