@@ -1,15 +1,16 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 const send = vi.hoisted(() => vi.fn());
-vi.mock("@tanstack/react-router", () => ({ Link: ({ children, to, ...props }: { children?: ReactNode; to: string }) => <a href={to} {...props}>{children}</a> }));
+vi.mock("@tanstack/react-router", () => ({ Link: ({ children, to, search, ...props }: { children?: ReactNode; to: string; search?: { firstVault?: boolean } }) => <a href={search?.firstVault ? `${to}?firstVault=true` : to} {...props}>{children}</a> }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/consultation.functions", () => ({ submitConsultation: send }));
 vi.mock("@/components/home-footer", () => ({ HomeFooter: () => null }));
 import { GlobalHome } from "@/components/home-global";
 import { LanguageProvider } from "@/lib/i18n";
 function home(lang: "es" | "en" = "es") { return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { mutations: { retry: false } } })}><LanguageProvider forced={lang}><GlobalHome /></LanguageProvider></QueryClientProvider>); }
+beforeEach(() => { Element.prototype.scrollIntoView = vi.fn(); });
 afterEach(() => { cleanup(); localStorage.clear(); vi.resetAllMocks(); });
 function complete() {
   fireEvent.change(screen.getByLabelText("Nombre"), { target: { value: "Persona de prueba" } });
@@ -28,11 +29,15 @@ describe("portada global", () => {
     home("en"); expect(screen.getByRole("link", { name: "Discover the Bitcoin Vault" })).toHaveAttribute("href", "/en/coinbase-bitcoin");
     expect(screen.getByRole("link", { name: "Discover Double or Nothing" })).toHaveAttribute("href", "/en/doble-o-nada");
   });
-  it("sends a new visitor to the wallet from both «Abrir Bóveda Market» buttons", () => {
+  it("offers a guided first Bitcoin reserve while keeping the header wallet access", () => {
     home();
-    const links = screen.getAllByRole("link", { name: "Abrir Bóveda Market" });
-    expect(links).toHaveLength(2);
-    expect(links.map((link) => link.getAttribute("href"))).toEqual(["/wallet", "/wallet"]);
+    expect(screen.getByRole("link", { name: "Crea tu primera reserva Bitcoin con cbBTC" })).toHaveAttribute("href", "/bitcoin-coinbase?firstVault=true");
+    expect(screen.getByRole("link", { name: "Abrir Bóveda Market" })).toHaveAttribute("href", "/wallet");
+  });
+  it("offers the same guided first reserve in English", () => {
+    home("en");
+    expect(screen.getByRole("link", { name: "Create your first Bitcoin reserve with cbBTC" })).toHaveAttribute("href", "/en/coinbase-bitcoin?firstVault=true");
+    expect(screen.getByRole("link", { name: "Open Boveda Market" })).toHaveAttribute("href", "/wallet");
   });
   it("sends a device that already signed in to account access", () => {
     localStorage.setItem("boveda:returning", "1"); home();
