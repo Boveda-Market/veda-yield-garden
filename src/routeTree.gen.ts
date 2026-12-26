@@ -373,6 +373,7 @@ import { Route as ApiPublicJobsPromoPostRouteImport } from './routes/api/public/
 import { Route as ApiPublicJobsRunMonitorRouteImport } from './routes/api/public/jobs/run-monitor'
 import { Route as ApiPublicMoneygramWebhookRouteImport } from './routes/api/public/moneygram/webhook'
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
+import { Route as ApiWorkflowsWorkflowIdStepsRouteImport } from './routes/api/workflows/$workflowId/steps'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -2447,6 +2448,12 @@ const ApiPublicTelegramWebhookRoute =
     path: '/api/public/telegram/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiWorkflowsWorkflowIdStepsRoute =
+  ApiWorkflowsWorkflowIdStepsRouteImport.update({
+    id: '/api/workflows/$workflowId/steps',
+    path: '/api/workflows/$workflowId/steps',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -2829,6 +2836,7 @@ export interface FileRoutesByFullPath {
   '/api/public/jobs/run-monitor': typeof ApiPublicJobsRunMonitorRoute
   '/api/public/moneygram/webhook': typeof ApiPublicMoneygramWebhookRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -3198,6 +3206,7 @@ export interface FileRoutesByTo {
   '/api/public/jobs/run-monitor': typeof ApiPublicJobsRunMonitorRoute
   '/api/public/moneygram/webhook': typeof ApiPublicMoneygramWebhookRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -3568,6 +3577,7 @@ export interface FileRoutesById {
   '/api/public/jobs/run-monitor': typeof ApiPublicJobsRunMonitorRoute
   '/api/public/moneygram/webhook': typeof ApiPublicMoneygramWebhookRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -3939,6 +3949,7 @@ export interface FileRouteTypes {
     | '/api/public/jobs/run-monitor'
     | '/api/public/moneygram/webhook'
     | '/api/public/telegram/webhook'
+    | '/api/workflows/$workflowId/steps'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -4308,6 +4319,7 @@ export interface FileRouteTypes {
     | '/api/public/jobs/run-monitor'
     | '/api/public/moneygram/webhook'
     | '/api/public/telegram/webhook'
+    | '/api/workflows/$workflowId/steps'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -4677,6 +4689,7 @@ export interface FileRouteTypes {
     | '/api/public/jobs/run-monitor'
     | '/api/public/moneygram/webhook'
     | '/api/public/telegram/webhook'
+    | '/api/workflows/$workflowId/steps'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -5047,6 +5060,7 @@ export interface RootRouteChildren {
   ApiPublicJobsRunMonitorRoute: typeof ApiPublicJobsRunMonitorRoute
   ApiPublicMoneygramWebhookRoute: typeof ApiPublicMoneygramWebhookRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
+  ApiWorkflowsWorkflowIdStepsRoute: typeof ApiWorkflowsWorkflowIdStepsRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
@@ -7602,6 +7616,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTelegramWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/workflows/$workflowId/steps': {
+      id: '/api/workflows/$workflowId/steps'
+      path: '/api/workflows/$workflowId/steps'
+      fullPath: '/api/workflows/$workflowId/steps'
+      preLoaderRoute: typeof ApiWorkflowsWorkflowIdStepsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -8119,6 +8140,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicJobsRunMonitorRoute: ApiPublicJobsRunMonitorRoute,
   ApiPublicMoneygramWebhookRoute: ApiPublicMoneygramWebhookRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
+  ApiWorkflowsWorkflowIdStepsRoute: ApiWorkflowsWorkflowIdStepsRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,

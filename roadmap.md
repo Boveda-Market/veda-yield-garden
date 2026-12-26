@@ -1,3 +1,8 @@
+## Avisos de Coinbase en Telegram
+- [x] Seguimiento cada 5 minutos de incidentes relevantes y resolución explícita, con avisos únicos en @bovedamarket.
+- [x] Compilación correcta y 14 pruebas aprobadas: avisos únicos, resolución explícita, incidentes separados y fallos sin falsas resoluciones. Conexión Telegram verificada sin enviar mensajes de prueba.
+- [ ] Activación automática: espera publicación del sitio.
+
 ## Artículo bilingüe sobre Pump.fun
 - [x] Añadir artículo ES/EN, portada ilustrada, tabla, enlaces internos y metadatos.
 - [x] Cuatro vistas ES/EN en celular y escritorio: portada, tabla, metadatos y ausencia de desbordes; índice ES/EN y sitemap comprobados. Compilación correcta.
