@@ -20,9 +20,9 @@ import { peekResumePlay } from "@/lib/resume-deposit";
 const clients: QueryClient[] = [];
 beforeEach(() => { localStorage.clear(); vi.clearAllMocks(); m.read.mockResolvedValue({ success: true, data: { usdc: "0", sol: "0.02" } }); m.buy.mockResolvedValue({ success: true, url: "https://pay.coinbase.com/test" }); });
 afterEach(() => { cleanup(); clients.splice(0).forEach((c) => c.clear()); });
-function view(play: boolean, lang: "es" | "en" = "es", need = 5_000_000n) {
+function view(play: boolean, lang: "es" | "en" = "es", need = 5_000_000n, stake = "5", total = 5_000_000n) {
   const client = new QueryClient(); clients.push(client);
-  return render(<QueryClientProvider client={client}><LanguageProvider forced={lang}><BuyUsdc coinbaseOnly label="Coinbase test" needMicro={need} fundingTotalMicro={5_000_000n} {...(play ? { resumePlay: { market: "BTC", window: "5m", side: "up" as const, amount: "5", chooseNewSide: true } } : {})} /></LanguageProvider></QueryClientProvider>);
+  return render(<QueryClientProvider client={client}><LanguageProvider forced={lang}><BuyUsdc coinbaseOnly label="Coinbase test" needMicro={need} fundingTotalMicro={total} {...(play ? { resumePlay: { market: "BTC", window: "5m", side: "up" as const, amount: stake, chooseNewSide: true } } : {})} /></LanguageProvider></QueryClientProvider>);
 }
 it.each(["es", "en"] as const)("discloses the $2 cushion in %s then requests $7 while keeping a $5 play", async (lang) => {
   view(true, lang);
@@ -44,4 +44,13 @@ it("does not add a cushion to vault funding", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Coinbase test" }));
   await waitFor(() => expect(m.buy).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ amountUsd: 5 }) })));
   expect(m.buy.mock.calls[0]?.[0].data).not.toHaveProperty("receiveExact");
+});
+it.each(["es", "en"] as const)("requests a $20 play without a cushion in %s, even when only $5 is missing", async (lang) => {
+  m.read.mockResolvedValue({ success: true, data: { usdc: "15", sol: "0.02" } });
+  view(true, lang, 5_000_000n, "20", 20_000_000n);
+  expect(screen.getByText(lang === "es" ? /Compra sugerida en Coinbase: \$5.00/ : /Suggested Coinbase purchase: \$5.00/)).toBeVisible();
+  expect(screen.queryByText(lang === "es" ? /colchón/ : /cushion/)).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Coinbase test" }));
+  await waitFor(() => expect(m.buy).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ amountUsd: 5, receiveExact: true }) })));
+  expect(peekResumePlay()).toMatchObject({ amount: "20", baseline: "15000000" });
 });

@@ -1,3 +1,7 @@
+## Colchón solo para la jugada mínima
+- [x] Aplicar $2 únicamente a jugadas de $5; montos mayores sin colchón, conservando reserva y USDC exactos.
+- [x] 69 pruebas aprobadas: cálculo y compra ES/EN, saldo parcial y reserva. Compilación correcta; sin compras ni firmas reales.
+
 ## Coinbase para Doble o Nada
 - [x] Sumar colchón visible de $2 solo a compras para jugadas y conservar mínimo $5.
 - [x] Verificar saldo y reserva con lecturas frescas al regresar; conservar monto y permitir completar faltantes.

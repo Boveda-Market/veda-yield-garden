@@ -30,8 +30,9 @@ const usdc = (v: bigint) => (Number(v) / 1e6).toFixed(2);
 export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, resume, resumePlay, label, onFinished, disabled = false, coinbaseOnly = false }: { coinbaseOnly?: boolean; disabled?: boolean; onFinished?: () => void; label?: string; resume?: Omit<ResumeDeposit, "at" | "baseline">; resumePlay?: Omit<ResumePlay, "at" | "baseline">; className?: string; only?: "SOL" | "USDC"; auto?: number; hot?: boolean; needMicro?: bigint | undefined; fundingTotalMicro?: bigint | undefined }) {
   const t = useT();
   const { lang } = useI18n();
-  const playFunding = resumePlay && needMicro != null ? coinbasePlayFunding(needMicro) : null;
-  const playFundingNotice = playFunding && playFunding.buy > 0n ? <p className="text-xs leading-5 text-muted-foreground">{lang === "en" ? `Suggested Coinbase purchase: $${usdc(playFunding.buy)}. We ask Coinbase to deliver that full amount in USDC and add its charges on top, so they do not reduce what arrives. Includes a $2 cushion, rounded up; any excess stays in your Wallet and the play amount does not change. Check the USDC you will receive before paying.` : `Compra sugerida en Coinbase: $${usdc(playFunding.buy)}. Le pedimos a Coinbase que te lleguen completos en USDC y que sume sus cargos aparte, para que no reduzcan lo que recibes. Incluye $2 de colchón, redondeado hacia arriba; el sobrante queda en Billetera y tu jugada no cambia. Revisa los USDC que recibirás antes de pagar.`}</p> : null;
+  const playStake = resumePlay ? decimalToUnits(resumePlay.amount, 6) ?? 0n : 0n;
+  const playFunding = resumePlay && needMicro != null ? coinbasePlayFunding(needMicro, playStake) : null;
+  const playFundingNotice = playFunding && playFunding.buy > 0n ? <p className="text-xs leading-5 text-muted-foreground">{lang === "en" ? `Suggested Coinbase purchase: $${usdc(playFunding.buy)}. We ask Coinbase to deliver that full amount in USDC and add its charges on top, so they do not reduce what arrives. ${playFunding.cushion > 0n ? "Includes a $2 cushion for your $5 play. " : ""}Rounded up; any excess stays in your Wallet and the play amount does not change. Check the USDC you will receive before paying.` : `Compra sugerida en Coinbase: $${usdc(playFunding.buy)}. Le pedimos a Coinbase que te lleguen completos en USDC y que sume sus cargos aparte, para que no reduzcan lo que recibes. ${playFunding.cushion > 0n ? "Incluye $2 de colchón para tu jugada de $5. " : ""}Redondeado hacia arriba; el sobrante queda en Billetera y tu jugada no cambia. Revisa los USDC que recibirás antes de pagar.`}</p> : null;
   const navigate = useNavigate();
   const [transferring, setTransferring] = useState(false);
   const mountedRef = useRef(true);
@@ -84,7 +85,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
         if (resumePlay) saveResumePlay({ ...resumePlay, baseline: before.usdc.toString() });
         // Always USDC in US dollars (never SOL); the network reserve refills from USDC.
         const missing = fundingTotalMicro != null ? (fundingTotalMicro > before.usdc ? fundingTotalMicro - before.usdc : 0n) : needMicro;
-        const buyMicro = resumePlay && missing != null ? coinbasePlayFunding(missing).buy : fundingTotalMicro != null ? depositFunding(fundingTotalMicro, 0n, before.usdc).buy : needMicro;
+        const buyMicro = resumePlay && missing != null ? coinbasePlayFunding(missing, playStake).buy : fundingTotalMicro != null ? depositFunding(fundingTotalMicro, 0n, before.usdc).buy : needMicro;
         if (buyMicro != null && buyMicro > 5_000_000_000n) throw new Error(t("El monto sugerido supera el máximo de Coinbase. Reduce el monto del depósito."));
         const r = await cbBuy({ data: { wallet: address ?? "", asset: "USDC", origin: window.location.origin, ...(buyMicro && buyMicro > 0n ? { amountUsd: Number(buyMicro) / 1e6, ...(resumePlay ? { receiveExact: true } : {}) } : {}) } });
         if (!mountedRef.current) return;

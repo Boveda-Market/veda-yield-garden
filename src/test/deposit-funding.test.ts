@@ -4,17 +4,23 @@ import { beginCoinbaseDeposit, canContinueCoinbaseDeposit, coinbasePlayFunding, 
 beforeEach(() => sessionStorage.clear());
 describe("Coinbase play cushion", () => {
   it("suggests $7 for a $5 play without changing the stake", () => {
-    expect(coinbasePlayFunding(5_000_000n)).toEqual({ cushion: 2_000_000n, buy: 7_000_000n });
+    expect(coinbasePlayFunding(5_000_000n, 5_000_000n)).toEqual({ cushion: 2_000_000n, buy: 7_000_000n });
   });
   it("rounds the missing play plus reserve and cushion up to whole dollars", () => {
-    expect(coinbasePlayFunding(5_460_001n).buy).toBe(8_000_000n);
+    expect(coinbasePlayFunding(5_460_001n, 5_000_000n).buy).toBe(8_000_000n);
   });
   it("buys only the shortfall plus cushion for the reported $4.54 balance", () => {
-    expect(coinbasePlayFunding(5_000_000n - 4_540_000n).buy).toBe(3_000_000n);
+    expect(coinbasePlayFunding(5_000_000n - 4_540_000n, 5_000_000n).buy).toBe(3_000_000n);
   });
   it("adds nothing when funds already cover the play and reserve", () => {
-    expect(coinbasePlayFunding(0n)).toEqual({ cushion: 0n, buy: 0n });
-    expect(coinbasePlayFunding(-1n).buy).toBe(0n);
+    expect(coinbasePlayFunding(0n, 5_000_000n)).toEqual({ cushion: 0n, buy: 0n });
+    expect(coinbasePlayFunding(-1n, 5_000_000n).buy).toBe(0n);
+  });
+  it.each([5_000_001n, 10_000_000n, 20_000_000n, 50_000_000n])("adds no cushion above the minimum stake (%s), even with a $5 shortfall", (stake) => {
+    expect(coinbasePlayFunding(5_000_000n, stake)).toEqual({ cushion: 0n, buy: 5_000_000n });
+  });
+  it("still rounds the shortfall plus reserve upward for a larger play", () => {
+    expect(coinbasePlayFunding(18_500_000n, 20_000_000n)).toEqual({ cushion: 0n, buy: 19_000_000n });
   });
 });
 describe("deposit percentages after the operations reserve", () => {

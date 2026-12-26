@@ -16,9 +16,9 @@ export function depositFunding(wanted: bigint, reserve: bigint, available: bigin
 }
 
 /** Only Coinbase play purchases: extra funds stay in the wallet, never increase the stake. */
-export function coinbasePlayFunding(missing: bigint) {
+export function coinbasePlayFunding(missing: bigint, stake: bigint) {
   if (missing <= 0n) return { cushion: 0n, buy: 0n };
-  const cushion = 2_000_000n;
+  const cushion = stake === 5_000_000n ? 2_000_000n : 0n;
   return { cushion, buy: ((missing + cushion + 999_999n) / 1_000_000n) * 1_000_000n };
 }
 

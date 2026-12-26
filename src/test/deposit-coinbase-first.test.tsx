@@ -152,7 +152,7 @@ describe("deposit USDC sheet", () => {
     render(<BuyUsdc coinbaseOnly label="Comprar USDC con Coinbase" fundingTotalMicro={20_500_000n} resumePlay={{ market: "BTC", window: "5m", side: "up", amount: "20", chooseNewSide: true, followLiveRound: true }} />);
     fireEvent.click(screen.getByRole("button", { name: "Comprar USDC con Coinbase" }));
     await waitFor(() => expect(navigation).toHaveBeenCalledWith("https://pay.coinbase.com/test-play"));
-    expect(startCoinbaseBuy).toHaveBeenCalledWith({ data: { wallet: "W1", asset: "USDC", origin: window.location.origin, amountUsd: 21, receiveExact: true } });
+    expect(startCoinbaseBuy).toHaveBeenCalledWith({ data: { wallet: "W1", asset: "USDC", origin: window.location.origin, amountUsd: 19, receiveExact: true } });
     expect(peekResumePlay()).toMatchObject({ amount: "20", baseline: "2000000", chooseNewSide: true });
     expect(screen.queryByRole("dialog")).toBeNull(); expect(screen.queryByText(/MoonPay/)).toBeNull();
     expect(window.open).not.toHaveBeenCalled();
