@@ -1,3 +1,8 @@
+## Regreso sin jugada elegida después de Coinbase
+- [x] Todas las recargas desde Doble o Nada conservan monto, moneda y duración y piden elegir Sube/Baja de nuevo.
+- [x] Dos entradas de compra, nueva ronda y aviso ES/EN cubiertos por pruebas; pantalla pública comprobada en 393/1280 px, sin compras ni firmas reales.
+- [ ] Regreso real de Coinbase con la cuenta del usuario: requiere publicación y su compra.
+
 ## Reserva de Doble o Nada y tarjetas bilingües
 - [x] Cotizar y preparar solo el faltante hasta 0.01 SOL para jugadas; conservar reserva de bóvedas.
 - [x] Desglose de jugada, reserva, colchón, saldo y USDC a recibir; tarjetas de reserva sin referencias a abrir bóvedas y textos ES/EN.

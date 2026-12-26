@@ -49,6 +49,7 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
   const qc = useQueryClient();
   const [side, setSide] = useState<PredictSide | null>(null);
   const [amount, setAmount] = useState("5");
+  const [chooseAgain, setChooseAgain] = useState(false);
   // Visitors browse freely; acting asks for sign-in right here without leaving the round.
   const [askLogin, setAskLogin] = useState(false);
   const [review, setReview] = useState<{ side: PredictSide; round: LiveRound; quote: PredictQuote; tx: string; context: string; order: string | null; ticket: string | null } | null>(null);
@@ -116,7 +117,7 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
   // Someone who was short and has just topped up gets a clear pause before the one-tap authorization.
   const wasShort = useRef(false);
   if (short) wasShort.current = true;
-  // Back from Coinbase: reopen the same play (side + amount) on the round open right now; the live quote refreshes on its own.
+  // Coinbase purchases keep the amount, but ask for a fresh side on the current round.
   const resumedPlay = useRef(false);
   const [pendingVersion, setPendingVersion] = useState(0);
   useEffect(() => {
@@ -126,7 +127,7 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
   }, []);
   // Round the open ticket was picked on: if it closes (during a top-up, sign-in or on screen) the person chooses what to do.
   const pickedRound = useRef<string | null>(null);
-  const keepPlay = side && lastRound.current ? { market: lastRound.current.asset, window: lastRound.current.window, side, amount, roundId: pickedRound.current ?? lastRound.current.marketId, followLiveRound: true } : null;
+  const keepPlay = side && lastRound.current ? { market: lastRound.current.asset, window: lastRound.current.window, side, amount, roundId: pickedRound.current ?? lastRound.current.marketId, followLiveRound: true, chooseNewSide: true } : null;
   const [expired, setExpired] = useState(false);
   useEffect(() => {
     if (!side) { pickedRound.current = null; setExpired(false); return; }
@@ -143,6 +144,7 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
     clearResumePlay(); clearPendingPlay();
     pickedRound.current = resumePlayRoundId(p, round.marketId);
     setAmount(p.amount); if (p.chooseNewSide !== true) setSide(p.side);
+    else setChooseAgain(true);
   }, [session.authenticated, wallet, round?.marketId, round?.asset, round?.window, pendingVersion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fast follow-up refreshes after a signed order so balances and cards update in about a second.
@@ -263,6 +265,7 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
 
   return (
     <div className="space-y-2 sm:space-y-3">
+      {chooseAgain && !side && <p role="status" className="rounded-xl bg-muted px-3 py-2 text-center text-xs text-muted-foreground">{t("Elige una nueva jugada con las probabilidades actuales.")}</p>}
       {/* Quick stake: one tap picks the amount and both buttons show what it would pay right now. */}
       <div className="flex items-center gap-2" role="group" aria-label={t("Jugada rápida")}>
         <span className="shrink-0 text-xs font-semibold text-muted-foreground">{t("Jugada rápida")}</span>

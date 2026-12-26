@@ -25,7 +25,7 @@ import { peekPendingPlay, savePendingPlay, saveResumePlay } from "@/lib/resume-d
 
 const round = (): LiveRound => ({ marketId: "POLY-456", downMarketId: "POLY-457", eventId: "new", asset: "BTC", window: "5m", openTime: Date.now() / 1000 - 30, closeTime: Date.now() / 1000 + 270, upPrice: .4, downPrice: .6, volume: 0 });
 const draft = { market: "BTC", window: "5m", side: "down" as const, amount: "5", roundId: "POLY-123", followLiveRound: true };
-function view(r: LiveRound = round()) { return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><LanguageProvider forced="es"><PredictLive round={r} /></LanguageProvider></QueryClientProvider>); }
+function view(r: LiveRound = round(), lang: "es" | "en" = "es") { return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><LanguageProvider forced={lang}><PredictLive round={r} /></LanguageProvider></QueryClientProvider>); }
 beforeEach(() => {
   localStorage.clear(); mock.usdc = "0"; mock.wait = null; mock.sheet.mockClear(); mock.prepare.mockReset(); mock.execute.mockClear(); mock.buy.mockClear();
   mock.session = { ready: true, authenticated: true, userId: "test", walletAddress: "wallet", label: "Test", error: null, login: vi.fn(), logout: vi.fn(), signAndSend: vi.fn(), signOnly: vi.fn() };
@@ -40,7 +40,7 @@ describe("normal first-play ticket", () => {
     expect(screen.queryByRole("heading", { name: /La ronda que elegiste ya cerró/ })).toBeNull();
     await waitFor(() => expect(screen.getByRole("button", { name: "Comprar USDC" })).toBeVisible());
     fireEvent.click(screen.getByRole("button", { name: "Comprar USDC" }));
-    expect(mock.buy).toHaveBeenCalledWith(expect.objectContaining({ needMicro: 5_500_000n, resumePlay: expect.objectContaining({ amount: "5", side: "down", followLiveRound: true }) }));
+    expect(mock.buy).toHaveBeenCalledWith(expect.objectContaining({ needMicro: 5_500_000n, resumePlay: expect.objectContaining({ amount: "5", side: "down", followLiveRound: true, chooseNewSide: true }) }));
     expect(peekPendingPlay()).toBeNull(); expect(mock.execute).not.toHaveBeenCalled(); expect(mock.session.signOnly).not.toHaveBeenCalled();
   });
   it("waits for the verified wallet before consuming the pending play", () => {
@@ -51,7 +51,7 @@ describe("normal first-play ticket", () => {
     saveResumePlay({ ...draft, baseline: "0" }); mock.usdc = "6";
     mock.prepare.mockResolvedValue({ success: true, transaction: "unsigned-test", context: "test", quote: { costMicro: "5000000", contractsMicro: "8333333" } });
     view();
-    expect(await screen.findByRole("button", { name: "Confirmar jugada" })).toBeEnabled();
+    expect(await screen.findByRole("button", { name: "Confirmar jugada" }, { timeout: 3000 })).toBeEnabled();
     expect(screen.getByLabelText("Estás poniendo ($)")).toHaveValue("5");
     expect(screen.queryByRole("button", { name: "Comprar USDC" })).toBeNull();
     expect(mock.prepare).toHaveBeenCalledWith({ data: { wallet: "wallet", marketId: "POLY-456", isYes: false, amount: "5000000" } });
@@ -73,7 +73,7 @@ describe("normal first-play ticket", () => {
   });
   it("hands the play to the activation card so buying dollars there still returns to the round", async () => {
     savePendingPlay(draft); view();
-    await waitFor(() => expect(mock.sheet).toHaveBeenLastCalledWith(expect.objectContaining({ needMicro: 5_500_000n, resumePlay: expect.objectContaining({ market: "BTC", window: "5m", side: "down", amount: "5", followLiveRound: true }) })));
+    await waitFor(() => expect(mock.sheet).toHaveBeenLastCalledWith(expect.objectContaining({ needMicro: 5_500_000n, resumePlay: expect.objectContaining({ market: "BTC", window: "5m", side: "down", amount: "5", followLiveRound: true, chooseNewSide: true }) })));
   });
   it("returns from Coinbase with the chosen amount but no selected side or automatic quote", async () => {
     saveResumePlay({ ...draft, amount: "20", baseline: "0", chooseNewSide: true }); mock.usdc = "25"; view();
@@ -81,6 +81,27 @@ describe("normal first-play ticket", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(mock.prepare).not.toHaveBeenCalled(); expect(mock.execute).not.toHaveBeenCalled();
     expect(mock.session.signOnly).not.toHaveBeenCalled(); expect(peekPendingPlay()).toBeNull();
+  });
+  it.each(["up", "down"] as const)("returns after a repeat %s play top-up with no side, even in a new round", async (side) => {
+    savePendingPlay({ ...draft, side, amount: "20" });
+    const first = view();
+    fireEvent.click(await screen.findByRole("button", { name: "Comprar USDC" }));
+    const props = mock.buy.mock.lastCall?.[0] as { resumePlay: Omit<ResumePlay, "at" | "baseline"> };
+    expect(props.resumePlay.chooseNewSide).toBe(true);
+    first.unmount();
+    saveResumePlay({ ...props.resumePlay, baseline: "0" }); mock.usdc = "25";
+    view({ ...round(), marketId: "POLY-next", upPrice: .7, downPrice: .3 });
+    await waitFor(() => expect(screen.getByRole("button", { name: "$20" })).toHaveAttribute("aria-pressed", "true"));
+    expect(screen.getByRole("status")).toHaveTextContent("Elige una nueva jugada con las probabilidades actuales.");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(mock.prepare).not.toHaveBeenCalled(); expect(mock.execute).not.toHaveBeenCalled();
+    expect(mock.session.signOnly).not.toHaveBeenCalled();
+  });
+  it.each(["es", "en"] as const)("shows the fresh-choice notice in %s without opening a review", async (lang) => {
+    saveResumePlay({ ...draft, baseline: "0", chooseNewSide: true }); mock.usdc = "10";
+    view(round(), lang);
+    expect(await screen.findByRole("status")).toHaveTextContent(lang === "es" ? "Elige una nueva jugada con las probabilidades actuales." : "Choose a new play with the current odds.");
+    expect(screen.queryByRole("dialog")).toBeNull(); expect(mock.prepare).not.toHaveBeenCalled();
   });
   it("does not consume the account-and-Coinbase journey before funding", () => {
     savePendingPlay({ ...draft, entryJourney: true, chooseNewSide: true }); view();

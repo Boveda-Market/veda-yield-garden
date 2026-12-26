@@ -1,5 +1,6 @@
 /** English strings for the homepage, wallet, portfolio, operation dialogs, affiliates and account redesigns. */
 export const extra: Record<string, string> = {
+  "Elige una nueva jugada con las probabilidades actuales.": "Choose a new play with the current odds.",
   "Entras con tu email o Google, añades dólares digitales y el sistema prepara tu reserva con cbBTC, respaldado 1:1 por Bitcoin en Coinbase. Si autorizas el piloto automático, hace los ajustes por ti. Intereses variables.": "Sign in with your email or Google, add digital dollars, and the system sets up your reserve using cbBTC, backed 1:1 by Bitcoin held by Coinbase. If you authorize Autopilot, it makes the adjustments for you. Interest is variable.",
   "Intereses variables.": "Interest varies.",
   "Los intercambios del pool generan intereses variables. Reinvertir no garantiza ganancias.": "Pool trades generate variable interest. Reinvesting does not guarantee earnings.",
