@@ -6,7 +6,6 @@ import { AdvancedAutopilot as AdvancedAutopilotBase } from "@/components/advance
 import { AdvancedJourneyWelcome } from "@/components/advanced-activation";
 import { advancedJourneyActive } from "@/lib/advanced-wallet";
 import { TelegramAlerts as TelegramAlertsBase } from "@/components/telegram-alerts";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { ActivityView as ActivityViewBase } from "@/components/activity-view";
 import { AnimatedMoney } from "@/components/ui/animated-money";
 import { earningRatePerMs } from "@/lib/live-earnings";
@@ -17,7 +16,7 @@ import { SyncPill } from "@/components/ui/sync-bar";
 import { ShieldCheck, Eye, EyeOff, LifeBuoy, Gift } from "lucide-react";
 import { AFFILIATE_PAYOUT_WALLET } from "@/lib/affiliate";
 import { memo, useCallback, useEffect, useState, useRef } from "react";
-import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ActionSheetContent } from "@/components/ui/action-sheet";
 import { ActionSuccess } from "@/components/action-success";
 import { notify } from "@/lib/notify";
@@ -281,8 +280,8 @@ export function WalletPanel() {
         if (move === null && vaultPositions.length === 0) return null;
         return <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums">
           {move !== null ? <span className={`font-medium ${up ? "text-success" : "text-destructive"}`}>{up ? "+" : "-"}${fmt(Math.abs(move))}{pct !== null && ` (${up ? "+" : "-"}${Math.abs(pct).toFixed(2)}%)`} </span> : <span className="text-muted-foreground">—</span>}
-          {vaultPositions.length > 0 && <Drawer open={periodOpen} onOpenChange={setPeriodOpen}><DrawerTrigger asChild><button type="button" aria-label={t("Periodo")} className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold">{movePeriod === 1 ? "24 h" : `${movePeriod} d`}<ChevronDown size={12} aria-hidden /></button></DrawerTrigger>
-            <DrawerContent><DrawerHeader><DrawerTitle>{t("Periodo")}</DrawerTitle></DrawerHeader><div className="grid gap-2 px-4 pb-6">{([1, 7, 30] as const).map((d) => <button key={d} type="button" aria-pressed={movePeriod === d} onClick={() => { setMovePeriod(d); setPeriodOpen(false); }} className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium ${movePeriod === d ? "border-primary bg-primary/10 text-primary" : "border-border"}`}>{d === 1 ? "24 h" : `${d} d`}{movePeriod === d && <CheckCircle2 size={16} />}</button>)}</div></DrawerContent></Drawer>}
+          {vaultPositions.length > 0 && <Dialog open={periodOpen} onOpenChange={setPeriodOpen}><DialogTrigger asChild><button type="button" aria-label={t("Periodo")} className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold">{movePeriod === 1 ? "24 h" : `${movePeriod} d`}<ChevronDown size={12} aria-hidden /></button></DialogTrigger>
+            <ActionSheetContent closeLabel={t("Cerrar")}><DialogHeader><DialogTitle>{t("Periodo")}</DialogTitle></DialogHeader><div className="grid gap-2 px-4 pb-6">{([1, 7, 30] as const).map((d) => <button key={d} type="button" aria-pressed={movePeriod === d} onClick={() => { setMovePeriod(d); setPeriodOpen(false); }} className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium ${movePeriod === d ? "border-primary bg-primary/10 text-primary" : "border-border"}`}>{d === 1 ? "24 h" : `${d} d`}{movePeriod === d && <CheckCircle2 size={16} />}</button>)}</div></ActionSheetContent></Dialog>}
         </div>;
       })()}
       {balances.data && balances.data.usdc === 0n && balances.data.sol === 0n && working === 0 ? <p role="status" className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground"><RefreshCw size={12} className="animate-spin" />{t("Comprobando llegada de fondos…")}</p> : null}
@@ -355,8 +354,8 @@ export function WalletPanel() {
       </ActionSheetContent>
     </Dialog>
 
-    {vaultPositions.length > 0 && <Drawer open={posOpen} onOpenChange={setPosOpen}><DrawerTrigger asChild><button type="button" className="flex w-full items-center justify-between gap-2 rounded-2xl border border-border bg-card p-4 text-left"><span className="font-display text-base font-semibold">{t("Posiciones abiertas")} · {vaultPositions.length}</span><ChevronDown size={18} className="shrink-0 text-muted-foreground" aria-hidden /></button></DrawerTrigger>
-      <DrawerContent><DrawerHeader><DrawerTitle>{t("Posiciones abiertas")}</DrawerTitle></DrawerHeader><div className="max-h-[75vh] overflow-y-auto px-4 pb-6"><WalletPositions wallet={address} bare /></div></DrawerContent></Drawer>}
+    {vaultPositions.length > 0 && <Dialog open={posOpen} onOpenChange={setPosOpen}><DialogTrigger asChild><button type="button" className="flex w-full items-center justify-between gap-2 rounded-2xl border border-border bg-card p-4 text-left"><span className="font-display text-base font-semibold">{t("Posiciones abiertas")} · {vaultPositions.length}</span><ChevronDown size={18} className="shrink-0 text-muted-foreground" aria-hidden /></button></DialogTrigger>
+      <ActionSheetContent closeLabel={t("Cerrar")}><DialogHeader><DialogTitle>{t("Posiciones abiertas")}</DialogTitle></DialogHeader><div className="max-h-[75vh] overflow-y-auto px-4 pb-6"><WalletPositions wallet={address} bare /></div></ActionSheetContent></Dialog>}
 
     <ActivityView trial={false} wallet={address} rows={NO_ROWS} heading="Actividad de mi billetera" level={2} collapsed />
 

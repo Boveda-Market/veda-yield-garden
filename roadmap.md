@@ -1,3 +1,7 @@
+## Tarjetas centradas
+- [x] Centrar tarjetas compartidas y convertir Periodo y Posiciones abiertas de Billetera.
+- [x] Ocho vistas ES/EN, celular/escritorio y Día/Noche: acceso y Sofía centrados, tarjetas largas y cierre con Atrás/X; 37 pruebas aprobadas. Paneles privados convertidos, no ejercitados con una cuenta con posiciones.
+
 ## Tarjetas ámbar y reserva cbBTC
 - [x] Aclarar las tarjetas protagonistas de Paracaídas y Alcancía; copy cbBTC con analogía 401(k) en Alcancía ES/EN.
 - [x] Dieciséis vistas ES/EN, 393/1280 px y Día/Noche: color, textos, aclaración legible, enlaces y sin desbordes.

@@ -5,15 +5,14 @@ import { cn } from "@/lib/utils";
 import { BackToClose } from "@/lib/back-close";
 
 /**
- * Action sheet (Robinhood / Cash App style): on phones it slides up from the bottom with a grab
- * handle and can be swiped down to close; on larger screens it stays a centered card.
+ * Action cards are centered on phones and larger screens, with internal scrolling when needed.
  * Use inside the regular `Dialog` root from `@/components/ui/dialog`.
  * `centered` keeps the card in the middle of the screen at every size (no bottom-sheet slide).
  */
 export const ActionSheetContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { closeLabel?: string; hideClose?: boolean; centered?: boolean }
->(({ className, children, closeLabel = "Cerrar", hideClose = false, centered = false, style, onOpenAutoFocus, ...props }, ref) => {
+>(({ className, children, closeLabel = "Cerrar", hideClose = false, centered = true, style, onOpenAutoFocus, ...props }, ref) => {
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const start = React.useRef<number | null>(null);
   const [drag, setDrag] = React.useState(0);
@@ -40,7 +39,7 @@ export const ActionSheetContent = React.forwardRef<
         "fixed z-50 mx-auto grid max-h-[92dvh] w-full max-w-lg grid-cols-[minmax(0,1fr)] gap-3 overflow-x-hidden overflow-y-auto sm:gap-4 overscroll-contain shadow-2xl",
         // Centered cards float in the middle at every size; bottom sheets slide up from the bottom on phones.
         centered
-          ? "inset-0 m-auto h-fit max-h-[90dvh] rounded-3xl border bg-background px-5 py-4"
+          ? "inset-0 m-auto h-fit max-h-[90dvh] w-[calc(100%_-_2rem)] rounded-3xl border bg-background px-5 py-4 sm:p-6"
           : "inset-x-0 bottom-0 rounded-t-3xl border border-b-0 bg-background px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]",
         centered
           ? "duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95"
