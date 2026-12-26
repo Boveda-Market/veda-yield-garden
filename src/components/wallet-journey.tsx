@@ -11,7 +11,7 @@ import { journeySource, measurementAllowed, rememberGuidance } from "@/lib/journ
 import { saveReserveTourReturn, takeReserveTourReturn } from "@/lib/reserve-tour-return";
 
 export const WALLET_STATIONS: Station[] = [
-  { target: "[data-journey='reserve']", tone: "btc", area: "Tu cuenta inteligente", text: "Para comenzar, el primer paso es crear tu cuenta inteligente con Google o email. Al completar el registro tendrás una billetera digital vinculada a tu cuenta. Sofía te estará esperando para continuar con tu primera reserva de Bitcoin." },
+  { target: "[data-journey='reserve']", tone: "btc", area: "Tu cuenta inteligente", text: "Para comenzar, el primer paso es crear tu cuenta inteligente con Google o email. Al completar el registro crearemos una billetera digital vinculada a tu cuenta. Sofía te estará esperando para continuar con tu primera reserva de Bitcoin." },
 ];
 /** Visitor-first introduction; Google remains a secondary, real sign-in action. */
 export function WalletJourneyWelcome({ visitor = true, onActivate }: { visitor?: boolean; onActivate?: () => void }) {
