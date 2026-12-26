@@ -6,6 +6,7 @@ import { HomeFooter } from "@/components/home-footer";
 import { ConsultationForm } from "@/components/consultation-form";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
+import consultingOwner from "@/assets/consulting/web-consulting-owner.webp.asset.json";
 
 const COPY = {
   es: {
@@ -19,6 +20,8 @@ const COPY = {
     servicesLabel: "SERVICIOS DE BÓVEDA STRATEGIC SOLUTIONS", servicesTitle: "Diseño de páginas web con una estrategia para atraer clientes.",
     services: [["Diseño y rediseño de páginas web", "Estructura, textos y diseño pensados primero para el celular, con un mensaje claro para cada servicio."], ["Posicionamiento en buscadores (SEO)", "Palabras clave reales, títulos, descripciones y enlaces internos para que tu negocio sea más fácil de encontrar."], ["De visita a cliente", "Llamadas a la acción visibles, formularios cortos y seguimiento de las consultas que recibes."]],
     cryptoLabel: "POR QUÉ AÑADIR CRIPTO A TU PÁGINA WEB", cryptoTitle: "Una página que atrae clientes y moderniza cómo cobras.",
+    photoAlt: "Un dueño de negocio revisa su página web en una laptop junto al mostrador de su tienda.",
+    photoAdvice: "Tu página web es tu mejor vendedor abierto todo el día. Haz que explique qué ofreces en segundos y que ofrezca un paso sencillo para escribirte o pagarte.",
     crypto: [["Otra forma de cobrar", "Añadimos a tu página la opción de pagar en dólares digitales (USDC), junto a los métodos que ya usas."], ["Un negocio que se ve actual", "Aceptar pagos digitales te diferencia de la competencia y acerca a clientes que ya usan cripto."], ["Ventas con propósito", "Tú defines qué parte de lo que cobras se aparta como reserva del negocio, separada de la caja diaria."]],
     stepsLabel: "CÓMO TRABAJAMOS", stepsTitle: "Tres pasos, con alcance acordado.",
     steps: [["Evaluamos tu página", "Revisamos el mensaje, la experiencia en el celular, la velocidad y cómo te encuentran hoy."], ["Plan y rediseño", "Recibes una propuesta con prioridades y alcance. Rediseñamos lo necesario o creamos una página nueva."], ["Activar pagos y reserva", "Damos seguimiento a las consultas y, cuando tú lo decidas, integramos los cobros en dólares digitales y diseñamos la reserva de tu negocio."]],
@@ -42,6 +45,8 @@ const COPY = {
     servicesLabel: "BÓVEDA STRATEGIC SOLUTIONS SERVICES", servicesTitle: "Website redesign services with a strategy to attract customers.",
     services: [["Website design and redesign", "Structure, copy and design built mobile-first, with a clear message for each service."], ["Search engine optimization (SEO)", "Real keywords, titles, descriptions and internal links so your business is easier to find."], ["From visitor to customer", "Visible calls to action, short forms and follow-up on the inquiries you receive."]],
     cryptoLabel: "WHY ADD CRYPTO TO YOUR WEBSITE", cryptoTitle: "A website that attracts customers and modernizes how you get paid.",
+    photoAlt: "A business owner reviews his website on a laptop at his shop counter.",
+    photoAdvice: "Your website is your best salesperson, open all day. Make it explain what you offer in seconds and give visitors a simple way to message or pay you.",
     crypto: [["Another way to get paid", "We add the option to pay in digital dollars (USDC) on your site, next to the methods you already use."], ["A business that looks current", "Accepting digital payments sets you apart from competitors and welcomes customers who already use crypto."], ["Sales with a purpose", "You decide which part of what you collect is set aside as a business reserve, separate from daily cash."]],
     stepsLabel: "HOW WE WORK", stepsTitle: "Three steps, with an agreed scope.",
     steps: [["We evaluate your site", "We review the message, the mobile experience, speed and how people find you today."], ["Plan and redesign", "You receive a proposal with priorities and scope. We redesign what is needed or build a new site."], ["Turn on payments and reserve", "We follow up on inquiries and, when you decide, add digital-dollar payments and design your business reserve."]],
@@ -87,7 +92,15 @@ export function WebConsultingHome() {
       </section>
       <section className="border-t border-border py-10 sm:py-16"><p className="text-[10px] font-semibold tracking-[0.18em] text-primary">{c.painLabel}</p><h2 className="mt-3 max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-4xl">{c.painTitle}</h2><div className="mt-7 grid gap-6 md:grid-cols-3">{c.pains.map(([title, body]) => <article key={title} className="border-l-2 border-primary/30 pl-5"><h3 className="text-lg font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p></article>)}</div></section>
       <section className="border-t border-border py-10 sm:py-16"><p className="text-[10px] font-semibold tracking-[0.18em] text-primary">{c.servicesLabel}</p><h2 className="mt-3 max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-4xl">{c.servicesTitle}</h2><div className="mt-7 grid gap-6 md:grid-cols-3">{c.services.map(([title, body], i) => { const Icon = serviceIcons[i] ?? CircleCheck; return <article key={title} className="rounded-2xl border border-border bg-card p-5"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/10 text-primary"><Icon size={22} aria-hidden /></span><h3 className="mt-3 text-lg font-semibold">{title}</h3><p className="mt-3 text-sm leading-6 text-muted-foreground">{body}</p></article>; })}</div></section>
-      <section className="border-t border-border py-10 sm:py-16"><p className="text-[10px] font-semibold tracking-[0.18em] text-primary">{c.cryptoLabel}</p><h2 className="mt-3 max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-4xl">{c.cryptoTitle}</h2><div className="mt-7 grid gap-6 md:grid-cols-3">{c.crypto.map(([title, body]) => <article key={title} className="border-l-2 border-primary/30 pl-5"><h3 className="text-lg font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p></article>)}</div></section>
+      <section className="border-t border-border py-10 sm:py-16"><p className="text-[10px] font-semibold tracking-[0.18em] text-primary">{c.cryptoLabel}</p><h2 className="mt-3 max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-4xl">{c.cryptoTitle}</h2>
+        <div className="mt-7 grid items-center gap-7 lg:grid-cols-[1.1fr_1fr]">
+          <figure className="min-w-0 overflow-hidden rounded-3xl border border-border bg-card">
+            <img src={consultingOwner.url} alt={c.photoAlt} width={1200} height={800} loading="lazy" decoding="async" className="aspect-[3/2] w-full object-cover" />
+            <figcaption className="px-4 py-3 text-xs leading-5 text-muted-foreground">{c.photoAdvice}</figcaption>
+          </figure>
+          <div className="grid min-w-0 gap-6">{c.crypto.map(([title, body]) => <article key={title} className="border-l-2 border-primary/30 pl-5"><h3 className="text-lg font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p></article>)}</div>
+        </div>
+      </section>
       <section id="pasos" className="scroll-mt-6 border-t border-border py-10 sm:py-16"><p className="text-[10px] font-semibold tracking-[0.18em] text-primary">{c.stepsLabel}</p><h2 className="mt-3 font-display text-3xl font-bold tracking-tight">{c.stepsTitle}</h2><ol className="mt-7 grid gap-6 md:grid-cols-3">{c.steps.map(([title, body], i) => <li key={title} className="flex gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span><div><h3 className="text-lg font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p></div></li>)}</ol></section>
       <section className="border-t border-border py-10 sm:py-16"><p className="text-[10px] font-semibold tracking-[0.18em] text-primary">{c.nextLabel}</p><h2 className="mt-3 max-w-2xl font-display text-3xl font-bold tracking-tight">{c.nextTitle}</h2><p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">{c.nextBody}</p>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
