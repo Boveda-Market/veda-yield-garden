@@ -1,4 +1,5 @@
 import predictionResolutionCover from "@/assets/blog/prediction-resolution.jpg.asset.json";
+import freeMoneyReserveCover from "@/assets/blog/free-money-vs-reserve.jpg.asset.json";
 /** Editorial covers (AI-generated ink-and-watercolor illustrations; no live data) that open each post by picturing its problem. */
 import paperKeyCover from "@/assets/blog/private-key-paper.jpg.asset.json";
 import giftExperienceCover from "@/assets/blog/gift-vault-experience.jpg.asset.json";
@@ -106,13 +107,20 @@ import stocksPrCover from "@/assets/blog/stocks-puerto-rico-cover.jpg.asset.json
 import cashPennyCover from "@/assets/blog/cash-penny-law-cover.jpg.asset.json";
 import defiSafetyCover from "@/assets/blog/defi-security-key-risks.png.asset.json";
 
-type Scene = "predictionresolution" | "paperkey" | "giftexperience" | "tokenizedassets" | "bovedasecurity" | "coinbasecolombia" | "usdcdefi" | "lendingliquidity" | "stakingliquidity" | "outofrange" | "holdliquidity" | "safeexchange" | "manualvault" | "homemining" | "predictionleverage" | "institutionalreserve" | "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
+type Scene = "freemoneyreserve" | "predictionresolution" | "paperkey" | "giftexperience" | "tokenizedassets" | "bovedasecurity" | "coinbasecolombia" | "usdcdefi" | "lendingliquidity" | "stakingliquidity" | "outofrange" | "holdliquidity" | "safeexchange" | "manualvault" | "homemining" | "predictionleverage" | "institutionalreserve" | "llcprivacy" | "blackout401k" | "christmasgifts" | "fedrate" | "moneymarket" | "dailyliquidity" | "cryptodollar" | "bitcoinprice" | "cashdollars" | "coopdollars" | "cable" | "btcmechanism" | "btcpillar" | "fund40" | "sendfamily" | "stockspr" | "cashpenny" | "defisafety" | "usdcop" | "btcusd" | "goldreserve" | "personalreserve" | "cashappwithdraw" | "highyield" | "btcinterest" | "cbbtcquantum" | "quantum" | "confiscation" | "radio" | "casinocashapp" | "casino" | "minbalance" | "cashapp" | "athsavings" | "privacy" | "fear" | "exchange" | "pool" | "phone" | "keys" | "swings" | "atm" | "home" | "gta6" | "scam" | "porch" | "jobs" | "loan" | "micro" | "thanksgiving" | "booth" | "smartkey" | "fixedterm" | "saveinvest" | "trumpcheck" | "debt" | "coop" | "benefits" | "smallbiz" | "homebuy" | "colombia" | "dominicantravel" | "dominicangoals" | "available" | "remit" | "rates" | "ath" | "usdphone" | "inflation" | "btcmin" | "btcorusd" | "appgone" | "quickloan" | "loanscam" | "pan" | "panonline" | "chatbudget" | "pandocs" | "taskssavings" | "startcost" | "depositinsurance" | "stocksetf" | "debtbuyer" | "creditrepair" | "creditchatgpt";
 
 
 
 export type Cover = { url: string; altEs: string; altEn: string; capEs: string; capEn: string; width?: number; height?: number };
 
 export const COVERS: Record<Scene, Cover> = {
+  freemoneyreserve: {
+    url: freeMoneyReserveCover.url, width: 1536, height: 1024,
+    altEs: "Ilustración en tinta y acuarela de un botón brillante del que cuelgan un reloj de arena y un candado roto, frente a una caja de ahorro verde con llave propia y libreta sobre un escritorio.",
+    altEn: "Ink-and-watercolor illustration of a glowing button suspending an hourglass and a broken padlock, set against a green savings box with its own brass key and a notebook on a desk.",
+    capEs: "Ilustración conceptual sobre el costo oculto del dinero fácil frente a una reserva propia; no representa resultados financieros.",
+    capEn: "Conceptual illustration contrasting effortless cash promises with a self-custody reserve; not financial performance data.",
+  },
   predictionresolution: {
     url: predictionResolutionCover.url, width: 1920, height: 1008,
     altEs: "Ilustración en tinta y acuarela de un teléfono con flechas arriba y abajo, un reloj con una línea de precio y una lista de comprobación.",

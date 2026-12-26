@@ -1,3 +1,8 @@
+## Artículo bilingüe «¿Ganar dinero gratis?» + posts X/Threads
+- [x] Generar portada ilustrada y publicar artículo ES/EN con tabla comparativa, enlaces internos y metadatos SEO.
+- [x] Verificar rutas ES/EN en celular y escritorio, índice del blog y sitemap. Compilación correcta.
+- [x] Entregar posts cortos listos para copiar para X y Threads.
+
 ## Eliminar comisión de reclamos de Doble o Nada
 - [x] Reclamos y conversión sin cargo de Bóveda ni nueva comisión de afiliados; actualizar recibo, Litepaper, guías y Términos ES/EN.
 - [x] 22 pruebas aprobadas, incluida conversión sin deducción; doce vistas ES/EN en celular/escritorio verificadas. Compilación correcta y revisión sin hallazgos. Sin reclamos ni firmas reales.

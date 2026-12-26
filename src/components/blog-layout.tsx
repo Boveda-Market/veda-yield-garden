@@ -22,6 +22,15 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    cover: COVERS.freemoneyreserve,
+    to: "/blog/ganar-dinero-gratis-mito-vs-reserva-propia", toEn: "/en/blog/earning-free-money-myths-vs-real-reserve", date: "2026-12-26", minutes: 3, author: "sofia",
+    category: "Adopción y ahorro", categoryEn: "Adoption & savings",
+    title: "¿Ganar dinero gratis? Mito vs. tu reserva",
+    titleEn: "Earning Free Money? Myths vs. Real Reserve",
+    desc: "¿Buscas cómo ganar dinero gratis en internet? Descubre el costo oculto en tiempo, datos y comisiones, y cómo construir una reserva que sí controlas.",
+    descEn: "Searching how to earn free money online? See the hidden cost in time, data, and paycheck advances—and how building your own reserve actually works.",
+  },
+  {
     cover: COVERS.predictionresolution,
     to: "/blog/doble-o-nada-quien-decide-resultado", toEn: "/en/blog/double-or-nothing-who-decides-result", date: "2026-12-25", minutes: 4, author: "research",
     category: "Investigación y protocolos", categoryEn: "Research & protocols",
