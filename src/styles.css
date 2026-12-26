@@ -772,6 +772,31 @@ html.boveda-returning .boveda-returning-cover { display: contents; }
   --color-poly: var(--poly-blue);
 }
 
+/* Independent cbBTC savings page: Coinbase-familiar blue, never the global app palette. */
+.savings-cbbtc {
+  --primary: var(--service-coinbase);
+  --primary-foreground: oklch(1 0 0);
+  --background: oklch(0.18 0.012 264);
+  --foreground: oklch(0.97 0.004 264);
+  --card: oklch(0.23 0.014 264);
+  --card-foreground: var(--foreground);
+  --muted-foreground: oklch(0.8 0.012 264);
+  --border: oklch(0.8 0.03 264 / 20%);
+  --ring: var(--primary);
+  --savings-ink: oklch(0.78 0.12 264);
+  font-family: "Inter", sans-serif;
+}
+:root.light .savings-cbbtc {
+  --background: oklch(0.995 0.002 264);
+  --foreground: oklch(0.23 0.015 264);
+  --card: oklch(0.975 0.007 264);
+  --muted-foreground: oklch(0.46 0.02 264);
+  --border: oklch(0.3 0.025 264 / 14%);
+  --savings-ink: var(--primary);
+}
+.savings-cbbtc .text-primary { color: var(--savings-ink); }
+.savings-cbbtc .font-display { font-family: "Inter", sans-serif; }
+
 /* Dedicated Doble o Nada sales page: official Poly Blue + Inter, never a global app theme. */
 .doble-sales {
   --primary: oklch(from var(--poly-blue) l c h);

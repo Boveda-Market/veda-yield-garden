@@ -1,3 +1,7 @@
+## Optimizar Ahorro cbBTC
+- [x] Enfoque cbBTC ES/EN, paleta Coinbase y botones de Sofía con acceso recurrente.
+- [x] Doce vistas ES/EN, Día/Noche, 360/393/1280 px: botones en primer pantallazo, guía activa, preguntas y sin desbordes; acceso recurrente ES/EN comprobado. Once pruebas aprobadas y compilación correcta.
+
 ## Logo y portada de origen
 - [x] Conservar origen 24 horas y unificar enlaces del logo; mantener Atrás.
 - [x] 36 pruebas y cuatro recorridos ES/EN en móvil/escritorio: Alcancía → Bitcoin → Billetera → recarga → logo, entrada directa, blog, guías, términos, regreso paso a paso y fallback.
