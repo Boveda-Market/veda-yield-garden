@@ -57,6 +57,19 @@ export async function runMonitorWork(job: MonitorJob, ctx: MonitorContext) {
         .from("system_service_status")
         .upsert({ ...a.next, updated_at: new Date(now).toISOString() }, { onConflict: "service" });
     }
+    // Reuse the existing health invocation, lease and cursor. Never add another schedule.
+    try {
+      if (Date.now() + 5_000 >= ctx.deadline) { ctx.recordFailure(); return; }
+      const { listCoinbaseChecks, checkCoinbaseIncident } = await import("@/lib/workflows/coinbase-incidents/monitor.server");
+      const incidents = (await listCoinbaseChecks()).sort((a, b) => a.id.localeCompare(b.id))
+        .filter((i) => !ctx.cursor || i.id > ctx.cursor).slice(0, MONITOR_BATCH_SIZE);
+      if (!incidents.length) { await ctx.checkpoint(null); return; }
+      await processMonitorBatch(incidents, {
+        deadline: ctx.deadline - 5_000, now: Date.now, key: (i) => i.id,
+        run: async (i) => { try { await checkCoinbaseIncident(i); } catch { ctx.recordFailure(); } },
+        checkpoint: ctx.checkpoint,
+      });
+    } catch { ctx.recordFailure(); }
     return;
   }
   if (job === "migrate") {

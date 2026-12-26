@@ -6,7 +6,10 @@ const mocks = vi.hoisted(() => ({
   pilot: vi.fn(),
   health: vi.fn(),
   enabled: vi.fn(),
+  incidents: vi.fn(),
+  checkIncident: vi.fn(),
 }));
+vi.mock("@/lib/workflows/coinbase-incidents/monitor.server", () => ({ listCoinbaseChecks: mocks.incidents, checkCoinbaseIncident: mocks.checkIncident }));
 vi.mock("@/lib/system-status.functions", () => ({ probeServices: mocks.health }));
 vi.mock("@/lib/telegram.server", () => ({ userAlert: vi.fn() }));
 vi.mock("@/lib/incoming-deposit.server", () => ({ followIncoming: mocks.incoming }));
@@ -78,10 +81,35 @@ beforeEach(() => {
   mocks.incoming.mockResolvedValue(undefined);
   mocks.enabled.mockResolvedValue(true);
   mocks.health.mockResolvedValue([]);
+  mocks.incidents.mockResolvedValue([]);
+  mocks.checkIncident.mockResolvedValue(true);
   vi.stubEnv("HELIUS_API_KEY", "test-only");
 });
 
 describe("independent monitor invocations", () => {
+  it("reuses health for Coinbase and resumes its bounded incident batch", async () => {
+    mocks.incidents.mockResolvedValue(["a", "b", "c", "d"].map((id) => ({ id, name: "Solana delay", status: "investigating" })));
+    const h = context();
+    await runMonitorWork("health", h.ctx);
+    expect(mocks.health).toHaveBeenCalledOnce();
+    expect(mocks.checkIncident.mock.calls.map((call) => call[0].id)).toEqual(["a", "b", "c"]);
+    expect(h.checkpoint).toHaveBeenLastCalledWith("c");
+    mocks.checkIncident.mockClear();
+    await runMonitorWork("health", context("c").ctx);
+    expect(mocks.checkIncident.mock.calls.map((call) => call[0].id)).toEqual(["d"]);
+  });
+  it("does not treat an unavailable Coinbase feed as resolved", async () => {
+    mocks.incidents.mockRejectedValue(new Error("provider unavailable"));
+    const h = context();
+    await runMonitorWork("health", h.ctx);
+    expect(h.failures).toHaveBeenCalledOnce();
+    expect(mocks.checkIncident).not.toHaveBeenCalled();
+    expect(h.checkpoint).not.toHaveBeenCalled();
+  });
+  it("does not add Coinbase work to unrelated monitor invocations", async () => {
+    await runMonitorWork("incoming", context().ctx);
+    expect(mocks.incidents).not.toHaveBeenCalled();
+  });
   it("handles at most three incoming rows, then resumes past the saved cursor", async () => {
     const first = context();
     await runMonitorWork("incoming", first.ctx);

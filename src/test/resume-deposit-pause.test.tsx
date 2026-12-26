@@ -171,6 +171,55 @@ describe("stale mobile reminder recovery", () => {
 
 describe("waiting for Coinbase dollars is never a dead end", () => {
   const waiting = () => render(<ResumeDepositHost wallet="wallet" usdc={0n} checkedAt={1} onClose={() => {}} idle={<p>Activa tu cuenta</p>} />);
+  it("minimizes the wait without losing the vault, amount, baseline or journey and restores progress", () => {
+    syncDepositAccount("account-a");
+    saveResumeDeposit({ vaultId: "btc", amount: "10", baseline: "98" }); saveWalletJourney("deposit");
+    waiting();
+    fireEvent.click(screen.getByRole("button", { name: "Seguir explorando" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByTestId("minimized-deposit-wait")).toHaveTextContent("Esperando tus USDC para Bóveda Bitcoin.");
+    expect(screen.getByText("Coinbase reporta demoras")).toBeVisible();
+    expect(peekResumeDeposit()).toMatchObject({ vaultId: "btc", amount: "10", baseline: "98" });
+    expect(readWalletJourney()).toBe("deposit");
+    expect(screen.queryByText("Activa tu cuenta")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Ver progreso" }));
+    expect(screen.getByRole("dialog")).toBeVisible();
+  });
+  it("the X minimizes and new funds resume the chosen deposit without another purchase", () => {
+    syncDepositAccount("account-a");
+    saveResumeDeposit({ vaultId: "btc", amount: "10", baseline: "98" });
+    const props = { wallet: "wallet", checkedAt: 1, onClose: () => {} };
+    const view = render(<ResumeDepositHost {...props} usdc={98n} />);
+    fireEvent.click(screen.getByRole("button", { name: "Minimizar" }));
+    view.rerender(<ResumeDepositHost {...props} usdc={98n} checkedAt={2} />);
+    expect(screen.getByTestId("minimized-deposit-wait")).toBeVisible();
+    view.rerender(<ResumeDepositHost {...props} usdc={10_000_098n} checkedAt={3} />);
+    expect(screen.getByText("chosen 10")).toBeVisible();
+    expect(screen.queryByTestId("minimized-deposit-wait")).not.toBeInTheDocument();
+    expect(peekResumeDeposit()?.amount).toBe("10");
+  });
+  it("stays minimized after navigating away and back; a fresh app load restores the wait", () => {
+    saveResumeDeposit({ vaultId: "btc", amount: "10", baseline: "0" });
+    const first = waiting();
+    fireEvent.click(screen.getByRole("button", { name: "Seguir explorando" }));
+    first.unmount();
+    const second = waiting();
+    expect(screen.getByTestId("minimized-deposit-wait")).toBeVisible();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    second.unmount(); resumeDepositInTab();
+    waiting();
+    expect(screen.getByRole("dialog")).toBeVisible();
+    expect(peekResumeDeposit()?.amount).toBe("10");
+  });
+  it("only explicit Cancelar discards a minimized wait", () => {
+    saveResumeDeposit({ vaultId: "btc", amount: "10", baseline: "0" });
+    waiting();
+    fireEvent.click(screen.getByRole("button", { name: "Seguir explorando" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(peekResumeDeposit()).toBeNull();
+    expect(screen.queryByTestId("minimized-deposit-wait")).not.toBeInTheDocument();
+    expect(screen.getByText("Activa tu cuenta")).toBeVisible();
+  });
   it("keeps Doble o Nada's existing inline wait, without a vault sequence or a deposit retry", () => {
     saveResumePlay({ market: "btc", window: "5m", side: "up", amount: "5", baseline: "0" });
     waiting();

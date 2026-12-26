@@ -1,7 +1,13 @@
 ## Avisos de Coinbase en Telegram
-- [x] Seguimiento cada 5 minutos de incidentes relevantes y resolución explícita, con avisos únicos en @bovedamarket.
+- [x] Pausar la programación separada de 5 minutos y retirarla del registro; conservar versión publicada para ejecuciones abiertas.
+- [x] Integrar incidentes relevantes y resolución explícita en la revisión de estado existente de cada 2 minutos, sin otra programación; preservar avisos únicos y límite/cursor del monitor.
+- [x] 47 pruebas aprobadas y cuatro recorridos ES/EN en celular/escritorio: minimizar, restaurar progreso y retomar $10 con fondos simulados. Sin compras, firmas ni mensajes de Telegram reales.
 - [x] Compilación correcta y 14 pruebas aprobadas: avisos únicos, resolución explícita, incidentes separados y fallos sin falsas resoluciones. Conexión Telegram verificada sin enviar mensajes de prueba.
 - [ ] Activación automática: espera publicación del sitio.
+
+## Espera minimizable del primer depósito
+- [x] Seguir explorando / ✕ conserva monto y bóveda; franja con progreso, aviso oficial y cancelación explícita.
+- [x] Retomar al llegar nuevos USDC en Billetera; mismo navegador por 24 horas, sin autorización nueva inventada ni compras repetidas.
 
 ## Artículo bilingüe sobre Pump.fun
 - [x] Añadir artículo ES/EN, portada ilustrada, tabla, enlaces internos y metadatos.

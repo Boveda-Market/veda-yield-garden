@@ -70,6 +70,7 @@ export function syncDepositAccount(account: string | null, store: Store = ls(), 
     }
     if (previous !== account) {
       pausedVault = null;
+      minimizedWaitVault = null;
       if (!adoptedGuest) store.removeItem("boveda:wallet-journey:v1");
     }
     if (account) store.setItem(DEPOSIT_ACCOUNT_KEY, account);
@@ -84,6 +85,7 @@ export function discardCompletedDeposit(vaultIds: readonly string[], complete: b
   clearResumeDeposit(store); clearPendingDeposit(store);
   store.removeItem("boveda:wallet-journey:v1");
   pausedVault = null;
+  minimizedWaitVault = null;
   return true;
 }
 
@@ -100,8 +102,13 @@ export function peekPendingDeposit(store: Pick<Storage, "getItem" | "removeItem"
 }
 /** Closed without cancelling: within this app load the deposit waits behind its reminder instead of reopening on every screen; a reload reopens it. Display only. */
 let pausedVault: string | null = null;
+/** Minimize only the incoming-funds wait, never pause signing or a submitted deposit. */
+let minimizedWaitVault: string | null = null;
+export function minimizeDepositWait(vaultId: string) { minimizedWaitVault = vaultId; }
+export function restoreDepositWait() { minimizedWaitVault = null; }
+export function depositWaitMinimized(vaultId: string): boolean { return minimizedWaitVault === vaultId; }
 export function pauseDepositInTab(vaultId: string) { pausedVault = vaultId; }
-export function resumeDepositInTab() { pausedVault = null; }
+export function resumeDepositInTab() { pausedVault = null; minimizedWaitVault = null; }
 export function depositPausedInTab(vaultId: string): boolean { return pausedVault === vaultId; }
 /** A saved visitor draft is not a session: reopen only after verified access and wallet readiness. */
 export function peekSessionPendingDeposit(authenticated: boolean, wallet: string | null | undefined, store: Pick<Storage, "getItem" | "removeItem"> = ls(), now = Date.now()): ResumeDeposit | null {
