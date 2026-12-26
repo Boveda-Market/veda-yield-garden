@@ -11,7 +11,7 @@ import consultingOwner from "@/assets/consulting/web-consulting-owner.webp.asset
 const COPY = {
   es: {
     label: "DISEÑO WEB, PAGOS CRIPTO Y CONSULTORÍA PARA NEGOCIOS", title: "Añádele cripto a tu página web.", emphasis: "Atrae clientes. Dales motivos para volver.",
-    intro: "Rediseñamos tu página web para que sea clara, rápida en el celular y más fácil de encontrar en Google. Optimizamos la retención de clientes con cashback y premios, y creamos una tesorería inteligente para añadir, automatizar y administrar los servicios cripto de tu negocio.",
+    intro: "Rediseñamos tu página web para que sea clara, rápida en el celular y más fácil de encontrar. Optimizamos la retención de clientes con cashback y premios, y creamos una tesorería inteligente para añadir, automatizar y administrar los servicios cripto de tu negocio.",
     cta: "Solicitar evaluación de mi web", how: "Ver cómo trabajamos",
     ladder: "CLIENTES QUE VUELVEN · RESERVA CON PROPÓSITO", ladderSteps: [["Atrae clientes", "Una página clara que facilita encontrarte y contactarte"], ["Dales motivos para volver", "Cashback y premios con reglas y presupuesto acordados"], ["Crea tu tesorería inteligente", "Una reserva separada de la caja diaria, con tus propias reglas"]],
     ladderNote: "Esquema conceptual. Los resultados dependen de tu mercado, tu oferta y tu operación.",
