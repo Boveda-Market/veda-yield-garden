@@ -21,6 +21,10 @@ export function refillLamports(sol: bigint, target: RefillTarget = "standard") {
   if (target === "deposit") return sol < GAS_DEPOSIT_TARGET_LAMPORTS ? GAS_DEPOSIT_TARGET_LAMPORTS - sol : 0n;
   return sol < GAS_LOW_LAMPORTS ? GAS_TARGET_LAMPORTS - sol : 0n;
 }
+/** Plays use the 0.01 SOL operating floor, never new-vault rent; refill only the shortfall. */
+export function playRefillLamports(sol: bigint) {
+  return sol < SOL_RESERVE_LAMPORTS ? SOL_RESERVE_LAMPORTS - sol : 0n;
+}
 /** An existing range position needs only the 0.01 SOL operating floor, not new-position rent. */
 export function vaultRefillLamports(sol: bigint, hasOpenPosition: boolean) {
   if (!hasOpenPosition) return refillLamports(sol, "vault");

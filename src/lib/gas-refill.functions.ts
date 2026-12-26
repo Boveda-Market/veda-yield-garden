@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requirePrivyAuth } from "@/lib/privy-auth.middleware";
-import { usedPools, activationKindFor, type ActivationKind, gasRefillInput, playNeedsActivation, refillCharge, refillLamports, vaultRefillLamports, treasuryCanRefill, refillFailureMessage } from "@/lib/gas-refill";
+import { usedPools, activationKindFor, type ActivationKind, gasRefillInput, playNeedsActivation, playRefillLamports, refillCharge, refillLamports, vaultRefillLamports, treasuryCanRefill, refillFailureMessage } from "@/lib/gas-refill";
 import { STRATEGY_LIVE_ENABLED, strategyActivationFees, strategyReserveTarget } from "@/lib/strategies";
 
 const UNAVAILABLE = "La recarga automática no está disponible en este momento. Ya avisamos al equipo; inténtalo de nuevo más tarde. No se movió dinero.";
@@ -53,7 +53,7 @@ export const prepareGasRefill = createServerFn({ method: "POST" })
       ]);
       const sol = BigInt(balance);
       if (data.play && !playNeedsActivation(sol)) return { success: false, error: "Tu reserva para operaciones ya está bien.", ready: true };
-      let lamports = refillLamports(sol, data.activation ? "vault" : (data.target ?? "standard"));
+      let lamports = data.play ? playRefillLamports(sol) : refillLamports(sol, data.activation ? "vault" : (data.target ?? "standard"));
       // Verify the exact destination on-chain for both quote and signed refill; never trust a client position flag.
       let openVaultIds: string[] | undefined;
       if (data.activation && data.vault && !data.play && !data.strategy) {

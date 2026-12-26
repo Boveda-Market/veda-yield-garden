@@ -105,3 +105,20 @@ describe("verified existing-vault reserve quote and preparation", () => {
     expect(m.build).not.toHaveBeenCalled();
   });
 });
+describe("play reserve quote and signing", () => {
+  const play = (quoteOnly: boolean) => (prepareGasRefill as unknown as (args: { data: { wallet: string; activation: true; play: true; quoteOnly: boolean }; context: { privyUserId: string } }) => Promise<Result>)({ data: { wallet, activation: true, play: true, quoteOnly }, context: { privyUserId: "owner" } });
+  it.each([0, 5_000_000])("uses the 0.01 SOL target for both quote and signed refill from %s", async (balance) => {
+    m.balance.mockReset().mockResolvedValueOnce(balance).mockResolvedValueOnce(1_000_000_000).mockResolvedValueOnce(balance).mockResolvedValue(1_000_000_000);
+    const quote = await play(true), signed = await play(false);
+    const missing = 10_000_000 - balance;
+    expect(quote).toMatchObject({ success: true, lamports: String(missing), chargeMicro: "1611645", transaction: null });
+    expect(signed).toMatchObject({ success: true, lamports: quote.lamports, chargeMicro: quote.chargeMicro, transaction: "signed-treasury-bytes" });
+    expect(m.build.mock.calls[0]?.slice(3, 6)).toEqual([wallet, BigInt(missing), 1_611_645n]);
+    expect(m.trading).toHaveBeenCalledWith("owner", wallet);
+  });
+  it("charges nothing when the play reserve is already ready", async () => {
+    m.balance.mockReset().mockResolvedValue(10_000_000);
+    expect(await play(true)).toMatchObject({ success: false, ready: true });
+    expect(m.build).not.toHaveBeenCalled(); expect(fetch).not.toHaveBeenCalled();
+  });
+});

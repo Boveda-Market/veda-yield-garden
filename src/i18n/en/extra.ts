@@ -2467,4 +2467,9 @@ export const extra: Record<string, string> = {
   "Predice si el precio sube o baja en 5 minutos.": "Predict whether the price goes up or down in 5 minutes.",
   "Predice si el precio sube o baja en 15 minutos.": "Predict whether the price goes up or down in 15 minutes.",
   "Predice si el precio sube o baja en 4 horas.": "Predict whether the price goes up or down in 4 hours.",
+  "Tu reserva está lista. Ya puedes continuar con tu jugada.": "Your reserve is ready. You can now continue with your play.",
+  "Te faltan {amount} para tu jugada y la reserva de operaciones.": "You need {amount} more for your play and operations reserve.",
+  "La reserva permite hacer tu jugada y reclamar el premio; no forma parte de tu apuesta. Solo recargamos lo que falta.": "The reserve covers transactions to place your play and claim your prize; it is not part of your stake. We only refill what is missing.",
+  "Preparar reserva": "Prepare reserve",
+  "Preparando fondos…": "Preparing funds…",
 };

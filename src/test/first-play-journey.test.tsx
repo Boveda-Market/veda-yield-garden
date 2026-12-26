@@ -119,3 +119,12 @@ describe("guided first play", () => {
     expect(screen.getByRole("button", { name: "$50" })).toBeEnabled(); expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
   });
 });
+it.each(["es", "en"] as const)("shows the minimum-play reserve and full Coinbase total in %s", async (lang) => {
+  mock.read.mockResolvedValue({ success: true, data: { usdc: "0" } });
+  view(<FirstPlayFunding draft={{ ...draft, amount: "5" }} />, lang);
+  await screen.findByRole("button", { name: lang === "en" ? "Buy USDC with Coinbase" : "Comprar USDC con Coinbase" });
+  expect(mock.reserve).toHaveBeenCalledWith({ data: { wallet: "wallet", activation: true, quoteOnly: true, play: true } });
+  expect(screen.getByText(lang === "en" ? "Operations reserve" : "Reserva de operaciones")).toBeVisible();
+  expect(screen.getByText(lang === "en" ? "Cushion for your $5 play" : "Colchón para tu jugada de $5")).toBeVisible();
+  expect(screen.getByText(lang === "en" ? "USDC to receive from Coinbase" : "USDC a recibir de Coinbase").parentElement).toHaveTextContent("$8.00");
+});

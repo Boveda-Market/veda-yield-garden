@@ -27,7 +27,7 @@ type Receipt = { added: bigint; total: bigint };
 const usdc = (v: bigint) => (Number(v) / 1e6).toFixed(2);
 
 /** One "Add funds" button: users with network reserve buy USDC directly; others get the starter card purchase (auto-activated by StartGuide). */
-export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, resume, resumePlay, label, onFinished, disabled = false, coinbaseOnly = false }: { coinbaseOnly?: boolean; disabled?: boolean; onFinished?: () => void; label?: string; resume?: Omit<ResumeDeposit, "at" | "baseline">; resumePlay?: Omit<ResumePlay, "at" | "baseline">; className?: string; only?: "SOL" | "USDC"; auto?: number; hot?: boolean; needMicro?: bigint | undefined; fundingTotalMicro?: bigint | undefined }) {
+export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, resume, resumePlay, label, onFinished, disabled = false, coinbaseOnly = false, hidePlayFundingNotice = false }: { hidePlayFundingNotice?: boolean; coinbaseOnly?: boolean; disabled?: boolean; onFinished?: () => void; label?: string; resume?: Omit<ResumeDeposit, "at" | "baseline">; resumePlay?: Omit<ResumePlay, "at" | "baseline">; className?: string; only?: "SOL" | "USDC"; auto?: number; hot?: boolean; needMicro?: bigint | undefined; fundingTotalMicro?: bigint | undefined }) {
   const t = useT();
   const { lang } = useI18n();
   const playStake = resumePlay ? decimalToUnits(resumePlay.amount, 6) ?? 0n : 0n;
@@ -113,7 +113,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
   }
 
   return <div className={className}>
-    {coinbaseOnly && playFundingNotice}
+    {coinbaseOnly && !hidePlayFundingNotice && playFundingNotice}
     {auto ? (waiting || opening) && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 size={16} className="animate-spin" />{t(opening ? "Abriendo Coinbase…" : "Esperando tus USDC…")}</p> : <div className="flex flex-wrap gap-2">
       <Button onClick={() => void add()} disabled={waiting || opening || disabled} className={hot ? "hot-cta w-full font-bold text-hot-surface" : undefined}>{waiting || opening ? <Loader2 size={16} className="animate-spin" /> : <CreditCard size={16} />}{opening ? t("Abriendo Coinbase…") : waiting ? t("Esperando tus USDC…") : (label ?? t("Depositar USDC"))}</Button>
     </div>}

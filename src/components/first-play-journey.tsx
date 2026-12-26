@@ -19,6 +19,7 @@ import { PREDICT_MIN_USDC, PREDICT_MAX_USDC, canPlayRound, type LiveRound, type 
 import { clearPendingPlay, clearResumePlay, savePendingPlay, type ResumePlay } from "@/lib/resume-deposit";
 import { getRealWallet } from "@/lib/solana.functions";
 import { prepareGasRefill } from "@/lib/gas-refill.functions";
+import { coinbasePlayFunding } from "@/lib/deposit-funding";
 
 function SofiaHeading({ en }: { en: boolean }) {
   return <div className="mb-3 flex items-center gap-2 text-sofia-text"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-sofia-disc"><Headset size={22} aria-hidden /></span><span className="text-sm font-semibold">{en ? "Hi! I'm Sophia" : "¡Hola! Soy Sofía"}</span></div>;
@@ -74,6 +75,7 @@ export function FirstPlayFunding({ draft, returned = false, onClose }: { draft: 
   const valid = stake != null && stake >= 5_000_000n && stake <= 250_000_000n;
   const total = valid && charge.data != null ? stake + charge.data : null;
   const missing = total != null && balance.data != null ? (total > balance.data ? total - balance.data : 0n) : null;
+  const funding = missing != null && stake != null ? coinbasePlayFunding(missing, stake) : null;
   const close = () => { clearPendingPlay(); clearResumePlay(); if (onClose) onClose(); else void navigate({ to: "/mercados", replace: true }); };
   const choose = () => { if (missing !== 0n) return; clearPendingPlay(); clearResumePlay(); savePendingPlay({ market: draft.market, window: draft.window, side: draft.side, amount: draft.amount, followLiveRound: true, chooseNewSide: returned ? draft.chooseNewSide === true : true }); void navigate({ to: "/mercados", replace: true }); };
   const continued = useRef(false);
@@ -85,9 +87,14 @@ export function FirstPlayFunding({ draft, returned = false, onClose }: { draft: 
     <div className="flex justify-between text-sm"><span>{en ? "Play amount" : "Monto de la jugada"}</span><strong>${draft.amount}</strong></div>
     {returned && balance.data != null && <div role="status" className="rounded-xl bg-muted p-3 text-sm">{en ? `Received: $${(Number(arrived != null && arrived > 0n ? arrived : 0n) / 1e6).toFixed(2)} · Available: $${(Number(balance.data) / 1e6).toFixed(2)}` : `Recibiste: $${(Number(arrived != null && arrived > 0n ? arrived : 0n) / 1e6).toFixed(2)} · Disponible: $${(Number(balance.data) / 1e6).toFixed(2)}`}{missing != null && missing > 0n && <p className="mt-1 font-semibold">{en ? `You need $${(Number(missing) / 1e6).toFixed(2)} more for your play and any required reserve.` : `Te faltan $${(Number(missing) / 1e6).toFixed(2)} para tu jugada y la reserva que haga falta.`}</p>}</div>}
     {missing == null ? <><MarketWait text={!wallet ? "Preparando tu billetera…" : "Preparando fondos…"} />{(balance.isError || charge.isError) && <Button variant="outline" onClick={() => { void balance.refetch(); void charge.refetch(); }}>{en ? "Try again" : "Volver a intentar"}</Button>}</> : missing > 0n ? <>
-      {charge.data != null && charge.data > 0n && <div className="flex justify-between text-sm"><span>{en ? "Operations reserve" : "Reserva de operaciones"}</span><span>${(Number(charge.data) / 1e6).toFixed(2)}</span></div>}
-      <div className="rounded-xl bg-muted p-3 text-sm">{en ? "USDC to buy" : "USDC por comprar"}: <strong>${(Number(missing) / 1e6).toFixed(2)}</strong></div>
-      <BuyUsdc coinbaseOnly label={en ? "Buy USDC with Coinbase" : "Comprar USDC con Coinbase"} needMicro={missing} fundingTotalMicro={total!} resumePlay={{ market: draft.market, window: draft.window, side: draft.side, amount: draft.amount, followLiveRound: true, chooseNewSide: returned ? draft.chooseNewSide === true : true }} />
+      <div className="rounded-xl bg-muted p-3 text-sm space-y-2">
+        <div className="flex justify-between gap-3"><span>{en ? "Operations reserve" : "Reserva de operaciones"}</span><span>${(Number(charge.data ?? 0n) / 1e6).toFixed(2)}</span></div>
+        {funding && funding.cushion > 0n && <div className="flex justify-between gap-3"><span>{en ? "Cushion for your $5 play" : "Colchón para tu jugada de $5"}</span><span>$2.00</span></div>}
+        <div className="flex justify-between gap-3"><span>{en ? "Available balance" : "Saldo disponible"}</span><span>−${(Number(balance.data ?? 0n) / 1e6).toFixed(2)}</span></div>
+        <div className="flex justify-between gap-3 border-t border-border pt-2 font-semibold"><span>{en ? "USDC to receive from Coinbase" : "USDC a recibir de Coinbase"}</span><span>${(Number(funding?.buy ?? 0n) / 1e6).toFixed(2)}</span></div>
+      </div>
+      <p className="text-xs leading-5 text-muted-foreground">{en ? "The reserve covers transactions to place your play and claim your prize; it is not part of your stake. Only the missing reserve is refilled. The purchase is rounded up; any excess stays in your Wallet. Coinbase shows its charges separately before you pay." : "La reserva cubre los movimientos para hacer tu jugada y reclamar el premio; no forma parte de tu apuesta. Solo se recarga lo que falta. La compra se redondea hacia arriba; el sobrante queda en Billetera. Coinbase muestra sus cargos aparte antes de pagar."}</p>
+      <BuyUsdc coinbaseOnly hidePlayFundingNotice label={en ? "Buy USDC with Coinbase" : "Comprar USDC con Coinbase"} needMicro={missing} fundingTotalMicro={total!} resumePlay={{ market: draft.market, window: draft.window, side: draft.side, amount: draft.amount, followLiveRound: true, chooseNewSide: returned ? draft.chooseNewSide === true : true }} />
     </> : <Button className="min-h-11 w-full" onClick={choose}>{en ? "Choose my play" : "Escoger mi jugada"}</Button>}
   </ActionSheetContent></Dialog>;
 }

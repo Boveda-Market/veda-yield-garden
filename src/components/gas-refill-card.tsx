@@ -129,7 +129,7 @@ function ActivationFlow({ usdc, wallet, prepare, signAndSend, onDone, fallback }
 }
 
 /** Pure view of the activation card (also rendered in the admin preview). */
-export function ActivationCardView({ stage, onActivate, onAddFunds, onOpenVault, continueMode }: { continueMode?: boolean; stage: ActivationStage; onActivate?: (() => void) | undefined; onAddFunds?: (() => void) | undefined; onOpenVault?: (() => void) | undefined }) {
+export function ActivationCardView({ stage, onActivate, onAddFunds, onOpenVault, continueMode, play = false }: { play?: boolean; continueMode?: boolean; stage: ActivationStage; onActivate?: (() => void) | undefined; onAddFunds?: (() => void) | undefined; onOpenVault?: (() => void) | undefined }) {
   const t = useT();
   if (stage.kind === "working") return <section aria-label={t("Preparando tu cuenta")} aria-live="polite" className="rounded-2xl border border-primary/40 bg-primary/10 p-5">
     <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary"><Loader2 size={14} className="animate-spin motion-reduce:animate-none" />{t("Un momento")}</p>
@@ -140,28 +140,28 @@ export function ActivationCardView({ stage, onActivate, onAddFunds, onOpenVault,
   if (stage.kind === "done") return <section aria-label={t("Cuenta lista")} role="status" className="rounded-2xl border border-primary/40 bg-primary/10 p-5">
     <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary"><CheckCircle2 size={14} />{t("Completado")}</p>
     <h2 className="mt-2 font-display text-xl font-semibold">{t("Cuenta lista, ya puedes comenzar")}</h2>
-    <p className="mt-1 text-sm leading-6 text-foreground/85">{t("Tu reserva de operaciones ya está activa. Tu billetera está 100% lista para generar intereses.")}</p>
+    <p className="mt-1 text-sm leading-6 text-foreground/85">{t(play ? "Tu reserva está lista. Ya puedes continuar con tu jugada." : "Tu reserva de operaciones ya está activa. Tu billetera está 100% lista para generar intereses.")}</p>
     {continueMode ? <p className="mt-4 flex items-center gap-2 text-sm font-bold text-primary"><Loader2 size={14} className="animate-spin motion-reduce:animate-none" />{t("Continuando…")}</p> : <Button className="mt-4 h-12 w-full text-base font-bold" onClick={onOpenVault}>{t("Abrir mi primera bóveda")} →</Button>}
   </section>;
   if (stage.kind === "short") return <section aria-label={t("Estás a un paso de comenzar")} className="rounded-2xl border border-primary/40 bg-primary/10 p-5">
     <h2 className="font-display text-xl font-semibold">{t("Estás a un paso de comenzar")}</h2>
-    <p className="mt-1 text-sm leading-6 text-foreground/85">{t("Te faltan {amount} para activar tu cuenta y abrir tu primera bóveda.", { amount: money(stage.missingMicro) })}</p>
+    <p className="mt-1 text-sm leading-6 text-foreground/85">{t(play ? "Te faltan {amount} para tu jugada y la reserva de operaciones." : "Te faltan {amount} para activar tu cuenta y abrir tu primera bóveda.", { amount: money(stage.missingMicro) })}</p>
     <Button className="mt-4 w-full" onClick={onAddFunds}><Sparkles size={16} />{t("Depositar lo que falta ({amount})", { amount: money(stage.missingMicro) })}</Button>
   </section>;
   const total = stage.totalMicro === null ? "…" : `~${money(stage.totalMicro)}`;
   if (stage.reopen) return <section aria-label={t("Reserva de operaciones")} className="rounded-2xl border border-primary/40 bg-primary/10 p-5">
     <h2 className="font-display text-xl font-semibold">{t("Reserva de operaciones")}</h2>
-    <p className="mt-1 text-sm leading-6 text-foreground/85">{t("Tu cuenta ya está activa. Solo recargamos lo que falta de tu reserva de operaciones.")}</p>
+    <p className="mt-1 text-sm leading-6 text-foreground/85">{t(play ? "La reserva permite hacer tu jugada y reclamar el premio; no forma parte de tu apuesta. Solo recargamos lo que falta." : "Tu cuenta ya está activa. Solo recargamos lo que falta de tu reserva de operaciones.")}</p>
     <p className="mt-3 text-sm text-muted-foreground">{t("Total estimado")} <span className="ml-1 font-display text-2xl font-bold text-foreground">{total}</span></p>
     {stage.error && <SignalErrorCard className="mt-2" message={stage.error} />}
     <Button className="mt-4 h-12 w-full text-base font-bold" disabled={stage.totalMicro === null} onClick={onActivate}><Sparkles size={16} />{t("Continuar")} ({total})</Button>
   </section>;
-  return <section aria-label={t("Activa tu cuenta")} className="rounded-2xl border border-primary/40 bg-primary/10 p-5">
-    <h2 className="font-display text-xl font-semibold">{t("Activa tu cuenta")}</h2>
-    <p className="mt-1 text-sm leading-6 text-foreground/85">{t("Preparamos tu billetera para invertir en bóvedas y hacer tus movimientos sin trabas.")}</p>
+  return <section aria-label={t(play ? "Reserva de operaciones" : "Activa tu cuenta")} className="rounded-2xl border border-primary/40 bg-primary/10 p-5">
+    <h2 className="font-display text-xl font-semibold">{t(play ? "Reserva de operaciones" : "Activa tu cuenta")}</h2>
+    <p className="mt-1 text-sm leading-6 text-foreground/85">{t(play ? "La reserva permite hacer tu jugada y reclamar el premio; no forma parte de tu apuesta. Solo recargamos lo que falta." : "Preparamos tu billetera para invertir en bóvedas y hacer tus movimientos sin trabas.")}</p>
     <p className="mt-3 text-sm text-muted-foreground">{t("Total estimado")} <span className="ml-1 font-display text-2xl font-bold text-foreground">{total}</span></p>
     {stage.error && <SignalErrorCard className="mt-2" message={stage.error} />}
-    <Button className="mt-4 h-12 w-full text-base font-bold" disabled={stage.totalMicro === null} onClick={onActivate}><Sparkles size={16} />{t("Activar cuenta")} ({total})</Button>
+    <Button className="mt-4 h-12 w-full text-base font-bold" disabled={stage.totalMicro === null} onClick={onActivate}><Sparkles size={16} />{t(play ? "Preparar reserva" : "Activar cuenta")} ({total})</Button>
   </section>;
 }
 
@@ -184,10 +184,11 @@ export function ActivationSheet({ open, usdc, needMicro, depositMicro, autoActiv
   const balance = fresh ?? usdc;
   // With a known deposit, the need is the deposit plus the real activation charge; Coinbase only appears when available dollars truly fall short.
   // Known deposit: the activation is taken from the same dollars and the deposit shrinks to fit, so Coinbase only appears when the balance cannot even cover the activation plus $1.
-  const need = depositMicro != null ? (total == null ? null : total + 1_000_000n) : needMicro;
+  const playStake = resumePlay ? decimalToUnits(resumePlay.amount, 6) : null;
+  const need = resumePlay ? (total == null || playStake == null ? null : total + playStake) : depositMicro != null ? (total == null ? null : total + 1_000_000n) : needMicro;
   const fitted = depositMicro != null && total != null && balance - total < depositMicro ? balance - total : undefined;
   const missing = need === null || (depositMicro != null && fresh === null) ? 0n : activationShortfallMicro(balance, need);
-  const checking = depositMicro != null && (fresh === null || total === null);
+  const checking = (depositMicro != null || !!resumePlay) && (fresh === null || total === null);
   const [stage, setStage] = useState<"ready" | "working" | "done">("ready");
   const [error, setError] = useState<string | undefined>();
   const [refundable, setRefundable] = useState(false);
@@ -197,8 +198,8 @@ export function ActivationSheet({ open, usdc, needMicro, depositMicro, autoActiv
   useEffect(() => { if (open) { setStage("ready"); setError(undefined); } }, [open]);
   useEffect(() => {
     if (!open || !wallet) return;
-    void prepare({ data: { wallet, activation: true, quoteOnly: true, ...(resume?.vaultId ? { vault: resume.vaultId } : {}), ...(resume?.migrate ? { migrate: true } : {}) } }).then((r) => { if (r.success) { setTotal(BigInt(r.chargeMicro)); setRefundable(!!r.refundable); setFirst(r.first === true); } }).catch(() => {});
-  }, [open, wallet]); // eslint-disable-line react-hooks/exhaustive-deps
+    void prepare({ data: { wallet, activation: true, quoteOnly: true, ...(resumePlay ? { play: true } : {}), ...(resume?.vaultId ? { vault: resume.vaultId } : {}), ...(resume?.migrate ? { migrate: true } : {}) } }).then((r) => { if (r.success) { setTotal(BigInt(r.chargeMicro)); setRefundable(!!r.refundable); setFirst(r.first === true); } else if (r.ready) { setTotal(0n); setFirst(false); } }).catch(() => {});
+  }, [open, wallet, !!resumePlay]); // eslint-disable-line react-hooks/exhaustive-deps
   const reopen = first === false ? (resume?.vaultId && !resume.migrate ? "vault" as const : "account" as const) : undefined;
   const chargeParts = total != null ? { feeMicro: 0n, reserveMicro: total } : null;
   const autoDone = useRef(false);
@@ -208,8 +209,8 @@ export function ActivationSheet({ open, usdc, needMicro, depositMicro, autoActiv
     if (!wallet) return;
     setError(undefined); setStage("working");
     try {
-      const r = await prepare({ data: { wallet, activation: true, ...(resume?.vaultId ? { vault: resume.vaultId } : {}), ...(resume?.migrate ? { migrate: true } : {}) } });
-      if (!r.success) throw new Error(r.error);
+      const r = await prepare({ data: { wallet, activation: true, ...(resumePlay ? { play: true } : {}), ...(resume?.vaultId ? { vault: resume.vaultId } : {}), ...(resume?.migrate ? { migrate: true } : {}) } });
+      if (!r.success) { if (resumePlay && r.ready) { onActivated(undefined, { feeMicro: 0n, reserveMicro: 0n }); return; } throw new Error(r.error); }
       if (!r.transaction) throw new Error("No se pudo preparar la activación.");
       await session.signAndSend(Uint8Array.from(atob(r.transaction), (c) => c.charCodeAt(0)));
       balanceRefresh(client).refresh(wallet);
@@ -220,10 +221,10 @@ export function ActivationSheet({ open, usdc, needMicro, depositMicro, autoActiv
   const view: ActivationStage = stage === "done" ? { kind: "done" } : stage === "working" || checking ? { kind: "working" } : missing > 0n ? { kind: "short", missingMicro: missing } : { kind: "ready", totalMicro: total, refundable, ...(reopen ? { reopen } : {}), ...(error ? { error } : {}) };
   return <Dialog open={open} onOpenChange={(o) => { if (o || stage === "working") return; if (view.kind === "ready" && !kept) setKept(true); else { setKept(false); onClose(); } }}><ActionSheetContent closeLabel={t("Cerrar")}>
     {kept ? <FundsKeptCard where="wallet" amountMicro={usdc} onDone={() => { setKept(false); onClose(); }} /> : <>
-    <DialogTitle className="sr-only">{t("Activa tu cuenta")}</DialogTitle>
+    <DialogTitle className="sr-only">{t(resumePlay ? "Reserva de operaciones" : "Activa tu cuenta")}</DialogTitle>
     <DialogDescription className="sr-only">{t("Prepara tu cuenta y seguimos solos.")}</DialogDescription>
-    <ActivationCardView stage={view} continueMode onActivate={() => void activate()} onAddFunds={() => setBuy((n) => n + 1)} onOpenVault={() => onActivated(fitted, chargeParts ?? undefined)} />
-    {buy > 0 && <BuyUsdc auto={buy} needMicro={missing} className="mt-2" {...(resume ? { resume } : {})} {...(resumePlay ? { resumePlay } : {})} />}
+    <ActivationCardView stage={view} play={!!resumePlay} continueMode onActivate={() => void activate()} onAddFunds={() => setBuy((n) => n + 1)} onOpenVault={() => onActivated(fitted, chargeParts ?? undefined)} />
+    {buy > 0 && <BuyUsdc auto={buy} needMicro={missing} {...(resumePlay && need != null ? { fundingTotalMicro: need } : {})} className="mt-2" {...(resume ? { resume } : {})} {...(resumePlay ? { resumePlay } : {})} />}
     </>}
   </ActionSheetContent></Dialog>;
 }

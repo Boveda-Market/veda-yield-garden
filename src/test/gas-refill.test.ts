@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activationFee, activationKind, activationKindFor, activationShortfallMicro, usedPools, gasIsLow, refillCharge, refillLamports, vaultRefillLamports, treasuryCanRefill } from "@/lib/gas-refill";
+import { activationFee, activationKind, activationKindFor, activationShortfallMicro, usedPools, gasIsLow, refillCharge, refillLamports, playRefillLamports, vaultRefillLamports, treasuryCanRefill } from "@/lib/gas-refill";
 import { depositPortion } from "@/lib/deposit-funding";
 
 describe("existing vault deposit reserve", () => {
@@ -84,5 +84,11 @@ describe("refill preparation failures", () => {
       expect(message).toBe("No se pudo preparar la recarga. Inténtalo de nuevo.");
       expect(/suficientes|saldo/i.test(message)).toBe(false);
     }
+  });
+});
+
+describe("play-only reserve", () => {
+  it.each([[0n, 10_000_000n], [5_000_000n, 5_000_000n], [9_999_999n, 1n], [10_000_000n, 0n], [65_000_000n, 0n]])("only tops up to 0.01 SOL from %s", (balance, missing) => {
+    expect(playRefillLamports(balance)).toBe(missing);
   });
 });

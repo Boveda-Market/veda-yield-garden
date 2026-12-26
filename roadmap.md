@@ -1,3 +1,8 @@
+## Reserva de Doble o Nada y tarjetas bilingües
+- [x] Cotizar y preparar solo el faltante hasta 0.01 SOL para jugadas; conservar reserva de bóvedas.
+- [x] Desglose de jugada, reserva, colchón, saldo y USDC a recibir; tarjetas de reserva sin referencias a abrir bóvedas y textos ES/EN.
+- [x] 122 pruebas aprobadas; ocho vistas ES/EN en 393/1280 px con reserva ilustrativa comprobadas: desglose, colchón solo para $5, totales y botón visible. Compilación correcta; revisión sin hallazgos críticos o altos. Sin compras ni firmas reales.
+
 ## Colchón solo para la jugada mínima
 - [x] Aplicar $2 únicamente a jugadas de $5; montos mayores sin colchón, conservando reserva y USDC exactos.
 - [x] 69 pruebas aprobadas: cálculo y compra ES/EN, saldo parcial y reserva. Compilación correcta; sin compras ni firmas reales.
