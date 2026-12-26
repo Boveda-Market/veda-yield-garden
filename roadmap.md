@@ -2,6 +2,7 @@
 - [x] Generar portada ilustrada y publicar artículo ES/EN con tabla comparativa, enlaces internos y metadatos SEO.
 - [x] Verificar rutas ES/EN en celular y escritorio, índice del blog y sitemap. Compilación correcta.
 - [x] Entregar posts cortos listos para copiar para X y Threads.
+- [x] Sustituir el pie de foto de portada por un consejo práctico (ES/EN) y eliminar el recuadro inicial del artículo.
 
 ## Eliminar comisión de reclamos de Doble o Nada
 - [x] Reclamos y conversión sin cargo de Bóveda ni nueva comisión de afiliados; actualizar recibo, Litepaper, guías y Términos ES/EN.

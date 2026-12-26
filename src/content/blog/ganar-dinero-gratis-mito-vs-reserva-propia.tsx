@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { PostLayout } from "@/components/blog-layout";
-import { Callout, Checklist, CompareTable } from "@/components/blog-visuals";
+import { Checklist, CompareTable } from "@/components/blog-visuals";
 
 const P = "/blog/ganar-dinero-gratis-mito-vs-reserva-propia";
 export function Page() { return <PostLayout path={P} es={<Body en={false} />} enBody={<Body en />} />; }
@@ -8,7 +8,6 @@ export function Page() { return <PostLayout path={P} es={<Body en={false} />} en
 function Body({ en }: { en: boolean }) {
   const t = (es: string, english: string) => en ? english : es;
   return <>
-    <Callout>{t("No existe el dinero gratis. La mayoría de las ofertas que prometen ganancias sin esfuerzo se cobran con tu tiempo, tus datos personales o comisiones cuando adelantas tu próximo cheque.", "There is no such thing as free money. Most offers promising effortless cash charge you in time, personal data, or fees wrapped around advancing your own paycheck.")}</Callout>
     <p><strong>{t("¿Buscas formas de ganar dinero gratis en internet?", "Searching for ways to earn free money online?")}</strong>{t(" Casi siempre aparecen tres caminos: apps de tareas o encuestas, bonos con letra pequeña o adelantos de sueldo. Antes de pulsar «Reclamar», conviene ver qué entregas a cambio.", " Three things usually show up: micro-task or survey apps, welcome bonuses with fine print, or paycheck advance apps. Before you tap “Claim,” look closely at what you give up.")}</p>
 
     <h2>{t("El verdadero precio de «ganar dinero gratis»", "The real cost behind “earn free money”")}</h2>
