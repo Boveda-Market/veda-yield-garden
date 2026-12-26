@@ -523,6 +523,16 @@ html.boveda-returning .boveda-returning-cover { display: contents; }
   --accent-foreground: oklch(0.38 0.09 50);
   --ring: oklch(0.51 0.13 50);
 }
+/* Web consulting shares the cbBTC sales palette, without changing other business pages. */
+.web-consulting-sales {
+  --border: oklch(0.97 0.005 80 / 0.16);
+  --input: oklch(0.97 0.005 80 / 0.2);
+}
+:root.light .web-consulting-sales {
+  --border: oklch(0.3 0.025 60 / 0.16);
+  --input: oklch(0.3 0.025 60 / 0.2);
+}
+
 /* Business reserve campaigns share Bóveda green; isolated from app and Bitcoin skins. */
 .reserve-sales {
   --background: oklch(0.18 0.012 160);

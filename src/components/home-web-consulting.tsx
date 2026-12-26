@@ -70,7 +70,7 @@ export function WebConsultingHome() {
   const { lang, setLang } = useI18n();
   const c = COPY[lang];
   const en = lang === "en";
-  return <div className="reserve-sales min-h-screen bg-background text-foreground">
+  return <div className="vault-btc web-consulting-sales min-h-screen bg-background text-foreground">
     <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 pb-5 pt-14 sm:px-8 sm:pb-8 sm:pt-16">
       <OriginHomeLink aria-label={en ? "Bóveda Market — Home" : "Bóveda Market — Inicio"}><BrandLogo size="sm" /></OriginHomeLink>
       <Link to={en ? "/consultoria-web" : "/en/web-consulting"} onClick={() => setLang(en ? "es" : "en")} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">{en ? "Español" : "English"}</Link>
