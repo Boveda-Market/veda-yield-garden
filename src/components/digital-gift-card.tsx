@@ -54,13 +54,14 @@ export function DigitalGiftCard({
   return (
     <figure
       aria-label={t(illustration ? "Ejemplo de tarjeta de regalo" : "Tarjeta de regalo digital")}
-      className={`gift-card-surface relative isolate w-full overflow-hidden rounded-3xl border text-left ${compact ? "p-4" : "p-5 sm:p-6"}`}
+      className={`gift-card-surface relative isolate flex aspect-[1.586/1] w-full flex-col overflow-hidden rounded-2xl border text-left ${compact ? "min-h-[190px] p-4" : "min-h-[215px] p-5 sm:p-6"}`}
     >
-      <div aria-hidden className={`absolute inset-x-0 top-0 h-1.5 ${RIBBON_CLASS[id]}`} />
-      <div className="flex items-start justify-between gap-3">
+      <div aria-hidden className={`pointer-events-none absolute inset-0 -z-10 opacity-40 ${AURA_CLASS[id]}`} />
+      <div aria-hidden className={`absolute inset-x-0 top-0 h-1 ${RIBBON_CLASS[id]}`} />
+      <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.12em] text-gift-card-ink">
-            <Gift aria-hidden size={14} className="shrink-0 text-primary" />
+            <Gift aria-hidden size={14} className="shrink-0 text-gift-card-ink" />
             BÓVEDA MARKET
           </p>
           <p className="mt-0.5 text-xs text-gift-card-muted">{t("Tarjeta de regalo digital")}</p>
@@ -79,28 +80,20 @@ export function DigitalGiftCard({
         </div>
       </div>
 
-      <div className={`relative flex flex-col items-center justify-center ${compact ? "py-5" : "py-7 sm:py-8"}`}>
-        <div
-          aria-hidden
-          className={`pointer-events-none absolute rounded-full blur-2xl ${AURA_CLASS[id]} ${compact ? "size-36" : "size-48"}`}
-        />
-        <div
-          aria-hidden
-          className={`pointer-events-none absolute rounded-full border border-gift-card-border/70 ${compact ? "size-24" : "size-32"}`}
-        />
-        <div
-          className={`gift-card-medallion relative grid place-items-center rounded-full ${compact ? "size-16" : "size-20"}`}
-        >
-          <GiftVaultIcon vaultId={id} size={compact ? 40 : 50} />
-        </div>
-        <p className="relative mt-3.5 inline-flex items-center gap-1.5 rounded-full bg-gift-card-badge/90 px-3 py-1 text-xs font-semibold text-gift-card-ink">
-          <Sparkles aria-hidden size={13} className="shrink-0 text-primary" />
+      <div className={`relative flex flex-1 items-center justify-between gap-3 ${compact ? "py-3" : "py-4"}`}>
+        <p className="inline-flex min-w-0 items-center gap-1.5 text-xs font-semibold leading-5 text-gift-card-ink">
+          <Sparkles aria-hidden size={13} className="shrink-0 text-gift-card-muted" />
           {t(giftVaultCopy(id).forYou)}
         </p>
+        <div
+          className={`gift-card-medallion relative grid shrink-0 place-items-center rounded-full ${compact ? "size-14" : "size-16"}`}
+        >
+          <GiftVaultIcon vaultId={id} size={compact ? 34 : 42} />
+        </div>
       </div>
 
       {hasNote && (
-        <div className="border-t border-gift-card-border/80 pt-3">
+        <div className="relative border-t border-gift-card-border/80 pt-3">
           {(recipient?.trim() || sender?.trim()) && (
             <p className="break-words text-xs font-medium text-gift-card-muted">
               {sender?.trim()
