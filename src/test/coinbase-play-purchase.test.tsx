@@ -28,14 +28,14 @@ it.each(["es", "en"] as const)("discloses the $2 cushion in %s then requests $7 
   view(true, lang);
   expect(screen.getByText(lang === "es" ? /Compra sugerida en Coinbase: \$7.00/ : /Suggested Coinbase purchase: \$7.00/)).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Coinbase test" }));
-  await waitFor(() => expect(m.buy).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ amountUsd: 7 }) })));
+  await waitFor(() => expect(m.buy).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ amountUsd: 7, receiveExact: true }) })));
   expect(peekResumePlay()).toMatchObject({ amount: "5", baseline: "0", chooseNewSide: true });
 });
 it("rechecks the real wallet and only completes the $0.46 shortfall plus cushion", async () => {
   m.read.mockResolvedValue({ success: true, data: { usdc: "4.54", sol: "0.02" } });
   view(true, "es", 460_000n);
   fireEvent.click(screen.getByRole("button", { name: "Coinbase test" }));
-  await waitFor(() => expect(m.buy).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ amountUsd: 3 }) })));
+  await waitFor(() => expect(m.buy).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ amountUsd: 3, receiveExact: true }) })));
   expect(peekResumePlay()).toMatchObject({ amount: "5", baseline: "4540000" });
 });
 it("does not add a cushion to vault funding", async () => {
@@ -43,4 +43,5 @@ it("does not add a cushion to vault funding", async () => {
   expect(screen.queryByText(/colchón/)).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Coinbase test" }));
   await waitFor(() => expect(m.buy).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ amountUsd: 5 }) })));
+  expect(m.buy.mock.calls[0]?.[0].data).not.toHaveProperty("receiveExact");
 });

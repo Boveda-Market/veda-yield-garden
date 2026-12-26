@@ -31,7 +31,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
   const t = useT();
   const { lang } = useI18n();
   const playFunding = resumePlay && needMicro != null ? coinbasePlayFunding(needMicro) : null;
-  const playFundingNotice = playFunding && playFunding.buy > 0n ? <p className="text-xs leading-5 text-muted-foreground">{lang === "en" ? `Suggested Coinbase purchase: $${usdc(playFunding.buy)}. Includes a $2 cushion for Coinbase charges, rounded up. Any excess stays in your Wallet; the play amount does not change. Check the final USDC received before paying.` : `Compra sugerida en Coinbase: $${usdc(playFunding.buy)}. Incluye $2 de colchón para los cargos de Coinbase, redondeado hacia arriba. El sobrante queda en Billetera; tu jugada no cambia. Revisa los USDC que recibirás antes de pagar.`}</p> : null;
+  const playFundingNotice = playFunding && playFunding.buy > 0n ? <p className="text-xs leading-5 text-muted-foreground">{lang === "en" ? `Suggested Coinbase purchase: $${usdc(playFunding.buy)}. We ask Coinbase to deliver that full amount in USDC and add its charges on top, so they do not reduce what arrives. Includes a $2 cushion, rounded up; any excess stays in your Wallet and the play amount does not change. Check the USDC you will receive before paying.` : `Compra sugerida en Coinbase: $${usdc(playFunding.buy)}. Le pedimos a Coinbase que te lleguen completos en USDC y que sume sus cargos aparte, para que no reduzcan lo que recibes. Incluye $2 de colchón, redondeado hacia arriba; el sobrante queda en Billetera y tu jugada no cambia. Revisa los USDC que recibirás antes de pagar.`}</p> : null;
   const navigate = useNavigate();
   const [transferring, setTransferring] = useState(false);
   const mountedRef = useRef(true);
@@ -86,7 +86,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
         const missing = fundingTotalMicro != null ? (fundingTotalMicro > before.usdc ? fundingTotalMicro - before.usdc : 0n) : needMicro;
         const buyMicro = resumePlay && missing != null ? coinbasePlayFunding(missing).buy : fundingTotalMicro != null ? depositFunding(fundingTotalMicro, 0n, before.usdc).buy : needMicro;
         if (buyMicro != null && buyMicro > 5_000_000_000n) throw new Error(t("El monto sugerido supera el máximo de Coinbase. Reduce el monto del depósito."));
-        const r = await cbBuy({ data: { wallet: address ?? "", asset: "USDC", origin: window.location.origin, ...(buyMicro && buyMicro > 0n ? { amountUsd: Number(buyMicro) / 1e6 } : {}) } });
+        const r = await cbBuy({ data: { wallet: address ?? "", asset: "USDC", origin: window.location.origin, ...(buyMicro && buyMicro > 0n ? { amountUsd: Number(buyMicro) / 1e6, ...(resumePlay ? { receiveExact: true } : {}) } : {}) } });
         if (!mountedRef.current) return;
         if (!r.success) throw new Error(r.error);
         if (fundingTotalMicro != null && resume && session.userId && !session.externalWallet) rememberCoinbaseDeposit(session.userId, address!, resume.vaultId, resume.amount);

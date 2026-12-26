@@ -63,13 +63,19 @@ export async function coinbaseSellAddresses(privyUserId: string): Promise<string
 }
 
 /** Coinbase Onramp: buy USDC or native SOL straight into the user's own wallet. */
-export async function coinbaseBuyUrl(wallet: string, asset: "USDC" | "BTC" | "TRUMP", clientIp: string | undefined, redirectUrl: string, amountUsd?: number) {
+export async function coinbaseBuyUrl(wallet: string, asset: "USDC" | "BTC" | "TRUMP", clientIp: string | undefined, redirectUrl: string, amountUsd?: number, receiveExact = false) {
   const r = await cdp("POST", "/onramp/v1/token", { addresses: [{ address: wallet, blockchains: ["solana"] }], assets: [asset], ...(clientIp ? { clientIp } : {}) });
   const token = r.token ?? r.data?.token;
   if (typeof token !== "string") throw new Error("Coinbase no respondió. Inténtalo de nuevo.");
   // Always priced in US dollars so a typed "10" means $10, never 10 tokens.
-  const q = new URLSearchParams({ sessionToken: token, defaultAsset: asset, defaultNetwork: "solana", defaultExperience: "buy", fiatCurrency: "USD", presetFiatAmount: String(presetBuyUsd(amountUsd)), redirectUrl });
+  const q = new URLSearchParams({ sessionToken: token, defaultAsset: asset, defaultNetwork: "solana", defaultExperience: "buy", fiatCurrency: "USD", ...buyAmountParam(asset, amountUsd, receiveExact), redirectUrl });
   return `https://pay.coinbase.com/buy/select-asset?${q}`;
+}
+
+/** Dollars the person pays (Coinbase takes its charges out of them), or — only for USDC, where one token is one dollar — the USDC that must arrive, with Coinbase adding its charges on top. */
+export function buyAmountParam(asset: "USDC" | "BTC" | "TRUMP", amountUsd: number | undefined, receiveExact: boolean): { presetCryptoAmount: string } | { presetFiatAmount: string } {
+  const amount = String(presetBuyUsd(amountUsd));
+  return receiveExact && asset === "USDC" && amountUsd ? { presetCryptoAmount: amount } : { presetFiatAmount: amount };
 }
 
 /** Dollars pre-filled in Coinbase: the amount the app calculated, else the new-account minimum ($20). */
