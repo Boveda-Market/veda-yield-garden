@@ -26,7 +26,7 @@ export function ConsultationForm({ web = false }: { web?: boolean }) {
   const mutation = useMutation({ mutationFn: send });
   useEffect(() => setReady(true), []);
   if (mutation.data?.success) return <div role="status" className="rounded-2xl border border-primary/30 bg-primary/5 p-6"><CheckCircle2 className="text-primary" size={28} /><h3 className="mt-4 text-xl font-semibold">{c.success}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{c.successBody}</p></div>;
-  return <form className="space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-7" onChange={() => { setError(""); submissionId.current = ""; }} onSubmit={(event) => {
+  return <form className={web ? "space-y-3 rounded-2xl border border-border bg-card p-4 sm:p-5" : "space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-7"} onChange={() => { setError(""); submissionId.current = ""; }} onSubmit={(event) => {
     event.preventDefault();
     if (mutation.isPending) return;
     const form = new FormData(event.currentTarget);
@@ -35,19 +35,19 @@ export function ConsultationForm({ web = false }: { web?: boolean }) {
     if (!parsed.success) { setError(parsed.error.issues.some((issue) => issue.path[0] === "siteUrl") ? c.invalidSite : c.invalid); return; }
     mutation.mutate({ data: parsed.data }, { onSuccess: (result) => { if (!result.success) setError(result.reason === "wait" ? c.wait : c.unavailable); }, onError: () => setError(c.unavailable) });
   }}>
-    <fieldset disabled={mutation.isPending} className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2"><label className="block text-sm font-medium" htmlFor="consultation-name">{c.name}<Input id="consultation-name" name="name" required minLength={2} maxLength={100} autoComplete="name" className="mt-2 h-11" /></label><label className="block text-sm font-medium" htmlFor="consultation-email">{c.email}<Input id="consultation-email" name="email" type="email" required maxLength={254} autoComplete="email" className="mt-2 h-11" /></label></div>
-      <label className="block text-sm font-medium" htmlFor="consultation-company">{c.company}<Input id="consultation-company" name="company" maxLength={120} autoComplete="organization" className="mt-2 h-11" /></label>
+    <fieldset disabled={mutation.isPending} className={web ? "space-y-3" : "space-y-4"}>
+      <div className={web ? "grid grid-cols-2 items-end gap-3" : "grid gap-4 sm:grid-cols-2"}><label className="block text-sm font-medium" htmlFor="consultation-name">{c.name}<Input id="consultation-name" name="name" required minLength={2} maxLength={100} autoComplete="name" className={web ? "mt-1 h-11" : "mt-2 h-11"} /></label><label className="block text-sm font-medium" htmlFor="consultation-email">{c.email}<Input id="consultation-email" name="email" type="email" required maxLength={254} autoComplete="email" className={web ? "mt-1 h-11" : "mt-2 h-11"} /></label></div>
+      <div className={web ? "grid grid-cols-2 items-end gap-3" : "contents"}><label className="block text-sm font-medium" htmlFor="consultation-company">{c.company}<Input id="consultation-company" name="company" maxLength={120} autoComplete="organization" className={web ? "mt-1 h-11" : "mt-2 h-11"} /></label>
+      {web && <label className="block text-sm font-medium" htmlFor="consultation-site">{c.site}<Input id="consultation-site" name="siteUrl" type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={200} autoComplete="url" placeholder={c.sitePlaceholder} className={web ? "mt-1 h-11" : "mt-2 h-11"} /></label>}</div>
       {web && <>
-        <label className="block text-sm font-medium" htmlFor="consultation-site">{c.site}<Input id="consultation-site" name="siteUrl" type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={200} autoComplete="url" placeholder={c.sitePlaceholder} className="mt-2 h-11" /></label>
-        <fieldset><legend className="text-sm font-medium">{c.goal}</legend><div className="mt-2 flex flex-wrap gap-2">{CONSULTATION_GOALS.map((goal) => <label key={goal} className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-border bg-background px-4 text-sm has-checked:border-primary has-checked:bg-primary/10 has-checked:font-semibold has-focus-visible:ring-2 has-focus-visible:ring-ring"><input type="radio" name="goal" value={goal} className="sr-only" />{c.goals[goal]}</label>)}</div></fieldset>
+        <fieldset><legend className="text-sm font-medium">{c.goal}</legend><div className="mt-1 grid grid-cols-2 gap-1.5">{CONSULTATION_GOALS.map((goal) => <label key={goal} className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-border bg-background px-2 py-1 text-center text-xs leading-4 has-checked:border-primary has-checked:bg-primary/10 has-checked:font-semibold has-focus-visible:ring-2 has-focus-visible:ring-ring"><input type="radio" name="goal" value={goal} className="sr-only" />{c.goals[goal]}</label>)}</div></fieldset>
       </>}
-      <label className="block text-sm font-medium" htmlFor="consultation-message">{web ? c.webMessage : c.message}<Textarea id="consultation-message" name="message" required minLength={10} maxLength={2000} placeholder={web ? c.webPlaceholder : c.placeholder} className="mt-2 min-h-28" /></label>
+      <label className="block text-sm font-medium" htmlFor="consultation-message">{web ? c.webMessage : c.message}<Textarea id="consultation-message" name="message" required minLength={10} maxLength={2000} placeholder={web ? c.webPlaceholder : c.placeholder} className={web ? "mt-1 h-20 min-h-20" : "mt-2 min-h-28"} /></label>
       <div hidden aria-hidden="true"><label htmlFor="consultation-website">Website</label><input id="consultation-website" name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></div>
       <div className="flex items-start gap-3"><input id="consultation-consent" name="consent" type="checkbox" required className="mt-1 h-4 w-4 shrink-0 accent-primary" /><label htmlFor="consultation-consent" className="text-xs leading-5 text-muted-foreground">{c.consent} <Link to={lang === "en" ? "/en/privacy" : "/privacidad"} className="text-foreground underline underline-offset-4">{c.privacy}</Link></label></div>
     </fieldset>
     {error && <p role="alert" className="text-sm leading-5 text-destructive">{error}</p>}
     <Button type="submit" disabled={!ready || mutation.isPending} className="h-12 w-full">{mutation.isPending ? <><LoaderCircle size={16} className="animate-spin" />{c.sending}</> : <>{c.send}<ArrowRight size={16} /></>}</Button>
-    <p className="text-xs leading-5 text-muted-foreground">{c.note}</p>
+    <p className={web ? "text-xs leading-4 text-muted-foreground" : "text-xs leading-5 text-muted-foreground"}>{c.note}</p>
   </form>;
 }
