@@ -25,6 +25,7 @@ export function HomeFooter() {
     <HomeDisclaimers />
     <nav className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-border pt-5">
       <Link to={lang === "en" ? "/en/about" : "/about"}>{t("Sobre Bóveda Market")}</Link>
+      <Link to={lang === "en" ? "/en/litepaper" : "/litepaper"}>Litepaper</Link>
       <Link to={lang === "en" ? "/en/faq" : "/faq"}>{t("Preguntas frecuentes")}</Link>
       <Link to={guidesIndexHref(lang)}>{t("Guías")}</Link>
       <Link to={lang === "en" ? "/en/blog" : "/blog"}>Blog</Link>

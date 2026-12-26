@@ -31,6 +31,7 @@ import { Route as Gta6RouteImport } from './routes/gta6'
 import { Route as InteresCompuestoRouteImport } from './routes/interes-compuesto'
 import { Route as InteresesTuyosRouteImport } from './routes/intereses-tuyos'
 import { Route as InvitaRouteImport } from './routes/invita'
+import { Route as LitepaperRouteImport } from './routes/litepaper'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MercadosRouteImport } from './routes/mercados'
 import { Route as NotificacionesRouteImport } from './routes/notificaciones'
@@ -173,6 +174,7 @@ import { Route as EnFinancialParachuteRouteImport } from './routes/en/financial-
 import { Route as EnGetStartedRouteImport } from './routes/en/get-started'
 import { Route as EnGiftBitcoinRouteImport } from './routes/en/gift-bitcoin'
 import { Route as EnGta6RouteImport } from './routes/en/gta6'
+import { Route as EnLitepaperRouteImport } from './routes/en/litepaper'
 import { Route as EnMakeMoneyRouteImport } from './routes/en/make-money'
 import { Route as EnPrivacyRouteImport } from './routes/en/privacy'
 import { Route as EnPrivateReserveRouteImport } from './routes/en/private-reserve'
@@ -479,6 +481,11 @@ const InteresesTuyosRoute = InteresesTuyosRouteImport.update({
 const InvitaRoute = InvitaRouteImport.update({
   id: '/invita',
   path: '/invita',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LitepaperRoute = LitepaperRouteImport.update({
+  id: '/litepaper',
+  path: '/litepaper',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -1285,6 +1292,11 @@ const EnGiftBitcoinRoute = EnGiftBitcoinRouteImport.update({
 const EnGta6Route = EnGta6RouteImport.update({
   id: '/en/gta6',
   path: '/en/gta6',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnLitepaperRoute = EnLitepaperRouteImport.update({
+  id: '/en/litepaper',
+  path: '/en/litepaper',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnMakeMoneyRoute = EnMakeMoneyRouteImport.update({
@@ -2447,6 +2459,7 @@ export interface FileRoutesByFullPath {
   '/interes-compuesto': typeof InteresCompuestoRoute
   '/intereses-tuyos': typeof InteresesTuyosRoute
   '/invita': typeof InvitaRoute
+  '/litepaper': typeof LitepaperRoute
   '/mcp': typeof McpRoute
   '/mercados': typeof MercadosRoute
   '/notificaciones': typeof NotificacionesRoute
@@ -2587,6 +2600,7 @@ export interface FileRoutesByFullPath {
   '/en/get-started': typeof EnGetStartedRoute
   '/en/gift-bitcoin': typeof EnGiftBitcoinRoute
   '/en/gta6': typeof EnGta6Route
+  '/en/litepaper': typeof EnLitepaperRoute
   '/en/make-money': typeof EnMakeMoneyRoute
   '/en/privacy': typeof EnPrivacyRoute
   '/en/private-reserve': typeof EnPrivateReserveRoute
@@ -2810,6 +2824,7 @@ export interface FileRoutesByTo {
   '/interes-compuesto': typeof InteresCompuestoRoute
   '/intereses-tuyos': typeof InteresesTuyosRoute
   '/invita': typeof InvitaRoute
+  '/litepaper': typeof LitepaperRoute
   '/mcp': typeof McpRoute
   '/mercados': typeof MercadosRoute
   '/notificaciones': typeof NotificacionesRoute
@@ -2950,6 +2965,7 @@ export interface FileRoutesByTo {
   '/en/get-started': typeof EnGetStartedRoute
   '/en/gift-bitcoin': typeof EnGiftBitcoinRoute
   '/en/gta6': typeof EnGta6Route
+  '/en/litepaper': typeof EnLitepaperRoute
   '/en/make-money': typeof EnMakeMoneyRoute
   '/en/privacy': typeof EnPrivacyRoute
   '/en/private-reserve': typeof EnPrivateReserveRoute
@@ -3174,6 +3190,7 @@ export interface FileRoutesById {
   '/interes-compuesto': typeof InteresCompuestoRoute
   '/intereses-tuyos': typeof InteresesTuyosRoute
   '/invita': typeof InvitaRoute
+  '/litepaper': typeof LitepaperRoute
   '/mcp': typeof McpRoute
   '/mercados': typeof MercadosRoute
   '/notificaciones': typeof NotificacionesRoute
@@ -3314,6 +3331,7 @@ export interface FileRoutesById {
   '/en/get-started': typeof EnGetStartedRoute
   '/en/gift-bitcoin': typeof EnGiftBitcoinRoute
   '/en/gta6': typeof EnGta6Route
+  '/en/litepaper': typeof EnLitepaperRoute
   '/en/make-money': typeof EnMakeMoneyRoute
   '/en/privacy': typeof EnPrivacyRoute
   '/en/private-reserve': typeof EnPrivateReserveRoute
@@ -3539,6 +3557,7 @@ export interface FileRouteTypes {
     | '/interes-compuesto'
     | '/intereses-tuyos'
     | '/invita'
+    | '/litepaper'
     | '/mcp'
     | '/mercados'
     | '/notificaciones'
@@ -3679,6 +3698,7 @@ export interface FileRouteTypes {
     | '/en/get-started'
     | '/en/gift-bitcoin'
     | '/en/gta6'
+    | '/en/litepaper'
     | '/en/make-money'
     | '/en/privacy'
     | '/en/private-reserve'
@@ -3902,6 +3922,7 @@ export interface FileRouteTypes {
     | '/interes-compuesto'
     | '/intereses-tuyos'
     | '/invita'
+    | '/litepaper'
     | '/mcp'
     | '/mercados'
     | '/notificaciones'
@@ -4042,6 +4063,7 @@ export interface FileRouteTypes {
     | '/en/get-started'
     | '/en/gift-bitcoin'
     | '/en/gta6'
+    | '/en/litepaper'
     | '/en/make-money'
     | '/en/privacy'
     | '/en/private-reserve'
@@ -4265,6 +4287,7 @@ export interface FileRouteTypes {
     | '/interes-compuesto'
     | '/intereses-tuyos'
     | '/invita'
+    | '/litepaper'
     | '/mcp'
     | '/mercados'
     | '/notificaciones'
@@ -4405,6 +4428,7 @@ export interface FileRouteTypes {
     | '/en/get-started'
     | '/en/gift-bitcoin'
     | '/en/gta6'
+    | '/en/litepaper'
     | '/en/make-money'
     | '/en/privacy'
     | '/en/private-reserve'
@@ -4629,6 +4653,7 @@ export interface RootRouteChildren {
   InteresCompuestoRoute: typeof InteresCompuestoRoute
   InteresesTuyosRoute: typeof InteresesTuyosRoute
   InvitaRoute: typeof InvitaRoute
+  LitepaperRoute: typeof LitepaperRoute
   McpRoute: typeof McpRoute
   MercadosRoute: typeof MercadosRoute
   NotificacionesRoute: typeof NotificacionesRoute
@@ -4769,6 +4794,7 @@ export interface RootRouteChildren {
   EnGetStartedRoute: typeof EnGetStartedRoute
   EnGiftBitcoinRoute: typeof EnGiftBitcoinRoute
   EnGta6Route: typeof EnGta6Route
+  EnLitepaperRoute: typeof EnLitepaperRoute
   EnMakeMoneyRoute: typeof EnMakeMoneyRoute
   EnPrivacyRoute: typeof EnPrivacyRoute
   EnPrivateReserveRoute: typeof EnPrivateReserveRoute
@@ -5124,6 +5150,13 @@ declare module '@tanstack/react-router' {
       path: '/invita'
       fullPath: '/invita'
       preLoaderRoute: typeof InvitaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/litepaper': {
+      id: '/litepaper'
+      path: '/litepaper'
+      fullPath: '/litepaper'
+      preLoaderRoute: typeof LitepaperRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -6118,6 +6151,13 @@ declare module '@tanstack/react-router' {
       path: '/en/gta6'
       fullPath: '/en/gta6'
       preLoaderRoute: typeof EnGta6RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/litepaper': {
+      id: '/en/litepaper'
+      path: '/en/litepaper'
+      fullPath: '/en/litepaper'
+      preLoaderRoute: typeof EnLitepaperRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/make-money': {
@@ -7525,6 +7565,7 @@ const rootRouteChildren: RootRouteChildren = {
   InteresCompuestoRoute: InteresCompuestoRoute,
   InteresesTuyosRoute: InteresesTuyosRoute,
   InvitaRoute: InvitaRoute,
+  LitepaperRoute: LitepaperRoute,
   McpRoute: McpRoute,
   MercadosRoute: MercadosRoute,
   NotificacionesRoute: NotificacionesRoute,
@@ -7726,6 +7767,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnGetStartedRoute: EnGetStartedRoute,
   EnGiftBitcoinRoute: EnGiftBitcoinRoute,
   EnGta6Route: EnGta6Route,
+  EnLitepaperRoute: EnLitepaperRoute,
   EnMakeMoneyRoute: EnMakeMoneyRoute,
   EnPrivacyRoute: EnPrivacyRoute,
   EnPrivateReserveRoute: EnPrivateReserveRoute,

@@ -1,3 +1,7 @@
+## Litepaper público y hoja de ruta
+- [x] Documento ejecutivo ES/EN con comisiones, límites, riesgos y roadmap propuesto sin fechas.
+- [x] Ocho vistas ES/EN, celular/escritorio y Día/Noche: documento, navegación interna, metadatos, tarifas y enlaces desde / y /en comprobados. Compilación correcta.
+
 ## Optimizar Regala Bitcoin
 - [x] Investigar palabras clave y competencia con Semrush US; distinguir intención de tarjetas para comercios.
 - [x] Portada dedicada ES/EN, beneficios, tres pasos, preguntas y metadatos; acceso privado conservado.
