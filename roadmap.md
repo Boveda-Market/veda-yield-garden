@@ -1,3 +1,7 @@
+## Tarjetas y acceso a Bitcoin de Coinbase
+- [x] Tarjetas naranja Bitcoin en Paracaídas y Alcancía ES/EN, enlaces comprobados en 16 vistas.
+- [x] Los dos botones «Abrir Bóveda Market» de / y /en llevan a la carta Bitcoin de Coinbase; navegación comprobada en ocho vistas ES/EN, celular/escritorio y Día/Noche.
+
 ## Portada global y consultoría
 - [x] Reemplazar / y /en por la portada institucional, conservar cartas Bitcoin y Doble o Nada.
 - [x] Formulario corto ES/EN con validación, consentimiento y envío privado al correo de consultoría.

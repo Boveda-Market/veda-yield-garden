@@ -8,7 +8,7 @@ import { useI18n } from "@/lib/i18n";
 export type ReservePage = "parachute" | "piggy";
 const COMMON = {
   es: {
-    open: "Abrir Bóveda Market", consult: "Evaluar mi reserva", notice: "Aviso importante",
+    bitcoin: "Explorar Bitcoin de Coinbase", open: "Abrir Bóveda Market", consult: "Evaluar mi reserva", notice: "Aviso importante",
     opening: "Una reserva en dólares digitales (USDC) o activos digitales complementa tu flujo de caja; no sustituye una estrategia financiera, no evita pérdidas ni garantiza resultados. Es un colchón separado fuera de la banca tradicional cuyo control y seguridad dependen de resguardar y no compartir tus llaves privadas.",
     transparency: "Transparencia ante todo",
     closing: "Bóveda Market no custodia tus fondos. Bóveda Strategic Solutions ofrece consultoría tecnológica, no asesoría financiera, legal o fiscal. Una reserva digital no es una cuenta de ahorro bancaria ni tiene seguro de depósitos. USDC y otros activos digitales tienen riesgos de mercado, de emisor y de operación, incluidas restricciones del emisor. Guarda tus llaves privadas fuera de línea y nunca las compartas: esto es esencial, pero no elimina fallos tecnológicos, estafas ni otros riesgos. Evalúa cada decisión según la realidad de tu negocio.",
@@ -21,7 +21,7 @@ const COMMON = {
     scope: "Consultoría tecnológica · alcance acordado por proyecto", faq: "Preguntas antes de empezar", related: "Otra forma de entender tu reserva", learn: "Entender USDC", keys: "Entender la autocustodia", home: "Ver la portada global",
   },
   en: {
-    open: "Open Boveda Market", consult: "Evaluate my reserve", notice: "Important notice",
+    bitcoin: "Explore Coinbase Bitcoin", open: "Open Boveda Market", consult: "Evaluate my reserve", notice: "Important notice",
     opening: "A reserve in digital dollars (USDC) or digital assets complements your cash flow; it does not replace a financial strategy, prevent losses or guarantee results. It is a separate cushion outside traditional banking whose control and security depend on keeping your private keys safe and never sharing them.",
     transparency: "Transparency first",
     closing: "Bóveda Market does not custody your funds. Bóveda Strategic Solutions provides technology consulting, not financial, legal or tax advice. A digital reserve is not a bank savings account and has no deposit insurance. USDC and other digital assets carry market, issuer and operational risks, including issuer restrictions. Keep your private keys offline and never share them: this is essential, but does not eliminate technology failures, scams or other risks. Evaluate every decision against the reality of your business.",
@@ -75,6 +75,7 @@ export function BusinessReserveHome({ page }: { page: ReservePage }) {
   const p = PAGES[page][lang];
   const Icon = page === "parachute" ? Umbrella : PiggyBank;
   const en = lang === "en";
+  const bitcoinPath = en ? "/en/coinbase-bitcoin" : "/bitcoin-coinbase";
   const otherPath = page === "parachute" ? (en ? "/paracaidas-financiero" : "/en/financial-parachute") : (en ? "/alcancia-digital" : "/en/digital-piggy-bank");
   return <div className="reserve-sales min-h-screen bg-background text-foreground">
     <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 pb-5 pt-14 sm:px-8 sm:pb-8 sm:pt-16">
@@ -90,18 +91,21 @@ export function BusinessReserveHome({ page }: { page: ReservePage }) {
           <div className="mt-5 grid gap-3 sm:flex sm:flex-wrap"><Button asChild className="h-12"><Link to={en ? "/en" : "/"} hash="consultoria">{c.consult}<ArrowRight size={16} /></Link></Button><Button asChild variant="outline" className="h-12"><Link to="/wallet">{c.open}</Link></Button></div>
           <aside aria-label={c.notice} className="mt-5 border-l-2 border-border pl-3 text-xs leading-5 text-muted-foreground"><p className="font-semibold text-foreground">{c.notice}</p><p className="mt-1">{c.opening}</p></aside>
         </div>
-        <figure className="reserve-panel self-center rounded-[2rem] border border-border p-5 sm:p-8">
+        <Link to={bitcoinPath} aria-label={c.bitcoin} className="block self-center rounded-[2rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+        <figure className="reserve-panel rounded-[2rem] border border-border p-5 sm:p-8">
           <div className="flex items-center justify-between gap-4 border-b border-border pb-4"><p className="text-[10px] font-semibold tracking-[0.16em] text-muted-foreground">{c.diagram}</p><Icon size={28} className="shrink-0 text-primary" aria-hidden /></div>
           <div className="mt-6 rounded-2xl border border-border bg-card/60 p-5"><Wallet size={22} className="text-muted-foreground" aria-hidden /><h2 className="mt-3 text-lg font-semibold">{c.operating}</h2><p className="mt-2 text-xs leading-5 text-muted-foreground">{c.operatingBody}</p></div>
           <div className="mx-6 my-5 border-t border-dashed border-border" />
           <div className="rounded-2xl border border-primary/40 bg-primary/10 p-5"><Icon size={28} className="text-primary" aria-hidden /><h2 className="mt-3 text-lg font-semibold">{c.reserve}</h2><p className="mt-2 text-xs leading-5 text-muted-foreground">{c.reserveBody}</p></div>
           <figcaption className="mt-5 text-xs leading-5 text-muted-foreground">{c.diagramNote}</figcaption>
+        <span className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary">{c.bitcoin}<ArrowRight size={16} /></span>
         </figure>
+        </Link>
       </section>
       <section className="border-t border-border py-10 sm:py-16"><p className="text-[10px] font-semibold tracking-[0.18em] text-primary">{p.benefitLabel}</p><h2 className="mt-3 max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-4xl">{p.benefitTitle}</h2><div className="mt-7 grid gap-6 md:grid-cols-3">{p.benefits.map(([title, body], i) => <article key={title} className={`rounded-2xl border p-5 ${i === 2 ? "border-primary/35 bg-primary/5" : "border-border bg-card"}`}><span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/10 text-primary"><CircleCheck size={22} aria-hidden /></span><h3 className="mt-3 text-lg font-semibold">{title}</h3><p className="mt-3 text-sm leading-6 text-muted-foreground">{body}</p></article>)}</div></section>
       <section className="grid gap-7 border-y border-border py-10 sm:py-14 md:grid-cols-2"><div><h2 className="font-display text-2xl font-bold">{c.separation}</h2><p className="mt-4 text-sm leading-7 text-muted-foreground">{c.separationBody}</p></div><div><h2 className="font-display text-2xl font-bold">{c.dollars}</h2><p className="mt-4 text-sm leading-7 text-muted-foreground">{c.dollarsBody}</p><Link to={en ? "/en/guides/what-is-usdc" : "/guias/que-es-usdc"} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">{c.learn}<ArrowRight size={16} /></Link></div></section>
       <section className="border-t border-border py-10 sm:py-16"><p className="text-[10px] font-semibold tracking-[0.18em] text-primary">{c.stepsLabel}</p><h2 className="mt-3 font-display text-3xl font-bold tracking-tight">{c.stepsTitle}</h2><ol className="mt-7 grid gap-6 md:grid-cols-3">{c.steps.map(([title, body], i) => <li key={title} className="flex gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span><div><h3 className="text-lg font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p></div></li>)}</ol></section>
-      <section className="reserve-panel rounded-[2rem] border border-border px-5 py-8 text-center sm:px-9 sm:py-12"><h2 className="font-display text-3xl font-bold tracking-tight">{c.ctaTitle}</h2><p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">{c.ctaBody}</p><Button asChild className="mt-5 h-12 w-full sm:w-auto sm:min-w-64"><Link to={en ? "/en" : "/"} hash="consultoria">{c.consult}<ArrowRight size={16} /></Link></Button><p className="mt-3 text-xs text-muted-foreground">{c.scope}</p></section>
+      <section className="reserve-panel rounded-[2rem] border border-border px-5 py-8 text-center sm:px-9 sm:py-12"><h2 className="font-display text-3xl font-bold tracking-tight">{c.ctaTitle}</h2><p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">{c.ctaBody}</p><Button asChild className="mt-5 h-12 w-full sm:w-auto sm:min-w-64"><Link to={bitcoinPath}>{c.bitcoin}<ArrowRight size={16} /></Link></Button><p className="mt-3 text-xs text-muted-foreground">{c.scope}</p></section>
       <section className="py-10 sm:py-14"><h2 className="font-display text-2xl font-bold">{c.faq}</h2><div className="mt-4">{p.faqs.map(([question, answer]) => <details key={question} className="border-b border-border"><summary className="cursor-pointer py-4 text-sm font-semibold">{question}</summary><p className="max-w-3xl pb-5 text-sm leading-7 text-muted-foreground">{answer}</p></details>)}</div></section>
       <nav aria-label={c.related} className="flex flex-col gap-1 border-t border-border py-5 sm:flex-row sm:flex-wrap sm:gap-x-6">
         <Link to={page === "parachute" ? (en ? "/en/digital-piggy-bank" : "/alcancia-digital") : (en ? "/en/financial-parachute" : "/paracaidas-financiero")} className="inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4">{page === "parachute" ? (en ? "Digital piggy bank" : "Alcancía digital") : (en ? "Financial parachute" : "Paracaídas financiero")}<ArrowRight size={16} /></Link>

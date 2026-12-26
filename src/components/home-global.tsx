@@ -51,14 +51,14 @@ export function GlobalHome() {
   return <div className="min-h-screen bg-background text-foreground">
     <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 pb-5 pt-14 sm:px-8 sm:pb-8 sm:pt-16">
       <Link to={lang === "en" ? "/en" : "/"} aria-label={lang === "en" ? "Bóveda Market — Home" : "Bóveda Market — Inicio"}><BrandLogo size="sm" /></Link>
-      <Link to="/wallet" className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold sm:text-sm">{c.open}<ArrowRight size={16} /></Link>
+      <Link to={lang === "en" ? "/en/coinbase-bitcoin" : "/bitcoin-coinbase"} className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold sm:text-sm">{c.open}<ArrowRight size={16} /></Link>
     </header>
     <main className="mx-auto max-w-6xl px-5 sm:px-8">
       <section className="grid items-center gap-8 border-y border-border py-8 sm:gap-12 sm:py-14 lg:grid-cols-[1.15fr_1fr]">
         <div><p className="text-[10px] font-semibold tracking-[0.2em] text-muted-foreground sm:text-xs">{c.label}</p>
           <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.12] tracking-tight sm:text-6xl">{c.title}<span className="mt-1 block text-primary">{c.emphasis}</span></h1>
           <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground sm:text-lg sm:leading-8">{c.intro}</p>
-          <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap"><Button asChild className="h-12"><Link to="/wallet">{c.open}<ArrowRight size={16} /></Link></Button><Button asChild variant="outline" className="h-12"><a href="#consultoria">{c.consult}<ArrowDown size={16} /></a></Button></div>
+          <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap"><Button asChild className="h-12"><Link to={lang === "en" ? "/en/coinbase-bitcoin" : "/bitcoin-coinbase"}>{c.open}<ArrowRight size={16} /></Link></Button><Button asChild variant="outline" className="h-12"><a href="#consultoria">{c.consult}<ArrowDown size={16} /></a></Button></div>
         </div>
         <div aria-label={c.architecture} className="rounded-2xl border border-border bg-card p-5 sm:p-7">
           <div className="flex items-center justify-between border-b border-border pb-4"><p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{c.architecture}</p><Blocks size={20} className="text-primary" /></div>
