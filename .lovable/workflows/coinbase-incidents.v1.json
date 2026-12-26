@@ -22,22 +22,7 @@
     ],
     "type": "object"
   },
-  "triggers": [
-    {
-      "id": "coinbase-incidents",
-      "schedule": {
-        "cadence": {
-          "minutes": {
-            "interval": 5
-          }
-        },
-        "timeZone": "UTC",
-        "enabled": true,
-        "overlapPolicy": "skip",
-        "input": {}
-      }
-    }
-  ],
+  "triggers": [],
   "graph": {
     "source": "inferred",
     "scope": "handler",
