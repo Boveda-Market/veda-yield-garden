@@ -1,7 +1,7 @@
 import { IncomingFunds } from "./incoming-funds";
 import { balanceRefresh } from "@/lib/balance-refresh";
 import { useNavigate } from "@tanstack/react-router";
-import { useT } from "@/lib/i18n";
+import { useI18n, useT } from "@/lib/i18n";
 import { CARD_MIN_USD } from "@/lib/onboarding";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -21,7 +21,7 @@ import { FIRST_FUND_METHOD_STEPS } from "@/lib/sofia-guide";
 import { readWalletJourney } from "@/lib/wallet-journey";
 import { MoneygramCash, useMoneygramAccess } from "@/components/moneygram-cash";
 import { navigateToCoinbase } from "@/lib/coinbase-navigation";
-import { depositFunding, rememberCoinbaseDeposit } from "@/lib/deposit-funding";
+import { coinbasePlayFunding, depositFunding, rememberCoinbaseDeposit } from "@/lib/deposit-funding";
 
 type Receipt = { added: bigint; total: bigint };
 const usdc = (v: bigint) => (Number(v) / 1e6).toFixed(2);
@@ -29,6 +29,9 @@ const usdc = (v: bigint) => (Number(v) / 1e6).toFixed(2);
 /** One "Add funds" button: users with network reserve buy USDC directly; others get the starter card purchase (auto-activated by StartGuide). */
 export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, resume, resumePlay, label, onFinished, disabled = false, coinbaseOnly = false }: { coinbaseOnly?: boolean; disabled?: boolean; onFinished?: () => void; label?: string; resume?: Omit<ResumeDeposit, "at" | "baseline">; resumePlay?: Omit<ResumePlay, "at" | "baseline">; className?: string; only?: "SOL" | "USDC"; auto?: number; hot?: boolean; needMicro?: bigint | undefined; fundingTotalMicro?: bigint | undefined }) {
   const t = useT();
+  const { lang } = useI18n();
+  const playFunding = resumePlay && needMicro != null ? coinbasePlayFunding(needMicro) : null;
+  const playFundingNotice = playFunding && playFunding.buy > 0n ? <p className="text-xs leading-5 text-muted-foreground">{lang === "en" ? `Suggested Coinbase purchase: $${usdc(playFunding.buy)}. Includes a $2 cushion for Coinbase charges, rounded up. Any excess stays in your Wallet; the play amount does not change. Check the final USDC received before paying.` : `Compra sugerida en Coinbase: $${usdc(playFunding.buy)}. Incluye $2 de colchón para los cargos de Coinbase, redondeado hacia arriba. El sobrante queda en Billetera; tu jugada no cambia. Revisa los USDC que recibirás antes de pagar.`}</p> : null;
   const navigate = useNavigate();
   const [transferring, setTransferring] = useState(false);
   const mountedRef = useRef(true);
@@ -80,7 +83,8 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
         if (resume) saveResumeDeposit({ ...resume, baseline: before.usdc.toString() });
         if (resumePlay) saveResumePlay({ ...resumePlay, baseline: before.usdc.toString() });
         // Always USDC in US dollars (never SOL); the network reserve refills from USDC.
-        const buyMicro = fundingTotalMicro != null ? (coinbaseOnly ? (fundingTotalMicro > before.usdc ? fundingTotalMicro - before.usdc : 0n) : depositFunding(fundingTotalMicro, 0n, before.usdc).buy) : needMicro;
+        const missing = fundingTotalMicro != null ? (fundingTotalMicro > before.usdc ? fundingTotalMicro - before.usdc : 0n) : needMicro;
+        const buyMicro = resumePlay && missing != null ? coinbasePlayFunding(missing).buy : fundingTotalMicro != null ? depositFunding(fundingTotalMicro, 0n, before.usdc).buy : needMicro;
         if (buyMicro != null && buyMicro > 5_000_000_000n) throw new Error(t("El monto sugerido supera el máximo de Coinbase. Reduce el monto del depósito."));
         const r = await cbBuy({ data: { wallet: address ?? "", asset: "USDC", origin: window.location.origin, ...(buyMicro && buyMicro > 0n ? { amountUsd: Number(buyMicro) / 1e6 } : {}) } });
         if (!mountedRef.current) return;
@@ -108,12 +112,14 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
   }
 
   return <div className={className}>
+    {coinbaseOnly && playFundingNotice}
     {auto ? (waiting || opening) && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 size={16} className="animate-spin" />{t(opening ? "Abriendo Coinbase…" : "Esperando tus USDC…")}</p> : <div className="flex flex-wrap gap-2">
       <Button onClick={() => void add()} disabled={waiting || opening || disabled} className={hot ? "hot-cta w-full font-bold text-hot-surface" : undefined}>{waiting || opening ? <Loader2 size={16} className="animate-spin" /> : <CreditCard size={16} />}{opening ? t("Abriendo Coinbase…") : waiting ? t("Esperando tus USDC…") : (label ?? t("Depositar USDC"))}</Button>
     </div>}
     <Dialog open={choosing} onOpenChange={(v) => { if (!incomingBusy) setChoosing(v); }}><ActionSheetContent closeLabel={t("Cerrar")}>
       <SofiaGuide reserveClose steps={FIRST_FUND_METHOD_STEPS} stage="funding-method" autoStart={resume?.vaultId === "btc" && readWalletJourney() === "deposit"} blocked={transferring || incomingBusy || waiting}>
       <DialogHeader><div className="flex items-center gap-1">{cashIn && <Button size="icon" variant="ghost" aria-label={t("Cambiar método de depósito")} className="-ml-2 size-8 shrink-0" onClick={() => { setCashIn(false); }}><ArrowLeft size={18} /></Button>}<DialogTitle>{t("Depositar USDC")}</DialogTitle></div><DialogDescription>{t("Compra USDC o transfiérelos desde otra app.")}</DialogDescription></DialogHeader>
+      {!transferring && !cashIn && playFundingNotice}
       {cashIn ? <MoneygramCash wallet={address} flow="cash-in" onBusyChange={setIncomingBusy} onClose={() => { setIncomingBusy(false); setCashIn(false); setChoosing(false); void queryClient.invalidateQueries(); }} /> : transferring ? <IncomingFunds onClose={finishTransfer} onStart={rememberTransfer} onBusy={setIncomingBusy} onBackToOptions={() => { setIncomingBusy(false); setTransferring(false); }} {...(resume || resumePlay ? { onContinue: finishTransfer } : {})} {...(needMicro ? { initialAmount: (Number(needMicro) / 1e6).toFixed(2) } : {})} /> : <div className="grid gap-3">
         <Button data-sofia="first-funding" variant="outline" type="button" onClick={() => void pay("coinbase")} className="h-auto whitespace-normal flex items-start gap-3 rounded-xl border-2 border-primary bg-primary/10 p-4 text-left transition-colors hover:bg-primary/20">
           <img src="/brands/coinbase.svg" alt="" width={32} height={32} className="h-8 w-8 rounded-md" />

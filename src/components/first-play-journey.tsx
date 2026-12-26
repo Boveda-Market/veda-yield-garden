@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useNavigate } from "@tanstack/react-router";
@@ -56,16 +56,16 @@ export function FirstPlayJourney({ side, round, fresh, onClose, initialAmount = 
 }
 
 /** Resumed only with a verified session, never from a browser draft alone. */
-export function FirstPlayFunding({ draft }: { draft: ResumePlay }) {
+export function FirstPlayFunding({ draft, returned = false, onClose }: { draft: ResumePlay; returned?: boolean; onClose?: () => void }) {
   const session = useBovedaSession(); const { lang } = useI18n(); const en = lang === "en";
   const navigate = useNavigate(); const read = useServerFn(getRealWallet); const reserve = useServerFn(prepareGasRefill);
   const wallet = session.walletAddress;
-  const balance = useQuery({ queryKey: ["first-play-funds", wallet], enabled: session.authenticated && !!wallet, refetchInterval: 5000, retry: 2, queryFn: async () => {
+  const balance = useQuery({ queryKey: ["first-play-funds", wallet, returned ? draft.at : "initial"], enabled: session.authenticated && !!wallet, refetchInterval: 5000, retry: 2, queryFn: async () => {
     const r = await read({ data: { wallet: wallet! } });
     if (!r.success) throw new Error("balance unavailable");
     const value = decimalToUnits(r.data.usdc, 6); if (value == null) throw new Error("balance unavailable"); return value;
   } });
-  const charge = useQuery({ queryKey: ["first-play-reserve", wallet], enabled: session.authenticated && !!wallet, refetchInterval: 20000, retry: 2, queryFn: async () => {
+  const charge = useQuery({ queryKey: ["first-play-reserve", wallet, returned ? draft.at : "initial"], enabled: session.authenticated && !!wallet, refetchInterval: 20000, retry: 2, queryFn: async () => {
     const r = await reserve({ data: { wallet: wallet!, activation: true, quoteOnly: true, play: true } });
     if (r.success) return BigInt(r.chargeMicro);
     if (r.ready) return 0n; throw new Error("reserve unavailable");
@@ -74,16 +74,20 @@ export function FirstPlayFunding({ draft }: { draft: ResumePlay }) {
   const valid = stake != null && stake >= 5_000_000n && stake <= 250_000_000n;
   const total = valid && charge.data != null ? stake + charge.data : null;
   const missing = total != null && balance.data != null ? (total > balance.data ? total - balance.data : 0n) : null;
-  const close = () => { clearPendingPlay(); clearResumePlay(); void navigate({ to: "/mercados", replace: true }); };
-  const choose = () => { if (missing !== 0n) return; savePendingPlay({ market: draft.market, window: draft.window, side: draft.side, amount: draft.amount, followLiveRound: true, chooseNewSide: true }); void navigate({ to: "/mercados", replace: true }); };
+  const close = () => { clearPendingPlay(); clearResumePlay(); if (onClose) onClose(); else void navigate({ to: "/mercados", replace: true }); };
+  const choose = () => { if (missing !== 0n) return; clearPendingPlay(); clearResumePlay(); savePendingPlay({ market: draft.market, window: draft.window, side: draft.side, amount: draft.amount, followLiveRound: true, chooseNewSide: returned ? draft.chooseNewSide === true : true }); void navigate({ to: "/mercados", replace: true }); };
+  const continued = useRef(false);
+  useEffect(() => { if (returned && missing === 0n && !balance.isFetching && !charge.isFetching && !continued.current) { continued.current = true; choose(); } }, [returned, missing, balance.isFetching, charge.isFetching]); // eslint-disable-line react-hooks/exhaustive-deps
+  const arrived = returned && balance.data != null ? balance.data - BigInt(draft.baseline ?? "0") : null;
   return <Dialog open onOpenChange={(open) => { if (!open) close(); }}><ActionSheetContent centered className="w-[calc(100%-2rem)]" closeLabel={en ? "Close" : "Cerrar"} onOpenAutoFocus={(e) => e.preventDefault()}>
-    <SofiaHeading en={en} /><DialogTitle className="pr-8 text-xl">{en ? "Your account is ready" : "Tu cuenta está lista"}</DialogTitle>
+    <SofiaHeading en={en} /><DialogTitle className="pr-8 text-xl">{returned ? (en ? "Let's complete your play funds" : "Completemos los fondos de tu jugada") : (en ? "Your account is ready" : "Tu cuenta está lista")}</DialogTitle>
     <DialogDescription>{en ? "We'll keep your amount. After adding funds, choose a new Up or Down play in the current round." : "Conservaremos tu monto. Después de añadir fondos, escoge una jugada nueva de Sube o Baja en la ronda actual."}</DialogDescription>
     <div className="flex justify-between text-sm"><span>{en ? "Play amount" : "Monto de la jugada"}</span><strong>${draft.amount}</strong></div>
+    {returned && balance.data != null && <div role="status" className="rounded-xl bg-muted p-3 text-sm">{en ? `Received: $${(Number(arrived != null && arrived > 0n ? arrived : 0n) / 1e6).toFixed(2)} · Available: $${(Number(balance.data) / 1e6).toFixed(2)}` : `Recibiste: $${(Number(arrived != null && arrived > 0n ? arrived : 0n) / 1e6).toFixed(2)} · Disponible: $${(Number(balance.data) / 1e6).toFixed(2)}`}{missing != null && missing > 0n && <p className="mt-1 font-semibold">{en ? `You need $${(Number(missing) / 1e6).toFixed(2)} more for your play and any required reserve.` : `Te faltan $${(Number(missing) / 1e6).toFixed(2)} para tu jugada y la reserva que haga falta.`}</p>}</div>}
     {missing == null ? <><MarketWait text={!wallet ? "Preparando tu billetera…" : "Preparando fondos…"} />{(balance.isError || charge.isError) && <Button variant="outline" onClick={() => { void balance.refetch(); void charge.refetch(); }}>{en ? "Try again" : "Volver a intentar"}</Button>}</> : missing > 0n ? <>
       {charge.data != null && charge.data > 0n && <div className="flex justify-between text-sm"><span>{en ? "Operations reserve" : "Reserva de operaciones"}</span><span>${(Number(charge.data) / 1e6).toFixed(2)}</span></div>}
       <div className="rounded-xl bg-muted p-3 text-sm">{en ? "USDC to buy" : "USDC por comprar"}: <strong>${(Number(missing) / 1e6).toFixed(2)}</strong></div>
-      <BuyUsdc coinbaseOnly label={en ? "Buy USDC with Coinbase" : "Comprar USDC con Coinbase"} needMicro={missing} fundingTotalMicro={total!} resumePlay={{ market: draft.market, window: draft.window, side: draft.side, amount: draft.amount, followLiveRound: true, chooseNewSide: true }} />
+      <BuyUsdc coinbaseOnly label={en ? "Buy USDC with Coinbase" : "Comprar USDC con Coinbase"} needMicro={missing} fundingTotalMicro={total!} resumePlay={{ market: draft.market, window: draft.window, side: draft.side, amount: draft.amount, followLiveRound: true, chooseNewSide: returned ? draft.chooseNewSide === true : true }} />
     </> : <Button className="min-h-11 w-full" onClick={choose}>{en ? "Choose my play" : "Escoger mi jugada"}</Button>}
   </ActionSheetContent></Dialog>;
 }

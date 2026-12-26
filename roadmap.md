@@ -1,3 +1,9 @@
+## Coinbase para Doble o Nada
+- [x] Sumar colchón visible de $2 solo a compras para jugadas y conservar mínimo $5.
+- [x] Verificar saldo y reserva con lecturas frescas al regresar; conservar monto y permitir completar faltantes.
+- [x] 91 pruebas aprobadas: cálculo, compra, retorno suficiente/insuficiente y reservas; entrada pública con Sofía comprobada ES/EN en 393/1280 px. Compilación correcta; revisión sin hallazgos críticos o altos.
+- [ ] Compra y regreso reales con sesión del usuario: requieren su autorización; no se ejecutaron compras ni firmas.
+
 ## Organización del área de Guías
 - [x] Agrupar el índice ES/EN por objetivo en seis paneles compactos, con Empieza aquí abierto; conservar búsqueda y todos los enlaces.
 - [x] Ocho vistas ES/EN en 393/1280 px y Día/Noche comprobadas: apertura/cierre, 31 enlaces únicos conservados, búsqueda, estado sin resultados y navegación a la guía. Cuatro pruebas de búsqueda aprobadas; compilación correcta.

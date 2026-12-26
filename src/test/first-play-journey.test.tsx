@@ -7,6 +7,7 @@ import type { ResumePlay } from "@/lib/resume-deposit";
 import type { ReactNode } from "react";
 
 const mock = vi.hoisted(() => ({ session: {} as BovedaSession, read: vi.fn(), reserve: vi.fn(), navigate: vi.fn(), buy: vi.fn(), request: vi.fn() }));
+vi.mock("@/lib/token-transfer.functions", () => ({ prepareTokenTransfer: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => mock.navigate }));
 vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => mock.session }));
@@ -16,9 +17,12 @@ vi.mock("@/components/login-nudge", () => ({ LoginSheet: () => <div role="dialog
 vi.mock("@/components/buy-usdc", () => ({ BuyUsdc: (props: { label: string }) => <button onClick={() => mock.buy(props)}>{props.label}</button> }));
 vi.mock("@/lib/solana.functions", () => ({ getRealWallet: mock.read }));
 vi.mock("@/lib/gas-refill.functions", () => ({ prepareGasRefill: mock.reserve }));
+vi.mock("@/components/deposit-simulation", () => ({ DepositSimulation: () => null }));
+vi.mock("@/components/strategy-deposit", () => ({ StrategyDeposit: () => null }));
 import { FirstPlayJourney, FirstPlayFunding } from "@/components/first-play-journey";
+import { ResumeDepositHost } from "@/components/resume-deposit-host";
 import { LanguageProvider } from "@/lib/i18n";
-import { peekPendingPlay } from "@/lib/resume-deposit";
+import { peekPendingPlay, peekResumePlay, saveResumePlay } from "@/lib/resume-deposit";
 
 const round = (): LiveRound => ({ marketId: "POLY-1", downMarketId: "POLY-2", eventId: "BTC", asset: "BTC", window: "5m", openTime: Date.now() / 1000 - 20, closeTime: Date.now() / 1000 + 200, upPrice: .4, downPrice: .6, volume: 0 });
 const draft: ResumePlay = { market: "BTC", window: "5m", side: "up", amount: "20", entryJourney: true, chooseNewSide: true, at: Date.now() };
@@ -32,6 +36,45 @@ beforeEach(() => {
 afterEach(() => { cleanup(); clients.splice(0).forEach((client) => client.clear()); });
 
 describe("guided first play", () => {
+  it("the actual wallet return host checks partial Coinbase funds without waiting for vaults", async () => {
+    saveResumePlay({ ...draft, amount: "5", baseline: "0", entryJourney: false });
+    mock.read.mockResolvedValue({ success: true, data: { usdc: "4.54" } });
+    mock.reserve.mockResolvedValue({ success: false, ready: true });
+    view(<ResumeDepositHost wallet="wallet" usdc={4_540_000n} checkedAt={1} positionsComplete={false} onClose={vi.fn()} idle={<p>Loose activation</p>} />);
+    await screen.findByRole("button", { name: "Comprar USDC con Coinbase" });
+    expect(screen.getByRole("status")).toHaveTextContent("Te faltan $0.46");
+    expect(mock.navigate).not.toHaveBeenCalled(); expect(screen.queryByText("Loose activation")).toBeNull();
+  });
+  it("keeps a returned $5 play pending with $4.54 and shows the $0.46 shortfall", async () => {
+    const back = { ...draft, amount: "5", baseline: "0", entryJourney: false };
+    saveResumePlay(back);
+    mock.read.mockResolvedValue({ success: true, data: { usdc: "4.54" } });
+    mock.reserve.mockResolvedValue({ success: false, ready: true });
+    view(<FirstPlayFunding draft={back} returned />);
+    const buy = await screen.findByRole("button", { name: "Comprar USDC con Coinbase" });
+    expect(screen.getByRole("status")).toHaveTextContent("Recibiste: $4.54 · Disponible: $4.54");
+    expect(screen.getByRole("status")).toHaveTextContent("Te faltan $0.46");
+    expect(mock.navigate).not.toHaveBeenCalled(); expect(peekResumePlay()?.amount).toBe("5");
+    fireEvent.click(buy);
+    expect(mock.buy).toHaveBeenCalledWith(expect.objectContaining({ needMicro: 460_000n, fundingTotalMicro: 5_000_000n }));
+    expect(mock.session.signOnly).not.toHaveBeenCalled();
+  });
+  it("requires the real reserve as well as the stake before continuing", async () => {
+    mock.read.mockResolvedValue({ success: true, data: { usdc: "5" } });
+    view(<FirstPlayFunding draft={{ ...draft, amount: "5", baseline: "0" }} returned />);
+    await screen.findByRole("button", { name: "Comprar USDC con Coinbase" });
+    expect(screen.getByRole("status")).toHaveTextContent("Te faltan $0.50");
+    expect(mock.navigate).not.toHaveBeenCalled();
+  });
+  it("continues automatically only with sufficient funds and asks for a new side without signing", async () => {
+    const back = { ...draft, amount: "5", baseline: "0" };
+    saveResumePlay(back);
+    mock.read.mockResolvedValue({ success: true, data: { usdc: "6.54" } });
+    view(<FirstPlayFunding draft={back} returned />);
+    await waitFor(() => expect(mock.navigate).toHaveBeenCalledWith({ to: "/mercados", replace: true }));
+    expect(peekPendingPlay()).toMatchObject({ amount: "5", chooseNewSide: true });
+    expect(peekResumePlay()).toBeNull(); expect(mock.buy).not.toHaveBeenCalled(); expect(mock.session.signOnly).not.toHaveBeenCalled();
+  });
   it("starts with Sophia, then five editable dollars and quick amounts before login", () => {
     view(<FirstPlayJourney side="up" round={round()} fresh onClose={vi.fn()} />);
     expect(screen.getByRole("heading", { name: "Vamos a preparar tu primera jugada" })).toBeVisible(); expect(peekPendingPlay()).toBeNull();

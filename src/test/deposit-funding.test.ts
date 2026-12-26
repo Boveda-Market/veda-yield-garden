@@ -1,7 +1,22 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { beginCoinbaseDeposit, canContinueCoinbaseDeposit, depositFunding, fundedDeposit, rememberCoinbaseDeposit, depositPortion } from "@/lib/deposit-funding";
+import { beginCoinbaseDeposit, canContinueCoinbaseDeposit, coinbasePlayFunding, depositFunding, fundedDeposit, rememberCoinbaseDeposit, depositPortion } from "@/lib/deposit-funding";
 
 beforeEach(() => sessionStorage.clear());
+describe("Coinbase play cushion", () => {
+  it("suggests $7 for a $5 play without changing the stake", () => {
+    expect(coinbasePlayFunding(5_000_000n)).toEqual({ cushion: 2_000_000n, buy: 7_000_000n });
+  });
+  it("rounds the missing play plus reserve and cushion up to whole dollars", () => {
+    expect(coinbasePlayFunding(5_460_001n).buy).toBe(8_000_000n);
+  });
+  it("buys only the shortfall plus cushion for the reported $4.54 balance", () => {
+    expect(coinbasePlayFunding(5_000_000n - 4_540_000n).buy).toBe(3_000_000n);
+  });
+  it("adds nothing when funds already cover the play and reserve", () => {
+    expect(coinbasePlayFunding(0n)).toEqual({ cushion: 0n, buy: 0n });
+    expect(coinbasePlayFunding(-1n).buy).toBe(0n);
+  });
+});
 describe("deposit percentages after the operations reserve", () => {
   it.each([[25n, 4_050_000n], [50n, 8_100_000n], [75n, 12_150_000n], [100n, 16_200_000n]])("picks %s percent without spending the $3.80 reserve", (pct, expected) => {
     expect(depositPortion(20_000_000n, 3_800_000n, pct)).toBe(expected);
