@@ -4,7 +4,6 @@ import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
 import { HomeFooter } from "@/components/home-footer";
 import { MarketPulse } from "@/components/market-pulse";
-import { PoweredBy } from "@/components/powered-by";
 import { useI18n } from "@/lib/i18n";
 import { isReturning } from "@/lib/preferences";
 import { clearWalletJourney } from "@/lib/wallet-journey";
@@ -33,7 +32,7 @@ const COPY = {
   es: {
     label: "PARA QUIENES ELIGEN cbBTC", title: "Tu Bitcoin de Coinbase puede hacer más.", emphasis: "Ponlo a ganar intereses.",
     intro: "Activa una bóveda inteligente con cbBTC. Tus intereses se reinvierten y el piloto automático hace los ajustes por ti, sin vigilar gráficas.",
-    start: "Desde $20 · Acceso con email o Google", cta: "Abrir Bóveda Market", learn: "Descubre cómo funciona", risk: "Intereses variables.",
+    start: "Desde $20 · Acceso con email o Google", cta: "Abrir Bóveda Market", learn: "Descubre cómo funciona",
     illustration: "Cómo funciona · No es una cotización", reserve: "Tu reserva", earnings: "Genera intereses", reinvest: "Se reinvierten", cycle: "Interés compuesto automático", cycleBody: "Lo que genera tu bóveda vuelve a trabajar en ella.",
     problemLabel: "TU TIEMPO TAMBIÉN VALE", problem: "Tener Bitcoin es una cosa. Gestionarlo todo el día es otra.",
     quiet: "Dejarlo quieto", quietBody: "Puedes beneficiarte si cambia su precio, pero mantener cbBTC por sí solo no genera intereses.", manual: "Hacerlo a mano", manualBody: "Vigilar el mercado, hacer ajustes y reinvertir tus intereses requiere tiempo.", solution: "Con Bóveda Market", solutionBody: "Tú abres tu bóveda. El piloto automático se ocupa de los ajustes que autorizas.",
@@ -59,7 +58,7 @@ const COPY = {
   en: {
     label: "FOR PEOPLE WHO CHOOSE cbBTC", title: "Your Coinbase Bitcoin can do more.", emphasis: "Put it to work earning interest.",
     intro: "Open a smart vault with cbBTC. Your interest is reinvested and Autopilot handles adjustments for you, without watching charts.",
-    start: "From $20 · Sign in with email or Google", cta: "Open Boveda Market", learn: "Discover how it works", risk: "Interest varies.",
+    start: "From $20 · Sign in with email or Google", cta: "Open Boveda Market", learn: "Discover how it works",
     illustration: "How it works · Not a quote", reserve: "Your reserve", earnings: "Earns interest", reinvest: "Reinvested", cycle: "Automatic compound interest", cycleBody: "What your vault earns goes back to work in it.",
     problemLabel: "YOUR TIME MATTERS TOO", problem: "Holding Bitcoin is one thing. Managing it all day is another.",
     quiet: "Leaving it idle", quietBody: "You may benefit from price changes, but holding cbBTC alone does not earn interest.", manual: "Doing it manually", manualBody: "Watching the market, making adjustments and reinvesting interest takes time.", solution: "With Bóveda Market", solutionBody: "You open your vault. Autopilot takes care of the adjustments you authorize.",
@@ -103,7 +102,6 @@ export function CoinbaseBitcoinHome() {
           <p className="mt-5 max-w-lg text-base leading-7 text-muted-foreground">{c.intro}</p>
           <p className="mt-5 text-xs font-semibold">{c.start}</p>
           <div className="mt-3">{action}</div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2"><PoweredBy brand="privy" label="Non-custodial by" asLink /><span className="text-[11px] text-muted-foreground">{c.risk}</span></div>
           <a href="#como-funciona" className="mt-4 inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-muted-foreground underline underline-offset-4">{c.learn}<ArrowDown size={14} aria-hidden /></a>
         </div>
         <div className="rounded-[2rem] border border-hot/25 bg-[image:var(--gradient-hot-surface)] p-5 text-hot-foreground sm:p-7">
@@ -124,7 +122,7 @@ export function CoinbaseBitcoinHome() {
       </section>
       <section className="border-t border-border py-10 sm:py-16" aria-labelledby="cb-steps"><p className="text-[10px] font-bold tracking-[0.16em] text-muted-foreground">{c.stepsLabel}</p><h2 id="cb-steps" className="mt-3 font-display text-2xl font-bold sm:text-4xl">{c.stepsTitle}</h2><ol className="mt-6 grid gap-5 sm:grid-cols-3">{c.steps.map(([title, body], i) => <li key={title} className="flex gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-hot text-sm font-bold text-hot-surface">{i + 1}</span><div><h3 className="font-bold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p></div></li>)}</ol><div className="mt-6 rounded-2xl border border-border bg-muted/40 p-4"><p className="text-sm font-bold">{c.already}</p><p className="mt-1 text-xs leading-5 text-muted-foreground">{c.alreadyBody}</p><Link to={lang === "en" ? "/en/guides/how-to-bring-bitcoin" : "/guias/como-traer-bitcoin"} className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">{c.guide}<ArrowRight size={16} aria-hidden /></Link></div></section>
       <section className="border-t border-border py-10 sm:py-16" aria-labelledby="cb-faq"><h2 id="cb-faq" className="font-display text-2xl font-bold sm:text-4xl">{c.faqTitle}</h2><div className="mt-5 divide-y divide-border">{c.faqs.map(([q,a]) => <details key={q} className="py-4"><summary className="min-h-11 cursor-pointer content-center text-sm font-bold">{q}</summary><p className="max-w-3xl pb-2 pt-2 text-sm leading-6 text-muted-foreground">{a}</p></details>)}</div></section>
-      <section className="mb-10 rounded-[2rem] border border-hot/25 bg-[image:var(--gradient-hot-surface)] px-5 py-8 text-center text-hot-foreground sm:py-12"><h2 className="font-display text-2xl font-bold sm:text-4xl">{c.closeTitle}</h2><p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-hot-muted">{c.closeBody}</p><div className="mt-5">{action}</div><p className="mt-3 text-xs text-hot-muted">{c.risk}</p></section>
+      <section className="mb-10 rounded-[2rem] border border-hot/25 bg-[image:var(--gradient-hot-surface)] px-5 py-8 text-center text-hot-foreground sm:py-12"><h2 className="font-display text-2xl font-bold sm:text-4xl">{c.closeTitle}</h2><p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-hot-muted">{c.closeBody}</p><div className="mt-5">{action}</div></section>
     </main>
     <HomeFooter />
   </div>;
