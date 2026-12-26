@@ -1,3 +1,10 @@
+## Tarjeta de Doble o Nada en «¿Ganar dinero gratis?»
+- [x] Insertar la misma tarjeta BTC 5 min debajo del primer párrafo (ES/EN), marcada como promoción y fuera de la lectura en audio.
+- [x] Seis vistas ES/EN, 360/393/1280 px y Día/Noche: tarjeta entre el primer párrafo y el primer subtítulo, ronda en vivo, enlaces, logo, sin desbordes; el audio lee el artículo completo sin la promoción; Sube abre la tarjeta de Sofía y al cerrar se queda en el artículo. 25 pruebas aprobadas y compilación correcta. Sin jugadas ni firmas reales.
+
+## Pendiente: canal de precios en vivo de Doble o Nada
+- [ ] El proveedor avisa en su canal que los precios en vivo se mudaron a uno nuevo; hoy «Precio actual» llega por la fuente de respaldo y tarda unos segundos en aparecer en todas las pantallas de Doble o Nada. Espera la aprobación de Angel para migrar y comprobar que el precio mostrado siga siendo la misma referencia con la que se resuelven las rondas.
+
 ## Artículo bilingüe «¿Ganar dinero gratis?» + posts X/Threads
 - [x] Generar portada ilustrada y publicar artículo ES/EN con tabla comparativa, enlaces internos y metadatos SEO.
 - [x] Verificar rutas ES/EN en celular y escritorio, índice del blog y sitemap. Compilación correcta.

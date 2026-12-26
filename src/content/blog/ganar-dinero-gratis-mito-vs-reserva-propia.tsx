@@ -1,14 +1,39 @@
+import { Suspense } from "react";
 import { Link } from "@tanstack/react-router";
 import { PostLayout } from "@/components/blog-layout";
 import { Checklist, CompareTable } from "@/components/blog-visuals";
+import { lazyWithReload } from "@/lib/lazy-reload";
+import dobleLogo from "@/assets/doble-o-nada-logo.png";
+
+const LiveCard = lazyWithReload(() => import("@/components/doble-guide-banner").then((m) => ({ default: m.DobleGuideBanner })));
 
 const P = "/blog/ganar-dinero-gratis-mito-vs-reserva-propia";
 export function Page() { return <PostLayout path={P} es={<Body en={false} />} enBody={<Body en />} />; }
+
+/** Marked promo for Doble o Nada: the same live BTC 5 min card as its article and landing, kept out of the audio reading. */
+function DoblePromo({ en }: { en: boolean }) {
+  const t = (es: string, english: string) => en ? english : es;
+  return <aside data-audio-skip aria-label={t("Promoción de Doble o Nada", "Double or Nothing promotion")} className="border-y border-border py-5 leading-normal">
+    <div className="flex items-center justify-between gap-3">
+      <Link to={en ? "/en/doble-o-nada" : "/doble-o-nada"} className="inline-flex min-h-11 items-center" aria-label={t("Conocer Doble o Nada", "Learn about Double or Nothing")}>
+        <img src={dobleLogo} alt={t("Doble o Nada", "Double or Nothing")} width={900} height={286} loading="lazy" decoding="async" className="h-9 w-28 object-contain" />
+      </Link>
+      <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{t("Explora Bóveda", "Explore Bóveda")}</span>
+    </div>
+    <p className="mt-1 font-display text-lg font-bold leading-snug text-foreground">{t("¿Bitcoin sube o baja en 5 minutos?", "Will Bitcoin go up or down in 5 minutes?")}</p>
+    <p className="mt-1 text-sm leading-6 text-muted-foreground">{t("No es dinero gratis: juegas con tu propio dinero. Mira la ronda en vivo sin registrarte y decide con el precio, el reloj y el premio estimado a la vista.", "It isn’t free money: you play with your own money. Watch the live round without signing up and decide with the price, the clock and the estimated payout in view.")}</p>
+    <Suspense fallback={<div className="mt-4 min-h-[543px] animate-pulse sm:min-h-[563px] rounded-3xl border border-border bg-card motion-reduce:animate-none" aria-busy="true" />}>
+      <LiveCard context="article" />
+    </Suspense>
+  </aside>;
+}
 
 function Body({ en }: { en: boolean }) {
   const t = (es: string, english: string) => en ? english : es;
   return <>
     <p><strong>{t("¿Buscas formas de ganar dinero gratis en internet?", "Searching for ways to earn free money online?")}</strong>{t(" Casi siempre aparecen tres caminos: apps de tareas o encuestas, bonos con letra pequeña o adelantos de sueldo. Antes de pulsar «Reclamar», conviene ver qué entregas a cambio.", " Three things usually show up: micro-task or survey apps, welcome bonuses with fine print, or paycheck advance apps. Before you tap “Claim,” look closely at what you give up.")}</p>
+
+    <DoblePromo en={en} />
 
     <h2>{t("El verdadero precio de «ganar dinero gratis»", "The real cost behind “earn free money”")}</h2>
     <p>{t("Ninguna de esas ofertas crea capital real para ti. Dedicar 3 horas a encuestas o microtareas para recibir unos pocos dólares valora tu tiempo por debajo de una hora de trabajo regular, y adelantar $100 con propinas sugeridas o cargos por envío inmediato puede convertirse en un ciclo que se repite cada quincena.", "None of them create new wealth for you. Spending 3 hours on surveys or micro-tasks for a few dollars values your time below regular wages, and advancing $100 with fast-transfer fees or suggested tips can easily turn into a cycle that repeats every payday.")}</p>

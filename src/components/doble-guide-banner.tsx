@@ -58,7 +58,7 @@ export function DobleGuideBanner({ context = "guide" }: { context?: "guide" | "a
     savePendingPlay({ market: "BTC", window: "5m", side, amount, roundId: round.marketId, followLiveRound: true });
     requestSessionEngine();
   };
-  return <section aria-label={t("Ronda BTC 5 min")} className="article-predict mt-4 rounded-3xl border border-hot-muted/30 bg-hot-surface p-3 leading-normal text-hot-foreground sm:p-4">
+  return <section data-audio-skip aria-label={t("Ronda BTC 5 min")} className="article-predict mt-4 rounded-3xl border border-hot-muted/30 bg-hot-surface p-3 leading-normal text-hot-foreground sm:p-4">
     <div className="mb-1 flex items-center justify-between gap-2">
       <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] font-bold text-hot-muted">{active && live}{t(paused ? "En pausa" : active ? "En vivo" : "Esperando ronda")} · BTC · 5 min</span>
       <button type="button" onClick={() => setPaused((p) => !p)} aria-label={t(paused ? "Reanudar datos en vivo" : "Pausar datos en vivo")} title={t(paused ? "Reanudar" : "Pausar")} className="inline-flex size-11 items-center justify-center rounded-lg text-hot-muted">{paused ? <Play size={14} /> : <Pause size={14} />}</button>

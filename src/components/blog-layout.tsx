@@ -1059,6 +1059,13 @@ export function BlogIndex() {
   </main>;
 }
 
+/** Text for the audio reader: live widgets and promos marked data-audio-skip are not article prose. */
+function readableText(root: HTMLElement | null): string {
+  if (!root) return "";
+  if (!root.querySelector("[data-audio-skip]")) return root.innerText;
+  return Array.from(root.children).filter((child) => !child.matches("[data-audio-skip]")).map((child) => (child as HTMLElement).innerText).join("\n");
+}
+
 export function PostLayout({ path, es, enBody }: { path: PostPath; es: ReactNode; enBody: ReactNode }) {
   const { lang } = useI18n(); const en = lang === "en"; const p = byPath(path);
   const article = useRef<HTMLElement>(null);
@@ -1068,7 +1075,7 @@ export function PostLayout({ path, es, enBody }: { path: PostPath; es: ReactNode
     <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-primary">{en ? p.categoryEn : p.category}</p>
     <h1 className="mt-1 font-display text-3xl font-bold leading-tight">{en ? p.titleEn : p.title}</h1>
     <AuthorLine id={p.author} date={fmt(p.date, lang)} minutes={p.minutes} en={en} />
-    <BlogAudio key={`${path}-${lang}`} en={en} getText={() => `${en ? p.titleEn : p.title}. ${article.current?.innerText ?? ""} ${en ? "Educational content, not financial advice. Vaults can lose capital and there are no guaranteed earnings." : "Contenido educativo, no es asesoría financiera. Las bóvedas pueden perder capital y no hay ganancias garantizadas."}`} />
+    <BlogAudio key={`${path}-${lang}`} en={en} getText={() => `${en ? p.titleEn : p.title}. ${readableText(article.current)} ${en ? "Educational content, not financial advice. Vaults can lose capital and there are no guaranteed earnings." : "Contenido educativo, no es asesoría financiera. Las bóvedas pueden perder capital y no hay ganancias garantizadas."}`} />
     <BlogHero cover={p.cover} en={en} />
     <article ref={article} className="mt-8 space-y-6 text-base leading-8 text-foreground/90 [&_h2]:mb-2 [&_h2]:mt-2 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-foreground [&_strong]:text-foreground [&_a:not(.bg-primary)]:text-primary [&_a:not(.bg-primary)]:underline">{en ? enBody : es}<EditorialLinks path={path} en={en} /></article>
     <RelatedPosts path={p.to} en={en} />
