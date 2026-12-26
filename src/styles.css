@@ -731,6 +731,40 @@ html.boveda-returning .boveda-returning-cover { display: contents; }
   --color-poly: var(--poly-blue);
 }
 
+/* Dedicated Doble o Nada sales page: official Poly Blue + Inter, never a global app theme. */
+.doble-sales {
+  --primary: oklch(from var(--poly-blue) l c h);
+  --primary-foreground: oklch(1 0 0);
+  --background: oklch(0.17 0.02 265);
+  --foreground: oklch(0.97 0.005 265);
+  --card: oklch(0.22 0.025 265);
+  --card-foreground: var(--foreground);
+  --muted-foreground: oklch(0.8 0.015 265);
+  --border: oklch(0.8 0.03 265 / 20%);
+  --accent: oklch(0.3 0.06 265);
+  --accent-foreground: oklch(0.84 0.09 265);
+  --ring: var(--primary);
+  --sales-ink: oklch(0.78 0.12 265);
+  --hot-surface: var(--card);
+  --hot-foreground: var(--foreground);
+  --hot-muted: var(--muted-foreground);
+  font-family: "Inter", sans-serif;
+}
+:root.light .doble-sales {
+  --background: oklch(0.985 0.003 265);
+  --foreground: oklch(0.22 0.015 265);
+  --card: oklch(1 0 0);
+  --muted-foreground: oklch(0.46 0.025 265);
+  --border: oklch(0.3 0.02 265 / 15%);
+  --accent: oklch(0.95 0.025 265);
+  --accent-foreground: var(--primary);
+  --sales-ink: var(--primary);
+}
+.doble-sales main .font-display { font-family: "Inter", sans-serif; }
+.doble-sales .text-primary { color: var(--sales-ink); }
+.doble-sales .article-predict { border-color: color-mix(in oklab, var(--primary) 30%, var(--border)); }
+.doble-sales .article-predict .text-bolt-neon { color: var(--sales-ink); }
+
 /* Bitcoin + TRUMP strategy card: bitcoin orange meets presidential stripes and stars. Same in Día and Noche. */
 :root { --duo-btc: #f7931a; --duo-trump: #c8102e; --duo-navy: #0a2255; --duo-gold: #caa75e; --duo-foreground: #ffffff; --duo-ink: #0a2255; --shadow-duo: 0 18px 40px -18px rgb(247 147 26 / 0.7), 0 8px 24px -14px rgb(200 16 46 / 0.6); }
 @theme inline { --color-duo-btc: var(--duo-btc); --color-duo-trump: var(--duo-trump); --color-duo-foreground: var(--duo-foreground); --color-duo-ink: var(--duo-ink); }

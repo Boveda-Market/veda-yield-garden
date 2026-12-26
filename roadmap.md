@@ -1,4 +1,7 @@
 ## Carta de venta Doble o Nada
+- [x] Sugerida continuidad visual y frase «Predicciones de Polymarket, con la experiencia de Bóveda Market»; textos no modificados sin aprobación.
+- [x] Paleta azul e Inter solo en esta portada ES/EN, conservando Sube/Baja verde/rojo.
+- [x] Nueva paleta e Inter comprobadas en ocho vistas, con montos, pausa, SEO y navegación.
 - [x] Reemplazar tarjeta estática por la tarjeta BTC 5 min del blog, con sello Polymarket y carga separada.
 - [x] Ocho vistas ES/EN, celular/escritorio y Día/Noche: reloj real, monto $20, pausa/reanudación, sello, enlaces y SEO comprobados; sin enviar jugadas.
 - [x] Página dedicada ES/EN, botón directo a Doble o Nada, sin atribución Privy; portada Bitcoin intacta.
