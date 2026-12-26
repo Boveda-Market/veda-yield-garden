@@ -24,12 +24,12 @@ export function PredictSteps() {
 }
 
 /** Plain-language explainer: predictions are not crypto purchases. */
-export function PredictHow() {
+export function PredictHow({ compact = false }: { compact?: boolean }) {
   const t = useT();
   return (
     <Dialog>
-      <DialogTrigger className="flex items-center gap-1 self-start rounded-full border border-primary/40 px-3 py-1 text-xs font-semibold text-primary hover:bg-primary/10">
-        <HelpCircle size={14} />{t("¿Cómo funciona?")}
+      <DialogTrigger aria-label={t("¿Cómo funciona?")} className={compact ? "flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground" : "flex items-center gap-1 self-start rounded-full border border-primary/40 px-3 py-1 text-xs font-semibold text-primary hover:bg-primary/10"}>
+        <HelpCircle size={compact ? 18 : 14} aria-hidden />{!compact && t("¿Cómo funciona?")}
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>

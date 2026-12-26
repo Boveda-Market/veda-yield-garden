@@ -2464,4 +2464,7 @@ export const extra: Record<string, string> = {
   "Jugaste": "You played",
   "Ver jugada": "View play",
   "Ocultar": "Hide",
+  "Predice si el precio sube o baja en 5 minutos.": "Predict whether the price goes up or down in 5 minutes.",
+  "Predice si el precio sube o baja en 15 minutos.": "Predict whether the price goes up or down in 15 minutes.",
+  "Predice si el precio sube o baja en 4 horas.": "Predict whether the price goes up or down in 4 hours.",
 };

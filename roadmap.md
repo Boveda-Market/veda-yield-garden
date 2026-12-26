@@ -1,3 +1,7 @@
+## Cabecera mínima de Doble o Nada
+- [x] Logo y En vivo en una fila; ayuda discreta, Polymarket al pie y descripción directa de la duración seleccionada.
+- [x] ES/EN en 360/393/1280 px: primer pantallazo, ayuda, descripciones de 5 min/15 min/4 h y entrada con $20 comprobados con datos ilustrativos. Treinta pruebas aprobadas; sin firmas ni pagos.
+
 ## Doble o Nada en el primer pantallazo
 - [x] Una tarjeta para selectores, precio, reloj, monto, Sube/Baja y duelo; información repetida y estilos alternativos plegados.
 - [x] Ir con la mayoría secundario debajo del duelo y sin animación llamativa; mismo criterio y revisión.

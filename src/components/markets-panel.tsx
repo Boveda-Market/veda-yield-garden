@@ -1,5 +1,4 @@
 import { MarketWait } from "@/components/market-wait";
-import { LightningBadge } from "@/components/lightning-badge";
 import dobleLogo from "@/assets/doble-o-nada-logo.png";
 import { TokenIcon } from "@/components/token-icon";
 import { PoweredBy } from "@/components/powered-by";
@@ -29,6 +28,11 @@ const num = (n: number, d = 2) => n.toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g, 
 const digits = (p: number) => (p >= 1000 ? 2 : 3);
 const short = (p: number) => p >= 1000 ? `$${(p / 1000).toFixed(1)}k` : `$${p.toFixed(2)}`;
 const WIN_LABEL: Record<PredictWindow, string> = { "5m": "5 min", "15m": "15 min", "4h": "4 horas" };
+const ROUND_DESCRIPTION: Record<PredictWindow, string> = {
+  "5m": "Predice si el precio sube o baja en 5 minutos.",
+  "15m": "Predice si el precio sube o baja en 15 minutos.",
+  "4h": "Predice si el precio sube o baja en 4 horas.",
+};
 
 /** Live-only Up/Down rounds: BTC, ETH and SOL in 5 min, 15 min and 4 hours. */
 export function MarketsPanel(_: { identity: string }) {
@@ -102,14 +106,12 @@ export function MarketsPanel(_: { identity: string }) {
     <div className="space-y-1.5 sm:space-y-3">
       {session.authenticated && !session.walletAddress && <MarketWait text="Preparando tu billetera…" />}
       <header className="space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="min-w-0"><img src={dobleLogo} alt={t("Doble o Nada")} width={900} height={286} className="h-7 w-auto -ml-1 sm:h-14" /><span className="sr-only">{t("Sube o Baja")}</span></h1><LightningBadge />
+        <div className="flex min-h-11 items-center justify-between gap-2">
+          <h1 className="min-w-0"><img src={dobleLogo} alt={t("Doble o Nada")} width={900} height={286} className="h-7 w-auto -ml-1 sm:h-9" /></h1>
+          <span className="ml-auto flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full bg-poly/15 px-2 py-0.5 text-xs font-semibold text-poly"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-poly" />{t("En vivo")}</span>
+          <PredictHow compact />
         </div>
-        <div className="flex min-h-11 items-center justify-between gap-1.5 [&>button]:min-h-11 [&>button]:px-2 [&>button]:shrink-0 [&>button]:whitespace-nowrap">
-          <span className="flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full bg-poly/15 px-2 py-0.5 text-xs font-semibold text-poly"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-poly" />{t("En vivo")}</span>
-          <PredictHow />
-          <PoweredBy brand="polymarket" className="shrink-0 [&>span:first-child]:hidden sm:[&>span:first-child]:inline" />
-        </div>
+        <p className="text-xs leading-5 text-muted-foreground sm:text-sm">{t(ROUND_DESCRIPTION[win])}</p>
       </header>
 
       <section aria-label={t("Sube o Baja")} className="space-y-2 rounded-3xl border border-border bg-card p-3 sm:p-4">
@@ -164,6 +166,7 @@ export function MarketsPanel(_: { identity: string }) {
             <div className="relative flex h-2.5 overflow-hidden rounded-full bg-secondary"><div className="h-full bg-success transition-[width] duration-300 ease-out" style={{ width: `${up}%` }} /><div className="h-full flex-1 bg-destructive" /><span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-background" /></div>
             {ou && od && lead && (lead === "up") !== (ou >= od) && <p className="mt-1.5 text-[11px] text-muted-foreground">{t("El resultado oficial usa un precio promedio, no el precio de este instante. Los porcentajes ya lo toman en cuenta.")}</p>}
           </div>; })()}</div><div className="mt-2 border-t border-border px-3 pt-2"><RoundTimeline asset={market} window={win} round={round} /></div></details></div></TradePulse>} />
+      <PoweredBy brand="polymarket" className="justify-end border-t border-border pt-2" />
       </section>
       <PendingClaims />
       <CompactOpenPredictions />
