@@ -118,8 +118,8 @@ export const COVERS: Record<Scene, Cover> = {
     url: freeMoneyReserveCover.url, width: 1536, height: 1024,
     altEs: "Ilustración en tinta y acuarela de un botón brillante del que cuelgan un reloj de arena y un candado roto, frente a una caja de ahorro verde con llave propia y libreta sobre un escritorio.",
     altEn: "Ink-and-watercolor illustration of a glowing button suspending an hourglass and a broken padlock, set against a green savings box with its own brass key and a notebook on a desk.",
-    capEs: "Ilustración conceptual sobre el costo oculto del dinero fácil frente a una reserva propia; no representa resultados financieros.",
-    capEn: "Conceptual illustration contrasting effortless cash promises with a self-custody reserve; not financial performance data.",
+    capEs: "Consejo: antes de aceptar «dinero gratis», pregunta qué entregas a cambio —tiempo, datos o control— y prioriza construir una reserva propia.",
+    capEn: "Tip: before accepting \"free money,\" ask what you are giving up in return—time, data, or control—and prioritize building a reserve of your own.",
   },
   predictionresolution: {
     url: predictionResolutionCover.url, width: 1920, height: 1008,
