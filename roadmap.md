@@ -1,3 +1,7 @@
+## Artículo bilingüe sobre Pump.fun
+- [x] Añadir artículo ES/EN, portada ilustrada, tabla, enlaces internos y metadatos.
+- [x] Cuatro vistas ES/EN en celular y escritorio: portada, tabla, metadatos y ausencia de desbordes; índice ES/EN y sitemap comprobados. Compilación correcta.
+
 ## Tarjeta de Doble o Nada en «¿Ganar dinero gratis?»
 - [x] Insertar la misma tarjeta BTC 5 min debajo del primer párrafo (ES/EN), marcada como promoción y fuera de la lectura en audio.
 - [x] Seis vistas ES/EN, 360/393/1280 px y Día/Noche: tarjeta entre el primer párrafo y el primer subtítulo, ronda en vivo, enlaces, logo, sin desbordes; el audio lee el artículo completo sin la promoción; Sube abre la tarjeta de Sofía y al cerrar se queda en el artículo. 25 pruebas aprobadas y compilación correcta. Sin jugadas ni firmas reales.

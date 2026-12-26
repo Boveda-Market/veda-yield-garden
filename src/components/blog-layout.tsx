@@ -22,6 +22,15 @@ export type AuthorId = keyof typeof AUTHORS;
 /** Blog posts: friendly, conversational trend articles (guides stay evergreen how-tos). */
 export const POSTS = [
   {
+    cover: COVERS.pumpfun,
+    to: "/blog/que-es-pump-fun-riesgos-memecoins", toEn: "/en/blog/what-is-pump-fun-risks-memecoins", date: "2026-12-26", minutes: 3, author: "sofia",
+    category: "Investigación y protocolos", categoryEn: "Research & protocols",
+    title: "¿Qué es Pump.fun? 3 riesgos antes de entrar",
+    titleEn: "What Is Pump.fun? 3 Risks Before You Trade",
+    desc: "Entiende qué es Pump.fun, cómo funcionan las memecoins, los perpetuos y sus recomendaciones pagadas, y qué revisar antes de arriesgar tu dinero.",
+    descEn: "Learn what Pump.fun is, how memecoin launches, perpetuals and rewarded callouts work, and which risks to check before putting money in.",
+  },
+  {
     cover: COVERS.freemoneyreserve,
     to: "/blog/ganar-dinero-gratis-mito-vs-reserva-propia", toEn: "/en/blog/earning-free-money-myths-vs-real-reserve", date: "2026-12-26", minutes: 3, author: "sofia",
     category: "Adopción y ahorro", categoryEn: "Adoption & savings",
