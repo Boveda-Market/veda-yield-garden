@@ -21,6 +21,7 @@ import { Route as BitcoinRouteImport } from './routes/bitcoin'
 import { Route as BitcoinCoinbaseRouteImport } from './routes/bitcoin-coinbase'
 import { Route as BovedasInteligentesRouteImport } from './routes/bovedas-inteligentes'
 import { Route as ClasicaRouteImport } from './routes/clasica'
+import { Route as ConsultoriaWebRouteImport } from './routes/consultoria-web'
 import { Route as CuentaRouteImport } from './routes/cuenta'
 import { Route as DobleONadaRouteImport } from './routes/doble-o-nada'
 import { Route as EmpezarRouteImport } from './routes/empezar'
@@ -181,6 +182,7 @@ import { Route as EnSmartVaultsRouteImport } from './routes/en/smart-vaults'
 import { Route as EnStatusRouteImport } from './routes/en/status'
 import { Route as EnTermsRouteImport } from './routes/en/terms'
 import { Route as EnTrumpRouteImport } from './routes/en/trump'
+import { Route as EnWebConsultingRouteImport } from './routes/en/web-consulting'
 import { Route as EnYourInterestRouteImport } from './routes/en/your-interest'
 import { Route as GuiasIndexRouteImport } from './routes/guias/index'
 import { Route as GuiasBitcoinCashAppBovedaRouteImport } from './routes/guias/bitcoin-cash-app-boveda'
@@ -427,6 +429,11 @@ const BovedasInteligentesRoute = BovedasInteligentesRouteImport.update({
 const ClasicaRoute = ClasicaRouteImport.update({
   id: '/clasica',
   path: '/clasica',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsultoriaWebRoute = ConsultoriaWebRouteImport.update({
+  id: '/consultoria-web',
+  path: '/consultoria-web',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CuentaRoute = CuentaRouteImport.update({
@@ -1323,6 +1330,11 @@ const EnTermsRoute = EnTermsRouteImport.update({
 const EnTrumpRoute = EnTrumpRouteImport.update({
   id: '/en/trump',
   path: '/en/trump',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnWebConsultingRoute = EnWebConsultingRouteImport.update({
+  id: '/en/web-consulting',
+  path: '/en/web-consulting',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnYourInterestRoute = EnYourInterestRouteImport.update({
@@ -2425,6 +2437,7 @@ export interface FileRoutesByFullPath {
   '/bitcoin-coinbase': typeof BitcoinCoinbaseRoute
   '/bovedas-inteligentes': typeof BovedasInteligentesRoute
   '/clasica': typeof ClasicaRoute
+  '/consultoria-web': typeof ConsultoriaWebRoute
   '/cuenta': typeof CuentaRoute
   '/doble-o-nada': typeof DobleONadaRoute
   '/empezar': typeof EmpezarRoute
@@ -2583,6 +2596,7 @@ export interface FileRoutesByFullPath {
   '/en/status': typeof EnStatusRoute
   '/en/terms': typeof EnTermsRoute
   '/en/trump': typeof EnTrumpRoute
+  '/en/web-consulting': typeof EnWebConsultingRoute
   '/en/your-interest': typeof EnYourInterestRoute
   '/guias/bitcoin-cash-app-boveda': typeof GuiasBitcoinCashAppBovedaRoute
   '/guias/bitcoin-coinbase-cash-app': typeof GuiasBitcoinCoinbaseCashAppRoute
@@ -2786,6 +2800,7 @@ export interface FileRoutesByTo {
   '/bitcoin-coinbase': typeof BitcoinCoinbaseRoute
   '/bovedas-inteligentes': typeof BovedasInteligentesRoute
   '/clasica': typeof ClasicaRoute
+  '/consultoria-web': typeof ConsultoriaWebRoute
   '/cuenta': typeof CuentaRoute
   '/doble-o-nada': typeof DobleONadaRoute
   '/empezar': typeof EmpezarRoute
@@ -2944,6 +2959,7 @@ export interface FileRoutesByTo {
   '/en/status': typeof EnStatusRoute
   '/en/terms': typeof EnTermsRoute
   '/en/trump': typeof EnTrumpRoute
+  '/en/web-consulting': typeof EnWebConsultingRoute
   '/en/your-interest': typeof EnYourInterestRoute
   '/guias/bitcoin-cash-app-boveda': typeof GuiasBitcoinCashAppBovedaRoute
   '/guias/bitcoin-coinbase-cash-app': typeof GuiasBitcoinCoinbaseCashAppRoute
@@ -3148,6 +3164,7 @@ export interface FileRoutesById {
   '/bitcoin-coinbase': typeof BitcoinCoinbaseRoute
   '/bovedas-inteligentes': typeof BovedasInteligentesRoute
   '/clasica': typeof ClasicaRoute
+  '/consultoria-web': typeof ConsultoriaWebRoute
   '/cuenta': typeof CuentaRoute
   '/doble-o-nada': typeof DobleONadaRoute
   '/empezar': typeof EmpezarRoute
@@ -3306,6 +3323,7 @@ export interface FileRoutesById {
   '/en/status': typeof EnStatusRoute
   '/en/terms': typeof EnTermsRoute
   '/en/trump': typeof EnTrumpRoute
+  '/en/web-consulting': typeof EnWebConsultingRoute
   '/en/your-interest': typeof EnYourInterestRoute
   '/guias/bitcoin-cash-app-boveda': typeof GuiasBitcoinCashAppBovedaRoute
   '/guias/bitcoin-coinbase-cash-app': typeof GuiasBitcoinCoinbaseCashAppRoute
@@ -3511,6 +3529,7 @@ export interface FileRouteTypes {
     | '/bitcoin-coinbase'
     | '/bovedas-inteligentes'
     | '/clasica'
+    | '/consultoria-web'
     | '/cuenta'
     | '/doble-o-nada'
     | '/empezar'
@@ -3669,6 +3688,7 @@ export interface FileRouteTypes {
     | '/en/status'
     | '/en/terms'
     | '/en/trump'
+    | '/en/web-consulting'
     | '/en/your-interest'
     | '/guias/bitcoin-cash-app-boveda'
     | '/guias/bitcoin-coinbase-cash-app'
@@ -3872,6 +3892,7 @@ export interface FileRouteTypes {
     | '/bitcoin-coinbase'
     | '/bovedas-inteligentes'
     | '/clasica'
+    | '/consultoria-web'
     | '/cuenta'
     | '/doble-o-nada'
     | '/empezar'
@@ -4030,6 +4051,7 @@ export interface FileRouteTypes {
     | '/en/status'
     | '/en/terms'
     | '/en/trump'
+    | '/en/web-consulting'
     | '/en/your-interest'
     | '/guias/bitcoin-cash-app-boveda'
     | '/guias/bitcoin-coinbase-cash-app'
@@ -4233,6 +4255,7 @@ export interface FileRouteTypes {
     | '/bitcoin-coinbase'
     | '/bovedas-inteligentes'
     | '/clasica'
+    | '/consultoria-web'
     | '/cuenta'
     | '/doble-o-nada'
     | '/empezar'
@@ -4391,6 +4414,7 @@ export interface FileRouteTypes {
     | '/en/status'
     | '/en/terms'
     | '/en/trump'
+    | '/en/web-consulting'
     | '/en/your-interest'
     | '/guias/bitcoin-cash-app-boveda'
     | '/guias/bitcoin-coinbase-cash-app'
@@ -4595,6 +4619,7 @@ export interface RootRouteChildren {
   BitcoinCoinbaseRoute: typeof BitcoinCoinbaseRoute
   BovedasInteligentesRoute: typeof BovedasInteligentesRoute
   ClasicaRoute: typeof ClasicaRoute
+  ConsultoriaWebRoute: typeof ConsultoriaWebRoute
   CuentaRoute: typeof CuentaRoute
   DobleONadaRoute: typeof DobleONadaRoute
   EmpezarRoute: typeof EmpezarRoute
@@ -4753,6 +4778,7 @@ export interface RootRouteChildren {
   EnStatusRoute: typeof EnStatusRoute
   EnTermsRoute: typeof EnTermsRoute
   EnTrumpRoute: typeof EnTrumpRoute
+  EnWebConsultingRoute: typeof EnWebConsultingRoute
   EnYourInterestRoute: typeof EnYourInterestRoute
   GuiasBitcoinCashAppBovedaRoute: typeof GuiasBitcoinCashAppBovedaRoute
   GuiasBitcoinCoinbaseCashAppRoute: typeof GuiasBitcoinCoinbaseCashAppRoute
@@ -5028,6 +5054,13 @@ declare module '@tanstack/react-router' {
       path: '/clasica'
       fullPath: '/clasica'
       preLoaderRoute: typeof ClasicaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consultoria-web': {
+      id: '/consultoria-web'
+      path: '/consultoria-web'
+      fullPath: '/consultoria-web'
+      preLoaderRoute: typeof ConsultoriaWebRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cuenta': {
@@ -6148,6 +6181,13 @@ declare module '@tanstack/react-router' {
       path: '/en/trump'
       fullPath: '/en/trump'
       preLoaderRoute: typeof EnTrumpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/web-consulting': {
+      id: '/en/web-consulting'
+      path: '/en/web-consulting'
+      fullPath: '/en/web-consulting'
+      preLoaderRoute: typeof EnWebConsultingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/your-interest': {
@@ -7475,6 +7515,7 @@ const rootRouteChildren: RootRouteChildren = {
   BitcoinCoinbaseRoute: BitcoinCoinbaseRoute,
   BovedasInteligentesRoute: BovedasInteligentesRoute,
   ClasicaRoute: ClasicaRoute,
+  ConsultoriaWebRoute: ConsultoriaWebRoute,
   CuentaRoute: CuentaRoute,
   DobleONadaRoute: DobleONadaRoute,
   EmpezarRoute: EmpezarRoute,
@@ -7694,6 +7735,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnStatusRoute: EnStatusRoute,
   EnTermsRoute: EnTermsRoute,
   EnTrumpRoute: EnTrumpRoute,
+  EnWebConsultingRoute: EnWebConsultingRoute,
   EnYourInterestRoute: EnYourInterestRoute,
   GuiasBitcoinCashAppBovedaRoute: GuiasBitcoinCashAppBovedaRoute,
   GuiasBitcoinCoinbaseCashAppRoute: GuiasBitcoinCoinbaseCashAppRoute,

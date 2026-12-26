@@ -9,6 +9,7 @@ export const ORIGIN_HOME_PATHS = [
   "/intereses-tuyos", "/en/your-interest", "/gana-dinero", "/en/make-money", "/reserva-bitcoin", "/en/bitcoin-reserve",
   "/reserva-privada", "/en/private-reserve", "/reserva-accesible", "/en/accessible-reserve", "/regala-bitcoin", "/en/gift-bitcoin",
   "/bitcoin-coinbase", "/en/coinbase-bitcoin",
+  "/consultoria-web", "/en/web-consulting",
 ] as const;
 export type OriginHomePath = (typeof ORIGIN_HOME_PATHS)[number];
 export type OriginHome = { path: OriginHomePath; at: number };

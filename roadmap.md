@@ -712,3 +712,9 @@
 - [x] Metadatos propios, alternancia de idioma y decisión de sitemap en cada página.
 - [x] Comprobar celular/escritorio, Día/Noche y navegación sin operaciones financieras.
 - [x] Identidad verde/grafito compartida en ambas cartas, titulares reforzados, tarjetas y pasos numerados; dieciséis vistas ES/EN, Día/Noche y celular/escritorio verificadas, con avisos y formulario conservados.
+
+## Portada de consultoría web
+- [x] Crear /consultoria-web y /en/web-consulting con palabras clave reales, formulario de consultoría y enlaces a las cartas de reserva.
+- [x] Enlazarla desde la portada global y recordar su origen en el logo.
+- [x] Comprobado en celular/escritorio, Día/Noche, español e inglés (8 vistas).
+- [ ] Páginas por nicho: pendiente de que Angel elija el primer sector.
