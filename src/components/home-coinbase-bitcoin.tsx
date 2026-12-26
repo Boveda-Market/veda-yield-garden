@@ -47,7 +47,7 @@ const COPY = {
     stepsLabel: "TU PRÓXIMO PASO", stepsTitle: "Empieza sin complicarte.", steps: [
       ["Entra con email o Google", "Crea tu cuenta en Bóveda Market y una billetera enlazada a ella."],
       ["Añade USDC", "Puedes comprarlos con Coinbase (recomendado) y traerlos a tu Billetera."],
-      ["Abre tu Bóveda Bitcoin", "El sistema prepara la posición con cbBTC y USDC. Revisa y autoriza el piloto automático."],
+      ["Abre tu Bóveda Bitcoin", "El sistema prepara la posición con cbBTC y USDC."],
     ], faqTitle: "Lo importante, sin letra pequeña.",
     faqs: [
       ["¿Es lo mismo que tener solo Bitcoin?", "No. La bóveda trabaja con cbBTC (Bitcoin de Coinbase) y USDC. La cantidad de cada moneda puede cambiar con los ajustes. Aportar liquidez tiene riesgos distintos a mantener Bitcoin sin moverlo."],
