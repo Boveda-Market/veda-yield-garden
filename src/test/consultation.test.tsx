@@ -3,16 +3,21 @@ import { render } from "@react-email/render";
 import { consultationSchema, consultationCoolingDown } from "@/lib/consultation";
 import { template } from "@/lib/email-templates/consultation-request";
 import { globalHomeHead } from "@/lib/global-home-head";
-const mocks = vi.hoisted(() => ({ request: vi.fn(), session: vi.fn(), send: vi.fn(), update: vi.fn() }));
+const mocks = vi.hoisted(() => ({ request: vi.fn(), session: vi.fn(), send: vi.fn(), update: vi.fn(), upsert: vi.fn(), telegram: vi.fn() }));
+vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: () => ({ upsert: mocks.upsert }) } }));
+vi.mock("@/lib/telegram.server", () => ({ sendTelegram: mocks.telegram }));
 vi.mock("@tanstack/react-start/server", () => ({ getRequest: mocks.request, useSession: mocks.session }));
 vi.mock("@/lib/email-templates/send-email", () => ({ sendTemplateEmail: mocks.send }));
-import { sendConsultation } from "@/lib/consultation.server";
+import { consultationAlert, sendConsultation } from "@/lib/consultation.server";
 const valid = { name: "Nombre de prueba", email: "test@example.com", company: "Proyecto", message: "Evaluar pagos digitales en mi negocio.", siteUrl: "", goal: "" as const, consent: true as const, website: "" as const, submissionId: "6ef5aaf0-72f7-48ea-b558-7d691ab80102" };
 beforeEach(() => {
   vi.stubEnv("LOVABLE_API_KEY", "a-test-key-at-least-thirty-two-characters-long");
   mocks.request.mockReturnValue(new Request("https://bovedamarket.app/test", { headers: { origin: "https://bovedamarket.app" } }));
   mocks.session.mockResolvedValue({ data: {}, update: mocks.update });
   mocks.send.mockResolvedValue({ sent: true });
+  mocks.upsert.mockResolvedValue({ error: null });
+  mocks.telegram.mockResolvedValue(true);
+  vi.stubEnv("TELEGRAM_ALERT_CHAT_ID", "12345");
 });
 afterEach(() => { vi.resetAllMocks(); vi.unstubAllEnvs(); });
 describe("solicitudes de consultoría", () => {
@@ -44,18 +49,35 @@ describe("solicitudes de consultoría", () => {
   });
   it("blocks repeat submissions for one minute", async () => {
     mocks.session.mockResolvedValue({ data: { lastAttempt: Date.now() }, update: mocks.update });
-    expect(await sendConsultation(valid)).toEqual({ success: false, reason: "wait" }); expect(mocks.send).not.toHaveBeenCalled();
+    expect(await sendConsultation(valid)).toEqual({ success: false, reason: "wait" }); expect(mocks.send).not.toHaveBeenCalled(); expect(mocks.upsert).not.toHaveBeenCalled();
     expect(consultationCoolingDown(1000, 60999)).toBe(true); expect(consultationCoolingDown(1000, 61000)).toBe(false);
   });
-  it("does not report success on suppression", async () => {
-    mocks.send.mockResolvedValue({ sent: false, reason: "recipient_suppressed" }); expect(await sendConsultation(valid)).toEqual({ success: false, reason: "unavailable" });
+  it("stores every request and alerts the operator on Telegram", async () => {
+    expect(await sendConsultation(consultationSchema.parse({ ...valid, siteUrl: "tunegocio.com", goal: "crypto" }))).toEqual({ success: true });
+    expect(mocks.upsert).toHaveBeenCalledWith({ id: valid.submissionId, name: valid.name, email: valid.email, company: valid.company, site_url: "tunegocio.com", goal: "crypto", message: valid.message }, { onConflict: "id", ignoreDuplicates: true });
+    expect(mocks.telegram).toHaveBeenCalledTimes(1);
+    expect(mocks.telegram.mock.calls[0]?.[0]).toBe("12345");
+    expect(mocks.telegram.mock.calls[0]?.[1]).toContain("Aceptar pagos cripto");
   });
-  it("does not report success on domain failures", async () => {
-    mocks.send.mockRejectedValue(new Error("domain_not_verified")); expect(await sendConsultation(valid)).toEqual({ success: false, reason: "unavailable" });
+  it("keeps a stored request when the email or Telegram fail", async () => {
+    mocks.send.mockRejectedValue(new Error("domain_not_verified")); mocks.telegram.mockRejectedValue(new Error("down"));
+    expect(await sendConsultation(valid)).toEqual({ success: true });
+    mocks.send.mockResolvedValue({ sent: false, reason: "recipient_suppressed" }); mocks.session.mockResolvedValue({ data: {}, update: mocks.update });
+    expect(await sendConsultation(valid)).toEqual({ success: true });
+  });
+  it("does not report success or notify when the request could not be stored", async () => {
+    mocks.upsert.mockResolvedValue({ error: { message: "down" } });
+    expect(await sendConsultation(valid)).toEqual({ success: false, reason: "unavailable" });
+    expect(mocks.telegram).not.toHaveBeenCalled(); expect(mocks.send).not.toHaveBeenCalled();
+  });
+  it("escapes visitor text in the Telegram alert and shortens oversized cards", () => {
+    expect(consultationAlert({ ...valid, name: "<b>x</b>" })).toContain("&lt;b&gt;x&lt;/b&gt;");
+    const long = consultationAlert({ ...valid, message: "&".repeat(2000) });
+    expect(long.length).toBeLessThan(3800); expect(long).toContain("panel");
   });
   it("rejects cross-origin requests", async () => {
     mocks.request.mockReturnValue(new Request("https://bovedamarket.app/test", { headers: { origin: "https://other.example" } }));
-    expect(await sendConsultation(valid)).toEqual({ success: false, reason: "unavailable" }); expect(mocks.send).not.toHaveBeenCalled();
+    expect(await sendConsultation(valid)).toEqual({ success: false, reason: "unavailable" }); expect(mocks.send).not.toHaveBeenCalled(); expect(mocks.upsert).not.toHaveBeenCalled();
   });
   it("escapes visitor content in the email", async () => {
     const Component = template.component;

@@ -1,8 +1,8 @@
 import { Body, Container, Head, Heading, Html, Preview, Text, Hr } from "@react-email/components";
 import type { TemplateEntry } from "./registry";
+import { GOAL_LABEL as GOALS } from "../consultation";
 
 interface Props { name?: string; email?: string; company?: string; message?: string; siteUrl?: string; goal?: string }
-const GOALS: Record<string, string> = { clients: "Atraer más clientes", redesign: "Rediseñar mi página", "new-site": "Crear una página nueva", search: "Aparecer en Google", other: "Otro" };
 function ConsultationRequest({ name = "", email = "", company = "", message = "", siteUrl = "", goal = "" }: Props) {
   return <Html lang="es"><Head /><Preview>Nueva solicitud de consultoría en Bóveda Market</Preview>
     <Body style={{ backgroundColor: "#ffffff", fontFamily: "Arial, sans-serif", color: "#16241e" }}>

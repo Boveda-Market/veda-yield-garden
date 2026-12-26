@@ -46,14 +46,14 @@ describe("portada global", () => {
     home(); fireEvent.submit(screen.getByRole("button", { name: "Enviar solicitud" }).closest("form")!);
     expect(screen.getByRole("alert")).toHaveTextContent("acepta el uso de tus datos"); expect(send).not.toHaveBeenCalled();
   });
-  it("shows success only when the email is accepted", async () => {
+  it("shows success only when the request is stored", async () => {
     send.mockResolvedValue({ success: true }); home(); complete(); fireEvent.click(screen.getByRole("button", { name: "Enviar solicitud" }));
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Solicitud enviada" })).toBeVisible());
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Solicitud recibida" })).toBeVisible());
     expect(send).toHaveBeenCalledTimes(1);
   });
   it("keeps the form and shows a clear failure when email is unavailable", async () => {
     send.mockResolvedValue({ success: false, reason: "unavailable" }); home(); complete(); fireEvent.click(screen.getByRole("button", { name: "Enviar solicitud" }));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("No pudimos enviar"));
-    expect(screen.queryByRole("heading", { name: "Solicitud enviada" })).toBeNull(); expect(screen.getByLabelText("Nombre")).toHaveValue("Persona de prueba");
+    expect(screen.queryByRole("heading", { name: "Solicitud recibida" })).toBeNull(); expect(screen.getByLabelText("Nombre")).toHaveValue("Persona de prueba");
   });
 });

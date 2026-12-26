@@ -526,6 +526,43 @@ export type Database = {
         }
         Relationships: []
       }
+      consultation_requests: {
+        Row: {
+          company: string
+          created_at: string
+          email: string
+          goal: string
+          id: string
+          message: string
+          name: string
+          site_url: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          company?: string
+          created_at?: string
+          email: string
+          goal?: string
+          id: string
+          message: string
+          name: string
+          site_url?: string
+          status?: string
+        }
+        Update: {
+          company?: string
+          created_at?: string
+          email?: string
+          goal?: string
+          id?: string
+          message?: string
+          name?: string
+          site_url?: string
+          status?: string
+        }
+        Relationships: []
+      }
       email_submissions: {
         Row: {
           consent_version: string
