@@ -1,6 +1,6 @@
 import { useQueries } from "@tanstack/react-query";
 import { Activity } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useI18n, useT } from "@/lib/i18n";
 import { findVault } from "@/lib/vaults";
 import { fetchPoolStats, vaultTokenPrice } from "@/lib/pool-stats";
 import { formatCoinPrice } from "@/lib/format-price";
@@ -18,6 +18,7 @@ function Pill({ label, v }: { label: string; v: number | null }) {
 /** Market pulse without charts: current price, 1h/6h/24h change and today's activity from the shared DexScreener cache. */
 export function MarketPulse({ vaults, title }: { vaults: string[]; title?: string }) {
   const t = useT();
+  const { lang } = useI18n();
   const list = vaults.map((id) => ({ id, pool: findVault(id)?.pool ?? "" }));
   const q = useQueries({ queries: list.map(({ pool }) => ({ queryKey: ["dexscreener-pool-stats", pool], queryFn: ({ signal }: { signal: AbortSignal }) => fetchPoolStats(pool, signal), enabled: Boolean(pool), staleTime: 60_000, refetchInterval: 60_000, retry: 1 })) });
   return <div data-testid="market-pulse" data-sofia="market" className="min-w-0 py-2">
@@ -28,6 +29,17 @@ export function MarketPulse({ vaults, title }: { vaults: string[]; title?: strin
         const meta = NAMES[id] ?? { name: id, symbol: id.toUpperCase() };
         const price = vaultTokenPrice(s, id);
         const tx = s?.transactions24h;
+        if (id === "btc") return <div key={id} className="vault-btc relative overflow-hidden rounded-2xl border border-hot/45 bg-card p-4 shadow-[var(--shadow-hot)]">
+          <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-hot/10 blur-2xl" />
+          <div className="relative">
+            <div className="flex min-w-0 items-center gap-2.5"><TokenIcon symbol="BTC" size={32} /><div className="min-w-0"><p className="font-display text-lg font-bold leading-tight">cbBTC</p><p className="text-xs text-muted-foreground">{lang === "en" ? "Coinbase Bitcoin" : "Bitcoin de Coinbase"}</p></div></div>
+            <p className="mt-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{lang === "en" ? "cbBTC market price" : "Precio de mercado de cbBTC"}</p>
+            <p className="mt-1 font-display text-3xl font-black tracking-tight tabular-nums text-foreground">{price != null ? formatCoinPrice(price) : q[i]?.isPending ? "…" : "—"}</p>
+            <div className="mt-2"><Pill label="24 h" v={s?.change24h ?? null} /></div>
+            <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-3"><Pill label="1 h" v={s?.change1h ?? null} /><Pill label="6 h" v={s?.change6h ?? null} /></div>
+            {(s?.volume24h != null || tx != null) && <p className="mt-3 text-[11px] leading-5 tabular-nums text-muted-foreground">{t("Hoy")}: {s?.volume24h != null ? `${usd(s.volume24h)} ${t("movidos")}` : ""}{s?.volume24h != null && tx != null ? " · " : ""}{tx != null ? `${tx.toLocaleString("en-US")} ${t("intercambios")}` : ""}</p>}
+          </div>
+        </div>;
         return <div key={id} className="rounded-2xl border border-border bg-background/60 p-3">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
             <span className="flex min-w-0 items-center gap-2"><TokenIcon symbol={meta.symbol} size={24} /><span className="truncate text-sm font-bold">{meta.name}</span></span>
