@@ -14,7 +14,7 @@ const LiveCard = lazyWithReload(() => import("@/components/doble-guide-banner").
 const COPY = {
   es: {
     label: "EL MERCADO SE MUEVE. TÚ ELIGES.", title: "¿Sube o baja Bitcoin en 5 minutos?", emphasis: "Predicciones de Polymarket, con la experiencia de Bóveda Market.",
-    intro: "Predice el movimiento de Bitcoin, Ethereum o Solana en rondas cortas. Participas en dólares, sin comprar la moneda.",
+    intro: "Predice el precio del Bitcoin, Ethereum o Solana en rondas cortas. Participas en dólares, sin comprar la moneda.",
     start: "Jugadas desde $5 · Acceso con email o Google", cta: "Abrir Bóveda Market", learn: "Ver cómo funciona", preview: "Cómo funciona · No es una cotización", round: "UNA RONDA. DOS DIRECCIONES.", up: "Sube", down: "Baja", steps: ["Elige moneda y duración", "Decide: Sube o Baja", "Consulta el resultado de la ronda"],
     contrastLabel: "MENOS COMPLICACIONES", contrast: "Seguir el mercado no tiene que ser complicado.", comparisons: [
       ["Comprar y esperar", "Comprar una moneda significa mantenerla y seguir sus cambios de precio. Aquí predices una dirección en una ronda concreta."],
