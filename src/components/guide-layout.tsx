@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { SiteNavigation } from "@/components/site-navigation";
@@ -90,13 +90,24 @@ export function GuideLayout({ title, intro, minutes, current, children, en, quic
     <h1 className={`mt-3 font-display font-bold leading-tight ${answer ? "text-2xl sm:text-3xl" : "text-3xl"}`}>{title}</h1>
     <p className={`mt-2 text-xs text-muted-foreground ${answer ? "hidden sm:block" : ""}`}>{t("Lectura de {n} min · Guía de Bóveda Market", { n: minutes })}</p>
     {answer ?? <p className="mt-5 text-base leading-7 text-foreground/90">{intro}</p>}
-    <article className="mt-8 space-y-8 text-sm leading-7 text-muted-foreground [&_h2]:mb-2 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-foreground [&_li]:ml-5 [&_ol]:list-decimal [&_ul]:list-disc [&_strong]:text-foreground [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4">{isEn ? en.body : children}<EditorialLinks path={current} en={lang === "en"} /></article>
+    <article className="mt-8 space-y-8 text-sm leading-7 text-muted-foreground [&_h2]:mb-2 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-foreground [&_li]:ml-5 [&_ol]:list-decimal [&_ul]:list-disc [&_strong]:text-foreground [&_a]:font-medium [&_a:not(.bg-primary)]:text-primary [&_a:not(.bg-primary)]:underline [&_a]:underline-offset-4">{isEn ? en.body : children}<EditorialLinks path={current} en={lang === "en"} /></article>
     <section className="mt-10 rounded-2xl border border-primary/30 bg-primary/10 p-6">
       <h2 className="font-display text-lg font-semibold">{t("Empieza a tu ritmo")}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{t("Abre tu billetera en dólares en un minuto con Google y empieza con poco. Retiras cuando quieras.")}</p>
       <div className="mt-4 flex flex-wrap gap-3"><Link to={lang === "en" ? "/en" : "/"} className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{t("Abrir mi billetera")}</Link></div>
     </section>
-    <nav className="mt-10 border-t border-border pt-5"><h2 className="mb-3 text-sm font-semibold">{t("Más guías")}</h2><ul className="space-y-2 text-sm text-primary">{GUIDES.filter((g) => g.to !== current).map((g) => <li key={g.to}><Link to={lang === "en" ? g.toEn : g.to}>{lang === "en" ? g.titleEn : g.title}</Link></li>)}</ul>
-      <p className="mt-6 text-xs text-muted-foreground">{t("Contenido educativo, no es asesoría financiera. Las bóvedas pueden perder capital y no hay ganancias garantizadas. ¿Dudas?")} <a href="mailto:admin@bovedamarket.app" className="text-primary underline">admin@bovedamarket.app</a></p></nav>
+    <nav aria-label={t("Más guías")} className="mt-8">
+      <details className="group rounded-2xl border border-border bg-card">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+          <BookOpen aria-hidden className="size-5 shrink-0 text-primary" />
+          <span className="min-w-0 flex-1 text-sm font-semibold">{t("Más guías")}</span>
+          <span className="text-xs tabular-nums text-muted-foreground">{GUIDES.length - 1}</span>
+          <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+        </summary>
+        <ul className="grid max-h-80 gap-2 overflow-y-auto border-t border-border p-3 text-sm sm:grid-cols-2">{GUIDES.filter((g) => g.to !== current).map((g) => <li key={g.to}><Link to={lang === "en" ? g.toEn : g.to} className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-border px-3 py-2 leading-5 text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"><span className="min-w-0">{lang === "en" ? g.titleEn : g.title}</span><ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" /></Link></li>)}</ul>
+        <Link to={guidesIndexHref(lang)} className="flex min-h-11 items-center justify-center gap-1 border-t border-border px-3 py-2 text-sm font-semibold text-primary">{t("Guías")}<ChevronRight aria-hidden className="size-4" /></Link>
+      </details>
+    </nav>
+    <p className="mt-6 text-xs text-muted-foreground">{t("Contenido educativo, no es asesoría financiera. Las bóvedas pueden perder capital y no hay ganancias garantizadas. ¿Dudas?")} <a href="mailto:admin@bovedamarket.app" className="text-primary underline">admin@bovedamarket.app</a></p>
   </main>;
 }

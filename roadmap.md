@@ -1,3 +1,8 @@
+## Botón y navegación de guías
+- [x] Recuperar contraste del botón de Doble o Nada y separar el estilo de botones/enlaces en todas las guías.
+- [x] Más guías en panel compacto desplegable con enlaces ES/EN conservados.
+- [x] Ocho vistas ES/EN en 393/1280 px y Día/Noche comprobadas: contraste del botón ≥4.75:1, apertura/cierre, enlaces localizados y botón → rondas. Sin pagos ni firmas.
+
 ## Tarjeta del artículo como la sección
 - [x] Precio grande, reloj, montos rápidos y Sube/Baja con premio estimado; duelo debajo, conservando Sofía y enlaces.
 - [x] ES/EN en 393/1280 px: precio, montos $5/$20, premio estimado, pausa, enlaces y Sofía conservando $20 comprobados con ronda ilustrativa; 31 pruebas aprobadas. Sin firmas ni pagos reales.
