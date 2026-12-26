@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { EntryAccess } from "@/components/entry-access";
 import { BootSplash } from "@/components/boot-splash";
 import { isHeroReview } from "@/lib/hero-variants";
+import homeTime from "@/assets/bitcoin/bitcoin-home-time.webp.asset.json";
 
 /** Main homepage only: a device that has already signed in gets quick access. Campaign pages remain public. */
 export function MainBitcoinHome() {
@@ -120,6 +121,10 @@ export function CoinbaseBitcoinHome() {
       <section className="border-t border-border py-10 sm:py-16" aria-labelledby="cb-benefits">
         <p className="text-[10px] font-bold tracking-[0.16em] text-muted-foreground">{c.benefitLabel}</p><h2 id="cb-benefits" className="mt-3 max-w-2xl font-display text-2xl font-bold sm:text-4xl">{c.benefit}</h2>
         <div className="mt-7 grid gap-6 sm:grid-cols-3">{c.benefits.map(([title, body], i) => { const Icon = icons[i] ?? ShieldCheck; return <article key={title}><span className="mb-3 grid h-11 w-11 place-items-center rounded-2xl bg-hot/15 text-foreground"><Icon size={22} aria-hidden /></span><h3 className="font-display text-lg font-bold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p></article>; })}</div>
+        <figure className="mt-8 overflow-hidden rounded-3xl border border-border bg-card">
+          <img src={homeTime.url} alt={lang === "en" ? "A person drinks coffee on a sunlit terrace with a phone face down and a closed notebook on the table." : "Una persona toma café en una terraza soleada, con el celular boca abajo y una libreta cerrada sobre la mesa."} width={1536} height={1024} loading="lazy" decoding="async" className="aspect-[3/2] w-full object-cover" />
+          <figcaption className="px-4 py-3 text-xs leading-5 text-muted-foreground">{lang === "en" ? "Your time is not for watching screens. While your reserve works, you decide when to check it." : "Tu tiempo no es para mirar pantallas. Mientras tu reserva trabaja, tú decides cuándo revisarla."}</figcaption>
+        </figure>
         <div className="mt-8 grid items-start gap-6 rounded-3xl border border-border bg-card p-5 sm:p-7 lg:grid-cols-[1.2fr_1fr]"><div><Coins size={24} className="mb-3" aria-hidden /><h3 className="font-display text-xl font-bold">{c.source}</h3><p className="mt-3 text-sm leading-6 text-muted-foreground">{c.sourceIntro}</p><p className="mt-3 text-sm leading-6 text-muted-foreground">{c.sourceBody}</p><p className="mt-3 text-xs leading-5 text-muted-foreground">{c.sourceNote}</p></div><div className="min-h-56"><MarketPulse vaults={["btc"]} /></div></div>
       </section>
       <section className="border-t border-border py-10 sm:py-16" aria-labelledby="cb-steps"><p className="text-[10px] font-bold tracking-[0.16em] text-muted-foreground">{c.stepsLabel}</p><h2 id="cb-steps" className="mt-3 font-display text-2xl font-bold sm:text-4xl">{c.stepsTitle}</h2><ol className="mt-6 grid gap-5 sm:grid-cols-3">{c.steps.map(([title, body], i) => <li key={title} className="flex gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-hot text-sm font-bold text-hot-surface">{i + 1}</span><div><h3 className="font-bold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p></div></li>)}</ol></section>
