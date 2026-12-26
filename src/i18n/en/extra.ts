@@ -1,5 +1,9 @@
 /** English strings for the homepage, wallet, portfolio, operation dialogs, affiliates and account redesigns. */
 export const extra: Record<string, string> = {
+  "Coinbase reporta demoras": "Coinbase is reporting delays",
+  "La llegada de tus USDC puede tardar más de lo habitual. Si tu compra aparece pendiente en Coinbase, no la repitas.": "Your USDC may take longer than usual to arrive. If your purchase shows as pending on Coinbase, do not repeat it.",
+  "Ver estado de Coinbase": "View Coinbase status",
+  "Si tu compra está pendiente en Coinbase, no la repitas. Cancelar aquí solo detiene este recordatorio, no la compra en Coinbase.": "If your purchase is pending on Coinbase, do not repeat it. Canceling here only stops this reminder, not the purchase on Coinbase.",
   "Elige una nueva jugada con las probabilidades actuales.": "Choose a new play with the current odds.",
   "Entras con tu email o Google, añades dólares digitales y el sistema prepara tu reserva con cbBTC, respaldado 1:1 por Bitcoin en Coinbase. Si autorizas el piloto automático, hace los ajustes por ti. Intereses variables.": "Sign in with your email or Google, add digital dollars, and the system sets up your reserve using cbBTC, backed 1:1 by Bitcoin held by Coinbase. If you authorize Autopilot, it makes the adjustments for you. Interest is variable.",
   "Intereses variables.": "Interest varies.",

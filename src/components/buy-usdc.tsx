@@ -1,4 +1,5 @@
 import { IncomingFunds } from "./incoming-funds";
+import { CoinbaseDelayNotice } from "./coinbase-delay-notice";
 import { balanceRefresh } from "@/lib/balance-refresh";
 import { useNavigate } from "@tanstack/react-router";
 import { useI18n, useT } from "@/lib/i18n";
@@ -113,6 +114,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
   }
 
   return <div className={className}>
+    {coinbaseOnly && <CoinbaseDelayNotice />}
     {coinbaseOnly && !hidePlayFundingNotice && playFundingNotice}
     {auto ? (waiting || opening) && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 size={16} className="animate-spin" />{t(opening ? "Abriendo Coinbase…" : "Esperando tus USDC…")}</p> : <div className="flex flex-wrap gap-2">
       <Button onClick={() => void add()} disabled={waiting || opening || disabled} className={hot ? "hot-cta w-full font-bold text-hot-surface" : undefined}>{waiting || opening ? <Loader2 size={16} className="animate-spin" /> : <CreditCard size={16} />}{opening ? t("Abriendo Coinbase…") : waiting ? t("Esperando tus USDC…") : (label ?? t("Depositar USDC"))}</Button>
@@ -122,6 +124,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
       <DialogHeader><div className="flex items-center gap-1">{cashIn && <Button size="icon" variant="ghost" aria-label={t("Cambiar método de depósito")} className="-ml-2 size-8 shrink-0" onClick={() => { setCashIn(false); }}><ArrowLeft size={18} /></Button>}<DialogTitle>{t("Depositar USDC")}</DialogTitle></div><DialogDescription>{t("Compra USDC o transfiérelos desde otra app.")}</DialogDescription></DialogHeader>
       {!transferring && !cashIn && playFundingNotice}
       {cashIn ? <MoneygramCash wallet={address} flow="cash-in" onBusyChange={setIncomingBusy} onClose={() => { setIncomingBusy(false); setCashIn(false); setChoosing(false); void queryClient.invalidateQueries(); }} /> : transferring ? <IncomingFunds onClose={finishTransfer} onStart={rememberTransfer} onBusy={setIncomingBusy} onBackToOptions={() => { setIncomingBusy(false); setTransferring(false); }} {...(resume || resumePlay ? { onContinue: finishTransfer } : {})} {...(needMicro ? { initialAmount: (Number(needMicro) / 1e6).toFixed(2) } : {})} /> : <div className="grid gap-3">
+        <CoinbaseDelayNotice />
         <Button data-sofia="first-funding" variant="outline" type="button" onClick={() => void pay("coinbase")} className="h-auto whitespace-normal flex items-start gap-3 rounded-xl border-2 border-primary bg-primary/10 p-4 text-left transition-colors hover:bg-primary/20">
           <img src="/brands/coinbase.svg" alt="" width={32} height={32} className="h-8 w-8 rounded-md" />
           <span className="min-w-0"><span className="flex flex-wrap items-center gap-2"><span className="block font-semibold">Coinbase</span><span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">{t("Recomendado")}</span></span>

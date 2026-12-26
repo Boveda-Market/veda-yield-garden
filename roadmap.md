@@ -766,3 +766,8 @@
 ## Tarjeta intermedia eliminada en todas las pantallas
 - [x] La tarjeta de acceso abre directo «Continuar con Google», «Entrar con email» y «Avanzado» en Billetera, bóvedas, Doble o Nada y los recorridos de Sofía; sin pasos previos ni botón «Atrás».
 - [x] Comprobado en celular (393×852): comprar USDC, «¿Ya tienes cuenta?», bóveda Bitcoin y Sube de Doble o Nada abren directo las opciones; sin errores de página.
+
+## Avisos de demora de Coinbase
+- [x] Consultar incidentes públicos cada 60 segundos mientras la tarjeta está abierta, sin compartir datos de cuentas.
+- [x] Mostrar aviso relevante antes de Coinbase y durante la espera de bóvedas y Doble o Nada; aclarar que Cancelar no cancela la compra.
+- [x] 42 pruebas aprobadas; tarjeta compartida comprobada ES/EN en celular y escritorio con incidentes simulados relevantes, ajenos y consulta fallida; sin compras ni firmas.

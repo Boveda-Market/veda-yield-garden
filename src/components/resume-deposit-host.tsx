@@ -18,6 +18,7 @@ import { readStrategyJournal } from "@/lib/strategy-flow";
 import { canContinueCoinbaseDeposit } from "@/lib/deposit-funding";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { clearWalletJourney } from "@/lib/wallet-journey";
+import { CoinbaseDelayNotice } from "@/components/coinbase-delay-notice";
 
 const STRATEGY_PAUSED = { id: STRATEGY_ID, name: "Bitcoin + TRUMP" };
 const FirstPlayFunding = lazyWithReload(() => import("./first-play-journey").then((m) => ({ default: m.FirstPlayFunding })));
@@ -113,7 +114,8 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, depositRequest = 0,
       <DialogTitle className="sr-only">{waitingFor}</DialogTitle>
       <DialogDescription className="sr-only">{t("Esperando tus USDC para {v}. Cuando lleguen, seguimos donde ibas.", { v: waitingFor })}</DialogDescription>
       <FundedDepositProgress stage={1} adding={waitingAdding} text={t("Esperando tus USDC para {v}. Cuando lleguen, seguimos donde ibas.", { v: waitingFor })} />
-      <p className="text-xs leading-5 text-muted-foreground">{t("¿No terminaste la compra en Coinbase? Puedes intentarlo otra vez o cancelar.")}</p>
+      <CoinbaseDelayNotice />
+      <p className="text-xs leading-5 text-muted-foreground">{t("Si tu compra está pendiente en Coinbase, no la repitas. Cancelar aquí solo detiene este recordatorio, no la compra en Coinbase.")}</p>
       <div data-sheet-actions className="sticky bottom-0 grid grid-cols-2 gap-2 bg-background pt-2">
         <Button type="button" variant="outline" onClick={cancelWait}>{t("Cancelar")}</Button>
         <Button type="button" onClick={retryWait}>{t("Volver a intentar")}</Button>
@@ -121,7 +123,8 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, depositRequest = 0,
     </ActionSheetContent></Dialog>}
     {waitingFor && !deposit && waitPlay && <div className="grid gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4">
       <p role="status" className="flex items-center gap-2 text-sm font-medium"><RefreshCw size={16} className="shrink-0 animate-spin text-primary motion-reduce:animate-none" />{t("Esperando tus USDC para {v}. Cuando lleguen, seguimos donde ibas.", { v: waitingFor })}</p>
-      <p className="text-xs leading-5 text-muted-foreground">{t("¿No terminaste la compra en Coinbase? Puedes intentarlo otra vez o cancelar.")}</p>
+      <CoinbaseDelayNotice />
+      <p className="text-xs leading-5 text-muted-foreground">{t("Si tu compra está pendiente en Coinbase, no la repitas. Cancelar aquí solo detiene este recordatorio, no la compra en Coinbase.")}</p>
       <div className={waitPlay ? "grid" : "grid grid-cols-2 gap-2"}>
         <Button type="button" variant="outline" onClick={cancelWait}>{t("Cancelar")}</Button>
         {!waitPlay && <Button type="button" onClick={retryWait}>{t("Volver a intentar")}</Button>}

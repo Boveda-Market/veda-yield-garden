@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+vi.mock("@/components/coinbase-delay-notice", () => ({ CoinbaseDelayNotice: () => <p>Coinbase reporta demoras</p> }));
 vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ authenticated: true, userId: "account-a", externalWallet: false }) }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
 vi.mock("@/components/strategy-deposit", () => ({ StrategyDeposit: ({ onPause, onClose }: { onPause: () => void; onClose: () => void }) => <div><p>card strategy</p><button onClick={onPause}>close strategy</button><button onClick={onClose}>cancel strategy</button></div> }));
@@ -173,6 +174,8 @@ describe("waiting for Coinbase dollars is never a dead end", () => {
   it("keeps Doble o Nada's existing inline wait, without a vault sequence or a deposit retry", () => {
     saveResumePlay({ market: "btc", window: "5m", side: "up", amount: "5", baseline: "0" });
     waiting();
+    expect(screen.getByText("Coinbase reporta demoras")).toBeVisible();
+    expect(screen.getByText(/Cancelar aquí solo detiene este recordatorio/)).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("Esperando tus USDC para tu jugada");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Progreso del depósito" })).not.toBeInTheDocument();
@@ -191,6 +194,8 @@ describe("waiting for Coinbase dollars is never a dead end", () => {
   it("«Cancelar» discards the abandoned purchase and brings back the normal Billetera cards", () => {
     saveResumeDeposit({ vaultId: "btc", amount: "5", baseline: "0" }); saveWalletJourney("deposit");
     waiting();
+    expect(screen.getByText("Coinbase reporta demoras")).toBeVisible();
+    expect(screen.getByText(/Cancelar aquí solo detiene este recordatorio/)).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("Esperando tus USDC para Bóveda Bitcoin");
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(peekResumeDeposit()).toBeNull(); expect(readWalletJourney()).toBeNull();
