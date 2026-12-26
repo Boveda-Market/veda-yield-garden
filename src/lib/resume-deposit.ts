@@ -104,11 +104,15 @@ export function peekPendingDeposit(store: Pick<Storage, "getItem" | "removeItem"
 let pausedVault: string | null = null;
 /** Minimize only the incoming-funds wait, never pause signing or a submitted deposit. */
 let minimizedWaitVault: string | null = null;
+// Display-only dismissal for this app load; a refresh starts with no hidden wait.
+let hiddenWait: string | null = null;
+export function hideFundingWait(key: string) { hiddenWait = key; }
+export function fundingWaitHidden(key: string): boolean { return hiddenWait === key; }
 export function minimizeDepositWait(vaultId: string) { minimizedWaitVault = vaultId; }
 export function restoreDepositWait() { minimizedWaitVault = null; }
 export function depositWaitMinimized(vaultId: string): boolean { return minimizedWaitVault === vaultId; }
 export function pauseDepositInTab(vaultId: string) { pausedVault = vaultId; }
-export function resumeDepositInTab() { pausedVault = null; minimizedWaitVault = null; }
+export function resumeDepositInTab() { pausedVault = null; minimizedWaitVault = null; hiddenWait = null; }
 export function depositPausedInTab(vaultId: string): boolean { return pausedVault === vaultId; }
 /** A saved visitor draft is not a session: reopen only after verified access and wallet readiness. */
 export function peekSessionPendingDeposit(authenticated: boolean, wallet: string | null | undefined, store: Pick<Storage, "getItem" | "removeItem"> = ls(), now = Date.now()): ResumeDeposit | null {

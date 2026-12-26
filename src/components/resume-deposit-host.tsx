@@ -19,7 +19,7 @@ import { canContinueCoinbaseDeposit } from "@/lib/deposit-funding";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { clearWalletJourney } from "@/lib/wallet-journey";
 import { CoinbaseDelayNotice } from "@/components/coinbase-delay-notice";
-import { minimizeDepositWait, restoreDepositWait, depositWaitMinimized } from "@/lib/resume-deposit";
+import { minimizeDepositWait, restoreDepositWait, depositWaitMinimized, hideFundingWait, fundingWaitHidden } from "@/lib/resume-deposit";
 
 const STRATEGY_PAUSED = { id: STRATEGY_ID, name: "Bitcoin + TRUMP" };
 const FirstPlayFunding = lazyWithReload(() => import("./first-play-journey").then((m) => ({ default: m.FirstPlayFunding })));
@@ -61,6 +61,9 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, depositRequest = 0,
     }
     // Reconcile before opening a stale first-deposit draft. Never interrupt a card already signing.
     if (!deposit && !strategy && discardCompletedDeposit(vaultIds, positionsComplete === true)) { setPaused(null); setWaitingFor(null); return; }
+    const fundingDraft = peekResumePlay() ?? peekResumeDeposit();
+    const fundingKey = fundingDraft ? `${wallet}:${"market" in fundingDraft ? "play" : fundingDraft.vaultId}:${fundingDraft.at}` : null;
+    if (!deposit && !strategy && fundingKey && fundingWaitHidden(fundingKey)) { setWaitingFor(null); return; }
     // A Doble o Nada play only needs the new dollars: it never waits for the vault reading to finish.
     const playBack = !deposit && !strategy && !readStrategyJournal(wallet, localStorage) ? peekResumePlay() : null;
     if (playBack) {
@@ -93,10 +96,15 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, depositRequest = 0,
     if (step.kind === "deposit" && v) { const autoContinue = !!dep && session.authenticated && !session.externalWallet && canContinueCoinbaseDeposit(session.userId, wallet, v.id, dep.amount); setDeposit({ vault: v, amount: autoContinue && dep ? dep.amount : step.amount, autoContinue, ...(step.position ? { position: step.position } : {}), ...(step.migrate ? { migrate: true } : {}) }); }
   }, [wallet, usdc, checkedAt, depositRequest, positionsComplete, vaultIds, deposit, strategy, paused, playReturn, session.authenticated, session.ready, session.userId, session.externalWallet]); // eslint-disable-line react-hooks/exhaustive-deps
   // The purchase may have been abandoned at Coinbase: the wait must never be a dead end.
-  const cancelWait = () => {
+  const discardWait = () => {
     restoreDepositWait(); setWaitMinimized(false);
     if (waitPlay) clearResumePlay(); else { clearResumeDeposit(); clearPendingDeposit(); clearWalletJourney(); }
     setWaitingFor(null); onClose();
+  };
+  const cancelWait = () => {
+    const draft = waitPlay ? peekResumePlay() : peekResumeDeposit();
+    if (draft) hideFundingWait(`${wallet}:${"market" in draft ? "play" : draft.vaultId}:${draft.at}`);
+    restoreDepositWait(); setWaitMinimized(false); setWaitingFor(null); onClose();
   };
   /** Reopens the normal card with a live quote; nothing is paid or signed here. */
   const retryWait = () => {
@@ -125,26 +133,29 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, depositRequest = 0,
       <DialogDescription className="sr-only">{t("Esperando tus USDC para {v}. Cuando lleguen, seguimos donde ibas.", { v: waitingFor })}</DialogDescription>
       <FundedDepositProgress stage={1} adding={waitingAdding} text={t("Esperando tus USDC para {v}. Cuando lleguen, seguimos donde ibas.", { v: waitingFor })} />
       <CoinbaseDelayNotice />
-      <p className="text-xs leading-5 text-muted-foreground">{t("Si está pendiente en Coinbase, no repitas la compra. Cancelar solo quita este aviso.")}</p>
+      <p className="text-xs leading-5 text-muted-foreground">{t("No repitas una compra pendiente. Cancelar oculta el aviso hasta que recargues la página.")}</p>
       <div data-sheet-actions className="sticky bottom-0 grid grid-cols-2 gap-2 bg-background pt-2">
         <Button type="button" variant="outline" onClick={cancelWait}>{t("Cancelar")}</Button>
         <Button type="button" onClick={retryWait}>{t("Volver a intentar")}</Button>
       </div>
       <Button type="button" variant="ghost" onClick={minimizeWait}>{t("Seguir explorando")}</Button>
+      <Button type="button" variant="ghost" onClick={discardWait}>{t("Descartar espera")}</Button>
     </ActionSheetContent></Dialog>}
     {waitingFor && !deposit && !waitPlay && waitMinimized && <div className="grid gap-2 rounded-2xl border border-border bg-muted/40 p-3" data-testid="minimized-deposit-wait">
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2"><RefreshCw size={16} className="animate-spin text-sofia-text motion-reduce:animate-none" aria-hidden /><p role="status" className="min-w-0 text-sm font-medium">{t("Esperando tus USDC para {v}.", { v: waitingFor })}</p></div>
       <CoinbaseDelayNotice />
       <div className="grid grid-cols-2 gap-2"><Button type="button" variant="outline" onClick={() => { restoreDepositWait(); setWaitMinimized(false); }}>{t("Ver progreso")}</Button><Button type="button" variant="ghost" onClick={cancelWait}>{t("Cancelar")}</Button></div>
+      <Button type="button" variant="ghost" onClick={discardWait}>{t("Descartar espera")}</Button>
     </div>}
     {waitingFor && !deposit && waitPlay && <div className="grid gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4">
       <p role="status" className="flex items-center gap-2 text-sm font-medium"><RefreshCw size={16} className="shrink-0 animate-spin text-primary motion-reduce:animate-none" />{t("Esperando tus USDC para {v}. Cuando lleguen, seguimos donde ibas.", { v: waitingFor })}</p>
       <CoinbaseDelayNotice />
-      <p className="text-xs leading-5 text-muted-foreground">{t("Si está pendiente en Coinbase, no repitas la compra. Cancelar solo quita este aviso.")}</p>
+      <p className="text-xs leading-5 text-muted-foreground">{t("No repitas una compra pendiente. Cancelar oculta el aviso hasta que recargues la página.")}</p>
       <div className={waitPlay ? "grid" : "grid grid-cols-2 gap-2"}>
         <Button type="button" variant="outline" onClick={cancelWait}>{t("Cancelar")}</Button>
         {!waitPlay && <Button type="button" onClick={retryWait}>{t("Volver a intentar")}</Button>}
       </div>
+      <Button type="button" variant="ghost" onClick={discardWait}>{t("Descartar espera")}</Button>
     </div>}
     {deposit && <DepositSimulation key={`${deposit.vault.id}-${deposit.position ?? "new"}`} vault={deposit.vault} wallet={wallet} {...(deposit.position ? { position: deposit.position } : {})} initialAmount={deposit.amount} autoContinue={deposit.autoContinue === true} migrate={Boolean(deposit.migrate)} resumed={!deposit.fresh} onPause={() => { pauseDepositInTab(deposit.vault.id); setPaused(deposit.vault); setDeposit(null); onClose(); }} onClose={() => { clearWalletJourney(); clearResumeDeposit(); clearPendingDeposit(); setDeposit(null); onClose(); }} />}
     {paused && !deposit && <button type="button" onClick={() => {

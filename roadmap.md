@@ -1,3 +1,7 @@
+## Ocultar la espera hasta recargar
+- [x] Cancelar conserva el intento y oculta la espera durante esta carga; Descartar espera elimina el recordatorio, también en Doble o Nada.
+- [x] 27 pruebas; cuatro inspecciones ES/EN en celular/escritorio con espera simulada: Cancelar conserva, recargar reabre y Descartar borra. Sin compras ni firmas reales.
+
 ## Colchón de $1 en Doble o Nada
 - [x] Reducir a $1 solo en compras para jugadas de $5, con o sin reserva faltante; jugadas mayores y bóvedas sin cambios.
 - [x] Desglose ES/EN en la tarjeta de compra y primera jugada: reserva, colchón, saldo, redondeo y USDC a recibir; conservar aviso.

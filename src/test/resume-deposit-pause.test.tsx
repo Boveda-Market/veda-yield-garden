@@ -211,20 +211,41 @@ describe("waiting for Coinbase dollars is never a dead end", () => {
     expect(screen.getByRole("dialog")).toBeVisible();
     expect(peekResumeDeposit()?.amount).toBe("10");
   });
-  it("only explicit Cancelar discards a minimized wait", () => {
+  it("only explicit Descartar espera discards a minimized wait", () => {
     saveResumeDeposit({ vaultId: "btc", amount: "10", baseline: "0" });
     waiting();
     fireEvent.click(screen.getByRole("button", { name: "Seguir explorando" }));
-    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Descartar espera" }));
     expect(peekResumeDeposit()).toBeNull();
     expect(screen.queryByTestId("minimized-deposit-wait")).not.toBeInTheDocument();
     expect(screen.getByText("Activa tu cuenta")).toBeVisible();
+  });
+  it.each(["deposit", "play"])("Cancelar hides the %s wait across navigation, preserving the draft until reload", (kind) => {
+    if (kind === "deposit") { saveResumeDeposit({ vaultId: "btc", amount: "10", baseline: "0" }); saveWalletJourney("deposit"); }
+    else saveResumePlay({ market: "btc", window: "5m", side: "up", amount: "5", baseline: "0" });
+    const first = waiting();
+    fireEvent.click(screen.getByRole("button", { name: /^Cancelar$/ }));
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByText("Activa tu cuenta")).toBeVisible();
+    if (kind === "deposit") { expect(peekResumeDeposit()?.amount).toBe("10"); expect(readWalletJourney()).toBe("deposit"); }
+    first.unmount();
+    const second = waiting();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    second.unmount(); resumeDepositInTab(); // a fresh app load resets display-only dismissal
+    waiting();
+    expect(screen.getByRole("status")).toHaveTextContent("Esperando tus USDC");
+    fireEvent.click(screen.getByRole("button", { name: /^Descartar espera$/ }));
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    cleanup(); resumeDepositInTab(); waiting();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
   it("keeps Doble o Nada's existing inline wait, without a vault sequence or a deposit retry", () => {
     saveResumePlay({ market: "btc", window: "5m", side: "up", amount: "5", baseline: "0" });
     waiting();
     expect(screen.getByText("Coinbase reporta demoras")).toBeVisible();
-    expect(screen.getByText(/Cancelar solo quita este aviso/)).toBeVisible();
+    expect(screen.getByText(/Cancelar oculta el aviso hasta que recargues/)).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("Esperando tus USDC para tu jugada");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Progreso del depósito" })).not.toBeInTheDocument();
@@ -240,13 +261,13 @@ describe("waiting for Coinbase dollars is never a dead end", () => {
     expect(screen.queryByRole("button", { name: "Cerrar" })).not.toBeInTheDocument();
     expect(peekResumeDeposit()?.position).toBe("existing-position");
   });
-  it("«Cancelar» discards the abandoned purchase and brings back the normal Billetera cards", () => {
+  it("«Descartar espera» discards the abandoned purchase and brings back the normal Billetera cards", () => {
     saveResumeDeposit({ vaultId: "btc", amount: "5", baseline: "0" }); saveWalletJourney("deposit");
     waiting();
     expect(screen.getByText("Coinbase reporta demoras")).toBeVisible();
-    expect(screen.getByText(/Cancelar solo quita este aviso/)).toBeVisible();
+    expect(screen.getByText(/Cancelar oculta el aviso hasta que recargues/)).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("Esperando tus USDC para Bóveda Bitcoin");
-    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Descartar espera" }));
     expect(peekResumeDeposit()).toBeNull(); expect(readWalletJourney()).toBeNull();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.getByText("Activa tu cuenta")).toBeVisible();
