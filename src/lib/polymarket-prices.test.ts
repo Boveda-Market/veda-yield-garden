@@ -1,8 +1,29 @@
-import { describe, expect, it } from "vitest";
-import { mergeTicks, parseFeedMessage } from "@/lib/polymarket-prices";
+import { describe, expect, it, vi } from "vitest";
+import { livePrice, mergeTicks, parseFeedMessage, subscribeLivePrices } from "@/lib/polymarket-prices";
+import * as markets from "@/lib/markets";
 import { PRICE_TO_BEAT_VARIANT, roundSlug } from "@/lib/price-to-beat";
 
 describe("Polymarket live prices", () => {
+  it("requests the fallback immediately on opening without advancing timers", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("WebSocket", class { close() {} });
+    const prices = vi.spyOn(markets, "fetchPrices").mockResolvedValue({ BTC: 90000, ETH: 3000, SOL: 150 });
+    const updated = vi.fn();
+    const stop = subscribeLivePrices(updated);
+    try {
+      expect(prices).toHaveBeenCalledTimes(1);
+      await Promise.resolve();
+      expect(livePrice("BTC")).toBe(90000);
+      expect(livePrice("ETH")).toBe(3000);
+      expect(livePrice("SOL")).toBe(150);
+      expect(updated).toHaveBeenCalledTimes(1);
+    } finally {
+      stop();
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
+  });
   it("reads a live Chainlink update for BTC", () => {
     const m = parseFeedMessage(JSON.stringify({ topic: "crypto_prices_chainlink", type: "update", payload: { symbol: "btc/usd", timestamp: 1794705398000, value: 62832.35 } }));
     expect(m).toEqual({ asset: "BTC", ticks: [{ t: 1794705398000, v: 62832.35 }] });

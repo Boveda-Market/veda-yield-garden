@@ -95,8 +95,8 @@ async function fallbackTick() {
 }
 
 function start() {
-  const now = Date.now();
-  for (const m of MARKETS) { lastFeedAt[m.id] = now; connect(m.id); }
+  for (const m of MARKETS) { lastFeedAt[m.id] = 0; connect(m.id); }
+  void fallbackTick();
   ping = setInterval(() => { for (const w of Object.values(sockets)) { try { w?.send("PING"); } catch { /* reconnects on close */ } } }, 10_000);
   watchdog = setInterval(() => void fallbackTick(), 1_500);
 }
