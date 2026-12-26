@@ -38,7 +38,7 @@ export function FirstPlayJourney({ side, round, fresh, onClose }: { side: Predic
     requestSessionEngine(); setStep("access");
   };
   if (step === "access") return <HostedSession fallback={<MarketWait text="Preparando acceso…" />}><LoginSheet directAccess open onOpenChange={(open) => { if (!open) onClose(); }} title={en ? "Create your account to continue" : "Crea tu cuenta para continuar"} body={en ? "Next, we'll help you add USDC with Coinbase. Nothing has been played yet." : "Después te ayudaremos a comprar USDC con Coinbase. Todavía no has hecho ninguna jugada."} /></HostedSession>;
-  return <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}><ActionSheetContent closeLabel={en ? "Close" : "Cerrar"} onOpenAutoFocus={(e) => e.preventDefault()}>
+  return <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}><ActionSheetContent centered className="w-[calc(100%-2rem)]" closeLabel={en ? "Close" : "Cerrar"} onOpenAutoFocus={(e) => e.preventDefault()}>
     <SofiaHeading en={en} />
     <DialogTitle className="pr-8 text-xl">{step === "intro" ? (en ? "Let's prepare your first play" : "Vamos a preparar tu primera jugada") : (en ? "How much would you like to play?" : "¿Cuánto quieres jugar?")}</DialogTitle>
     <DialogDescription>{step === "intro" ? (en ? "Choose your amount, create your account, then add USDC with Coinbase if needed. When you return, you'll choose a new play in the current round." : "Escoge el monto, crea tu cuenta y compra USDC con Coinbase si te faltan fondos. Al regresar, elegirás una jugada nueva en la ronda actual.") : (en ? "Start with $5 or choose another amount. This is a live estimate, not a confirmed play." : "Comienza con $5 o escoge otro monto. Esta es una estimación en vivo, no una jugada confirmada.")}</DialogDescription>
@@ -77,7 +77,7 @@ export function FirstPlayFunding({ draft }: { draft: ResumePlay }) {
   const missing = total != null && balance.data != null ? (total > balance.data ? total - balance.data : 0n) : null;
   const close = () => { clearPendingPlay(); clearResumePlay(); void navigate({ to: "/mercados", replace: true }); };
   const choose = () => { if (missing !== 0n) return; savePendingPlay({ market: draft.market, window: draft.window, side: draft.side, amount: draft.amount, followLiveRound: true, chooseNewSide: true }); void navigate({ to: "/mercados", replace: true }); };
-  return <Dialog open onOpenChange={(open) => { if (!open) close(); }}><ActionSheetContent closeLabel={en ? "Close" : "Cerrar"} onOpenAutoFocus={(e) => e.preventDefault()}>
+  return <Dialog open onOpenChange={(open) => { if (!open) close(); }}><ActionSheetContent centered className="w-[calc(100%-2rem)]" closeLabel={en ? "Close" : "Cerrar"} onOpenAutoFocus={(e) => e.preventDefault()}>
     <SofiaHeading en={en} /><DialogTitle className="pr-8 text-xl">{en ? "Your account is ready" : "Tu cuenta está lista"}</DialogTitle>
     <DialogDescription>{en ? "We'll keep your amount. After adding funds, choose a new Up or Down play in the current round." : "Conservaremos tu monto. Después de añadir fondos, escoge una jugada nueva de Sube o Baja en la ronda actual."}</DialogDescription>
     <div className="flex justify-between text-sm"><span>{en ? "Play amount" : "Monto de la jugada"}</span><strong>${draft.amount}</strong></div>
