@@ -1,10 +1,12 @@
 import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { ArrowDown, ArrowRight, Blocks, ChartNoAxesCombined, Code2, Layers3, ShieldCheck, Store, Wallet, Workflow } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
 import { HomeFooter } from "@/components/home-footer";
 import { ConsultationForm } from "@/components/consultation-form";
 import { useI18n } from "@/lib/i18n";
+import { isReturning } from "@/lib/preferences";
 
 const COPY = {
   es: {
@@ -45,20 +47,32 @@ const COPY = {
 const serviceIcons = [Store, ChartNoAxesCombined, Code2];
 const principleIcons = [Wallet, ShieldCheck, Layers3];
 
+/** Device-local hint: this browser has signed in before, so the button offers account access instead of a fresh wallet. */
+function useReturningVisitor() {
+  const [returning, setReturning] = useState(false);
+  useEffect(() => { setReturning(isReturning()); }, []);
+  return returning;
+}
+
 export function GlobalHome() {
   const { lang } = useI18n();
   const c = COPY[lang];
+  const returning = useReturningVisitor();
   return <div className="min-h-screen bg-background text-foreground">
     <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 pb-5 pt-14 sm:px-8 sm:pb-8 sm:pt-16">
       <Link to={lang === "en" ? "/en" : "/"} aria-label={lang === "en" ? "Bóveda Market — Home" : "Bóveda Market — Inicio"}><BrandLogo size="sm" /></Link>
-      <Link to={lang === "en" ? "/en/coinbase-bitcoin" : "/bitcoin-coinbase"} search={{ firstVault: true }} className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold sm:text-sm">{c.open}<ArrowRight size={16} /></Link>
+      {returning
+        ? <Link to={lang === "en" ? "/en/sign-in" : "/acceso"} className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold sm:text-sm">{c.open}<ArrowRight size={16} /></Link>
+        : <Link to="/wallet" className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold sm:text-sm">{c.open}<ArrowRight size={16} /></Link>}
     </header>
     <main className="mx-auto max-w-6xl px-5 sm:px-8">
       <section className="grid items-center gap-8 border-y border-border py-8 sm:gap-12 sm:py-14 lg:grid-cols-[1.15fr_1fr]">
         <div><p className="text-[10px] font-semibold tracking-[0.2em] text-muted-foreground sm:text-xs">{c.label}</p>
           <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.12] tracking-tight sm:text-6xl">{c.title}<span className="mt-1 block text-primary">{c.emphasis}</span></h1>
           <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground sm:text-lg sm:leading-8">{c.intro}</p>
-          <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap"><Button asChild className="h-12"><Link to={lang === "en" ? "/en/coinbase-bitcoin" : "/bitcoin-coinbase"} search={{ firstVault: true }}>{c.open}<ArrowRight size={16} /></Link></Button><Button asChild variant="outline" className="h-12"><a href="#consultoria">{c.consult}<ArrowDown size={16} /></a></Button></div>
+          <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap"><Button asChild className="h-12">{returning
+            ? <Link to={lang === "en" ? "/en/sign-in" : "/acceso"}>{c.open}<ArrowRight size={16} /></Link>
+            : <Link to="/wallet">{c.open}<ArrowRight size={16} /></Link>}</Button><Button asChild variant="outline" className="h-12"><a href="#consultoria">{c.consult}<ArrowDown size={16} /></a></Button></div>
         </div>
         <div aria-label={c.architecture} className="rounded-2xl border border-border bg-card p-5 sm:p-7">
           <div className="flex items-center justify-between border-b border-border pb-4"><p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{c.architecture}</p><Blocks size={20} className="text-primary" /></div>

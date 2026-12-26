@@ -28,6 +28,20 @@ describe("portada global", () => {
     home("en"); expect(screen.getByRole("link", { name: "Discover the Bitcoin Vault" })).toHaveAttribute("href", "/en/coinbase-bitcoin");
     expect(screen.getByRole("link", { name: "Discover Double or Nothing" })).toHaveAttribute("href", "/en/doble-o-nada");
   });
+  it("sends a new visitor to the wallet from both «Abrir Bóveda Market» buttons", () => {
+    home();
+    const links = screen.getAllByRole("link", { name: "Abrir Bóveda Market" });
+    expect(links).toHaveLength(2);
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(["/wallet", "/wallet"]);
+  });
+  it("sends a device that already signed in to account access", () => {
+    localStorage.setItem("boveda:returning", "1"); home();
+    expect(screen.getAllByRole("link", { name: "Abrir Bóveda Market" }).map((link) => link.getAttribute("href"))).toEqual(["/acceso", "/acceso"]);
+  });
+  it("sends an English returning device to the English access screen", () => {
+    localStorage.setItem("boveda:returning", "1"); home("en");
+    expect(screen.getAllByRole("link", { name: "Open Boveda Market" }).map((link) => link.getAttribute("href"))).toEqual(["/en/sign-in", "/en/sign-in"]);
+  });
   it("requires contact consent before sending", async () => {
     home(); fireEvent.submit(screen.getByRole("button", { name: "Enviar solicitud" }).closest("form")!);
     expect(screen.getByRole("alert")).toHaveTextContent("acepta el uso de tus datos"); expect(send).not.toHaveBeenCalled();
