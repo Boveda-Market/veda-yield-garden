@@ -757,3 +757,8 @@
 - [x] Enlazarla desde la portada global y recordar su origen en el logo.
 - [x] Comprobado en celular/escritorio, Día/Noche, español e inglés (8 vistas).
 - [ ] Páginas por nicho: pendiente de que Angel elija el primer sector.
+
+## Tarjeta intermedia eliminada del recorrido de Sofía
+- [x] Al terminar el recorrido en Mi Billetera abren directo las opciones para entrar (Google, email, avanzado); la tarjeta «Crea tu cuenta inteligente» con los tres pasos ya no aparece.
+- [x] 27 pruebas aprobadas y dos vistas en celular y escritorio sin la tarjeta anterior ni errores. Compilación correcta.
+- [ ] Pendiente de decisión de Angel: la misma tarjeta sigue apareciendo al tocar botones de dinero en otras pantallas.

@@ -37,9 +37,8 @@ describe("first-reserve visitor handoff", () => {
   it("opens Google access rather than the catalog, without signing or creating a deposit", () => {
     render(<WalletJourneyWelcome />); finish();
     expect(screen.queryByRole("dialog", { name: "Tour con Sofía" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Continuar con Google" })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /^Entrar con email/ }));
     expect(screen.getByRole("button", { name: "Continuar con Google" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: /^Recarga dólares/ })).toBeNull();
     expect(mock.navigate).not.toHaveBeenCalled();
     expect(mock.login).not.toHaveBeenCalled(); expect(mock.sign).not.toHaveBeenCalled();
     expect(readWalletJourney()).toBeNull(); expect(peekPendingDeposit()).toBeNull();
