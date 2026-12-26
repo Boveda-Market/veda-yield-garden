@@ -523,6 +523,45 @@ html.boveda-returning .boveda-returning-cover { display: contents; }
   --accent-foreground: oklch(0.38 0.09 50);
   --ring: oklch(0.51 0.13 50);
 }
+/* Business reserve campaigns share Bóveda green; isolated from app and Bitcoin skins. */
+.reserve-sales {
+  --background: oklch(0.18 0.012 160);
+  --foreground: oklch(0.97 0.005 160);
+  --card: oklch(0.225 0.014 160);
+  --card-foreground: var(--foreground);
+  --primary: oklch(0.84 0.2 150);
+  --primary-foreground: oklch(0.18 0.025 160);
+  --muted-foreground: oklch(0.8 0.012 160);
+  --border: oklch(0.97 0.005 160 / 0.16);
+  --ring: var(--primary);
+  --reserve-glow: oklch(0.72 0.18 155 / 0.26);
+  --reserve-shadow: oklch(0.12 0.025 160 / 0.2);
+}
+:root.light .reserve-sales {
+  --background: oklch(0.985 0.005 155);
+  --foreground: oklch(0.21 0.025 160);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --primary: oklch(0.43 0.115 155);
+  --primary-foreground: oklch(0.99 0 0);
+  --muted-foreground: oklch(0.44 0.02 160);
+  --border: oklch(0.3 0.025 160 / 0.16);
+}
+/* Dark focal cards stay graphite/emerald in both themes, as on the cbBTC sales page. */
+.reserve-sales .reserve-panel {
+  --background: oklch(0.17 0.018 160);
+  --foreground: oklch(0.97 0.005 160);
+  --card: oklch(0.2 0.022 160);
+  --primary: oklch(0.84 0.2 150);
+  --primary-foreground: oklch(0.18 0.025 160);
+  --muted-foreground: oklch(0.8 0.02 160);
+  --border: oklch(0.84 0.2 150 / 0.25);
+  --ring: var(--primary);
+  color: var(--foreground);
+  background: radial-gradient(110% 90% at 100% 0%, var(--reserve-glow), transparent 60%), radial-gradient(90% 80% at 0% 100%, var(--reserve-glow), transparent 65%), var(--background);
+  box-shadow: 0 18px 45px -22px var(--reserve-shadow);
+}
+
 /* Sales-page headline: deeper Bitcoin ink in daylight, orange in night mode. */
 .cb-sales-accent { color: var(--hot); }
 :root.light .cb-sales-accent { color: var(--hot-3); }

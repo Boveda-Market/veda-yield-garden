@@ -691,3 +691,4 @@
 - [x] Crear Paracaídas financiero y Alcancía digital ES/EN, avisos al inicio y al final y enlaces a consultoría.
 - [x] Metadatos propios, alternancia de idioma y decisión de sitemap en cada página.
 - [x] Comprobar celular/escritorio, Día/Noche y navegación sin operaciones financieras.
+- [x] Identidad verde/grafito compartida en ambas cartas, titulares reforzados, tarjetas y pasos numerados; dieciséis vistas ES/EN, Día/Noche y celular/escritorio verificadas, con avisos y formulario conservados.
