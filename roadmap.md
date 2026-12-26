@@ -1,3 +1,8 @@
+## Carta de venta Doble o Nada
+- [x] Página dedicada ES/EN, botón directo a Doble o Nada, sin atribución Privy; portada Bitcoin intacta.
+- [x] Ocho vistas ES/EN en 393/1280 px, Día/Noche: botón visible en primera pantalla, preguntas, canonical, hreflang y navegación a Doble o Nada comprobados. Trece pruebas de las portadas anteriores aprobadas; compilación correcta. Sin órdenes ni fondos reales.
+- [ ] Publicación e indexación: requieren despliegue y comprobación posterior en Google.
+
 ## Vista previa del rediseño de Doble o Nada
 - [x] Elección, seguimiento y resultado interactivos con datos inventados; juego real intacto.
 - [x] Ocho vistas celular/escritorio, ES/EN y Día/Noche: elección, seguimiento, resultado y regreso comprobados; sin órdenes reales.

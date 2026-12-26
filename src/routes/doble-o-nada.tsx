@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { heroIndex } from "@/lib/hero-variants";
 import { homeVariantHead } from "@/lib/home-variant-head";
-import { Landing } from "./index";
+import { DobleHome } from "@/components/home-doble";
 
 export const Route = createFileRoute("/doble-o-nada")({ staticData: { sitemap: true },
-  head: () => homeVariantHead({ path: "/doble-o-nada", title: "Doble o Nada: ¿sube o baja Bitcoin? Rondas en vivo | Bóveda Market", description: "Rondas de 5 minutos, 15 minutos y 4 horas sobre Bitcoin, Ethereum y Solana. Juegas en dólares, sin comprar la moneda.", alternates: { es: "/doble-o-nada", en: "/en/doble-o-nada" } }),
-  component: () => <Landing variant={heroIndex("doble-o-nada")} />,
+  head: () => {
+    const head = homeVariantHead({ path: "/doble-o-nada", title: "Doble o Nada: predicciones Bitcoin en 5 min | Bóveda Market", description: "¿Sube o baja Bitcoin en 5 minutos? Descubre Doble o Nada: rondas de Polymarket sobre Bitcoin, Ethereum y Solana. Participa desde $5 sin comprar la moneda.", alternates: { es: "/doble-o-nada", en: "/en/doble-o-nada" }, shareImage: false });
+    return { ...head, meta: [...head.meta, { name: "twitter:card", content: "summary_large_image" }] };
+  },
+  component: DobleHome,
 });
