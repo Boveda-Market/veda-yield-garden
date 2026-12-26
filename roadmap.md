@@ -1,3 +1,7 @@
+## Tarjeta del artículo como la sección
+- [x] Precio grande, reloj, montos rápidos y Sube/Baja con premio estimado; duelo debajo, conservando Sofía y enlaces.
+- [x] ES/EN en 393/1280 px: precio, montos $5/$20, premio estimado, pausa, enlaces y Sofía conservando $20 comprobados con ronda ilustrativa; 31 pruebas aprobadas. Sin firmas ni pagos reales.
+
 ## Simplificar detalles de Doble o Nada
 - [x] Quitar estilos de gráfica, cuatro pasos e historial reciente; mantener Quién va ganando siempre visible sin cambiar operaciones.
 - [x] ES/EN en 360/393/1280 px: elementos retirados, Quién va ganando visible, Sube/Baja y duelo en primer pantallazo y $20 → acceso comprobados con ronda ilustrativa; 30 pruebas aprobadas, sin firmas ni pagos.

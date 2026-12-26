@@ -97,10 +97,26 @@ describe("interactive guide round", () => {
     expect(screen.getByRole("button", { name: "Elegir Sube" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Elegir Baja" })).toBeDisabled();
   });
-  it("uses real odds for the $10 estimated payout, not a fixed 2X", () => {
+  it("uses real odds for the selected estimated payout, not a fixed 2X", () => {
     view();
-    expect(screen.getByRole("button", { name: "Elegir Sube" })).toHaveTextContent("$10 → $25.00 si aciertas");
-    expect(screen.getByRole("button", { name: "Elegir Baja" })).toHaveTextContent("$10 → $16.67 si aciertas");
+    expect(screen.getByRole("button", { name: "Elegir Sube" })).toHaveTextContent("Con $5 recibes≈$12.50");
+    expect(screen.getByRole("button", { name: "Elegir Baja" })).toHaveTextContent("Con $5 recibes≈$8.33");
+  });
+  it("carries the selected twenty dollars into Sophia's amount step and access draft", () => {
+    view(); fireEvent.click(screen.getByRole("button", { name: "$20" }));
+    expect(screen.getByRole("button", { name: "Elegir Sube" })).toHaveTextContent("≈$50.00");
+    fireEvent.click(screen.getByRole("button", { name: "Elegir Sube" }));
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
+    expect(screen.getByLabelText("Monto de la jugada ($)")).toHaveValue("20");
+    fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    expect(peekPendingPlay()).toMatchObject({ amount: "20", side: "up", entryJourney: true });
+  });
+  it("carries the selected fifty dollars into the authenticated normal ticket", () => {
+    state.session = { ready: true, authenticated: true, walletAddress: "wallet" }; view();
+    fireEvent.click(screen.getByRole("button", { name: "$50" }));
+    fireEvent.click(screen.getByRole("button", { name: "Elegir Baja" }));
+    expect(peekPendingPlay()).toMatchObject({ amount: "50", side: "down" });
+    expect(state.navigate).toHaveBeenCalledWith({ to: "/mercados", replace: true });
   });
   it("does not let paused data start a play", () => {
     view(); fireEvent.click(screen.getByRole("button", { name: "Pausar datos en vivo" }));
@@ -114,7 +130,7 @@ describe("interactive guide round", () => {
     expect(screen.getByRole("button", { name: "Elegir Sube" })).toBeDisabled();
   });
   it("keeps the interactive choices readable in English", () => {
-    view("en"); expect(screen.getByRole("button", { name: "Choose Up" })).toHaveTextContent("$10 → $25.00 if you win");
+    view("en"); expect(screen.getByRole("button", { name: "Choose Up" })).toHaveTextContent("With $5 you get≈$12.50");
     expect(screen.getByRole("button", { name: "Pause live data" })).toBeVisible();
   });
 });

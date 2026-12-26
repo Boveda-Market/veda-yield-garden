@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowRight, Pause, Play } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ArrowDownRight, Pause, Play } from "lucide-react";
 import { useI18n, useT } from "@/lib/i18n";
 import { useLiveRounds } from "@/lib/predict-rounds-query";
 import { useLivePrices } from "@/hooks/use-live-price";
 import { usePriceToBeatInfo } from "@/hooks/use-price-to-beat";
 import { requestSessionEngine, useHostedSession } from "@/lib/session-host";
+import { RollingNumber } from "@/components/rolling-number";
 import { FirstPlayJourney } from "@/components/first-play-journey";
 import { peekPendingPlay, savePendingPlay } from "@/lib/resume-deposit";
 import { MarketWait } from "@/components/market-wait";
@@ -25,6 +26,7 @@ export function DobleGuideBanner({ context = "guide" }: { context?: "guide" | "a
   const [paused, setPaused] = useState(false);
   const [now, setNow] = useState(0);
   const [askLogin, setAskLogin] = useState(false);
+  const [amount, setAmount] = useState(String(PREDICT_MIN_USDC));
   const [firstSide, setFirstSide] = useState<PredictSide>("up");
   const query = useLiveRounds(!paused);
   const prices = useLivePrices();
@@ -53,37 +55,45 @@ export function DobleGuideBanner({ context = "guide" }: { context?: "guide" | "a
     const price = side === "up" ? round.upPrice : round.downPrice;
     if (!validPrice(price)) return;
     if (!session?.authenticated) { setFirstSide(side); setAskLogin(true); return; }
-    savePendingPlay({ market: "BTC", window: "5m", side, amount: String(PREDICT_MIN_USDC), roundId: round.marketId, followLiveRound: true });
+    savePendingPlay({ market: "BTC", window: "5m", side, amount, roundId: round.marketId, followLiveRound: true });
     requestSessionEngine();
   };
-  return <section aria-label={t("Ronda BTC 5 min")} className="mt-4 rounded-xl border border-bolt-neon/40 bg-hot-surface p-3 leading-normal text-hot-foreground sm:p-4">
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-      <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-bold">{active && live}<span>{t(paused ? "En pausa" : active ? "En vivo" : "Esperando ronda")} · BTC · 5 min</span></span>
-      <div className="flex shrink-0 items-center gap-1">
-        <span role="timer" aria-label={t("Tiempo restante")} className="font-display text-xs font-bold tabular-nums text-bolt">⏱ {clock}</span>
-        <button type="button" onClick={() => setPaused((p) => !p)} aria-label={t(paused ? "Reanudar datos en vivo" : "Pausar datos en vivo")} title={t(paused ? "Reanudar" : "Pausar")} className="inline-flex size-11 items-center justify-center rounded-lg text-hot-muted">{paused ? <Play size={14} /> : <Pause size={14} />}</button>
-      </div>
+  return <section aria-label={t("Ronda BTC 5 min")} className="article-predict mt-4 rounded-3xl border border-hot-muted/30 bg-hot-surface p-3 leading-normal text-hot-foreground sm:p-4">
+    <div className="mb-1 flex items-center justify-between gap-2">
+      <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] font-bold text-hot-muted">{active && live}{t(paused ? "En pausa" : active ? "En vivo" : "Esperando ronda")} · BTC · 5 min</span>
+      <button type="button" onClick={() => setPaused((p) => !p)} aria-label={t(paused ? "Reanudar datos en vivo" : "Pausar datos en vivo")} title={t(paused ? "Reanudar" : "Pausar")} className="inline-flex size-11 items-center justify-center rounded-lg text-hot-muted">{paused ? <Play size={14} /> : <Pause size={14} />}</button>
     </div>
-    <div className="grid grid-cols-2 gap-3 text-xs text-hot-muted">
-      <div>{t("Precio a batir")}<strong className="ml-1 inline-block font-semibold tabular-nums text-bolt!">{dollars(active ? ptb?.price : undefined)}</strong></div>
-      <div>{t("Precio actual")}<strong className="ml-1 inline-block font-semibold tabular-nums text-hot-foreground!">{dollars(active ? displayPrice : undefined)}</strong></div>
+    <div className="flex items-start justify-between gap-2">
+      <div className="min-w-0"><p className="text-xs text-hot-muted">{t("Precio actual")}</p><RollingNumber value={active ? displayPrice : undefined} className="font-display text-[1.75rem] font-bold leading-tight sm:text-4xl" /></div>
+      <div role="timer" aria-label={t("Tiempo restante")} className="flex shrink-0 gap-1 text-center"><span className="sr-only">{clock}</span>{[[seconds === null ? "--" : String(Math.floor(seconds / 60)).padStart(2, "0"), t("MIN")], [seconds === null ? "--" : String(seconds % 60).padStart(2, "0"), t("SEG")]].map(([value, label]) => <div key={label} aria-hidden className="min-w-10 rounded-2xl bg-hot-muted/10 px-1.5 py-1.5 sm:min-w-12"><p className="font-display text-2xl font-bold tabular-nums sm:text-3xl">{value}</p><p className="text-[9px] font-semibold text-hot-muted">{label}</p></div>)}</div>
     </div>
-    <GuideDuel key={round?.marketId ?? "waiting"} waiting={waiting} playable={playable} paused={paused} active={active} up={round?.upPrice} down={round?.downPrice} />
-    <div className="mt-2 grid grid-cols-2 gap-2">
-      <button type="button" aria-label={t("Elegir Sube")} disabled={!playable} onClick={() => choose("up")} className="min-h-11 rounded-lg border border-bolt-neon/60 bg-bolt-neon/10 px-2 py-2 text-center font-display text-sm font-bold text-bolt-neon disabled:opacity-50">▲ {t("SUBE")} {active && displayPredictPrice(round?.upPrice) ? `${Math.round(round.upPrice * 100)}%` : "—"}<span className="block text-[11px] font-medium">{t("$10 → {p} si aciertas", { p: dollars(active && validPrice(round?.upPrice) ? 10 / round.upPrice : undefined) })}</span></button>
-      <button type="button" aria-label={t("Elegir Baja")} disabled={!playable} onClick={() => choose("down")} className="min-h-11 rounded-lg border border-destructive/60 bg-destructive/10 px-2 py-2 text-center font-display text-sm font-bold text-destructive disabled:opacity-50">▼ {t("BAJA")} {active && displayPredictPrice(round?.downPrice) ? `${Math.round(round.downPrice * 100)}%` : "—"}<span className="block text-[11px] font-medium">{t("$10 → {p} si aciertas", { p: dollars(active && validPrice(round?.downPrice) ? 10 / round.downPrice : undefined) })}</span></button>
+    <p className="mt-2"><span className="inline-flex rounded-full bg-strike/15 px-2 py-0.5 text-xs font-bold tabular-nums">🎯 {t("Precio a batir")}: {dollars(active ? ptb?.price : undefined)}</span></p>
+    <div className="mt-3 flex items-center gap-2" role="group" aria-label={t("Jugada rápida")}>
+      <span className="shrink-0 text-xs font-semibold text-hot-muted">{t("Jugada rápida")}</span>
+      <div className="grid flex-1 grid-cols-4 gap-1.5">{[5, 10, 20, 50].map((v) => <button key={v} type="button" aria-pressed={Number(amount) === v} onClick={() => setAmount(String(v))} className={`min-h-11 rounded-full border py-1.5 text-sm font-bold tabular-nums transition ${Number(amount) === v ? "border-hot-foreground bg-hot-foreground text-hot-surface" : "border-hot-muted/30 text-hot-foreground"}`}>${v}</button>)}</div>
     </div>
+    <div className="mt-2 grid grid-cols-2 gap-2 sm:gap-3">
+      {(["up", "down"] as const).map((side) => {
+        const up = side === "up", price = up ? round?.upPrice : round?.downPrice;
+        const Icon = up ? ArrowUpRight : ArrowDownRight;
+        return <button key={side} type="button" aria-label={t(up ? "Elegir Sube" : "Elegir Baja")} disabled={!playable} onClick={() => choose(side)} className={`rounded-2xl border-2 p-2.5 text-left transition active:scale-[0.97] disabled:opacity-50 sm:p-3 ${up ? "border-success/40 bg-success/5 text-success" : "border-destructive/40 bg-destructive/5 text-destructive"}`}>
+          <span className="flex items-center justify-between gap-1"><span className="inline-flex items-center gap-1 font-display text-lg font-bold sm:text-xl">{t(up ? "Sube" : "Baja")}<Icon size={18} /></span><span className="font-display text-2xl font-bold tabular-nums sm:text-3xl">{active && displayPredictPrice(price) ? `${Math.round(price * 100)}%` : "—"}</span></span>
+          <span className={`mt-1 block rounded-xl px-2 py-1.5 text-xs font-semibold tabular-nums ${up ? "bg-success/15" : "bg-destructive/15"}`}><span className="block">{t("Con ${a} recibes", { a: amount })}</span><span className="block text-lg font-bold">≈{dollars(active && validPrice(price) ? Number(amount) / price : undefined)}</span></span>
+        </button>;
+      })}
+    </div>
+    <div className="mt-3 border-t border-hot-muted/20 pt-2"><GuideDuel key={round?.marketId ?? "waiting"} reference={active ? ptb?.price : undefined} waiting={waiting} playable={playable} paused={paused} active={active} up={round?.upPrice} down={round?.downPrice} /></div>
     <p className="mt-2 text-[11px] leading-4 text-hot-muted">{t("Premio estimado, no ganancia neta.")}</p>
     <div className="mt-1 flex flex-wrap items-center gap-x-4">
       <Link to="/mercados" className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-bolt-neon">{t("Ver rondas en vivo")}<ArrowRight size={13} aria-hidden /></Link>
       <Link to={context === "article" ? (lang === "en" ? "/en/guides/prediction-markets" : "/guias/mercados-de-prediccion") : (lang === "en" ? "/en/blog/double-or-nothing-who-decides-result" : "/blog/doble-o-nada-quien-decide-resultado")} className="inline-flex min-h-11 items-center text-xs text-hot-foreground! underline underline-offset-4">{context === "article" ? (lang === "en" ? "Full guide" : "Guía completa") : t("Cómo se decide")}</Link>
     </div>
-    {askLogin && <FirstPlayJourney side={firstSide} round={round ?? null} fresh={fresh} onClose={() => setAskLogin(false)} />}
+    {askLogin && <FirstPlayJourney initialAmount={amount} side={firstSide} round={round ?? null} fresh={fresh} onClose={() => setAskLogin(false)} />}
   </section>;
 }
 
 /** Observe only this round's real odds; pausing freezes the last observed duel. */
-function GuideDuel({ active, up, down, waiting, paused, playable }: { playable: boolean; waiting: string; paused: boolean; active: boolean; up: number | null | undefined; down: number | null | undefined }) {
+function GuideDuel({ active, up, down, waiting, paused, playable, reference }: { reference?: number | undefined; playable: boolean; waiting: string; paused: boolean; active: boolean; up: number | null | undefined; down: number | null | undefined }) {
   const t = useT();
   const [observed, setObserved] = useState<{ series: OddsPoint[]; odds: { up: number; down: number } } | null>(null);
   useEffect(() => {
@@ -91,6 +101,6 @@ function GuideDuel({ active, up, down, waiting, paused, playable }: { playable: 
     setObserved((previous) => ({ series: [...(previous?.series ?? []), { t: Date.now(), up: up / (up + down) }].slice(-300), odds: { up, down } }));
   }, [active, up, down]);
   return <div className="mt-2 rounded-lg border border-hot-muted/15" aria-label={t("Duelo")}>
-    {observed ? <><OddsDuel compact animate={active} series={observed.series} odds={observed.odds} />{!paused && !playable && <MarketWait text={waiting} className="px-2 pb-2 text-hot-muted" />}</> : <MarketWait text={paused ? "En pausa" : waiting} spinning={!paused} className="h-24 justify-center text-hot-muted" />}
+    {observed ? <><OddsDuel compact animate={active} reference={reference} referenceLabel={t("A batir")} series={observed.series} odds={observed.odds} />{!paused && !playable && <MarketWait text={waiting} className="px-2 pb-2 text-hot-muted" />}</> : <MarketWait text={paused ? "En pausa" : waiting} spinning={!paused} className="h-24 justify-center text-hot-muted" />}
   </div>;
 }

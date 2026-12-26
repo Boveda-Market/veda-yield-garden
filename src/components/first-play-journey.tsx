@@ -25,10 +25,10 @@ function SofiaHeading({ en }: { en: boolean }) {
 }
 
 /** Only a preview: account access and the eventual live order remain separate authorizations. */
-export function FirstPlayJourney({ side, round, fresh, onClose }: { side: PredictSide; round: LiveRound | null; fresh: boolean; onClose: () => void }) {
+export function FirstPlayJourney({ side, round, fresh, onClose, initialAmount = "5" }: { initialAmount?: string; side: PredictSide; round: LiveRound | null; fresh: boolean; onClose: () => void }) {
   const { lang } = useI18n(); const en = lang === "en";
   const [step, setStep] = useState<"intro" | "amount" | "access">("intro");
-  const [amount, setAmount] = useState("5");
+  const [amount, setAmount] = useState(initialAmount);
   const units = decimalToUnits(amount, 6);
   const valid = units != null && units >= BigInt(PREDICT_MIN_USDC * 1e6) && units <= BigInt(PREDICT_MAX_USDC * 1e6);
   const price = round && fresh && canPlayRound(round) && Date.now() < round.closeTime * 1000 ? (side === "up" ? round.upPrice : round.downPrice) : null;
