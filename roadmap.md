@@ -1,3 +1,7 @@
+## Optimizar Paracaídas financiero
+- [x] Foto editorial propia, tres beneficios, cierre enfocado en reserva y accesos lavanda de Sofía ES/EN; avisos conservados.
+- [x] Ocho vistas ES/EN, celular/escritorio y Día/Noche: foto cargada, sin desbordes, dos enlaces guiados y acceso a consultoría web; guía de primera bóveda comprobada ES/EN. Compilación correcta.
+
 ## Optimizar Ahorro cbBTC
 - [x] Enfoque cbBTC ES/EN, paleta Coinbase y botones de Sofía con acceso recurrente.
 - [x] Doce vistas ES/EN, Día/Noche, 360/393/1280 px: botones en primer pantallazo, guía activa, preguntas y sin desbordes; acceso recurrente ES/EN comprobado. Once pruebas aprobadas y compilación correcta.

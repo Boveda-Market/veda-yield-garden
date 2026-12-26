@@ -1,10 +1,11 @@
 import { OriginHomeLink } from "@/components/origin-home-link";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, CircleCheck, KeyRound, PiggyBank, Umbrella, Wallet } from "lucide-react";
+import { ArrowRight, CircleCheck, Headset, KeyRound, PiggyBank, Umbrella, Wallet } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { HomeFooter } from "@/components/home-footer";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
+import parachutePlanning from "@/assets/reserve/parachute-planning.webp.asset.json";
 import reservePlanning from "@/assets/reserve/alcancia-reserve-planning.webp.asset.json";
 
 export type ReservePage = "parachute" | "piggy";
@@ -55,6 +56,20 @@ const PIGGY_CARD = {
     scope: "Coinbase Bitcoin · Compound interest · Autopilot",
   },
 } as const;
+const PARACHUTE_CARD = {
+  es: {
+    reserve: "Un colchón para decidir con más perspectiva.", reserveBody: "Aparta una reserva con un propósito propio, sin confundirla con el dinero que tu negocio necesita para operar.",
+    highlights: ["Planifica antes de que llegue el imprevisto.", "Mantén visibles tus prioridades de operación.", "Define cuándo aportar y cuándo usar tu reserva."],
+    ctaTitle: "Empieza a construir tu margen de maniobra.", ctaBody: "Conoce una reserva con Bitcoin de Coinbase (cbBTC), con reinversión de intereses y ajustes que tú autorizas. Evalúa si una posición de mercado encaja con el propósito y los plazos de tu negocio.",
+    scope: "Bitcoin de Coinbase · Reserva separada · Tu autorización",
+  },
+  en: {
+    reserve: "A cushion for more considered decisions.", reserveBody: "Set aside a reserve with its own purpose, separate from the money your business needs to operate.",
+    highlights: ["Plan before the unexpected arrives.", "Keep your operating priorities in view.", "Define when to contribute and when to use your reserve."],
+    ctaTitle: "Start building room to maneuver.", ctaBody: "Explore a Coinbase Bitcoin (cbBTC) reserve, with interest reinvestment and adjustments you authorize. Evaluate whether a market position fits your business’s purpose and timeframes.",
+    scope: "Coinbase Bitcoin · Separate reserve · Your authorization",
+  },
+} as const;
 const PAGES = {
   parachute: {
     es: {
@@ -92,8 +107,9 @@ const PAGES = {
 
 export function BusinessReserveHome({ page }: { page: ReservePage }) {
   const { lang, setLang } = useI18n();
-  const c = { ...COMMON[lang], ...(page === "piggy" ? PIGGY_CARD[lang] : {}) };
+  const c = { ...COMMON[lang], ...(page === "piggy" ? PIGGY_CARD[lang] : PARACHUTE_CARD[lang]) };
   const p = PAGES[page][lang];
+  const highlights = page === "piggy" ? PIGGY_CARD[lang].highlights : PARACHUTE_CARD[lang].highlights;
   const Icon = page === "parachute" ? Umbrella : PiggyBank;
   const en = lang === "en";
   const bitcoinPath = en ? "/en/coinbase-bitcoin" : "/bitcoin-coinbase";
@@ -109,37 +125,38 @@ export function BusinessReserveHome({ page }: { page: ReservePage }) {
           <p className="mb-4 flex items-center gap-2 text-[10px] font-bold tracking-[0.14em] text-muted-foreground"><Icon size={22} className="shrink-0 text-primary" aria-hidden />{p.label}</p>
           <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-6xl">{p.title}<span className="mt-2 block text-sofia-text">{p.emphasis}</span></h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground">{p.intro}</p>
-          <div className="mt-5 grid gap-3 sm:flex sm:flex-wrap"><Button asChild className="h-12"><Link to={en ? "/en" : "/"} hash="consultoria">{c.consult}<ArrowRight size={16} /></Link></Button>{page !== "piggy" && <Button asChild variant="outline" className="h-12"><Link to="/wallet">{c.open}</Link></Button>}</div>
+          <div className="mt-5 grid gap-3 sm:flex sm:flex-wrap"><Button asChild className="h-12"><Link to={en ? "/en" : "/"} hash="consultoria">{c.consult}<ArrowRight size={16} /></Link></Button></div>
           <aside aria-label={c.notice} className="mt-5 border-l-2 border-border pl-3 text-xs leading-5 text-muted-foreground"><p className="font-semibold text-foreground">{c.notice}</p><p className="mt-1">{c.opening}</p></aside>
         </div>
-        <Link to={bitcoinPath} search={page === "piggy" ? { firstVault: true } : {}} aria-label={c.bitcoin} className="block self-center rounded-[2rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+        <Link to={bitcoinPath} search={{ firstVault: true }} aria-label={c.bitcoin} className="block self-center rounded-[2rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
         <figure className="reserve-panel rounded-[2rem] border border-border p-5 sm:p-8">
           <div className="flex items-center justify-between gap-4 border-b border-border pb-4"><p className="text-[10px] font-semibold tracking-[0.16em] text-muted-foreground">{c.diagram}</p><Icon size={28} className="shrink-0 text-primary" aria-hidden /></div>
           <div className="mt-6 rounded-2xl border border-border bg-card/60 p-5"><Wallet size={22} className="text-muted-foreground" aria-hidden /><h2 className="mt-3 text-lg font-semibold">{c.operating}</h2><p className="mt-2 text-xs leading-5 text-muted-foreground">{c.operatingBody}</p></div>
           <div className="mx-6 my-5 border-t border-dashed border-border" />
           <div className="rounded-2xl border border-primary/40 bg-primary/10 p-5"><Icon size={28} className="text-primary" aria-hidden /><h2 className="mt-3 text-lg font-semibold">{c.reserve}</h2><p className="mt-2 text-xs leading-5 text-muted-foreground">{c.reserveBody}</p></div>
-          {page === "piggy" && <ul className="mt-5 space-y-2">{PIGGY_CARD[lang].highlights.map((item) => <li key={item} className="flex items-start gap-2 text-sm leading-5"><CircleCheck size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden />{item}</li>)}</ul>}
+          {<ul className="mt-5 space-y-2">{highlights.map((item) => <li key={item} className="flex items-start gap-2 text-sm leading-5"><CircleCheck size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden />{item}</li>)}</ul>}
           <figcaption className="mt-5 text-xs leading-5 text-muted-foreground">{c.diagramNote}</figcaption>
-        <span className={page === "piggy" ? "sofia-fab mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md px-3 py-3 text-sm font-semibold text-sofia-foreground" : "mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"}>{c.bitcoin}<ArrowRight size={16} className="shrink-0" /></span>
+        <span className="sofia-fab mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md px-3 py-3 text-sm font-semibold text-sofia-foreground"><Headset size={20} className="shrink-0" aria-hidden />{c.bitcoin}<ArrowRight size={16} className="shrink-0" /></span>
         </figure>
         </Link>
       </section>
       <section className="border-t border-border py-10 sm:py-16"><p className="text-[10px] font-semibold tracking-[0.18em] text-primary">{p.benefitLabel}</p><h2 className="mt-3 max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-4xl">{p.benefitTitle}</h2><div className="mt-7 grid gap-6 md:grid-cols-3">{p.benefits.map(([title, body], i) => <article key={title} className={`rounded-2xl border p-5 ${i === 2 ? "border-primary/35 bg-primary/5" : "border-border bg-card"}`}><span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/10 text-primary"><CircleCheck size={22} aria-hidden /></span><h3 className="mt-3 text-lg font-semibold">{title}</h3><p className="mt-3 text-sm leading-6 text-muted-foreground">{body}</p></article>)}</div></section>
       <section className="grid gap-7 border-y border-border py-10 sm:py-14 md:grid-cols-2">
-        {page === "piggy" && <figure className="self-center overflow-hidden rounded-3xl border border-border bg-card">
-          <img src={reservePlanning.url} alt={en ? "A business owner planning at her shop desk, with a notebook and a separate document box." : "Una dueña de negocio planifica en su local, con un cuaderno y una caja de documentos aparte."} width={1200} height={800} loading="lazy" decoding="async" className="aspect-[3/2] w-full object-cover" />
-          <figcaption className="px-4 py-3 text-xs leading-5 text-muted-foreground">{en ? "Give your reserve a clear purpose. Keep daily expenses separate and contribute at a pace your business can sustain." : "Dale un propósito a tu reserva. Separa los gastos del día y aporta a un ritmo que tu negocio pueda sostener."}</figcaption>
+        {<figure className="self-center overflow-hidden rounded-3xl border border-border bg-card">
+          <img src={page === "piggy" ? reservePlanning.url : parachutePlanning.url} alt={page === "parachute" ? (en ? "A business owner calmly reviewing a notebook at his shop, with a closed laptop and coffee." : "Un dueño de negocio revisa con calma un cuaderno en su local, junto a una computadora cerrada y un café.") : en ? "A business owner planning at her shop desk, with a notebook and a separate document box." : "Una dueña de negocio planifica en su local, con un cuaderno y una caja de documentos aparte."} width={1200} height={800} loading="lazy" decoding="async" className="aspect-[3/2] w-full object-cover" />
+          <figcaption className="px-4 py-3 text-xs leading-5 text-muted-foreground">{page === "parachute" ? (en ? "Plan your reserve before you need it. Keep operating funds separate and define what each contribution is for." : "Planifica tu reserva antes de necesitarla. Separa el dinero de operación y define para qué sirve cada aportación.") : en ? "Give your reserve a clear purpose. Keep daily expenses separate and contribute at a pace your business can sustain." : "Dale un propósito a tu reserva. Separa los gastos del día y aporta a un ritmo que tu negocio pueda sostener."}</figcaption>
         </figure>}
-        <div className={page === "piggy" ? "grid content-center gap-7" : "contents"}>
+        <div className="grid content-center gap-7">
           <div><h2 className="font-display text-2xl font-bold">{c.separation}</h2><p className="mt-4 text-sm leading-7 text-muted-foreground">{c.separationBody}</p></div>
           <div><h2 className="font-display text-2xl font-bold">{c.dollars}</h2><p className="mt-4 text-sm leading-7 text-muted-foreground">{c.dollarsBody}</p><Link to={en ? "/en/guides/what-is-usdc" : "/guias/que-es-usdc"} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">{c.learn}<ArrowRight size={16} /></Link></div>
         </div>
       </section>
       <section className="border-t border-border py-10 sm:py-16"><p className="text-[10px] font-semibold tracking-[0.18em] text-primary">{c.stepsLabel}</p><h2 className="mt-3 font-display text-3xl font-bold tracking-tight">{c.stepsTitle}</h2><ol className="mt-7 grid gap-6 md:grid-cols-3">{c.steps.map(([title, body], i) => <li key={title} className="flex gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span><div><h3 className="text-lg font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p></div></li>)}</ol></section>
-      <section className="reserve-panel rounded-[2rem] border border-border px-5 py-8 text-center sm:px-9 sm:py-12"><h2 className="font-display text-3xl font-bold tracking-tight">{c.ctaTitle}</h2><p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">{c.ctaBody}</p><Button asChild className={page === "piggy" ? "sofia-fab mt-5 h-12 w-full text-sofia-foreground sm:w-auto sm:min-w-64" : "mt-5 h-12 w-full sm:w-auto sm:min-w-64"}><Link to={bitcoinPath} search={page === "piggy" ? { firstVault: true } : {}}>{c.bitcoin}<ArrowRight size={16} /></Link></Button><p className="mt-3 text-xs text-muted-foreground">{c.scope}</p></section>
+      <section className="reserve-panel rounded-[2rem] border border-border px-5 py-8 text-center sm:px-9 sm:py-12"><h2 className="font-display text-3xl font-bold tracking-tight">{c.ctaTitle}</h2><p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">{c.ctaBody}</p><Button asChild className="sofia-fab mt-5 h-12 w-full text-sofia-foreground sm:w-auto sm:min-w-64"><Link to={bitcoinPath} search={{ firstVault: true }}><Headset size={20} className="shrink-0" aria-hidden />{c.bitcoin}<ArrowRight size={16} /></Link></Button><p className="mt-3 text-xs text-muted-foreground">{c.scope}</p></section>
       <section className="py-10 sm:py-14"><h2 className="font-display text-2xl font-bold">{c.faq}</h2><div className="mt-4">{p.faqs.map(([question, answer]) => <details key={question} className="border-b border-border"><summary className="cursor-pointer py-4 text-sm font-semibold">{question}</summary><p className="max-w-3xl pb-5 text-sm leading-7 text-muted-foreground">{answer}</p></details>)}</div></section>
       <nav aria-label={c.related} className="flex flex-col gap-1 border-t border-border py-5 sm:flex-row sm:flex-wrap sm:gap-x-6">
         <Link to={page === "parachute" ? (en ? "/en/digital-piggy-bank" : "/alcancia-digital") : (en ? "/en/financial-parachute" : "/paracaidas-financiero")} className="inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4">{page === "parachute" ? (en ? "Digital piggy bank" : "Alcancía digital") : (en ? "Financial parachute" : "Paracaídas financiero")}<ArrowRight size={16} /></Link>
+        {page === "parachute" && <Link to={en ? "/en/web-consulting" : "/consultoria-web"} className="inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4">{en ? "Add crypto to your website" : "Añádele cripto a tu página web"}<ArrowRight size={16} /></Link>}
         <Link to={en ? "/en/blog/what-is-self-custody-crypto" : "/blog/autocustodia-llave-inteligente"} className="inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4"><KeyRound size={16} />{c.keys}</Link>
         <Link to={en ? "/en" : "/"} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">{c.home}</Link>
       </nav>
