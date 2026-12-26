@@ -9,9 +9,19 @@ export const REFUND_SHOW_SEC = 24 * 3600;
 
 /** Maps the venue's order status to what the user needs to know. Unknown/"created" stays pending. */
 export function orderStateOf(status: string | null | undefined): PredictOrderState {
-  if (status === "filled" || status === "partiallyfilled") return "filled";
-  if (status === "failed") return "refunded";
+  const v = typeof status === "string" ? status.trim().toLowerCase().replace(/[\s_-]/g, "") : "";
+  if (v === "filled" || v === "partiallyfilled") return "filled";
+  if (v === "failed") return "refunded";
   return "pending";
+}
+
+/** True once the wallet holds a new or larger position on the market just played: the entry is in, even if the order-status feed lags. */
+export function orderEntered(positions: readonly { pubkey: string; marketId: string; costMicro: string }[], marketId: string, before: ReadonlyMap<string, string>): boolean {
+  return positions.some((p) => {
+    if (p.marketId !== marketId || !/^\d+$/.test(p.costMicro || "")) return false;
+    const prev = before.get(p.pubkey);
+    return prev === undefined ? BigInt(p.costMicro) > 0n : /^\d+$/.test(prev) && BigInt(p.costMicro) > BigInt(prev);
+  });
 }
 
 type HistoryEvent = { eventType?: string; orderPubkey?: string; marketId?: string; isBuy?: boolean; transferAmountToken?: string | null; timestamp?: number; eventMetadata?: { title?: string } | null };

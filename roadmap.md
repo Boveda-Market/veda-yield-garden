@@ -654,3 +654,6 @@
 
 ## Salida y regreso de Coinbase
 - [x] Aviso «Abriendo Coinbase…», recarga única al volver con Atrás y botones «Cancelar» / «Volver a intentar» en «Esperando tus USDC». 82 pruebas aprobadas; aviso comprobado a 390 y 1280 px con datos simulados. Sin publicar; el regreso real desde Coinbase en el celular queda por repetir.
+
+- [x] Recibo al reclamar un premio de Doble o Nada: botón principal «Volver a jugar» (lleva a Doble o Nada) y debajo «Ir a mi Billetera» más pequeño.
+- [x] Confirmación de jugada más rápida: se confirma al aparecer la posición o el estado de la orden; aviso con enlace a Mi Portafolio tras 10 s.

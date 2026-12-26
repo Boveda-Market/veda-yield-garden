@@ -58,7 +58,7 @@ export const getPredictOrderStatus = createServerFn({ method: "POST" })
     const { ticketValid } = await import("@/lib/issued-ticket.server");
     if (!(await ticketValid("predict-order", context.privyUserId, data.order, data.ticket))) return { success: false as const, state: "pending" as const };
     try { const { orderStatus } = await import("@/lib/predict.server"); return { success: true as const, state: await orderStatus(data.order) }; }
-    catch { return { success: false as const, state: "pending" as const }; }
+    catch (e) { console.error("[predict] order status", e instanceof Error ? e.message : e); return { success: false as const, state: "pending" as const }; }
   });
 
 export const preparePredictBuy = createServerFn({ method: "POST" })

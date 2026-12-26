@@ -391,6 +391,7 @@ export const extra: Record<string, string> = {
   "Listo · ver mi posición": "Done · see my position",
   "Listo · ver billetera": "Done · see wallet",
   "Ir a mi Billetera": "Go to my wallet",
+  "Volver a jugar": "Play again",
   "Vuelve a generar ganancias al centrar tu posición.": "It earns again once re-centered.",
   "Porcentaje a retirar": "Percent to withdraw",
   // Entry
@@ -1740,6 +1741,8 @@ export const extra: Record<string, string> = {
   "Cobrar premio": "Collect prize",
   "Comisión de reinversión": "Reinvestment fee",
   "Confirmando tu entrada a la ronda…": "Confirming your entry into the round…",
+  "Tu orden ya fue enviada y sigue en camino. Puedes cerrar esta ventana sin cancelarla.": "Your order was already sent and is still on its way. You can close this window without cancelling it.",
+  "Ver en Mi Portafolio": "View in My Portfolio",
   "Confirmando tu retiro…": "Confirming your withdrawal…",
   "Confirmar jugada": "Confirm play",
   "Devuelta": "Returned",

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowDownRight, ArrowUpRight, ExternalLink, Loader2 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { orderEntered } from "@/lib/predict-refunds";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ActionSheetContent } from "@/components/ui/action-sheet";
@@ -53,7 +54,7 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
   const [review, setReview] = useState<{ side: PredictSide; round: LiveRound; quote: PredictQuote; tx: string; context: string; order: string | null; ticket: string | null } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   // After "Confirmar" the entry continues in its own window: progress while the round accepts it, then the receipt.
-  const [placed, setPlaced] = useState<{ phase: "confirming" | "active" | "refunded" | "slow"; side: PredictSide; cost: string; payout: string; sig: string } | null>(null);
+  const [placed, setPlaced] = useState<{ phase: "confirming" | "active" | "refunded" | "slow"; side: PredictSide; cost: string; payout: string; sig: string; late?: boolean } | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string; sig?: string; wallet?: boolean; pending?: boolean; sticky?: boolean } | null>(null);
   const [positions, setPositions] = useState<PredictPosition[]>([]);
   const [balance, setBalance] = useState<bigint | null>(null);
@@ -185,6 +186,8 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
     if (!review || !wallet || expired || !playable || Date.now() >= review.round.closeTime * 1000) return;
     setBusy("sign");
     try {
+      // What the wallet already held, so the new entry is recognized the moment it shows up.
+      const before = new Map(prevRef.current.map((p) => [p.pubkey, p.costMicro || "0"]));
       const sig = await sign(review.tx, review.context);
       // Order placed: clear the side so the 15s quote loop stops and the screen returns to normal.
       clearResumePlay(); seq.current++; wasShort.current = false; setSide(null); setReview(null); setQuoteErr(null);
@@ -192,27 +195,30 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
       setBalance((b) => b === null ? b : b > spent ? b - spent : 0n);
       sync();
       const base = { side: review.side, cost: usdc(review.quote.costMicro), payout: usdc(review.quote.contractsMicro), sig };
-      if (review.order && review.ticket) { setPlaced({ ...base, phase: "confirming" }); void followOrder(review.order, review.ticket, sig, review.quote.costMicro); }
+      if (review.order && review.ticket) { setPlaced({ ...base, phase: "confirming" }); void followOrder(review.order, review.ticket, sig, review.quote.costMicro, review.side === "up" ? review.round.marketId : review.round.downMarketId, before); }
       else { setPlaced({ ...base, phase: "active" }); notify("round", t("Predicción enviada"), t("Te avisamos al cerrar la ronda")); }
     } catch (e) { setMsg({ ok: false, text: e instanceof Error ? e.message : String(e) }); } finally { setBusy(null); }
   };
   // The signature only creates the order; the market fills it seconds later or refunds it. Tell the user which one happened.
-  const followOrder = async (order: string, ticket: string, sig: string, costMicro: string) => {
+  const followOrder = async (order: string, ticket: string, sig: string, costMicro: string, marketId: string, before: ReadonlyMap<string, string>) => {
     const started = Date.now();
+    let wait = 1000;
     while (Date.now() - started < 45_000) {
-      await new Promise((r) => setTimeout(r, 2500));
-      const r = await getPredictOrderStatus({ data: { order, ticket } }).catch(() => null);
-      if (r?.state === "filled") {
-        setPlaced((x) => x && x.sig === sig ? { ...x, phase: "active" } : x);
-        notify("round", t("Predicción activa"), t("Te avisamos al cerrar la ronda"));
-        sync(); return;
-      }
+      await new Promise((r) => setTimeout(r, wait)); wait = 2000;
+      // The position usually shows up before the order feed says "filled": either one confirms the entry.
+      const [r, pos] = await Promise.all([getPredictOrderStatus({ data: { order, ticket } }).catch(() => null), getPredictPositions({ data: { wallet: wallet! } }).catch(() => null)]);
       if (r?.state === "refunded") {
         setPlaced((x) => x && x.sig === sig ? { ...x, phase: "refunded" } : x);
         setMsg({ ok: true, sticky: true, wallet: true, text: t("Orden no completada: el precio cambió antes de entrar a la ronda. Te devolvimos ${v} completos y están listos en Mi Billetera.", { v: usdc(costMicro) }) });
         notify("info", t("Orden no completada"), t("Te devolvimos tu dinero · Mi Billetera"));
         sync(); void qc.invalidateQueries({ queryKey: ["predict-refunds", wallet] }); return;
       }
+      if (r?.state === "filled" || (pos?.success && orderEntered(pos.positions, marketId, before))) {
+        setPlaced((x) => x && x.sig === sig ? { ...x, phase: "active" } : x);
+        notify("round", t("Predicción activa"), t("Te avisamos al cerrar la ronda"));
+        sync(); return;
+      }
+      if (Date.now() - started >= 10_000) setPlaced((x) => x && x.sig === sig && !x.late ? { ...x, late: true } : x);
     }
     setPlaced((x) => x && x.sig === sig ? { ...x, phase: "slow" } : x);
   };
@@ -353,6 +359,7 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
             <DialogTitle className="pr-10 font-display text-xl">{placed.phase === "refunded" ? t("Orden no completada") : t("Entrando a la ronda")}</DialogTitle>
             <DialogDescription>{t("Pones ${a} · si aciertas recibes ${b}", { a: placed.cost, b: placed.payout })}</DialogDescription>
             {placed.phase === "confirming" && <><FlowSteps current={2} /><WorkingLine text={t("Confirmando tu entrada a la ronda…")} /></>}
+            {placed.phase === "confirming" && placed.late && <p role="status" className="text-sm">{t("Tu orden ya fue enviada y sigue en camino. Puedes cerrar esta ventana sin cancelarla.")} <Link to="/portfolio" className="font-semibold text-primary underline">{t("Ver en Mi Portafolio")}</Link></p>}
             {placed.phase === "refunded" && <p role="status" className="text-sm">{t("El precio cambió antes de entrar a la ronda. Te devolvimos ${v} completos a tu billetera.", { v: placed.cost })}</p>}
             {placed.phase === "slow" && <p role="status" className="text-sm">{t("Tu orden sigue en proceso. Si no logra entrar a la ronda, te devolvemos el dinero y te avisamos en la campanita.")}</p>}
             {placed.phase !== "confirming" && <Button className="w-full" onClick={() => setPlaced(null)}>{t("Entendido")}</Button>}

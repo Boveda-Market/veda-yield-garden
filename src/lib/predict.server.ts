@@ -140,8 +140,12 @@ export async function orderStatus(orderPubkey: string): Promise<PredictOrderStat
   const res = await fetch(`${API}/orders/status/${orderPubkey}`, { headers: key ? { "x-api-key": key } : {}, signal: AbortSignal.timeout(10_000) });
   if (res.status === 404) return "pending";
   if (!res.ok) throw new Error(`order status ${res.status}`);
-  const body = await res.json().catch(() => ({})) as { status?: string };
-  return orderStateOf(body.status);
+  const body = await res.json().catch(() => ({})) as { status?: unknown };
+  const status = typeof body.status === "string" ? body.status : null;
+  const state = orderStateOf(status);
+  // An unrecognized status keeps the person waiting: leave a trace so it can be mapped.
+  if (state === "pending" && !/^(created|pending|open)$/i.test(status ?? "")) console.warn("[predict] order status", String(status).slice(0, 40));
+  return state;
 }
 
 /** Orders refunded in the last 24 h (never entered the round). */

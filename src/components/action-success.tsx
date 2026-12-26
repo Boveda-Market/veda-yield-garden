@@ -16,12 +16,14 @@ export type ReceiptRow = { label: string; value: string };
  * Shared "operation receipt" after a confirmed operation (Robinhood / Coinbase style):
  * calm animated check, the amount, a few detail lines with date and time, and a single main "Done" button.
  */
-export function ActionSuccess({ title, body, signature, onClose, destination = "/portfolio", amount, details = [], doneLabel, expectedPosition, stay = false }: {
+export function ActionSuccess({ title, body, signature, onClose, destination = "/portfolio", amount, details = [], doneLabel, secondary, expectedPosition, stay = false }: {
   title: string; body: string; signature: string | null; onClose: () => void;
-  destination?: "/portfolio" | "/wallet" | null;
+  destination?: "/portfolio" | "/wallet" | "/mercados" | null;
   amount?: { value: string; unit: string; label?: string } | undefined;
   details?: ReceiptRow[];
   doneLabel?: string;
+  /** Smaller alternative exit shown under the main button. */
+  secondary?: { label: string; to: "/portfolio" | "/wallet" | "/mercados" } | undefined;
   expectedPosition?: BalancePosition | undefined;
   /** The main button continues in the same sheet (another swap): refresh in the background instead of covering the screen. */
   stay?: boolean;
@@ -51,6 +53,7 @@ export function ActionSuccess({ title, body, signature, onClose, destination = "
   }, [client, wallet, signature, expectedPosition?.address, expectedPosition?.vaultId]);
   const [at] = useState(() => new Date());
   const done = () => { continued.current = stay; if (client && wallet) balanceRefresh(client).refresh(wallet, !stay); onClose(); if (destination && router) void router.navigate({ to: destination }); };
+  const other = () => { if (!secondary) return; if (client && wallet) balanceRefresh(client).refresh(wallet); onClose(); if (router) void router.navigate({ to: secondary.to }); };
   const rows: ReceiptRow[] = [...details, { label: t("Fecha y hora"), value: at.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) }];
   return <Dismissible onDismiss={done} ms={Infinity} hideClose className="rounded-2xl bg-card text-primary"><section role="status" className="grid justify-items-center gap-4 p-6 text-center text-sm text-foreground">
     <FlowSteps current={3} />
@@ -64,6 +67,7 @@ export function ActionSuccess({ title, body, signature, onClose, destination = "
     </div>
     <p className="text-muted-foreground">{body}</p>
     <Button className="w-full active:scale-[0.98]" size="lg" onClick={done}>{doneLabel ?? t(destination === "/wallet" ? "Listo · ver billetera" : destination ? "Listo · ver mi posición" : "Listo")}</Button>
+    {secondary && <Button variant="ghost" size="sm" className="-mt-2 min-h-11 text-muted-foreground" onClick={other}>{secondary.label}</Button>}
     <DetailsToggle><dl className="grid w-full gap-2 rounded-xl border border-border bg-background/60 p-4 text-left">
       {rows.map((r) => <div key={r.label} className="flex justify-between gap-3"><dt className="text-muted-foreground">{r.label}</dt><dd className="text-right font-medium">{r.value}</dd></div>)}
       {signature && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{t("Comprobante")}</dt><dd><a href={`https://solscan.io/tx/${signature}`} target="_blank" rel="noopener noreferrer" className="font-mono text-xs underline">{signature.slice(0, 6)}…{signature.slice(-4)}</a></dd></div>}
