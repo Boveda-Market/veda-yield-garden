@@ -883,6 +883,72 @@ html.boveda-returning .boveda-returning-cover { display: contents; }
 .gift-banner, .gift-banner:hover { background: var(--gradient-gift-banner); box-shadow: var(--shadow-gift-banner); }
 .gift-banner-seal { background: var(--gradient-gift-seal); }
 
+/* Apple Gift Card-inspired luminous card surface and vault-tinted celebratory auras. */
+:root {
+  --gift-card-bg: oklch(0.995 0.005 80);
+  --gift-card-ink: oklch(0.18 0.015 60);
+  --gift-card-muted: oklch(0.47 0.018 65);
+  --gift-card-border: oklch(0.9 0.02 75);
+  --gift-card-medallion: oklch(1 0 0);
+  --gift-card-badge-bg: oklch(0.95 0.015 75);
+  --gift-card-shadow: 0 22px 48px -26px oklch(0.42 0.12 55 / 0.32), 0 6px 18px -10px oklch(0.2 0.02 60 / 0.12);
+  --gift-card-medallion-shadow: 0 12px 28px -10px oklch(0.25 0.04 55 / 0.22), 0 0 0 1px oklch(0.92 0.02 75);
+}
+.dark {
+  --gift-card-bg: oklch(0.19 0.012 65);
+  --gift-card-ink: oklch(0.97 0.008 80);
+  --gift-card-muted: oklch(0.75 0.016 75);
+  --gift-card-border: oklch(0.32 0.025 65);
+  --gift-card-medallion: oklch(0.24 0.015 65);
+  --gift-card-badge-bg: oklch(0.26 0.018 65);
+  --gift-card-shadow: 0 24px 52px -24px oklch(0 0 0 / 0.65), 0 0 0 1px oklch(0.36 0.04 65 / 0.35);
+  --gift-card-medallion-shadow: 0 14px 30px -10px oklch(0 0 0 / 0.55), 0 0 0 1px oklch(0.4 0.04 65 / 0.5);
+}
+@theme inline {
+  --color-gift-card-ink: var(--gift-card-ink);
+  --color-gift-card-muted: var(--gift-card-muted);
+  --color-gift-card-border: var(--gift-card-border);
+  --color-gift-card-badge: var(--gift-card-badge-bg);
+}
+.gift-card-surface {
+  background: var(--gift-card-bg);
+  color: var(--gift-card-ink);
+  border-color: var(--gift-card-border);
+  box-shadow: var(--gift-card-shadow);
+}
+.gift-card-medallion {
+  background: var(--gift-card-medallion);
+  box-shadow: var(--gift-card-medallion-shadow);
+}
+.gift-card-aura-btc {
+  background:
+    radial-gradient(circle at 28% 32%, oklch(0.78 0.19 52 / 0.55), transparent 56%),
+    radial-gradient(circle at 74% 28%, oklch(0.72 0.19 295 / 0.42), transparent 54%),
+    radial-gradient(circle at 68% 76%, oklch(0.85 0.17 85 / 0.58), transparent 55%),
+    radial-gradient(circle at 30% 74%, oklch(0.73 0.19 22 / 0.42), transparent 54%);
+}
+.gift-card-aura-trump {
+  background:
+    radial-gradient(circle at 28% 30%, oklch(0.64 0.2 255 / 0.48), transparent 56%),
+    radial-gradient(circle at 74% 32%, oklch(0.82 0.16 82 / 0.52), transparent 54%),
+    radial-gradient(circle at 52% 76%, oklch(0.66 0.2 24 / 0.42), transparent 56%);
+}
+.gift-card-aura-nvda {
+  background:
+    radial-gradient(circle at 28% 32%, oklch(0.78 0.2 132 / 0.52), transparent 56%),
+    radial-gradient(circle at 74% 30%, oklch(0.76 0.14 185 / 0.42), transparent 54%),
+    radial-gradient(circle at 56% 76%, oklch(0.84 0.16 90 / 0.46), transparent 56%);
+}
+.gift-card-ribbon-btc {
+  background: linear-gradient(90deg, oklch(0.74 0.19 52), oklch(0.83 0.17 82), oklch(0.72 0.19 24), oklch(0.66 0.19 295));
+}
+.gift-card-ribbon-trump {
+  background: linear-gradient(90deg, oklch(0.58 0.2 255), oklch(0.82 0.16 82), oklch(0.64 0.2 24));
+}
+.gift-card-ribbon-nvda {
+  background: linear-gradient(90deg, oklch(0.74 0.2 132), oklch(0.75 0.14 185), oklch(0.83 0.16 90));
+}
+
 /* Keep the main round chart in the mobile first screen; other charts retain their sizing. */
 .market-chart svg[aria-label] { height: 96px; }
 @media (min-width: 640px) {
