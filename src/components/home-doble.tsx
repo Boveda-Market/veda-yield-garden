@@ -13,7 +13,7 @@ const LiveCard = lazyWithReload(() => import("@/components/doble-guide-banner").
 
 const COPY = {
   es: {
-    label: "EL MERCADO SE MUEVE. TÚ ELIGES.", title: "¿Sube o baja Bitcoin en 5 minutos?", emphasis: "Elige tu jugada con Doble o Nada.",
+    label: "EL MERCADO SE MUEVE. TÚ ELIGES.", title: "¿Sube o baja Bitcoin en 5 minutos?", emphasis: "Predicciones de Polymarket, con la experiencia de Bóveda Market.",
     intro: "Predice el movimiento de Bitcoin, Ethereum o Solana en rondas cortas. Participas en dólares, sin comprar la moneda.",
     start: "Jugadas desde $5 · Acceso con email o Google", cta: "Abrir Bóveda Market", learn: "Ver cómo funciona", preview: "Cómo funciona · No es una cotización", round: "UNA RONDA. DOS DIRECCIONES.", up: "Sube", down: "Baja", steps: ["Elige moneda y duración", "Decide: Sube o Baja", "Consulta el resultado de la ronda"],
     contrastLabel: "MENOS COMPLICACIONES", contrast: "Seguir el mercado no tiene que ser complicado.", comparisons: [
@@ -38,7 +38,7 @@ const COPY = {
     ], close: "¿Sube o baja? La próxima decisión es tuya.", closeBody: "Explora las rondas de 5 minutos, mira las probabilidades y elige cuándo participar.",
   },
   en: {
-    label: "THE MARKET MOVES. YOU CHOOSE.", title: "Will Bitcoin go up or down in 5 minutes?", emphasis: "Choose your play with Double or Nothing.",
+    label: "THE MARKET MOVES. YOU CHOOSE.", title: "Will Bitcoin go up or down in 5 minutes?", emphasis: "Polymarket predictions, with the Bóveda Market experience.",
     intro: "Predict the direction of Bitcoin, Ethereum or Solana in short rounds. Play in dollars without buying the coin.",
     start: "Plays from $5 · Sign in with email or Google", cta: "Open Boveda Market", learn: "See how it works", preview: "How it works · Not a quote", round: "ONE ROUND. TWO DIRECTIONS.", up: "Up", down: "Down", steps: ["Choose a coin and duration", "Decide: Up or Down", "Check the round’s result"],
     contrastLabel: "LESS COMPLICATION", contrast: "Following the market does not have to be complicated.", comparisons: [
