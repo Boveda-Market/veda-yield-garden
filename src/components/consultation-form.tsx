@@ -15,6 +15,11 @@ const COPY = {
   en: { name: "Name", email: "Contact email", company: "Company or project (optional)", message: "What would you like to implement?", placeholder: "Tell us your goal, how your business operates and what you need to solve.", consent: "I authorize the use of this information to respond to my request.", privacy: "Privacy", send: "Send request", sending: "Sending request…", invalid: "Check your name, email and message (at least 10 characters), and consent to the use of your information.", unavailable: "We could not send your request. Try again later or email solutions@bovedamarket.app.", wait: "Wait one minute before sending again.", success: "Request received", successBody: "Bóveda Strategic Solutions received your request. We will contact you at the email you provided.", note: "For project evaluation only. Do not send passwords, private keys or sensitive financial information.", site: "Website (optional)", sitePlaceholder: "yourbusiness.com", invalidSite: "Check your website address. Example: yourbusiness.com", goal: "What do you need first? (optional)", goals: { clients: "Attract more customers", crypto: "Accept crypto payments", redesign: "Redesign my website", "new-site": "Build a new website", search: "Show up on Google", other: "Other" }, webMessage: "What do you want your website to achieve?", webPlaceholder: "Tell us what your business does and which customers you want to attract." },
 } as const;
 
+const RECEIPT = {
+  es: { thanks: "Gracias por escribirnos. Te responderemos a", next: "Próximos pasos", review: "Revisaremos tu objetivo y tu página web, si la compartiste.", ideas: "Te enviaremos ideas concretas para atraer clientes y evaluar pagos o reserva.", site: "Página web", goal: "Objetivo", explore: "Explorar Bóveda Market", again: "Enviar otra solicitud" },
+  en: { thanks: "Thanks for reaching out. We’ll reply to", next: "Next steps", review: "We’ll review your goal and website, if shared.", ideas: "We’ll send practical ideas to attract customers and explore payments or reserves.", site: "Website", goal: "Goal", explore: "Explore Bóveda Market", again: "Send another request" },
+} as const;
+
 /** `web` adds the website address and quick-goal fields used by the web-consulting page. */
 export function ConsultationForm({ web = false }: { web?: boolean }) {
   const { lang } = useI18n();
@@ -24,8 +29,31 @@ export function ConsultationForm({ web = false }: { web?: boolean }) {
   const submissionId = useRef("");
   const send = useServerFn(submitConsultation);
   const mutation = useMutation({ mutationFn: send });
+  const receipt = useRef<HTMLDivElement>(null);
   useEffect(() => setReady(true), []);
-  if (mutation.data?.success) return <div role="status" className="rounded-2xl border border-primary/30 bg-primary/5 p-6"><CheckCircle2 className="text-primary" size={28} /><h3 className="mt-4 text-xl font-semibold">{c.success}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{c.successBody}</p></div>;
+  useEffect(() => {
+    if (mutation.data?.success) {
+      receipt.current?.focus({ preventScroll: true });
+      receipt.current?.scrollIntoView({ block: "center" });
+    }
+  }, [mutation.data?.success]);
+  if (mutation.data?.success) {
+    const r = RECEIPT[lang];
+    const submitted = consultationSchema.safeParse(mutation.variables?.data).data;
+    return <div ref={receipt} tabIndex={-1} role="status" aria-label={c.success} className="rounded-2xl border border-border bg-card p-5 outline-hidden sm:p-6">
+      <CheckCircle2 className="text-sofia-text" size={32} aria-hidden />
+      <h3 className="mt-3 text-xl font-semibold">{c.success}</h3>
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">{r.thanks} <strong className="break-all font-semibold text-foreground">{submitted?.email}</strong>.</p>
+      <h4 className="mt-4 text-sm font-semibold">{r.next}</h4>
+      <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground"><li>{r.review}</li><li>{r.ideas}</li></ol>
+      {(submitted?.siteUrl || submitted?.goal) && <dl className="mt-4 space-y-2 rounded-xl border border-border bg-background p-3 text-xs leading-5">
+        {submitted.siteUrl && <div><dt className="text-muted-foreground">{r.site}</dt><dd className="break-all font-medium">{submitted.siteUrl}</dd></div>}
+        {submitted.goal && <div><dt className="text-muted-foreground">{r.goal}</dt><dd className="font-medium">{c.goals[submitted.goal]}</dd></div>}
+      </dl>}
+      <Button asChild variant="outline" className="mt-5 h-12 w-full text-sofia-text"><Link to={lang === "en" ? "/en" : "/"}>{r.explore}<ArrowRight size={16} /></Link></Button>
+      <Button type="button" variant="ghost" className="mt-1 min-h-11 w-full text-muted-foreground" onClick={() => { mutation.reset(); setError(""); submissionId.current = ""; }}>{r.again}</Button>
+    </div>;
+  }
   return <form className={web ? "space-y-3 rounded-2xl border border-border bg-card p-4 sm:p-5" : "space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-7"} onChange={() => { setError(""); submissionId.current = ""; }} onSubmit={(event) => {
     event.preventDefault();
     if (mutation.isPending) return;
