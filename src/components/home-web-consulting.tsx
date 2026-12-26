@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowDown, ArrowRight, CircleCheck, CircleDollarSign, MonitorSmartphone, MousePointerClick, PiggyBank, Search, Umbrella, Users } from "lucide-react";
+import { ArrowDown, ArrowRight, CircleCheck, CircleDollarSign, Gift, MonitorSmartphone, MousePointerClick, PiggyBank, Search, Umbrella, Users } from "lucide-react";
 import { OriginHomeLink } from "@/components/origin-home-link";
 import { BrandLogo } from "@/components/brand-logo";
 import { HomeFooter } from "@/components/home-footer";
@@ -26,7 +26,8 @@ const COPY = {
     stepsLabel: "CÓMO TRABAJAMOS", stepsTitle: "Tres pasos, con alcance acordado.",
     steps: [["Evaluamos tu página", "Revisamos el mensaje, la experiencia en el celular, la velocidad y cómo te encuentran hoy."], ["Plan y rediseño", "Recibes una propuesta con prioridades y alcance. Rediseñamos lo necesario o creamos una página nueva."], ["Activar pagos y reserva", "Damos seguimiento a las consultas y, cuando tú lo decidas, integramos los cobros en dólares digitales y diseñamos la reserva de tu negocio."]],
     nextLabel: "EL SIGUIENTE PASO", nextTitle: "Cuando lleguen más ventas, dales un propósito.",
-    nextBody: "Un negocio que vende más también necesita un colchón. Conoce cómo separar una reserva de la caja diaria y cómo integrar pagos digitales con un plan.",
+    nextBody: "Dales a tus clientes motivos para volver y a tus ventas un propósito. Evaluamos opciones de cashback y premios para fomentar compras recurrentes, junto a pagos digitales y una reserva separada de la caja diaria.",
+    loyalty: "Cashback y premios", loyaltyBody: "Diseñamos contigo incentivos para que tus clientes vuelvan: cashback, premios por compras y beneficios de fidelidad, con reglas y presupuesto acordados.", loyaltyCta: "Evaluar opciones para mi negocio",
     parachute: "Paracaídas financiero", parachuteBody: "Una reserva estratégica separada del dinero de operación.", piggy: "Alcancía digital", piggyBody: "Aparta con intención, a tu ritmo y con tus propias reglas.", home: "Ver todas las soluciones",
     contactLabel: "HABLEMOS DE TU PÁGINA WEB", contactTitle: "Cuéntanos qué quieres lograr.", contactBody: "Déjanos tu email y la dirección de tu página web, elige qué buscas primero y cuéntanos qué tipo de clientes quieres atraer. Te responderemos con los próximos pasos.", contactNote: "Solicitudes de consultoría · Bóveda Strategic Solutions",
     faq: "Preguntas antes de empezar",
@@ -51,7 +52,8 @@ const COPY = {
     stepsLabel: "HOW WE WORK", stepsTitle: "Three steps, with an agreed scope.",
     steps: [["We evaluate your site", "We review the message, the mobile experience, speed and how people find you today."], ["Plan and redesign", "You receive a proposal with priorities and scope. We redesign what is needed or build a new site."], ["Turn on payments and reserve", "We follow up on inquiries and, when you decide, add digital-dollar payments and design your business reserve."]],
     nextLabel: "THE NEXT STEP", nextTitle: "When more sales arrive, give them a purpose.",
-    nextBody: "A business that sells more also needs a cushion. See how to keep a reserve separate from daily cash and how to add digital payments with a plan.",
+    nextBody: "Give your customers reasons to return and your sales a purpose. We evaluate cashback and reward options to encourage repeat purchases, alongside digital payments and a reserve separate from daily cash.",
+    loyalty: "Cashback and rewards", loyaltyBody: "We work with you to design reasons for customers to return: cashback, purchase rewards and loyalty benefits, with agreed rules and a budget.", loyaltyCta: "Evaluate options for my business",
     parachute: "Financial parachute", parachuteBody: "A strategic reserve separate from operating funds.", piggy: "Digital piggy bank", piggyBody: "Set aside with intention, at your pace and by your own rules.", home: "Explore all solutions",
     contactLabel: "LET’S TALK ABOUT YOUR WEBSITE", contactTitle: "Tell us what you want to achieve.", contactBody: "Leave your email and website address, choose what you need first and tell us which customers you want to attract. We will reply with the next steps.", contactNote: "Consulting requests · Bóveda Strategic Solutions",
     faq: "Questions before you begin",
@@ -103,6 +105,7 @@ export function WebConsultingHome() {
       </section>
       <section id="pasos" className="scroll-mt-6 border-t border-border py-10 sm:py-16"><p className="text-[10px] font-semibold tracking-[0.18em] text-primary">{c.stepsLabel}</p><h2 className="mt-3 font-display text-3xl font-bold tracking-tight">{c.stepsTitle}</h2><ol className="mt-7 grid gap-6 md:grid-cols-3">{c.steps.map(([title, body], i) => <li key={title} className="flex gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span><div><h3 className="text-lg font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p></div></li>)}</ol></section>
       <section className="border-t border-border py-10 sm:py-16"><p className="text-[10px] font-semibold tracking-[0.18em] text-primary">{c.nextLabel}</p><h2 className="mt-3 max-w-2xl font-display text-3xl font-bold tracking-tight">{c.nextTitle}</h2><p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">{c.nextBody}</p>
+        <a href="#consultoria" className="mt-6 flex items-center gap-4 rounded-2xl border border-border bg-card p-5"><Gift size={26} className="shrink-0 text-primary" aria-hidden /><span className="min-w-0 flex-1"><span className="block font-semibold">{c.loyalty}</span><span className="mt-1 block text-sm leading-6 text-muted-foreground">{c.loyaltyBody}</span><span className="mt-3 block text-sm font-semibold text-sofia-text">{c.loyaltyCta}</span></span><ArrowRight size={16} className="shrink-0" aria-hidden /></a>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <Link to={en ? "/en/financial-parachute" : "/paracaidas-financiero"} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5"><Umbrella size={26} className="shrink-0 text-primary" aria-hidden /><span className="min-w-0 flex-1"><span className="block font-semibold">{c.parachute}</span><span className="mt-1 block text-sm leading-6 text-muted-foreground">{c.parachuteBody}</span></span><ArrowRight size={16} className="shrink-0" aria-hidden /></Link>
           <Link to={en ? "/en/digital-piggy-bank" : "/alcancia-digital"} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5"><PiggyBank size={26} className="shrink-0 text-primary" aria-hidden /><span className="min-w-0 flex-1"><span className="block font-semibold">{c.piggy}</span><span className="mt-1 block text-sm leading-6 text-muted-foreground">{c.piggyBody}</span></span><ArrowRight size={16} className="shrink-0" aria-hidden /></Link>
