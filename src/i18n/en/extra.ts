@@ -1,6 +1,7 @@
 /** English strings for the homepage, wallet, portfolio, operation dialogs, affiliates and account redesigns. */
 export const extra: Record<string, string> = {
   "Coinbase reporta demoras": "Coinbase is reporting delays",
+  "Coinbase puede tardar más de lo habitual en recibir tu retiro. Si aparece pendiente, no lo repitas.": "Coinbase may take longer than usual to receive your withdrawal. If it shows as pending, do not repeat it.",
   "La llegada de tus USDC puede tardar más de lo habitual. Si tu compra aparece pendiente en Coinbase, no la repitas.": "Your USDC may take longer than usual to arrive. If your purchase shows as pending on Coinbase, do not repeat it.",
   "Ver estado de Coinbase": "View Coinbase status",
   "Si está pendiente en Coinbase, no repitas la compra. Cancelar solo quita este aviso.": "If it's pending on Coinbase, don't repeat the purchase. Cancel only hides this notice.",

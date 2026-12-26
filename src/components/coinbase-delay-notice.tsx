@@ -5,7 +5,7 @@ import { COINBASE_STATUS_INTERVAL, COINBASE_STATUS_PAGE, readCoinbaseFundingDela
 
 // Browser-only finished result; never share pending requests or fetch during SSR.
 let lastRead: { at: number; delayed: boolean } | null = null;
-export function CoinbaseDelayNotice() {
+export function CoinbaseDelayNotice({ withdrawal = false }: { withdrawal?: boolean }) {
   const t = useT();
   const [delayed, setDelayed] = useState(false);
   useEffect(() => {
@@ -28,6 +28,6 @@ export function CoinbaseDelayNotice() {
   if (!delayed) return null;
   return <div className="flex items-start gap-2 rounded-xl border border-border bg-muted/60 p-3 text-xs leading-5" data-testid="coinbase-delay-notice">
     <Info size={16} className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden />
-    <div className="min-w-0"><p className="font-semibold">{t("Coinbase reporta demoras")}</p><p className="text-muted-foreground">{t("La llegada de tus USDC puede tardar más de lo habitual. Si tu compra aparece pendiente en Coinbase, no la repitas.")}</p><a className="font-medium underline underline-offset-2" href={COINBASE_STATUS_PAGE} target="_blank" rel="noopener noreferrer">{t("Ver estado de Coinbase")}</a></div>
+    <div className="min-w-0"><p className="font-semibold">{t("Coinbase reporta demoras")}</p><p className="text-muted-foreground">{t(withdrawal ? "Coinbase puede tardar más de lo habitual en recibir tu retiro. Si aparece pendiente, no lo repitas." : "La llegada de tus USDC puede tardar más de lo habitual. Si tu compra aparece pendiente en Coinbase, no la repitas.")}</p><a className="font-medium underline underline-offset-2" href={COINBASE_STATUS_PAGE} target="_blank" rel="noopener noreferrer">{t("Ver estado de Coinbase")}</a></div>
   </div>;
 }

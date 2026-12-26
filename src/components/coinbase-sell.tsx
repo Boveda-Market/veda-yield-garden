@@ -16,6 +16,7 @@ import { CoinbaseAmount } from "@/components/coinbase-amount";
 import { coinbaseAmountText, coinbaseAmountUnits, maxCoinbaseAmount } from "@/lib/coinbase-amount";
 import { retryTemporary } from "@/lib/safe-send-retry";
 import { navigateToCoinbase } from "@/lib/coinbase-navigation";
+import { CoinbaseDelayNotice } from "@/components/coinbase-delay-notice";
 
 export const SELL_FLAG = "boveda:cb-sell-pending";
 export const sellFlagActive = () => { try { const v = Number(localStorage.getItem(SELL_FLAG)); return v > 0 && Date.now() - v < 15 * 60_000; } catch { return false; } };
@@ -127,9 +128,10 @@ export function CoinbaseSell({ wallet, reserveUsd, onReadyChange }: { wallet: st
     if (phase === "ready" && sell && units && !short && balance != null && autoSign.current === sell.id) { autoSign.current = null; void send(); }
   }, [phase, sell, balance]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (phase === "done" && sig) return <div data-sofia-stop role="status" className="grid gap-2 rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm"><p className="flex items-center gap-2 font-semibold"><CheckCircle2 size={16} />{t("¡Listo! El dinero llegará a tu saldo de Coinbase.")}</p><a className="text-xs underline" href={`https://solscan.io/tx/${sig}`} target="_blank" rel="noopener noreferrer">{t("Ver comprobante")}</a></div>;
+  if (phase === "done" && sig) return <><div data-sofia-stop role="status" className="grid gap-2 rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm"><p className="flex items-center gap-2 font-semibold"><CheckCircle2 size={16} />{t("¡Listo! El dinero llegará a tu saldo de Coinbase.")}</p><a className="text-xs underline" href={`https://solscan.io/tx/${sig}`} target="_blank" rel="noopener noreferrer">{t("Ver comprobante")}</a></div><CoinbaseDelayNotice withdrawal /></>;
 
   if ((phase === "ready" || phase === "sending") && sell && units) return <div data-sofia-stop={phase === "sending" ? "" : undefined} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
+    <CoinbaseDelayNotice withdrawal />
     <div className="grid gap-1 rounded-lg border p-3 text-xs">
       <div className="flex justify-between"><span>{t("Vendes en Coinbase")}</span><span>{fmt(units)} USDC</span></div>
       <div className="flex justify-between"><span>{t("Comisión de Bóveda Market ({p}%)", { p: String(tierPercent(units || 0n, "withdraw")) })}</span><span>{fmt(fee)} USDC</span></div>
@@ -146,6 +148,7 @@ export function CoinbaseSell({ wallet, reserveUsd, onReadyChange }: { wallet: st
 
   return <div data-sofia-stop={phase !== "idle" ? "" : undefined} className="grid gap-2">
     <CoinbaseAmount value={amount} onChange={(value) => { edited.current = true; setAmount(value); }} balance={balance} reserveUsd={reserveUsd} disabled={phase !== "idle"} />
+    <CoinbaseDelayNotice withdrawal />
     <Button data-sofia="guide" onClick={() => void open()} disabled={!affordable || phase === "opening" || phase === "waiting"}>{phase === "idle" ? <ExternalLink size={16} /> : <LoaderCircle className="animate-spin" size={16} />}{phase === "waiting" ? t("Termina en Coinbase y vuelve aquí…") : phase === "opening" ? t("Abriendo Coinbase…") : t("Retirar {amount} a Coinbase", { amount: `$${amount}` })}</Button>
     <p className="text-xs text-muted-foreground">{t("Continúa en Coinbase con este monto. Al volver, tu retiro se envía solo.")}</p>
     {error && <p role="alert" className="min-w-0 break-words text-sm text-muted-foreground">{error}</p>}
