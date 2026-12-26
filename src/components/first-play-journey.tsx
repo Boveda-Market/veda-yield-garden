@@ -42,13 +42,13 @@ export function FirstPlayJourney({ side, round, fresh, onClose, initialAmount = 
   return <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}><ActionSheetContent centered className="w-[calc(100%-2rem)]" closeLabel={en ? "Close" : "Cerrar"} onOpenAutoFocus={(e) => e.preventDefault()}>
     <SofiaHeading en={en} />
     <DialogTitle className="pr-8 text-xl">{step === "intro" ? (en ? "Let's prepare your first play" : "Vamos a preparar tu primera jugada") : (en ? "How much would you like to play?" : "¿Cuánto quieres jugar?")}</DialogTitle>
-    <DialogDescription>{step === "intro" ? (en ? "Choose your amount, create your account, then add USDC with Coinbase if needed. When you return, you'll choose a new play in the current round." : "Escoge el monto, crea tu cuenta y compra USDC con Coinbase si te faltan fondos. Al regresar, elegirás una jugada nueva en la ronda actual.") : (en ? "Start with $5 or choose another amount. This is a live estimate, not a confirmed play." : "Comienza con $5 o escoge otro monto. Esta es una estimación en vivo, no una jugada confirmada.")}</DialogDescription>
+    <DialogDescription>{step === "intro" ? (en ? "Choose your amount, create your account, then add USDC with Coinbase if needed. When you return, you'll choose a new play in the current round." : "Escoge el monto, crea tu cuenta y compra USDC con Coinbase si te faltan fondos. Al regresar, elegirás una jugada nueva en la ronda actual.") : (en ? "Start with $5 or choose another amount. Nothing has been played yet." : "Comienza con $5 o escoge otro monto. Todavía no has hecho ninguna jugada.")}</DialogDescription>
     {step === "amount" && <div className="space-y-3">
       <TapAmount prefix="$" value={amount} onChange={setAmount} label={en ? "Play amount ($)" : "Monto de la jugada ($)"} />
       <div className="grid grid-cols-4 gap-2">{[5, 10, 20, 50].map((v) => <Button key={v} variant={Number(amount) === v ? "default" : "outline"} aria-pressed={Number(amount) === v} className="min-h-11" onClick={() => setAmount(String(v))}>${v}</Button>)}</div>
       <div className="rounded-xl border border-border bg-muted p-3 text-sm"><div className="flex justify-between gap-2"><span>BTC · 5 min · {side === "up" ? (en ? "Up" : "Sube") : (en ? "Down" : "Baja")}</span><strong>{price ? `${Math.round(price * 100)}%` : "—"}</strong></div>
-        {price && valid ? <p className="mt-2 font-semibold">{en ? "Estimated prize" : "Premio estimado"}: ${(Number(units) / 1e6 / price).toFixed(2)}</p> : <MarketWait text="Actualizando porcentajes del mercado…" />}
-        <p className="mt-1 text-xs text-muted-foreground">{en ? "Prize, not net profit. The price will be updated when you choose your new play." : "Premio, no ganancia neta. El precio se actualizará cuando escojas tu nueva jugada."}</p>
+        {!price && <MarketWait text="Actualizando porcentajes del mercado…" />}
+        <p className="mt-1 text-xs text-muted-foreground">{en ? "The price will be updated when you choose your new play." : "El precio se actualizará cuando escojas tu nueva jugada."}</p>
       </div>
       {!valid && <p role="alert" className="text-sm text-destructive">{en ? "Choose an amount between $5 and $250." : "Escoge un monto entre $5 y $250."}</p>}
     </div>}

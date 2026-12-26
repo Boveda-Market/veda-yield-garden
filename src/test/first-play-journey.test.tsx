@@ -80,7 +80,6 @@ describe("guided first play", () => {
     expect(screen.getByRole("heading", { name: "Vamos a preparar tu primera jugada" })).toBeVisible(); expect(peekPendingPlay()).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
     expect(screen.getByLabelText("Monto de la jugada ($)")).toHaveValue("5");
-    expect(screen.getByText(/Premio estimado: \$12.50/)).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "$20" }));
     expect(screen.getByLabelText("Monto de la jugada ($)")).toHaveValue("20");
     fireEvent.click(screen.getByRole("button", { name: "Continuar" })); sessionStorage.clear();
