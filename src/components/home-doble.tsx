@@ -24,7 +24,7 @@ const COPY = {
       ["5 minutos, 15 minutos o 4 horas", "Elige la duración y sigue Bitcoin, Ethereum o Solana. Cada ronda tiene su propio inicio y cierre."],
       ["Sin comprar la moneda", "Participa en dólares desde $5. Tú decides el monto y el lado; la cantidad necesaria para empezar se muestra antes de confirmar."],
       ["Resultados verificables", "Consulta las reglas del mercado y el resultado. Las probabilidades cambian; no son una garantía de ganar."],
-    ], resultTitle: "¿Quién decide el resultado?", resultBody: "No lo decide Bóveda Market. Cada ronda tiene reglas de resolución en Polymarket. El resultado depende de esas reglas y del precio de referencia, no de una votación de los jugadores.", resultLink: "Descubre quién decide el resultado", resultNote: "El nombre Doble o Nada no significa un premio fijo de 2×. El importe depende de las probabilidades al entrar y del resultado.",
+    ], resultTitle: "¿Quién decide el resultado?", resultBody: "Cada ronda tiene reglas de resolución en Polymarket. El resultado depende de esas reglas y del precio de referencia, no de una votación de los jugadores.", resultLink: "Descubre quién decide el resultado", resultNote: "",
     howLabel: "TU PRÓXIMO PASO", howTitle: "Así empiezas con Doble o Nada.", howSteps: [
       ["Entra con email o Google", "Crea tu cuenta en Bóveda Market y una billetera enlazada a ella."],
       ["Añade USDC", "Puedes comprarlos con Coinbase (recomendado) y traerlos a tu Billetera."],
