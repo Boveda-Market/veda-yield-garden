@@ -1,3 +1,7 @@
+## Organización del área de Guías
+- [x] Agrupar el índice ES/EN por objetivo en seis paneles compactos, con Empieza aquí abierto; conservar búsqueda y todos los enlaces.
+- [x] Ocho vistas ES/EN en 393/1280 px y Día/Noche comprobadas: apertura/cierre, 31 enlaces únicos conservados, búsqueda, estado sin resultados y navegación a la guía. Cuatro pruebas de búsqueda aprobadas; compilación correcta.
+
 ## Botón y navegación de guías
 - [x] Recuperar contraste del botón de Doble o Nada y separar el estilo de botones/enlaces en todas las guías.
 - [x] Más guías en panel compacto desplegable con enlaces ES/EN conservados.
