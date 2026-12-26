@@ -193,8 +193,8 @@ function Body({ en }: { en: boolean }) {
       </p>
       <p>
         {bilingual(
-          "Entrar no tiene costo; al reclamar un premio se cobra una comisión que ves antes de confirmar. El paso a paso completo está en la ",
-          "Entering has no cost; when you claim a prize a fee applies, shown before you confirm. The full step-by-step is in the ",
+          "Entrar y reclamar un premio no tienen comisión de Bóveda Market; pueden aplicar costos de red o proveedores externos. El paso a paso completo está en la ",
+          "Entering and claiming a prize carry no Bóveda Market fee; network or third-party costs may apply. The full step-by-step is in the ",
         )}
         <Link to={guide}>{bilingual("guía para jugar Sube o Baja", "guide to playing Up or Down")}</Link>
         {bilingual(", y puedes ", ", and you can ")}

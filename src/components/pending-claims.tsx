@@ -18,7 +18,6 @@ import { executePredict, preparePredictClaim } from "@/lib/predict.functions";
 import { buildSwap, JUPUSD_MINT, quoteSwap, readTokenBalance } from "@/lib/wallet-actions";
 import { annotateRecord } from "@/lib/predict-history";
 import { predictClaimFee } from "@/lib/fees";
-import { useAffiliateReport } from "@/hooks/use-affiliate-report";
 
 const usdc = (m: string | bigint) => (Number(m) / 1e6).toFixed(2);
 const fromB64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -32,7 +31,6 @@ export function usePrizeClaims() {
   const session = useBovedaSession();
   const wallet = session.walletAddress;
   const qc = useQueryClient();
-  const reportAffiliate = useAffiliateReport();
   const q = usePredictPositions(wallet);
   const [claimed, setClaimed] = useState<string[]>([]);
   const items = (q.data ?? []).filter((p) => !claimed.includes(p.pubkey) && p.status !== "open" && positionWon(p) === true && BigInt(p.payoutMicro || "0") > 0n);
@@ -65,7 +63,6 @@ export function usePrizeClaims() {
           const quote = await quoteSwap("JupUSD", "USDC", bal, { feeUsdc });
           setFlow({ p, phase: 2, text: t("Pasando a dólares…") });
           const s = await session.signAndSend(await buildSwap(wallet, quote));
-          if (BigInt(quote.feeUsdc) > 0n) void reportAffiliate(s, "predict");
           setFlow({ p, phase: 2, text: "", receipt: { net: usdc(quote.outAmount), fee: usdc(quote.feeUsdc), sig: s } });
           notify("success", t("Premio cobrado"), t("${v} en tu billetera", { v: usdc(quote.outAmount) }));
         } else setFlow({ p, phase: 2, text: "", receipt: { net: usdc(p.payoutMicro || "0"), fee: "0.00", sig: x.signature } });
@@ -78,7 +75,7 @@ export function usePrizeClaims() {
     <ActionSheetContent closeLabel={t("Cerrar")} className="sm:max-w-sm">
       {kept ? <FundsKeptCard where="prize" onDone={() => { setKept(false); setFlow(null); }} /> : flow?.receipt ? <ActionSuccess destination="/mercados" doneLabel={t("Volver a jugar")} secondary={{ label: t("Ir a mi Billetera"), to: "/wallet" }} title={flow.receipt.partial ? t("¡Premio cobrado!") : t("¡Premio en tu billetera!")} amount={{ value: flow.receipt.net, unit: "$" }}
         body={flow.receipt.partial ? t("Tu premio ya es tuyo, pero falta pasarlo a dólares. Hazlo en Mi Billetera → Cambiar.") : t("Ya está en tus dólares disponibles.")}
-        details={[{ label: t("Operación"), value: t("Premio de Doble o Nada") }, { label: t("Comisión"), value: flow.receipt.fee === "0.00" ? "$0.00" : `−$${flow.receipt.fee}` }]} signature={flow.receipt.sig} onClose={() => setFlow(null)} /> : flow && <>
+        details={[{ label: t("Operación"), value: t("Premio de Doble o Nada") }]} signature={flow.receipt.sig} onClose={() => setFlow(null)} /> : flow && <>
         <DialogTitle className="pr-10 font-display text-xl">{t("Cobrar premio")}</DialogTitle>
         <DialogDescription>{t("Premio de ${v}", { v: usdc(flow.p.payoutMicro || "0") })}</DialogDescription>
         <ProgressSteps steps={[t("Cobrar premio"), t("Pasar a dólares")]} current={flow.phase} />

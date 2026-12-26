@@ -23,8 +23,8 @@ export function harvestFee(units: bigint, _positionUnits = 0n) { return tieredFe
 /** Deposit fee in micro-USDC (progressive tier), floored. */
 export function depositFee(units: bigint) { return tieredFee(units, "deposit"); }
 
-/** Up/Down: entries are free; on claim, 2% of the total payout, floored. */
-export const PREDICT_CLAIM_BPS = 200n;
+/** Up/Down: entries are free; claims carry no platform fee. */
+export const PREDICT_CLAIM_BPS = 0n;
 export function predictClaimFee(payout: bigint, _cost?: bigint) { return payout > 0n ? (payout * PREDICT_CLAIM_BPS) / 10_000n : 0n; }
 
 /** Amounts and fees truncate to USDC's six decimal places, never rounding fees up. */

@@ -1,3 +1,7 @@
+## Eliminar comisión de reclamos de Doble o Nada
+- [x] Reclamos y conversión sin cargo de Bóveda ni nueva comisión de afiliados; actualizar recibo, Litepaper, guías y Términos ES/EN.
+- [x] 22 pruebas aprobadas, incluida conversión sin deducción; doce vistas ES/EN en celular/escritorio verificadas. Compilación correcta y revisión sin hallazgos. Sin reclamos ni firmas reales.
+
 ## Litepaper público y hoja de ruta
 - [x] Documento ejecutivo ES/EN con comisiones, límites, riesgos y roadmap propuesto sin fechas.
 - [x] Ocho vistas ES/EN, celular/escritorio y Día/Noche: documento, navegación interna, metadatos, tarifas y enlaces desde / y /en comprobados. Compilación correcta.

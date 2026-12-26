@@ -26,7 +26,6 @@ import { getRealWallet } from "@/lib/solana.functions";
 import { decimalToUnits } from "@/lib/onboarding";
 import { annotateRecord } from "@/lib/predict-history";
 import { predictClaimFee } from "@/lib/fees";
-import { useAffiliateReport } from "@/hooks/use-affiliate-report";
 import { ActionSuccess } from "@/components/action-success";
 import { FlowSteps, WorkingLine } from "@/components/move-steps";
 import { FundsKeptCard } from "@/components/funds-kept-card";
@@ -44,7 +43,6 @@ const toB64 = (b: Uint8Array) => btoa(Array.from(b, (x) => String.fromCharCode(x
 export function PredictLive({ round, chart, fresh = true }: { round: LiveRound | null; chart?: ReactNode; fresh?: boolean }) {
   const t = useT();
   const session = useBovedaSession();
-  const reportAffiliate = useAffiliateReport();
   const wallet = session.walletAddress;
   const qc = useQueryClient();
   const [side, setSide] = useState<PredictSide | null>(null);
@@ -254,8 +252,7 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
         const bal = await readTokenBalance(wallet, JUPUSD_MINT);
         if (bal > 0n) {
           const q = await quoteSwap("JupUSD", "USDC", bal, { feeUsdc: predictClaimFee(BigInt(p.payoutMicro || "0"), BigInt(p.costMicro || "0")) });
-          const swapSig = await session.signAndSend(await buildSwap(wallet, q));
-          if (BigInt(q.feeUsdc) > 0n) void reportAffiliate(swapSig, "predict");
+          await session.signAndSend(await buildSwap(wallet, q));
           setMsg({ ok: true, text: t("Ganancias reclamadas. ${v} llegaron a tu wallet.", { v: usdc(q.outAmount) }), wallet: true });
         } else setMsg({ ok: true, text: t("Ganancias reclamadas. ${v} llegaron a tu wallet.", { v: usdc(p.payoutMicro) }), wallet: true });
       } catch { setMsg({ ok: true, text: t("Pago cobrado, pero falta el paso a dólares. Hazlo en Mi Billetera → Cambiar."), sig }); }
