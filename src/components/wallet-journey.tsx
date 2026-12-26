@@ -19,6 +19,7 @@ export function WalletJourneyWelcome({ visitor = true, onActivate }: { visitor?:
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [login, setLogin] = useState(false);
+  const [returningLogin, setReturningLogin] = useState(false);
   const [initialStep, setInitialStep] = useState(0);
   useEffect(() => {
     const step = takeReserveTourReturn(window.location.pathname);
@@ -48,9 +49,11 @@ export function WalletJourneyWelcome({ visitor = true, onActivate }: { visitor?:
     <h2 className="mt-3 flex items-start gap-2 font-display text-2xl font-bold leading-tight"><img src="/tokens/btc.svg" alt="" width={26} height={26} className="mt-0.5 shrink-0" />{t("Tu primera reserva personal de Bitcoin desde $20")}</h2>
     <p className="mt-2 text-sm leading-5 text-muted-foreground">{t("\n")}</p>
     <Button size="lg" {...(visitor ? { "data-journey": "access" } : {})} className="sofia-fab mt-4 min-h-12 w-full whitespace-normal text-sofia-foreground" onClick={visitor ? () => setOpen(true) : onActivate ?? explore}><Headset size={18} className="shrink-0" />{t(visitor ? "Oprime para comenzar" : "Activar mi reserva")}<ArrowRight size={16} className="shrink-0" /></Button>
+    {visitor && <Button variant="ghost" className="mt-1 min-h-11 w-full whitespace-normal text-sm text-sofia-text" onClick={() => setReturningLogin(true)}>{t("¿Ya tienes cuenta? Inicia sesión")}</Button>}
     {!visitor && <p data-journey="access" className="mt-2 text-center text-xs text-muted-foreground">{t("Tu billetera está activa. Abre tu primera bóveda o explora antes de depositar.")}</p>}
     <SofiaTour guideName="reserve" open={open} onClose={closeTour} stations={WALLET_STATIONS} onFinish={visitor ? beginAccess : explore} finishLabel={t("Siguiente")} initialStep={initialStep} onArticleOpen={(step) => saveReserveTourReturn(window.location.pathname, step)} />
     <LoginSheet open={login} onOpenChange={accessChanged} preferGoogle title={t("Crea tu cuenta inteligente")} body={t("Elige por dónde comenzar. Sofía te acompañará para activar tu primera reserva de Bitcoin.")} />
+    {visitor && <LoginSheet open={returningLogin} onOpenChange={setReturningLogin} directAccess />}
   </section>;
 }
 

@@ -19,6 +19,20 @@ afterEach(cleanup);
 const finish = () => { fireEvent.click(screen.getByRole("button", { name: "Oprime para comenzar" })); fireEvent.click(screen.getByRole("button", { name: /^Siguiente$/ })); };
 
 describe("first-reserve visitor handoff", () => {
+  it("lets existing account holders open access directly without the tour or a money action", () => {
+    render(<WalletJourneyWelcome />);
+    fireEvent.click(screen.getByRole("button", { name: "¿Ya tienes cuenta? Inicia sesión" }));
+    expect(screen.getByRole("button", { name: "Continuar con Google" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Entrar con email" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: /^Recarga dólares/ })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Tour con Sofía" })).toBeNull();
+    expect(mock.login).not.toHaveBeenCalled(); expect(mock.sign).not.toHaveBeenCalled();
+    expect(readWalletJourney()).toBeNull(); expect(peekPendingDeposit()).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Seguir mirando" }));
+    expect(mock.navigate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "¿Ya tienes cuenta? Inicia sesión" }));
+    expect(screen.getByRole("button", { name: "Continuar con Google" })).toBeVisible();
+  });
   it("keeps one introduction before access", () => { expect(WALLET_STATIONS).toHaveLength(1); });
   it("opens Google access rather than the catalog, without signing or creating a deposit", () => {
     render(<WalletJourneyWelcome />); finish();
