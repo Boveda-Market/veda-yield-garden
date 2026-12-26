@@ -18,12 +18,13 @@ const fmt = (n: number) => n.toFixed(n >= 1000 ? 2 : 3).replace(/\B(?=(\d{3})+(?
 export type OddsPoint = { t: number; up: number };
 
 /** odds: the live market prices of each side (same numbers as the Sube/Baja buttons); the duel never invents its own percentages. */
-export function PriceChart({ market, points, price, reference, referenceLabel, window, odds, oddsSeries, waitMessage = "Cargando porcentajes del mercado…" }: { waitMessage?: string; market: MarketId; points: number[]; price?: number | undefined; reference?: number | undefined; referenceLabel?: string; window?: string | undefined; odds?: { up: number | null; down: number | null } | undefined; oddsSeries?: OddsPoint[] | undefined }) {
+export function PriceChart({ market, points, price, reference, referenceLabel, window, odds, oddsSeries, waitMessage = "Cargando porcentajes del mercado…", compact = false }: { compact?: boolean; waitMessage?: string; market: MarketId; points: number[]; price?: number | undefined; reference?: number | undefined; referenceLabel?: string; window?: string | undefined; odds?: { up: number | null; down: number | null } | undefined; oddsSeries?: OddsPoint[] | undefined }) {
   const t = useT();
   // Duel shines in 5 min rounds (price hugs the strike); longer rounds open on the classic line.
   const [style, setStyle] = useState<Style>(window && window !== "5m" ? "line" : "duel");
   useEffect(() => { setStyle(window && window !== "5m" ? "line" : "duel"); }, [window]);
   const [zoom, setZoom] = useState<Zoom>("1m");
+  const [controlsOpen, setControlsOpen] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
   const [hist, setHist] = useState<Candle[]>([]);
   // Callers without their own odds history (position cards) still get a duel that follows the market odds.
@@ -54,9 +55,9 @@ export function PriceChart({ market, points, price, reference, referenceLabel, w
     if (candles.length > COUNT) candles.shift();
   }
 
-  const pill = (active: boolean) => `rounded-full px-2 py-1 text-[11px] font-semibold transition ${active ? "bg-foreground text-background" : "text-muted-foreground"}`;
+  const pill = (active: boolean) => `${compact ? "min-h-11 " : ""}rounded-full px-2 py-1 text-[11px] font-semibold transition ${active ? "bg-foreground text-background" : "text-muted-foreground"}`;
   const controls = (
-    <div className="flex items-center justify-between gap-2 px-4 pb-2">
+    <div className={`flex items-center justify-between gap-2 px-4 ${compact ? "pb-0 sm:pb-2" : "pb-2"}`}>
       <div className="flex rounded-full bg-secondary p-0.5" role="tablist" aria-label={t("Estilo de gráfica")}>
         {([["duel", t("Duelo")], ["line", t("Línea")], ["candles", t("Pro")]] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={style === k} onClick={() => setStyle(k)} className={pill(style === k)}>{l}</button>)}
       </div>
@@ -66,17 +67,19 @@ export function PriceChart({ market, points, price, reference, referenceLabel, w
     </div>
   );
 
+  const shownControls = compact ? <details className="px-1" open={controlsOpen} onToggle={(e) => setControlsOpen(e.currentTarget.open)}><summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold text-muted-foreground">{t("Estilo de gráfica")}</summary>{controls}</details> : controls;
+
   if (style === "duel") {
     // With live market odds the duel plots them, so the line on top always matches the higher percentage.
-    if (lastOdds && series) return <>{controls}<OddsDuel series={series} odds={lastOdds} reference={reference} referenceLabel={referenceLabel} /></>;
+    if (lastOdds && series) return compact ? <><OddsDuel compact animate series={series} odds={lastOdds} reference={reference} referenceLabel={referenceLabel} />{shownControls}</> : <>{controls}<OddsDuel series={series} odds={lastOdds} reference={reference} referenceLabel={referenceLabel} /></>;
     // No market odds yet: never guess who leads from the price alone.
-    return <>{controls}<MarketWait text={waitMessage} className="h-44 justify-center text-muted-foreground" /></>;
+    return <>{shownControls}<MarketWait text={waitMessage} className="h-44 justify-center text-muted-foreground" /></>;
   }
   if (style === "line") {
-    return <>{controls}<LiveLine points={points} sec={60} reference={reference} referenceLabel={referenceLabel} odds={odds} /></>;
+    return <>{shownControls}<LiveLine points={points} sec={60} reference={reference} referenceLabel={referenceLabel} odds={odds} /></>;
   }
 
-  return <CandleView controls={controls} candles={candles} reference={reference} referenceLabel={referenceLabel} style={style} hover={hover} setHover={setHover} />;
+  return <CandleView controls={shownControls} candles={candles} reference={reference} referenceLabel={referenceLabel} style={style} hover={hover} setHover={setHover} />;
 }
 
 /** Smooth Catmull-Rom curve through points, as SVG cubic Béziers. */

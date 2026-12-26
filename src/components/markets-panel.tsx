@@ -99,71 +99,75 @@ export function MarketsPanel(_: { identity: string }) {
   const name = MARKETS.find((m) => m.id === market)?.name ?? market;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-1.5 sm:space-y-3">
       {session.authenticated && !session.walletAddress && <MarketWait text="Preparando tu billetera…" />}
-      <header className="space-y-0.5">
+      <header className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="min-w-0"><img src={dobleLogo} alt={t("Doble o Nada")} width={900} height={286} className="h-9 w-auto -ml-1 sm:h-14" /><span className="sr-only">{t("Sube o Baja")}</span></h1><LightningBadge />
-          <span className="flex items-center gap-1 rounded-full bg-poly/15 px-2 py-0.5 text-xs font-semibold text-poly"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-poly" />{t("En vivo")}</span>
-          <PoweredBy brand="polymarket" className="ml-auto" />
+          <h1 className="min-w-0"><img src={dobleLogo} alt={t("Doble o Nada")} width={900} height={286} className="h-7 w-auto -ml-1 sm:h-14" /><span className="sr-only">{t("Sube o Baja")}</span></h1><LightningBadge />
         </div>
-        <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold text-primary">{t("🔥 Doble o Nada en vivo · Hasta +90% de ganancia en una sola jugada, sin comprar la moneda")}</p><PredictHow /></div>
+        <div className="flex min-h-11 items-center justify-between gap-1.5 [&>button]:min-h-11 [&>button]:px-2 [&>button]:shrink-0 [&>button]:whitespace-nowrap">
+          <span className="flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full bg-poly/15 px-2 py-0.5 text-xs font-semibold text-poly"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-poly" />{t("En vivo")}</span>
+          <PredictHow />
+          <PoweredBy brand="polymarket" className="shrink-0 [&>span:first-child]:hidden sm:[&>span:first-child]:inline" />
+        </div>
       </header>
 
+      <section aria-label={t("Sube o Baja")} className="space-y-2 rounded-3xl border border-border bg-card p-3 sm:p-4">
       <div className="grid grid-cols-3 gap-2" role="tablist" aria-label={t("Mercado")}>
         {MARKETS.map((m) => {
           const on = market === m.id, p = prices[m.id];
           // Every coin shows its own live round odds for the chosen duration, so the other markets stay in view.
           const r = rounds.find((x) => x.asset === m.id && x.window === win && x.closeTime * 1000 > now);
           const lean = r?.upPrice && r.downPrice ? (r.upPrice >= r.downPrice ? { up: true, v: Math.round((r.upPrice / (r.upPrice + r.downPrice)) * 100) } : { up: false, v: Math.round((r.downPrice / (r.upPrice + r.downPrice)) * 100) }) : null;
-          return <button key={m.id} role="tab" aria-selected={on} onClick={() => setMarket(m.id)} className={`flex flex-col items-center justify-center rounded-2xl border px-2 py-1.5 transition ${on ? "border-poly bg-poly/10" : "border-border bg-card"}`}>
+          return <button key={m.id} role="tab" aria-selected={on} onClick={() => setMarket(m.id)} className={`flex flex-col items-center justify-center rounded-2xl border min-h-11 px-2 py-1.5 transition ${on ? "border-poly bg-poly/10" : "border-border bg-card"}`}>
             <span className="flex items-center"><span className="inline-flex items-center gap-1.5 text-sm font-bold"><TokenIcon symbol={m.id} size={18} />{m.id}</span>
-            <span className="ml-1 font-display text-xs font-semibold tabular-nums text-muted-foreground">{p ? short(p) : "—"}</span></span>
-            {lean && <span className={`text-[10px] font-bold tabular-nums transition-colors ${lean.up ? "text-success" : "text-destructive"}`}>{lean.up ? "▲" : "▼"} {t(lean.up ? "Sube" : "Baja")} {lean.v}%</span>}
+            <span className="sr-only sm:not-sr-only sm:ml-1 sm:font-display sm:text-xs sm:font-semibold sm:tabular-nums sm:text-muted-foreground">{p ? short(p) : "—"}</span></span>
+            {lean && <span className={`sr-only sm:not-sr-only sm:text-[10px] sm:font-bold sm:tabular-nums sm:transition-colors ${lean.up ? "text-success" : "text-destructive"}`}>{lean.up ? "▲" : "▼"} {t(lean.up ? "Sube" : "Baja")} {lean.v}%</span>}
           </button>;
         })}
       </div>
       <div className="grid grid-cols-3 gap-1.5 rounded-full border border-border bg-muted p-1" role="tablist" aria-label={t("Duración de la ronda")}>
-        {PREDICT_WINDOWS.map((w) => <button key={w} role="tab" aria-selected={win === w} onClick={() => setWin(w)} className={`rounded-full border py-1.5 text-sm font-bold transition ${win === w ? "border-poly bg-poly text-white shadow-md" : "border-border bg-card text-foreground hover:border-poly/60"}`}>{t(WIN_LABEL[w])}</button>)}
+        {PREDICT_WINDOWS.map((w) => <button key={w} role="tab" aria-selected={win === w} onClick={() => setWin(w)} className={`rounded-full border min-h-11 py-1.5 text-sm font-bold transition ${win === w ? "border-poly bg-poly text-white shadow-md" : "border-border bg-card text-foreground hover:border-poly/60"}`}>{t(WIN_LABEL[w])}</button>)}
       </div>
 
-      <section className="overflow-hidden rounded-3xl border border-border bg-card">
-        <div className="px-4 py-3">
+      <div>
+        <div className="py-1 sm:py-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="flex min-w-0 items-center gap-2 font-display text-base font-bold sm:text-lg"><TokenIcon symbol={market} size={22} />{t("{m} Sube o Baja {w}", { m: name, w: WIN_LABEL[win] })}</h2>
-            {round && <span className="shrink-0 whitespace-nowrap text-[11px] tabular-nums text-muted-foreground">{new Date(round.openTime * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} – {new Date(round.closeTime * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>}
+            <h2 className="sr-only sm:not-sr-only sm:flex sm:min-w-0 sm:items-center sm:gap-2 sm:font-display sm:text-lg sm:font-bold"><TokenIcon symbol={market} size={22} />{t("{m} Sube o Baja {w}", { m: name, w: WIN_LABEL[win] })}</h2>
+            {round && <span className="sr-only sm:not-sr-only sm:shrink-0 sm:whitespace-nowrap sm:text-[11px] sm:tabular-nums sm:text-muted-foreground">{new Date(round.openTime * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} – {new Date(round.closeTime * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>}
           </div>
           {/* Big live ticker: rolling digits flash with each tick; the gap to the price to beat is shown neutrally because
               who leads is decided only by the market percentages below. */}
           <div className="mt-2 flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground">{t("Precio actual")}</p>
-              <RollingNumber value={price} decimals={digits(price ?? 0)} className="font-display text-[2rem] font-bold leading-tight sm:text-4xl" />
-              {price && strike && <p className="text-xs font-bold tabular-nums text-foreground">{ahead ? "▲" : "▼"} ${num(Math.abs(price - strike), digits(price))} <span className="font-semibold text-muted-foreground">{t(ahead ? "sobre el precio a batir" : "debajo del precio a batir")}</span></p>}
+              <RollingNumber value={price} decimals={digits(price ?? 0)} className="font-display text-[1.75rem] font-bold leading-tight sm:text-4xl" />
+
             </div>
-            <div className="flex shrink-0 gap-1 text-center" role="timer" aria-label={t("Tiempo restante")}>{(s >= 3600 ? [[Math.floor(s / 3600), t("HORAS")], [Math.floor(s / 60) % 60, t("MIN")], [s % 60, t("SEG")]] : [[Math.floor(s / 60), t("MIN")], [s % 60, t("SEG")]]).map(([v, l]) => <div key={String(l)} className={`min-w-12 rounded-xl px-1.5 py-1.5 transition-colors ${round && remaining < 30_000 ? "bg-destructive/15 text-destructive" : "bg-secondary"} ${round && remaining < 10_000 ? "animate-pulse" : ""}`}><p key={round && remaining < 60_000 ? String(v) : undefined} className={`font-display text-2xl font-bold tabular-nums ${round && remaining < 60_000 ? "animate-count-pop" : ""}`}>{round ? String(v).padStart(2, "0") : "--"}</p><p className="text-[9px] font-semibold text-muted-foreground">{l}</p></div>)}</div>
+            <div className="flex shrink-0 gap-1 text-center" role="timer" aria-label={t("Tiempo restante")}>{(s >= 3600 ? [[Math.floor(s / 3600), t("HORAS")], [Math.floor(s / 60) % 60, t("MIN")], [s % 60, t("SEG")]] : [[Math.floor(s / 60), t("MIN")], [s % 60, t("SEG")]]).map(([v, l]) => <div key={String(l)} className={`min-w-10 sm:min-w-12 rounded-xl px-1.5 py-1.5 transition-colors ${round && remaining < 30_000 ? "bg-destructive/15 text-destructive" : "bg-secondary"} ${round && remaining < 10_000 ? "animate-pulse" : ""}`}><p key={round && remaining < 60_000 ? String(v) : undefined} className={`font-display text-2xl font-bold tabular-nums ${round && remaining < 60_000 ? "animate-count-pop" : ""}`}>{round ? String(v).padStart(2, "0") : "--"}</p><p className="text-[9px] font-semibold text-muted-foreground">{l}</p></div>)}</div>
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
             <span className="inline-flex items-center gap-1 rounded-full bg-strike/15 px-2 py-0.5 font-bold tabular-nums">🎯 {t("Precio a batir")}: {strike ? `$${num(strike, digits(strike))}` : "—"}</span>
-            {avgNow && <span className="tabular-nums text-muted-foreground" title={t("El resultado oficial compara el promedio del último minuto con el precio a batir.")}>{t("Promedio 1 min")}: ${num(avgNow, digits(avgNow))}</span>}
+
           </div>
-          {(() => { const diff = price && strike ? price - strike : 0; const dev = strike ? roundTicks.slice(-Math.max(2, Math.min(200, Math.ceil((now - (round?.openTime ?? 0) * 1000) / 1500)))).reduce((m, v) => Math.max(m, Math.abs(v - strike)), 0) : 0; const span = Math.max(dev, strike ? strike * 0.00005 : 1); const ou = round?.upPrice, od = round?.downPrice; const up = ou && od ? Math.max(3, Math.min(97, (ou / (ou + od)) * 100)) : 50 + Math.max(-47, Math.min(47, (diff / span) * 47)); const lead = price && strike ? (diff >= 0 ? "up" : "down") : null; return <div className="mt-3" aria-label={t("Quién va ganando")}>
-            {ou && od ? <div className="mb-1 flex justify-between text-[11px] font-bold tabular-nums"><span className={ou >= od ? "text-success" : "text-muted-foreground"}>▲ {t("Sube")} {Math.round(ou * 100)}%</span><span className={od > ou ? "text-destructive" : "text-muted-foreground"}>{t("Baja")} {Math.round(od * 100)}% ▼</span></div>
-              : <div className="mb-1 flex justify-between text-[11px] font-bold tabular-nums"><span className={lead === "up" ? "text-success" : "text-muted-foreground"}>▲ {t("Sube")}{lead === "up" && ` +$${num(Math.abs(diff), digits(price!))}`}</span><span className={lead === "down" ? "text-destructive" : "text-muted-foreground"}>{lead === "down" && `-$${num(Math.abs(diff), digits(price!))} `}{t("Baja")} ▼</span></div>}
-            <div className="relative flex h-2.5 overflow-hidden rounded-full bg-secondary"><div className="h-full bg-success transition-[width] duration-300 ease-out" style={{ width: `${up}%` }} /><div className="h-full flex-1 bg-destructive" /><span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-background" /></div>
-            {ou && od && lead && (lead === "up") !== (ou >= od) && <p className="mt-1.5 text-[11px] text-muted-foreground">{t("El resultado oficial usa un precio promedio, no el precio de este instante. Los porcentajes ya lo toman en cuenta.")}</p>}
-          </div>; })()}
+
           </div>
-      </section>
+      </div>
       {!loaded || !fresh || !round ? <div className="grid gap-2 rounded-xl border border-border bg-muted p-3">
         <MarketWait text={roundWaitMessage(round, fresh, loaded)} className="text-muted-foreground" />
         {loaded && !round && <div className="flex gap-2">{PREDICT_WINDOWS.filter((w) => w !== win && rounds.some((r) => r.window === w && r.closeTime * 1000 > now)).map((w) => <button key={w} type="button" onClick={() => setWin(w)} className="rounded-full border border-primary bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">{t("Jugar {w}", { w: WIN_LABEL[w] })}</button>)}</div>}
       </div> : null}
       {round && fresh && !canPlayRound(round) && <MarketWait text={roundWaitMessage(round, fresh, loaded)} className="rounded-xl border border-border bg-muted p-3 text-muted-foreground" />}
-      <PredictLive round={round} fresh={fresh} chart={<TradePulse slug={round ? roundSlug(market, win, round.openTime) : null}><div className="overflow-hidden rounded-3xl border border-border bg-card py-3"><PriceChart key={`${market}-${win}-${round?.openTime ?? 0}`} market={market} points={roundPoints} price={price} reference={strike} referenceLabel={t("A batir")} window={win} waitMessage={roundWaitMessage(round, fresh, loaded)} odds={round ? { up: round.upPrice, down: round.downPrice } : undefined} oddsSeries={round ? oddsHist[`${round.asset}:${round.window}:${round.openTime}`] : undefined} /><div className="mt-2 border-t border-border px-3 pt-2"><RoundTimeline asset={market} window={win} round={round} /></div></div></TradePulse>} />
+      <PredictLive round={round} fresh={fresh} chart={<TradePulse slug={round ? roundSlug(market, win, round.openTime) : null}><div className="market-chart overflow-hidden border-t border-border pt-2"><PriceChart compact key={`${market}-${win}-${round?.openTime ?? 0}`} market={market} points={roundPoints} price={price} reference={strike} referenceLabel={t("A batir")} window={win} waitMessage={roundWaitMessage(round, fresh, loaded)} odds={round ? { up: round.upPrice, down: round.downPrice } : undefined} oddsSeries={round ? oddsHist[`${round.asset}:${round.window}:${round.openTime}`] : undefined} /><details className="mt-2 border-t border-border pt-1"><summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold text-muted-foreground">{t("Quién va ganando")}</summary><div className="space-y-1 px-1">              {price && strike && <p className="text-xs font-bold tabular-nums text-foreground">{ahead ? "▲" : "▼"} ${num(Math.abs(price - strike), digits(price))} <span className="font-semibold text-muted-foreground">{t(ahead ? "sobre el precio a batir" : "debajo del precio a batir")}</span></p>}            {avgNow && <span className="tabular-nums text-muted-foreground" title={t("El resultado oficial compara el promedio del último minuto con el precio a batir.")}>{t("Promedio 1 min")}: ${num(avgNow, digits(avgNow))}</span>}{(() => { const diff = price && strike ? price - strike : 0; const dev = strike ? roundTicks.slice(-Math.max(2, Math.min(200, Math.ceil((now - (round?.openTime ?? 0) * 1000) / 1500)))).reduce((m, v) => Math.max(m, Math.abs(v - strike)), 0) : 0; const span = Math.max(dev, strike ? strike * 0.00005 : 1); const ou = round?.upPrice, od = round?.downPrice; const up = ou && od ? Math.max(3, Math.min(97, (ou / (ou + od)) * 100)) : 50 + Math.max(-47, Math.min(47, (diff / span) * 47)); const lead = price && strike ? (diff >= 0 ? "up" : "down") : null; return <div className="mt-3" aria-label={t("Quién va ganando")}>
+            {ou && od ? <div className="mb-1 flex justify-between text-[11px] font-bold tabular-nums"><span className={ou >= od ? "text-success" : "text-muted-foreground"}>▲ {t("Sube")} {Math.round(ou * 100)}%</span><span className={od > ou ? "text-destructive" : "text-muted-foreground"}>{t("Baja")} {Math.round(od * 100)}% ▼</span></div>
+              : <div className="mb-1 flex justify-between text-[11px] font-bold tabular-nums"><span className={lead === "up" ? "text-success" : "text-muted-foreground"}>▲ {t("Sube")}{lead === "up" && ` +$${num(Math.abs(diff), digits(price!))}`}</span><span className={lead === "down" ? "text-destructive" : "text-muted-foreground"}>{lead === "down" && `-$${num(Math.abs(diff), digits(price!))} `}{t("Baja")} ▼</span></div>}
+            <div className="relative flex h-2.5 overflow-hidden rounded-full bg-secondary"><div className="h-full bg-success transition-[width] duration-300 ease-out" style={{ width: `${up}%` }} /><div className="h-full flex-1 bg-destructive" /><span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-background" /></div>
+            {ou && od && lead && (lead === "up") !== (ou >= od) && <p className="mt-1.5 text-[11px] text-muted-foreground">{t("El resultado oficial usa un precio promedio, no el precio de este instante. Los porcentajes ya lo toman en cuenta.")}</p>}
+          </div>; })()}</div><div className="mt-2 border-t border-border px-3 pt-2"><RoundTimeline asset={market} window={win} round={round} /></div></details></div></TradePulse>} />
+      </section>
       <PendingClaims />
       <CompactOpenPredictions />
-      <details className="rounded-2xl border border-primary/30 bg-primary/5 p-4"><summary className="cursor-pointer text-sm font-semibold">💡 {t("¿Cómo jugar en 4 pasos?")}</summary><div className="mt-3 space-y-3"><p className="text-xs text-muted-foreground">{t("¿Ves venir la caída? Gana con la baja. ¿Ves el rebote? Gana con la subida. Tú pones la jugada, nosotros vigilamos el reloj. Si ganas, te avisamos al instante.")}</p><PredictSteps /><p className="text-xs text-muted-foreground">{t("Juegas con dólares reales contra otros participantes; Bóveda Market nunca juega en tu contra. Si ganas, te avisamos y cobras tu premio.")}</p></div></details>
+      <details className="rounded-2xl border border-primary/30 bg-primary/5 p-4"><summary className="cursor-pointer text-sm font-semibold">💡 {t("¿Cómo jugar en 4 pasos?")}</summary><div className="mt-3 space-y-3"><p className="text-sm font-semibold text-primary">{t("🔥 Doble o Nada en vivo · Hasta +90% de ganancia en una sola jugada, sin comprar la moneda")}</p><p className="text-xs text-muted-foreground">{t("¿Ves venir la caída? Gana con la baja. ¿Ves el rebote? Gana con la subida. Tú pones la jugada, nosotros vigilamos el reloj. Si ganas, te avisamos al instante.")}</p><PredictSteps /><p className="text-xs text-muted-foreground">{t("Juegas con dólares reales contra otros participantes; Bóveda Market nunca juega en tu contra. Si ganas, te avisamos y cobras tu premio.")}</p></div></details>
       <details className="rounded-2xl border border-border bg-card p-4"><summary className="cursor-pointer text-sm font-semibold">{t("Historial de rondas recientes de {m}", { m: name })}</summary><div className="mt-3"><PredictResults asset={market} window={win} /></div></details>
     </div>
   );

@@ -1,3 +1,8 @@
+## Doble o Nada en el primer pantallazo
+- [x] Una tarjeta para selectores, precio, reloj, monto, Sube/Baja y duelo; información repetida y estilos alternativos plegados.
+- [x] Ir con la mayoría secundario debajo del duelo y sin animación llamativa; mismo criterio y revisión.
+- [x] ES/EN en 360×800, 393×852 y 1280×1800: precio y reloj, montos, Sube/Baja y duelo antes de la navegación; $20 → acceso, detalles, estilos, movimiento y movimiento reducido comprobados con datos ilustrativos. Treinta pruebas aprobadas; sin firmas ni pagos reales.
+
 ## Avisos directos
 - [x] Quitar frases directas de pérdida en portadas y tarjetas de la app ES/EN, conservando información neutral, Términos, pie legal y artículos.
 - [x] Portada y Sofía ES/EN en 393/1280 px comprobadas; 29 pruebas de jornada y tarjeta aprobadas. Sin firmas ni compras reales.

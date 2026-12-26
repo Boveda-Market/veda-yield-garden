@@ -371,7 +371,7 @@ function Dashboard({
 
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
-      <header className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-5">
+      <header className={`mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 ${activeView === "markets" ? "py-3 sm:py-5" : "py-5"}`}>
         <Link
           to="/"
           aria-label={t("Bóveda Market · Ir al inicio")}

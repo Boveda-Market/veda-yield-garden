@@ -772,3 +772,9 @@ html.boveda-returning .boveda-returning-cover { display: contents; }
 }
 .gift-banner, .gift-banner:hover { background: var(--gradient-gift-banner); box-shadow: var(--shadow-gift-banner); }
 .gift-banner-seal { background: var(--gradient-gift-seal); }
+
+/* Keep the main round chart in the mobile first screen; other charts retain their sizing. */
+.market-chart svg[aria-label] { height: 96px; }
+@media (min-width: 640px) {
+  .market-chart svg[aria-label] { height: 160px; }
+}

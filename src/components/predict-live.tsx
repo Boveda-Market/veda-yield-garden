@@ -256,34 +256,33 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2 sm:space-y-3">
       {/* Quick stake: one tap picks the amount and both buttons show what it would pay right now. */}
       <div className="flex items-center gap-2" role="group" aria-label={t("Jugada rápida")}>
         <span className="shrink-0 text-xs font-semibold text-muted-foreground">{t("Jugada rápida")}</span>
-        <div className="grid flex-1 grid-cols-4 gap-1.5">{QUICK.map((v) => { const on = Number(amount) === v; return <button key={v} type="button" aria-pressed={on} onClick={() => { setAmount(String(v)); setReview(null); }} className={`rounded-full border py-1.5 text-sm font-bold tabular-nums transition active:scale-95 ${on ? "border-foreground bg-foreground text-background" : "border-border bg-card text-foreground"}`}>${v}</button>; })}</div>
+        <div className="grid flex-1 grid-cols-4 gap-1.5">{QUICK.map((v) => { const on = Number(amount) === v; return <button key={v} type="button" aria-pressed={on} onClick={() => { setAmount(String(v)); setReview(null); }} className={`rounded-full border min-h-11 py-1.5 text-sm font-bold tabular-nums transition active:scale-95 ${on ? "border-foreground bg-foreground text-background" : "border-border bg-card text-foreground"}`}>${v}</button>; })}</div>
       </div>
-      {/* One-tap "go with the crowd": picks the side the live market odds favor and opens the same confirm sheet. */}
-      {(() => { const ou = round?.upPrice, od = round?.downPrice; if (!playable || !ou || !od) return null; const fav: PredictSide = ou >= od ? "up" : "down"; const fp = fav === "up" ? ou : od; const pct = Math.round((fp / (ou + od)) * 100); if (pct < 55) return <p className="rounded-2xl border border-border bg-muted px-3 py-2 text-center text-xs font-semibold text-muted-foreground">{t("⚖️ Ronda pareja: el mercado está dividido. Elige tú.")}</p>; const upFav = fav === "up"; return <button type="button" onClick={() => { if (!session.authenticated) { askFor(fav); return; } setSide(fav); setReview(null); }}
-        className={`cta-attn relative w-full overflow-hidden rounded-2xl border-2 px-4 py-3 text-left transition active:scale-[0.98] ${upFav ? "border-success bg-success text-success-foreground shadow-lg shadow-success/30" : "border-destructive bg-destructive text-destructive-foreground shadow-lg shadow-destructive/30"}`}>
-        <span className="flex items-center justify-between gap-2"><span className="font-display text-lg font-extrabold">🔥 {t("Ir con la mayoría")}</span><span className="font-display text-lg font-bold tabular-nums">{upFav ? "▲" : "▼"} {t(upFav ? "Sube" : "Baja")} {pct}%</span></span>
-        {amt > 0 && <span className="mt-0.5 block text-xs font-semibold tabular-nums opacity-90">{t("Pones ${a} → recibes ≈${b} si acierta la mayoría", { a: amt % 1 ? amt.toFixed(2) : String(amt), b: (amt / fp).toFixed(2) })}</span>}
-      </button>; })()}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3">
         {(["up", "down"] as const).map((s) => {
           const p = priceOf(s), on = side === s, up = s === "up";
           const Icon = up ? ArrowUpRight : ArrowDownRight;
           return <button key={s} type="button" disabled={!playable} aria-pressed={on} onClick={() => { if (!session.authenticated) { askFor(s); return; } if (on) { cancelQuote(); return; } setSide(s); setReview(null); }}
-            className={`relative overflow-hidden rounded-2xl border-2 p-3 text-left transition active:scale-[0.97] disabled:opacity-40 ${on ? (up ? "border-success bg-success text-success-foreground shadow-lg shadow-success/30" : "border-destructive bg-destructive text-destructive-foreground shadow-lg shadow-destructive/30") : up ? "border-success/40 bg-success/5 text-success" : "border-destructive/40 bg-destructive/5 text-destructive"}`}>
-            <span className="flex items-center justify-between"><span className="font-display text-xl font-bold">{t(up ? "Sube" : "Baja")}</span><Icon size={22} /></span>
-            <span className="mt-1 block font-display text-3xl font-bold tabular-nums">{displayPredictPrice(p) ? `${Math.round(p * 100)}%` : "—"}</span>
-            <span className={`block text-xs font-semibold ${on ? "opacity-90" : "text-muted-foreground"}`}>{p ? t("Paga {x}×", { x: (1 / p).toFixed(2) }) : t("Sin precio")}</span>
-            {p && amt > 0 && <span className={`mt-1.5 block rounded-lg px-2 py-1 text-xs font-bold tabular-nums transition-colors ${on ? "bg-background/20" : up ? "bg-success/15" : "bg-destructive/15"}`}><span className="block text-[10px] font-semibold opacity-80">{t("Con ${a} recibes", { a: amt % 1 ? amt.toFixed(2) : String(amt) })}</span><span className="block text-base">≈${(amt / p).toFixed(2)}</span></span>}
-            <span className={`mt-1 block text-[11px] font-semibold ${on ? "opacity-90" : ""}`}>{t(up ? "Ganas si el precio sube" : "Ganas si el precio baja")}</span>
+            className={`relative overflow-hidden rounded-2xl border-2 p-2.5 sm:p-3 text-left transition active:scale-[0.97] disabled:opacity-40 ${on ? (up ? "border-success bg-success text-success-foreground shadow-lg shadow-success/30" : "border-destructive bg-destructive text-destructive-foreground shadow-lg shadow-destructive/30") : up ? "border-success/40 bg-success/5 text-success" : "border-destructive/40 bg-destructive/5 text-destructive"}`}>
+            <span className="flex items-center justify-between gap-1"><span className="inline-flex items-center gap-1 font-display text-lg sm:text-xl font-bold">{t(up ? "Sube" : "Baja")}<Icon size={18} /></span><span className="font-display text-2xl sm:text-3xl font-bold tabular-nums">{displayPredictPrice(p) ? `${Math.round(p * 100)}%` : "—"}</span></span>
+            <span className={`sr-only sm:not-sr-only sm:block sm:text-xs sm:font-semibold ${on ? "opacity-90" : "text-muted-foreground"}`}>{p ? t("Paga {x}×", { x: (1 / p).toFixed(2) }) : t("Sin precio")}</span>
+            {p && amt > 0 && <span className={`mt-1 block rounded-lg px-2 py-1 text-xs font-bold tabular-nums transition-colors ${on ? "bg-background/20" : up ? "bg-success/15" : "bg-destructive/15"}`}><span className="inline text-[10px] font-semibold opacity-80">{t("Con ${a} recibes", { a: amt % 1 ? amt.toFixed(2) : String(amt) })}</span><span className="ml-1 inline text-sm sm:text-base">≈${(amt / p).toFixed(2)}</span></span>}
+            <span className={`sr-only sm:not-sr-only sm:mt-1 sm:block sm:text-[11px] sm:font-semibold ${on ? "opacity-90" : ""}`}>{t(up ? "Ganas si el precio sube" : "Ganas si el precio baja")}</span>
           </button>;
         })}
       </div>
 
       {chart}
+      {/* One-tap "go with the crowd": picks the side the live market odds favor and opens the same confirm sheet. */}
+      {(() => { const ou = round?.upPrice, od = round?.downPrice; if (!playable || !ou || !od) return null; const fav: PredictSide = ou >= od ? "up" : "down"; const fp = fav === "up" ? ou : od; const pct = Math.round((fp / (ou + od)) * 100); if (pct < 55) return <p className="rounded-2xl border border-border bg-muted px-3 py-2 text-center text-xs font-semibold text-muted-foreground">{t("⚖️ Ronda pareja: el mercado está dividido. Elige tú.")}</p>; const upFav = fav === "up"; return <button type="button" onClick={() => { if (!session.authenticated) { askFor(fav); return; } setSide(fav); setReview(null); }}
+        className="min-h-11 w-full rounded-xl border border-border bg-card px-3 py-2 text-left text-muted-foreground transition hover:bg-muted active:scale-[0.98]">
+        <span className="flex items-center justify-between gap-2"><span className="text-sm font-semibold"> {t("Ir con la mayoría")}</span><span className="text-sm font-semibold tabular-nums">{upFav ? "▲" : "▼"} {t(upFav ? "Sube" : "Baja")} {pct}%</span></span>
+        {amt > 0 && <span className="mt-0.5 block text-xs font-semibold tabular-nums opacity-90">{t("Pones ${a} → recibes ≈${b} si acierta la mayoría", { a: amt % 1 ? amt.toFixed(2) : String(amt), b: (amt / fp).toFixed(2) })}</span>}
+      </button>; })()}
       {!side && <p className="text-center text-xs text-muted-foreground">{t("Elige Sube o Baja para ver tu pago.")}</p>}
       <LoginSheet directAccess open={askLogin} onOpenChange={setAskLogin} title={t("Entra para confirmar tu jugada")} body={t("Al entrar te traemos de vuelta a esta jugada, lista para confirmar.")} />
       <Dialog open={!!side} onOpenChange={(o) => { if (!o && busy !== "sign") cancelOrKeep(); }}>
