@@ -1,3 +1,7 @@
+## Logo y portada de origen
+- [x] Conservar origen 24 horas y unificar enlaces del logo; mantener Atrás.
+- [x] 36 pruebas y cuatro recorridos ES/EN en móvil/escritorio: Alcancía → Bitcoin → Billetera → recarga → logo, entrada directa, blog, guías, términos, regreso paso a paso y fallback.
+
 ## Imagen de Alcancía digital
 - [x] Añadir fotografía cálida y verificar carga ES/EN en celular y computadora.
 - [x] Consejo breve ES/EN comprobado en ocho vistas, imagen cargada y enlaces conservados.

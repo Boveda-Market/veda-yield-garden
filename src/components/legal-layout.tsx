@@ -1,3 +1,4 @@
+import { OriginHomeLink } from "@/components/origin-home-link";
 import { BrandLogo } from "@/components/brand-logo";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
@@ -8,7 +9,7 @@ export function LegalLayout({ title, children, legal = true, backHash, footer = 
   const t = useT();
   return <main className="mx-auto min-h-screen max-w-3xl px-5 py-8 text-foreground">
     <BackButton fallback="/" homeHash={backHash} />
-    <Link to="/" aria-label={t("Bóveda Market · Ir al inicio")} className="mt-10 flex items-center gap-3 font-display text-lg font-bold"><BrandLogo /></Link>
+    <OriginHomeLink aria-label={t("Bóveda Market · Ir al inicio")} className="mt-10 flex items-center gap-3 font-display text-lg font-bold"><BrandLogo /></OriginHomeLink>
     <p className="mt-2 text-xs text-muted-foreground">Bóveda Strategic Solutions</p>
     <h1 className="mt-3 font-display text-3xl font-bold">{title}</h1>
     {legal && <p className="mt-3 text-sm text-muted-foreground">{t("Vigente desde el")} {t("8 de noviembre de 2026")}</p>}

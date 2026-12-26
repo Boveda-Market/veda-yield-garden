@@ -1,3 +1,4 @@
+import { OriginHomeLink } from "@/components/origin-home-link";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight, Eye, MessageCircle, SlidersHorizontal } from "lucide-react";
 import office from "@/assets/boveda-office.png.asset.json";
@@ -18,7 +19,7 @@ export function AboutPage() {
   return <main className="min-h-screen bg-background text-foreground">
     <header className="mx-auto flex max-w-5xl items-center px-5 pb-5 pt-20 sm:px-8">
       <Button asChild variant="ghost" size="icon"><Link to={lang === "en" ? "/en" : "/"} aria-label={t("Ir al inicio")}><ArrowLeft /></Link></Button>
-      <Link to={lang === "en" ? "/en" : "/"} className="ml-3" aria-label="Bóveda Market"><BrandLogo /></Link>
+      <OriginHomeLink className="ml-3" aria-label="Bóveda Market"><BrandLogo /></OriginHomeLink>
     </header>
     <section className="relative isolate flex min-h-[360px] items-end overflow-hidden sm:min-h-[460px]" aria-labelledby="about-title">
       <img src={office.url} alt={t("Persona trabajando de espaldas en una oficina; imagen ilustrativa.")} className="absolute inset-0 -z-20 h-full w-full object-cover object-[65%_center] sm:object-center" fetchPriority="high" />

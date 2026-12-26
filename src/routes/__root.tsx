@@ -1,3 +1,4 @@
+import { OriginHomeHost } from "../components/origin-home-link";
 import { installBufferPolyfill } from "../lib/buffer-polyfill";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -156,6 +157,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <LanguageProvider forced={isEnglishPath(pathname) ? "en" : undefined}>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <OriginHomeHost />
         <Outlet />
         {/* One secure-session engine for every screen: mounted on first need, never restarted by navigation. */}
         <SessionEngineHost />

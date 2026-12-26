@@ -1,3 +1,4 @@
+import { OriginHomeLink } from "@/components/origin-home-link";
 import { Link } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { ArrowDown, ArrowRight, Check, Clock3, Eye, ShieldCheck, Zap } from "lucide-react";
@@ -73,7 +74,7 @@ export function DobleHome() {
   const action = <Button asChild className="h-12 w-full text-sm font-bold sm:w-auto sm:min-w-64"><Link to="/mercados">{c.cta}<ArrowRight size={18} aria-hidden /></Link></Button>;
   const icons = [Clock3, ShieldCheck, Eye];
   return <div className="doble-sales min-h-screen bg-background text-foreground">
-    <header className="mx-auto max-w-6xl px-5 pb-2 pt-14 sm:px-8 sm:pb-5 sm:pt-16"><Link to={lang === "en" ? "/en" : "/"} aria-label="Bóveda Market"><BrandLogo size="sm" /></Link></header>
+    <header className="mx-auto max-w-6xl px-5 pb-2 pt-14 sm:px-8 sm:pb-5 sm:pt-16"><OriginHomeLink aria-label="Bóveda Market"><BrandLogo size="sm" /></OriginHomeLink></header>
     <main className="mx-auto max-w-6xl px-5 sm:px-8">
       <section className="grid items-center gap-6 pb-9 pt-3 sm:gap-10 sm:py-12 lg:grid-cols-[1.15fr_1fr]" aria-labelledby="doble-title">
         <div>

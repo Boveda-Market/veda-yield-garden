@@ -1,3 +1,4 @@
+import { OriginHomeLink } from "@/components/origin-home-link";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, CircleCheck, KeyRound, PiggyBank, Umbrella, Wallet } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
@@ -99,7 +100,7 @@ export function BusinessReserveHome({ page }: { page: ReservePage }) {
   const otherPath = page === "parachute" ? (en ? "/paracaidas-financiero" : "/en/financial-parachute") : (en ? "/alcancia-digital" : "/en/digital-piggy-bank");
   return <div className="reserve-sales min-h-screen bg-background text-foreground">
     <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 pb-5 pt-14 sm:px-8 sm:pb-8 sm:pt-16">
-      <Link to={en ? "/en" : "/"} aria-label={en ? "Bóveda Market — Home" : "Bóveda Market — Inicio"}><BrandLogo size="sm" /></Link>
+      <OriginHomeLink aria-label={en ? "Bóveda Market — Home" : "Bóveda Market — Inicio"}><BrandLogo size="sm" /></OriginHomeLink>
       <Link to={otherPath} onClick={() => setLang(en ? "es" : "en")} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">{en ? "Español" : "English"}</Link>
     </header>
     <main className="mx-auto max-w-6xl px-5 sm:px-8">

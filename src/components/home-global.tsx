@@ -1,3 +1,4 @@
+import { OriginHomeLink } from "@/components/origin-home-link";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowRight, Blocks, ChartNoAxesCombined, Code2, Layers3, ShieldCheck, Store, Wallet, Workflow } from "lucide-react";
@@ -60,7 +61,7 @@ export function GlobalHome() {
   const returning = useReturningVisitor();
   return <div className="min-h-screen bg-background text-foreground">
     <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 pb-5 pt-14 sm:px-8 sm:pb-8 sm:pt-16">
-      <Link to={lang === "en" ? "/en" : "/"} aria-label={lang === "en" ? "Bóveda Market — Home" : "Bóveda Market — Inicio"}><BrandLogo size="sm" /></Link>
+      <OriginHomeLink aria-label={lang === "en" ? "Bóveda Market — Home" : "Bóveda Market — Inicio"}><BrandLogo size="sm" /></OriginHomeLink>
       {returning
         ? <Link to={lang === "en" ? "/en/sign-in" : "/acceso"} className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold sm:text-sm">{c.open}<ArrowRight size={16} /></Link>
         : <Link to="/wallet" className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold sm:text-sm">{c.open}<ArrowRight size={16} /></Link>}

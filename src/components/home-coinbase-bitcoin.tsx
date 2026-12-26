@@ -1,3 +1,4 @@
+import { OriginHomeLink } from "@/components/origin-home-link";
 import { Link, useSearch } from "@tanstack/react-router";
 import { ArrowRight, ArrowDown, Clock3, Repeat2, ShieldCheck, Check, Coins, Headset } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
@@ -94,7 +95,7 @@ export function CoinbaseBitcoinHome() {
   const action = <Button asChild className={firstVault ? "sofia-fab min-h-12 h-auto w-full whitespace-normal py-3 text-sofia-foreground sm:w-auto sm:max-w-md" : "h-12 w-full bg-hot text-hot-surface hover:bg-hot-2 sm:w-auto sm:min-w-64"}><Link to="/wallet" onClick={openApp}>{firstVault && <Headset size={20} className="shrink-0" aria-hidden />}<span>{firstVault ? (lang === "en" ? "Tap to open your first vault from $20" : "Oprime para abrir tu primera bóveda desde $20") : c.cta}</span><ArrowRight size={18} className="shrink-0" aria-hidden /></Link></Button>;
   const icons = [Repeat2, Clock3, ShieldCheck];
   return <div className="vault-btc min-h-screen bg-background text-foreground">
-    <header className="mx-auto flex max-w-6xl items-center px-5 pb-3 pt-14 sm:px-8 sm:pb-6 sm:pt-16"><Link to={lang === "en" ? "/en" : "/"} aria-label="Bóveda Market"><BrandLogo size="sm" /></Link></header>
+    <header className="mx-auto flex max-w-6xl items-center px-5 pb-3 pt-14 sm:px-8 sm:pb-6 sm:pt-16"><OriginHomeLink aria-label="Bóveda Market"><BrandLogo size="sm" /></OriginHomeLink></header>
     <main className="mx-auto max-w-6xl px-5 sm:px-8">
       <section className="grid items-center gap-7 pb-10 pt-3 sm:gap-10 sm:py-14 lg:grid-cols-[1.15fr_1fr]" aria-labelledby="cb-title">
         <div>

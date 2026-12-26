@@ -1,3 +1,4 @@
+import { OriginHomeLink } from "@/components/origin-home-link";
 import { isOperatorSession } from "@/lib/operators";
 import { BrandLogo } from "@/components/brand-logo";
 import { LoginNudge } from "./login-nudge";
@@ -372,13 +373,10 @@ function Dashboard({
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       <header className={`mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 ${activeView === "markets" ? "py-3 sm:py-5" : "py-5"}`}>
-        <Link
-          to="/"
+        <OriginHomeLink
           aria-label={t("Bóveda Market · Ir al inicio")}
           className="flex items-center gap-2 font-display text-xl font-bold"
-        >
-          <BrandLogo />
-        </Link>
+        ><BrandLogo /></OriginHomeLink>
         {(user || session.ready) && (
           <div className="ml-auto flex items-center gap-2">
             <ProfileMenu

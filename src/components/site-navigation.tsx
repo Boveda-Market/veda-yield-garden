@@ -1,3 +1,4 @@
+import { OriginHomeLink } from "@/components/origin-home-link";
 import { Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { Search } from "lucide-react";
@@ -29,7 +30,7 @@ export function SiteNavigation({ lang, section, onArticle = false, search }: { l
   const indexLabel = section === "blog" ? (en ? "All articles" : "Todos los artículos") : (en ? "All guides" : "Todas las guías");
   return <header className="border-b border-border pb-4 pt-8">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <Link to={home} aria-label={en ? "Bóveda Market — Home" : "Bóveda Market — Inicio"} className="inline-flex min-h-11 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><BrandLogo size="sm" tagline={false} /></Link>
+      <OriginHomeLink aria-label={en ? "Bóveda Market — Home" : "Bóveda Market — Inicio"} className="inline-flex min-h-11 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><BrandLogo size="sm" tagline={false} /></OriginHomeLink>
       {search && <Button ref={searchTrigger} type="button" variant="ghost" size="icon" className="size-11 shrink-0 text-muted-foreground" aria-label={en ? "Search" : "Buscar"} title={en ? "Search" : "Buscar"} aria-expanded={searchOpen} aria-controls={`${search.resultsId}-search`} onClick={() => { if (searchOpen) closeSearch(); else setSearchOpen(true); }}><Search aria-hidden /></Button>}
     </div>
     {search && searchOpen && <div id={`${search.resultsId}-search`} className="mt-3"><ContentSearch {...search} onClose={closeSearch} /></div>}

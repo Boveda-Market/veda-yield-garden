@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import { OriginHomeLink } from "@/components/origin-home-link";
 import { BrandLogo } from "@/components/brand-logo";
 import { guidesIndexHref } from "@/components/guide-layout";
 import { EntryAccess } from "@/components/entry-access";
@@ -75,7 +76,7 @@ export function WelcomeFold({ hero, homeSlug, source = "direct" }: { hero: (type
 
 function IntroShell({ step, children }: { step: number; children: ReactNode }) {
   const { t, lang } = useI18n();
-  return <div className="min-h-svh bg-background text-foreground"><header className="mx-auto flex max-w-xl items-center justify-between px-5 pb-4 pt-14 sm:pt-16"><Button asChild variant="ghost" size="icon" className="h-11 w-11" aria-label={t("Atrás")}><Link to={step === 3 ? (lang === "en" ? "/en/get-started" : "/empezar") : (lang === "en" ? "/en" : "/")}><ArrowLeft size={20} /></Link></Button><BrandLogo /><span className="w-11" aria-hidden /></header><main className="mx-auto flex min-h-[calc(100svh-116px)] max-w-xl flex-col px-5">{children}</main></div>;
+  return <div className="min-h-svh bg-background text-foreground"><header className="mx-auto flex max-w-xl items-center justify-between px-5 pb-4 pt-14 sm:pt-16"><Button asChild variant="ghost" size="icon" className="h-11 w-11" aria-label={t("Atrás")}><Link to={step === 3 ? (lang === "en" ? "/en/get-started" : "/empezar") : (lang === "en" ? "/en" : "/")}><ArrowLeft size={20} /></Link></Button><OriginHomeLink><BrandLogo /></OriginHomeLink><span className="w-11" aria-hidden /></header><main className="mx-auto flex min-h-[calc(100svh-116px)] max-w-xl flex-col px-5">{children}</main></div>;
 }
 
 export function GettingStarted() {

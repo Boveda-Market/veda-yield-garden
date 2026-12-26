@@ -1,3 +1,4 @@
+import { OriginHomeLink } from "@/components/origin-home-link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Banknote, Headset, Menu, RotateCcw, Send, Wallet, Vault } from "lucide-react";
@@ -54,7 +55,7 @@ export function TestAccountExperience({ view }: { view: AppView }) {
   }, [state.stage]);
 
   return <div className="min-h-screen bg-background text-foreground">
-    <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5"><Link to="/" aria-label={t("Bóveda Market · Ir al inicio")}><BrandLogo /></Link><Button variant="outline" onClick={() => setMenu(true)} aria-label={t("Abrir menú")}><Menu size={18} />{t("Menú")}</Button></header>
+    <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5"><OriginHomeLink aria-label={t("Bóveda Market · Ir al inicio")}><BrandLogo /></OriginHomeLink><Button variant="outline" onClick={() => setMenu(true)} aria-label={t("Abrir menú")}><Menu size={18} />{t("Menú")}</Button></header>
     <Sheet open={menu} onOpenChange={setMenu}><SheetContent><SheetTitle>{t("Cuenta de prueba")}</SheetTitle><div className="mt-5 grid gap-2"><Button variant="ghost" asChild><Link to="/actividad" onClick={() => setMenu(false)}>{t("Actividad")}</Link></Button><Button variant="ghost" asChild><Link to={lang === "en" ? "/en/guides" : "/guias"} onClick={() => setMenu(false)}>{t("Guías")}</Link></Button><Button variant="ghost" onClick={() => { setMenu(false); setTour(true); }}>{t("Tomar tour")}</Button><LanguageMenu /><ThemeToggle /><Button variant="outline" onClick={() => { send({ type: "reset" }); void session.logout().then(() => navigate({ to: "/" })); }}>{t("Cerrar sesión")}</Button></div></SheetContent></Sheet>
     <main className="mx-auto max-w-2xl space-y-4 px-5 pb-28">
       <div className="flex flex-wrap items-center justify-between gap-2 border-y border-border py-2"><p className="text-xs font-semibold text-primary">{t("Cuenta de prueba · fondos ficticios")}</p><Button variant="ghost" size="sm" disabled={state.stage === "working"} onClick={reset}><RotateCcw size={14} />{t("Reiniciar como usuario nuevo")}</Button></div>

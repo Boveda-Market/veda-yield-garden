@@ -1,3 +1,4 @@
+import { OriginHomeLink } from "@/components/origin-home-link";
 import { GlobalHome } from "@/components/home-global";
 import { globalHomeHead } from "@/lib/global-home-head";
 import { homeVariantHead } from "@/lib/home-variant-head";
@@ -100,7 +101,7 @@ export function Landing({ variant }: { variant?: number } = {}) {
   </div>;
   return <div className="min-h-screen bg-background text-foreground">
     {!decided && <ReturningCover />}
-    <header className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 pb-4 pt-14 sm:px-6 sm:py-6"><Link to="/" className="flex min-w-0 shrink-0 items-center gap-2 font-display text-lg font-bold sm:gap-3"><BrandLogo /></Link><div className="flex min-w-0 items-center gap-1.5 sm:gap-2"></div></header>
+    <header className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 pb-4 pt-14 sm:px-6 sm:py-6"><OriginHomeLink className="flex min-w-0 shrink-0 items-center gap-2 font-display text-lg font-bold sm:gap-3"><BrandLogo /></OriginHomeLink><div className="flex min-w-0 items-center gap-1.5 sm:gap-2"></div></header>
     <main className="mx-auto max-w-5xl px-6">
       <WelcomeFold hero={hero} homeSlug={homeSlug} source={homeSource} />
       {compoundHero && <div className="mx-auto max-w-xl py-8"><CompoundSimulator /></div>}
