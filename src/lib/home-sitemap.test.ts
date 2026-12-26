@@ -11,7 +11,7 @@ describe('independent homepage search inclusion', () => {
     }
   }
 
-  for (const [es, en] of [['reserva-bitcoin', 'bitcoin-reserve'], ['reserva-privada', 'private-reserve'], ['regala-bitcoin', 'gift-bitcoin']]) {
+  for (const [es, en] of [['reserva-bitcoin', 'bitcoin-reserve'], ['reserva-privada', 'private-reserve'], ['regala-bitcoin', 'gift-bitcoin'], ['paracaidas-financiero', 'financial-parachute'], ['alcancia-digital', 'digital-piggy-bank']]) {
     it(`includes the new reserve home /${es} and its English twin`, () => {
       for (const path of [`src/routes/${es}.tsx`, `src/routes/en/${en}.tsx`]) {
         const source = readFileSync(path, 'utf8');

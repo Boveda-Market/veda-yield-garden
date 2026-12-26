@@ -15,6 +15,7 @@ import { Route as AccesoRouteImport } from './routes/acceso'
 import { Route as ActividadRouteImport } from './routes/actividad'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AhorroBitcoinRouteImport } from './routes/ahorro-bitcoin'
+import { Route as AlcanciaDigitalRouteImport } from './routes/alcancia-digital'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as BitcoinRouteImport } from './routes/bitcoin'
 import { Route as BitcoinCoinbaseRouteImport } from './routes/bitcoin-coinbase'
@@ -32,6 +33,7 @@ import { Route as InvitaRouteImport } from './routes/invita'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MercadosRouteImport } from './routes/mercados'
 import { Route as NotificacionesRouteImport } from './routes/notificaciones'
+import { Route as ParacaidasFinancieroRouteImport } from './routes/paracaidas-financiero'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as PruebaRouteImport } from './routes/prueba'
@@ -163,8 +165,10 @@ import { Route as EnBringYourCoinsRouteImport } from './routes/en/bring-your-coi
 import { Route as EnClasicaRouteImport } from './routes/en/clasica'
 import { Route as EnCoinbaseBitcoinRouteImport } from './routes/en/coinbase-bitcoin'
 import { Route as EnCompoundInterestRouteImport } from './routes/en/compound-interest'
+import { Route as EnDigitalPiggyBankRouteImport } from './routes/en/digital-piggy-bank'
 import { Route as EnDobleONadaRouteImport } from './routes/en/doble-o-nada'
 import { Route as EnFaqRouteImport } from './routes/en/faq'
+import { Route as EnFinancialParachuteRouteImport } from './routes/en/financial-parachute'
 import { Route as EnGetStartedRouteImport } from './routes/en/get-started'
 import { Route as EnGiftBitcoinRouteImport } from './routes/en/gift-bitcoin'
 import { Route as EnGta6RouteImport } from './routes/en/gta6'
@@ -395,6 +399,11 @@ const AhorroBitcoinRoute = AhorroBitcoinRouteImport.update({
   path: '/ahorro-bitcoin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AlcanciaDigitalRoute = AlcanciaDigitalRouteImport.update({
+  id: '/alcancia-digital',
+  path: '/alcancia-digital',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppRoute = AppRouteImport.update({
   id: '/app',
   path: '/app',
@@ -478,6 +487,11 @@ const MercadosRoute = MercadosRouteImport.update({
 const NotificacionesRoute = NotificacionesRouteImport.update({
   id: '/notificaciones',
   path: '/notificaciones',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParacaidasFinancieroRoute = ParacaidasFinancieroRouteImport.update({
+  id: '/paracaidas-financiero',
+  path: '/paracaidas-financiero',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PortfolioRoute = PortfolioRouteImport.update({
@@ -1231,6 +1245,11 @@ const EnCompoundInterestRoute = EnCompoundInterestRouteImport.update({
   path: '/en/compound-interest',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnDigitalPiggyBankRoute = EnDigitalPiggyBankRouteImport.update({
+  id: '/en/digital-piggy-bank',
+  path: '/en/digital-piggy-bank',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EnDobleONadaRoute = EnDobleONadaRouteImport.update({
   id: '/en/doble-o-nada',
   path: '/en/doble-o-nada',
@@ -1239,6 +1258,11 @@ const EnDobleONadaRoute = EnDobleONadaRouteImport.update({
 const EnFaqRoute = EnFaqRouteImport.update({
   id: '/en/faq',
   path: '/en/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnFinancialParachuteRoute = EnFinancialParachuteRouteImport.update({
+  id: '/en/financial-parachute',
+  path: '/en/financial-parachute',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnGetStartedRoute = EnGetStartedRouteImport.update({
@@ -2395,6 +2419,7 @@ export interface FileRoutesByFullPath {
   '/actividad': typeof ActividadRoute
   '/admin': typeof AdminRoute
   '/ahorro-bitcoin': typeof AhorroBitcoinRoute
+  '/alcancia-digital': typeof AlcanciaDigitalRoute
   '/app': typeof AppRoute
   '/bitcoin': typeof BitcoinRoute
   '/bitcoin-coinbase': typeof BitcoinCoinbaseRoute
@@ -2412,6 +2437,7 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/mercados': typeof MercadosRoute
   '/notificaciones': typeof NotificacionesRoute
+  '/paracaidas-financiero': typeof ParacaidasFinancieroRoute
   '/portfolio': typeof PortfolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/prueba': typeof PruebaRoute
@@ -2541,8 +2567,10 @@ export interface FileRoutesByFullPath {
   '/en/clasica': typeof EnClasicaRoute
   '/en/coinbase-bitcoin': typeof EnCoinbaseBitcoinRoute
   '/en/compound-interest': typeof EnCompoundInterestRoute
+  '/en/digital-piggy-bank': typeof EnDigitalPiggyBankRoute
   '/en/doble-o-nada': typeof EnDobleONadaRoute
   '/en/faq': typeof EnFaqRoute
+  '/en/financial-parachute': typeof EnFinancialParachuteRoute
   '/en/get-started': typeof EnGetStartedRoute
   '/en/gift-bitcoin': typeof EnGiftBitcoinRoute
   '/en/gta6': typeof EnGta6Route
@@ -2752,6 +2780,7 @@ export interface FileRoutesByTo {
   '/actividad': typeof ActividadRoute
   '/admin': typeof AdminRoute
   '/ahorro-bitcoin': typeof AhorroBitcoinRoute
+  '/alcancia-digital': typeof AlcanciaDigitalRoute
   '/app': typeof AppRoute
   '/bitcoin': typeof BitcoinRoute
   '/bitcoin-coinbase': typeof BitcoinCoinbaseRoute
@@ -2769,6 +2798,7 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/mercados': typeof MercadosRoute
   '/notificaciones': typeof NotificacionesRoute
+  '/paracaidas-financiero': typeof ParacaidasFinancieroRoute
   '/portfolio': typeof PortfolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/prueba': typeof PruebaRoute
@@ -2898,8 +2928,10 @@ export interface FileRoutesByTo {
   '/en/clasica': typeof EnClasicaRoute
   '/en/coinbase-bitcoin': typeof EnCoinbaseBitcoinRoute
   '/en/compound-interest': typeof EnCompoundInterestRoute
+  '/en/digital-piggy-bank': typeof EnDigitalPiggyBankRoute
   '/en/doble-o-nada': typeof EnDobleONadaRoute
   '/en/faq': typeof EnFaqRoute
+  '/en/financial-parachute': typeof EnFinancialParachuteRoute
   '/en/get-started': typeof EnGetStartedRoute
   '/en/gift-bitcoin': typeof EnGiftBitcoinRoute
   '/en/gta6': typeof EnGta6Route
@@ -3110,6 +3142,7 @@ export interface FileRoutesById {
   '/actividad': typeof ActividadRoute
   '/admin': typeof AdminRoute
   '/ahorro-bitcoin': typeof AhorroBitcoinRoute
+  '/alcancia-digital': typeof AlcanciaDigitalRoute
   '/app': typeof AppRoute
   '/bitcoin': typeof BitcoinRoute
   '/bitcoin-coinbase': typeof BitcoinCoinbaseRoute
@@ -3127,6 +3160,7 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/mercados': typeof MercadosRoute
   '/notificaciones': typeof NotificacionesRoute
+  '/paracaidas-financiero': typeof ParacaidasFinancieroRoute
   '/portfolio': typeof PortfolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/prueba': typeof PruebaRoute
@@ -3256,8 +3290,10 @@ export interface FileRoutesById {
   '/en/clasica': typeof EnClasicaRoute
   '/en/coinbase-bitcoin': typeof EnCoinbaseBitcoinRoute
   '/en/compound-interest': typeof EnCompoundInterestRoute
+  '/en/digital-piggy-bank': typeof EnDigitalPiggyBankRoute
   '/en/doble-o-nada': typeof EnDobleONadaRoute
   '/en/faq': typeof EnFaqRoute
+  '/en/financial-parachute': typeof EnFinancialParachuteRoute
   '/en/get-started': typeof EnGetStartedRoute
   '/en/gift-bitcoin': typeof EnGiftBitcoinRoute
   '/en/gta6': typeof EnGta6Route
@@ -3469,6 +3505,7 @@ export interface FileRouteTypes {
     | '/actividad'
     | '/admin'
     | '/ahorro-bitcoin'
+    | '/alcancia-digital'
     | '/app'
     | '/bitcoin'
     | '/bitcoin-coinbase'
@@ -3486,6 +3523,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/mercados'
     | '/notificaciones'
+    | '/paracaidas-financiero'
     | '/portfolio'
     | '/privacidad'
     | '/prueba'
@@ -3615,8 +3653,10 @@ export interface FileRouteTypes {
     | '/en/clasica'
     | '/en/coinbase-bitcoin'
     | '/en/compound-interest'
+    | '/en/digital-piggy-bank'
     | '/en/doble-o-nada'
     | '/en/faq'
+    | '/en/financial-parachute'
     | '/en/get-started'
     | '/en/gift-bitcoin'
     | '/en/gta6'
@@ -3826,6 +3866,7 @@ export interface FileRouteTypes {
     | '/actividad'
     | '/admin'
     | '/ahorro-bitcoin'
+    | '/alcancia-digital'
     | '/app'
     | '/bitcoin'
     | '/bitcoin-coinbase'
@@ -3843,6 +3884,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/mercados'
     | '/notificaciones'
+    | '/paracaidas-financiero'
     | '/portfolio'
     | '/privacidad'
     | '/prueba'
@@ -3972,8 +4014,10 @@ export interface FileRouteTypes {
     | '/en/clasica'
     | '/en/coinbase-bitcoin'
     | '/en/compound-interest'
+    | '/en/digital-piggy-bank'
     | '/en/doble-o-nada'
     | '/en/faq'
+    | '/en/financial-parachute'
     | '/en/get-started'
     | '/en/gift-bitcoin'
     | '/en/gta6'
@@ -4183,6 +4227,7 @@ export interface FileRouteTypes {
     | '/actividad'
     | '/admin'
     | '/ahorro-bitcoin'
+    | '/alcancia-digital'
     | '/app'
     | '/bitcoin'
     | '/bitcoin-coinbase'
@@ -4200,6 +4245,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/mercados'
     | '/notificaciones'
+    | '/paracaidas-financiero'
     | '/portfolio'
     | '/privacidad'
     | '/prueba'
@@ -4329,8 +4375,10 @@ export interface FileRouteTypes {
     | '/en/clasica'
     | '/en/coinbase-bitcoin'
     | '/en/compound-interest'
+    | '/en/digital-piggy-bank'
     | '/en/doble-o-nada'
     | '/en/faq'
+    | '/en/financial-parachute'
     | '/en/get-started'
     | '/en/gift-bitcoin'
     | '/en/gta6'
@@ -4541,6 +4589,7 @@ export interface RootRouteChildren {
   ActividadRoute: typeof ActividadRoute
   AdminRoute: typeof AdminRoute
   AhorroBitcoinRoute: typeof AhorroBitcoinRoute
+  AlcanciaDigitalRoute: typeof AlcanciaDigitalRoute
   AppRoute: typeof AppRoute
   BitcoinRoute: typeof BitcoinRoute
   BitcoinCoinbaseRoute: typeof BitcoinCoinbaseRoute
@@ -4558,6 +4607,7 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   MercadosRoute: typeof MercadosRoute
   NotificacionesRoute: typeof NotificacionesRoute
+  ParacaidasFinancieroRoute: typeof ParacaidasFinancieroRoute
   PortfolioRoute: typeof PortfolioRoute
   PrivacidadRoute: typeof PrivacidadRoute
   PruebaRoute: typeof PruebaRoute
@@ -4687,8 +4737,10 @@ export interface RootRouteChildren {
   EnClasicaRoute: typeof EnClasicaRoute
   EnCoinbaseBitcoinRoute: typeof EnCoinbaseBitcoinRoute
   EnCompoundInterestRoute: typeof EnCompoundInterestRoute
+  EnDigitalPiggyBankRoute: typeof EnDigitalPiggyBankRoute
   EnDobleONadaRoute: typeof EnDobleONadaRoute
   EnFaqRoute: typeof EnFaqRoute
+  EnFinancialParachuteRoute: typeof EnFinancialParachuteRoute
   EnGetStartedRoute: typeof EnGetStartedRoute
   EnGiftBitcoinRoute: typeof EnGiftBitcoinRoute
   EnGta6Route: typeof EnGta6Route
@@ -4936,6 +4988,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AhorroBitcoinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/alcancia-digital': {
+      id: '/alcancia-digital'
+      path: '/alcancia-digital'
+      fullPath: '/alcancia-digital'
+      preLoaderRoute: typeof AlcanciaDigitalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/app': {
       id: '/app'
       path: '/app'
@@ -5053,6 +5112,13 @@ declare module '@tanstack/react-router' {
       path: '/notificaciones'
       fullPath: '/notificaciones'
       preLoaderRoute: typeof NotificacionesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/paracaidas-financiero': {
+      id: '/paracaidas-financiero'
+      path: '/paracaidas-financiero'
+      fullPath: '/paracaidas-financiero'
+      preLoaderRoute: typeof ParacaidasFinancieroRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/portfolio': {
@@ -5972,6 +6038,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnCompoundInterestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/digital-piggy-bank': {
+      id: '/en/digital-piggy-bank'
+      path: '/en/digital-piggy-bank'
+      fullPath: '/en/digital-piggy-bank'
+      preLoaderRoute: typeof EnDigitalPiggyBankRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/doble-o-nada': {
       id: '/en/doble-o-nada'
       path: '/en/doble-o-nada'
@@ -5984,6 +6057,13 @@ declare module '@tanstack/react-router' {
       path: '/en/faq'
       fullPath: '/en/faq'
       preLoaderRoute: typeof EnFaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/financial-parachute': {
+      id: '/en/financial-parachute'
+      path: '/en/financial-parachute'
+      fullPath: '/en/financial-parachute'
+      preLoaderRoute: typeof EnFinancialParachuteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/get-started': {
@@ -7389,6 +7469,7 @@ const rootRouteChildren: RootRouteChildren = {
   ActividadRoute: ActividadRoute,
   AdminRoute: AdminRoute,
   AhorroBitcoinRoute: AhorroBitcoinRoute,
+  AlcanciaDigitalRoute: AlcanciaDigitalRoute,
   AppRoute: AppRoute,
   BitcoinRoute: BitcoinRoute,
   BitcoinCoinbaseRoute: BitcoinCoinbaseRoute,
@@ -7406,6 +7487,7 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   MercadosRoute: MercadosRoute,
   NotificacionesRoute: NotificacionesRoute,
+  ParacaidasFinancieroRoute: ParacaidasFinancieroRoute,
   PortfolioRoute: PortfolioRoute,
   PrivacidadRoute: PrivacidadRoute,
   PruebaRoute: PruebaRoute,
@@ -7596,8 +7678,10 @@ const rootRouteChildren: RootRouteChildren = {
   EnClasicaRoute: EnClasicaRoute,
   EnCoinbaseBitcoinRoute: EnCoinbaseBitcoinRoute,
   EnCompoundInterestRoute: EnCompoundInterestRoute,
+  EnDigitalPiggyBankRoute: EnDigitalPiggyBankRoute,
   EnDobleONadaRoute: EnDobleONadaRoute,
   EnFaqRoute: EnFaqRoute,
+  EnFinancialParachuteRoute: EnFinancialParachuteRoute,
   EnGetStartedRoute: EnGetStartedRoute,
   EnGiftBitcoinRoute: EnGiftBitcoinRoute,
   EnGta6Route: EnGta6Route,

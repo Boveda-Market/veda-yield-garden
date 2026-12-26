@@ -686,3 +686,8 @@
 
 - [x] Recibo al reclamar un premio de Doble o Nada: botón principal «Volver a jugar» (lleva a Doble o Nada) y debajo «Ir a mi Billetera» más pequeño.
 - [x] Confirmación de jugada más rápida: se confirma al aparecer la posición o el estado de la orden; aviso con enlace a Mi Portafolio tras 10 s.
+
+## Cartas de reserva estratégica
+- [x] Crear Paracaídas financiero y Alcancía digital ES/EN, avisos al inicio y al final y enlaces a consultoría.
+- [x] Metadatos propios, alternancia de idioma y decisión de sitemap en cada página.
+- [x] Comprobar celular/escritorio, Día/Noche y navegación sin operaciones financieras.
