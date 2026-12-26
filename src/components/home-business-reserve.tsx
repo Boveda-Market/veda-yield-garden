@@ -4,6 +4,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { HomeFooter } from "@/components/home-footer";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
+import reservePlanning from "@/assets/reserve/alcancia-reserve-planning.webp.asset.json";
 
 export type ReservePage = "parachute" | "piggy";
 const COMMON = {
@@ -123,7 +124,16 @@ export function BusinessReserveHome({ page }: { page: ReservePage }) {
         </Link>
       </section>
       <section className="border-t border-border py-10 sm:py-16"><p className="text-[10px] font-semibold tracking-[0.18em] text-primary">{p.benefitLabel}</p><h2 className="mt-3 max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-4xl">{p.benefitTitle}</h2><div className="mt-7 grid gap-6 md:grid-cols-3">{p.benefits.map(([title, body], i) => <article key={title} className={`rounded-2xl border p-5 ${i === 2 ? "border-primary/35 bg-primary/5" : "border-border bg-card"}`}><span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/10 text-primary"><CircleCheck size={22} aria-hidden /></span><h3 className="mt-3 text-lg font-semibold">{title}</h3><p className="mt-3 text-sm leading-6 text-muted-foreground">{body}</p></article>)}</div></section>
-      <section className="grid gap-7 border-y border-border py-10 sm:py-14 md:grid-cols-2"><div><h2 className="font-display text-2xl font-bold">{c.separation}</h2><p className="mt-4 text-sm leading-7 text-muted-foreground">{c.separationBody}</p></div><div><h2 className="font-display text-2xl font-bold">{c.dollars}</h2><p className="mt-4 text-sm leading-7 text-muted-foreground">{c.dollarsBody}</p><Link to={en ? "/en/guides/what-is-usdc" : "/guias/que-es-usdc"} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">{c.learn}<ArrowRight size={16} /></Link></div></section>
+      <section className="grid gap-7 border-y border-border py-10 sm:py-14 md:grid-cols-2">
+        {page === "piggy" && <figure className="self-center overflow-hidden rounded-3xl border border-border bg-card">
+          <img src={reservePlanning.url} alt={en ? "A business owner planning at her shop desk, with a notebook and a separate document box." : "Una dueña de negocio planifica en su local, con un cuaderno y una caja de documentos aparte."} width={1200} height={800} loading="lazy" decoding="async" className="aspect-[3/2] w-full object-cover" />
+          <figcaption className="px-4 py-3 text-xs leading-5 text-muted-foreground">{en ? "Illustrative scene generated with AI. Not a customer testimonial." : "Escena ilustrativa generada con IA. No es el testimonio de una clienta."}</figcaption>
+        </figure>}
+        <div className={page === "piggy" ? "grid content-center gap-7" : "contents"}>
+          <div><h2 className="font-display text-2xl font-bold">{c.separation}</h2><p className="mt-4 text-sm leading-7 text-muted-foreground">{c.separationBody}</p></div>
+          <div><h2 className="font-display text-2xl font-bold">{c.dollars}</h2><p className="mt-4 text-sm leading-7 text-muted-foreground">{c.dollarsBody}</p><Link to={en ? "/en/guides/what-is-usdc" : "/guias/que-es-usdc"} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">{c.learn}<ArrowRight size={16} /></Link></div>
+        </div>
+      </section>
       <section className="border-t border-border py-10 sm:py-16"><p className="text-[10px] font-semibold tracking-[0.18em] text-primary">{c.stepsLabel}</p><h2 className="mt-3 font-display text-3xl font-bold tracking-tight">{c.stepsTitle}</h2><ol className="mt-7 grid gap-6 md:grid-cols-3">{c.steps.map(([title, body], i) => <li key={title} className="flex gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span><div><h3 className="text-lg font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p></div></li>)}</ol></section>
       <section className="reserve-panel rounded-[2rem] border border-border px-5 py-8 text-center sm:px-9 sm:py-12"><h2 className="font-display text-3xl font-bold tracking-tight">{c.ctaTitle}</h2><p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">{c.ctaBody}</p><Button asChild className={page === "piggy" ? "sofia-fab mt-5 h-12 w-full text-sofia-foreground sm:w-auto sm:min-w-64" : "mt-5 h-12 w-full sm:w-auto sm:min-w-64"}><Link to={bitcoinPath} search={page === "piggy" ? { firstVault: true } : {}}>{c.bitcoin}<ArrowRight size={16} /></Link></Button><p className="mt-3 text-xs text-muted-foreground">{c.scope}</p></section>
       <section className="py-10 sm:py-14"><h2 className="font-display text-2xl font-bold">{c.faq}</h2><div className="mt-4">{p.faqs.map(([question, answer]) => <details key={question} className="border-b border-border"><summary className="cursor-pointer py-4 text-sm font-semibold">{question}</summary><p className="max-w-3xl pb-5 text-sm leading-7 text-muted-foreground">{answer}</p></details>)}</div></section>
