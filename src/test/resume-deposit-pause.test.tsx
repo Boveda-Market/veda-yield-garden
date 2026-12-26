@@ -175,7 +175,7 @@ describe("waiting for Coinbase dollars is never a dead end", () => {
     saveResumePlay({ market: "btc", window: "5m", side: "up", amount: "5", baseline: "0" });
     waiting();
     expect(screen.getByText("Coinbase reporta demoras")).toBeVisible();
-    expect(screen.getByText(/Cancelar aquí solo detiene este recordatorio/)).toBeVisible();
+    expect(screen.getByText(/Cancelar solo quita este aviso/)).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("Esperando tus USDC para tu jugada");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Progreso del depósito" })).not.toBeInTheDocument();
@@ -195,7 +195,7 @@ describe("waiting for Coinbase dollars is never a dead end", () => {
     saveResumeDeposit({ vaultId: "btc", amount: "5", baseline: "0" }); saveWalletJourney("deposit");
     waiting();
     expect(screen.getByText("Coinbase reporta demoras")).toBeVisible();
-    expect(screen.getByText(/Cancelar aquí solo detiene este recordatorio/)).toBeVisible();
+    expect(screen.getByText(/Cancelar solo quita este aviso/)).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("Esperando tus USDC para Bóveda Bitcoin");
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(peekResumeDeposit()).toBeNull(); expect(readWalletJourney()).toBeNull();

@@ -115,7 +115,7 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, depositRequest = 0,
       <DialogDescription className="sr-only">{t("Esperando tus USDC para {v}. Cuando lleguen, seguimos donde ibas.", { v: waitingFor })}</DialogDescription>
       <FundedDepositProgress stage={1} adding={waitingAdding} text={t("Esperando tus USDC para {v}. Cuando lleguen, seguimos donde ibas.", { v: waitingFor })} />
       <CoinbaseDelayNotice />
-      <p className="text-xs leading-5 text-muted-foreground">{t("Si tu compra está pendiente en Coinbase, no la repitas. Cancelar aquí solo detiene este recordatorio, no la compra en Coinbase.")}</p>
+      <p className="text-xs leading-5 text-muted-foreground">{t("Si está pendiente en Coinbase, no repitas la compra. Cancelar solo quita este aviso.")}</p>
       <div data-sheet-actions className="sticky bottom-0 grid grid-cols-2 gap-2 bg-background pt-2">
         <Button type="button" variant="outline" onClick={cancelWait}>{t("Cancelar")}</Button>
         <Button type="button" onClick={retryWait}>{t("Volver a intentar")}</Button>
@@ -124,7 +124,7 @@ export function ResumeDepositHost({ wallet, usdc, checkedAt, depositRequest = 0,
     {waitingFor && !deposit && waitPlay && <div className="grid gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4">
       <p role="status" className="flex items-center gap-2 text-sm font-medium"><RefreshCw size={16} className="shrink-0 animate-spin text-primary motion-reduce:animate-none" />{t("Esperando tus USDC para {v}. Cuando lleguen, seguimos donde ibas.", { v: waitingFor })}</p>
       <CoinbaseDelayNotice />
-      <p className="text-xs leading-5 text-muted-foreground">{t("Si tu compra está pendiente en Coinbase, no la repitas. Cancelar aquí solo detiene este recordatorio, no la compra en Coinbase.")}</p>
+      <p className="text-xs leading-5 text-muted-foreground">{t("Si está pendiente en Coinbase, no repitas la compra. Cancelar solo quita este aviso.")}</p>
       <div className={waitPlay ? "grid" : "grid grid-cols-2 gap-2"}>
         <Button type="button" variant="outline" onClick={cancelWait}>{t("Cancelar")}</Button>
         {!waitPlay && <Button type="button" onClick={retryWait}>{t("Volver a intentar")}</Button>}
