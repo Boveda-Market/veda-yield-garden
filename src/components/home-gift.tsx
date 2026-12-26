@@ -6,6 +6,7 @@ import { HomeFooter } from "@/components/home-footer";
 import { DigitalGiftCard } from "@/components/digital-gift-card";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
+import giftPhoto from "@/assets/gifts/gift-shared-beginning.webp.asset.json";
 
 const COPY = {
   es: {
@@ -13,6 +14,8 @@ const COPY = {
     intro: "Dale a alguien especial un comienzo en su propia reserva con Bitcoin de Coinbase (cbBTC). Una tarjeta desde $10, con tu dedicatoria y un enlace para recibirla cuando quiera.",
     price: "Desde $10, más costos de red.", cta: "Regalar una tarjeta", limited: "Disponibilidad limitada: los envíos están en prueba privada. En Invita puedes consultar la opción; todavía no está abierta para todos.",
     how: "Cómo funciona el regalo", benefitTitle: "Más que un detalle. Un propósito compartido.",
+    photoAlt: "Dos seres queridos sonríen mientras miran juntos un celular en una mesa de café.",
+    photoCaption: "No solo regales algo para hoy. Regala un comienzo con propósito.",
     benefits: [["Tu mensaje lo hace personal", "Añade una dedicatoria para acompañar el comienzo de una reserva propia."], ["Sin prisa para recibirlo", "El regalo no vence. La persona decide cuándo abrir el enlace y reclamarlo."], ["Una reserva, no una compra impulsiva", "Después de recibir los dólares, puede activar su Bóveda Bitcoin con cbBTC y conocer cómo funciona."]],
     stepsTitle: "De tu dedicatoria a su reserva, en tres pasos.",
     steps: [["Preparas la tarjeta", "Eliges el importe y añades tu mensaje. Revisas el costo total antes de autorizar el envío."], ["Compartes el enlace", "Envías la tarjeta por WhatsApp, correo o enlace directo. El dinero espera en dólares digitales."], ["Recibe y activa", "Tu amigo recibe el regalo con su cuenta y después autoriza la apertura de su bóveda. Son acciones separadas."]],
@@ -27,6 +30,8 @@ const COPY = {
     intro: "Give someone special a beginning in their own Coinbase Bitcoin (cbBTC) reserve. A card from $10, with your personal message and a link they can redeem when they choose.",
     price: "From $10, plus network costs.", cta: "Give a gift card", limited: "Limited availability: sending is in private testing. Visit Invite to explore the option; it is not yet available to everyone.",
     how: "How the gift works", benefitTitle: "More than a gesture. A shared purpose.",
+    photoAlt: "Two loved ones smile while looking at a phone together at a café table.",
+    photoCaption: "Give more than something for today. Give a beginning with purpose.",
     benefits: [["Your message makes it personal", "Add a dedication to mark the beginning of a reserve of their own."], ["No rush to receive it", "The gift does not expire. They choose when to open the link and claim it."], ["A reserve, not an impulse purchase", "After receiving the digital dollars, they can activate their cbBTC Bitcoin vault and learn how it works."]],
     stepsTitle: "From your message to their reserve, in three steps.",
     steps: [["Prepare the card", "Choose the amount and add your message. Review the total cost before authorizing the transfer."], ["Share the link", "Send the card by WhatsApp, email or direct link. The gift waits in digital dollars."], ["Receive and activate", "Your friend receives the gift with their account, then authorizes opening their vault. These are separate actions."]],
@@ -48,6 +53,10 @@ export function GiftHome() {
     <main className="mx-auto max-w-6xl px-5 sm:px-8">
       <section className="grid items-center gap-7 pb-10 pt-3 sm:py-12 lg:grid-cols-2"><div><p className="flex items-center gap-2 text-[10px] font-bold tracking-widest text-muted-foreground"><Gift size={22} className="shrink-0 text-primary" aria-hidden />{c.label}</p><h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-6xl">{c.title}<span className="mt-2 block text-sofia-text">{c.emphasis}</span></h1><p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground">{c.intro}</p><p className="mt-4 text-xs font-semibold">{c.price}</p><div className="mt-3 grid sm:block">{action}</div><p className="mt-3 max-w-xl text-xs leading-5 text-muted-foreground">{c.limited}</p><a href="#como-funciona" className="mt-2 inline-flex min-h-11 items-center text-sm underline underline-offset-4">{c.how}</a></div><div className="mx-auto w-full max-w-md"><DigitalGiftCard illustration amount="$10.00" vaultId="btc" message={en ? "For your next beginning." : "Para tu próximo comienzo."} /></div></section>
       <section className="border-t border-border py-10 sm:py-14"><h2 className="font-display text-3xl font-bold">{c.benefitTitle}</h2><div className="mt-6 grid gap-4 md:grid-cols-3">{c.benefits.map(([title,body],i)=>{const Icon=icons[i]??Gift;return <article key={title} className="rounded-2xl border border-border bg-card p-5"><Icon size={24} className="text-primary" aria-hidden /><h3 className="mt-3 text-lg font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p></article>;})}</div></section>
+      <figure className="mx-auto mb-10 max-w-3xl sm:mb-14">
+        <img src={giftPhoto.url} alt={c.photoAlt} width={1200} height={800} loading="lazy" decoding="async" className="aspect-[3/2] w-full rounded-3xl object-cover" />
+        <figcaption className="mt-3 px-1 text-sm leading-6 text-muted-foreground">{c.photoCaption}</figcaption>
+      </figure>
       <section id="como-funciona" className="scroll-mt-6 border-t border-border py-10 sm:py-14"><h2 className="font-display text-3xl font-bold">{c.stepsTitle}</h2><ol className="mt-6 grid gap-5 md:grid-cols-3">{c.steps.map(([title,body],i)=><li key={title} className="flex gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary font-bold text-primary-foreground">{i+1}</span><div><h3 className="font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p></div></li>)}</ol></section>
       <section className="rounded-3xl border border-border bg-card p-5 sm:p-8"><h2 className="font-display text-2xl font-bold">{c.clarifyTitle}</h2><p className="mt-3 text-sm leading-7 text-muted-foreground">{c.clarify}</p><p className="mt-3 text-sm leading-7 text-muted-foreground">{c.waiting}</p><Link to={en ? "/en/coinbase-bitcoin" : "/bitcoin-coinbase"} search={{firstVault:true}} className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-sofia-text">{c.bitcoin}<ArrowRight size={16} /></Link></section>
       <section className="py-10 sm:py-14"><h2 className="font-display text-2xl font-bold">{c.faq}</h2>{c.faqs.map(([q,a])=><details key={q} className="border-b border-border"><summary className="cursor-pointer py-4 text-sm font-semibold">{q}</summary><p className="pb-5 text-sm leading-7 text-muted-foreground">{a}</p></details>)}</section>
