@@ -35,6 +35,7 @@ import { Route as NotificacionesRouteImport } from './routes/notificaciones'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as PruebaRouteImport } from './routes/prueba'
+import { Route as RadarPreviewRouteImport } from './routes/radar-preview'
 import { Route as RegalaBitcoinRouteImport } from './routes/regala-bitcoin'
 import { Route as RegaloRouteImport } from './routes/regalo'
 import { Route as ReservaAccesibleRouteImport } from './routes/reserva-accesible'
@@ -492,6 +493,11 @@ const PrivacidadRoute = PrivacidadRouteImport.update({
 const PruebaRoute = PruebaRouteImport.update({
   id: '/prueba',
   path: '/prueba',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RadarPreviewRoute = RadarPreviewRouteImport.update({
+  id: '/radar-preview',
+  path: '/radar-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegalaBitcoinRoute = RegalaBitcoinRouteImport.update({
@@ -2409,6 +2415,7 @@ export interface FileRoutesByFullPath {
   '/portfolio': typeof PortfolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/prueba': typeof PruebaRoute
+  '/radar-preview': typeof RadarPreviewRoute
   '/regala-bitcoin': typeof RegalaBitcoinRoute
   '/regalo': typeof RegaloRoute
   '/reserva-accesible': typeof ReservaAccesibleRoute
@@ -2765,6 +2772,7 @@ export interface FileRoutesByTo {
   '/portfolio': typeof PortfolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/prueba': typeof PruebaRoute
+  '/radar-preview': typeof RadarPreviewRoute
   '/regala-bitcoin': typeof RegalaBitcoinRoute
   '/regalo': typeof RegaloRoute
   '/reserva-accesible': typeof ReservaAccesibleRoute
@@ -3122,6 +3130,7 @@ export interface FileRoutesById {
   '/portfolio': typeof PortfolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/prueba': typeof PruebaRoute
+  '/radar-preview': typeof RadarPreviewRoute
   '/regala-bitcoin': typeof RegalaBitcoinRoute
   '/regalo': typeof RegaloRoute
   '/reserva-accesible': typeof ReservaAccesibleRoute
@@ -3480,6 +3489,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/privacidad'
     | '/prueba'
+    | '/radar-preview'
     | '/regala-bitcoin'
     | '/regalo'
     | '/reserva-accesible'
@@ -3836,6 +3846,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/privacidad'
     | '/prueba'
+    | '/radar-preview'
     | '/regala-bitcoin'
     | '/regalo'
     | '/reserva-accesible'
@@ -4192,6 +4203,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/privacidad'
     | '/prueba'
+    | '/radar-preview'
     | '/regala-bitcoin'
     | '/regalo'
     | '/reserva-accesible'
@@ -4549,6 +4561,7 @@ export interface RootRouteChildren {
   PortfolioRoute: typeof PortfolioRoute
   PrivacidadRoute: typeof PrivacidadRoute
   PruebaRoute: typeof PruebaRoute
+  RadarPreviewRoute: typeof RadarPreviewRoute
   RegalaBitcoinRoute: typeof RegalaBitcoinRoute
   RegaloRoute: typeof RegaloRoute
   ReservaAccesibleRoute: typeof ReservaAccesibleRoute
@@ -5061,6 +5074,13 @@ declare module '@tanstack/react-router' {
       path: '/prueba'
       fullPath: '/prueba'
       preLoaderRoute: typeof PruebaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/radar-preview': {
+      id: '/radar-preview'
+      path: '/radar-preview'
+      fullPath: '/radar-preview'
+      preLoaderRoute: typeof RadarPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/regala-bitcoin': {
@@ -7389,6 +7409,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortfolioRoute: PortfolioRoute,
   PrivacidadRoute: PrivacidadRoute,
   PruebaRoute: PruebaRoute,
+  RadarPreviewRoute: RadarPreviewRoute,
   RegalaBitcoinRoute: RegalaBitcoinRoute,
   RegaloRoute: RegaloRoute,
   ReservaAccesibleRoute: ReservaAccesibleRoute,
