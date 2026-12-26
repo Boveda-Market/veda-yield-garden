@@ -35,8 +35,9 @@ export function MarketPulse({ vaults, title }: { vaults: string[]; title?: strin
             <div className="flex min-w-0 items-center gap-2.5"><TokenIcon symbol="BTC" size={32} /><div className="min-w-0"><p className="font-display text-lg font-bold leading-tight">cbBTC</p><p className="text-xs text-muted-foreground">{lang === "en" ? "Coinbase Bitcoin" : "Bitcoin de Coinbase"}</p></div></div>
             <p className="mt-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{lang === "en" ? "cbBTC market price" : "Precio de mercado de cbBTC"}</p>
             <p className="mt-1 font-display text-3xl font-black tracking-tight tabular-nums text-foreground">{price != null ? formatCoinPrice(price) : q[i]?.isPending ? "…" : "—"}</p>
-            <div className="mt-2"><Pill label="24 h" v={s?.change24h ?? null} /></div>
-            <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-3"><Pill label="1 h" v={s?.change1h ?? null} /><Pill label="6 h" v={s?.change6h ?? null} /></div>
+            <div className="mt-3">
+              {s?.change24h != null && Number.isFinite(s.change24h) ? <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-bold tabular-nums ${s.change24h >= 0 ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}><span>{s.change24h >= 0 ? "▲ +" : "▼ "}{s.change24h.toFixed(2)}%</span><span className="text-xs font-semibold">24 h</span></span> : <span className="inline-flex rounded-full bg-muted px-3 py-1.5 text-xs font-semibold text-muted-foreground">24 h · {q[i]?.isPending ? (lang === "en" ? "Loading…" : "Cargando…") : (lang === "en" ? "Unavailable" : "No disponible")}</span>}
+            </div>
             {(s?.volume24h != null || tx != null) && <p className="mt-3 text-[11px] leading-5 tabular-nums text-muted-foreground">{t("Hoy")}: {s?.volume24h != null ? `${usd(s.volume24h)} ${t("movidos")}` : ""}{s?.volume24h != null && tx != null ? " · " : ""}{tx != null ? `${tx.toLocaleString("en-US")} ${t("intercambios")}` : ""}</p>}
           </div>
         </div>;
