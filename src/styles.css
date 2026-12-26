@@ -388,6 +388,11 @@
 .signal-pop { animation: signal-pop 0.35s ease-out; }
 @media (prefers-reduced-motion: reduce) { .signal-wave, .signal-bar, .signal-pop { animation: none; } }
 
+/* A positive dash offset moves the central track left, without changing market data. */
+@keyframes duel-track-drift { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 13; } }
+.duel-track { animation: duel-track-drift 1.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .duel-track { animation: none; } }
+
 /* Startup loading screen for returning visitors, visible from first paint until the home screen decides. */
 .boveda-returning-cover { display: none; }
 html.boveda-returning .boveda-returning-cover { display: contents; }

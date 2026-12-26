@@ -1,3 +1,7 @@
+## Pista del duelo
+- [x] Línea central punteada hacia la izquierda en artículo y Doble o Nada, con pausa y movimiento reducido.
+- [x] Artículo y sección ES/EN comprobados en 393/1280 px con ronda ilustrativa: movimiento, pausa y movimiento reducido, sin cambiar porcentajes.
+
 ## Primera jugada guiada desde el blog
 - [x] Sofía, monto editable con botones $5/$10/$20/$50 y vista previa viva, antes del acceso compartido.
 - [x] Continuar tras Google/email con compra solo Coinbase, conservando monto y reserva real; regresar para elegir una jugada nueva.

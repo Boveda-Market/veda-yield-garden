@@ -390,7 +390,7 @@ export function OddsDuel({ series, odds, reference, referenceLabel, compact = fa
           <path d={dDown} fill="none" className="text-destructive" stroke="currentColor" strokeWidth={upWins ? 2 : 3} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           <path d={dUp} fill="none" className="text-success" stroke="currentColor" strokeWidth={upWins ? 3 : 2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           <line x1="0" x2={W} y1={mid} y2={mid} className="text-strike" stroke="currentColor" strokeWidth="8" strokeOpacity="0.2" vectorEffect="non-scaling-stroke" />
-          <line x1="0" x2={W} y1={mid} y2={mid} className="text-strike" stroke="currentColor" strokeDasharray="9 4" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <line x1="0" x2={W} y1={mid} y2={mid} className="text-strike duel-track" style={{ animationPlayState: animate ? "running" : "paused" }} stroke="currentColor" strokeDasharray="9 4" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
         {([[eu, "bg-success", upWins], [ed, "bg-destructive", !upWins]] as const).map(([e, bg, lead], i) => (
           <span key={i} className={`pointer-events-none absolute h-2.5 w-2.5 -translate-y-1/2 -translate-x-1/2 rounded-full ${bg}`} style={{ top: `${(e[1] / H) * 100}%`, left: `${(e[0] / W) * 100}%` }}>
