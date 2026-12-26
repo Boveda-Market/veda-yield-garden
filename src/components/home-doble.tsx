@@ -41,7 +41,7 @@ const COPY = {
   en: {
     label: "THE MARKET MOVES. YOU CHOOSE.", title: "Will Bitcoin go up or down in 5 minutes?", emphasis: "Polymarket predictions, with the Bóveda Market experience.",
     intro: "Predict the price of Bitcoin, Ethereum or Solana in short rounds. Play in dollars without buying the coin.",
-    start: "Plays from $5 · Sign in with email or Google", cta: "Open Boveda Market", learn: "See how it works", preview: "How it works · Not a quote", round: "ONE ROUND. TWO DIRECTIONS.", up: "Up", down: "Down", steps: ["Choose a coin and duration", "Decide: Up or Down", "Check the round’s result"],
+    start: "Plays from $5 · Sign in with email or Google", cta: "Open Double or Nothing", learn: "See how it works", preview: "How it works · Not a quote", round: "ONE ROUND. TWO DIRECTIONS.", up: "Up", down: "Down", steps: ["Choose a coin and duration", "Decide: Up or Down", "Check the round’s result"],
     contrastLabel: "LESS COMPLICATION", contrast: "Following the market does not have to be complicated.", comparisons: [
       ["Buying and waiting", "Buying a coin means holding it and following its price changes. Here, you predict a direction in a specific round."],
       ["Too many screens", "You do not need to get lost in panels: the price to beat, clock and odds are together."],
