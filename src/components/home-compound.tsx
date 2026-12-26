@@ -55,7 +55,7 @@ export function CompoundSimulator() {
       </dl>
       <p className="mt-3 flex items-center gap-2 text-xs font-semibold text-primary"><Repeat2 size={14} aria-hidden />{t("Diferencia por reinvertir:")} <span data-testid="compound-extra">{money(result.extra)}</span></p>
     </div>
-    <p className="mt-3 text-[11px] leading-5 text-muted-foreground">{t("Modelo educativo con tasa constante y reinversión mensual. No es una tasa de Bóveda Market ni una proyección. Incluye los intereses apartados en el total sin reinvertir; excluye costos y cambios de precio. Puedes perder capital.")}</p>
+    <p className="mt-3 text-[11px] leading-5 text-muted-foreground">{t("Modelo educativo con tasa constante y reinversión mensual. No es una tasa de Bóveda Market ni una proyección. Incluye los intereses apartados en el total sin reinvertir; excluye costos y cambios de precio.")}</p>
   </section>;
 }
 

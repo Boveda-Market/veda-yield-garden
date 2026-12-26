@@ -31,6 +31,6 @@ export function BoldEarnings() {
     <p className="mt-2 text-center text-sm leading-5 text-muted-foreground">{t("Tu depósito aporta liquidez para los intercambios de un mercado público. Esa actividad puede generar intereses variables: no es un salario ni una cuenta bancaria asegurada. Bóveda Market conecta y automatiza; tus fondos permanecen en tu propia billetera.")}</p>
     <ul className="mt-6 grid gap-3">{HOOKS.map(({ icon: Icon, title, body }) => <li key={title} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-2xl border border-border bg-card p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Icon size={18} aria-hidden="true" /></span><div className="min-w-0"><p className="font-display font-semibold">{t(title)}</p><p className="mt-1 text-sm leading-5 text-muted-foreground">{t(body)}</p></div></li>)}</ul>
     <Button asChild className="welcome-sofia mt-6 h-13 w-full text-base font-bold"><Link to="/app">{t("Explorar bóvedas con intereses")}<ArrowRight size={18} /></Link></Button>
-    <p className="mt-2 text-center text-[11px] leading-4 text-muted-foreground">{t("Ejemplo ilustrativo, no es una promesa de ganancias. Los intereses son variables y puedes perder capital.")}</p>
+    <p className="mt-2 text-center text-[11px] leading-4 text-muted-foreground">{t("Ejemplo ilustrativo, no es una promesa de ganancias. Los intereses son variables.")}</p>
   </section>;
 }

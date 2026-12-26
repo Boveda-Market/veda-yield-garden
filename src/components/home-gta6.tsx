@@ -167,7 +167,7 @@ export function DobleHero({ title, sub }: { title: string; sub: string }) {
           <Link to="/mercados" className="cta-attn flex h-14 items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-black text-primary-foreground shadow-[0_0_24px_-4px_var(--primary)] transition-transform active:scale-[0.98]"><TrendingUp size={20} aria-hidden />{t("Sube")}</Link>
           <Link to="/mercados" className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-destructive text-lg font-black text-destructive-foreground shadow-[0_0_24px_-4px_var(--destructive)] transition-transform active:scale-[0.98]"><TrendingDown size={20} aria-hidden />{t("Baja")}</Link>
         </div>
-        <p className="mt-3 text-[11px] leading-4 text-hot-muted">{t("Los precios y premios cambian en cada ronda. Puedes perder lo que juegas.")}</p>
+        <p className="mt-3 text-[11px] leading-4 text-hot-muted">{t("Los precios y premios cambian en cada ronda.")}</p>
       </div>
     </div>
   </div>;

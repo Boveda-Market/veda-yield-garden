@@ -33,7 +33,7 @@ const COPY = {
   es: {
     label: "PARA QUIENES ELIGEN cbBTC", title: "Tu Bitcoin de Coinbase puede hacer más.", emphasis: "Ponlo a ganar intereses.",
     intro: "Activa una bóveda inteligente con cbBTC. Tus intereses se reinvierten y el piloto automático hace los ajustes por ti, sin vigilar gráficas.",
-    start: "Desde $20 · Acceso con email o Google", cta: "Abrir Bóveda Market", learn: "Descubre cómo funciona", risk: "Intereses variables. Puedes perder capital.",
+    start: "Desde $20 · Acceso con email o Google", cta: "Abrir Bóveda Market", learn: "Descubre cómo funciona", risk: "Intereses variables.",
     illustration: "Cómo funciona · No es una cotización", reserve: "Tu reserva", earnings: "Genera intereses", reinvest: "Se reinvierten", cycle: "Interés compuesto automático", cycleBody: "Lo que genera tu bóveda vuelve a trabajar en ella.",
     problemLabel: "TU TIEMPO TAMBIÉN VALE", problem: "Tener Bitcoin es una cosa. Gestionarlo todo el día es otra.",
     quiet: "Dejarlo quieto", quietBody: "Puedes beneficiarte si cambia su precio, pero mantener cbBTC por sí solo no genera intereses.", manual: "Hacerlo a mano", manualBody: "Vigilar el mercado, hacer ajustes y reinvertir tus intereses requiere tiempo.", solution: "Con Bóveda Market", solutionBody: "Tú abres tu bóveda. El piloto automático se ocupa de los ajustes que autorizas.",
@@ -59,7 +59,7 @@ const COPY = {
   en: {
     label: "FOR PEOPLE WHO CHOOSE cbBTC", title: "Your Coinbase Bitcoin can do more.", emphasis: "Put it to work earning interest.",
     intro: "Open a smart vault with cbBTC. Your interest is reinvested and Autopilot handles adjustments for you, without watching charts.",
-    start: "From $20 · Sign in with email or Google", cta: "Open Boveda Market", learn: "Discover how it works", risk: "Interest varies. You can lose capital.",
+    start: "From $20 · Sign in with email or Google", cta: "Open Boveda Market", learn: "Discover how it works", risk: "Interest varies.",
     illustration: "How it works · Not a quote", reserve: "Your reserve", earnings: "Earns interest", reinvest: "Reinvested", cycle: "Automatic compound interest", cycleBody: "What your vault earns goes back to work in it.",
     problemLabel: "YOUR TIME MATTERS TOO", problem: "Holding Bitcoin is one thing. Managing it all day is another.",
     quiet: "Leaving it idle", quietBody: "You may benefit from price changes, but holding cbBTC alone does not earn interest.", manual: "Doing it manually", manualBody: "Watching the market, making adjustments and reinvesting interest takes time.", solution: "With Bóveda Market", solutionBody: "You open your vault. Autopilot takes care of the adjustments you authorize.",

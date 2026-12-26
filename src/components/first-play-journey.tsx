@@ -51,7 +51,6 @@ export function FirstPlayJourney({ side, round, fresh, onClose }: { side: Predic
       </div>
       {!valid && <p role="alert" className="text-sm text-destructive">{en ? "Choose an amount between $5 and $250." : "Escoge un monto entre $5 y $250."}</p>}
     </div>}
-    <p className="text-xs text-muted-foreground">{en ? "You can lose everything you play." : "Puedes perder todo lo que juegas."}</p>
     <Button className="min-h-11 w-full" disabled={step === "amount" && !valid} onClick={() => step === "intro" ? setStep("amount") : continueToAccess()}>{step === "intro" ? (en ? "Next" : "Siguiente") : (en ? "Continue" : "Continuar")}</Button>
   </ActionSheetContent></Dialog>;
 }

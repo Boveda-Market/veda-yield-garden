@@ -275,7 +275,7 @@ function ShareSheet({ gift, onClose }: { gift: VaultGiftDto | null; onClose: () 
     t("¿Cómo funciona?"),
     t("1. Abre el enlace (es gratis y no necesitas tarjeta)."),
     t("2. Entra con tu cuenta de Google en segundos."),
-    t("3. Recibe tu regalo y después elige continuar para activar tu Bóveda. Los intereses son variables y puedes perder capital."), "",
+    t("3. Recibe tu regalo y después elige continuar para activar tu Bóveda. Los intereses son variables."), "",
     "───────────────",
     t("Aviso de seguridad y privacidad:"),
     t("• Este enlace es de uso único y contiene un saldo reservado para ti."),

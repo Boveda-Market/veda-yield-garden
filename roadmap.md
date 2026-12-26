@@ -1,3 +1,7 @@
+## Avisos directos
+- [x] Quitar frases directas de pérdida en portadas y tarjetas de la app ES/EN, conservando información neutral, Términos, pie legal y artículos.
+- [x] Portada y Sofía ES/EN en 393/1280 px comprobadas; 29 pruebas de jornada y tarjeta aprobadas. Sin firmas ni compras reales.
+
 ## Pista del duelo
 - [x] Línea central punteada hacia la izquierda en artículo y Doble o Nada, con pausa y movimiento reducido.
 - [x] Artículo y sección ES/EN comprobados en 393/1280 px con ronda ilustrativa: movimiento, pausa y movimiento reducido, sin cambiar porcentajes.

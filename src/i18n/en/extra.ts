@@ -1,5 +1,14 @@
 /** English strings for the homepage, wallet, portfolio, operation dialogs, affiliates and account redesigns. */
 export const extra: Record<string, string> = {
+  "Entras con tu email o Google, añades dólares digitales y el sistema prepara tu reserva con cbBTC, respaldado 1:1 por Bitcoin en Coinbase. Si autorizas el piloto automático, hace los ajustes por ti. Intereses variables.": "Sign in with your email or Google, add digital dollars, and the system sets up your reserve using cbBTC, backed 1:1 by Bitcoin held by Coinbase. If you authorize Autopilot, it makes the adjustments for you. Interest is variable.",
+  "Intereses variables.": "Interest varies.",
+  "Los intercambios del pool generan intereses variables. Reinvertir no garantiza ganancias.": "Pool trades generate variable interest. Reinvesting does not guarantee earnings.",
+  "Los precios y premios cambian en cada ronda.": "Prices and prizes change every round.",
+  "Modelo educativo con tasa constante y reinversión mensual. No es una tasa de Bóveda Market ni una proyección. Incluye los intereses apartados en el total sin reinvertir; excluye costos y cambios de precio.": "Educational model with a constant rate and monthly reinvestment. This is not a Bóveda Market rate or a forecast. The non-reinvesting total includes interest set aside; costs and price changes are excluded.",
+  "Ejemplo ilustrativo, no es una promesa de ganancias. Los intereses son variables.": "Illustrative example, not a promise of earnings. Interest is variable.",
+  "El valor puede subir o bajar. Los intereses son variables.": "Value can rise or fall. Interest is variable.",
+  "Sin frases secretas en papel. Entras con Google o tu huella, y nadie puede mover un centavo sin tu firma. Los intereses son variables.": "No secret phrases on paper. Sign in with Google or your fingerprint, and nobody can move a cent without your signature. Interest is variable.",
+  "3. Recibe tu regalo y después elige continuar para activar tu Bóveda. Los intereses son variables.": "3. Receive your gift, then choose to continue and activate your Vault. Interest is variable.",
   "Premio estimado, no ganancia neta.": "Estimated payout, not net profit.",
   "El precio de referencia de Polymarket decide el resultado.": "Polymarket’s reference price determines the result.",
   "Cómo se decide": "How it’s decided",
