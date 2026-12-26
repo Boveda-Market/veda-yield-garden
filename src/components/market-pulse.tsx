@@ -38,6 +38,6 @@ export function MarketPulse({ vaults, title }: { vaults: string[]; title?: strin
         </div>;
       })}
     </div>
-    <p className="mt-2 text-[10px] leading-4 text-muted-foreground">{t("Más movimiento significa más comisiones para las bóvedas. Es una referencia del mercado, no tu rendimiento.")}</p>
+    <p className="mt-2 text-[10px] leading-4 text-muted-foreground">{""}</p>
   </div>;
 }
