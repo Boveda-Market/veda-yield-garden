@@ -1,4 +1,5 @@
-import { MainBitcoinHome } from "@/components/home-coinbase-bitcoin";
+import { GlobalHome } from "@/components/home-global";
+import { globalHomeHead } from "@/lib/global-home-head";
 import { homeVariantHead } from "@/lib/home-variant-head";
 import { BrandLogo } from "@/components/brand-logo";
 import { HomeFooter } from "@/components/home-footer";
@@ -34,7 +35,7 @@ function ReturningCover() {
 export const Route = createFileRoute("/")({ staticData: { sitemap: true },
   // Old campaign links (/?v=N) now live at their own address (/gta6, /bitcoin…).
   beforeLoad: ({ location }) => { const to = legacyHeroRedirect(location.searchStr); if (to) throw redirect({ href: to, statusCode: 301 }); },
-  head: () => homeVariantHead({ path: "/", title: "Intereses con Bitcoin de Coinbase | Bóveda Market", description: "Pon a trabajar Bitcoin de Coinbase (cbBTC) desde $20. Acceso con email o Google, ajustes automáticos autorizados e intereses variables. Puedes perder capital.", alternates: { es: "/", en: "/en" } }), component: MainBitcoinHome,
+  head: () => globalHomeHead("es"), component: GlobalHome,
 });
 
 const GUARANTEES = [

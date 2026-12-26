@@ -1,3 +1,9 @@
+## Portada global y consultoría
+- [x] Reemplazar / y /en por la portada institucional, conservar cartas Bitcoin y Doble o Nada.
+- [x] Formulario corto ES/EN con validación, consentimiento y envío privado al correo de consultoría.
+- [x] Ocho vistas ES/EN, Día/Noche y celular/escritorio; navegación y SEO comprobados. 41 pruebas aprobadas; revisión sin hallazgos críticos o altos. Envío real de prueba mostró fallo, sin confirmación falsa ni evento de envío.
+- [ ] Entrega del correo: espera corrección del dominio en Más → Emails; comprobar después.
+
 ## Carta de venta Doble o Nada
 - [x] Sugerida continuidad visual y frase «Predicciones de Polymarket, con la experiencia de Bóveda Market»; textos no modificados sin aprobación.
 - [x] Paleta azul e Inter solo en esta portada ES/EN, conservando Sube/Baja verde/rojo.
