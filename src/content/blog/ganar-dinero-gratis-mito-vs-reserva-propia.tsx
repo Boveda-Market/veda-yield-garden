@@ -21,7 +21,6 @@ function DoblePromo({ en }: { en: boolean }) {
       <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{t("Explora Bóveda", "Explore Bóveda")}</span>
     </div>
     <p className="mt-1 font-display text-lg font-bold leading-snug text-foreground">{t("¿Bitcoin sube o baja en 5 minutos?", "Will Bitcoin go up or down in 5 minutes?")}</p>
-    <p className="mt-1 text-sm leading-6 text-muted-foreground">{t("No es dinero gratis: juegas con tu propio dinero. Mira la ronda en vivo sin registrarte y decide con el precio, el reloj y el premio estimado a la vista.", "It isn’t free money: you play with your own money. Watch the live round without signing up and decide with the price, the clock and the estimated payout in view.")}</p>
     <Suspense fallback={<div className="mt-4 min-h-[543px] animate-pulse sm:min-h-[563px] rounded-3xl border border-border bg-card motion-reduce:animate-none" aria-busy="true" />}>
       <LiveCard context="article" />
     </Suspense>
