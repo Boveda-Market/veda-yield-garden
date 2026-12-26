@@ -24,7 +24,6 @@ export function PriceChart({ market, points, price, reference, referenceLabel, w
   const [style, setStyle] = useState<Style>(window && window !== "5m" ? "line" : "duel");
   useEffect(() => { setStyle(window && window !== "5m" ? "line" : "duel"); }, [window]);
   const [zoom, setZoom] = useState<Zoom>("1m");
-  const [controlsOpen, setControlsOpen] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
   const [hist, setHist] = useState<Candle[]>([]);
   // Callers without their own odds history (position cards) still get a duel that follows the market odds.
@@ -67,7 +66,7 @@ export function PriceChart({ market, points, price, reference, referenceLabel, w
     </div>
   );
 
-  const shownControls = compact ? <details className="px-1" open={controlsOpen} onToggle={(e) => setControlsOpen(e.currentTarget.open)}><summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold text-muted-foreground">{t("Estilo de gráfica")}</summary>{controls}</details> : controls;
+  const shownControls = compact ? null : controls;
 
   if (style === "duel") {
     // With live market odds the duel plots them, so the line on top always matches the higher percentage.

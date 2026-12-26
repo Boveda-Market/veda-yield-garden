@@ -1,3 +1,7 @@
+## Simplificar detalles de Doble o Nada
+- [x] Quitar estilos de gráfica, cuatro pasos e historial reciente; mantener Quién va ganando siempre visible sin cambiar operaciones.
+- [x] ES/EN en 360/393/1280 px: elementos retirados, Quién va ganando visible, Sube/Baja y duelo en primer pantallazo y $20 → acceso comprobados con ronda ilustrativa; 30 pruebas aprobadas, sin firmas ni pagos.
+
 ## Cabecera mínima de Doble o Nada
 - [x] Logo y En vivo en una fila; ayuda discreta, Polymarket al pie y descripción directa de la duración seleccionada.
 - [x] ES/EN en 360/393/1280 px: primer pantallazo, ayuda, descripciones de 5 min/15 min/4 h y entrada con $20 comprobados con datos ilustrativos. Treinta pruebas aprobadas; sin firmas ni pagos.
