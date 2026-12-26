@@ -1,4 +1,6 @@
 ## Carta de venta Doble o Nada
+- [x] Reemplazar tarjeta estática por la tarjeta BTC 5 min del blog, con sello Polymarket y carga separada.
+- [x] Ocho vistas ES/EN, celular/escritorio y Día/Noche: reloj real, monto $20, pausa/reanudación, sello, enlaces y SEO comprobados; sin enviar jugadas.
 - [x] Página dedicada ES/EN, botón directo a Doble o Nada, sin atribución Privy; portada Bitcoin intacta.
 - [x] Ocho vistas ES/EN en 393/1280 px, Día/Noche: botón visible en primera pantalla, preguntas, canonical, hreflang y navegación a Doble o Nada comprobados. Trece pruebas de las portadas anteriores aprobadas; compilación correcta. Sin órdenes ni fondos reales.
 - [ ] Publicación e indexación: requieren despliegue y comprobación posterior en Google.

@@ -1,11 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, Check, Clock3, Eye, ShieldCheck, Zap } from "lucide-react";
+import { Suspense } from "react";
+import { ArrowDown, ArrowRight, Check, Clock3, Eye, ShieldCheck, Zap } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
 import { HomeFooter } from "@/components/home-footer";
 import { PoweredBy } from "@/components/powered-by";
 import { useI18n } from "@/lib/i18n";
+import { lazyWithReload } from "@/lib/lazy-reload";
 import dobleLogo from "@/assets/doble-o-nada-logo.png";
+
+const LiveCard = lazyWithReload(() => import("@/components/doble-guide-banner").then((m) => ({ default: m.DobleGuideBanner })));
 
 const COPY = {
   es: {
@@ -60,7 +64,7 @@ const COPY = {
   },
 } as const;
 
-/** Dedicated public sales page: an educational diagram, never a live quote or a money action. */
+/** Public sales page reusing the blog’s live BTC card and normal reviewed entry flow. */
 export function DobleHome() {
   const { lang } = useI18n();
   const c = COPY[lang];
@@ -81,14 +85,12 @@ export function DobleHome() {
           <div className="mt-3">{action}</div>
           <a href="#como-funciona" className="mt-2 inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-muted-foreground underline underline-offset-4">{c.learn}<ArrowDown size={14} aria-hidden /></a>
         </div>
-        <div className="rounded-[2rem] border border-primary/30 bg-linear-to-br from-primary/10 via-card to-card p-5 shadow-sm sm:p-7">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">{c.preview}</p>
-          <img src={dobleLogo} alt={lang === "en" ? "Double or Nothing" : "Doble o Nada"} width={900} height={286} fetchPriority="high" className="mx-auto my-4 h-20 w-full object-contain sm:h-24" />
-          <p className="text-center text-[10px] font-bold tracking-[0.1em] text-muted-foreground">{c.round}</p>
-          <div className="my-4 grid grid-cols-2 gap-3" aria-hidden><div className="flex items-center justify-center gap-2 rounded-2xl border border-primary/30 bg-primary/10 py-4 text-lg font-bold text-primary"><ArrowUpRight size={24} />{c.up}</div><div className="flex items-center justify-center gap-2 rounded-2xl border border-destructive/30 bg-destructive/10 py-4 text-lg font-bold text-destructive"><ArrowDownRight size={24} />{c.down}</div></div>
-          <div className="flex justify-center gap-2">{["5 min", "15 min", "4 h"].map(label => <span key={label} className="rounded-full border border-border bg-background/70 px-3 py-1 text-[11px] font-semibold">{label}</span>)}</div>
-          <ol className="mt-5 space-y-2">{c.steps.map((step, i) => <li key={step} className="flex items-center gap-3 rounded-xl bg-background/60 px-3 py-2.5"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-bold text-primary">{i + 1}</span><span className="text-xs font-semibold">{step}</span></li>)}</ol>
-          <PoweredBy brand="polymarket" className="mt-5" />
+        <div className="min-w-0">
+          <img src={dobleLogo} alt={lang === "en" ? "Double or Nothing" : "Doble o Nada"} width={900} height={286} fetchPriority="high" className="mx-auto h-12 w-44 object-contain sm:h-14 sm:w-52" />
+          <Suspense fallback={<div className="mt-4 min-h-[480px] animate-pulse rounded-3xl border border-border bg-card motion-reduce:animate-none" aria-busy="true" />}>
+            <LiveCard context="article" />
+          </Suspense>
+          <PoweredBy brand="polymarket" className="mt-3" />
         </div>
       </section>
       <section id="como-funciona" className="scroll-mt-16 border-t border-border py-10 sm:py-14" aria-labelledby="doble-contrast">
