@@ -1,3 +1,7 @@
+## Tarjetas de Radar 5M
+- [x] Vista separada de pista, espera y racha con datos inventados; sin modificar Doble o Nada.
+- [x] Ocho vistas ES/EN en celular/escritorio y Día/Noche comprobadas, con selección de $20 y lado sin enviar jugadas; compilación correcta.
+
 ## Regreso sin jugada elegida después de Coinbase
 - [x] Todas las recargas desde Doble o Nada conservan monto, moneda y duración y piden elegir Sube/Baja de nuevo.
 - [x] Dos entradas de compra, nueva ronda y aviso ES/EN cubiertos por pruebas; pantalla pública comprobada en 393/1280 px, sin compras ni firmas reales.
