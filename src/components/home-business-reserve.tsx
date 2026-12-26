@@ -127,7 +127,7 @@ export function BusinessReserveHome({ page }: { page: ReservePage }) {
       <section className="grid gap-7 border-y border-border py-10 sm:py-14 md:grid-cols-2">
         {page === "piggy" && <figure className="self-center overflow-hidden rounded-3xl border border-border bg-card">
           <img src={reservePlanning.url} alt={en ? "A business owner planning at her shop desk, with a notebook and a separate document box." : "Una dueña de negocio planifica en su local, con un cuaderno y una caja de documentos aparte."} width={1200} height={800} loading="lazy" decoding="async" className="aspect-[3/2] w-full object-cover" />
-          <figcaption className="px-4 py-3 text-xs leading-5 text-muted-foreground">{en ? "Illustrative scene generated with AI. Not a customer testimonial." : "Escena ilustrativa generada con IA. No es el testimonio de una clienta."}</figcaption>
+          <figcaption className="px-4 py-3 text-xs leading-5 text-muted-foreground">{en ? "Give your reserve a clear purpose. Keep daily expenses separate and contribute at a pace your business can sustain." : "Dale un propósito a tu reserva. Separa los gastos del día y aporta a un ritmo que tu negocio pueda sostener."}</figcaption>
         </figure>}
         <div className={page === "piggy" ? "grid content-center gap-7" : "contents"}>
           <div><h2 className="font-display text-2xl font-bold">{c.separation}</h2><p className="mt-4 text-sm leading-7 text-muted-foreground">{c.separationBody}</p></div>

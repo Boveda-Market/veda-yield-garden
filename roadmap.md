@@ -1,3 +1,7 @@
+## Imagen de Alcancía digital
+- [x] Añadir fotografía cálida y verificar carga ES/EN en celular y computadora.
+- [x] Consejo breve ES/EN comprobado en ocho vistas, imagen cargada y enlaces conservados.
+
 ## Tarjetas centradas
 - [x] Centrar tarjetas compartidas y convertir Periodo y Posiciones abiertas de Billetera.
 - [x] Ocho vistas ES/EN, celular/escritorio y Día/Noche: acceso y Sofía centrados, tarjetas largas y cierre con Atrás/X; 37 pruebas aprobadas. Paneles privados convertidos, no ejercitados con una cuenta con posiciones.
