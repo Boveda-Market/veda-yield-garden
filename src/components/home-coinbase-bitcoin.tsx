@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowDown, Clock3, Repeat2, ShieldCheck, Check, Coins } from "lucide-react";
+import { Link, useSearch } from "@tanstack/react-router";
+import { ArrowRight, ArrowDown, Clock3, Repeat2, ShieldCheck, Check, Coins, Headset } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
 import { HomeFooter } from "@/components/home-footer";
@@ -86,11 +86,12 @@ const COPY = {
 /** Independent cbBTC sales page; shared public access, no account or trading logic. */
 export function CoinbaseBitcoinHome() {
   const { lang } = useI18n();
+  const firstVault = useSearch({ strict: false, select: (s) => s.firstVault === true });
   const c = COPY[lang];
   const openApp = () => {
     if (!isReturning()) { clearWalletJourney(); clearPendingDeposit(); }
   };
-  const action = <Button asChild className="h-12 w-full bg-hot text-hot-surface hover:bg-hot-2 sm:w-auto sm:min-w-64"><Link to="/wallet" onClick={openApp}>{c.cta}<ArrowRight size={18} aria-hidden /></Link></Button>;
+  const action = <Button asChild className={firstVault ? "sofia-fab min-h-12 h-auto w-full whitespace-normal py-3 text-sofia-foreground sm:w-auto sm:max-w-md" : "h-12 w-full bg-hot text-hot-surface hover:bg-hot-2 sm:w-auto sm:min-w-64"}><Link to="/wallet" onClick={openApp}>{firstVault && <Headset size={20} className="shrink-0" aria-hidden />}<span>{firstVault ? (lang === "en" ? "Tap to open your first vault from $20" : "Oprime para abrir tu primera bóveda desde $20") : c.cta}</span><ArrowRight size={18} className="shrink-0" aria-hidden /></Link></Button>;
   const icons = [Repeat2, Clock3, ShieldCheck];
   return <div className="vault-btc min-h-screen bg-background text-foreground">
     <header className="mx-auto flex max-w-6xl items-center px-5 pb-3 pt-14 sm:px-8 sm:pb-6 sm:pt-16"><Link to={lang === "en" ? "/en" : "/"} aria-label="Bóveda Market"><BrandLogo size="sm" /></Link></header>

@@ -2,7 +2,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 
-vi.mock("@tanstack/react-router", () => ({ Link: ({ children, to }: { children?: ReactNode; to: string }) => <a href={to}>{children}</a> }));
+const origin = vi.hoisted(() => ({ firstVault: false }));
+vi.mock("@tanstack/react-router", () => ({ Link: ({ children, to }: { children?: ReactNode; to: string }) => <a href={to}>{children}</a>, useSearch: ({ select }: { select: (s: { firstVault?: boolean }) => boolean }) => select(origin) }));
 vi.mock("@/components/entry-access", () => ({ EntryAccess: () => <button>Continuar con Google</button> }));
 vi.mock("@/components/home-footer", () => ({ HomeFooter: () => null }));
 vi.mock("@/components/market-pulse", () => ({ MarketPulse: () => null }));
@@ -14,10 +15,21 @@ import { isHeroReview } from "@/lib/hero-variants";
 import { MainBitcoinHome, CoinbaseBitcoinHome } from "@/components/home-coinbase-bitcoin";
 import { LanguageProvider } from "@/lib/i18n";
 
-afterEach(() => { cleanup(); localStorage.clear(); vi.mocked(isHeroReview).mockReturnValue(false); });
+afterEach(() => { cleanup(); localStorage.clear(); origin.firstVault = false; vi.mocked(isHeroReview).mockReturnValue(false); });
 const home = (lang: "es" | "en" = "es") => render(<LanguageProvider forced={lang}><MainBitcoinHome /></LanguageProvider>);
 
 describe("returning homepage", () => {
+  it.each(["es", "en"] as const)("continues the first-vault journey to Wallet from the global homepage (%s)", (lang) => {
+    origin.firstVault = true;
+    render(<LanguageProvider forced={lang}><CoinbaseBitcoinHome /></LanguageProvider>);
+    const actions = screen.getAllByRole("link", { name: lang === "es" ? "Oprime para abrir tu primera bóveda desde $20" : "Tap to open your first vault from $20" });
+    expect(actions).toHaveLength(2);
+    for (const action of actions) expect(action).toHaveAttribute("href", "/wallet");
+  });
+  it("keeps the ordinary action for a direct campaign visit", () => {
+    render(<LanguageProvider forced="es"><CoinbaseBitcoinHome /></LanguageProvider>);
+    for (const action of screen.getAllByRole("link", { name: "Abrir Bóveda Market" })) expect(action).toHaveAttribute("href", "/wallet");
+  });
   it("opens quick access for a returning device and lets it see the full homepage", () => {
     localStorage.setItem("boveda:returning", "1"); home();
     expect(screen.getByRole("heading", { name: "Bienvenido de nuevo" })).toBeVisible();
