@@ -34,6 +34,25 @@ const COMMON = {
     scope: "Technology consulting · scope agreed per project", faq: "Questions before you begin", related: "Another way to understand your reserve", learn: "Understand USDC", keys: "Understand self-custody", home: "Explore the global homepage",
   },
 } as const;
+
+const PIGGY_CARD = {
+  es: {
+    diagram: "TU RESERVA EN cbBTC", operating: "Gastos del día", operatingBody: "Nómina · proveedores · compromisos inmediatos",
+    reserve: "La disciplina de un 401(k). Tu propia reserva.", reserveBody: "Bitcoin de Coinbase en una reserva aparte. Aportas a tu ritmo, con piloto automático y movimientos que tú autorizas.",
+    diagramNote: "El 401(k) es solo una analogía de ahorro: esta bóveda no es un plan de retiro ni ofrece sus beneficios fiscales.",
+    highlights: ["Intereses que se reinvierten en tu bóveda.", "Ajustes automáticos, sin vigilar gráficas.", "Una reserva separada de tus gastos diarios."],
+    ctaTitle: "Convierte tu reserva en un hábito inteligente.", ctaBody: "Separa lo que usas hoy de lo que apartas para mañana. Conoce cómo una bóveda con cbBTC reinvierte sus intereses y realiza los ajustes que autorizas.",
+    scope: "Bitcoin de Coinbase · Interés compuesto · Piloto automático",
+  },
+  en: {
+    diagram: "YOUR cbBTC RESERVE", operating: "Daily expenses", operatingBody: "Payroll · suppliers · immediate commitments",
+    reserve: "The discipline of a 401(k). Your own reserve.", reserveBody: "Coinbase Bitcoin in a separate reserve. Contribute at your pace, with Autopilot and movements you authorize.",
+    diagramNote: "The 401(k) is only a savings analogy: this vault is not a retirement plan and does not offer its tax benefits.",
+    highlights: ["Interest reinvested in your vault.", "Automatic adjustments, without watching charts.", "A reserve separate from daily expenses."],
+    ctaTitle: "Turn your reserve into a thoughtful habit.", ctaBody: "Separate what you use today from what you set aside for tomorrow. Discover how a cbBTC vault reinvests its interest and makes the adjustments you authorize.",
+    scope: "Coinbase Bitcoin · Compound interest · Autopilot",
+  },
+} as const;
 const PAGES = {
   parachute: {
     es: {
@@ -71,7 +90,7 @@ const PAGES = {
 
 export function BusinessReserveHome({ page }: { page: ReservePage }) {
   const { lang, setLang } = useI18n();
-  const c = COMMON[lang];
+  const c = { ...COMMON[lang], ...(page === "piggy" ? PIGGY_CARD[lang] : {}) };
   const p = PAGES[page][lang];
   const Icon = page === "parachute" ? Umbrella : PiggyBank;
   const en = lang === "en";
@@ -97,6 +116,7 @@ export function BusinessReserveHome({ page }: { page: ReservePage }) {
           <div className="mt-6 rounded-2xl border border-border bg-card/60 p-5"><Wallet size={22} className="text-muted-foreground" aria-hidden /><h2 className="mt-3 text-lg font-semibold">{c.operating}</h2><p className="mt-2 text-xs leading-5 text-muted-foreground">{c.operatingBody}</p></div>
           <div className="mx-6 my-5 border-t border-dashed border-border" />
           <div className="rounded-2xl border border-primary/40 bg-primary/10 p-5"><Icon size={28} className="text-primary" aria-hidden /><h2 className="mt-3 text-lg font-semibold">{c.reserve}</h2><p className="mt-2 text-xs leading-5 text-muted-foreground">{c.reserveBody}</p></div>
+          {page === "piggy" && <ul className="mt-5 space-y-2">{PIGGY_CARD[lang].highlights.map((item) => <li key={item} className="flex items-start gap-2 text-sm leading-5"><CircleCheck size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden />{item}</li>)}</ul>}
           <figcaption className="mt-5 text-xs leading-5 text-muted-foreground">{c.diagramNote}</figcaption>
         <span className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary">{c.bitcoin}<ArrowRight size={16} /></span>
         </figure>

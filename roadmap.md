@@ -1,3 +1,7 @@
+## Tarjetas ámbar y reserva cbBTC
+- [x] Aclarar las tarjetas protagonistas de Paracaídas y Alcancía; copy cbBTC con analogía 401(k) en Alcancía ES/EN.
+- [x] Dieciséis vistas ES/EN, 393/1280 px y Día/Noche: color, textos, aclaración legible, enlaces y sin desbordes.
+
 ## Tarjetas y acceso a Bitcoin de Coinbase
 - [x] Tarjetas naranja Bitcoin en Paracaídas y Alcancía ES/EN, enlaces comprobados en 16 vistas.
 - [x] Los dos botones «Abrir Bóveda Market» de / y /en llevan a la carta Bitcoin de Coinbase; navegación comprobada en ocho vistas ES/EN, celular/escritorio y Día/Noche.
