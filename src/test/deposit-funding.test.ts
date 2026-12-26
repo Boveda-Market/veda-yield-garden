@@ -3,14 +3,14 @@ import { beginCoinbaseDeposit, canContinueCoinbaseDeposit, coinbasePlayFunding, 
 
 beforeEach(() => sessionStorage.clear());
 describe("Coinbase play cushion", () => {
-  it("suggests $7 for a $5 play without changing the stake", () => {
-    expect(coinbasePlayFunding(5_000_000n, 5_000_000n)).toEqual({ cushion: 2_000_000n, buy: 7_000_000n });
+  it("suggests $6 for a $5 play with no reserve missing, without changing the stake", () => {
+    expect(coinbasePlayFunding(5_000_000n, 5_000_000n)).toEqual({ cushion: 1_000_000n, buy: 6_000_000n });
   });
   it("rounds the missing play plus reserve and cushion up to whole dollars", () => {
-    expect(coinbasePlayFunding(5_460_001n, 5_000_000n).buy).toBe(8_000_000n);
+    expect(coinbasePlayFunding(5_250_000n, 5_000_000n)).toEqual({ cushion: 1_000_000n, buy: 7_000_000n });
   });
   it("buys only the shortfall plus cushion for the reported $4.54 balance", () => {
-    expect(coinbasePlayFunding(5_000_000n - 4_540_000n, 5_000_000n).buy).toBe(3_000_000n);
+    expect(coinbasePlayFunding(5_000_000n - 4_540_000n, 5_000_000n).buy).toBe(2_000_000n);
   });
   it("adds nothing when funds already cover the play and reserve", () => {
     expect(coinbasePlayFunding(0n, 5_000_000n)).toEqual({ cushion: 0n, buy: 0n });

@@ -320,7 +320,7 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
             <p className="text-[11px] leading-4 text-muted-foreground">{t("Estimado con el precio actual de la red. Solo recargas la reserva que falta.")}</p>
           </dl>}
           {short && <SolConvertShortcut className="mt-3" />}
-          {short && side && <BuyUsdc className="mt-3" label={t("Comprar USDC")} needMicro={(play?.total ?? units ?? 0n) - (balance ?? 0n)} {...(keepPlay ? { resumePlay: keepPlay } : {})} />}
+          {short && side && <BuyUsdc className="mt-3" label={t("Comprar USDC")} fundingTotalMicro={play?.total ?? units ?? 0n} needMicro={(play?.total ?? units ?? 0n) - (balance ?? 0n)} {...(keepPlay ? { resumePlay: keepPlay } : {})} />}
           {!side && <p className="mt-3 text-center text-xs text-muted-foreground">{t("Elige Sube o Baja para ver tu pago.")}</p>}
           {!wallet ? <p className="mt-3 rounded-xl bg-secondary p-3 text-center text-sm font-semibold">{t("Entra con tu cuenta para predecir en vivo con los dólares de tu wallet.")}</p>
             : !review && !short && <Button disabled className="mt-3 h-12 w-full rounded-xl text-base font-bold">{quoting ? <><Loader2 className="animate-spin" /> {t("Cotizando en la red…")}</> : side ? t(side === "up" ? "Predecir Sube" : "Predecir Baja") : t("Elige Sube o Baja")}</Button>}

@@ -1,3 +1,8 @@
+## Colchón de $1 en Doble o Nada
+- [x] Reducir a $1 solo en compras para jugadas de $5, con o sin reserva faltante; jugadas mayores y bóvedas sin cambios.
+- [x] Desglose ES/EN en la tarjeta de compra y primera jugada: reserva, colchón, saldo, redondeo y USDC a recibir; conservar aviso.
+- [x] 55 pruebas dirigidas aprobadas; revisión sin hallazgos. Sin compras ni firmas reales.
+
 ## Avisos de Coinbase en Telegram
 - [x] Pausar la programación separada de 5 minutos y retirarla del registro; conservar versión publicada para ejecuciones abiertas.
 - [x] Integrar incidentes relevantes y resolución explícita en la revisión de estado existente de cada 2 minutos, sin otra programación; preservar avisos únicos y límite/cursor del monitor.

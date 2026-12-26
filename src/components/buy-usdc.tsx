@@ -33,7 +33,24 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
   const { lang } = useI18n();
   const playStake = resumePlay ? decimalToUnits(resumePlay.amount, 6) ?? 0n : 0n;
   const playFunding = resumePlay && needMicro != null ? coinbasePlayFunding(needMicro, playStake) : null;
-  const playFundingNotice = playFunding && playFunding.buy > 0n ? <p className="text-xs leading-5 text-muted-foreground">{lang === "en" ? `Suggested Coinbase purchase: $${usdc(playFunding.buy)}. We ask Coinbase to deliver that full amount in USDC and add its charges on top, so they do not reduce what arrives. ${playFunding.cushion > 0n ? "Includes a $2 cushion for your $5 play. " : ""}Rounded up; any excess stays in your Wallet and the play amount does not change. Check the USDC you will receive before paying.` : `Compra sugerida en Coinbase: $${usdc(playFunding.buy)}. Le pedimos a Coinbase que te lleguen completos en USDC y que sume sus cargos aparte, para que no reduzcan lo que recibes. ${playFunding.cushion > 0n ? "Incluye $2 de colchón para tu jugada de $5. " : ""}Redondeado hacia arriba; el sobrante queda en Billetera y tu jugada no cambia. Revisa los USDC que recibirás antes de pagar.`}</p> : null;
+  const playTotal = fundingTotalMicro ?? playStake;
+  const playReserve = playTotal > playStake ? playTotal - playStake : 0n;
+  const playAvailable = needMicro != null && playTotal > needMicro ? playTotal - needMicro : 0n;
+  const playRounding = playFunding && needMicro != null ? playFunding.buy - needMicro - playFunding.cushion : 0n;
+  const en = lang === "en";
+  const playFundingNotice = playFunding && playFunding.buy > 0n ? <div className="space-y-2">
+    <dl aria-label={en ? "USDC purchase breakdown" : "Desglose de compra de USDC"} className="grid gap-1.5 rounded-xl bg-muted p-3 text-sm">
+      {[
+        [en ? "Your play" : "Tu jugada", `$${usdc(playStake)}`],
+        [en ? "Operations reserve" : "Reserva de operaciones", `$${usdc(playReserve)}`],
+        ...(playFunding.cushion > 0n ? [[en ? "Cushion for your $5 play" : "Colchón para tu jugada de $5", `$${usdc(playFunding.cushion)}`]] : []),
+        [en ? "Available balance" : "Saldo disponible", `−$${usdc(playAvailable)}`],
+        ...(playRounding > 0n ? [[en ? "Rounding" : "Redondeo", `$${usdc(playRounding)}`]] : []),
+      ].map(([name, value]) => <div key={name} className="flex justify-between gap-3"><dt className="text-muted-foreground">{name}</dt><dd className="shrink-0 tabular-nums">{value}</dd></div>)}
+      <div className="flex justify-between gap-3 border-t border-border pt-2 font-semibold"><dt>{en ? "USDC to receive" : "USDC a recibir"}</dt><dd className="shrink-0 tabular-nums">${usdc(playFunding.buy)}</dd></div>
+    </dl>
+    <p className="text-xs leading-5 text-muted-foreground">{en ? `Coinbase adds its charges separately. The reserve covers your play's transactions; ${playFunding.cushion > 0n ? "the cushion and rounding stay" : "any excess stays"} in your Wallet without increasing your stake. Check the USDC you will receive before paying.` : `Coinbase suma sus cargos aparte. La reserva cubre los movimientos de tu jugada; ${playFunding.cushion > 0n ? "el colchón y el redondeo quedan" : "el sobrante queda"} en Billetera sin aumentar tu apuesta. Revisa los USDC que recibirás antes de pagar.`}</p>
+  </div> : null;
   const navigate = useNavigate();
   const [transferring, setTransferring] = useState(false);
   const mountedRef = useRef(true);
