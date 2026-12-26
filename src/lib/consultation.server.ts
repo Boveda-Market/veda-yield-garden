@@ -20,7 +20,7 @@ export async function sendConsultation(data: ConsultationInput): Promise<Consult
     if (consultationCoolingDown(session.data.lastAttempt, Date.now())) return { success: false, reason: "wait" };
     await session.update({ lastAttempt: Date.now() });
     const result = await sendTemplateEmail("consultation-request", "solutions@bovedamarket.app", {
-      templateData: { name: data.name, email: data.email, company: data.company, message: data.message },
+      templateData: { name: data.name, email: data.email, company: data.company, message: data.message, siteUrl: data.siteUrl, goal: data.goal },
       replyTo: data.email,
       idempotencyKey: `consultation-request-${data.submissionId}`,
     });

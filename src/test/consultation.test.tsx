@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({ request: vi.fn(), session: vi.fn(), send: vi.f
 vi.mock("@tanstack/react-start/server", () => ({ getRequest: mocks.request, useSession: mocks.session }));
 vi.mock("@/lib/email-templates/send-email", () => ({ sendTemplateEmail: mocks.send }));
 import { sendConsultation } from "@/lib/consultation.server";
-const valid = { name: "Nombre de prueba", email: "test@example.com", company: "Proyecto", message: "Evaluar pagos digitales en mi negocio.", consent: true as const, website: "" as const, submissionId: "6ef5aaf0-72f7-48ea-b558-7d691ab80102" };
+const valid = { name: "Nombre de prueba", email: "test@example.com", company: "Proyecto", message: "Evaluar pagos digitales en mi negocio.", siteUrl: "", goal: "" as const, consent: true as const, website: "" as const, submissionId: "6ef5aaf0-72f7-48ea-b558-7d691ab80102" };
 beforeEach(() => {
   vi.stubEnv("LOVABLE_API_KEY", "a-test-key-at-least-thirty-two-characters-long");
   mocks.request.mockReturnValue(new Request("https://bovedamarket.app/test", { headers: { origin: "https://bovedamarket.app" } }));
@@ -24,9 +24,23 @@ describe("solicitudes de consultoría", () => {
   it("rejects honeypot submissions", () => expect(consultationSchema.safeParse({ ...valid, website: "spam" }).success).toBe(false));
   it("does not accept a browser-selected recipient", () => expect(consultationSchema.safeParse({ ...valid, to: "other@example.com" }).success).toBe(false));
   it("sends to the fixed owner with reply-to and per-request deduplication", async () => {
-    expect(await sendConsultation(valid)).toEqual({ success: true });
-    expect(mocks.send).toHaveBeenCalledWith("consultation-request", "solutions@bovedamarket.app", { templateData: { name: valid.name, email: valid.email, company: valid.company, message: valid.message }, replyTo: valid.email, idempotencyKey: `consultation-request-${valid.submissionId}` });
+    expect(await sendConsultation(consultationSchema.parse(valid))).toEqual({ success: true });
+    expect(mocks.send).toHaveBeenCalledWith("consultation-request", "solutions@bovedamarket.app", { templateData: { name: valid.name, email: valid.email, company: valid.company, message: valid.message, siteUrl: "", goal: "" }, replyTo: valid.email, idempotencyKey: `consultation-request-${valid.submissionId}` });
     expect(template.to).toBe("solutions@bovedamarket.app");
+  });
+  it.each(["tunegocio.com", "https://www.tunegocio.com/servicios", "panadería-ñ.com.pr", ""])("accepts the website address %j", (siteUrl) => expect(consultationSchema.safeParse({ ...valid, siteUrl }).success).toBe(true));
+  it.each(["javascript:alert(1)", "mi pagina", "tunegocio", "tunegocio.com\nBcc: x@example.com", `${"a".repeat(200)}.com`])("rejects the website address %j", (siteUrl) => expect(consultationSchema.safeParse({ ...valid, siteUrl }).success).toBe(false));
+  it("accepts only the listed goals", () => {
+    expect(consultationSchema.safeParse({ ...valid, goal: "redesign" }).success).toBe(true);
+    expect(consultationSchema.safeParse({ ...valid, goal: "anything" }).success).toBe(false);
+  });
+  it("includes the website and goal in the owner email", async () => {
+    const data = consultationSchema.parse({ ...valid, siteUrl: " tunegocio.com ", goal: "search" });
+    await sendConsultation(data);
+    expect(mocks.send.mock.calls[0]?.[2]).toMatchObject({ templateData: { siteUrl: "tunegocio.com", goal: "search" } });
+    const Component = template.component;
+    const html = await render(<Component siteUrl={data.siteUrl} goal={data.goal} />);
+    expect(html).toContain("tunegocio.com"); expect(html).toContain("Aparecer en Google");
   });
   it("blocks repeat submissions for one minute", async () => {
     mocks.session.mockResolvedValue({ data: { lastAttempt: Date.now() }, update: mocks.update });
