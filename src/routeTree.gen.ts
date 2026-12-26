@@ -108,6 +108,7 @@ import { Route as BlogDolaresOPlazoFijoRouteImport } from './routes/blog/dolares
 import { Route as BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRouteImport } from './routes/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
 import { Route as BlogFondoDeEmergenciaALos40EmpezarDeCeroRouteImport } from './routes/blog/fondo-de-emergencia-a-los-40-empezar-de-cero'
 import { Route as BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRouteImport } from './routes/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales'
+import { Route as BlogGanarDineroGratisMitoVsReservaPropiaRouteImport } from './routes/blog/ganar-dinero-gratis-mito-vs-reserva-propia'
 import { Route as BlogGenerarInteresesConBitcoinRouteImport } from './routes/blog/generar-intereses-con-bitcoin'
 import { Route as BlogGuardarLlavePrivadaEnPapelRouteImport } from './routes/blog/guardar-llave-privada-en-papel'
 import { Route as BlogHackeoBinanceLlavesRouteImport } from './routes/blog/hackeo-binance-llaves'
@@ -262,6 +263,7 @@ import { Route as EnBlogDollarsOnYourPhoneWithoutUsBankAccountRouteImport } from
 import { Route as EnBlogDollarsOrFixedTermDepositRouteImport } from './routes/en/blog/dollars-or-fixed-term-deposit'
 import { Route as EnBlogDoubleOrNothingWhoDecidesResultRouteImport } from './routes/en/blog/double-or-nothing-who-decides-result'
 import { Route as EnBlogEarnInterestOnBitcoinRouteImport } from './routes/en/blog/earn-interest-on-bitcoin'
+import { Route as EnBlogEarningFreeMoneyMythsVsRealReserveRouteImport } from './routes/en/blog/earning-free-money-myths-vs-real-reserve'
 import { Route as EnBlogEasyMoneyAppTasksOrSavingsRouteImport } from './routes/en/blog/easy-money-app-tasks-or-savings'
 import { Route as EnBlogEmergencyFundAt40StartingFromZeroRouteImport } from './routes/en/blog/emergency-fund-at-40-starting-from-zero'
 import { Route as EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRouteImport } from './routes/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars'
@@ -917,6 +919,12 @@ const BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute =
   BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRouteImport.update({
     id: '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales',
     path: '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BlogGanarDineroGratisMitoVsReservaPropiaRoute =
+  BlogGanarDineroGratisMitoVsReservaPropiaRouteImport.update({
+    id: '/blog/ganar-dinero-gratis-mito-vs-reserva-propia',
+    path: '/blog/ganar-dinero-gratis-mito-vs-reserva-propia',
     getParentRoute: () => rootRouteImport,
   } as any)
 const BlogGenerarInteresesConBitcoinRoute =
@@ -1793,6 +1801,12 @@ const EnBlogEarnInterestOnBitcoinRoute =
     path: '/en/blog/earn-interest-on-bitcoin',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EnBlogEarningFreeMoneyMythsVsRealReserveRoute =
+  EnBlogEarningFreeMoneyMythsVsRealReserveRouteImport.update({
+    id: '/en/blog/earning-free-money-myths-vs-real-reserve',
+    path: '/en/blog/earning-free-money-myths-vs-real-reserve',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EnBlogEasyMoneyAppTasksOrSavingsRoute =
   EnBlogEasyMoneyAppTasksOrSavingsRouteImport.update({
     id: '/en/blog/easy-money-app-tasks-or-savings',
@@ -2535,6 +2549,7 @@ export interface FileRoutesByFullPath {
   '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   '/blog/fondo-de-emergencia-a-los-40-empezar-de-cero': typeof BlogFondoDeEmergenciaALos40EmpezarDeCeroRoute
   '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales': typeof BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute
+  '/blog/ganar-dinero-gratis-mito-vs-reserva-propia': typeof BlogGanarDineroGratisMitoVsReservaPropiaRoute
   '/blog/generar-intereses-con-bitcoin': typeof BlogGenerarInteresesConBitcoinRoute
   '/blog/guardar-llave-privada-en-papel': typeof BlogGuardarLlavePrivadaEnPapelRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
@@ -2689,6 +2704,7 @@ export interface FileRoutesByFullPath {
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/double-or-nothing-who-decides-result': typeof EnBlogDoubleOrNothingWhoDecidesResultRoute
   '/en/blog/earn-interest-on-bitcoin': typeof EnBlogEarnInterestOnBitcoinRoute
+  '/en/blog/earning-free-money-myths-vs-real-reserve': typeof EnBlogEarningFreeMoneyMythsVsRealReserveRoute
   '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   '/en/blog/emergency-fund-at-40-starting-from-zero': typeof EnBlogEmergencyFundAt40StartingFromZeroRoute
   '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars': typeof EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRoute
@@ -2900,6 +2916,7 @@ export interface FileRoutesByTo {
   '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   '/blog/fondo-de-emergencia-a-los-40-empezar-de-cero': typeof BlogFondoDeEmergenciaALos40EmpezarDeCeroRoute
   '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales': typeof BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute
+  '/blog/ganar-dinero-gratis-mito-vs-reserva-propia': typeof BlogGanarDineroGratisMitoVsReservaPropiaRoute
   '/blog/generar-intereses-con-bitcoin': typeof BlogGenerarInteresesConBitcoinRoute
   '/blog/guardar-llave-privada-en-papel': typeof BlogGuardarLlavePrivadaEnPapelRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
@@ -3054,6 +3071,7 @@ export interface FileRoutesByTo {
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/double-or-nothing-who-decides-result': typeof EnBlogDoubleOrNothingWhoDecidesResultRoute
   '/en/blog/earn-interest-on-bitcoin': typeof EnBlogEarnInterestOnBitcoinRoute
+  '/en/blog/earning-free-money-myths-vs-real-reserve': typeof EnBlogEarningFreeMoneyMythsVsRealReserveRoute
   '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   '/en/blog/emergency-fund-at-40-starting-from-zero': typeof EnBlogEmergencyFundAt40StartingFromZeroRoute
   '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars': typeof EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRoute
@@ -3266,6 +3284,7 @@ export interface FileRoutesById {
   '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia': typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   '/blog/fondo-de-emergencia-a-los-40-empezar-de-cero': typeof BlogFondoDeEmergenciaALos40EmpezarDeCeroRoute
   '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales': typeof BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute
+  '/blog/ganar-dinero-gratis-mito-vs-reserva-propia': typeof BlogGanarDineroGratisMitoVsReservaPropiaRoute
   '/blog/generar-intereses-con-bitcoin': typeof BlogGenerarInteresesConBitcoinRoute
   '/blog/guardar-llave-privada-en-papel': typeof BlogGuardarLlavePrivadaEnPapelRoute
   '/blog/hackeo-binance-llaves': typeof BlogHackeoBinanceLlavesRoute
@@ -3420,6 +3439,7 @@ export interface FileRoutesById {
   '/en/blog/dollars-or-fixed-term-deposit': typeof EnBlogDollarsOrFixedTermDepositRoute
   '/en/blog/double-or-nothing-who-decides-result': typeof EnBlogDoubleOrNothingWhoDecidesResultRoute
   '/en/blog/earn-interest-on-bitcoin': typeof EnBlogEarnInterestOnBitcoinRoute
+  '/en/blog/earning-free-money-myths-vs-real-reserve': typeof EnBlogEarningFreeMoneyMythsVsRealReserveRoute
   '/en/blog/easy-money-app-tasks-or-savings': typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   '/en/blog/emergency-fund-at-40-starting-from-zero': typeof EnBlogEmergencyFundAt40StartingFromZeroRoute
   '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars': typeof EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRoute
@@ -3633,6 +3653,7 @@ export interface FileRouteTypes {
     | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
     | '/blog/fondo-de-emergencia-a-los-40-empezar-de-cero'
     | '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales'
+    | '/blog/ganar-dinero-gratis-mito-vs-reserva-propia'
     | '/blog/generar-intereses-con-bitcoin'
     | '/blog/guardar-llave-privada-en-papel'
     | '/blog/hackeo-binance-llaves'
@@ -3787,6 +3808,7 @@ export interface FileRouteTypes {
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/double-or-nothing-who-decides-result'
     | '/en/blog/earn-interest-on-bitcoin'
+    | '/en/blog/earning-free-money-myths-vs-real-reserve'
     | '/en/blog/easy-money-app-tasks-or-savings'
     | '/en/blog/emergency-fund-at-40-starting-from-zero'
     | '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars'
@@ -3998,6 +4020,7 @@ export interface FileRouteTypes {
     | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
     | '/blog/fondo-de-emergencia-a-los-40-empezar-de-cero'
     | '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales'
+    | '/blog/ganar-dinero-gratis-mito-vs-reserva-propia'
     | '/blog/generar-intereses-con-bitcoin'
     | '/blog/guardar-llave-privada-en-papel'
     | '/blog/hackeo-binance-llaves'
@@ -4152,6 +4175,7 @@ export interface FileRouteTypes {
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/double-or-nothing-who-decides-result'
     | '/en/blog/earn-interest-on-bitcoin'
+    | '/en/blog/earning-free-money-myths-vs-real-reserve'
     | '/en/blog/easy-money-app-tasks-or-savings'
     | '/en/blog/emergency-fund-at-40-starting-from-zero'
     | '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars'
@@ -4363,6 +4387,7 @@ export interface FileRouteTypes {
     | '/blog/enviar-dinero-puerto-rico-republica-dominicana-colombia'
     | '/blog/fondo-de-emergencia-a-los-40-empezar-de-cero'
     | '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales'
+    | '/blog/ganar-dinero-gratis-mito-vs-reserva-propia'
     | '/blog/generar-intereses-con-bitcoin'
     | '/blog/guardar-llave-privada-en-papel'
     | '/blog/hackeo-binance-llaves'
@@ -4517,6 +4542,7 @@ export interface FileRouteTypes {
     | '/en/blog/dollars-or-fixed-term-deposit'
     | '/en/blog/double-or-nothing-who-decides-result'
     | '/en/blog/earn-interest-on-bitcoin'
+    | '/en/blog/earning-free-money-myths-vs-real-reserve'
     | '/en/blog/easy-money-app-tasks-or-savings'
     | '/en/blog/emergency-fund-at-40-starting-from-zero'
     | '/en/blog/fed-rate-hike-debts-vs-savings-digital-dollars'
@@ -4729,6 +4755,7 @@ export interface RootRouteChildren {
   BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute: typeof BlogEnviarDineroPuertoRicoRepublicaDominicanaColombiaRoute
   BlogFondoDeEmergenciaALos40EmpezarDeCeroRoute: typeof BlogFondoDeEmergenciaALos40EmpezarDeCeroRoute
   BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute: typeof BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute
+  BlogGanarDineroGratisMitoVsReservaPropiaRoute: typeof BlogGanarDineroGratisMitoVsReservaPropiaRoute
   BlogGenerarInteresesConBitcoinRoute: typeof BlogGenerarInteresesConBitcoinRoute
   BlogGuardarLlavePrivadaEnPapelRoute: typeof BlogGuardarLlavePrivadaEnPapelRoute
   BlogHackeoBinanceLlavesRoute: typeof BlogHackeoBinanceLlavesRoute
@@ -4883,6 +4910,7 @@ export interface RootRouteChildren {
   EnBlogDollarsOrFixedTermDepositRoute: typeof EnBlogDollarsOrFixedTermDepositRoute
   EnBlogDoubleOrNothingWhoDecidesResultRoute: typeof EnBlogDoubleOrNothingWhoDecidesResultRoute
   EnBlogEarnInterestOnBitcoinRoute: typeof EnBlogEarnInterestOnBitcoinRoute
+  EnBlogEarningFreeMoneyMythsVsRealReserveRoute: typeof EnBlogEarningFreeMoneyMythsVsRealReserveRoute
   EnBlogEasyMoneyAppTasksOrSavingsRoute: typeof EnBlogEasyMoneyAppTasksOrSavingsRoute
   EnBlogEmergencyFundAt40StartingFromZeroRoute: typeof EnBlogEmergencyFundAt40StartingFromZeroRoute
   EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRoute: typeof EnBlogFedRateHikeDebtsVsSavingsDigitalDollarsRoute
@@ -5689,6 +5717,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales'
       fullPath: '/blog/forma-mas-barata-enviar-dinero-familia-dolares-digitales'
       preLoaderRoute: typeof BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/ganar-dinero-gratis-mito-vs-reserva-propia': {
+      id: '/blog/ganar-dinero-gratis-mito-vs-reserva-propia'
+      path: '/blog/ganar-dinero-gratis-mito-vs-reserva-propia'
+      fullPath: '/blog/ganar-dinero-gratis-mito-vs-reserva-propia'
+      preLoaderRoute: typeof BlogGanarDineroGratisMitoVsReservaPropiaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/generar-intereses-con-bitcoin': {
@@ -6769,6 +6804,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnBlogEarnInterestOnBitcoinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/blog/earning-free-money-myths-vs-real-reserve': {
+      id: '/en/blog/earning-free-money-myths-vs-real-reserve'
+      path: '/en/blog/earning-free-money-myths-vs-real-reserve'
+      fullPath: '/en/blog/earning-free-money-myths-vs-real-reserve'
+      preLoaderRoute: typeof EnBlogEarningFreeMoneyMythsVsRealReserveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/blog/easy-money-app-tasks-or-savings': {
       id: '/en/blog/easy-money-app-tasks-or-savings'
       path: '/en/blog/easy-money-app-tasks-or-savings'
@@ -7673,6 +7715,8 @@ const rootRouteChildren: RootRouteChildren = {
     BlogFondoDeEmergenciaALos40EmpezarDeCeroRoute,
   BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute:
     BlogFormaMasBarataEnviarDineroFamiliaDolaresDigitalesRoute,
+  BlogGanarDineroGratisMitoVsReservaPropiaRoute:
+    BlogGanarDineroGratisMitoVsReservaPropiaRoute,
   BlogGenerarInteresesConBitcoinRoute: BlogGenerarInteresesConBitcoinRoute,
   BlogGuardarLlavePrivadaEnPapelRoute: BlogGuardarLlavePrivadaEnPapelRoute,
   BlogHackeoBinanceLlavesRoute: BlogHackeoBinanceLlavesRoute,
@@ -7880,6 +7924,8 @@ const rootRouteChildren: RootRouteChildren = {
   EnBlogDoubleOrNothingWhoDecidesResultRoute:
     EnBlogDoubleOrNothingWhoDecidesResultRoute,
   EnBlogEarnInterestOnBitcoinRoute: EnBlogEarnInterestOnBitcoinRoute,
+  EnBlogEarningFreeMoneyMythsVsRealReserveRoute:
+    EnBlogEarningFreeMoneyMythsVsRealReserveRoute,
   EnBlogEasyMoneyAppTasksOrSavingsRoute: EnBlogEasyMoneyAppTasksOrSavingsRoute,
   EnBlogEmergencyFundAt40StartingFromZeroRoute:
     EnBlogEmergencyFundAt40StartingFromZeroRoute,
