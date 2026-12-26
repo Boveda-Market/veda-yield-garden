@@ -12,7 +12,6 @@ import { SafetyNotice } from "@/components/safety-notice";
 import { StartGuide } from "@/components/start-guide";
 import { FundsKeptCard } from "@/components/funds-kept-card";
 import { ExploreCards } from "@/components/explore-cards";
-import { FirstDepositSteps } from "@/components/login-nudge";
 import { Dialog } from "@/components/ui/dialog";
 import { PredictPositionCard } from "@/components/predict-position-card";
 import { ActionSuccess } from "@/components/action-success";
@@ -50,7 +49,6 @@ export function NoticeGalleryAdmin() {
     { id: "login", title: t("Mensaje de acceso cerrable"), node: <LoginAlert message={t("No se pudo iniciar sesión. Inténtalo de nuevo.")} onDismiss={() => undefined} /> },
     { id: "safety", title: t("Aviso anti-suplantación"), node: <SafetyNotice /> },
     { id: "guide", title: t("Guía de inicio"), node: <StartGuide /> },
-    { id: "first-steps", title: t("Pasos del primer depósito (al entrar)"), node: <FirstDepositSteps /> },
     { id: "explore", title: t("Cuenta nueva en $0 · accesos"), node: <ExploreCards /> },
     { id: "kept-wallet", title: t("Cancelado · dinero en Billetera"), node: <Dialog><FundsKeptCard where="wallet" amountMicro={20_000_000n} onDone={() => undefined} /></Dialog> },
     { id: "kept-vault", title: t("Cancelado · dinero en bóveda"), node: <Dialog><FundsKeptCard where="vault" onDone={() => undefined} /></Dialog> },

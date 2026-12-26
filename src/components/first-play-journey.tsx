@@ -38,7 +38,7 @@ export function FirstPlayJourney({ side, round, fresh, onClose, initialAmount = 
     savePendingPlay({ market: "BTC", window: "5m", side, amount, followLiveRound: true, entryJourney: true, chooseNewSide: true });
     requestSessionEngine(); setStep("access");
   };
-  if (step === "access") return <HostedSession fallback={<MarketWait text="Preparando acceso…" />}><LoginSheet directAccess open onOpenChange={(open) => { if (!open) onClose(); }} title={en ? "Create your account to continue" : "Crea tu cuenta para continuar"} body={en ? "Next, we'll help you add USDC with Coinbase. Nothing has been played yet." : "Después te ayudaremos a comprar USDC con Coinbase. Todavía no has hecho ninguna jugada."} /></HostedSession>;
+  if (step === "access") return <HostedSession fallback={<MarketWait text="Preparando acceso…" />}><LoginSheet open onOpenChange={(open) => { if (!open) onClose(); }} title={en ? "Create your account to continue" : "Crea tu cuenta para continuar"} body={en ? "Next, we'll help you add USDC with Coinbase. Nothing has been played yet." : "Después te ayudaremos a comprar USDC con Coinbase. Todavía no has hecho ninguna jugada."} /></HostedSession>;
   return <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}><ActionSheetContent centered className="w-[calc(100%-2rem)]" closeLabel={en ? "Close" : "Cerrar"} onOpenAutoFocus={(e) => e.preventDefault()}>
     <SofiaHeading en={en} />
     <DialogTitle className="pr-8 text-xl">{step === "intro" ? (en ? "Let's prepare your first play" : "Vamos a preparar tu primera jugada") : (en ? "How much would you like to play?" : "¿Cuánto quieres jugar?")}</DialogTitle>

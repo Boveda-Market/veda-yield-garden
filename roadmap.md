@@ -762,3 +762,7 @@
 - [x] Al terminar el recorrido en Mi Billetera abren directo las opciones para entrar (Google, email, avanzado); la tarjeta «Crea tu cuenta inteligente» con los tres pasos ya no aparece.
 - [x] 27 pruebas aprobadas y dos vistas en celular y escritorio sin la tarjeta anterior ni errores. Compilación correcta.
 - [ ] Pendiente de decisión de Angel: la misma tarjeta sigue apareciendo al tocar botones de dinero en otras pantallas.
+
+## Tarjeta intermedia eliminada en todas las pantallas
+- [x] La tarjeta de acceso abre directo «Continuar con Google», «Entrar con email» y «Avanzado» en Billetera, bóvedas, Doble o Nada y los recorridos de Sofía; sin pasos previos ni botón «Atrás».
+- [x] Comprobado en celular (393×852): comprar USDC, «¿Ya tienes cuenta?», bóveda Bitcoin y Sube de Doble o Nada abren directo las opciones; sin errores de página.

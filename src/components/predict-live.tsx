@@ -290,7 +290,7 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
         {amt > 0 && <span className="mt-0.5 block text-xs font-semibold tabular-nums opacity-90">{t("Pones ${a} → recibes ≈${b} si acierta la mayoría", { a: amt % 1 ? amt.toFixed(2) : String(amt), b: (amt / fp).toFixed(2) })}</span>}
       </button>; })()}
       {!side && <p className="text-center text-xs text-muted-foreground">{t("Elige Sube o Baja para ver tu pago.")}</p>}
-      <LoginSheet directAccess open={askLogin} onOpenChange={setAskLogin} title={t("Entra para confirmar tu jugada")} body={t("Al entrar te traemos de vuelta a esta jugada, lista para confirmar.")} />
+      <LoginSheet open={askLogin} onOpenChange={setAskLogin} title={t("Entra para confirmar tu jugada")} body={t("Al entrar te traemos de vuelta a esta jugada, lista para confirmar.")} />
       <Dialog open={!!side} onOpenChange={(o) => { if (!o && busy !== "sign") cancelOrKeep(); }}>
         <ActionSheetContent closeLabel={t("Cerrar")} onOpenAutoFocus={(e) => e.preventDefault()}>
           {expired && !kept ? <div role="alertdialog" className="space-y-3 text-center">

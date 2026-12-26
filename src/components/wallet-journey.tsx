@@ -52,8 +52,8 @@ export function WalletJourneyWelcome({ visitor = true, onActivate }: { visitor?:
     {visitor && <Button variant="ghost" className="mt-1 min-h-11 w-full whitespace-normal text-sm text-sofia-text" onClick={() => setReturningLogin(true)}>{t("¿Ya tienes cuenta? Inicia sesión")}</Button>}
     {!visitor && <p data-journey="access" className="mt-2 text-center text-xs text-muted-foreground">{t("Tu billetera está activa. Abre tu primera bóveda o explora antes de depositar.")}</p>}
     <SofiaTour guideName="reserve" open={open} onClose={closeTour} stations={WALLET_STATIONS} onFinish={visitor ? beginAccess : explore} finishLabel={t("Siguiente")} initialStep={initialStep} onArticleOpen={(step) => saveReserveTourReturn(window.location.pathname, step)} />
-    <LoginSheet open={login} onOpenChange={accessChanged} directAccess />
-    {visitor && <LoginSheet open={returningLogin} onOpenChange={setReturningLogin} directAccess />}
+    <LoginSheet open={login} onOpenChange={accessChanged} />
+    {visitor && <LoginSheet open={returningLogin} onOpenChange={setReturningLogin} />}
   </section>;
 }
 
