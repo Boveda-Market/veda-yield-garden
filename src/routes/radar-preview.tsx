@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { RadarPreview } from "@/components/radar-preview";
+import { RapidGamePreview } from "@/components/rapid-game-preview";
 
-const title = "Radar 5M · Vista de diseño — Bóveda Market";
-const description = "Tarjetas ilustrativas de pista, espera y racha. Sin jugadas ni dinero real.";
+const title = "Doble o Nada · Rediseño de ejemplo — Bóveda Market";
+const description = "Vista interactiva de elección, seguimiento y resultado. Datos inventados, sin jugadas ni dinero real.";
 export const Route = createFileRoute("/radar-preview")({
   staticData: { sitemap: false },
   head: () => ({ meta: [
@@ -11,5 +11,5 @@ export const Route = createFileRoute("/radar-preview")({
     { property: "og:title", content: title }, { property: "og:description", content: description },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
-  component: RadarPreview,
+  component: RapidGamePreview,
 });

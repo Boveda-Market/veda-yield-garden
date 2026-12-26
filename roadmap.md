@@ -1,3 +1,7 @@
+## Vista previa del rediseño de Doble o Nada
+- [x] Elección, seguimiento y resultado interactivos con datos inventados; juego real intacto.
+- [x] Ocho vistas celular/escritorio, ES/EN y Día/Noche: elección, seguimiento, resultado y regreso comprobados; sin órdenes reales.
+
 ## Tarjetas de Radar 5M
 - [x] Vista separada de pista, espera y racha con datos inventados; sin modificar Doble o Nada.
 - [x] Ocho vistas ES/EN en celular/escritorio y Día/Noche comprobadas, con selección de $20 y lado sin enviar jugadas; compilación correcta.
