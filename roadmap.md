@@ -1,3 +1,8 @@
+## Optimizar Regala Bitcoin
+- [x] Investigar palabras clave y competencia con Semrush US; distinguir intención de tarjetas para comercios.
+- [x] Portada dedicada ES/EN, beneficios, tres pasos, preguntas y metadatos; acceso privado conservado.
+- [x] Ocho vistas ES/EN, celular/escritorio y Día/Noche: acción en primera pantalla, enlaces, preguntas, canonical e imagen compartida; compilación correcta. Sin enviar regalos ni abrir acceso público.
+
 ## Optimizar Paracaídas financiero
 - [x] Foto editorial propia, tres beneficios, cierre enfocado en reserva y accesos lavanda de Sofía ES/EN; avisos conservados.
 - [x] Ocho vistas ES/EN, celular/escritorio y Día/Noche: foto cargada, sin desbordes, dos enlaces guiados y acceso a consultoría web; guía de primera bóveda comprobada ES/EN. Compilación correcta.
