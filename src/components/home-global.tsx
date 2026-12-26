@@ -69,7 +69,7 @@ export function GlobalHome() {
     <main className="mx-auto max-w-6xl px-5 sm:px-8">
       <section className="grid items-center gap-8 border-y border-border py-8 sm:gap-12 sm:py-14 lg:grid-cols-[1.15fr_1fr]">
         <div><p className="text-[10px] font-semibold tracking-[0.2em] text-muted-foreground sm:text-xs">{c.label}</p>
-          <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.12] tracking-tight sm:text-6xl">{c.title}<span className="mt-1 block text-primary">{c.emphasis}</span></h1>
+          <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.12] tracking-tight sm:text-6xl">{c.title}<span className="mt-1 block text-sofia-text">{c.emphasis}</span></h1>
           <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground sm:text-lg sm:leading-8">{c.intro}</p>
           <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap"><Button asChild className="h-12">{returning
             ? <Link to={lang === "en" ? "/en/sign-in" : "/acceso"}>{c.open}<ArrowRight size={16} /></Link>

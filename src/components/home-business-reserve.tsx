@@ -107,7 +107,7 @@ export function BusinessReserveHome({ page }: { page: ReservePage }) {
       <section className="grid items-center gap-8 pb-10 pt-3 sm:gap-12 sm:py-12 lg:grid-cols-[1.15fr_1fr]">
         <div>
           <p className="mb-4 flex items-center gap-2 text-[10px] font-bold tracking-[0.14em] text-muted-foreground"><Icon size={22} className="shrink-0 text-primary" aria-hidden />{p.label}</p>
-          <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-6xl">{p.title}<span className={page === "piggy" ? "mt-2 block text-sofia-text" : "mt-2 block text-primary"}>{p.emphasis}</span></h1>
+          <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-6xl">{p.title}<span className="mt-2 block text-sofia-text">{p.emphasis}</span></h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground">{p.intro}</p>
           <div className="mt-5 grid gap-3 sm:flex sm:flex-wrap"><Button asChild className="h-12"><Link to={en ? "/en" : "/"} hash="consultoria">{c.consult}<ArrowRight size={16} /></Link></Button>{page !== "piggy" && <Button asChild variant="outline" className="h-12"><Link to="/wallet">{c.open}</Link></Button>}</div>
           <aside aria-label={c.notice} className="mt-5 border-l-2 border-border pl-3 text-xs leading-5 text-muted-foreground"><p className="font-semibold text-foreground">{c.notice}</p><p className="mt-1">{c.opening}</p></aside>
