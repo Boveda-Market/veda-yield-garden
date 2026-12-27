@@ -3,7 +3,7 @@
   "sdkVersion": "1.4.0",
   "workflowId": "paper-auto",
   "description": "Abre y vigila las pruebas sin dinero automáticas de Doble o Nada con la app cerrada, para reunir datos de la estrategia.",
-  "workflowVersion": "v2",
+  "workflowVersion": "v4",
   "outputSchema": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "additionalProperties": false,
@@ -25,7 +25,22 @@
     ],
     "type": "object"
   },
-  "triggers": [],
+  "triggers": [
+    {
+      "id": "paper-auto-watch",
+      "schedule": {
+        "cadence": {
+          "minutes": {
+            "interval": 5
+          }
+        },
+        "timeZone": "UTC",
+        "enabled": true,
+        "overlapPolicy": "skip",
+        "input": {}
+      }
+    }
+  ],
   "graph": {
     "source": "inferred",
     "scope": "handler",
@@ -33,10 +48,10 @@
     "nodes": [
       {
         "id": "node-0",
-        "label": "Vigilar rondas de Bitcoin",
+        "label": "Vigilar BTC, ETH y SOL",
         "step": {
           "stepId": "watch-1",
-          "description": "Vigila durante cerca de un minuto las rondas reales de Bitcoin de 5 y 15 minutos, leyendo los porcentajes cada 10 segundos.\n- Solo actúa para la cuenta de prueba que encendió «Automático» en Prueba sin dinero.\n- Abre pruebas ficticias de $5, una sola abierta por ronda, en el lado que va perdiendo cuando está entre 22% y 35%.\n- Puede volver a entrar tras cerrar la anterior, desde la siguiente lectura (al menos 10 segundos después), si vuelve a cumplir las condiciones.\n- No entra en el tramo final de la ronda.\n- Cierra la prueba al tocar +30% o −35%, con el valor observado, y la guarda para análisis.\n- Nunca firma, cotiza ni mueve dinero real.\n- Si nadie tiene el modo automático encendido, termina de inmediato.",
+          "description": "Vigila durante cerca de un minuto las rondas reales de BTC, ETH y SOL de 15 minutos, leyendo los porcentajes cada 10 segundos.\n- Solo actúa para la cuenta de prueba que encendió «Automático» en Prueba sin dinero.\n- Abre una prueba ficticia de $5, una sola por ronda de cada moneda, en el lado que va perdiendo cuando está entre 28% y 35% y quedan entre 4 y 12 minutos de ronda.\n- Solo entra si el presupuesto simulado compartido alcanza para la jugada y su comisión estimada.\n- Cierra la prueba al tocar +40% o −35%, con el valor observado, y la guarda para análisis.\n- Si el presupuesto simulado se agota, pausa las entradas y envía un único aviso por Telegram.\n- Nunca firma, cotiza ni mueve dinero real.\n- Si nadie tiene el modo automático encendido, termina de inmediato.",
           "executionPolicy": {
             "maxAttempts": 1,
             "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
@@ -59,7 +74,7 @@
         "label": "Seguir vigilando (minuto 2)",
         "step": {
           "stepId": "watch-2",
-          "description": "Repite la misma vigilancia de las rondas de Bitcoin durante el segundo minuto, con las mismas reglas y sin dinero real.",
+          "description": "Repite la misma vigilancia de las rondas de BTC, ETH y SOL durante el segundo minuto, con las mismas reglas y sin dinero real.",
           "executionPolicy": {
             "maxAttempts": 1,
             "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
@@ -73,7 +88,7 @@
         "label": "Seguir vigilando (minuto 3)",
         "step": {
           "stepId": "watch-3",
-          "description": "Repite la misma vigilancia de las rondas de Bitcoin durante el tercer minuto, con las mismas reglas y sin dinero real.",
+          "description": "Repite la misma vigilancia de las rondas de BTC, ETH y SOL durante el tercer minuto, con las mismas reglas y sin dinero real.",
           "executionPolicy": {
             "maxAttempts": 1,
             "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
@@ -87,7 +102,7 @@
         "label": "Seguir vigilando (minuto 4)",
         "step": {
           "stepId": "watch-4",
-          "description": "Repite la misma vigilancia de las rondas de Bitcoin durante el cuarto minuto, con las mismas reglas y sin dinero real; la siguiente ejecución continúa el seguimiento.",
+          "description": "Repite la misma vigilancia de las rondas de BTC, ETH y SOL durante el cuarto minuto, con las mismas reglas y sin dinero real; la siguiente ejecución continúa el seguimiento.",
           "executionPolicy": {
             "maxAttempts": 1,
             "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
@@ -123,6 +138,6 @@
     ],
     "diagnostics": []
   },
-  "current": false,
+  "current": true,
   "routePath": "/api/workflows"
 }
