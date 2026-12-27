@@ -1,0 +1,143 @@
+{
+  "manifestVersion": 1,
+  "sdkVersion": "1.4.0",
+  "workflowId": "paper-auto",
+  "description": "Abre y vigila las pruebas sin dinero automáticas de Doble o Nada con la app cerrada, para reunir datos de la estrategia.",
+  "workflowVersion": "v1",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "accounts": {
+        "type": "number"
+      },
+      "closed": {
+        "type": "number"
+      },
+      "opened": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "accounts",
+      "opened",
+      "closed"
+    ],
+    "type": "object"
+  },
+  "triggers": [
+    {
+      "id": "paper-auto-watch",
+      "schedule": {
+        "cadence": {
+          "minutes": {
+            "interval": 5
+          }
+        },
+        "timeZone": "UTC",
+        "enabled": true,
+        "overlapPolicy": "skip",
+        "input": {}
+      }
+    }
+  ],
+  "graph": {
+    "source": "inferred",
+    "scope": "handler",
+    "complete": true,
+    "nodes": [
+      {
+        "id": "node-0",
+        "label": "Vigilar rondas de Bitcoin",
+        "step": {
+          "stepId": "watch-1",
+          "description": "Vigila durante cerca de un minuto las rondas reales de Bitcoin de 5 y 15 minutos, leyendo los porcentajes cada 10 segundos.\n- Solo actúa para la cuenta de prueba que encendió «Automático» en Prueba sin dinero.\n- Abre una prueba ficticia de $5, una vez por ronda, en el lado que va perdiendo cuando está entre 22% y 35%.\n- No entra en el tramo final de la ronda.\n- Cierra la prueba al tocar +30% o −35%, con el valor observado, y la guarda para análisis.\n- Nunca firma, cotiza ni mueve dinero real.\n- Si nadie tiene el modo automático encendido, termina de inmediato.",
+          "executionPolicy": {
+            "maxAttempts": 1,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 500,
+            "hasCustomShouldRetry": false
+          }
+        }
+      },
+      {
+        "id": "node-1",
+        "label": "Hay una cuenta con el modo automático encendido o con pruebas abiertas",
+        "branch": {
+          "branchId": "auto-on",
+          "condition": "first.accounts > 0",
+          "description": "Hay una cuenta con el modo automático encendido o con pruebas abiertas"
+        }
+      },
+      {
+        "id": "node-2",
+        "label": "Seguir vigilando (minuto 2)",
+        "step": {
+          "stepId": "watch-2",
+          "description": "Repite la misma vigilancia de las rondas de Bitcoin durante el segundo minuto, con las mismas reglas y sin dinero real.",
+          "executionPolicy": {
+            "maxAttempts": 1,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 500,
+            "hasCustomShouldRetry": false
+          }
+        }
+      },
+      {
+        "id": "node-3",
+        "label": "Seguir vigilando (minuto 3)",
+        "step": {
+          "stepId": "watch-3",
+          "description": "Repite la misma vigilancia de las rondas de Bitcoin durante el tercer minuto, con las mismas reglas y sin dinero real.",
+          "executionPolicy": {
+            "maxAttempts": 1,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 500,
+            "hasCustomShouldRetry": false
+          }
+        }
+      },
+      {
+        "id": "node-4",
+        "label": "Seguir vigilando (minuto 4)",
+        "step": {
+          "stepId": "watch-4",
+          "description": "Repite la misma vigilancia de las rondas de Bitcoin durante el cuarto minuto, con las mismas reglas y sin dinero real; la siguiente ejecución continúa el seguimiento.",
+          "executionPolicy": {
+            "maxAttempts": 1,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 500,
+            "hasCustomShouldRetry": false
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "node-0",
+        "target": "node-1",
+        "order": {}
+      },
+      {
+        "source": "node-1",
+        "target": "node-2",
+        "branch": {
+          "outcome": true
+        }
+      },
+      {
+        "source": "node-2",
+        "target": "node-3",
+        "order": {}
+      },
+      {
+        "source": "node-3",
+        "target": "node-4",
+        "order": {}
+      }
+    ],
+    "diagnostics": []
+  },
+  "current": true,
+  "routePath": "/api/workflows"
+}
