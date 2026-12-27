@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-const mock = vi.hoisted(() => ({ email: "packratagent@gmail.com", sign: vi.fn(), send: vi.fn(), save: vi.fn() }));
+const mock = vi.hoisted(() => ({ email: "packratagent@gmail.com", sign: vi.fn(), send: vi.fn(), save: vi.fn(), setAuto: vi.fn(), resetAuto: vi.fn(), auto: null as null | { enabled: boolean; closes: number; pnlMicro: string; plays: { id: string; window: string; side: "up" | "down"; entryPrice: number; costMicro: string; valueMicro: string; state: string; at: number }[] } }));
+vi.mock("@/hooks/use-paper-auto", () => ({ usePaperAuto: (wallet: string | null) => ({ state: wallet ? mock.auto : null, failed: false, busy: false, setEnabled: mock.setAuto, reset: mock.resetAuto }) }));
 vi.mock("@tanstack/react-start", async (orig) => ({ ...(await orig<object>()), useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/predict-paper.functions", () => ({ savePaperPlay: mock.save }));
 vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ ready: true, authenticated: true, externalWallet: false, security: { email: mock.email }, walletAddress: "test-wallet", signOnly: mock.sign, signAndSend: mock.send }) }));
@@ -11,7 +12,7 @@ import type { LiveRound } from "@/lib/predict";
 
 const T0 = 1_800_000_000_000;
 const round = (up: number, window: LiveRound["window"] = "5m"): LiveRound => ({ eventId: "e", asset: "BTC", window, openTime: T0 / 1000, closeTime: T0 / 1000 + 300, marketId: "POLY-1", downMarketId: "POLY-2", upPrice: up, downPrice: 1 - up, volume: 0 });
-beforeEach(() => { localStorage.clear(); mock.email = "packratagent@gmail.com"; mock.sign.mockReset(); mock.send.mockReset(); mock.save.mockReset(); mock.save.mockResolvedValue({ success: true }); vi.useFakeTimers(); vi.setSystemTime(T0); });
+beforeEach(() => { localStorage.clear(); mock.email = "packratagent@gmail.com"; mock.sign.mockReset(); mock.send.mockReset(); mock.save.mockReset(); mock.save.mockResolvedValue({ success: true }); mock.setAuto.mockReset(); mock.resetAuto.mockReset(); mock.auto = { enabled: false, closes: 0, pnlMicro: "0", plays: [] }; vi.useFakeTimers(); vi.setSystemTime(T0); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe("tarjeta Prueba sin dinero", () => {
@@ -105,5 +106,22 @@ describe("tarjeta Prueba sin dinero", () => {
     expect(screen.getByText("Guardando en tu cuenta…")).toBeTruthy();
     await act(async () => { await vi.advanceTimersByTimeAsync(25_000); });
     expect(mock.save).toHaveBeenCalledTimes(2);
+  });
+  it("switches the automatic test on without signing, and adds its closes to the accumulated result", () => {
+    mock.auto = { enabled: false, closes: 2, pnlMicro: "-250000", plays: [{ id: "auto:POLY-9:down", window: "15m", side: "down", entryPrice: 0.28, costMicro: "5000000", valueMicro: "6500000", state: "take", at: T0 }] };
+    render(<PredictPaper rounds={[round(0.2)]} round={round(0.2)} fresh />);
+    const sw = screen.getByRole("switch", { name: "Pruebas automáticas" });
+    expect(sw.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(sw);
+    expect(mock.setAuto).toHaveBeenCalledWith(true);
+    expect(screen.getByRole("status", { name: "Resultado acumulado" }).textContent).toBe("−$0.25");
+    expect(screen.getByText("Manuales: $0.00 · Automáticas: −$0.25 en 2 cierres")).toBeTruthy();
+    expect(screen.getByText(/15 min · Baja · 28% · Meta alcanzada/)).toBeTruthy();
+    // The manual buttons stay available next to the automatic mode.
+    expect(screen.getByRole("button", { name: /Probar Baja/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Reiniciar a cero" }));
+    expect(mock.resetAuto).toHaveBeenCalledTimes(1);
+    expect(mock.sign).not.toHaveBeenCalled();
+    expect(mock.send).not.toHaveBeenCalled();
   });
 });

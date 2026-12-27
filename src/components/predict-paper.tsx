@@ -3,6 +3,7 @@ import { ArrowDownRight, ArrowUpRight, FlaskConical } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
+import { usePaperAuto } from "@/hooks/use-paper-auto";
 import { useT } from "@/lib/i18n";
 import { WINDOW_SECONDS, canPlayRound, type LiveRound, type PredictSide } from "@/lib/predict";
 import { guardRound } from "@/lib/predict-guard";
@@ -32,6 +33,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
   const live = useRef({ rounds, fresh });
   live.current = { rounds, fresh };
   const save = useServerFn(savePaperPlay);
+  const auto = usePaperAuto(allowed && wallet ? wallet : null);
   const tried = useRef(new Map<string, number>());
   // Keep ticking after a simulated close until the round's remaining odds are recorded and saved.
   const running = plays.some((p) => !p.done || (p.synced ?? 0) < 2);
@@ -80,7 +82,10 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
     }
   };
   const shown = [...plays].reverse().slice(0, 6);
-  const total = BigInt(totalMicro);
+  const manual = BigInt(totalMicro), autoPnl = BigInt(auto.state?.pnlMicro ?? "0");
+  const total = manual + autoPnl;
+  const signed = (v: bigint) => v === 0n ? "$0.00" : `${v < 0n ? "−" : "+"}$${usd(v < 0n ? -v : v)}`;
+  const autoOn = !!auto.state?.enabled;
 
   return <section aria-label={t("Prueba sin dinero")} className="rounded-2xl border border-dashed border-border bg-card p-3 sm:p-4">
     <div className="flex flex-wrap items-center gap-2">
@@ -95,11 +100,22 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
         <div className="min-w-0">
           <p className="text-xs font-semibold text-muted-foreground">{t("Resultado acumulado")}</p>
-          <p role="status" aria-label={t("Resultado acumulado")} className={`font-display text-xl font-bold tabular-nums ${total < 0n ? "text-destructive" : total > 0n ? "text-success" : "text-foreground"}`}>{total === 0n ? "$0.00" : `${total < 0n ? "−" : "+"}$${usd(total < 0n ? -total : total)}`}</p>
+          <p role="status" aria-label={t("Resultado acumulado")} className={`font-display text-xl font-bold tabular-nums ${total < 0n ? "text-destructive" : total > 0n ? "text-success" : "text-foreground"}`}>{signed(total)}</p>
         </div>
-        <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => resetPaperTotal(wallet)}>{t("Reiniciar a cero")}</Button>
+        <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => { resetPaperTotal(wallet); auto.reset(); }}>{t("Reiniciar a cero")}</Button>
       </div>
-      <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{t("Suma ganancias y pérdidas de cierres simulados. Reiniciar no borra la bitácora ni detiene pruebas abiertas.")}</p>
+      <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{t("Suma ganancias y pérdidas de cierres simulados, manuales y automáticos. Reiniciar no borra la bitácora ni detiene pruebas abiertas.")}</p>
+      <p className="mt-1 text-[11px] font-semibold tabular-nums text-muted-foreground">{t("Manuales: {m} · Automáticas: {a} en {n} cierres", { m: signed(manual), a: signed(autoPnl), n: String(auto.state?.closes ?? 0) })}</p>
+    </div>
+
+    <div className="mt-3 rounded-xl border border-border p-3">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <p className="min-w-0 text-sm font-semibold">{t("Automático con la app cerrada")}</p>
+        <button type="button" role="switch" aria-checked={autoOn} aria-label={t("Pruebas automáticas")} disabled={!auto.state || auto.busy} onClick={() => auto.setEnabled(!autoOn)} className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-50 ${autoOn ? "bg-primary" : "bg-muted-foreground/40"}`}><span aria-hidden className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-background transition-transform ${autoOn ? "translate-x-5" : ""}`} /></button>
+      </div>
+      <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("Bitcoin en rondas de 5 y 15 min, con $5. Entra una vez por ronda al lado que va perdiendo cuando está entre 22% y 35%; cobra en +30% y corta en −35%. Revisa los porcentajes cada 10 segundos, también con la app cerrada, y nunca usa dinero real.")}</p>
+      <p role="status" className="mt-1 text-xs font-semibold text-muted-foreground">{auto.failed ? t("No se pudo actualizar el modo automático. Inténtalo de nuevo.") : !auto.state ? t("Cargando el modo automático…") : autoOn ? t("Encendido. Puede tardar hasta 5 minutos en empezar.") : t("Apagado. Las pruebas automáticas ya abiertas terminan su ronda.")}</p>
+      {!!auto.state?.plays.length && <ul aria-label={t("Pruebas automáticas recientes")} className="mt-2 space-y-1 border-t border-border pt-2 text-[11px] leading-snug text-muted-foreground">{auto.state.plays.map((p) => { const pnl = BigInt(p.valueMicro) - BigInt(p.costMicro); return <li key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"><span className="min-w-0 truncate">{p.window === "15m" ? "15 min" : "5 min"} · {t(p.side === "up" ? "Sube" : "Baja")} · {Math.round(p.entryPrice * 100)}% · {t(p.state === "open" ? "En curso" : p.state === "take" ? "Meta alcanzada" : p.state === "stop" ? "Límite de pérdida" : "Ronda terminada")}</span><span className={`font-semibold tabular-nums ${pnl < 0n ? "text-destructive" : pnl > 0n ? "text-success" : ""}`}>{signed(pnl)}</span></li>; })}</ul>}
     </div>
 
     <p className="mt-3 text-xs leading-snug text-muted-foreground">{t("Sugerencia según tus pruebas: rondas de 15 min y entrar al lado que va perdiendo, entre 22% y 35%.")}</p>
@@ -135,6 +151,6 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
         <Button type="button" variant="ghost" size="sm" className="mt-1 w-full" onClick={() => writePaper(wallet, (list) => list.filter((x) => x.id !== p.id))}>{t(p.done ? "Borrar esta prueba" : "Detener y borrar esta prueba")}</Button>
       </li>;
     })}</ul>}
-    <p className="mt-2 text-[11px] leading-snug text-muted-foreground">{t("Usa los porcentajes en vivo de la ronda, sin libro de órdenes: una venta real suele pagar un poco menos. Solo avanza con esta pantalla abierta.")}</p>
+    <p className="mt-2 text-[11px] leading-snug text-muted-foreground">{t("Usa los porcentajes en vivo de la ronda, sin libro de órdenes: una venta real suele pagar un poco menos. Las pruebas manuales solo avanzan con esta pantalla abierta.")}</p>
   </section>;
 }

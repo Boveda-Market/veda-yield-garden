@@ -827,9 +827,41 @@ export type Database = {
         }
         Relationships: []
       }
+      predict_paper_auto: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          open_plays: NonNullable<Json>
+          privy_user_id: string
+          total_reset_at: string
+          updated_at: string
+          wallet: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          open_plays?: NonNullable<Json>
+          privy_user_id: string
+          total_reset_at?: string
+          updated_at?: string
+          wallet: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          open_plays?: NonNullable<Json>
+          privy_user_id?: string
+          total_reset_at?: string
+          updated_at?: string
+          wallet?: string
+        }
+        Relationships: []
+      }
       predict_paper_plays: {
         Row: {
           asset: string
+          auto: boolean
           closed_at: string
           contracts_micro: number
           cost_micro: number
@@ -856,6 +888,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           asset: string
+          auto?: boolean
           closed_at: string
           contracts_micro: number
           cost_micro: number
@@ -881,6 +914,7 @@ export type Database = {
         }
         Update: {
           asset?: string
+          auto?: boolean
           closed_at?: string
           contracts_micro?: number
           cost_micro?: number
@@ -1353,6 +1387,13 @@ export type Database = {
           completed: number
           deposit_cards: number
           verified_deposits: number
+        }[]
+      }
+      predict_paper_auto_summary: {
+        Args: { p_since: string; p_user: string }
+        Returns: {
+          plays: number
+          pnl_micro: number
         }[]
       }
       record_journey_observation: {

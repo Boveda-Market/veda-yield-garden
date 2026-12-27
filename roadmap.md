@@ -815,3 +815,8 @@
 ## Meta fija en la Prueba sin dinero
 - [x] Meta fija de +30% sin piso móvil, límite −35% y sugerencia de 15 min / lado perdedor 22–35%, solo en la prueba.
 - [ ] Nueva tanda de 20–30 pruebas y decidir si la protección real adopta la meta fija.
+
+## Prueba sin dinero automática
+- [x] Interruptor «Automático con la app cerrada»: Bitcoin, 5 y 15 min, $5, lado perdedor entre 22% y 35%, una entrada por ronda, meta +30% y límite −35%.
+- [x] Las pruebas automáticas se guardan marcadas aparte y suman al Resultado acumulado; el modo manual se conserva.
+- [ ] Publicar para que empiece a correr (la tarea automática solo funciona en la app publicada) y comprobar las primeras pruebas automáticas guardadas.

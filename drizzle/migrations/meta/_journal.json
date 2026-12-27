@@ -351,6 +351,13 @@
       "when": 1798348382307,
       "tag": "0049_paper_plays_take_outcome",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798349124731,
+      "tag": "0050_predict_paper_auto",
+      "breakpoints": true
     }
   ]
 }
