@@ -1,18 +1,19 @@
 import { ArrowDownRight, ArrowUpRight, FlaskConical } from "lucide-react";
 import { useEffect, useState } from "react";
 import { TokenIcon } from "@/components/token-icon";
-import { useT } from "@/lib/i18n";
+import { useLocale, useT } from "@/lib/i18n";
 import { displayPredictPrice, type LiveRound } from "@/lib/predict";
-import { paperValue } from "@/lib/predict-paper";
+import { paperValue, type PaperEvent } from "@/lib/predict-paper";
 
 type ActivePaper = {
   id: string; asset: string; window: string; side: "up" | "down"; entryPrice: number;
   costMicro: string; valueMicro: string; state: string; roundCloseAt?: number;
+  peakMicro?: string; floorMicro?: string | null; events?: readonly PaperEvent[];
 };
 
-/** Display-only automatic positions. Closed tests stay in the history, never in these cards. */
-export function PredictPaperActive({ plays, rounds = [], fresh = false }: { plays: readonly ActivePaper[]; rounds?: readonly LiveRound[]; fresh?: boolean }) {
-  const t = useT();
+/** Collapsing or dismissing a result never changes the simulated position. */
+export function PredictPaperActive({ plays, rounds = [], fresh = false, onDismiss, dismissing = false }: { plays: readonly ActivePaper[]; rounds?: readonly LiveRound[]; fresh?: boolean; onDismiss?: (id: string) => void; dismissing?: boolean }) {
+  const t = useT(), locale = useLocale();
   const [now, setNow] = useState(0);
   const running = plays.some((p) => p.state === "open");
   useEffect(() => {
@@ -21,12 +22,12 @@ export function PredictPaperActive({ plays, rounds = [], fresh = false }: { play
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [running]);
-  const open = plays.filter((p) => p.state === "open");
-  if (!open.length) return null;
-  return <div className="mt-3 space-y-2">{open.map((p) => {
+  if (!plays.length) return null;
+  return <div className="mt-3 space-y-2">{plays.map((p) => {
+    const open = p.state === "open";
     const up = p.side === "up", Icon = up ? ArrowUpRight : ArrowDownRight;
     // A matching coin/window alone is insufficient: never borrow odds from the next round.
-    const round = fresh && now > 0 && (p.roundCloseAt ?? 0) > now ? rounds.find((r) => r.asset === p.asset && r.window === p.window && r.closeTime * 1000 === p.roundCloseAt) : undefined;
+    const round = open && fresh && now > 0 && (p.roundCloseAt ?? 0) > now ? rounds.find((r) => r.asset === p.asset && r.window === p.window && r.closeTime * 1000 === p.roundCloseAt) : undefined;
     const odds = round && displayPredictPrice(round.upPrice) && displayPredictPrice(round.downPrice) ? round : null;
     const price = odds ? (up ? odds.upPrice : odds.downPrice) : null;
     const cost = BigInt(p.costMicro);
@@ -36,7 +37,16 @@ export function PredictPaperActive({ plays, rounds = [], fresh = false }: { play
     const change = cost > 0n ? Number(pnl * 10_000n / cost) / 100 : null;
     const left = now > 0 && p.roundCloseAt ? Math.max(0, Math.ceil((p.roundCloseAt - now) / 1000)) : null;
     const money = (v: string | bigint) => `$${(Number(v) / 1e6).toFixed(2)}`;
-    return <article key={p.id} aria-label={t("Prueba automática en curso")} className="rounded-lg border border-border bg-card p-4">
+    const level = (v: string) => { const pct = cost > 0n ? Number((BigInt(v) - cost) * 10_000n / cost) / 100 : 0; return `${money(v)} (${pct > 0 ? "+" : ""}${pct.toFixed(2)}%)`; };
+    const net = pnl - (open || p.state === "ended" ? 235_000n : 470_000n);
+    const eventText = (e: PaperEvent) => {
+      const vars = { v: money(e.valueMicro), f: e.floorMicro ? money(e.floorMicro) : "—" };
+      return t(e.kind === "start" ? "Entrada registrada: {v}." : e.kind === "shield" ? "Protección activada. Piso: {f}." : e.kind === "raise" ? "El piso sube a {f}." : e.kind === "pause" ? "Tramo final: cierre anticipado en pausa." : e.kind === "closed" ? e.rule === "trail" ? "Cierre por ganancia protegida: {v}." : e.rule === "stop" ? "Cierre por límite de pérdida: {v}." : "Cierre por meta: {v}." : e.kind === "ended" ? "Ronda terminada. Último valor observado: {v}." : "Valor observado: {v}.", vars);
+    };
+    return <article key={p.id} aria-label={t(open ? "Prueba automática en curso" : "Prueba automática terminada")} className="rounded-lg border border-border bg-card p-4">
+      {!open && <div className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><p className="text-sm font-semibold">{p.asset} · {p.window === "4h" ? "4 h" : p.window === "15m" ? "15 min" : "5 min"} · {t(up ? "Sube" : "Baja")}<span className="mt-1 block text-xs text-muted-foreground">{t(p.state === "trail" ? "Ganancia protegida" : p.state === "stop" ? "Límite de pérdida" : p.state === "take" ? "Meta alcanzada" : "Ronda terminada")}</span></p><strong className={`text-sm tabular-nums ${net < 0n ? "text-destructive" : "text-success"}`}>{net < 0n ? "−" : "+"}{money(net < 0n ? -net : net)}<span className="block text-[10px] text-muted-foreground">{t("Neto estimado")}</span></strong></div>}
+      <details key={`${p.id}:${open}`} open={open ? true : undefined} className="group">
+      <summary className={`min-h-11 cursor-pointer text-xs font-semibold ${open ? "mb-2" : ""}`}>{t(open ? "Seguimiento y desglose" : "Ver desglose")}</summary>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
         <div className="min-w-0">
           <h4 className="flex items-center gap-2 font-display text-lg font-semibold"><TokenIcon symbol={p.asset} size={22} />{p.asset}
@@ -45,18 +55,18 @@ export function PredictPaperActive({ plays, rounds = [], fresh = false }: { play
           <p className="mt-1 text-xs text-muted-foreground">{p.window === "4h" ? "4 h" : p.window === "15m" ? "15 min" : "5 min"} · {t("Entrada")} {Math.round(p.entryPrice * 100)}%</p>
         </div>
         <div className="text-right">
-          <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">{t("En curso")}</span>
-          {left !== null && <p className="mt-2 text-xs tabular-nums text-muted-foreground">{t("Restante")} <strong className="text-foreground">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</strong></p>}
+          <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">{t(open ? "En curso" : "Terminada")}</span>
+          {open && left !== null && <p className="mt-2 text-xs tabular-nums text-muted-foreground">{t("Restante")} <strong className="text-foreground">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</strong></p>}
         </div>
       </div>
-      <div className="mt-3 rounded-lg bg-muted/50 p-2.5">
+      {open && <div className="mt-3 rounded-lg bg-muted/50 p-2.5">
         <div className="flex justify-between gap-2 text-sm font-semibold tabular-nums">
           <span className="text-success">{t("Sube")} {odds ? `${Math.round(odds.upPrice! * 100)}%` : "—"}</span>
           <span className="text-destructive">{t("Baja")} {odds ? `${Math.round(odds.downPrice! * 100)}%` : "—"}</span>
         </div>
         {odds && <div aria-hidden className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-destructive"><span className="bg-success" style={{ width: `${odds.upPrice! * 100}%` }} /></div>}
         <p className="mt-1.5 text-[11px] text-muted-foreground">{t(odds ? "Porcentajes en vivo de esta ronda" : "Esperando porcentajes de esta ronda…")}</p>
-      </div>
+      </div>}
       <p className="mt-3 text-xs text-muted-foreground">{t("Valor simulado")}</p>
       <p className="font-display text-3xl font-semibold tabular-nums">{money(value)}</p>
       <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs tabular-nums">
@@ -64,7 +74,11 @@ export function PredictPaperActive({ plays, rounds = [], fresh = false }: { play
         <span className="text-muted-foreground">PnL <strong className={pnl < 0n ? "text-destructive" : pnl > 0n ? "text-success" : "text-foreground"}>{pnl === 0n ? "" : pnl < 0n ? "−" : "+"}{money(pnl < 0n ? -pnl : pnl)}{change !== null ? ` (${change > 0 ? "+" : ""}${change.toFixed(2)}%)` : ""}</strong></span>
       </div>
       <p className="mt-1 text-[11px] text-muted-foreground">{t("PnL estimado antes de comisiones. El cierre lo registra el automático.")}</p>
+      <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg bg-muted/50 p-2.5 text-xs"><p>{t("Máximo")}<strong className="mt-1 block tabular-nums">{p.peakMicro ? level(p.peakMicro) : "—"}</strong></p><p>{t("Piso protegido")}<strong className="mt-1 block tabular-nums">{p.floorMicro ? level(p.floorMicro) : t("Sin activar")}</strong></p></div>
+      {!!p.events?.length && <details open className="mt-2"><summary className="min-h-11 cursor-pointer text-xs font-semibold">{t("Bitácora")}</summary><ol aria-label={t("Bitácora de la prueba")} className="space-y-1.5 text-[11px] text-muted-foreground">{p.events.map((e, i) => <li key={`${e.at}:${i}`} className="grid grid-cols-[auto_minmax(0,1fr)] gap-2"><time className="tabular-nums">{new Date(e.at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</time><span>{eventText(e)}</span></li>)}</ol></details>}
       <p className="mt-3 flex items-center gap-1.5 border-t border-border pt-2 text-[11px] text-muted-foreground"><FlaskConical size={14} className="shrink-0" aria-hidden />{t("Prueba automática · Sin dinero real")}</p>
+      </details>
+      {!open && onDismiss && <button type="button" disabled={dismissing} onClick={() => onDismiss(p.id)} className="mt-2 min-h-11 w-full rounded-lg border border-border text-xs font-semibold disabled:opacity-50">{t("Cerrar tarjeta")}</button>}
     </article>;
   })}</div>;
 }

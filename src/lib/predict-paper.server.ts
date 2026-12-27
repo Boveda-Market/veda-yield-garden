@@ -69,7 +69,7 @@ export type PaperAutoState = {
     /** Every time the pretend budget was started or restarted, to compare what was put in against the result. */
     fundings: { times: number; totalMicro: string; lastAt: number | null; lastMicro: string | null };
   };
-  plays: { id: string; asset: string; window: string; side: "up" | "down"; entryPrice: number; costMicro: string; valueMicro: string; state: "open" | "take" | "stop" | "ended" | "trail"; at: number; openedAt: number; closedAt: number | null; roundCloseAt: number }[];
+  plays: { id: string; asset: string; window: string; side: "up" | "down"; entryPrice: number; costMicro: string; valueMicro: string; state: "open" | "take" | "stop" | "ended" | "trail"; at: number; openedAt: number; closedAt: number | null; roundCloseAt: number; peakMicro?: string; floorMicro?: string | null; events?: PaperPlay["events"] }[];
 };
 
 /** The automatic test's switch, its accumulated result since the last reset and its latest pretend plays. */
@@ -79,20 +79,18 @@ export async function readPaperAuto(privyUserId: string, wallet: string): Promis
   if (error) throw new Error("No se pudo leer el modo automático.");
   const since = row?.total_reset_at ?? new Date(0).toISOString();
   const budgetSince = row?.budget_reset_at ?? new Date().toISOString();
-  const [sum, spent, byWindow, funded, recent] = await Promise.all([
+  const [sum, spent, byWindow, funded] = await Promise.all([
     db.rpc("predict_paper_auto_summary", { p_user: privyUserId, p_since: since }),
     db.rpc("predict_paper_auto_budget", { p_user: privyUserId, p_since: budgetSince }),
     db.rpc("predict_paper_auto_budget_windows", { p_user: privyUserId, p_since: budgetSince }),
     db.rpc("predict_paper_budget_fundings_summary", { p_user: privyUserId }),
-    db.from("predict_paper_plays").select("play_id, asset, round_window, side, entry_price, cost_micro, final_micro, outcome, opened_at, closed_at, round_close_at").eq("privy_user_id", privyUserId).eq("auto", true).order("opened_at", { ascending: false }).limit(6),
   ]);
-  if (sum.error || spent.error || byWindow.error || funded.error || recent.error) throw new Error("No se pudo leer el modo automático.");
+  if (sum.error || spent.error || byWindow.error || funded.error) throw new Error("No se pudo leer el modo automático.");
   const total = sum.data?.[0];
   const tracked = (Array.isArray(row?.open_plays) ? (row.open_plays as unknown as PaperPlay[]) : []).filter((p) => p && typeof p.id === "string" && !p.done);
   const plays: PaperAutoState["plays"] = [
-    ...tracked.map((p) => ({ id: p.id, asset: p.asset, window: p.window, side: p.side, entryPrice: p.entryPrice, costMicro: String(p.costMicro), valueMicro: String(p.lastMicro), state: "open" as const, at: p.armedAt, openedAt: p.armedAt, closedAt: null, roundCloseAt: p.closeTime * 1000 })).reverse(),
-    ...(recent.data ?? []).map((r) => ({ id: r.play_id, asset: r.asset, window: r.round_window, side: r.side as "up" | "down", entryPrice: Number(r.entry_price), costMicro: String(r.cost_micro), valueMicro: String(r.final_micro), state: r.outcome as PaperAutoState["plays"][number]["state"], at: new Date(r.closed_at).getTime(), openedAt: new Date(r.opened_at).getTime(), closedAt: new Date(r.closed_at).getTime(), roundCloseAt: new Date(r.round_close_at).getTime() })),
-  ].slice(0, 6);
+    ...tracked.map((p) => ({ id: p.id, asset: p.asset, window: p.window, side: p.side, entryPrice: p.entryPrice, costMicro: String(p.costMicro), valueMicro: String(p.lastMicro), state: "open" as const, at: p.armedAt, openedAt: p.armedAt, closedAt: null, roundCloseAt: p.closeTime * 1000, peakMicro: p.peakMicro, floorMicro: p.shielded ? p.loggedFloorMicro : null, events: p.events })).reverse(),
+  ];
   const budgetMicro = row ? BigInt(Math.trunc(Number(row.budget_micro))) : PAPER_AUTO.budgetMicro;
   const totals = { plays: Number(spent.data?.[0]?.plays ?? 0), sales: Number(spent.data?.[0]?.sales ?? 0), pnlMicro: BigInt(Math.trunc(Number(spent.data?.[0]?.pnl_micro ?? 0))) };
   const b = paperAutoBudget(budgetMicro, totals, tracked.filter((p) => p.profile).length);
@@ -130,5 +128,29 @@ export async function setOwnPaperBudget(privyUserId: string, wallet: string, bud
   const at = new Date().toISOString();
   const { error } = await db.from("predict_paper_auto").upsert({ privy_user_id: privyUserId, wallet, budget_micro: Number(budgetMicro), budget_reset_at: at, budget_alerted_at: null, updated_at: at }, { onConflict: "privy_user_id" });
   if (error) throw new Error("No se pudo reiniciar el presupuesto.");
+  return { success: true };
+}
+
+export type PaperHistoryCursor = { at: string; id: string };
+/** Keyset pagination: every undismissed result remains reachable, not just the latest six. */
+export async function readOwnPaperHistory(privyUserId: string, wallet: string, cursor: PaperHistoryCursor | null) {
+  const db = await own(privyUserId, wallet);
+  let q = db.from("predict_paper_plays").select("play_id, asset, round_window, side, entry_price, cost_micro, final_micro, outcome, opened_at, closed_at, round_close_at, peak_micro, events").eq("privy_user_id", privyUserId).eq("wallet", wallet).eq("auto", true).is("dismissed_at", null).order("opened_at", { ascending: false }).order("play_id", { ascending: false }).limit(20);
+  if (cursor) q = q.or(`opened_at.lt.${cursor.at},and(opened_at.eq.${cursor.at},play_id.lt.${cursor.id})`);
+  const { data, error } = await q;
+  if (error) throw new Error("No se pudo leer el desglose.");
+  const plays: PaperAutoState["plays"] = (data ?? []).map((r) => {
+    const events = Array.isArray(r.events) ? r.events as unknown as PaperPlay["events"] : [];
+    return { id: r.play_id, asset: r.asset, window: r.round_window, side: r.side as "up" | "down", entryPrice: Number(r.entry_price), costMicro: String(r.cost_micro), valueMicro: String(r.final_micro), state: r.outcome as PaperAutoState["plays"][number]["state"], at: new Date(r.closed_at).getTime(), openedAt: new Date(r.opened_at).getTime(), closedAt: new Date(r.closed_at).getTime(), roundCloseAt: new Date(r.round_close_at).getTime(), peakMicro: String(r.peak_micro), floorMicro: [...events].reverse().find((e) => ["shield", "raise"].includes(e.kind))?.floorMicro ?? null, events };
+  });
+  const last = data?.at(-1);
+  return { plays, next: last ? { at: last.opened_at, id: last.play_id } : null };
+}
+
+/** Dismiss only a recorded result belonging to this verified account; never stop a running play. */
+export async function dismissOwnPaperCard(privyUserId: string, wallet: string, id: string) {
+  const db = await own(privyUserId, wallet);
+  const { data, error } = await db.from("predict_paper_plays").update({ dismissed_at: new Date().toISOString() }).eq("privy_user_id", privyUserId).eq("wallet", wallet).eq("play_id", id).eq("auto", true).select("play_id");
+  if (error || !data?.length) throw new Error("No se pudo cerrar la tarjeta. Inténtalo de nuevo.");
   return { success: true };
 }

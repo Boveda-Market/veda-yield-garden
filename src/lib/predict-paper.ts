@@ -31,6 +31,8 @@ export type PaperPlay = {
   done?: { kind: PaperRule | "ended"; valueMicro: string; at: number };
   /** Automatic tests only: their own take-profit in basis points of cost, and the strategy profile that opened them. */
   takeBps?: number; profile?: string;
+  /** New automatic profile only; absent on manual and previously opened tests. */
+  protection?: "swing-floor-v1";
   /** Observed odds as [seconds since entry, price]; keeps going after a simulated close until the round ends. */
   path?: [number, number][];
   /** Analysis copy: 1 = saved at close, 2 = saved again once the round ended. */
@@ -54,6 +56,12 @@ function sampled(play: PaperPlay, price: number, now: number): [number, number][
 
 /** Value of the pretend contracts at the round's current reference odds (no order book, so no selling spread). */
 export const paperValue = (contractsMicro: bigint, price: number) => contractsMicro * priceMicro(price) / 1_000_000n;
+
+/** Profit retention, not a percentage of the whole position. Never lowers the floor. */
+export function paperSwingFloor(cost: bigint, peak: bigint): bigint | null {
+  if (peak < cost * 12_000n / 10_000n) return null;
+  return peak < cost * 14_000n / 10_000n ? cost * 11_000n / 10_000n : cost + (peak - cost) * 80n / 100n;
+}
 
 export function paperOpen(round: LiveRound, side: PredictSide, costMicro: bigint, now: number, options?: { automatic: boolean }): PaperPlay | null {
   const seconds = WINDOW_SECONDS[round.window];
@@ -97,18 +105,25 @@ export function paperStep(play: PaperPlay, price: number | null, now: number): P
   }
   if (price === null) return play;
   const value = paperValue(BigInt(play.contractsMicro), price);
-  // Test-only profile: no initial wait and no trailing floor. The final-stretch pause matches the real guard.
+  // Manual/legacy profiles retain fixed targets; only new automatic plays opt into the two-step floor.
   const peak = value > prevPeak ? value : prevPeak;
   const levels = paperLevels(cost, play.takeBps);
   const pausedNow = play.closeTime * 1000 - now <= (play.seconds === 14_400 ? 120_000 : guardPauseMs(play.seconds));
-  const action: "take" | "stop" | null = pausedNow ? null : value >= levels.take ? "take" : value <= levels.stop ? "stop" : null;
+  const floor = play.protection === "swing-floor-v1" ? paperSwingFloor(cost, peak) : null;
+  const action: PaperRule | null = pausedNow ? null : value <= levels.stop ? "stop" : play.protection === "swing-floor-v1" ? floor !== null && value <= floor ? "trail" : null : value >= levels.take ? "take" : null;
   const next: PaperPlay = { ...play, lastMicro: value.toString(), peakMicro: peak.toString(), watching: true };
+  if (floor !== null) {
+    next.shielded = true;
+    next.loggedFloorMicro = floor.toString();
+    if (!play.shielded) add("shield", value, peak, floor);
+    else if (floor > BigInt(play.loggedFloorMicro)) add("raise", value, peak, floor);
+  }
   const path = sampled(play, price, now);
   if (path) next.path = path;
   if (!play.paused && pausedNow) { next.paused = true; add("pause", value, peak, null); }
   if (action) {
     // Freeze at the observed value on a trigger, never invent a sale exactly at the level.
-    add("closed", value, peak, action === "take" ? levels.take : levels.stop, action);
+    add("closed", value, peak, action === "take" ? levels.take : action === "trail" ? floor : levels.stop, action);
     return finish({ ...next, holding: false, retryAt: 0, done: { kind: action, valueMicro: value.toString(), at: now } });
   } else if (play.holding) next.holding = false;
   const same = !events.length && !path && next.lastMicro === play.lastMicro && next.peakMicro === play.peakMicro && next.shielded === play.shielded && next.holding === play.holding && next.retryAt === play.retryAt;

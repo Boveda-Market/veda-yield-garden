@@ -900,6 +900,7 @@ export type Database = {
           contracts_micro: number
           cost_micro: number
           created_at: string
+          dismissed_at: string | null
           entry_price: number
           events: NonNullable<Json>
           final_micro: number
@@ -928,6 +929,7 @@ export type Database = {
           contracts_micro: number
           cost_micro: number
           created_at?: string
+          dismissed_at?: string | null
           entry_price: number
           events?: NonNullable<Json>
           final_micro: number
@@ -955,6 +957,7 @@ export type Database = {
           contracts_micro?: number
           cost_micro?: number
           created_at?: string
+          dismissed_at?: string | null
           entry_price?: number
           events?: NonNullable<Json>
           final_micro?: number

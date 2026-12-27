@@ -121,9 +121,10 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
         <p className="min-w-0 text-sm font-semibold">{t("Automático con la app cerrada")}</p>
         <button type="button" role="switch" aria-checked={autoOn} aria-label={t("Pruebas automáticas")} disabled={!auto.state || auto.busy} onClick={() => auto.setEnabled(!autoOn)} className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-50 ${autoOn ? "bg-primary" : "bg-muted-foreground/40"}`}><span aria-hidden className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-background transition-transform ${autoOn ? "translate-x-5" : ""}`} /></button>
       </div>
-      <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("Solo Bitcoin, con $5 y una sola entrada por ronda, al lado que va perdiendo. En 5 min entra entre 25% y 31% cuando quedan entre 2 y 4 minutos y cobra en +50%. En 15 min entra entre 28% y 35% cuando quedan entre 4 y 12 minutos y cobra en +40%. Corta en −35% en ambas. Revisa cada 10 segundos, también con la app cerrada, sin dinero real.")}</p>
+      <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("Solo Bitcoin, $5 por intento. Sin meta fija: al llegar a +20%, el piso queda en +10%; desde +40%, protege el 80% de la ganancia máxima. Deja correr las subidas y cierra si toca el piso observado, salvo la pausa final. Límite −35%. Revisa cada 10 s con la app cerrada. Sin dinero real.")}</p>
       <p role="status" className="mt-1 text-xs font-semibold text-muted-foreground">{auto.failed ? t("No se pudo actualizar el modo automático. Inténtalo de nuevo.") : !auto.state ? t("Cargando el modo automático…") : autoOn ? budget?.paused ? t("En pausa: el presupuesto simulado se agotó.") : t("Encendido. Puede tardar hasta 15 minutos en empezar.") : t("Apagado. Las pruebas automáticas ya abiertas terminan su ronda.")}</p>
-      <PredictPaperActive plays={auto.state?.plays ?? []} rounds={rounds} fresh={fresh} />
+      <PredictPaperActive plays={auto.state?.plays ?? []} rounds={rounds} fresh={fresh} onDismiss={auto.dismissCard} dismissing={auto.dismissing} />
+      {auto.hasMore && <Button type="button" variant="outline" className="mt-2 min-h-11 w-full" disabled={auto.loadingMore} onClick={auto.loadMore}>{t("Ver más pruebas guardadas")}</Button>}
       {budget && <div className="mt-2 border-t border-border pt-2">
         <p className="text-xs font-semibold text-muted-foreground">{t("Ganancia neta acumulada")}</p>
         <p role="status" aria-label={t("Ganancia neta acumulada")} className={`font-display text-2xl font-bold tabular-nums ${net < 0n ? "text-destructive" : net > 0n ? "text-success" : "text-foreground"}`}>{signed(net)}</p>
@@ -145,7 +146,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
       <PredictPaperRecent plays={auto.state?.plays ?? []} />
     </div>
 
-    <p className="mt-3 text-xs leading-snug text-muted-foreground">{t("Solo BTC · $5 por intento. 5 min: 25%–31%, con 2–4 min restantes, meta +50% y una entrada. 15 min: 28%–35%, con 4–12 min restantes y meta +40%. 4 h (prueba provisional): 28%–35%, con 1 h 4 min–3 h 12 min restantes y meta +40%. Límite −35% en todas. En 15 min y 4 h: hasta 3 intentos, solo tras meta alcanzada, al lado opuesto y esperando 60 s.")}</p>
+    <p className="mt-3 text-xs leading-snug text-muted-foreground">{t("Entradas BTC: 5 min, 25%–31% con 2–4 min restantes y un intento. 15 min, 28%–35% con 4–12 min restantes. 4 h provisional, 28%–35% con 1 h 4 min–3 h 12 min restantes. En 15 min y 4 h: hasta 3 intentos, solo después de un cierre protegido con ganancia neta estimada positiva, al lado opuesto y tras 60 s. Las pruebas anteriores conservan sus reglas.")}</p>
     {canStart && round ? <>
       <div className="mt-2 grid grid-cols-4 gap-1.5" role="group" aria-label={t("Monto de prueba")}>{QUICK.map((v) => <button key={v} type="button" aria-pressed={amount === v} onClick={() => setAmount(v)} className={`min-h-10 rounded-full border text-sm font-bold tabular-nums transition active:scale-95 ${amount === v ? "border-foreground bg-foreground text-background" : "border-border bg-background text-foreground"}`}>${v}</button>)}</div>
       <div className="mt-2 grid grid-cols-2 gap-2">

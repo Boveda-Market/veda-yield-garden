@@ -40,3 +40,17 @@ export const setPaperBudget = createServerFn({ method: "POST" }).middleware([req
     const { setOwnPaperBudget } = await import("./predict-paper.server");
     return setOwnPaperBudget(context.privyUserId, data.wallet, BigInt(data.budgetUsd) * 1_000_000n);
   });
+
+export const getPaperHistory = createServerFn({ method: "GET" }).middleware([requirePrivyAuth])
+  .inputValidator((d: unknown) => walletInput.extend({ cursor: z.object({ at: z.iso.datetime({ offset: true }), id: z.string().min(1).max(200).regex(/^[a-zA-Z0-9:_.-]+$/) }).nullable() }).strict().parse(d))
+  .handler(async ({ data, context }) => {
+    const { readOwnPaperHistory } = await import("./predict-paper.server");
+    return readOwnPaperHistory(context.privyUserId, data.wallet, data.cursor);
+  });
+
+export const dismissPaperCard = createServerFn({ method: "POST" }).middleware([requirePrivyAuth])
+  .inputValidator((d: unknown) => walletInput.extend({ id: z.string().min(1).max(200) }).strict().parse(d))
+  .handler(async ({ data, context }) => {
+    const { dismissOwnPaperCard } = await import("./predict-paper.server");
+    return dismissOwnPaperCard(context.privyUserId, data.wallet, data.id);
+  });

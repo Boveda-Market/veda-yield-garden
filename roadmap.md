@@ -1,3 +1,9 @@
+## Piso móvil y tarjetas de análisis
+- [x] Piso +20%→+10%, +40%→80% del máximo en nuevas pruebas; preservar perfiles anteriores y reentradas controladas.
+- [x] Bitácora en tarjeta; resultados plegados persistentes hasta Cerrar, sin borrar análisis, con paginación.
+- [x] 66 pruebas aprobadas; tarjetas ES/EN en celular/escritorio y Día/Noche comprobadas con datos de ejemplo; compilación correcta. La revisión señaló v6 por un manifiesto antiguo; el registro actual de ejecuciones confirma v7 publicada con un run abierto, conservada según la guía.
+- [ ] Activación: requiere publicación; mantiene 15 min, 96 arranques al día y consultas de seguimiento que consumen Lovable Cloud.
+
 ## Reentradas y prueba de 4 horas
 - [x] BTC, reentrada tras meta al lado opuesto, espera 60 s, hasta 3 intentos en 15 min y 4 h; 5 min conserva una entrada.
 - [x] Guardado, seguimiento prolongado, estadísticas por duración y versión publicada v6 conservada.

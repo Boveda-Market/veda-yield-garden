@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PredictPaperActive } from "@/components/predict-paper-active";
 import type { LiveRound } from "@/lib/predict";
@@ -38,6 +38,21 @@ describe("seguimiento visual de pruebas automáticas", () => {
     act(() => vi.advanceTimersByTime(1000));
     expect(screen.getByText("2:59")).toBeTruthy();
     view.rerender(<PredictPaperActive plays={[{ ...play, state: "take" }]} rounds={[round]} fresh />);
-    expect(screen.queryByRole("article")).toBeNull();
+    expect(screen.queryByRole("article", { name: "Prueba automática en curso" })).toBeNull();
+    const finished = screen.getByRole("article", { name: "Prueba automática terminada" });
+    expect(finished.querySelector("details")?.open).toBe(false);
+  });
+  it("keeps a closed result folded across rerenders and dismisses only on request", () => {
+    const hide = vi.fn();
+    const p = { ...play, state: "trail", valueMicro: "7000000", peakMicro: "9000000", floorMicro: "8200000", events: [{ at: now, kind: "raise" as const, valueMicro: "9000000", peakMicro: "9000000", floorMicro: "8200000" }] };
+    const view = render(<PredictPaperActive plays={[p]} onDismiss={hide} />);
+    const card = screen.getByRole("article", { name: "Prueba automática terminada" });
+    expect(card.textContent).toContain("+$1.53");
+    expect(card.querySelector("details")?.open).toBe(false);
+    view.rerender(<PredictPaperActive plays={[p]} onDismiss={hide} />);
+    expect(screen.getByRole("article", { name: "Prueba automática terminada" })).toBeTruthy();
+    expect(hide).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar tarjeta" }));
+    expect(hide).toHaveBeenCalledWith(p.id);
   });
 });
