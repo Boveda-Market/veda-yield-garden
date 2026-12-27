@@ -1,23 +1,23 @@
 /**
- * Automatic «Prueba sin dinero»: the server opens the same pretend plays on real Bitcoin rounds while the app is
+ * Automatic «Prueba sin dinero»: the server opens the same pretend plays on real BTC/ETH/SOL rounds while the app is
  * closed, to collect strategy data. Nothing here quotes, signs or touches a balance; the budget is pretend too.
  */
 import { canPlayRound, type LiveRound, type PredictSide } from "@/lib/predict";
 import { paperOpen, paperPrice, paperStep, type PaperPlay } from "@/lib/predict-paper";
 
 /**
- * Bitcoin only, 15 minute rounds, $5, one entry per round on the side that is losing between 28% and 35%, with
+ * BTC, ETH and SOL, 15 minute rounds, $5, one entry per round on the side that is losing between 28% and 35%, with
  * 4 to 12 minutes left; cash out at +40%. Estimated venue cost: 4.7% of the stake on entry and again on a sale.
  */
 export const PAPER_AUTO = {
-  asset: "BTC", windows: ["15m"] as readonly string[], costMicro: 5_000_000n, minPrice: 0.28, maxPrice: 0.35, pollMs: 10_000,
-  minLeftMs: 240_000, maxLeftMs: 720_000, takeBps: 14_000, profile: "swing15-v3", feeSideBps: 470n,
+  assets: ["BTC", "ETH", "SOL"] as readonly string[], windows: ["15m"] as readonly string[], costMicro: 5_000_000n, minPrice: 0.28, maxPrice: 0.35, pollMs: 10_000,
+  minLeftMs: 240_000, maxLeftMs: 720_000, takeBps: 14_000, profile: "swing15-v4", feeSideBps: 470n,
   budgetMicro: 100_000_000n, minBudgetMicro: 5_000_000n, maxBudgetMicro: 10_000_000_000n,
 } as const;
 
 /** The side to enter on this round right now, or null. Never the favourite, and only inside the entry window. */
 export function paperAutoEntry(round: LiveRound, now: number): PredictSide | null {
-  if (round.asset !== PAPER_AUTO.asset || !PAPER_AUTO.windows.includes(round.window) || !canPlayRound(round)) return null;
+  if (!PAPER_AUTO.assets.includes(round.asset) || !PAPER_AUTO.windows.includes(round.window) || !canPlayRound(round)) return null;
   const up = round.upPrice!, down = round.downPrice!;
   if (up === down) return null;
   const side: PredictSide = up < down ? "up" : "down";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PAPER_AUTO, PAPER_AUTO_ENTRY_MICRO, paperAutoBudget, paperAutoEntry, paperAutoTick } from "@/lib/predict-paper-auto";
-import { paperAutoTick as v2Tick } from "@/lib/predict-paper-auto-v2";
+import { paperAutoTick as v3Tick } from "@/lib/predict-paper-auto-v3";
 import { paperSavePlay } from "@/lib/predict-paper-save";
 import type { LiveRound } from "@/lib/predict";
 
@@ -20,9 +20,12 @@ describe("prueba sin dinero automática", () => {
     expect(paperAutoEntry(round(0.36), T)).toBeNull();
     expect(paperAutoEntry(round(0.5), T)).toBeNull();
   });
-  it("plays Bitcoin in 15 minute rounds only, with 4 to 12 minutes left", () => {
+  it("plays BTC, ETH and SOL in 15 minute rounds only, with 4 to 12 minutes left", () => {
     expect(paperAutoEntry(round(0.3, { window: "5m", closeTime: T0 / 1000 + 300 }), T0)).toBeNull();
-    expect(paperAutoEntry(round(0.3, { asset: "ETH" }), T)).toBeNull();
+    for (const asset of ["BTC", "ETH", "SOL"] as const) {
+      expect(paperAutoEntry(round(0.3, { asset }), T)).toBe("up");
+      expect(paperAutoEntry(round(0.3, { asset, window: "5m", closeTime: T0 / 1000 + 300 }), T0)).toBeNull();
+    }
     expect(paperAutoEntry(round(0.3, { window: "4h", closeTime: T0 / 1000 + 14400 }), T)).toBeNull();
     // 15 and 12:01 minutes left: too early. 12:00 and 4:00: inside. 3:59: too late.
     expect(paperAutoEntry(round(0.3), T0)).toBeNull();
@@ -73,13 +76,27 @@ describe("prueba sin dinero automática", () => {
     expect(idle.saves).toHaveLength(1);
     expect(idle.saves[0]).toMatchObject({ final: true, play: { done: { kind: "ended" } } });
   });
-  it("keeps tests opened by the previous version on their own +30% target and does not add an entry to their round", () => {
-    const legacy = v2Tick([], [round(0.3)], T, true).plays;
-    expect(legacy[0]!.takeBps).toBeUndefined();
-    const closed = paperAutoTick(legacy, [round(0.4)], T + 20_000, true, PLENTY);
+  it("keeps tests opened by the previous version on their own +40% target and does not add an entry to their round", () => {
+    const legacy = v3Tick([], [round(0.3)], T, true, PLENTY).plays;
+    expect(legacy[0]!.takeBps).toBe(14_000);
+    expect(legacy[0]!.profile).toBe("swing15-v3");
+    const closed = paperAutoTick(legacy, [round(0.43)], T + 20_000, true, PLENTY);
     expect(closed.plays).toHaveLength(1);
     expect(closed.plays[0]!.done).toMatchObject({ kind: "take" });
     expect(paperAutoTick(closed.plays, [round(0.3)], T + 60_000, true, PLENTY).plays).toHaveLength(1);
+  });
+  it("opens independent $5 plays for all three coins without exceeding their shared budget or re-entering a round", () => {
+    const rounds = (["BTC", "ETH", "SOL"] as const).map((asset) => round(0.3, { asset, marketId: `POLY-${asset}`, downMarketId: `POLY-${asset}-DOWN` }));
+    const first = paperAutoTick([], rounds, T, true, PLENTY);
+    expect(first.plays.map((p) => p.asset)).toEqual(["BTC", "ETH", "SOL"]);
+    expect(first.plays.every((p) => p.costMicro === "5000000" && p.profile === "swing15-v4")).toBe(true);
+    expect(new Set(first.plays.map((p) => p.id)).size).toBe(3);
+    expect(paperAutoBudget(PLENTY, { plays: 0, sales: 0, pnlMicro: 0n }, 3).availableMicro).toBe(84_295_000n);
+    expect(paperAutoTick([], rounds, T, true, 2n * PAPER_AUTO_ENTRY_MICRO).plays).toHaveLength(2);
+    const closed = paperAutoTick(first.plays, rounds.map((r) => ({ ...r, upPrice: 0.43, downPrice: 0.57 })), T + 20_000, true, PLENTY);
+    expect(closed.saves.map((s) => s.play.asset)).toEqual(["BTC", "ETH", "SOL"]);
+    expect(closed.saves.every((s) => paperSavePlay(s.play)?.asset === s.play.asset)).toBe(true);
+    expect(paperAutoTick(closed.plays, rounds, T + 40_000, true, PLENTY).plays).toHaveLength(3);
   });
   it("charges $0.235 on entry and again on a sale, and counts a round that simply ended with its entry cost only", () => {
     // $100, 10 plays of which 8 sold, plays lost $20 in total: 18 fee sides = $4.23.

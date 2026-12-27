@@ -1,3 +1,8 @@
+## Ampliar prueba automática a ETH y SOL
+- [x] BTC, ETH y SOL 15 min con las mismas reglas y presupuesto compartido; ejecución publicada v3 conservada.
+- [x] Moneda identificada en tarjetas activas e historial ES/EN; 32 pruebas aprobadas y ocho vistas de tarjetas en celular/escritorio y Día/Noche comprobadas, con datos simulados. Revisión sin hallazgos críticos o altos.
+- [ ] Activación ampliada: espera publicación.
+
 ## Nueva tanda de la prueba automática sin dinero
 - [x] Solo Bitcoin 15 min, entrada 28%–35% con 4–12 min restantes, meta +40% / límite −35%, una jugada por ronda; prueba manual sin cambios.
 - [x] Presupuesto simulado de $100 editable con reinicio, comisiones estimadas descontadas, pausa al agotarse y aviso único por Telegram.

@@ -3,7 +3,7 @@ import { TokenIcon } from "@/components/token-icon";
 import { useT } from "@/lib/i18n";
 
 type ActivePaper = {
-  id: string; window: string; side: "up" | "down"; entryPrice: number;
+  id: string; asset: string; window: string; side: "up" | "down"; entryPrice: number;
   costMicro: string; valueMicro: string; state: string;
 };
 
@@ -19,7 +19,7 @@ export function PredictPaperActive({ plays }: { plays: readonly ActivePaper[] })
     return <article key={p.id} aria-label={t("Prueba automática en curso")} className="rounded-lg border border-border bg-card p-4">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
         <div className="min-w-0">
-          <h4 className="flex items-center gap-2 font-display text-lg font-semibold"><TokenIcon symbol="BTC" size={22} />BTC
+          <h4 className="flex items-center gap-2 font-display text-lg font-semibold"><TokenIcon symbol={p.asset} size={22} />{p.asset}
             <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-bold ${up ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}><Icon size={14} aria-hidden />{t(up ? "Sube" : "Baja")}</span>
           </h4>
           <p className="mt-1 text-xs text-muted-foreground">{p.window === "15m" ? "15 min" : "5 min"} · {t("Entrada")} {Math.round(p.entryPrice * 100)}%</p>

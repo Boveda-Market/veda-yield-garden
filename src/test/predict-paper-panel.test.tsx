@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-const mock = vi.hoisted(() => ({ email: "packratagent@gmail.com", sign: vi.fn(), send: vi.fn(), save: vi.fn(), setAuto: vi.fn(), resetAuto: vi.fn(), setBudget: vi.fn(), auto: null as null | { enabled: boolean; closes: number; pnlMicro: string; budget: { budgetMicro: string; balanceMicro: string; feesMicro: string; pnlMicro: string; plays: number; paused: boolean }; plays: { id: string; window: string; side: "up" | "down"; entryPrice: number; costMicro: string; valueMicro: string; state: string; at: number }[] } }));
+const mock = vi.hoisted(() => ({ email: "packratagent@gmail.com", sign: vi.fn(), send: vi.fn(), save: vi.fn(), setAuto: vi.fn(), resetAuto: vi.fn(), setBudget: vi.fn(), auto: null as null | { enabled: boolean; closes: number; pnlMicro: string; budget: { budgetMicro: string; balanceMicro: string; feesMicro: string; pnlMicro: string; plays: number; paused: boolean }; plays: { id: string; asset: string; window: string; side: "up" | "down"; entryPrice: number; costMicro: string; valueMicro: string; state: string; at: number }[] } }));
 vi.mock("@/hooks/use-paper-auto", () => ({ usePaperAuto: (wallet: string | null) => ({ state: wallet ? mock.auto : null, failed: false, busy: false, setEnabled: mock.setAuto, reset: mock.resetAuto, funding: false, setBudget: mock.setBudget }) }));
 vi.mock("@tanstack/react-start", async (orig) => ({ ...(await orig<object>()), useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/predict-paper.functions", () => ({ savePaperPlay: mock.save }));
@@ -16,8 +16,21 @@ beforeEach(() => { localStorage.clear(); mock.email = "packratagent@gmail.com"; 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe("tarjeta Prueba sin dinero", () => {
+  it("keeps each coin's active card separate and removes only the closed test", () => {
+    mock.auto!.plays = ["BTC", "ETH", "SOL"].map((asset) => ({ id: `auto:${asset}`, asset, window: "15m", side: "up" as const, entryPrice: 0.3, costMicro: "5000000", valueMicro: "6000000", state: "open", at: T0 }));
+    const view = render(<PredictPaper rounds={[round(0.2)]} round={round(0.2)} fresh />);
+    expect(screen.getAllByRole("article", { name: "Prueba automática en curso" })).toHaveLength(3);
+    mock.auto!.plays = mock.auto!.plays.map((p) => p.asset === "ETH" ? { ...p, state: "take" } : p);
+    view.rerender(<PredictPaper rounds={[round(0.2)]} round={round(0.2)} fresh />);
+    const active = screen.getAllByRole("article", { name: "Prueba automática en curso" });
+    expect(active).toHaveLength(2);
+    expect(active.map((card) => card.textContent).join(" ")).not.toContain("ETH");
+    expect(screen.getByRole("list", { name: "Pruebas automáticas recientes" }).textContent).toContain("ETH · 15 min · Sube · 30% · Meta alcanzada");
+    expect(mock.sign).not.toHaveBeenCalled();
+    expect(mock.send).not.toHaveBeenCalled();
+  });
   it("shows an automatic active card and removes it on close without losing the history", () => {
-    const p = { id: "auto:POLY-9:down:1", window: "15m", side: "down" as const, entryPrice: 0.3, costMicro: "5000000", valueMicro: "6000000", state: "open", at: T0 };
+    const p = { id: "auto:POLY-9:down:1", asset: "BTC", window: "15m", side: "down" as const, entryPrice: 0.3, costMicro: "5000000", valueMicro: "6000000", state: "open", at: T0 };
     mock.auto!.plays = [p];
     const view = render(<PredictPaper rounds={[round(0.2)]} round={round(0.2)} fresh />);
     const card = screen.getByRole("article", { name: "Prueba automática en curso" });
@@ -124,7 +137,7 @@ describe("tarjeta Prueba sin dinero", () => {
     expect(mock.save).toHaveBeenCalledTimes(2);
   });
   it("switches the automatic test on without signing, and adds its closes to the accumulated result", () => {
-    mock.auto = { enabled: false, closes: 2, pnlMicro: "-250000", budget: { budgetMicro: "100000000", balanceMicro: "100000000", feesMicro: "0", pnlMicro: "0", plays: 0, paused: false }, plays: [{ id: "auto:POLY-9:down", window: "15m", side: "down", entryPrice: 0.28, costMicro: "5000000", valueMicro: "6500000", state: "take", at: T0 }] };
+    mock.auto = { enabled: false, closes: 2, pnlMicro: "-250000", budget: { budgetMicro: "100000000", balanceMicro: "100000000", feesMicro: "0", pnlMicro: "0", plays: 0, paused: false }, plays: [{ id: "auto:POLY-9:down", asset: "BTC", window: "15m", side: "down", entryPrice: 0.28, costMicro: "5000000", valueMicro: "6500000", state: "take", at: T0 }] };
     render(<PredictPaper rounds={[round(0.2)]} round={round(0.2)} fresh />);
     const sw = screen.getByRole("switch", { name: "Pruebas automáticas" });
     expect(sw.getAttribute("aria-checked")).toBe("false");
