@@ -2,6 +2,8 @@ import { PAPER_AUTO, paperAutoBudget, paperAutoTick, type PaperBudgetTotals } fr
 import type { PaperPlay } from "@/lib/predict-paper";
 
 const WATCH_MS = 55_000, GIVE_UP_MS = 3_600_000;
+/** One run covers about 14 of the 15 minutes between starts, so it has ended before the next start (an open run skips it). */
+const RUN_MS = 840_000, BLOCKS = 16;
 type Account = { id: string; wallet: string; enabled: boolean; plays: PaperPlay[]; dirty: boolean; budgetMicro: bigint; resetAt: string; alerted: boolean; totals: PaperBudgetTotals | null };
 const isPlay = (p: unknown): p is PaperPlay => !!p && typeof p === "object" && typeof (p as PaperPlay).id === "string" && Array.isArray((p as PaperPlay).events);
 const usd = (micro: bigint) => `${micro < 0n ? "−" : ""}$${(Number(micro < 0n ? -micro : micro) / 1e6).toFixed(2)}`;
@@ -10,8 +12,9 @@ const usd = (micro: bigint) => `${micro < 0n ? "−" : ""}$${(Number(micro < 0n 
  * Watches the real rounds for about a minute for every account with the automatic test on (or with a test still
  * open), reading the odds every 10 s. Pretend plays and a pretend budget only: it never quotes, signs, sends or
  * reads a balance. Entries stop when the pretend budget runs out, with one Telegram notice per budget.
+ * `until` is the run's deadline: a block watches for at most the time left, and past it makes a single pass.
  */
-export async function watchPaperAuto(): Promise<{ accounts: number; opened: number; closed: number }> {
+export async function watchPaperAuto(until: number): Promise<{ accounts: number; opened: number; closed: number }> {
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const { listRounds } = await import("@/lib/predict.server");
   const { writePaperRow } = await import("@/lib/predict-paper.server");
@@ -52,6 +55,7 @@ export async function watchPaperAuto(): Promise<{ accounts: number; opened: numb
     if (!(await userAlert(a.id, html, "predict"))) await treasuryAlert(html).catch(() => undefined);
   };
   for (const a of accounts) { await refresh(a); await notifyExhausted(a); }
+  const watchMs = Math.min(WATCH_MS, until - Date.now());
   const start = Date.now();
   for (;;) {
     const rounds = await listRounds().catch(() => null);
@@ -73,9 +77,19 @@ export async function watchPaperAuto(): Promise<{ accounts: number; opened: numb
       if (tick.changed || drop.size > 0) await store(a);
       if (tick.saves.length > 0 || !a.totals) { await refresh(a); await notifyExhausted(a); }
     }
-    if (Date.now() - start >= WATCH_MS) break;
+    if (Date.now() - start >= watchMs) break;
     await new Promise((r) => setTimeout(r, PAPER_AUTO.pollMs));
   }
   for (const a of accounts) if (a.dirty) await store(a);
   return { accounts: accounts.length, opened, closed };
+}
+
+/**
+ * First block of a run: fixes the run's deadline and, when an account needs watching, the blocks that follow it.
+ * With nobody to watch the run ends here.
+ */
+export async function startPaperAutoWatch(): Promise<{ accounts: number; until: number; blocks: { id: string }[] }> {
+  const until = Date.now() + RUN_MS;
+  const { accounts } = await watchPaperAuto(until);
+  return { accounts, until, blocks: accounts > 0 ? Array.from({ length: BLOCKS - 1 }, (_, i) => ({ id: String(i + 2) })) : [] };
 }

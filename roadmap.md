@@ -835,3 +835,8 @@
 - [x] Permitir entradas sucesivas de $5 en la misma ronda, desde una nueva lectura tras el cierre; guardar cada resultado con identidad separada.
 - [x] 27 pruebas aprobadas: reentradas, identidades separadas, PnL, compatibilidad v1 y modo manual; compilación correcta.
 - [ ] Publicar v2 para activar las reentradas y observarlas en la cuenta de prueba.
+
+## Arranque cada 15 minutos de la prueba automática
+- [x] La tarea automática arranca cada 15 min (96 al día en vez de 288) y vigila unos 14 min seguidos en bloques de ~55 s, leyendo cada 10 s.
+- [x] Cada bloque se reintenta solo hasta 3 veces más si falla; las pruebas guardadas se retoman en el siguiente arranque.
+- [ ] Publicar para activar el horario nuevo.

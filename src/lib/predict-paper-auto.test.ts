@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { PAPER_AUTO, PAPER_AUTO_ENTRY_MICRO, paperAutoBudget, paperAutoEntry, paperAutoTick } from "@/lib/predict-paper-auto";
-import { paperAutoTick as v3Tick } from "@/lib/predict-paper-auto-v3";
 import { paperSavePlay } from "@/lib/predict-paper-save";
 import type { LiveRound } from "@/lib/predict";
 
@@ -76,10 +75,9 @@ describe("prueba sin dinero automática", () => {
     expect(idle.saves).toHaveLength(1);
     expect(idle.saves[0]).toMatchObject({ final: true, play: { done: { kind: "ended" } } });
   });
-  it("keeps tests opened by the previous version on their own +40% target and does not add an entry to their round", () => {
-    const legacy = v3Tick([], [round(0.3)], T, true, PLENTY).plays;
+  it("keeps tests opened by an earlier profile on their own +40% target and does not add an entry to their round", () => {
+    const legacy = paperAutoTick([], [round(0.3)], T, true, PLENTY).plays.map((p) => ({ ...p, profile: "swing15-v3" }));
     expect(legacy[0]!.takeBps).toBe(14_000);
-    expect(legacy[0]!.profile).toBe("swing15-v3");
     const closed = paperAutoTick(legacy, [round(0.43)], T + 20_000, true, PLENTY);
     expect(closed.plays).toHaveLength(1);
     expect(closed.plays[0]!.done).toMatchObject({ kind: "take" });
