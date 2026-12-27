@@ -1,3 +1,7 @@
+## Cierre automático de la prueba sin dinero
+- [x] Cerrar al dispararse ganancia protegida o límite de pérdida, también bajo el nivel; conservar desglose hasta Borrar, sin cambiar protección real.
+- [x] 23 pruebas y cuatro vistas ES/EN de celular/escritorio: cierres, acumulado, persistencia al recargar y borrado manual comprobados; compilación correcta. Sin dinero ni firmas reales.
+
 ## Avisos de cierre automático
 - [x] Guardar motivo y venta estimada en avisos privados de la cuenta; campanita con lectura y borrado.
 - [x] 24 pruebas aprobadas y cuatro vistas ES/EN en celular/escritorio con avisos simulados; motivos, resultados, lectura, borrado y aislamiento comprobados. Sin jugadas ni firmas reales.

@@ -61,22 +61,25 @@ describe("prueba sin dinero de Doble o Nada", () => {
     expect(p.done).toBeUndefined();
     expect(kinds(p)).toEqual(["start"]);
   });
-  it("protects 60% of the highest profit from +20% and holds while the offer is under that floor", () => {
+  it("keeps running when protection activates, then closes on a trigger below the floor", () => {
     let p = paperStep(open(), 0.28, T0 + 30_000); // $7.00 → floor $6.20
     expect(p.shielded).toBe(true);
+    expect(p.done).toBeUndefined();
     expect(p.events.at(-1)).toMatchObject({ kind: "shield", floorMicro: "6200000" });
-    p = paperStep(p, 0.244, T0 + 40_000); // $6.10, under the floor: the real close would not sign
-    expect(p.done).toBeUndefined();
-    expect(p.events.at(-1)).toMatchObject({ kind: "held", rule: "trail", valueMicro: "6100000" });
-    p = paperStep(p, 0.248, T0 + 51_000); // back at $6.20 after the 10 s retry
-    expect(p.done).toMatchObject({ kind: "trail", valueMicro: "6200000" });
+    p = paperStep(p, 0.244, T0 + 40_000); // $6.10, below the $6.20 floor
+    expect(p.done).toMatchObject({ kind: "trail", valueMicro: "6100000" });
+    expect(p.events.at(-1)).toMatchObject({ kind: "closed", rule: "trail", valueMicro: "6100000" });
+    expect(paperStep(p, 0.4, T0 + 51_000)).toBe(p);
   });
-  it("stops at −35% only when the offer still pays that limit", () => {
-    let p = paperStep(open(), 0.12, T0 + 30_000); // $3.00 < $3.25
-    expect(p.done).toBeUndefined();
-    expect(p.events.at(-1)).toMatchObject({ kind: "held", rule: "stop" });
-    p = paperStep(p, 0.13, T0 + 41_000); // exactly $3.25
-    expect(p.done).toMatchObject({ kind: "stop", valueMicro: "3250000" });
+  it("closes a loss trigger at its observed value even below −35%", () => {
+    const p = paperStep(open(), 0.12, T0 + 30_000); // $3.00 < $3.25
+    expect(p.done).toMatchObject({ kind: "stop", valueMicro: "3000000" });
+    expect(p.events.at(-1)).toMatchObject({ kind: "closed", rule: "stop", valueMicro: "3000000" });
+    expect(paperStep(p, 0.13, T0 + 41_000)).toBe(p);
+  });
+  it("closes an older held test without waiting for its retry lock", () => {
+    const p = { ...paperStep(open(), 0.28, T0 + 30_000), holding: true, retryAt: T0 + 90_000 };
+    expect(paperStep(p, 0.244, T0 + 40_000)).toMatchObject({ holding: false, retryAt: 0, done: { kind: "trail", valueMicro: "6100000" } });
   });
   it("pauses in the last 30 s and ends with the round without a simulated close", () => {
     let p = paperStep(open(), 0.1, T0 + 275_000);

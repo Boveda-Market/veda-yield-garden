@@ -51,4 +51,24 @@ describe("tarjeta Prueba sin dinero", () => {
     expect(screen.queryByRole("button", { name: /Probar Sube/ })).toBeNull();
     expect(screen.getByText("La prueba usa solo rondas de 5 y 15 minutos.")).toBeTruthy();
   });
+  it("freezes a triggered test, retains its breakdown on remount, and deletes only on request", () => {
+    const view = render(<PredictPaper rounds={[round(0.2)]} round={round(0.2)} fresh />);
+    fireEvent.click(screen.getByRole("button", { name: /Probar Sube/ }));
+    view.rerender(<PredictPaper rounds={[round(0.28)]} round={round(0.28)} fresh />);
+    act(() => { vi.advanceTimersByTime(30_000); });
+    view.rerender(<PredictPaper rounds={[round(0.244)]} round={round(0.244)} fresh />);
+    act(() => { vi.advanceTimersByTime(2_000); });
+    expect(screen.getByText("Cierre simulado por ganancia protegida: $6.10.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Detener y borrar esta prueba" })).toBeNull();
+    view.unmount();
+    render(<PredictPaper rounds={[round(0.4)]} round={round(0.4)} fresh />);
+    act(() => { vi.advanceTimersByTime(20_000); });
+    expect(screen.getByText("Cierre simulado por ganancia protegida: $6.10.")).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Resultado acumulado" }).textContent).toBe("+$1.10");
+    fireEvent.click(screen.getByRole("button", { name: "Borrar esta prueba" }));
+    expect(readPaper("test-wallet")).toHaveLength(0);
+    expect(screen.getByRole("status", { name: "Resultado acumulado" }).textContent).toBe("+$1.10");
+    expect(mock.sign).not.toHaveBeenCalled();
+    expect(mock.send).not.toHaveBeenCalled();
+  });
 });

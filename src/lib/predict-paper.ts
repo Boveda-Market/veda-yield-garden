@@ -1,9 +1,9 @@
 /**
  * «Prueba sin dinero» for Doble o Nada (operator's private test account only): a pretend play that follows a real
- * round's live odds and runs the exact «Protección equilibrada» rules, so limits, timings and triggers can be observed.
+ * round's live odds and shares «Protección equilibrada» triggers; simulated closes occur even below the rule's floor.
  * Nothing here quotes, signs, sends or touches a balance; plays live in the browser and are never shown as real.
  */
-import { GUARD, guardConfirms, guardDecision, guardPauseMs, guardRound, guardTrailFloor } from "@/lib/predict-guard";
+import { GUARD, guardDecision, guardPauseMs, guardRound, guardTrailFloor } from "@/lib/predict-guard";
 import { WINDOW_SECONDS, canPlayRound, displayPredictPrice, type LiveRound, type PredictSide } from "@/lib/predict";
 
 export const PAPER_TEST_EMAILS = ["packratagent@gmail.com"] as const;
@@ -78,15 +78,10 @@ export function paperStep(play: PaperPlay, price: number | null, now: number): P
   }
   if (!play.paused && play.closeTime * 1000 - now <= guardPauseMs(play.seconds)) { next.paused = true; add("pause", value, d.peak, d.floor); }
   if (d.action === "trail" || d.action === "stop") {
-    if (play.retryAt <= now) {
-      // Same check the real close makes before signing: the offer must still pay the rule's level.
-      if (guardConfirms(d.action, cost, value, d.floor)) {
-        add("closed", value, d.peak, d.floor, d.action);
-        return finish({ ...next, holding: false, done: { kind: d.action, valueMicro: value.toString(), at: now } });
-      }
-      next.retryAt = now + GUARD.retryMs;
-      if (!play.holding) { next.holding = true; add("held", value, d.peak, d.floor, d.action); }
-    }
+    // Test-only: freeze at the observed value on a trigger, never invent a sale at the floor.
+    // Real closes still require an executable offer and keep their original floor check.
+    add("closed", value, d.peak, d.floor, d.action);
+    return finish({ ...next, holding: false, retryAt: 0, done: { kind: d.action, valueMicro: value.toString(), at: now } });
   } else if (play.holding) next.holding = false;
   const same = !events.length && next.lastMicro === play.lastMicro && next.peakMicro === play.peakMicro && next.shielded === play.shielded && next.holding === play.holding && next.retryAt === play.retryAt;
   return same ? play : finish(next);

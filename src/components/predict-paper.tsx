@@ -14,7 +14,7 @@ const clock = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000)); ret
 const hour = (at: number) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
 /**
- * Operator's private test: pretend plays on the real live rounds, watched by the real «Protección equilibrada» rules.
+ * Operator's private test: real round triggers freeze the pretend play, without the real executable-offer gate.
  * It never quotes, signs or moves money, and renders nothing for any other account.
  */
 export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRound[]; round: LiveRound | null; fresh: boolean }) {
@@ -70,6 +70,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
       <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t("Solo tu cuenta")}</span>
     </div>
     <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("Jugada ficticia sobre la ronda real en pantalla, vigilada con las reglas de Protección equilibrada. No firma, no mueve dólares y no aparece en tu historial.")}</p>
+    <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("La prueba se cierra al dispararse la regla, incluso bajo el límite. Conserva el desglose hasta que la borres. La protección real mantiene sus condiciones de venta.")}</p>
     <div className="mt-3 rounded-xl bg-muted p-3">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
         <div className="min-w-0">

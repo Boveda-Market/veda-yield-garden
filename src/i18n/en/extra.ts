@@ -2506,6 +2506,7 @@ export const extra: Record<string, string> = {
   "Desde +20%, protege el 60% de tu mayor ganancia, sin meta fija. Límite de pérdida: −35%. Solo con esta pantalla abierta; se pausa en los últimos 30 s de 5 min y 2 min de 15 min. Si la oferta cae por debajo del límite, puede seguir abierta; no garantiza el precio final.": "From +20%, it protects 60% of your highest profit, with no fixed target. Loss limit: −35%. Only while this screen is open; it pauses in the last 30 s of 5 min and 2 min of 15 min. If the bid falls below the limit, the play may remain open; the final price is not guaranteed.",
 
   "Prueba sin dinero": "No-money test",
+  "La prueba se cierra al dispararse la regla, incluso bajo el límite. Conserva el desglose hasta que la borres. La protección real mantiene sus condiciones de venta.": "The test closes when the rule triggers, even below the limit. Its breakdown stays until you delete it. Real protection keeps its sale conditions.",
   "Solo tu cuenta": "Your account only",
   "Jugada ficticia sobre la ronda real en pantalla, vigilada con las reglas de Protección equilibrada. No firma, no mueve dólares y no aparece en tu historial.": "A pretend play on the real round on screen, watched by the Balanced protection rules. It signs nothing, moves no dollars and does not appear in your history.",
   "Monto de prueba": "Test amount",
