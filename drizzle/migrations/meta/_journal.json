@@ -330,6 +330,13 @@
       "when": 1798296994558,
       "tag": "0046_create_consultation_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798343738279,
+      "tag": "0047_predict_auto_close_notices",
+      "breakpoints": true
     }
   ]
 }

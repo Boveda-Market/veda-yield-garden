@@ -784,6 +784,49 @@ export type Database = {
         }
         Relationships: []
       }
+      predict_auto_close_notices: {
+        Row: {
+          cost_micro: string
+          created_at: string
+          dismissed: boolean
+          estimate_micro: string
+          position: string
+          privy_user_id: string
+          reason: string
+          seen: boolean
+          signature: string
+          title: string
+          wallet: string
+        }
+        ComputedFields: never
+        Insert: {
+          cost_micro: string
+          created_at?: string
+          dismissed?: boolean
+          estimate_micro: string
+          position: string
+          privy_user_id: string
+          reason: string
+          seen?: boolean
+          signature: string
+          title: string
+          wallet: string
+        }
+        Update: {
+          cost_micro?: string
+          created_at?: string
+          dismissed?: boolean
+          estimate_micro?: string
+          position?: string
+          privy_user_id?: string
+          reason?: string
+          seen?: boolean
+          signature?: string
+          title?: string
+          wallet?: string
+        }
+        Relationships: []
+      }
       predict_result_alerts: {
         Row: {
           outcome: string

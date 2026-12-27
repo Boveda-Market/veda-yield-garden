@@ -1,14 +1,19 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mock = vi.hoisted(() => ({ email: "packratagent@gmail.com", external: false, prepare: vi.fn(), execute: vi.fn(), sign: vi.fn() }));
 vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ ready: true, authenticated: true, externalWallet: mock.external, security: { email: mock.email }, walletAddress: "test-wallet", signOnly: mock.sign, signAndSend: vi.fn() }) }));
+vi.mock("@/lib/predict-close-notices.functions", () => ({ saveCloseNotice: vi.fn().mockResolvedValue({ success: true }) }));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/predict.functions", () => ({ preparePredictSell: mock.prepare, executePredict: mock.execute }));
-vi.mock("@/lib/wallet-actions", () => ({ buildSwap: vi.fn(), quoteSwap: vi.fn(), readTokenBalance: vi.fn(), JUPUSD_MINT: "x" }));
+vi.mock("@/lib/wallet-actions", () => ({ buildSwap: vi.fn(), quoteSwap: vi.fn(), readTokenBalance: vi.fn().mockResolvedValue(0n), JUPUSD_MINT: "x" }));
 vi.mock("@/lib/notify", () => ({ notify: vi.fn() }));
 vi.mock("@/lib/i18n", () => ({ useT: () => (text: string, v?: Record<string, string>) => text.replace("{v}", v?.["v"] ?? "") }));
 import { PredictGuardControl, PredictGuardRow, usePredictGuard } from "@/components/predict-guard";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { readGuard, writeGuard } from "@/lib/predict-guard";
+import { saveCloseNotice } from "@/lib/predict-close-notices.functions";
+import { notify } from "@/lib/notify";
 import type { PredictPosition } from "@/lib/predict";
 
 const play = (title: string): PredictPosition => ({ pubkey: "pos1", marketId: "POLY-1", title, side: "up", outcome: "Up", contractsMicro: "7000000", costMicro: "5000000", valueMicro: "4900000", payoutMicro: "7000000", pnlMicro: null, closeTime: Math.floor(Date.now() / 1000) + 240, status: "open", result: null });
@@ -16,6 +21,23 @@ beforeEach(() => { localStorage.clear(); mock.email = "packratagent@gmail.com"; 
 afterEach(cleanup);
 
 describe("Protección equilibrada en la tarjeta", () => {
+  it.each(["trail", "stop"] as const)("records and announces the %s trigger immediately after sale submission", async (reason) => {
+    const id = `success-${reason}`;
+    const estimate = reason === "trail" ? "6800000" : "3250000";
+    writeGuard("test-wallet", () => ({ on: true, plays: { [id]: { armedAt: Date.now() - 60_000, shielded: true, peakMicro: reason === "trail" ? "8000000" : "5000000" } } }));
+    mock.prepare.mockResolvedValue({ success: true, estimateMicro: estimate, transaction: "AQ==", context: "{}" });
+    mock.sign.mockResolvedValue(new Uint8Array([1]));
+    mock.execute.mockResolvedValue({ success: true, signature: "sale-signature" });
+    const p = { ...play("Bitcoin Up or Down - 1:15PM-1:20PM ET"), pubkey: id, valueMicro: estimate };
+    const client = new QueryClient();
+    const h = renderHook(() => usePredictGuard(useBovedaSession(), [p], vi.fn()), { wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider> });
+    await waitFor(() => expect(saveCloseNotice).toHaveBeenCalledWith({ data: expect.objectContaining({ reason, signature: "sale-signature", estimateMicro: estimate, costMicro: "5000000" }) }));
+    expect(notify).toHaveBeenCalledWith(reason === "trail" ? "success" : "info", reason === "trail" ? "Ganancia protegida: cierre automático" : "Límite de pérdida: cierre automático", reason === "trail" ? "Recibes aprox. $6.80" : "Recibes aprox. $3.25");
+    expect(readGuard("test-wallet").plays[id]?.done).toBe(reason);
+    await waitFor(() => expect(readGuard("test-wallet").plays[id]?.noticeSaved).toBe(true));
+    h.unmount();
+  });
+
   it("opts in before entry and shares that choice with the open play", () => {
     const { rerender } = render(<PredictGuardControl costMicro="5000000" seconds={300} />);
     const sw = screen.getByRole("switch", { name: "Protección equilibrada" });
@@ -69,7 +91,8 @@ describe("Protección equilibrada en la tarjeta", () => {
     mock.prepare.mockResolvedValue({ success: true, estimateMicro: "6700000", transaction: "unused" });
     const p = { ...play("Bitcoin Up or Down - 1:15PM-1:20PM ET"), valueMicro: "6800000" };
     const refresh = vi.fn();
-    const hook = renderHook(() => usePredictGuard(useBovedaSession(), [p], refresh));
+    const client = new QueryClient();
+    const hook = renderHook(() => usePredictGuard(useBovedaSession(), [p], refresh), { wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider> });
     await waitFor(() => expect(mock.prepare).toHaveBeenCalledTimes(1));
     await act(async () => { await Promise.resolve(); });
     expect(mock.sign).not.toHaveBeenCalled();

@@ -14,7 +14,7 @@ export const GUARD = {
 } as const;
 
 export type GuardAction = "take" | "even" | "stop" | "trail";
-export type GuardPlay = { armedAt: number; shielded: boolean; peakMicro?: string; done?: GuardAction; lockUntil?: number; attempts?: number; soldMicro?: string };
+export type GuardPlay = { armedAt: number; shielded: boolean; peakMicro?: string; done?: GuardAction; lockUntil?: number; attempts?: number; soldMicro?: string; closeNotice?: import("./predict-close-notices").CloseNoticeInput; noticeSaved?: boolean };
 export type GuardState = { on: boolean; plays: Record<string, GuardPlay> };
 
 const pct = (cost: bigint, bps: bigint) => cost * bps / 10_000n;

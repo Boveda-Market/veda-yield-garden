@@ -2538,4 +2538,10 @@ export const extra: Record<string, string> = {
   "Borrar esta prueba": "Delete this test",
   "Detener y borrar esta prueba": "Stop and delete this test",
   "Usa los porcentajes en vivo de la ronda, sin libro de órdenes: una venta real suele pagar un poco menos. Solo avanza con esta pantalla abierta.": "It uses the round's live percentages, without the order book: a real sale usually pays a little less. It only advances while this screen is open.",
+  "Ganancia protegida: cierre automático": "Protected profit: automatic close",
+  "Límite de pérdida: cierre automático": "Loss limit: automatic close",
+  "Monto de la jugada: ${v}": "Play amount: ${v}",
+  "Venta estimada: ${v}": "Estimated sale: ${v}",
+  "Resultado estimado: {v}": "Estimated result: {v}",
+  "Venta enviada automáticamente. El monto final y el cambio a dólares pueden variar.": "Sale submitted automatically. The final amount and conversion to dollars may vary.",
 };

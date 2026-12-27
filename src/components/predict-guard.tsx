@@ -1,4 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { saveCloseNotice } from "@/lib/predict-close-notices.functions";
+import { closeNoticeTitle, type CloseNoticeInput } from "@/lib/predict-close-notices";
 import { ShieldCheck } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useBovedaSession, type BovedaSession } from "@/hooks/use-boveda-session";
@@ -30,7 +34,7 @@ function useGuard(wallet: string | null) { return useSyncExternalStore(subscribe
 // One close at a time per play, across every screen that lists it.
 const working = new Set<string>();
 
-async function autoClose(session: BovedaSession, wallet: string, p: PredictPosition, action: GuardAction, floor: bigint | null): Promise<bigint | null> {
+async function autoClose(session: BovedaSession, wallet: string, p: PredictPosition, action: GuardAction, floor: bigint | null, onSent: (notice: CloseNoticeInput) => void): Promise<bigint | null> {
   const r = await preparePredictSell({ data: { wallet, position: p.pubkey } });
   if (!r.success) throw new Error(r.error);
   const est = r.estimateMicro ? BigInt(r.estimateMicro) : null;
@@ -39,6 +43,7 @@ async function autoClose(session: BovedaSession, wallet: string, p: PredictPosit
   const signed = await session.signOnly!(fromB64(r.transaction));
   const x = await executePredict({ data: { wallet, signed: toB64(signed), context: r.context } });
   if (!x.success) throw new Error(x.error);
+  if (action === "trail" || action === "stop") onSent({ wallet, position: p.pubkey, signature: x.signature, reason: action, title: p.title, costMicro: p.costMicro, estimateMicro: est.toString() });
   annotateRecord(wallet, p.pubkey, { soldMicro: est.toString(), sellSig: x.signature });
   // Same free step as a manual close: pass only what this sale paid to available dollars.
   try {
@@ -55,6 +60,19 @@ export function usePredictGuard(session: BovedaSession, open: readonly PredictPo
   const wallet = session.walletAddress;
   const allowed = canGuard(session);
   const state = useGuard(allowed ? wallet : null);
+  const client = useQueryClient();
+  const save = useServerFn(saveCloseNotice);
+  const { mutate } = useMutation({ mutationFn: (vars: { data: CloseNoticeInput }) => save(vars), retry: 4, retryDelay: 3000, onSuccess: (_r, vars) => {
+    writeGuard(vars.data.wallet, (s) => s.plays[vars.data.position] ? { ...s, plays: { ...s.plays, [vars.data.position]: { ...s.plays[vars.data.position]!, noticeSaved: true } } } : s);
+    void client.invalidateQueries({ queryKey: ["predict-close-notices"] });
+  } });
+  const pendingKey = Object.values(state.plays).filter((p) => p.closeNotice && !p.noticeSaved).map((p) => p.closeNotice!.signature).join("|");
+  useEffect(() => {
+    if (!allowed || !wallet) return;
+    for (const p of Object.values(state.plays)) if (p.closeNotice && !p.noticeSaved) mutate({ data: p.closeNotice });
+  // Retries are managed by the mutation, not the 3-second trading tick.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allowed, wallet, pendingKey, mutate]);
   const active = allowed && state.on && open.length > 0;
   const [tick, setTick] = useState(0);
   const seen = open.map((p) => `${p.pubkey}:${p.valueMicro}:${p.status}`).join("|");
@@ -77,10 +95,12 @@ export function usePredictGuard(session: BovedaSession, open: readonly PredictPo
       working.add(p.pubkey);
       // The lock is stored before any request so a second tab or screen cannot send the same close.
       patch({ lockUntil: now + 45_000 });
-      void autoClose(session, wallet, p, action, d.floor).then((sold) => {
+      void autoClose(session, wallet, p, action, d.floor, (notice) => {
+        patch({ done: action, soldMicro: notice.estimateMicro, closeNotice: notice });
+        notify(action === "stop" ? "info" : "success", t(closeNoticeTitle(notice.reason)), t("Recibes aprox. ${v}", { v: usd(BigInt(notice.estimateMicro)) }));
+      }).then((sold) => {
         if (sold === null) { patch({ lockUntil: Date.now() + GUARD.retryMs }); return; }
         patch({ done: action, soldMicro: sold.toString() });
-        notify("success", t(action === "trail" ? "Ganancia protegida: jugada cerrada" : "Límite de pérdida: jugada cerrada"), t("Recibes aprox. ${v}", { v: usd(sold) }));
         setTimeout(() => void refresh(), 3000);
       }).catch(() => {
         const attempts = (readGuard(wallet).plays[p.pubkey]?.attempts ?? 0) + 1;

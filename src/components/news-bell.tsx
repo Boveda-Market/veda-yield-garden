@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bell, X } from "lucide-react";
+import { useCloseNotices } from "@/hooks/use-close-notices";
+import { closeNoticeTitle } from "@/lib/predict-close-notices";
 import { useT } from "@/lib/i18n";
 import { roundWindowText } from "@/components/predict-position-card";
 import { assetOfTitle } from "@/lib/predict";
@@ -75,6 +77,7 @@ function AnnouncementCard({ a, primary, onDismiss, onNavigate }: { a: Announceme
 /** Announcement history, shared by the bell dialog and the Notifications section. Dismissals stay in this browser; new announcements still appear. */
 export function NewsList({ onNavigate, predict = [], refunds = [], ranges = [], autopilot = null }: { onNavigate?: () => void; predict?: PredictAlert[]; refunds?: RefundAlert[]; ranges?: RangeAlert[]; autopilot?: ReturnType<typeof autopilotNotice> }) {
   const t = useT();
+  const closes = useCloseNotices();
   const [dismissed, setDismissed] = useState<string[]>([]);
   const [showAll, setShowAll] = useState(false);
   useEffect(() => {
@@ -99,6 +102,14 @@ export function NewsList({ onNavigate, predict = [], refunds = [], ranges = [], 
       <button type="button" onClick={() => setShowAll(false)} className="text-xs font-medium text-muted-foreground hover:text-foreground">{t("Ocultar historial")}</button>
     </div>}
     <ul className="space-y-3">
+      {closes.notices.map((n) => <NoticeCard key={n.signature} tone={n.reason === "trail" ? "win" : "urgent"} icon={n.reason === "trail" ? "🛡️" : "📉"} label={t("Doble o Nada")} date={n.created_at.slice(0, 10)} title={t(closeNoticeTitle(n.reason))} onDismiss={() => closes.dismiss(n.signature)}>
+        <p className="mt-2 text-xs text-muted-foreground">{n.title}</p>
+        <p className="mt-2 text-sm">{t("Monto de la jugada: ${v}", { v: (Number(n.cost_micro) / 1e6).toFixed(2) })}</p>
+        <p className="text-sm font-semibold">{t("Venta estimada: ${v}", { v: (Number(n.estimate_micro) / 1e6).toFixed(2) })}</p>
+        <p className={`text-sm font-semibold ${BigInt(n.estimate_micro) >= BigInt(n.cost_micro) ? "text-success" : "text-destructive"}`}>{t("Resultado estimado: {v}", { v: `${BigInt(n.estimate_micro) >= BigInt(n.cost_micro) ? "+" : "−"}$${(Math.abs(Number(n.estimate_micro) - Number(n.cost_micro)) / 1e6).toFixed(2)}` })}</p>
+        <p className="mt-2 text-xs text-muted-foreground">{t("Venta enviada automáticamente. El monto final y el cambio a dólares pueden variar.")}</p>
+        <Link to="/wallet" onClick={onNavigate} className={ctaClass(false)}>{t("Ir a Mi Billetera")} →</Link>
+      </NoticeCard>)}
       {ranges.map((a) => <NoticeCard key={a.id} tone="urgent" icon="🚨" label={t("Bóvedas")} title={t("Bóveda {v} sin generar", { v: coinLabel(a.p.symbol, a.p.symbol) })}>
         <p className="mt-2 text-sm text-muted-foreground">{t("Lleva más de 10 minutos sin generar ganancias. Tu dinero sigue seguro; vuelve a centrarla cuando quieras.")}</p>
         <Link to="/wallet" search={{ rebalance: a.p.address }} onClick={onNavigate} className={ctaClass(true)}>🎯 {t("Rebalancear ahora")}</Link>
@@ -117,7 +128,7 @@ export function NewsList({ onNavigate, predict = [], refunds = [], ranges = [], 
         <p className="mt-1 text-sm text-muted-foreground">{a.outcome === "won" ? t("Tu premio de ${v} está listo para reclamar.", { v: (Number(a.p.payoutMicro) / 1e6).toFixed(2) }) : t("La ronda terminó en tu contra. Invertiste ${v}.", { v: (Number(a.p.costMicro) / 1e6).toFixed(2) })}</p>
         {a.outcome === "won" && <Link to="/portfolio" onClick={onNavigate} className={ctaClass(true)}>🏆 {t("Reclamar premio")}</Link>}
       </NoticeCard>)}
-      {items.length === 0 && personal.length === 0 && refunded.length === 0 && ranges.length === 0 && !(autopilot && !dismissed.includes(autopilot.id)) && <li className="rounded-2xl border border-dashed border-border p-5 text-center text-sm text-muted-foreground">
+      {closes.notices.length === 0 && items.length === 0 && personal.length === 0 && refunded.length === 0 && ranges.length === 0 && !(autopilot && !dismissed.includes(autopilot.id)) && <li className="rounded-2xl border border-dashed border-border p-5 text-center text-sm text-muted-foreground">
         <span aria-hidden className="mb-1 block text-2xl">🔔</span>
         {ANNOUNCEMENTS.length === 0 ? t("No hay novedades por ahora.") : t("No tienes notificaciones pendientes.")}
         {ANNOUNCEMENTS.length > 0 && <button type="button" onClick={() => setShowAll(true)} className="mt-2 block w-full text-xs font-medium text-primary">{t("Ver historial completo")}</button>}
@@ -134,6 +145,7 @@ export function NewsBell() {
   const [open, setOpen] = useState(false);
   const [unread, setUnread] = useState(false);
   const predict = usePredictAlerts();
+  const closes = useCloseNotices();
   const ranges: RangeAlert[] = []; // no manual-rebalance notices: Autopilot re-centres and reports when done
   const [seenRanges, setSeenRanges] = useState<string[]>([]);
   const rangeUnread = ranges.some((a) => !seenRanges.includes(a.id));
@@ -145,14 +157,14 @@ export function NewsBell() {
     try { setUnread(ANNOUNCEMENTS.length > 0 && localStorage.getItem(SEEN_KEY) !== latestAnnouncementId()); } catch { /* ignore */ }
   }, []);
   const show = () => {
-    setOpen(true); setUnread(false); predict.markSeen(); setSeenRanges(ranges.map((a) => a.id));
+    setOpen(true); setUnread(false); predict.markSeen(); closes.markSeen(); setSeenRanges(ranges.map((a) => a.id));
     if (ap) { setApSeen(ap.id); try { localStorage.setItem(AP_SEEN, ap.id); } catch { /* ignore */ } }
     try { localStorage.setItem(SEEN_KEY, latestAnnouncementId()); } catch { /* ignore */ }
   };
   return <>
     <button type="button" onClick={show} aria-label={t("Novedades")} className="relative grid h-10 w-10 place-items-center rounded-full border border-border bg-card">
       <Bell size={18} />
-      {(unread || predict.unread || rangeUnread || apUnread) && <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-card" />}
+      {(unread || predict.unread || closes.unread || rangeUnread || apUnread) && <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-card" />}
     </button>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-h-[85vh] overflow-y-auto">

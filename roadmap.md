@@ -1,3 +1,7 @@
+## Avisos de cierre automático
+- [x] Guardar motivo y venta estimada en avisos privados de la cuenta; campanita con lectura y borrado.
+- [x] 24 pruebas aprobadas y cuatro vistas ES/EN en celular/escritorio con avisos simulados; motivos, resultados, lectura, borrado y aislamiento comprobados. Sin jugadas ni firmas reales.
+
 ## Protección de rebotes en prueba
 - [x] Sin meta fija; proteger 60% de ganancia máxima desde +20%, límite −35%, dos cuentas y pausas conservadas.
 - [x] Reglas, traducciones y tarjeta ES/EN comprobadas en celular/escritorio con datos simulados; sin firmas reales.

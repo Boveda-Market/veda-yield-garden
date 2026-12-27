@@ -111,3 +111,5 @@
 - Vault exits share exitQuoteNeedsReview (withdrawal.ts) for the re-review tolerance; each builder keeps its own minimum estimate. Combined-deposit v1 records are read by step id (strategyStep, STRATEGY_STEP_ORDER), never by index, so stored records stay readable.
 - Deposit preparation also calls assertAdvancedActivated (trade-guard.server.ts): own-wallet accounts need the key connected and an email linked; never add it to exits, harvests or reads, so funds can always leave.
 - Doble o Nada auto-close (predict-guard.ts, private test gated by GUARD_TEST_EMAILS): browser-only rules; the wallet signs the normal venue early close while a screen using useOpenPredictions is open, and only after the order-book estimate confirms the rule's band, because the venue sale has no price limit. No server signer or Privy policy covers predictions.
+
+- Automatic prediction-close notices persist in a service-only Cloud table; verified session ownership and venue sale signatures gate writes, and quote amounts stay explicitly estimated to avoid claiming a final fill or USDC conversion.
