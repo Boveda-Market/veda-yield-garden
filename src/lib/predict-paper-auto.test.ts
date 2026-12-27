@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { PAPER_AUTO, paperAutoTick } from "./predict-paper-auto";
-import { paperAutoTick as paperAutoTickV8 } from "./predict-paper-auto-v8";
+import { paperAutoTick as paperAutoTickV9 } from "./predict-paper-auto-v9";
 import { paperSwingFloor, paperStep, type PaperPlay } from "./predict-paper";
 import type { LiveRound } from "./predict";
 
 const at = 1_800_000_000_000, money = 100_000_000n;
 const round = (price: number, window: LiveRound["window"] = "15m"): LiveRound => ({ marketId: "POLY-1", downMarketId: "POLY-2", eventId: "e", asset: "BTC", window, openTime: at / 1000 - 120, closeTime: at / 1000 + (window === "4h" ? 7200 : window === "15m" ? 600 : 180), upPrice: price, downPrice: 1 - price, volume: 0 });
-const open = (window: LiveRound["window"] = "15m") => paperAutoTick([], [round(0.25, window === "5m" ? "5m" : window)], at, true, money).plays[0];
+const open = (window: LiveRound["window"] = "15m") => paperAutoTick([], [round(window === "5m" ? 0.25 : 0.3, window)], at, true, money).plays[0];
 const fifteen = () => paperAutoTick([], [round(0.3)], at, true, money).plays[0]!;
-describe("piso de dos escalones de la nueva prueba automática", () => {
+describe("reglas de la prueba automática", () => {
   it("starts at +20% with a +10% floor and retains 80% of peak profit from +40%", () => {
     expect(paperSwingFloor(5_000_000n, 5_999_999n)).toBeNull();
     expect(paperSwingFloor(5_000_000n, 6_000_000n)).toBe(5_500_000n);
@@ -16,7 +16,7 @@ describe("piso de dos escalones de la nueva prueba automática", () => {
     expect(paperSwingFloor(5_000_000n, 7_000_000n)).toBe(6_600_000n);
     expect(paperSwingFloor(5_000_000n, 9_000_000n)).toBe(8_200_000n); // +80% → +64%
   });
-  it.each(["5m", "15m", "4h"] as const)("lets %s winners exceed former targets and freezes only on a floor crossing", (window) => {
+  it.each(["15m", "4h"] as const)("lets %s winners exceed former targets and freezes only on a floor crossing", (window) => {
     const p = paperAutoTick([], [round(0.3, window)], at, true, money).plays[0]!;
     expect(p.protection).toBe("swing-floor-v1");
     let next = paperStep(p, 0.6, at + 10_000); // +100%, no take
@@ -30,13 +30,24 @@ describe("piso de dos escalones de la nueva prueba automática", () => {
     expect(next.done?.valueMicro).toBe("8833332");
     expect(paperStep(next, 0.9, at + 40_000).done).toEqual(next.done);
   });
-  it("activates without closing at +20% and closes at the observed value even if it jumps below the floor", () => {
+  it("uses a narrow 5m entry and a fixed +50% target without a trailing floor", () => {
     const p = open("5m")!;
-    const shield = paperStep(p, 0.3, at + 10_000);
+    expect(p.profile).toBe("swing-btc-v10");
+    expect(p.protection).toBeUndefined();
+    expect(p.takeBps).toBe(15_000);
+    expect(paperAutoTick([], [round(0.27, "5m")], at, true, money).plays).toHaveLength(0);
+    const rising = paperStep(p, 0.3, at + 10_000);
+    expect(rising.done).toBeUndefined();
+    expect(rising.shielded).toBe(false);
+    expect(paperStep(rising, 0.375, at + 20_000).done).toMatchObject({ kind: "take", valueMicro: "7500000" });
+  });
+  it("activates without closing at +20% and closes at the observed value even if it jumps below the floor", () => {
+    const p = open("15m")!;
+    const shield = paperStep(p, 0.37, at + 10_000);
     expect(shield.done).toBeUndefined();
     expect(shield.events.at(-1)).toMatchObject({ kind: "shield", floorMicro: "5500000" });
     const hit = paperStep(shield, 0.26, at + 20_000);
-    expect(hit.done).toMatchObject({ kind: "trail", valueMicro: "5200000" });
+    expect(hit.done).toMatchObject({ kind: "trail", valueMicro: "4333333" });
     // A gap can erase estimated net profit: do not authorize another attempt.
     const gap = { ...hit, window: "15m", profile: PAPER_AUTO.profile };
     expect(paperAutoTick([gap], [round(0.7)], at + 80_000, true, money).plays).toHaveLength(1);
@@ -71,23 +82,23 @@ describe("piso de dos escalones de la nueva prueba automática", () => {
     expect(paperStep(peak, 0.40, at + 20_000).done?.kind).toBe("trail");
   });
   it.each(["5m", "4h"] as const)("keeps the immediate loss stop in %s", (window) => {
-    const p = paperAutoTick([], [round(0.3, window)], at, true, money).plays[0]!;
+    const p = paperAutoTick([], [round(window === "5m" ? 0.25 : 0.3, window)], at, true, money).plays[0]!;
     expect(p.stopLeftMs).toBeUndefined();
-    expect(paperStep(p, 0.18, at + 10_000).done?.kind).toBe("stop");
+    expect(paperStep(p, window === "5m" ? 0.16 : 0.18, at + 10_000).done?.kind).toBe("stop");
   });
-  it("preserves an already-open v8 play through serialization and current automatic ticks", () => {
-    const { stopLeftMs: _stopLeftMs, ...old } = fifteen();
-    const previous = { ...old, profile: "swing-btc-v8" };
-    const tick = paperAutoTick(JSON.parse(JSON.stringify([previous])) as PaperPlay[], [round(0.18)], at + 10_000, true, money);
+  it("preserves an already-open v9 play through serialization and current automatic ticks", () => {
+    const previous = paperAutoTickV9([], [round(0.3)], at, true, money).plays[0]!;
+    const tick = paperAutoTick(JSON.parse(JSON.stringify([previous])) as PaperPlay[], [round(0.18)], at + 360_000, true, money);
     expect(tick.plays[0]?.done?.kind).toBe("stop");
-    expect(tick.saves[0]?.play.profile).toBe("swing-btc-v8");
+    expect(tick.saves[0]?.play.profile).toBe("swing-btc-v9");
     expect(tick.plays).toHaveLength(1);
   });
-  it("keeps the published v8 execution on its original immediate stop", () => {
-    const p = paperAutoTickV8([], [round(0.3)], at, true, money).plays[0]!;
-    expect(p.profile).toBe("swing-btc-v8");
-    expect(p.stopLeftMs).toBeUndefined();
-    expect(paperAutoTickV8([p], [round(0.18)], at + 10_000, true, money).plays[0]?.done?.kind).toBe("stop");
+  it("keeps the published v9 execution on its late stop", () => {
+    const p = paperAutoTickV9([], [round(0.3)], at, true, money).plays[0]!;
+    expect(p.profile).toBe("swing-btc-v9");
+    expect(p.stopLeftMs).toBe(240_000);
+    expect(paperAutoTickV9([p], [round(0.18)], at + 359_999, true, money).plays[0]?.done).toBeUndefined();
+    expect(paperAutoTickV9([p], [round(0.18)], at + 360_000, true, money).plays[0]?.done?.kind).toBe("stop");
   });
   it.each(["15m", "4h"] as const)("reenters %s only after a net-positive protected close, opposite side and 60 seconds, at most three times", (window) => {
     let plays = paperAutoTick([], [round(0.3, window)], at, true, money).plays;
@@ -109,7 +120,7 @@ describe("piso de dos escalones de la nueva prueba automática", () => {
   });
   it("never reenters 5m or changes a previously opened fixed-target position", () => {
     const p = open("5m")!;
-    const closed = { ...p, done: { kind: "trail" as const, valueMicro: "10000000", at } };
+    const closed = { ...p, done: { kind: "take" as const, valueMicro: "10000000", at } };
     expect(paperAutoTick([closed], [round(0.7, "5m")], at + 60_000, true, money).plays).toHaveLength(1);
     const { protection: _protection, stopLeftMs: _stopLeftMs, ...old } = fifteen();
     const legacy = { ...old, profile: "swing-btc-v7" };

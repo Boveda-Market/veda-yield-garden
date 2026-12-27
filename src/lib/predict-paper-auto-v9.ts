@@ -14,7 +14,7 @@ export const PAPER_AUTO = {
     "15m": { minPrice: 0.28, maxPrice: 0.35, minLeftMs: 240_000, maxLeftMs: 720_000, takeBps: 14_000, maxAttempts: 3 },
     "4h": { minPrice: 0.28, maxPrice: 0.35, minLeftMs: 3_840_000, maxLeftMs: 11_520_000, takeBps: 14_000, maxAttempts: 3 },
   } as Readonly<Record<string, PaperAutoRule>>,
-  profile: "swing-btc-v8", reentryWaitMs: 60_000, feeSideBps: 470n,
+  profile: "swing-btc-v9", reentryWaitMs: 60_000, feeSideBps: 470n,
   budgetMicro: 100_000_000n, minBudgetMicro: 5_000_000n, maxBudgetMicro: 10_000_000_000n,
 } as const;
 /** Round lengths the automatic test plays, shortest first. */
@@ -84,7 +84,7 @@ export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly Live
     const last = attempts.reduce<PaperPlay | null>((latest, p) => !latest || p.armedAt > latest.armedAt ? p : latest, null);
     if (last && (attempts.some((p) => p.profile !== PAPER_AUTO.profile) || !last.done || !["take", "trail"].includes(last.done.kind) || BigInt(last.done.valueMicro) - BigInt(last.costMicro) <= paperAutoFee(BigInt(last.costMicro)) * 2n || last.side === side || now - last.done.at < PAPER_AUTO.reentryWaitMs)) continue;
     const p = paperOpen(r, side, PAPER_AUTO.costMicro, now, { automatic: true });
-    if (p) { next.push({ ...p, id: `auto:${r.marketId}:${side}:${attempts.length + 1}`, takeBps: rule.takeBps, protection: "swing-floor-v1", profile: PAPER_AUTO.profile }); available -= PAPER_AUTO_ENTRY_MICRO; changed = true; }
+    if (p) { next.push({ ...p, id: `auto:${r.marketId}:${side}:${attempts.length + 1}`, takeBps: rule.takeBps, protection: "swing-floor-v1", ...(r.window === "15m" ? { stopLeftMs: 240_000 } : {}), profile: PAPER_AUTO.profile }); available -= PAPER_AUTO_ENTRY_MICRO; changed = true; }
   }
   return { plays: next, saves, changed };
 }

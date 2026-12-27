@@ -1,3 +1,8 @@
+## Ajuste de 5 minutos de la prueba automática
+- [x] Nuevas pruebas BTC 5 min: entrada 25%–26.9% con 2–4 min restantes, meta fija +50%, límite −35% y pausa final de 30 s; 15 min, 4 h y pruebas abiertas intactas.
+- [x] 52 pruebas aprobadas; versión publicada v9 conservada para su ejecución abierta.
+- [ ] Activación: espera publicación.
+
 ## Stop tardío de la prueba automática
 - [x] Nuevas pruebas BTC 15 min: activar −35% desde 4 min restantes, preservar pausa final, piso y perfiles anteriores.
 - [x] 38 pruebas aprobadas; compilación correcta y revisión independiente limpia. v8 publicada conservada; texto nuevo ES/EN. La prueba general de traducciones detecta 559 faltantes previos ajenos a este cambio.
