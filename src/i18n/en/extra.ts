@@ -2583,6 +2583,7 @@ export const extra: Record<string, string> = {
   "Encendido. Puede tardar hasta 15 minutos en empezar.": "On. It can take up to 15 minutes to start.",
   "Apagado. Las pruebas automáticas ya abiertas terminan su ronda.": "Off. Automatic tests already open finish their round.",
   "Pruebas automáticas recientes": "Recent automatic tests",
+  "Ronda {time}": "Round {time}",
   "{s} s": "{s} s",
   "{m} min {s} s": "{m} min {s} s",
   "lleva {d}": "elapsed {d}",

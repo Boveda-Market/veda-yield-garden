@@ -7,6 +7,20 @@ const base = { id: "test", asset: "BTC", window: "5m", side: "down" as const, en
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(START + 42_000); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 describe("recent paper timing", () => {
+  it.each(["5m", "15m"])("shows the actual %s market interval, not the entry or early close", (window) => {
+    const roundCloseAt = Date.UTC(2026, 11, 27, 14, 0);
+    const duration = window === "5m" ? 300_000 : 900_000;
+    render(<LanguageProvider forced="es"><PredictPaperRecent plays={[{ ...base, window, roundCloseAt }]} /></LanguageProvider>);
+    const range = new Intl.DateTimeFormat("es", { hour: "numeric", minute: "2-digit", hour12: true }).formatRange(new Date(roundCloseAt - duration), new Date(roundCloseAt));
+    expect(screen.getByText(`Ronda ${range}`.replace(/\s+/g, " "))).toBeTruthy();
+    expect(screen.getByText(/· 1 min 20 s$/)).toBeTruthy();
+  });
+  it("translates an open market interval and omits unavailable market times", () => {
+    const roundCloseAt = Date.UTC(2026, 11, 27, 14, 0);
+    render(<LanguageProvider forced="en"><PredictPaperRecent plays={[{ ...base, id: "open", state: "open", closedAt: null, roundCloseAt }, { ...base, id: "old" }]} /></LanguageProvider>);
+    expect(screen.getAllByText(/^Round /)).toHaveLength(1);
+    expect(screen.getByText(/elapsed 42 s$/)).toBeTruthy();
+  });
   it("keeps a completed duration fixed while time passes", () => {
     render(<LanguageProvider forced="es"><PredictPaperRecent plays={[base]} /></LanguageProvider>);
     expect(screen.getByText(/· 1 min 20 s$/)).toBeTruthy();

@@ -1,3 +1,7 @@
+## Horario de la ronda en las pruebas recientes
+- [x] Mostrar el intervalo local de la ronda de 5/15 min desde su cierre real, sin confundirlo con entrada o cierre anticipado.
+- [x] 16 pruebas aprobadas; desglose comprobado con datos de ejemplo en celular/escritorio, ES/EN y Día/Noche. Revisión sin hallazgos.
+
 ## Tiempos de pruebas automáticas recientes
 - [x] Hora local de entrada y duración de cierre en segunda línea; contador de abiertas, ES/EN.
 - [x] 13 pruebas aprobadas; cuatro vistas ES/EN en celular/escritorio y Día/Noche con datos de ejemplo: duración fija, contador activo y sin desbordes. Revisión sin hallazgos.
