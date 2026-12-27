@@ -3,7 +3,7 @@
   "sdkVersion": "1.4.0",
   "workflowId": "paper-auto",
   "description": "Abre y vigila las pruebas sin dinero automáticas de Doble o Nada con la app cerrada, para reunir datos de la estrategia.",
-  "workflowVersion": "v1",
+  "workflowVersion": "v3",
   "outputSchema": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "additionalProperties": false,
@@ -25,7 +25,22 @@
     ],
     "type": "object"
   },
-  "triggers": [],
+  "triggers": [
+    {
+      "id": "paper-auto-watch",
+      "schedule": {
+        "cadence": {
+          "minutes": {
+            "interval": 5
+          }
+        },
+        "timeZone": "UTC",
+        "enabled": true,
+        "overlapPolicy": "skip",
+        "input": {}
+      }
+    }
+  ],
   "graph": {
     "source": "inferred",
     "scope": "handler",
@@ -36,7 +51,7 @@
         "label": "Vigilar rondas de Bitcoin",
         "step": {
           "stepId": "watch-1",
-          "description": "Vigila durante cerca de un minuto las rondas reales de Bitcoin de 5 y 15 minutos, leyendo los porcentajes cada 10 segundos.\n- Solo actúa para la cuenta de prueba que encendió «Automático» en Prueba sin dinero.\n- Abre una prueba ficticia de $5, una vez por ronda, en el lado que va perdiendo cuando está entre 22% y 35%.\n- No entra en el tramo final de la ronda.\n- Cierra la prueba al tocar +30% o −35%, con el valor observado, y la guarda para análisis.\n- Nunca firma, cotiza ni mueve dinero real.\n- Si nadie tiene el modo automático encendido, termina de inmediato.",
+          "description": "Vigila durante cerca de un minuto las rondas reales de Bitcoin de 15 minutos, leyendo los porcentajes cada 10 segundos.\n- Solo actúa para la cuenta de prueba que encendió «Automático» en Prueba sin dinero.\n- Abre una prueba ficticia de $5, una sola por ronda, en el lado que va perdiendo cuando está entre 28% y 35% y quedan entre 4 y 12 minutos de ronda.\n- Solo entra si el presupuesto simulado alcanza para la jugada y su comisión estimada.\n- Cierra la prueba al tocar +40% o −35%, con el valor observado, y la guarda para análisis.\n- Si el presupuesto simulado se agota, pausa las entradas y envía un único aviso por Telegram.\n- Nunca firma, cotiza ni mueve dinero real.\n- Si nadie tiene el modo automático encendido, termina de inmediato.",
           "executionPolicy": {
             "maxAttempts": 1,
             "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
@@ -123,6 +138,6 @@
     ],
     "diagnostics": []
   },
-  "current": false,
+  "current": true,
   "routePath": "/api/workflows"
 }
