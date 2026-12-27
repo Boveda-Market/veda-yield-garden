@@ -8,7 +8,7 @@ import type { PredictPosition } from "@/lib/predict";
 import { executePredict, preparePredictSell } from "@/lib/predict.functions";
 import { annotateRecord } from "@/lib/predict-history";
 import { buildSwap, JUPUSD_MINT, quoteSwap, readTokenBalance } from "@/lib/wallet-actions";
-import { GUARD, guardConfirms, guardDecision, guardEligible, guardLevels, guardRound, readGuard, subscribeGuard, writeGuard, type GuardAction, type GuardState } from "@/lib/predict-guard";
+import { GUARD, guardConfirms, guardDecision, guardEligible, guardLevels, guardTrailFloor, guardRound, readGuard, subscribeGuard, writeGuard, type GuardAction, type GuardState } from "@/lib/predict-guard";
 
 const fromB64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const toB64 = (b: Uint8Array) => btoa(Array.from(b, (x) => String.fromCharCode(x)).join(""));
@@ -30,11 +30,11 @@ function useGuard(wallet: string | null) { return useSyncExternalStore(subscribe
 // One close at a time per play, across every screen that lists it.
 const working = new Set<string>();
 
-async function autoClose(session: BovedaSession, wallet: string, p: PredictPosition, action: GuardAction): Promise<bigint | null> {
+async function autoClose(session: BovedaSession, wallet: string, p: PredictPosition, action: GuardAction, floor: bigint | null): Promise<bigint | null> {
   const r = await preparePredictSell({ data: { wallet, position: p.pubkey } });
   if (!r.success) throw new Error(r.error);
   const est = r.estimateMicro ? BigInt(r.estimateMicro) : null;
-  if (!guardConfirms(action, BigInt(p.costMicro), est) || est === null) return null;
+  if (!guardConfirms(action, BigInt(p.costMicro), est, floor) || est === null) return null;
   const before = await readTokenBalance(wallet, JUPUSD_MINT).catch(() => 0n);
   const signed = await session.signOnly!(fromB64(r.transaction));
   const x = await executePredict({ data: { wallet, signed: toB64(signed), context: r.context } });
@@ -69,18 +69,18 @@ export function usePredictGuard(session: BovedaSession, open: readonly PredictPo
       if (!play) { writeGuard(wallet, (s) => ({ ...s, plays: { ...s.plays, [p.pubkey]: { armedAt: now, shielded: false } } })); continue; }
       if (play.done || working.has(p.pubkey) || (play.lockUntil ?? 0) > now || (play.attempts ?? 0) >= GUARD.maxAttempts) continue;
       const cost = BigInt(p.costMicro);
-      const d = guardDecision({ cost, value: p.valueMicro && /^\d+$/.test(p.valueMicro) ? BigInt(p.valueMicro) : null, shielded: play.shielded, armedAt: play.armedAt, now, closeTime: p.closeTime, seconds });
+      const d = guardDecision({ cost, value: p.valueMicro && /^\d+$/.test(p.valueMicro) ? BigInt(p.valueMicro) : null, shielded: play.shielded, peak: play.peakMicro && /^\d+$/.test(play.peakMicro) ? BigInt(play.peakMicro) : 0n, armedAt: play.armedAt, now, closeTime: p.closeTime, seconds });
       const patch = (v: Partial<typeof play>) => writeGuard(wallet, (s) => s.plays[p.pubkey] ? { ...s, plays: { ...s.plays, [p.pubkey]: { ...s.plays[p.pubkey]!, ...v } } } : s);
-      if (d.shielded !== play.shielded) patch({ shielded: d.shielded });
+      if (d.shielded !== play.shielded || d.peak.toString() !== play.peakMicro) patch({ shielded: d.shielded, peakMicro: d.peak.toString() });
       if (!d.action) continue;
       const action = d.action;
       working.add(p.pubkey);
       // The lock is stored before any request so a second tab or screen cannot send the same close.
       patch({ lockUntil: now + 45_000 });
-      void autoClose(session, wallet, p, action).then((sold) => {
+      void autoClose(session, wallet, p, action, d.floor).then((sold) => {
         if (sold === null) { patch({ lockUntil: Date.now() + GUARD.retryMs }); return; }
         patch({ done: action, soldMicro: sold.toString() });
-        notify("success", t(action === "take" ? "Meta alcanzada: jugada cerrada" : action === "even" ? "Jugada cerrada cerca del empate" : "Límite de pérdida: jugada cerrada"), t("Recibes aprox. ${v}", { v: usd(sold) }));
+        notify("success", t(action === "trail" ? "Ganancia protegida: jugada cerrada" : "Límite de pérdida: jugada cerrada"), t("Recibes aprox. ${v}", { v: usd(sold) }));
         setTimeout(() => void refresh(), 3000);
       }).catch(() => {
         const attempts = (readGuard(wallet).plays[p.pubkey]?.attempts ?? 0) + 1;
@@ -109,6 +109,7 @@ export function PredictGuardControl({ costMicro, seconds, position, disabled = f
   if (!allowed || !wallet || !guardRound(seconds) || !/^\d+$/.test(costMicro) || BigInt(costMicro) <= 0n) return null;
   const l = guardLevels(BigInt(costMicro));
   const play = position ? state.plays[position] : undefined;
+  const floor = guardTrailFloor(BigInt(costMicro), play?.peakMicro && /^\d+$/.test(play.peakMicro) ? BigInt(play.peakMicro) : 0n);
   const Cell = ({ k, v, tone }: { k: string; v: string; tone: string }) => <div><p className="text-[10px] uppercase tracking-wide text-muted-foreground">{k}</p><p className={`font-display text-sm font-semibold tabular-nums ${tone}`}>${v}</p></div>;
   return <div className="mt-3 rounded-xl border border-border bg-background/40 p-3">
     <label className="flex items-center justify-between gap-3">
@@ -117,11 +118,11 @@ export function PredictGuardControl({ costMicro, seconds, position, disabled = f
     </label>
     {state.on && <>
       <div className="mt-2.5 grid grid-cols-3 gap-2 text-center">
-        <Cell k={t("Meta")} v={usd(l.target)} tone="text-success" />
-        <Cell k={t("Empate desde")} v={usd(l.shield)} tone="text-foreground" />
-        <Cell k={t("Límite")} v={usd(play?.shielded ? BigInt(costMicro) : l.stop)} tone={play?.shielded ? "text-foreground" : "text-destructive"} />
+        <Cell k={t("Protege desde")} v={usd(l.shield)} tone="text-success" />
+        <div><p className="text-[10px] uppercase tracking-wide text-muted-foreground">{t("Ganancia retenida")}</p><p className="font-display text-sm font-semibold">60%</p></div>
+        <Cell k={t("Límite")} v={usd(floor ?? l.stop)} tone={floor !== null ? "text-foreground" : "text-destructive"} />
       </div>
-      <p className="mt-2 text-[11px] leading-snug text-muted-foreground">{play?.done ? t("Cerrada automáticamente por ≈ ${v}.", { v: usd(BigInt(play.soldMicro ?? "0")) }) : play?.shielded ? t("Empate protegido: si baja a lo que pusiste, se cierra.") : t("Vigila mientras esta pantalla esté abierta y aplica a tus jugadas de 5 y 15 minutos. Cierra solo si el mercado paga cerca de estos valores; no garantiza el precio final.")}</p>
+      <p className="mt-2 text-[11px] leading-snug text-muted-foreground">{play?.done ? t("Cerrada automáticamente por ≈ ${v}.", { v: usd(BigInt(play.soldMicro ?? "0")) }) : t("Desde +20%, protege el 60% de tu mayor ganancia, sin meta fija. Límite de pérdida: −35%. Solo con esta pantalla abierta; se pausa en los últimos 30 s de 5 min y 2 min de 15 min. Si la oferta cae por debajo del límite, puede seguir abierta; no garantiza el precio final.")}</p>
     </>}
   </div>;
 }

@@ -5,21 +5,16 @@
  */
 export const GUARD_TEST_EMAILS = ["packratagent@gmail.com", "locbassman@gmail.com"] as const;
 export const GUARD = {
-  /** Take profit when the sell value reaches cost +35%. */
-  targetBps: 13_500n,
-  /** At cost +25% the stop moves up to break-even. */
-  shieldBps: 12_500n,
-  /** Stop loss at cost −20%. */
-  stopBps: 8_000n,
-  /** Lowest real order-book estimate accepted before signing each kind of close. */
-  minTakeBps: 13_000n, minEvenBps: 9_500n, minStopBps: 6_500n,
-  /** Above this a "break-even" close is no longer needed. */
-  maxEvenBps: 10_500n,
+  /** Start trailing at +20%; retain 60% of the highest observed profit. */
+  shieldBps: 12_000n,
+  retainedProfitBps: 6_000n,
+  /** Stop loss at cost −35%. No quote below this floor may be signed. */
+  stopBps: 6_500n,
   graceMs: 25_000, retryMs: 10_000, maxAttempts: 5,
 } as const;
 
-export type GuardAction = "take" | "even" | "stop";
-export type GuardPlay = { armedAt: number; shielded: boolean; done?: GuardAction; lockUntil?: number; attempts?: number; soldMicro?: string };
+export type GuardAction = "take" | "even" | "stop" | "trail";
+export type GuardPlay = { armedAt: number; shielded: boolean; peakMicro?: string; done?: GuardAction; lockUntil?: number; attempts?: number; soldMicro?: string };
 export type GuardState = { on: boolean; plays: Record<string, GuardPlay> };
 
 const pct = (cost: bigint, bps: bigint) => cost * bps / 10_000n;
@@ -36,28 +31,35 @@ export const guardRound = (seconds: number | null) => seconds === 300 || seconds
 export const guardPauseMs = (seconds: number) => seconds === 900 ? 120_000 : 30_000;
 
 export function guardLevels(costMicro: bigint) {
-  return { target: pct(costMicro, GUARD.targetBps), shield: pct(costMicro, GUARD.shieldBps), stop: pct(costMicro, GUARD.stopBps) };
+  return { shield: pct(costMicro, GUARD.shieldBps), stop: pct(costMicro, GUARD.stopBps) };
 }
 
-/** What the rule asks for with the reported sell value; the real estimate must still confirm it before signing. */
-export function guardDecision(i: { cost: bigint; value: bigint | null; shielded: boolean; armedAt: number; now: number; closeTime: number | null; seconds: number | null }): { action: GuardAction | null; shielded: boolean } {
-  if (i.value === null || i.cost <= 0n || !i.closeTime || !i.seconds || !guardRound(i.seconds)) return { action: null, shielded: i.shielded };
-  const l = guardLevels(i.cost);
-  const shielded = i.shielded || i.value >= l.shield;
+export function guardTrailFloor(cost: bigint, peak: bigint): bigint | null {
+  if (cost <= 0n || peak < guardLevels(cost).shield) return null;
+  return cost + pct(peak - cost, GUARD.retainedProfitBps);
+}
+
+/** Track the observed sell value, never the winning-side probability or potential prize. */
+export function guardDecision(i: { cost: bigint; value: bigint | null; shielded: boolean; peak?: bigint; armedAt: number; now: number; closeTime: number | null; seconds: number | null }): { action: GuardAction | null; shielded: boolean; peak: bigint; floor: bigint | null } {
+  const previous = i.peak ?? 0n;
+  if (i.value === null || i.cost <= 0n || !i.closeTime || !i.seconds || !guardRound(i.seconds)) return { action: null, shielded: i.shielded, peak: previous, floor: null };
+  const peak = i.value > previous ? i.value : previous;
+  const floor = guardTrailFloor(i.cost, peak);
+  const shielded = floor !== null;
+  const result = { shielded, peak, floor };
   const left = i.closeTime * 1000 - i.now;
-  if (left <= guardPauseMs(i.seconds)) return { action: null, shielded };
-  if (i.value >= l.target) return { action: "take", shielded };
-  if (i.now - i.armedAt < GUARD.graceMs) return { action: null, shielded };
-  if (shielded) return { action: i.value <= i.cost ? "even" : null, shielded };
-  return { action: i.value <= l.stop ? "stop" : null, shielded };
+  if (left <= guardPauseMs(i.seconds) || i.now - i.armedAt < GUARD.graceMs) return { action: null, ...result };
+  if (floor !== null) return { action: i.value <= floor ? "trail" : null, ...result };
+  return { action: i.value <= guardLevels(i.cost).stop ? "stop" : null, ...result };
 }
 
-/** The venue has no price limit, so the close is signed only when the live bids pay inside the rule's band. */
-export function guardConfirms(action: GuardAction, cost: bigint, estimate: bigint | null): boolean {
-  if (estimate === null) return false;
-  if (action === "take") return estimate >= pct(cost, GUARD.minTakeBps);
-  if (action === "even") return estimate >= pct(cost, GUARD.minEvenBps) && estimate <= pct(cost, GUARD.maxEvenBps);
-  return estimate >= pct(cost, GUARD.minStopBps) && estimate <= pct(cost, GUARD.stopBps);
+/** Recheck executable bids before signing; a sharp fall below the floor leaves the play open. */
+export function guardConfirms(action: GuardAction, cost: bigint, estimate: bigint | null, floor: bigint | null = null): boolean {
+  if (estimate === null || cost <= 0n) return false;
+  if (action === "trail") return floor !== null && floor > cost && estimate >= floor;
+  if (action === "stop") return estimate >= guardLevels(cost).stop && estimate <= cost;
+  // Historical actions stay readable in receipts, but must not execute under the new profile.
+  return false;
 }
 
 const key = (wallet: string) => `boveda:predict-guard:${wallet}`;

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BovedaSession } from "@/hooks/use-boveda-session";
@@ -45,7 +45,7 @@ describe("normal first-play ticket", () => {
     expect(control.compareDocumentPosition(confirm) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(control);
     expect(readGuard("wallet").on).toBe(true);
-    expect(screen.getByText("$6.75")).toBeVisible();
+    expect(within(control.parentElement!.parentElement!).getByText("$6.00")).toBeVisible();
     expect(confirm).toBeEnabled();
     expect(mock.execute).not.toHaveBeenCalled();
     expect(mock.session.signOnly).not.toHaveBeenCalled();

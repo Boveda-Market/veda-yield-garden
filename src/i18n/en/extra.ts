@@ -2500,4 +2500,9 @@ export const extra: Record<string, string> = {
   "Cerrada automáticamente por ≈ ${v}.": "Closed automatically for ≈ ${v}.",
   "Empate protegido: si baja a lo que pusiste, se cierra.": "Break-even protected: if it drops to what you put in, it closes.",
   "Vigila mientras esta pantalla esté abierta y aplica a tus jugadas de 5 y 15 minutos. Cierra solo si el mercado paga cerca de estos valores; no garantiza el precio final.": "It watches while this screen is open and applies to your 5 and 15 minute plays. It closes only if the market pays close to these values; the final price is not guaranteed.",
+  "Protege desde": "Protect from",
+  "Ganancia retenida": "Profit retained",
+  "Ganancia protegida: jugada cerrada": "Profit protected: play closed",
+  "Desde +20%, protege el 60% de tu mayor ganancia, sin meta fija. Límite de pérdida: −35%. Solo con esta pantalla abierta; se pausa en los últimos 30 s de 5 min y 2 min de 15 min. Si la oferta cae por debajo del límite, puede seguir abierta; no garantiza el precio final.": "From +20%, it protects 60% of your highest profit, with no fixed target. Loss limit: −35%. Only while this screen is open; it pauses in the last 30 s of 5 min and 2 min of 15 min. If the bid falls below the limit, the play may remain open; the final price is not guaranteed.",
+
 };

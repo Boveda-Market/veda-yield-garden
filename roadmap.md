@@ -1,3 +1,7 @@
+## Protección de rebotes en prueba
+- [x] Sin meta fija; proteger 60% de ganancia máxima desde +20%, límite −35%, dos cuentas y pausas conservadas.
+- [x] Reglas, traducciones y tarjeta ES/EN comprobadas en celular/escritorio con datos simulados; sin firmas reales.
+
 ## PnL en vivo de Doble o Nada
 - [x] Separar valor de venta menos inversión del premio posible en tarjeta grande y filas compactas, ES/EN.
 - [x] 29 pruebas y cuatro inspecciones ES/EN en celular/escritorio con valores simulados; compilación correcta. Sin compras ni firmas reales.
