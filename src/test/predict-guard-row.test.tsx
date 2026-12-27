@@ -6,7 +6,8 @@ vi.mock("@/lib/predict.functions", () => ({ preparePredictSell: vi.fn(), execute
 vi.mock("@/lib/wallet-actions", () => ({ buildSwap: vi.fn(), quoteSwap: vi.fn(), readTokenBalance: vi.fn(), JUPUSD_MINT: "x" }));
 vi.mock("@/lib/notify", () => ({ notify: vi.fn() }));
 vi.mock("@/lib/i18n", () => ({ useT: () => (text: string, v?: Record<string, string>) => text.replace("{v}", v?.["v"] ?? "") }));
-import { PredictGuardRow } from "@/components/predict-guard";
+import { PredictGuardControl, PredictGuardRow } from "@/components/predict-guard";
+import { readGuard } from "@/lib/predict-guard";
 import type { PredictPosition } from "@/lib/predict";
 
 const play = (title: string): PredictPosition => ({ pubkey: "pos1", marketId: "POLY-1", title, side: "up", outcome: "Up", contractsMicro: "7000000", costMicro: "5000000", valueMicro: "4900000", payoutMicro: "7000000", pnlMicro: null, closeTime: Math.floor(Date.now() / 1000) + 240, status: "open", result: null });
@@ -14,6 +15,35 @@ beforeEach(() => { localStorage.clear(); mock.email = "packratagent@gmail.com"; 
 afterEach(cleanup);
 
 describe("Protección equilibrada en la tarjeta", () => {
+  it("opts in before entry and shares that choice with the open play", () => {
+    const { rerender } = render(<PredictGuardControl costMicro="5000000" seconds={300} />);
+    const sw = screen.getByRole("switch", { name: "Protección equilibrada" });
+    expect(sw.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(sw);
+    expect(readGuard("test-wallet").on).toBe(true);
+    expect(screen.getByText("$6.75")).toBeTruthy();
+    rerender(<PredictGuardRow p={play("Bitcoin Up or Down - 1:15PM-1:20PM ET")} />);
+    expect(screen.getByRole("switch").getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(screen.getByRole("switch"));
+    expect(readGuard("test-wallet").on).toBe(false);
+  });
+  it("uses the new quoted amount for a 15-minute entry", () => {
+    mock.email = "locbassman@gmail.com";
+    const { rerender } = render(<PredictGuardControl costMicro="5000000" seconds={900} />);
+    fireEvent.click(screen.getByRole("switch"));
+    rerender(<PredictGuardControl costMicro="10000000" seconds={900} />);
+    expect(screen.getByText("$13.50")).toBeTruthy();
+    expect(screen.getByText("$12.50")).toBeTruthy();
+    expect(screen.getByText("$8.00")).toBeTruthy();
+  });
+  it("does not offer pre-entry protection to other accounts or 4-hour rounds", () => {
+    mock.email = "otra@example.com";
+    const { container, rerender } = render(<PredictGuardControl costMicro="5000000" seconds={300} />);
+    expect(container.innerHTML).toBe("");
+    mock.email = "packratagent@gmail.com";
+    rerender(<PredictGuardControl costMicro="5000000" seconds={14_400} />);
+    expect(container.innerHTML).toBe("");
+  });
   it("starts off and shows the dollar levels of a $5 play once switched on", () => {
     render(<PredictGuardRow p={play("Bitcoin Up or Down - 1:15PM-1:20PM ET")} />);
     const sw = screen.getByRole("switch", { name: "Protección equilibrada" });

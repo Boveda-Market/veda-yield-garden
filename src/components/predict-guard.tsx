@@ -95,25 +95,31 @@ export function usePredictGuard(session: BovedaSession, open: readonly PredictPo
 
 /** Switch and dollar levels on an open play's card; renders nothing outside the test accounts or other round lengths. */
 export function PredictGuardRow({ p }: { p: PredictPosition }) {
+  if (p.status !== "open") return null;
+  return <PredictGuardControl costMicro={p.costMicro} seconds={titleSeconds(p.title)} position={p.pubkey} />;
+}
+
+/** The same opt-in before entry and on an open play; it never submits a buy. */
+export function PredictGuardControl({ costMicro, seconds, position, disabled = false }: { costMicro: string; seconds: number | null; position?: string; disabled?: boolean }) {
   const t = useT();
   const session = useBovedaSession();
   const wallet = session.walletAddress;
   const allowed = canGuard(session);
   const state = useGuard(allowed ? wallet : null);
-  if (!allowed || !wallet || p.status !== "open" || !guardRound(titleSeconds(p.title)) || !/^\d+$/.test(p.costMicro)) return null;
-  const l = guardLevels(BigInt(p.costMicro));
-  const play = state.plays[p.pubkey];
+  if (!allowed || !wallet || !guardRound(seconds) || !/^\d+$/.test(costMicro) || BigInt(costMicro) <= 0n) return null;
+  const l = guardLevels(BigInt(costMicro));
+  const play = position ? state.plays[position] : undefined;
   const Cell = ({ k, v, tone }: { k: string; v: string; tone: string }) => <div><p className="text-[10px] uppercase tracking-wide text-muted-foreground">{k}</p><p className={`font-display text-sm font-semibold tabular-nums ${tone}`}>${v}</p></div>;
   return <div className="mt-3 rounded-xl border border-border bg-background/40 p-3">
     <label className="flex items-center justify-between gap-3">
       <span className="flex min-w-0 items-center gap-2 text-sm font-semibold"><ShieldCheck size={16} className="shrink-0 text-primary" aria-hidden />{t("Protección equilibrada")}<span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t("En prueba")}</span></span>
-      <Switch checked={state.on} onCheckedChange={(on) => writeGuard(wallet, (s) => ({ ...s, on }))} aria-label={t("Protección equilibrada")} />
+      <Switch checked={state.on} disabled={disabled} onCheckedChange={(on) => writeGuard(wallet, (s) => ({ ...s, on }))} aria-label={t("Protección equilibrada")} />
     </label>
     {state.on && <>
       <div className="mt-2.5 grid grid-cols-3 gap-2 text-center">
         <Cell k={t("Meta")} v={usd(l.target)} tone="text-success" />
         <Cell k={t("Empate desde")} v={usd(l.shield)} tone="text-foreground" />
-        <Cell k={t("Límite")} v={usd(play?.shielded ? BigInt(p.costMicro) : l.stop)} tone={play?.shielded ? "text-foreground" : "text-destructive"} />
+        <Cell k={t("Límite")} v={usd(play?.shielded ? BigInt(costMicro) : l.stop)} tone={play?.shielded ? "text-foreground" : "text-destructive"} />
       </div>
       <p className="mt-2 text-[11px] leading-snug text-muted-foreground">{play?.done ? t("Cerrada automáticamente por ≈ ${v}.", { v: usd(BigInt(play.soldMicro ?? "0")) }) : play?.shielded ? t("Empate protegido: si baja a lo que pusiste, se cierra.") : t("Vigila mientras esta pantalla esté abierta y aplica a tus jugadas de 5 y 15 minutos. Cierra solo si el mercado paga cerca de estos valores; no garantiza el precio final.")}</p>
     </>}

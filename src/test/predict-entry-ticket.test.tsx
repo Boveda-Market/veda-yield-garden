@@ -22,6 +22,7 @@ vi.mock("@tanstack/react-router", () => ({ Link: () => null }));
 import { PredictLive } from "@/components/predict-live";
 import { LanguageProvider } from "@/lib/i18n";
 import { peekPendingPlay, savePendingPlay, saveResumePlay } from "@/lib/resume-deposit";
+import { readGuard } from "@/lib/predict-guard";
 
 const round = (): LiveRound => ({ marketId: "POLY-456", downMarketId: "POLY-457", eventId: "new", asset: "BTC", window: "5m", openTime: Date.now() / 1000 - 30, closeTime: Date.now() / 1000 + 270, upPrice: .4, downPrice: .6, volume: 0 });
 const draft = { market: "BTC", window: "5m", side: "down" as const, amount: "5", roundId: "POLY-123", followLiveRound: true };
@@ -33,6 +34,22 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("normal first-play ticket", () => {
+  it("offers protection before confirmation only for the pilot account without signing", async () => {
+    mock.session.security = { email: "packratagent@gmail.com" } as NonNullable<BovedaSession["security"]>;
+    saveResumePlay({ ...draft, baseline: "0" }); mock.usdc = "6";
+    mock.prepare.mockResolvedValue({ success: true, transaction: "unsigned-test", context: "test", quote: { costMicro: "5000000", contractsMicro: "8333333" } });
+    view();
+    const confirm = await screen.findByRole("button", { name: "Confirmar jugada" }, { timeout: 3000 });
+    const control = screen.getByRole("switch", { name: "Protección equilibrada" });
+    expect(control).not.toBeChecked();
+    expect(control.compareDocumentPosition(confirm) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(control);
+    expect(readGuard("wallet").on).toBe(true);
+    expect(screen.getByText("$6.75")).toBeVisible();
+    expect(confirm).toBeEnabled();
+    expect(mock.execute).not.toHaveBeenCalled();
+    expect(mock.session.signOnly).not.toHaveBeenCalled();
+  });
   it("opens five dollars on the current round, preserving the side and without signing", async () => {
     savePendingPlay(draft); view();
     expect(screen.getByRole("heading", { name: /Predecir Baja/ })).toBeVisible();

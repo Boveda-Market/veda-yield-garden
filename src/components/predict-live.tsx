@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ActionSheetContent } from "@/components/ui/action-sheet";
 import { PredictPositionCard } from "@/components/predict-position-card";
+import { PredictGuardControl } from "@/components/predict-guard";
 import { SolConvertShortcut } from "@/components/sol-convert-shortcut";
 import { ShareWin } from "@/components/share-win";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
@@ -335,6 +336,7 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
             <p className="font-display text-3xl font-bold text-primary tabular-nums">${usdc(review.quote.contractsMicro)}</p>
             <p className="text-xs text-muted-foreground tabular-nums">{t("Pones")} ${usdc(review.quote.costMicro)} · {t(review.side === "up" ? "Sube" : "Baja")}</p>
           </div>
+          <PredictGuardControl costMicro={review.quote.costMicro} seconds={review.round.window === "5m" ? 300 : review.round.window === "15m" ? 900 : 14_400} disabled={busy === "sign"} />
           <Button size="lg" className="h-12 w-full rounded-xl text-base font-bold" disabled={busy === "sign" || !playable} onClick={confirm}>{busy === "sign" ? <><Loader2 className="animate-spin" /> {t("Aprueba en tu billetera…")}</> : t("Confirmar jugada")}</Button>
           <DetailsToggle>
             <div className="grid gap-1 rounded-xl border border-border p-3">
