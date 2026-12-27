@@ -1,3 +1,7 @@
+## Seguimiento en la tarjeta automática abierta
+- [x] Porcentajes Sube/Baja de la misma ronda, valor y PnL estimado en dólares y porcentaje, reloj restante; sin modificar la estrategia.
+- [x] 19 pruebas aprobadas; tarjeta comprobada con datos de ejemplo en celular/escritorio, ES/EN y Día/Noche; compilación correcta.
+
 ## Horario de la ronda en las pruebas recientes
 - [x] Mostrar el intervalo local de la ronda de 5/15 min desde su cierre real, sin confundirlo con entrada o cierre anticipado.
 - [x] 16 pruebas aprobadas; desglose comprobado con datos de ejemplo en celular/escritorio, ES/EN y Día/Noche. Revisión sin hallazgos.

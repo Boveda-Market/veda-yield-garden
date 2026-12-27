@@ -123,7 +123,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
       </div>
       <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("Solo Bitcoin, con $5 y una sola entrada por ronda, al lado que va perdiendo. En 5 min entra entre 25% y 31% cuando quedan entre 2 y 4 minutos y cobra en +50%. En 15 min entra entre 28% y 35% cuando quedan entre 4 y 12 minutos y cobra en +40%. Corta en −35% en ambas. Revisa cada 10 segundos, también con la app cerrada, sin dinero real.")}</p>
       <p role="status" className="mt-1 text-xs font-semibold text-muted-foreground">{auto.failed ? t("No se pudo actualizar el modo automático. Inténtalo de nuevo.") : !auto.state ? t("Cargando el modo automático…") : autoOn ? budget?.paused ? t("En pausa: el presupuesto simulado se agotó.") : t("Encendido. Puede tardar hasta 15 minutos en empezar.") : t("Apagado. Las pruebas automáticas ya abiertas terminan su ronda.")}</p>
-      <PredictPaperActive plays={auto.state?.plays ?? []} />
+      <PredictPaperActive plays={auto.state?.plays ?? []} rounds={rounds} fresh={fresh} />
       {budget && <div className="mt-2 border-t border-border pt-2">
         <p className="text-xs font-semibold text-muted-foreground">{t("Ganancia neta acumulada")}</p>
         <p role="status" aria-label={t("Ganancia neta acumulada")} className={`font-display text-2xl font-bold tabular-nums ${net < 0n ? "text-destructive" : net > 0n ? "text-success" : "text-foreground"}`}>{signed(net)}</p>
