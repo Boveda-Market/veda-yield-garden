@@ -811,3 +811,7 @@
 ## Guardado de la Prueba sin dinero
 - [x] Cada prueba terminada se guarda en la cuenta (cierre y fin de ronda) con bitácora y recorrido de porcentajes, solo para la cuenta de prueba.
 - [ ] Analizar los resultados y proponer ajustes cuando Angel acumule pruebas guardadas.
+
+## Meta fija en la Prueba sin dinero
+- [x] Meta fija de +30% sin piso móvil, límite −35% y sugerencia de 15 min / lado perdedor 22–35%, solo en la prueba.
+- [ ] Nueva tanda de 20–30 pruebas y decidir si la protección real adopta la meta fija.

@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { useT } from "@/lib/i18n";
 import { WINDOW_SECONDS, canPlayRound, type LiveRound, type PredictSide } from "@/lib/predict";
-import { guardLevels, guardRound, guardTrailFloor } from "@/lib/predict-guard";
+import { guardRound } from "@/lib/predict-guard";
 import { savePaperPlay } from "@/lib/predict-paper.functions";
 import { paperSavePlay, paperSaveStage } from "@/lib/predict-paper-save";
-import { paperEligible, paperOpen, paperPrice, paperStep, readPaper, readPaperTotal, resetPaperTotal, subscribePaper, writePaper, type PaperEvent, type PaperPlay } from "@/lib/predict-paper";
+import { paperEligible, paperLevels, paperOpen, paperPrice, paperStep, readPaper, readPaperTotal, resetPaperTotal, subscribePaper, writePaper, type PaperEvent, type PaperPlay } from "@/lib/predict-paper";
 
 const NONE: PaperPlay[] = [];
 const QUICK = [5, 10, 20, 50];
@@ -75,7 +75,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
       case "raise": return t("Nuevo máximo ${p}: el piso sube a ${f}.", { p: usd(e.peakMicro), f });
       case "pause": return t("Tramo final: cierre automático en pausa. Valor ${v}.", { v });
       case "held": return e.rule === "stop" ? t("Disparo del límite de pérdida con valor ${v}: quedó bajo el límite, la regla actual no cerraría. Reintenta cada 10 s.", { v }) : t("Disparo de ganancia protegida con valor ${v}: quedó bajo el piso ${f}, la regla actual no cerraría. Reintenta cada 10 s.", { v, f });
-      case "closed": return e.rule === "stop" ? t("Cierre simulado por límite de pérdida: ${v}.", { v }) : t("Cierre simulado por ganancia protegida: ${v}.", { v });
+      case "closed": return e.rule === "take" ? t("Cierre simulado por meta de +30%: ${v}.", { v }) : e.rule === "stop" ? t("Cierre simulado por límite de pérdida: ${v}.", { v }) : t("Cierre simulado por ganancia protegida: ${v}.", { v });
       case "ended": return t("La ronda terminó sin cierre automático. Último valor observado: ${v}.", { v });
     }
   };
@@ -88,9 +88,9 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
       <h3 className="font-display text-base font-bold">{t("Prueba sin dinero")}</h3>
       <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t("Solo tu cuenta")}</span>
     </div>
-    <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("Jugada ficticia sobre la ronda real en pantalla, vigilada con las reglas de Protección equilibrada. No firma, no mueve dólares y no aparece en tu historial.")}</p>
+    <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("Jugada ficticia sobre la ronda real en pantalla: cobra al tocar la meta fija de +30% y corta en −35%. No firma, no mueve dólares y no aparece en tu historial.")}</p>
     <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("Cada prueba terminada se guarda de forma privada en tu cuenta para analizar la estrategia, aunque la borres de esta pantalla.")}</p>
-    <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("La prueba se cierra al dispararse la regla, incluso bajo el límite. Conserva el desglose hasta que la borres. La protección real mantiene sus condiciones de venta.")}</p>
+    <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("La prueba se cierra al tocar la meta o el límite, con el valor observado. Conserva el desglose hasta que la borres. La protección real no cambió.")}</p>
     <div className="mt-3 rounded-xl bg-muted p-3">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
         <div className="min-w-0">
@@ -102,8 +102,9 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
       <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{t("Suma ganancias y pérdidas de cierres simulados. Reiniciar no borra la bitácora ni detiene pruebas abiertas.")}</p>
     </div>
 
+    <p className="mt-3 text-xs leading-snug text-muted-foreground">{t("Sugerencia según tus pruebas: rondas de 15 min y entrar al lado que va perdiendo, entre 22% y 35%.")}</p>
     {canStart && round ? <>
-      <div className="mt-3 grid grid-cols-4 gap-1.5" role="group" aria-label={t("Monto de prueba")}>{QUICK.map((v) => <button key={v} type="button" aria-pressed={amount === v} onClick={() => setAmount(v)} className={`min-h-10 rounded-full border text-sm font-bold tabular-nums transition active:scale-95 ${amount === v ? "border-foreground bg-foreground text-background" : "border-border bg-background text-foreground"}`}>${v}</button>)}</div>
+      <div className="mt-2 grid grid-cols-4 gap-1.5" role="group" aria-label={t("Monto de prueba")}>{QUICK.map((v) => <button key={v} type="button" aria-pressed={amount === v} onClick={() => setAmount(v)} className={`min-h-10 rounded-full border text-sm font-bold tabular-nums transition active:scale-95 ${amount === v ? "border-foreground bg-foreground text-background" : "border-border bg-background text-foreground"}`}>${v}</button>)}</div>
       <div className="mt-2 grid grid-cols-2 gap-2">
         {(["up", "down"] as const).map((s) => { const p = s === "up" ? round.upPrice : round.downPrice; const Icon = s === "up" ? ArrowUpRight : ArrowDownRight; return <Button key={s} type="button" variant="outline" className="h-11 justify-between rounded-xl font-bold" onClick={() => start(s)}><span className="inline-flex items-center gap-1">{t(s === "up" ? "Probar Sube" : "Probar Baja")}<Icon size={16} aria-hidden /></span><span className="tabular-nums">{p ? `${Math.round(p * 100)}%` : "—"}</span></Button>; })}
       </div>
@@ -111,10 +112,10 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
 
     {shown.length > 0 && <ul className="mt-3 space-y-2">{shown.map((p) => {
       const cost = BigInt(p.costMicro), value = BigInt(p.done?.valueMicro ?? p.lastMicro), pnl = value - cost;
-      const floor = guardTrailFloor(cost, BigInt(p.peakMicro));
+      const levels = paperLevels(cost);
       const left = p.closeTime * 1000 - now;
-      const state = p.done ? t(p.done.kind === "trail" ? "Cierre simulado: ganancia protegida" : p.done.kind === "stop" ? "Cierre simulado: límite de pérdida" : "Ronda terminada sin cierre")
-        : p.holding ? t("Disparo activo: oferta bajo el nivel") : p.paused ? t("En pausa por tramo final") : p.shielded ? t("Ganancia protegida activa") : t("Vigilando");
+      const state = p.done ? t(p.done.kind === "take" ? "Cierre simulado: meta alcanzada" : p.done.kind === "trail" ? "Cierre simulado: ganancia protegida" : p.done.kind === "stop" ? "Cierre simulado: límite de pérdida" : "Ronda terminada sin cierre")
+        : p.holding ? t("Disparo activo: oferta bajo el nivel") : p.paused ? t("En pausa por tramo final") : t("Vigilando");
       const Cell = ({ k, v, tone = "" }: { k: string; v: string; tone?: string }) => <div><p className="text-[10px] uppercase tracking-wide text-muted-foreground">{k}</p><p className={`font-display text-sm font-semibold tabular-nums ${tone}`}>{v}</p></div>;
       return <li key={p.id} className="rounded-xl border border-border bg-background/40 p-3">
         <div className="flex items-center justify-between gap-2">
@@ -123,11 +124,12 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
         </div>
         <p role="status" className="mt-0.5 text-xs font-semibold text-muted-foreground">{state}</p>
         {p.done && <p className="mt-0.5 text-[11px] text-muted-foreground">{t(p.synced ? "Guardada en tu cuenta para análisis" : "Guardando en tu cuenta…")}</p>}
-        <div className="mt-2 grid grid-cols-4 gap-2 text-center">
-          <Cell k={t(p.done ? "Valor final" : "Valor ahora")} v={`$${usd(value)}`} />
+        <div className="mt-2 grid grid-cols-5 gap-1 text-center">
+          <Cell k={t(p.done ? "Final" : "Valor")} v={`$${usd(value)}`} />
           <Cell k="PnL" v={`${pnl < 0n ? "−" : "+"}$${usd(pnl < 0n ? -pnl : pnl)}`} tone={pnl < 0n ? "text-destructive" : "text-success"} />
           <Cell k={t("Máximo")} v={`$${usd(p.peakMicro)}`} />
-          <Cell k={t(floor !== null ? "Piso" : "Límite")} v={`$${usd(floor ?? guardLevels(cost).stop)}`} tone={floor !== null ? "" : "text-destructive"} />
+          <Cell k={t("Meta")} v={`$${usd(levels.take)}`} tone="text-success" />
+          <Cell k={t("Límite")} v={`$${usd(levels.stop)}`} tone="text-destructive" />
         </div>
         <ol aria-label={t("Bitácora")} className="mt-2 space-y-1 border-t border-border pt-2 text-[11px] leading-snug text-muted-foreground">{p.events.map((e, i) => <li key={`${e.at}-${i}`} className="grid grid-cols-[auto_minmax(0,1fr)] gap-2"><span className="tabular-nums">{hour(e.at)}</span><span>{text(e)}</span></li>)}</ol>
         <Button type="button" variant="ghost" size="sm" className="mt-1 w-full" onClick={() => writePaper(wallet, (list) => list.filter((x) => x.id !== p.id))}>{t(p.done ? "Borrar esta prueba" : "Detener y borrar esta prueba")}</Button>

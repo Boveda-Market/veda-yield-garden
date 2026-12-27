@@ -1,0 +1,2 @@
+ALTER TABLE public.predict_paper_plays DROP CONSTRAINT IF EXISTS predict_paper_plays_outcome_check;
+ALTER TABLE public.predict_paper_plays ADD CONSTRAINT predict_paper_plays_outcome_check CHECK (outcome IN ('trail','stop','ended','take'));

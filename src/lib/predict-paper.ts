@@ -1,10 +1,11 @@
 /**
  * «Prueba sin dinero» for Doble o Nada (operator's private test account only): a pretend play that follows a real
- * round's live odds and shares «Protección equilibrada» triggers; simulated closes occur even below the rule's floor.
+ * round's live odds with its own test profile: a fixed +30% take-profit (no trailing floor) and the guard's −35% stop;
+ * simulated closes freeze at the observed value, and the real «Protección equilibrada» rules are not changed by it.
  * Nothing here quotes, signs, sends or touches a balance; plays live in the browser and are never shown as real.
  * Finished plays are also copied to the account's private analysis table (predict-paper-save.ts), odds path included.
  */
-import { GUARD, guardDecision, guardPauseMs, guardRound, guardTrailFloor } from "@/lib/predict-guard";
+import { guardLevels, guardPauseMs, guardRound } from "@/lib/predict-guard";
 import { WINDOW_SECONDS, canPlayRound, displayPredictPrice, type LiveRound, type PredictSide } from "@/lib/predict";
 
 export const PAPER_TEST_EMAILS = ["packratagent@gmail.com"] as const;
@@ -13,14 +14,19 @@ export function paperEligible(email: string | null | undefined): boolean {
   return !!e && (PAPER_TEST_EMAILS as readonly string[]).includes(e);
 }
 
+/** Test profile for underdog swings: cash out the moment the value touches cost +30%; the stop stays at the guard's −35%. */
+export const PAPER_TAKE_BPS = 13_000n;
+export const paperLevels = (costMicro: bigint) => ({ take: costMicro * PAPER_TAKE_BPS / 10_000n, stop: guardLevels(costMicro).stop });
+
+export type PaperRule = "take" | "stop" | "trail";
 export type PaperEventKind = "start" | "watch" | "shield" | "raise" | "held" | "closed" | "pause" | "ended";
-export type PaperEvent = { at: number; kind: PaperEventKind; rule?: "trail" | "stop"; valueMicro: string; peakMicro: string; floorMicro: string | null };
+export type PaperEvent = { at: number; kind: PaperEventKind; rule?: PaperRule; valueMicro: string; peakMicro: string; floorMicro: string | null };
 export type PaperPlay = {
   id: string; asset: string; window: string; seconds: number; side: PredictSide; roundId: string; closeTime: number;
   costMicro: string; contractsMicro: string; entryPrice: number; armedAt: number;
   shielded: boolean; peakMicro: string; lastMicro: string; loggedFloorMicro: string;
   watching: boolean; paused: boolean; holding: boolean; retryAt: number;
-  done?: { kind: "trail" | "stop" | "ended"; valueMicro: string; at: number };
+  done?: { kind: PaperRule | "ended"; valueMicro: string; at: number };
   /** Observed odds as [seconds since entry, price]; keeps going after a simulated close until the round ends. */
   path?: [number, number][];
   /** Analysis copy: 1 = saved at close, 2 = saved again once the round ended. */
@@ -76,34 +82,30 @@ export function paperStep(play: PaperPlay, price: number | null, now: number): P
   }
   const cost = BigInt(play.costMicro), prevPeak = BigInt(play.peakMicro);
   const events: PaperEvent[] = [];
-  const add = (kind: PaperEventKind, value: bigint, peak: bigint, floor: bigint | null, rule?: "trail" | "stop") =>
+  const add = (kind: PaperEventKind, value: bigint, peak: bigint, floor: bigint | null, rule?: PaperRule) =>
     events.push({ at: now, kind, valueMicro: value.toString(), peakMicro: peak.toString(), floorMicro: floor === null ? null : floor.toString(), ...(rule ? { rule } : {}) });
   const finish = (next: PaperPlay): PaperPlay => ({ ...next, events: [...play.events, ...events].slice(-MAX_EVENTS) });
 
   if (now >= play.closeTime * 1000) {
     const last = BigInt(play.lastMicro);
-    add("ended", last, prevPeak, guardTrailFloor(cost, prevPeak));
+    add("ended", last, prevPeak, null);
     return finish({ ...play, done: { kind: "ended", valueMicro: play.lastMicro, at: now } });
   }
   if (price === null) return play;
   const value = paperValue(BigInt(play.contractsMicro), price);
-  const d = guardDecision({ cost, value, shielded: play.shielded, peak: prevPeak, armedAt: play.armedAt - GUARD.graceMs, now, closeTime: play.closeTime, seconds: play.seconds }); // test-only: no initial wait
-  let next: PaperPlay = { ...play, lastMicro: value.toString(), peakMicro: d.peak.toString(), shielded: d.shielded };
+  // Test-only profile: no initial wait and no trailing floor. The final-stretch pause matches the real guard.
+  const peak = value > prevPeak ? value : prevPeak;
+  const levels = paperLevels(cost);
+  const pausedNow = play.closeTime * 1000 - now <= guardPauseMs(play.seconds);
+  const action: "take" | "stop" | null = pausedNow ? null : value >= levels.take ? "take" : value <= levels.stop ? "stop" : null;
+  const next: PaperPlay = { ...play, lastMicro: value.toString(), peakMicro: peak.toString(), watching: true };
   const path = sampled(play, price, now);
   if (path) next.path = path;
-  next.watching = true;
-  if (d.floor !== null) {
-    const logged = BigInt(play.loggedFloorMicro);
-    if (!play.shielded) { next.loggedFloorMicro = d.floor.toString(); add("shield", value, d.peak, d.floor); }
-    // Log a higher floor only when it rose by at least 1% of the stake, so the record stays readable.
-    else if (d.floor - logged >= cost / 100n) { next.loggedFloorMicro = d.floor.toString(); add("raise", value, d.peak, d.floor); }
-  }
-  if (!play.paused && play.closeTime * 1000 - now <= guardPauseMs(play.seconds)) { next.paused = true; add("pause", value, d.peak, d.floor); }
-  if (d.action === "trail" || d.action === "stop") {
-    // Test-only: freeze at the observed value on a trigger, never invent a sale at the floor.
-    // Real closes still require an executable offer and keep their original floor check.
-    add("closed", value, d.peak, d.floor, d.action);
-    return finish({ ...next, holding: false, retryAt: 0, done: { kind: d.action, valueMicro: value.toString(), at: now } });
+  if (!play.paused && pausedNow) { next.paused = true; add("pause", value, peak, null); }
+  if (action) {
+    // Freeze at the observed value on a trigger, never invent a sale exactly at the level.
+    add("closed", value, peak, action === "take" ? levels.take : levels.stop, action);
+    return finish({ ...next, holding: false, retryAt: 0, done: { kind: action, valueMicro: value.toString(), at: now } });
   } else if (play.holding) next.holding = false;
   const same = !events.length && !path && next.lastMicro === play.lastMicro && next.peakMicro === play.peakMicro && next.shielded === play.shielded && next.holding === play.holding && next.retryAt === play.retryAt;
   return same ? play : finish(next);
