@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mock = vi.hoisted(() => ({ filters: [] as [string, unknown][], update: vi.fn(), upsert: vi.fn(), readable: vi.fn(), result: { data: [{ play_id: "auto:POLY-1:up:1" }], error: null } as { data: Record<string, unknown>[]; error: unknown } }));
 vi.mock("./trade-guard.server", () => ({ assertReadableWallet: mock.readable }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: () => {
-  const chain = { update: (v: unknown) => { mock.update(v); return chain; }, upsert: (v: unknown, o: unknown) => { mock.upsert(v, o); return Promise.resolve({ error: null }); }, select: () => chain, eq: (k: string, v: unknown) => { mock.filters.push([k, v]); return chain; }, is: (k: string, v: unknown) => { mock.filters.push([k, v]); return chain; }, order: () => chain, limit: () => chain, or: () => chain, then: (resolve: (v: typeof mock.result) => unknown) => Promise.resolve(mock.result).then(resolve) }; return chain;
+  const chain = { update: (v: unknown) => { mock.update(v); return chain; }, upsert: (v: unknown, o: unknown) => { mock.upsert(v, o); return Promise.resolve({ error: null }); }, select: () => chain, eq: (k: string, v: unknown) => { mock.filters.push([k, v]); return chain; }, is: (k: string, v: unknown) => { mock.filters.push([k, v]); return chain; }, lte: (k: string, v: unknown) => { mock.filters.push([k, v]); return chain; }, order: () => chain, limit: () => chain, or: () => chain, then: (resolve: (v: typeof mock.result) => unknown) => Promise.resolve(mock.result).then(resolve) }; return chain;
 } } }));
-import { dismissOwnPaperCard, readOwnPaperHistory, writePaperRow } from "./predict-paper.server";
+import { dismissAllOwnPaperCards, dismissOwnPaperCard, readOwnPaperHistory, writePaperRow } from "./predict-paper.server";
 import { paperOpen, paperStep } from "./predict-paper";
 beforeEach(() => {
   mock.filters = []; mock.update.mockClear(); mock.upsert.mockClear(); mock.readable.mockClear();
@@ -25,10 +25,28 @@ describe("tarjetas privadas guardadas", () => {
   });
   it("filters dismissed cards on every history read", async () => {
     mock.result.data = [];
-    expect(await readOwnPaperHistory("owner-cards", "wallet-1", null)).toEqual({ plays: [], next: null });
+    expect(await readOwnPaperHistory("owner-cards", "wallet-1", null)).toEqual({ plays: [], count: 0, next: null });
     expect(mock.filters).toContainEqual(["dismissed_at", null]);
     expect(mock.filters).toContainEqual(["privy_user_id", "owner-cards"]);
     expect(mock.filters).toContainEqual(["wallet", "wallet-1"]);
+  });
+  it("filters duration before paging, rather than filtering the first page in the browser", async () => {
+    mock.result.data = [];
+    await readOwnPaperHistory("owner-cards", "wallet-1", { at: "2026-12-27T00:00:00Z", id: "auto:last" }, "4h");
+    expect(mock.filters).toContainEqual(["round_window", "4h"]);
+  });
+  it("clears every recorded automatic card with one scoped update, without a page or duration limit", async () => {
+    await dismissAllOwnPaperCards("owner-cards", "wallet-1");
+    expect(mock.readable).toHaveBeenCalledWith("owner-cards", "wallet-1");
+    expect(mock.filters.slice(0, 4)).toEqual([["privy_user_id", "owner-cards"], ["wallet", "wallet-1"], ["auto", true], ["dismissed_at", null]]);
+    expect(mock.filters[4]?.[0]).toBe("closed_at");
+    expect(mock.filters).not.toContainEqual(["round_window", "4h"]);
+    expect(Object.keys(mock.update.mock.calls[0]![0])).toEqual(["dismissed_at"]);
+    expect(mock.upsert).not.toHaveBeenCalled();
+  });
+  it("reports bulk-clear failure instead of pretending cards were cleared", async () => {
+    mock.result.error = new Error("offline");
+    await expect(dismissAllOwnPaperCards("owner-cards", "wallet-1")).rejects.toThrow("No se pudieron limpiar");
   });
   it("late final records never overwrite a card's dismissal", async () => {
     const at = 1_800_000_000_000;

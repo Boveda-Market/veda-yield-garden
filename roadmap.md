@@ -1,3 +1,11 @@
+## Organización de la prueba automática
+- [x] Resumen neto primero, abiertas separadas, terminadas compactas con filtro por duración; presupuesto y manual plegables, sin duplicados.
+- [x] Limpiar todas las terminadas con confirmación; conservar análisis, acumulados y pruebas abiertas.
+- [x] Verificar privacidad, filtros, limpieza y tarjetas en celular/escritorio ES/EN.
+
+- [x] 38 pruebas aprobadas; compilación correcta y revisión sin hallazgos críticos/altos; filtros, desglose y limpieza con datos de ejemplo en celular/escritorio ES/EN, Día/Noche.
+- [ ] Disponibilidad en el sitio público: espera publicación.
+
 ## Piso móvil y tarjetas de análisis
 - [x] Piso +20%→+10%, +40%→80% del máximo en nuevas pruebas; preservar perfiles anteriores y reentradas controladas.
 - [x] Bitácora en tarjeta; resultados plegados persistentes hasta Cerrar, sin borrar análisis, con paginación.

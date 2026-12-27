@@ -42,10 +42,10 @@ export const setPaperBudget = createServerFn({ method: "POST" }).middleware([req
   });
 
 export const getPaperHistory = createServerFn({ method: "GET" }).middleware([requirePrivyAuth])
-  .inputValidator((d: unknown) => walletInput.extend({ cursor: z.object({ at: z.iso.datetime({ offset: true }), id: z.string().min(1).max(200).regex(/^[a-zA-Z0-9:_.-]+$/) }).nullable() }).strict().parse(d))
+  .inputValidator((d: unknown) => walletInput.extend({ window: z.enum(["5m", "15m", "4h"]).nullable(), cursor: z.object({ at: z.iso.datetime({ offset: true }), id: z.string().min(1).max(200).regex(/^[a-zA-Z0-9:_.-]+$/) }).nullable() }).strict().parse(d))
   .handler(async ({ data, context }) => {
     const { readOwnPaperHistory } = await import("./predict-paper.server");
-    return readOwnPaperHistory(context.privyUserId, data.wallet, data.cursor);
+    return readOwnPaperHistory(context.privyUserId, data.wallet, data.cursor, data.window);
   });
 
 export const dismissPaperCard = createServerFn({ method: "POST" }).middleware([requirePrivyAuth])
@@ -53,4 +53,11 @@ export const dismissPaperCard = createServerFn({ method: "POST" }).middleware([r
   .handler(async ({ data, context }) => {
     const { dismissOwnPaperCard } = await import("./predict-paper.server");
     return dismissOwnPaperCard(context.privyUserId, data.wallet, data.id);
+  });
+
+export const dismissAllPaperCards = createServerFn({ method: "POST" }).middleware([requirePrivyAuth])
+  .inputValidator((d: unknown) => walletInput.parse(d))
+  .handler(async ({ data, context }) => {
+    const { dismissAllOwnPaperCards } = await import("./predict-paper.server");
+    return dismissAllOwnPaperCards(context.privyUserId, data.wallet);
   });

@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, FlaskConical } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, FlaskConical, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { TokenIcon } from "@/components/token-icon";
 import { useLocale, useT } from "@/lib/i18n";
@@ -8,7 +8,7 @@ import { paperValue, type PaperEvent } from "@/lib/predict-paper";
 type ActivePaper = {
   id: string; asset: string; window: string; side: "up" | "down"; entryPrice: number;
   costMicro: string; valueMicro: string; state: string; roundCloseAt?: number;
-  peakMicro?: string; floorMicro?: string | null; events?: readonly PaperEvent[];
+  openedAt?: number; closedAt?: number | null; peakMicro?: string; floorMicro?: string | null; events?: readonly PaperEvent[];
 };
 
 /** Collapsing or dismissing a result never changes the simulated position. */
@@ -17,8 +17,8 @@ export function PredictPaperActive({ plays, rounds = [], fresh = false, onDismis
   const [now, setNow] = useState(0);
   const running = plays.some((p) => p.state === "open");
   useEffect(() => {
-    if (!running) return;
     setNow(Date.now());
+    if (!running) return;
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [running]);
@@ -43,10 +43,22 @@ export function PredictPaperActive({ plays, rounds = [], fresh = false, onDismis
       const vars = { v: money(e.valueMicro), f: e.floorMicro ? money(e.floorMicro) : "—" };
       return t(e.kind === "start" ? "Entrada registrada: {v}." : e.kind === "shield" ? "Protección activada. Piso: {f}." : e.kind === "raise" ? "El piso sube a {f}." : e.kind === "pause" ? "Tramo final: cierre anticipado en pausa." : e.kind === "closed" ? e.rule === "trail" ? "Cierre por ganancia protegida: {v}." : e.rule === "stop" ? "Cierre por límite de pérdida: {v}." : "Cierre por meta: {v}." : e.kind === "ended" ? "Ronda terminada. Último valor observado: {v}." : "Valor observado: {v}.", vars);
     };
-    return <article key={p.id} aria-label={t(open ? "Prueba automática en curso" : "Prueba automática terminada")} className="rounded-lg border border-border bg-card p-4">
-      {!open && <div className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><p className="text-sm font-semibold">{p.asset} · {p.window === "4h" ? "4 h" : p.window === "15m" ? "15 min" : "5 min"} · {t(up ? "Sube" : "Baja")}<span className="mt-1 block text-xs text-muted-foreground">{t(p.state === "trail" ? "Ganancia protegida" : p.state === "stop" ? "Límite de pérdida" : p.state === "take" ? "Meta alcanzada" : "Ronda terminada")}</span></p><strong className={`text-sm tabular-nums ${net < 0n ? "text-destructive" : "text-success"}`}>{net < 0n ? "−" : "+"}{money(net < 0n ? -net : net)}<span className="block text-[10px] text-muted-foreground">{t("Neto estimado")}</span></strong></div>}
+    const interval = p.window === "4h" ? 14_400_000 : p.window === "15m" ? 900_000 : 300_000;
+    const range = now > 0 && p.roundCloseAt ? new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", hour12: true }).formatRange(new Date(p.roundCloseAt - interval), new Date(p.roundCloseAt)) : null;
+    const elapsed = p.openedAt && now > 0 ? Math.max(0, Math.floor(((open ? now : p.closedAt ?? p.openedAt) - p.openedAt) / 1000)) : null;
+    const duration = elapsed === null ? null : elapsed < 60 ? t("{s} s", { s: elapsed }) : t("{m} min {s} s", { m: Math.floor(elapsed / 60), s: elapsed % 60 });
+    return <article key={p.id} aria-label={t(open ? "Prueba automática en curso" : "Prueba automática terminada")} className={`rounded-lg border border-border bg-card ${open ? "p-4" : "relative p-3"}`}>
+      {!open && onDismiss && <button type="button" aria-label={t("Cerrar tarjeta")} disabled={dismissing} onClick={() => onDismiss(p.id)} className="absolute right-1 top-1 z-10 flex size-11 items-center justify-center rounded-lg text-muted-foreground disabled:opacity-50"><X size={16} aria-hidden /></button>}
       <details key={`${p.id}:${open}`} open={open ? true : undefined} className="group">
-      <summary className={`min-h-11 cursor-pointer text-xs font-semibold ${open ? "mb-2" : ""}`}>{t(open ? "Seguimiento y desglose" : "Ver desglose")}</summary>
+      <summary aria-label={t(open ? "Seguimiento y desglose" : "Ver desglose")} className={`min-h-11 cursor-pointer text-xs font-semibold ${open ? "mb-2" : "list-none pr-10"}`}>
+        {open ? t("Seguimiento y desglose") : <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+          <div className="min-w-0"><p className="text-sm">{p.asset} · {p.window === "4h" ? "4 h" : p.window === "15m" ? "15 min" : "5 min"} · {t(up ? "Sube" : "Baja")}</p><p className="mt-1 text-xs font-normal text-muted-foreground">{t(p.state === "trail" ? "Ganancia protegida" : p.state === "stop" ? "Límite de pérdida" : p.state === "take" ? "Meta alcanzada" : "Ronda terminada")}</p><span className="mt-1 block text-[10px] text-muted-foreground">{t("Ver desglose")} ▾</span></div>
+          <strong className={`text-right text-sm tabular-nums ${net < 0n ? "text-destructive" : net > 0n ? "text-success" : "text-foreground"}`}>{net < 0n ? "−" : net > 0n ? "+" : ""}{money(net < 0n ? -net : net)}<span className="block text-[10px] font-normal text-muted-foreground">{t("Neto estimado")}</span></strong>
+        </div>}
+        {!open && range && <p className="mt-1 text-[11px] font-normal tabular-nums text-muted-foreground">{t("Ronda {time}", { time: range })}</p>}
+      </summary>
+      {range && <p className="mt-2 text-xs tabular-nums text-muted-foreground">{t("Ronda {time}", { time: range })}</p>}
+      {duration && p.openedAt && <p className="mt-1 text-[11px] tabular-nums text-muted-foreground">{new Date(p.openedAt).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", hour12: true })} · {open ? t("lleva {d}", { d: duration }) : duration}</p>}
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
         <div className="min-w-0">
           <h4 className="flex items-center gap-2 font-display text-lg font-semibold"><TokenIcon symbol={p.asset} size={22} />{p.asset}
@@ -78,7 +90,6 @@ export function PredictPaperActive({ plays, rounds = [], fresh = false, onDismis
       {!!p.events?.length && <details open className="mt-2"><summary className="min-h-11 cursor-pointer text-xs font-semibold">{t("Bitácora")}</summary><ol aria-label={t("Bitácora de la prueba")} className="space-y-1.5 text-[11px] text-muted-foreground">{p.events.map((e, i) => <li key={`${e.at}:${i}`} className="grid grid-cols-[auto_minmax(0,1fr)] gap-2"><time className="tabular-nums">{new Date(e.at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</time><span>{eventText(e)}</span></li>)}</ol></details>}
       <p className="mt-3 flex items-center gap-1.5 border-t border-border pt-2 text-[11px] text-muted-foreground"><FlaskConical size={14} className="shrink-0" aria-hidden />{t("Prueba automática · Sin dinero real")}</p>
       </details>
-      {!open && onDismiss && <button type="button" disabled={dismissing} onClick={() => onDismiss(p.id)} className="mt-2 min-h-11 w-full rounded-lg border border-border text-xs font-semibold disabled:opacity-50">{t("Cerrar tarjeta")}</button>}
     </article>;
   })}</div>;
 }

@@ -133,18 +133,19 @@ export async function setOwnPaperBudget(privyUserId: string, wallet: string, bud
 
 export type PaperHistoryCursor = { at: string; id: string };
 /** Keyset pagination: every undismissed result remains reachable, not just the latest six. */
-export async function readOwnPaperHistory(privyUserId: string, wallet: string, cursor: PaperHistoryCursor | null) {
+export async function readOwnPaperHistory(privyUserId: string, wallet: string, cursor: PaperHistoryCursor | null, window: "5m" | "15m" | "4h" | null = null) {
   const db = await own(privyUserId, wallet);
-  let q = db.from("predict_paper_plays").select("play_id, asset, round_window, side, entry_price, cost_micro, final_micro, outcome, opened_at, closed_at, round_close_at, peak_micro, events").eq("privy_user_id", privyUserId).eq("wallet", wallet).eq("auto", true).is("dismissed_at", null).order("opened_at", { ascending: false }).order("play_id", { ascending: false }).limit(20);
+  let q = db.from("predict_paper_plays").select("play_id, asset, round_window, side, entry_price, cost_micro, final_micro, outcome, opened_at, closed_at, round_close_at, peak_micro, events", { count: "exact" }).eq("privy_user_id", privyUserId).eq("wallet", wallet).eq("auto", true).is("dismissed_at", null).order("opened_at", { ascending: false }).order("play_id", { ascending: false }).limit(20);
+  if (window) q = q.eq("round_window", window);
   if (cursor) q = q.or(`opened_at.lt.${cursor.at},and(opened_at.eq.${cursor.at},play_id.lt.${cursor.id})`);
-  const { data, error } = await q;
+  const { data, error, count } = await q;
   if (error) throw new Error("No se pudo leer el desglose.");
   const plays: PaperAutoState["plays"] = (data ?? []).map((r) => {
     const events = Array.isArray(r.events) ? r.events as unknown as PaperPlay["events"] : [];
     return { id: r.play_id, asset: r.asset, window: r.round_window, side: r.side as "up" | "down", entryPrice: Number(r.entry_price), costMicro: String(r.cost_micro), valueMicro: String(r.final_micro), state: r.outcome as PaperAutoState["plays"][number]["state"], at: new Date(r.closed_at).getTime(), openedAt: new Date(r.opened_at).getTime(), closedAt: new Date(r.closed_at).getTime(), roundCloseAt: new Date(r.round_close_at).getTime(), peakMicro: String(r.peak_micro), floorMicro: [...events].reverse().find((e) => ["shield", "raise"].includes(e.kind))?.floorMicro ?? null, events };
   });
   const last = data?.at(-1);
-  return { plays, next: last ? { at: last.opened_at, id: last.play_id } : null };
+  return { plays, count: count ?? 0, next: last ? { at: last.opened_at, id: last.play_id } : null };
 }
 
 /** Dismiss only a recorded result belonging to this verified account; never stop a running play. */
@@ -152,5 +153,16 @@ export async function dismissOwnPaperCard(privyUserId: string, wallet: string, i
   const db = await own(privyUserId, wallet);
   const { data, error } = await db.from("predict_paper_plays").update({ dismissed_at: new Date().toISOString() }).eq("privy_user_id", privyUserId).eq("wallet", wallet).eq("play_id", id).eq("auto", true).select("play_id");
   if (error || !data?.length) throw new Error("No se pudo cerrar la tarjeta. Inténtalo de nuevo.");
+  return { success: true };
+}
+
+/** One account-scoped update covers every page and duration; analysis and running plays are untouched. */
+export async function dismissAllOwnPaperCards(privyUserId: string, wallet: string) {
+  const db = await own(privyUserId, wallet);
+  const at = new Date().toISOString();
+  const { error } = await db.from("predict_paper_plays").update({ dismissed_at: at })
+    .eq("privy_user_id", privyUserId).eq("wallet", wallet).eq("auto", true)
+    .is("dismissed_at", null).lte("closed_at", at);
+  if (error) throw new Error("No se pudieron limpiar las tarjetas. Inténtalo de nuevo.");
   return { success: true };
 }
