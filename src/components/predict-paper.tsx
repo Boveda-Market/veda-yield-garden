@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowDownRight, ArrowUpRight, FlaskConical } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
+import { PredictPaperActive } from "@/components/predict-paper-active";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { usePaperAuto } from "@/hooks/use-paper-auto";
 import { useT } from "@/lib/i18n";
@@ -119,6 +120,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
       </div>
       <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("Bitcoin en rondas de 15 min, con $5 y una sola entrada por ronda: entra al lado que va perdiendo cuando está entre 28% y 35% y quedan entre 4 y 12 minutos. Cobra en +40% y corta en −35%. Revisa cada 10 segundos, también con la app cerrada, sin dinero real.")}</p>
       <p role="status" className="mt-1 text-xs font-semibold text-muted-foreground">{auto.failed ? t("No se pudo actualizar el modo automático. Inténtalo de nuevo.") : !auto.state ? t("Cargando el modo automático…") : autoOn ? budget?.paused ? t("En pausa: el presupuesto simulado se agotó.") : t("Encendido. Puede tardar hasta 5 minutos en empezar.") : t("Apagado. Las pruebas automáticas ya abiertas terminan su ronda.")}</p>
+      <PredictPaperActive plays={auto.state?.plays ?? []} />
       {budget && <div className="mt-2 border-t border-border pt-2">
         <p className="text-xs font-semibold text-muted-foreground">{t("Presupuesto simulado")}</p>
         <p role="status" aria-label={t("Saldo del presupuesto simulado")} className={`font-display text-xl font-bold tabular-nums ${BigInt(budget.balanceMicro) < BigInt(budget.budgetMicro) ? "text-destructive" : BigInt(budget.balanceMicro) > BigInt(budget.budgetMicro) ? "text-success" : "text-foreground"}`}>{signed(BigInt(budget.balanceMicro)).replace("+", "")} <span className="text-xs font-semibold text-muted-foreground">{t("de ${b}", { b: usd(budget.budgetMicro) })}</span></p>

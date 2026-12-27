@@ -16,6 +16,22 @@ beforeEach(() => { localStorage.clear(); mock.email = "packratagent@gmail.com"; 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe("tarjeta Prueba sin dinero", () => {
+  it("shows an automatic active card and removes it on close without losing the history", () => {
+    const p = { id: "auto:POLY-9:down:1", window: "15m", side: "down" as const, entryPrice: 0.3, costMicro: "5000000", valueMicro: "6000000", state: "open", at: T0 };
+    mock.auto!.plays = [p];
+    const view = render(<PredictPaper rounds={[round(0.2)]} round={round(0.2)} fresh />);
+    const card = screen.getByRole("article", { name: "Prueba automática en curso" });
+    expect(card.textContent).toContain("Baja");
+    expect(card.textContent).toContain("$6.00");
+    expect(card.textContent).toContain("+$1.00");
+    expect(card.textContent).toContain("Sin dinero real");
+    mock.auto!.plays = [{ ...p, state: "take", valueMicro: "7000000" }];
+    view.rerender(<PredictPaper rounds={[round(0.2)]} round={round(0.2)} fresh />);
+    expect(screen.queryByRole("article", { name: "Prueba automática en curso" })).toBeNull();
+    expect(screen.getByText(/15 min · Baja · 30% · Meta alcanzada/)).toBeTruthy();
+    expect(mock.sign).not.toHaveBeenCalled();
+    expect(mock.send).not.toHaveBeenCalled();
+  });
   it("stays hidden for every other account, including the second pilot", () => {
     mock.email = "locbassman@gmail.com";
     const { container } = render(<PredictPaper rounds={[round(0.2)]} round={round(0.2)} fresh />);
