@@ -93,6 +93,8 @@ export function paperStep(play: PaperPlay, price: number | null, now: number): P
 }
 
 const key = (wallet: string) => `boveda:predict-paper:${wallet}`;
+const totalKey = (wallet: string) => `${key(wallet)}:total`;
+const closedPnl = (p: PaperPlay) => p.done && p.done.kind !== "ended" ? BigInt(p.done.valueMicro) - BigInt(p.costMicro) : 0n;
 const EMPTY: PaperPlay[] = [];
 const listeners = new Set<() => void>();
 const cache = new Map<string, { raw: string | null; plays: PaperPlay[] }>();
@@ -109,11 +111,33 @@ export function readPaper(wallet: string | null | undefined): PaperPlay[] {
   return plays;
 }
 
+/** Only simulated sales count; a round's last observed value is not a settled prize. */
+export function readPaperTotal(wallet: string | null | undefined): string {
+  if (!wallet || typeof localStorage === "undefined") return "0";
+  try {
+    const raw = localStorage.getItem(totalKey(wallet));
+    if (raw !== null && /^-?\d+$/.test(raw)) return raw;
+    return readPaper(wallet).reduce((sum, p) => sum + closedPnl(p), 0n).toString();
+  } catch { return "0"; }
+}
+
+export function resetPaperTotal(wallet: string) {
+  try { localStorage.setItem(totalKey(wallet), "0"); } catch { return; }
+  listeners.forEach((l) => l());
+}
+
 export function writePaper(wallet: string, update: (plays: PaperPlay[]) => PaperPlay[]) {
   const before = readPaper(wallet);
   const next = update(before);
   if (next === before) return;
-  try { localStorage.setItem(key(wallet), JSON.stringify(next.slice(-MAX_PLAYS))); } catch { /* storage unavailable: the test simply is not kept */ }
+  // Keep the running total even when an old log is deleted or the 20-play limit rolls over.
+  const previous = new Set(before.filter((p) => p.done).map((p) => p.id));
+  const added = next.reduce((sum, p) => sum + (previous.has(p.id) ? 0n : closedPnl(p)), 0n);
+  const total = BigInt(readPaperTotal(wallet)) + added;
+  try {
+    localStorage.setItem(key(wallet), JSON.stringify(next.slice(-MAX_PLAYS)));
+    localStorage.setItem(totalKey(wallet), total.toString());
+  } catch { /* storage unavailable: the test simply is not kept */ }
   listeners.forEach((l) => l());
 }
 

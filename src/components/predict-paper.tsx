@@ -5,7 +5,7 @@ import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { useT } from "@/lib/i18n";
 import { WINDOW_SECONDS, canPlayRound, type LiveRound, type PredictSide } from "@/lib/predict";
 import { guardLevels, guardRound, guardTrailFloor } from "@/lib/predict-guard";
-import { paperEligible, paperOpen, paperPrice, paperStep, readPaper, subscribePaper, writePaper, type PaperEvent, type PaperPlay } from "@/lib/predict-paper";
+import { paperEligible, paperOpen, paperPrice, paperStep, readPaper, readPaperTotal, resetPaperTotal, subscribePaper, writePaper, type PaperEvent, type PaperPlay } from "@/lib/predict-paper";
 
 const NONE: PaperPlay[] = [];
 const QUICK = [5, 10, 20, 50];
@@ -23,6 +23,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
   const wallet = session.walletAddress;
   const allowed = session.authenticated && !!wallet && paperEligible(session.security?.email);
   const plays = useSyncExternalStore(subscribePaper, () => readPaper(allowed ? wallet : null), () => NONE);
+  const totalMicro = useSyncExternalStore(subscribePaper, () => readPaperTotal(allowed ? wallet : null), () => "0");
   const [amount, setAmount] = useState(5);
   const [now, setNow] = useState(0);
   const live = useRef({ rounds, fresh });
@@ -60,6 +61,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
     }
   };
   const shown = [...plays].reverse().slice(0, 6);
+  const total = BigInt(totalMicro);
 
   return <section aria-label={t("Prueba sin dinero")} className="rounded-2xl border border-dashed border-border bg-card p-3 sm:p-4">
     <div className="flex flex-wrap items-center gap-2">
@@ -68,6 +70,16 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
       <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t("Solo tu cuenta")}</span>
     </div>
     <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("Jugada ficticia sobre la ronda real en pantalla, vigilada con las reglas de Protección equilibrada. No firma, no mueve dólares y no aparece en tu historial.")}</p>
+    <div className="mt-3 rounded-xl bg-muted p-3">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-muted-foreground">{t("Resultado acumulado")}</p>
+          <p role="status" aria-label={t("Resultado acumulado")} className={`font-display text-xl font-bold tabular-nums ${total < 0n ? "text-destructive" : total > 0n ? "text-success" : "text-foreground"}`}>{total === 0n ? "$0.00" : `${total < 0n ? "−" : "+"}$${usd(total < 0n ? -total : total)}`}</p>
+        </div>
+        <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => resetPaperTotal(wallet)}>{t("Reiniciar a cero")}</Button>
+      </div>
+      <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{t("Suma ganancias y pérdidas de cierres simulados. Reiniciar no borra la bitácora ni detiene pruebas abiertas.")}</p>
+    </div>
 
     {canStart && round ? <>
       <div className="mt-3 grid grid-cols-4 gap-1.5" role="group" aria-label={t("Monto de prueba")}>{QUICK.map((v) => <button key={v} type="button" aria-pressed={amount === v} onClick={() => setAmount(v)} className={`min-h-10 rounded-full border text-sm font-bold tabular-nums transition active:scale-95 ${amount === v ? "border-foreground bg-foreground text-background" : "border-border bg-background text-foreground"}`}>${v}</button>)}</div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paperEligible, paperOpen, paperStep, paperValue, type PaperPlay } from "@/lib/predict-paper";
+import { paperEligible, paperOpen, paperStep, paperValue, readPaper, readPaperTotal, resetPaperTotal, writePaper, type PaperPlay } from "@/lib/predict-paper";
 import type { LiveRound } from "@/lib/predict";
 
 const T0 = 1_800_000_000_000;
@@ -8,6 +8,42 @@ const open = (): PaperPlay => { const p = paperOpen(round("5m"), "up", 5_000_000
 const kinds = (p: PaperPlay) => p.events.map((e) => e.kind);
 
 describe("prueba sin dinero de Doble o Nada", () => {
+  it("accumulates profit and loss only from simulated sales, once per close", () => {
+    localStorage.clear();
+    const wallet = "paper-total-test";
+    const win = { ...open(), id: "win", done: { kind: "trail" as const, valueMicro: "6200000", at: T0 + 40_000 } };
+    const loss = { ...open(), id: "loss", done: { kind: "stop" as const, valueMicro: "3250000", at: T0 + 40_000 } };
+    const ended = { ...open(), id: "ended", done: { kind: "ended" as const, valueMicro: "9000000", at: T0 + 300_000 } };
+    writePaper(wallet, () => [win, loss, ended, open()]);
+    expect(readPaperTotal(wallet)).toBe("-550000");
+    writePaper(wallet, (list) => [...list]);
+    expect(readPaperTotal(wallet)).toBe("-550000");
+    writePaper(wallet, () => []);
+    expect(readPaperTotal(wallet)).toBe("-550000");
+    expect(readPaperTotal("other-wallet")).toBe("0");
+  });
+  it("resets to zero without clearing logs or open tests, then counts only new closes", () => {
+    localStorage.clear();
+    const wallet = "paper-reset-test";
+    const win = { ...open(), id: "old", done: { kind: "trail" as const, valueMicro: "6200000", at: T0 + 40_000 } };
+    const active = { ...open(), id: "active" };
+    localStorage.setItem(`boveda:predict-paper:${wallet}`, JSON.stringify([win, active]));
+    expect(readPaperTotal(wallet)).toBe("1200000");
+    resetPaperTotal(wallet);
+    expect(readPaperTotal(wallet)).toBe("0");
+    expect(readPaper(wallet)).toHaveLength(2);
+    writePaper(wallet, (list) => list.map((p) => p.id === "active" ? { ...p, done: { kind: "stop", valueMicro: "3250000", at: T0 + 50_000 } } : p));
+    expect(readPaperTotal(wallet)).toBe("-1750000");
+    writePaper(wallet, (list) => [...list]);
+    expect(readPaperTotal(wallet)).toBe("-1750000");
+  });
+  it("retains the cumulative result beyond the 20-play log limit", () => {
+    localStorage.clear();
+    const wallet = "paper-rollover-test";
+    for (let i = 0; i < 22; i++) writePaper(wallet, (list) => [...list, { ...open(), id: String(i), done: { kind: "trail", valueMicro: "6200000", at: T0 + i } }]);
+    expect(readPaper(wallet)).toHaveLength(20);
+    expect(readPaperTotal(wallet)).toBe("26400000");
+  });
   it("is offered only to the operator's test account", () => {
     expect(paperEligible(" PackratAgent@gmail.com ")).toBe(true);
     expect(paperEligible("locbassman@gmail.com")).toBe(false);

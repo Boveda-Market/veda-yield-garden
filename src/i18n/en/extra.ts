@@ -2544,4 +2544,7 @@ export const extra: Record<string, string> = {
   "Venta estimada: ${v}": "Estimated sale: ${v}",
   "Resultado estimado: {v}": "Estimated result: {v}",
   "Venta enviada automáticamente. El monto final y el cambio a dólares pueden variar.": "Sale submitted automatically. The final amount and conversion to dollars may vary.",
+  "Resultado acumulado": "Cumulative result",
+  "Reiniciar a cero": "Reset to zero",
+  "Suma ganancias y pérdidas de cierres simulados. Reiniciar no borra la bitácora ni detiene pruebas abiertas.": "Adds profits and losses from simulated closes. Resetting does not delete the log or stop open tests.",
 };

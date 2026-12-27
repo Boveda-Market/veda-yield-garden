@@ -32,6 +32,11 @@ describe("tarjeta Prueba sin dinero", () => {
     rerender(<PredictPaper rounds={back} round={back[0]!} fresh />);
     act(() => { vi.advanceTimersByTime(2_000); });
     expect(screen.getByText("Cierre simulado por ganancia protegida: $6.20.")).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Resultado acumulado" }).textContent).toBe("+$1.20");
+    fireEvent.click(screen.getByRole("button", { name: "Reiniciar a cero" }));
+    expect(screen.getByRole("status", { name: "Resultado acumulado" }).textContent).toBe("$0.00");
+    expect(readPaper("test-wallet")).toHaveLength(1);
+    expect(screen.getByText("Cierre simulado por ganancia protegida: $6.20.")).toBeTruthy();
     expect(mock.sign).not.toHaveBeenCalled();
     expect(mock.send).not.toHaveBeenCalled();
   });
