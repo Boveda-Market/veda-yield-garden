@@ -32,7 +32,8 @@ export type PaperPlay = {
   /** Automatic tests only: their own take-profit in basis points of cost, and the strategy profile that opened them. */
   takeBps?: number; profile?: string;
   /** New automatic profile only; absent on manual and previously opened tests. */
-  protection?: "swing-floor-v1";
+  /** "hold-v1": never sold; at the round's end it is settled from the last observed odds (above 50% pays $1 a contract, else $0). */
+  protection?: "swing-floor-v1" | "hold-v1";
   /** New automatic 15m plays only: enable the loss stop inside this remaining-time window. */
   stopLeftMs?: number;
   /** Observed odds as [seconds since entry, price]; keeps going after a simulated close until the round ends. */
@@ -101,9 +102,11 @@ export function paperStep(play: PaperPlay, price: number | null, now: number): P
   const finish = (next: PaperPlay): PaperPlay => ({ ...next, events: [...play.events, ...events].slice(-MAX_EVENTS) });
 
   if (now >= play.closeTime * 1000) {
-    const last = BigInt(play.lastMicro);
+    const seen = BigInt(play.lastMicro), contracts = BigInt(play.contractsMicro);
+    // A held play is an estimate of the settlement, not an observed sale: the side last seen above 50% is taken as the winner.
+    const last = play.protection === "hold-v1" ? seen * 2n >= contracts ? contracts : 0n : seen;
     add("ended", last, prevPeak, null);
-    return finish({ ...play, done: { kind: "ended", valueMicro: play.lastMicro, at: now } });
+    return finish({ ...play, done: { kind: "ended", valueMicro: last.toString(), at: now } });
   }
   if (price === null) return play;
   const value = paperValue(BigInt(play.contractsMicro), price);
@@ -113,7 +116,7 @@ export function paperStep(play: PaperPlay, price: number | null, now: number): P
   const pausedNow = play.closeTime * 1000 - now <= (play.seconds === 14_400 ? 120_000 : guardPauseMs(play.seconds));
   const floor = play.protection === "swing-floor-v1" ? paperSwingFloor(cost, peak) : null;
   const stopActive = play.stopLeftMs === undefined || play.closeTime * 1000 - now <= play.stopLeftMs;
-  const action: PaperRule | null = pausedNow ? null : stopActive && value <= levels.stop ? "stop" : play.protection === "swing-floor-v1" ? floor !== null && value <= floor ? "trail" : null : value >= levels.take ? "take" : null;
+  const action: PaperRule | null = pausedNow || play.protection === "hold-v1" ? null : stopActive && value <= levels.stop ? "stop" : play.protection === "swing-floor-v1" ? floor !== null && value <= floor ? "trail" : null : value >= levels.take ? "take" : null;
   const next: PaperPlay = { ...play, lastMicro: value.toString(), peakMicro: peak.toString(), watching: true };
   if (floor !== null) {
     next.shielded = true;
@@ -123,7 +126,7 @@ export function paperStep(play: PaperPlay, price: number | null, now: number): P
   }
   const path = sampled(play, price, now);
   if (path) next.path = path;
-  if (!play.paused && pausedNow) { next.paused = true; add("pause", value, peak, null); }
+  if (!play.paused && pausedNow && play.protection !== "hold-v1") { next.paused = true; add("pause", value, peak, null); }
   if (action) {
     // Freeze at the observed value on a trigger, never invent a sale exactly at the level.
     add("closed", value, peak, action === "take" ? levels.take : action === "trail" ? floor : levels.stop, action);
