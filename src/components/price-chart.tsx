@@ -20,9 +20,9 @@ export type OddsPoint = { t: number; up: number };
 /** odds: the live market prices of each side (same numbers as the Sube/Baja buttons); the duel never invents its own percentages. */
 export function PriceChart({ market, points, price, reference, referenceLabel, window, odds, oddsSeries, waitMessage = "Cargando porcentajes del mercado…", compact = false }: { compact?: boolean; waitMessage?: string; market: MarketId; points: number[]; price?: number | undefined; reference?: number | undefined; referenceLabel?: string; window?: string | undefined; odds?: { up: number | null; down: number | null } | undefined; oddsSeries?: OddsPoint[] | undefined }) {
   const t = useT();
-  // Duel shines in 5 min rounds (price hugs the strike); longer rounds open on the classic line.
-  const [style, setStyle] = useState<Style>(window && window !== "5m" ? "line" : "duel");
-  useEffect(() => { setStyle(window && window !== "5m" ? "line" : "duel"); }, [window]);
+  // Every round duration opens in Duel, using the same live market odds.
+  const [style, setStyle] = useState<Style>("duel");
+  useEffect(() => { setStyle("duel"); }, [window]);
   const [zoom, setZoom] = useState<Zoom>("1m");
   const [hover, setHover] = useState<number | null>(null);
   const [hist, setHist] = useState<Candle[]>([]);
