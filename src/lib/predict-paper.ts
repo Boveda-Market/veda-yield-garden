@@ -54,7 +54,7 @@ export function paperOpen(round: LiveRound, side: PredictSide, costMicro: bigint
   return {
     id: `${round.marketId}:${side}:${now}`, asset: round.asset, window: round.window, seconds, side, roundId: round.marketId, closeTime: round.closeTime,
     costMicro: costMicro.toString(), contractsMicro: contracts.toString(), entryPrice: price, armedAt: now,
-    shielded: false, peakMicro: value, lastMicro: value, loggedFloorMicro: "0", watching: false, paused: false, holding: false, retryAt: 0,
+    shielded: false, peakMicro: value, lastMicro: value, loggedFloorMicro: "0", watching: true, paused: false, holding: false, retryAt: 0,
     events: [{ at: now, kind: "start", valueMicro: value, peakMicro: value, floorMicro: null }], path: [[0, Math.round(price * 1e4) / 1e4]],
   };
 }
@@ -87,11 +87,11 @@ export function paperStep(play: PaperPlay, price: number | null, now: number): P
   }
   if (price === null) return play;
   const value = paperValue(BigInt(play.contractsMicro), price);
-  const d = guardDecision({ cost, value, shielded: play.shielded, peak: prevPeak, armedAt: play.armedAt, now, closeTime: play.closeTime, seconds: play.seconds });
+  const d = guardDecision({ cost, value, shielded: play.shielded, peak: prevPeak, armedAt: play.armedAt - GUARD.graceMs, now, closeTime: play.closeTime, seconds: play.seconds }); // test-only: no initial wait
   let next: PaperPlay = { ...play, lastMicro: value.toString(), peakMicro: d.peak.toString(), shielded: d.shielded };
   const path = sampled(play, price, now);
   if (path) next.path = path;
-  if (!play.watching && now - play.armedAt >= GUARD.graceMs) { next.watching = true; add("watch", value, d.peak, d.floor); }
+  next.watching = true;
   if (d.floor !== null) {
     const logged = BigInt(play.loggedFloorMicro);
     if (!play.shielded) { next.loggedFloorMicro = d.floor.toString(); add("shield", value, d.peak, d.floor); }

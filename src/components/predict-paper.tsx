@@ -69,7 +69,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
   const text = (e: PaperEvent) => {
     const v = usd(e.valueMicro), f = e.floorMicro ? usd(e.floorMicro) : "";
     switch (e.kind) {
-      case "start": return t("Entrada de prueba registrada. Espera inicial de 25 s.");
+      case "start": return t("Entrada de prueba registrada. Las reglas ya vigilan.");
       case "watch": return t("Terminó la espera: las reglas ya vigilan. Valor ${v}.", { v });
       case "shield": return t("Tocó +20%: ganancia protegida activa. Piso ${f}.", { f });
       case "raise": return t("Nuevo máximo ${p}: el piso sube a ${f}.", { p: usd(e.peakMicro), f });
@@ -114,7 +114,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
       const floor = guardTrailFloor(cost, BigInt(p.peakMicro));
       const left = p.closeTime * 1000 - now;
       const state = p.done ? t(p.done.kind === "trail" ? "Cierre simulado: ganancia protegida" : p.done.kind === "stop" ? "Cierre simulado: límite de pérdida" : "Ronda terminada sin cierre")
-        : p.holding ? t("Disparo activo: oferta bajo el nivel") : p.paused ? t("En pausa por tramo final") : !p.watching ? t("Espera inicial") : p.shielded ? t("Ganancia protegida activa") : t("Vigilando");
+        : p.holding ? t("Disparo activo: oferta bajo el nivel") : p.paused ? t("En pausa por tramo final") : p.shielded ? t("Ganancia protegida activa") : t("Vigilando");
       const Cell = ({ k, v, tone = "" }: { k: string; v: string; tone?: string }) => <div><p className="text-[10px] uppercase tracking-wide text-muted-foreground">{k}</p><p className={`font-display text-sm font-semibold tabular-nums ${tone}`}>{v}</p></div>;
       return <li key={p.id} className="rounded-xl border border-border bg-background/40 p-3">
         <div className="flex items-center justify-between gap-2">

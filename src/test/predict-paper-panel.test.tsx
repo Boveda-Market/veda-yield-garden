@@ -24,7 +24,7 @@ describe("tarjeta Prueba sin dinero", () => {
     const { rerender } = render(<PredictPaper rounds={[round(0.2)]} round={round(0.2)} fresh />);
     fireEvent.click(screen.getByRole("button", { name: /Probar Sube/ }));
     expect(readPaper("test-wallet")).toHaveLength(1);
-    expect(screen.getByText("Espera inicial")).toBeTruthy();
+    expect(screen.getByText("Vigilando")).toBeTruthy();
     const up = [round(0.28)];
     rerender(<PredictPaper rounds={up} round={up[0]!} fresh />);
     act(() => { vi.advanceTimersByTime(30_000); });
@@ -98,7 +98,7 @@ describe("tarjeta Prueba sin dinero", () => {
     const view = render(<PredictPaper rounds={[round(0.2)]} round={round(0.2)} fresh />);
     fireEvent.click(screen.getByRole("button", { name: /Probar Sube/ }));
     view.rerender(<PredictPaper rounds={[round(0.12)]} round={round(0.12)} fresh />);
-    await act(async () => { await vi.advanceTimersByTimeAsync(40_000); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
     expect(mock.save).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Guardando en tu cuenta…")).toBeTruthy();
     await act(async () => { await vi.advanceTimersByTimeAsync(25_000); });

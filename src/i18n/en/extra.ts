@@ -2515,6 +2515,7 @@ export const extra: Record<string, string> = {
   "La prueba usa solo rondas de 5 y 15 minutos.": "The test uses 5- and 15-minute rounds only.",
   "Esperando una ronda abierta con porcentajes para iniciar la prueba.": "Waiting for an open round with percentages to start the test.",
   "Entrada de prueba registrada. Espera inicial de 25 s.": "Test entry recorded. Initial 25 s wait.",
+  "Entrada de prueba registrada. Las reglas ya vigilan.": "Test entry recorded. The rules are already watching.",
   "Terminó la espera: las reglas ya vigilan. Valor ${v}.": "The wait is over: the rules are now watching. Value ${v}.",
   "Tocó +20%: ganancia protegida activa. Piso ${f}.": "Reached +20%: profit protection active. Floor ${f}.",
   "Nuevo máximo ${p}: el piso sube a ${f}.": "New high ${p}: the floor rises to ${f}.",

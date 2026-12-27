@@ -57,10 +57,10 @@ describe("prueba sin dinero de Doble o Nada", () => {
     expect(paperOpen(round("4h"), "up", 5_000_000n, T0)).toBeNull();
     expect(paperOpen(round("5m", 0.995), "up", 5_000_000n, T0)).toBeNull();
   });
-  it("waits 25 s before any rule can act", () => {
-    const p = paperStep(open(), 0.1, T0 + 10_000);
-    expect(p.done).toBeUndefined();
-    expect(kinds(p)).toEqual(["start"]);
+  it("has no initial wait: a rule can act on the first reading", () => {
+    const p = paperStep(open(), 0.1, T0 + 1_000);
+    expect(p.done).toMatchObject({ kind: "stop" });
+    expect(kinds(p)).not.toContain("watch");
   });
   it("keeps running when protection activates, then closes on a trigger below the floor", () => {
     let p = paperStep(open(), 0.28, T0 + 30_000); // $7.00 → floor $6.20
