@@ -9,7 +9,7 @@ import { ArrowDownRight, ArrowUpRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DetailsToggle } from "@/components/ui/details-toggle";
 import { useT, useLocale } from "@/lib/i18n";
-import { assetOfTitle, positionLeading, positionOdds, positionWon, pricePerContract, type PredictPosition, type PredictWindow, type RoundOdds } from "@/lib/predict";
+import { assetOfTitle, positionLeading, positionLivePnl, positionOdds, positionWon, pricePerContract, type PredictPosition, type PredictWindow, type RoundOdds } from "@/lib/predict";
 import { useLiveRounds } from "@/lib/predict-rounds-query";
 
 export const usdcText = (micro: string | bigint | null) => micro === null ? "—" : (Number(micro) / 1e6).toFixed(2);
@@ -52,7 +52,6 @@ function Tick({ value, children, className = "" }: { value: number | undefined; 
 
 const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-/** Live trading strip: principal, live asset price vs price to beat and current profit if the round closed now. */
 /** Market odds for an open position, shared by its card, compact row and chart. */
 export function usePositionOdds(p: PredictPosition): RoundOdds | undefined {
   const rounds = useLiveRounds(p.status === "open");
@@ -67,23 +66,24 @@ export function LivePositionStats({ p, price, strike, odds, compact }: { p: Pred
   const lastOpen = useRef<number | undefined>(undefined);
   if (!ended && price !== undefined) lastOpen.current = price;
   if (ended) price = lastOpen.current;
-  const cost = Number(p.costMicro || "0") / 1e6, payout = Number(p.payoutMicro || "0") / 1e6;
+  const cost = Number(p.costMicro || "0") / 1e6;
   if (ended) return <p className={compact ? "mt-0.5 text-[11px] font-semibold text-muted-foreground" : "mt-4 rounded-xl border border-border bg-muted/50 p-3 text-center text-sm font-semibold text-muted-foreground"}>⏳ {t("Ronda finalizada · Confirmando el resultado oficial…")}</p>;
   const diff = price !== undefined && strike ? price - strike : null;
   // Who leads comes only from the market odds: the official result uses an oracle average, not this spot price.
   const winning = positionLeading(p.side, odds);
-  const gain = winning === null ? null : winning ? payout - cost : -cost;
-  const gainTxt = gain === null ? "—" : `${gain >= 0 ? "+" : "-"}$${Math.abs(gain).toFixed(2)}`;
-  const tone = winning === null ? "" : winning ? "text-success" : "text-destructive";
+  const pnl = positionLivePnl(p);
+  const gain = pnl === null ? null : Number(pnl) / 1e6;
+  const gainTxt = gain === null ? "—" : `≈ ${gain >= 0 ? "+" : "-"}$${Math.abs(gain).toFixed(2)}`;
+  const tone = pnl === null ? "text-muted-foreground" : pnl >= 0n ? "text-success" : "text-destructive";
   if (compact) return <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-muted-foreground">
     <span>{t("Inv.")} <span className="font-semibold text-foreground tabular-nums">{cost.toFixed(2)}</span></span>·
     <span className="inline-flex items-center gap-1"><span className="relative flex h-1.5 w-1.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" /><span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-success" /></span><Tick value={price} className="font-semibold text-foreground">{price !== undefined ? money(price) : "—"}</Tick></span>·
-    <Tick value={gain ?? undefined} className={`font-bold ${tone}`}>{gainTxt}</Tick>
+    <span>{t("PnL en vivo")} <Tick value={gain ?? undefined} className={`font-bold ${tone}`}>{gainTxt}</Tick></span>
   </p>;
   return <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-border bg-background/40 p-2.5 text-center">
     <div><p className="text-[10px] uppercase tracking-wide text-muted-foreground">{t("Invertido")}</p><p className="font-display text-sm font-semibold tabular-nums">${cost.toFixed(2)}</p></div>
     <div><p className="flex items-center justify-center gap-1 text-[10px] uppercase tracking-wide text-muted-foreground"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-success" />{t("Precio en vivo")}</p><Tick value={price} className="font-display text-sm font-semibold">{price !== undefined ? money(price) : "—"}</Tick>{diff !== null && <p className={`text-[10px] font-bold tabular-nums ${diff >= 0 ? "text-success" : "text-destructive"}`}>{diff >= 0 ? "▲ +" : "▼ -"}{money(Math.abs(diff)).slice(1)}</p>}</div>
-    <div><p className="text-[10px] uppercase tracking-wide text-muted-foreground">{t("Ganancia actual")}</p><Tick value={gain ?? undefined} className={`font-display text-sm font-bold ${tone}`}>{gainTxt}</Tick><p className="text-[10px] text-muted-foreground">{winning === null ? "" : winning ? t("Vas ganando") : t("Vas perdiendo")}</p></div>
+    <div><p className="text-[10px] uppercase tracking-wide text-muted-foreground">{t("PnL en vivo")}</p><Tick value={gain ?? undefined} className={`font-display text-sm font-bold ${tone}`}>{gainTxt}</Tick><p className="text-[10px] text-muted-foreground">{winning === null ? "" : winning ? t("Vas ganando") : t("Vas perdiendo")}</p></div>
   </div>;
 }
 

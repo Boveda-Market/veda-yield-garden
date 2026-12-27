@@ -7,7 +7,7 @@ import { usePrizeClaims } from "@/components/pending-claims";
 import { PredictPositionCard, usdcText, usePositionOdds } from "@/components/predict-position-card";
 import { useT } from "@/lib/i18n";
 import { MASK, useHideBalances } from "@/lib/preferences";
-import { assetOfTitle, positionLeading, type PredictPosition } from "@/lib/predict";
+import { assetOfTitle, positionLeading, positionLivePnl, type PredictPosition } from "@/lib/predict";
 
 /** Whether the play is ahead right now and the market's chance for its side; after the bell it waits for the official result. */
 function PlayStatus({ p }: { p: PredictPosition }) {
@@ -55,12 +55,13 @@ export function PortfolioPlays({ state }: { state: ReturnType<typeof useOpenPred
         </div>
         <Button size="sm" className="min-h-11 shrink-0 rounded-full" disabled={claims.busy} onClick={() => void claims.claim(p)}>{claims.busy && claims.flow?.p.pubkey === p.pubkey ? <Loader2 size={14} className="animate-spin" /> : `${t("Reclamar")} ${usd(p.payoutMicro || "0")}`}</Button>
       </li>; })}
-      {open.map((p) => { const a = assetOfTitle(p.title); const shown = expanded === p.pubkey; return <li key={p.pubkey} className="px-1 py-2.5">
+      {open.map((p) => { const a = assetOfTitle(p.title); const shown = expanded === p.pubkey; const pnl = positionLivePnl(p); return <li key={p.pubkey} className="px-1 py-2.5">
         <button type="button" aria-expanded={shown} onClick={() => setExpanded(shown ? null : p.pubkey)} className="grid min-h-11 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 text-left">
           {a ? <TokenIcon symbol={a} size={28} /> : <span className="w-7" />}
           <span className="min-w-0">
             <span className="flex flex-wrap items-center gap-1.5 text-sm font-semibold">{a ?? "—"}{side(p)}<span className="text-xs font-medium text-muted-foreground"><Countdown close={p.closeTime} /></span></span>
             <span className="mt-0.5 block text-xs text-muted-foreground">{t("Jugaste")} <span className="font-semibold tabular-nums text-foreground">{usd(p.costMicro || "0")}</span> · {t("Premio")} <span className="font-semibold tabular-nums text-success">{usd(p.payoutMicro || "0")}</span></span>
+            <span className="mt-0.5 block text-xs text-muted-foreground">{t("PnL en vivo")} <span className={`font-semibold tabular-nums ${pnl === null ? "text-muted-foreground" : pnl >= 0n ? "text-success" : "text-destructive"}`}>{pnl === null ? "—" : hidden ? MASK : `≈ ${pnl >= 0n ? "+" : "-"}${usd(pnl < 0n ? -pnl : pnl)}`}</span></span>
             <PlayStatus p={p} />
           </span>
           <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold">{t(shown ? "Ocultar" : "Ver jugada")}<ChevronDown size={14} className={`transition-transform ${shown ? "rotate-180" : ""}`} aria-hidden /></span>

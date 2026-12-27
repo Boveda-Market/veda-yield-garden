@@ -1,3 +1,7 @@
+## PnL en vivo de Doble o Nada
+- [x] Separar valor de venta menos inversión del premio posible en tarjeta grande y filas compactas, ES/EN.
+- [x] 29 pruebas y cuatro inspecciones ES/EN en celular/escritorio con valores simulados; compilación correcta. Sin compras ni firmas reales.
+
 ## Ocultar la espera hasta recargar
 - [x] Cancelar conserva el intento y oculta la espera durante esta carga; Descartar espera elimina el recordatorio, también en Doble o Nada.
 - [x] 27 pruebas; cuatro inspecciones ES/EN en celular/escritorio con espera simulada: Cancelar conserva, recargar reabre y Descartar borra. Sin compras ni firmas reales.

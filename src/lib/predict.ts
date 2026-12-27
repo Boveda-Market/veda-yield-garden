@@ -62,6 +62,12 @@ export function roundWaitMessage(round: LiveRound | null | undefined, fresh = tr
 export type PredictQuote = { contractsMicro: string; costMicro: string };
 export type PredictPosition = { pubkey: string; marketId: string; title: string; side: PredictSide; outcome: string; contractsMicro: string; costMicro: string; valueMicro: string | null; payoutMicro: string; pnlMicro: string | null; closeTime: number | null; status: string; result: string | null; isYes?: boolean; eventId?: string | undefined };
 
+/** Estimated live PNL uses the reported sell value, never the potential winning payout or round standing. */
+export function positionLivePnl(p: Pick<PredictPosition, "valueMicro" | "costMicro">): bigint | null {
+  if (p.valueMicro === null || !/^\d+$/.test(p.valueMicro) || !/^\d+$/.test(p.costMicro)) return null;
+  return BigInt(p.valueMicro) - BigInt(p.costMicro);
+}
+
 /** Payout if the side wins: each contract redeems for 1 USDC. */
 /**
  * What an early close really pays: walk the bids for our side (price in cents, size in contracts) from best down

@@ -37,6 +37,13 @@ it("jugada que va perdiendo lo dice con su porcentaje", () => {
   expect(screen.getByText(/38% de probabilidad/)).toBeTruthy();
 });
 
+it("muestra pérdida en vivo aunque la ronda vaya ganando", () => {
+  view([play({ costMicro: "4830000", valueMicro: "3490000", payoutMicro: "6350000" })]);
+  expect(screen.getByText("Vas ganando")).toBeTruthy();
+  expect(screen.getByText("≈ -$1.34").className).toContain("text-destructive");
+  expect(screen.getByText("$6.35")).toBeTruthy();
+});
+
 it("jugada ganada queda con botón Reclamar hasta cobrar", () => {
   const won = play({ pubkey: "p2", status: "closed", result: "yes" });
   state.won = [won];

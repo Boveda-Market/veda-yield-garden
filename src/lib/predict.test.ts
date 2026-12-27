@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { MARKET_ID_RE, canPlayRound, readPredictPrice, assetOfTitle, potentialProfit, validPredictAmount, windowOfDuration, windowOfSlug, windowOfTags } from "./predict";
+import { MARKET_ID_RE, canPlayRound, readPredictPrice, assetOfTitle, potentialProfit, positionLivePnl, validPredictAmount, windowOfDuration, windowOfSlug, windowOfTags } from "./predict";
+
+describe("live PNL", () => {
+  it("uses sell value minus stake: $3.49 minus $4.83 is -$1.34", () => {
+    expect(positionLivePnl({ valueMicro: "3490000", costMicro: "4830000" })).toBe(-1340000n);
+  });
+  it("preserves gains, break-even and a reported zero value", () => {
+    expect(positionLivePnl({ valueMicro: "5500000", costMicro: "5000000" })).toBe(500000n);
+    expect(positionLivePnl({ valueMicro: "5000000", costMicro: "5000000" })).toBe(0n);
+    expect(positionLivePnl({ valueMicro: "0", costMicro: "5000000" })).toBe(-5000000n);
+  });
+  it("does not invent a value when sell valuation is missing or invalid", () => {
+    for (const valueMicro of [null, "", "NaN", "-1"]) expect(positionLivePnl({ valueMicro, costMicro: "5000000" })).toBeNull();
+  });
+});
 
 describe("live prediction rules", () => {
   it("displays zero and one without treating missing prices as zero", () => {

@@ -1369,6 +1369,7 @@ export const extra: Record<string, string> = {
   "Actualizando precio…": "Updating price…",
   "Precio en vivo · actualizado hace {s} s": "Live price · updated {s} s ago",
   "Ganancia actual": "Current profit",
+  "PnL en vivo": "Live PnL",
   "Ver posición": "View position",
   "Premio": "Prize",
   "Cambiando sobrantes de {s} a USDC ({i} de {n})…": "Converting leftover {s} to USDC ({i} of {n})…",
