@@ -10,12 +10,12 @@ export const paperSaveInput = z.object({
   wallet: solanaAddressSchema,
   final: z.boolean(),
   play: z.object({
-    id: z.string().min(1).max(200), asset: z.string().min(1).max(12), window: z.enum(["5m", "15m"]), seconds: z.union([z.literal(300), z.literal(900)]),
+    id: z.string().min(1).max(200), asset: z.string().min(1).max(12), window: z.enum(["5m", "15m", "4h"]), seconds: z.union([z.literal(300), z.literal(900), z.literal(14400)]),
     side: z.enum(["up", "down"]), roundId: z.string().min(1).max(120), closeTime: at, armedAt: at,
     costMicro: micro, contractsMicro: micro, entryPrice: z.number().gt(0).lt(1), peakMicro: micro, shielded: z.boolean(),
     done: z.object({ kind: z.enum(["trail", "stop", "take", "ended"]), valueMicro: micro, at }).strict(),
     events: z.array(event).max(40),
-    path: z.array(z.tuple([z.number().int().min(0).max(1000), z.number().min(0).max(1)])).max(400),
+    path: z.array(z.tuple([z.number().int().min(0).max(14400), z.number().min(0).max(1)])).max(400),
   }).strict(),
 }).strict();
 export type PaperSaveInput = z.infer<typeof paperSaveInput>;

@@ -1,22 +1,24 @@
 import { createWorkflow } from "@lovable.dev/workflows-sdk";
 import { z } from "zod";
-import { startPaperAutoWatch, watchPaperAuto } from "./watch-v5.server";
+import { startPaperAutoWatch, watchPaperAuto } from "./watch-v6.server";
 
 const result = z.object({ accounts: z.number(), blocks: z.number() });
 
-export const paperAutoV5 = createWorkflow({
-  id: "paper-auto", version: "v5",
+export const paperAutoV6 = createWorkflow({
+  id: "paper-auto", version: "v6",
   description: "Abre y vigila las pruebas sin dinero automáticas de Doble o Nada con la app cerrada, para reunir datos de la estrategia.",
   output: result,
 }).handler(async (ctx) => {
   const first = await ctx.step("watch-1", () => startPaperAutoWatch(), {
     timeout: 90000,
     retry: { maxAttempts: 4, backoff: "fixed", baseMs: 10000 },
-    meta: { title: "Vigilar BTC, ETH y SOL", description: `Vigila durante cerca de un minuto las rondas reales de BTC, ETH y SOL de 15 minutos, leyendo los porcentajes cada 10 segundos.
+    meta: { title: "Vigilar Bitcoin", description: `Vigila durante cerca de un minuto las rondas reales de Bitcoin de 5 y 15 minutos, leyendo los porcentajes cada 10 segundos.
 - Solo actúa para la cuenta de prueba que encendió «Automático» en Prueba sin dinero.
-- Abre una prueba ficticia de $5, una sola por ronda de cada moneda, en el lado que va perdiendo cuando está entre 28% y 35% y quedan entre 4 y 12 minutos de ronda.
+- Abre una prueba ficticia de $5, una sola por ronda, en el lado que va perdiendo.
+- Rondas de 5 minutos: entra entre 25% y 31% cuando quedan entre 2 y 4 minutos, y cobra al tocar +50%.
+- Rondas de 15 minutos: entra entre 28% y 35% cuando quedan entre 4 y 12 minutos, y cobra al tocar +40%.
 - Solo entra si el presupuesto simulado compartido alcanza para la jugada y su comisión estimada.
-- Cierra la prueba al tocar +40% o −35%, con el valor observado, y la guarda para análisis.
+- Corta en −35% en ambas duraciones; cierra con el valor observado y guarda la prueba para análisis.
 - Si el presupuesto simulado se agota, pausa las entradas y envía un único aviso por Telegram.
 - Nunca firma, cotiza ni mueve dinero real.
 - Si nadie tiene el modo automático encendido ni pruebas abiertas, termina de inmediato.
@@ -25,7 +27,7 @@ export const paperAutoV5 = createWorkflow({
   for (const block of first.blocks) await ctx.step(`watch-${block.id}`, () => watchPaperAuto(first.until), {
     timeout: 90000,
     retry: { maxAttempts: 4, backoff: "fixed", baseMs: 10000 },
-    meta: { title: "Seguir vigilando", description: `Repite la misma vigilancia de las rondas de BTC, ETH y SOL durante el minuto siguiente, con las mismas reglas y sin dinero real.
+    meta: { title: "Seguir vigilando", description: `Repite la misma vigilancia de las rondas de Bitcoin de 5 y 15 minutos durante el minuto siguiente, con las mismas reglas y sin dinero real.
 - Se repite hasta cubrir unos 14 minutos desde el arranque; el siguiente arranque continúa el seguimiento.
 - Solo ocurre si hay una cuenta con el modo automático encendido o con pruebas abiertas.
 - Si falla, lo intenta de nuevo hasta 3 veces más, con 10 segundos de espera.`, group: { id: "watch-blocks", label: "Seguir vigilando" } },

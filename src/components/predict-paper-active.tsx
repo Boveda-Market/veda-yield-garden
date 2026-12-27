@@ -42,7 +42,7 @@ export function PredictPaperActive({ plays, rounds = [], fresh = false }: { play
           <h4 className="flex items-center gap-2 font-display text-lg font-semibold"><TokenIcon symbol={p.asset} size={22} />{p.asset}
             <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-bold ${up ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}><Icon size={14} aria-hidden />{t(up ? "Sube" : "Baja")}</span>
           </h4>
-          <p className="mt-1 text-xs text-muted-foreground">{p.window === "15m" ? "15 min" : "5 min"} · {t("Entrada")} {Math.round(p.entryPrice * 100)}%</p>
+          <p className="mt-1 text-xs text-muted-foreground">{p.window === "4h" ? "4 h" : p.window === "15m" ? "15 min" : "5 min"} · {t("Entrada")} {Math.round(p.entryPrice * 100)}%</p>
         </div>
         <div className="text-right">
           <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">{t("En curso")}</span>

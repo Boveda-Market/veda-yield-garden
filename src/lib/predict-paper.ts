@@ -47,18 +47,18 @@ function sampled(play: PaperPlay, price: number, now: number): [number, number][
   const path = play.path ?? [];
   const last = path[path.length - 1];
   const t = Math.max(0, Math.round((now - play.armedAt) / 1000)), p = Math.round(price * 1e4) / 1e4;
-  if (path.length >= MAX_PATH || t > 1000) return null;
-  if (last && (t - last[0] < 3 || (last[1] === p && t - last[0] < 15))) return null;
+  if (path.length >= MAX_PATH || t > (play.seconds === 14_400 ? 14_400 : 1000)) return null;
+  if (last && (t - last[0] < (play.seconds === 14_400 ? 36 : 3) || (last[1] === p && t - last[0] < 15))) return null;
   return [...path, [t, p]];
 }
 
 /** Value of the pretend contracts at the round's current reference odds (no order book, so no selling spread). */
 export const paperValue = (contractsMicro: bigint, price: number) => contractsMicro * priceMicro(price) / 1_000_000n;
 
-export function paperOpen(round: LiveRound, side: PredictSide, costMicro: bigint, now: number): PaperPlay | null {
+export function paperOpen(round: LiveRound, side: PredictSide, costMicro: bigint, now: number, options?: { automatic: boolean }): PaperPlay | null {
   const seconds = WINDOW_SECONDS[round.window];
   const price = sidePrice(round, side);
-  if (!guardRound(seconds) || !canPlayRound(round) || !displayPredictPrice(price) || price <= 0 || costMicro <= 0n || round.closeTime * 1000 <= now) return null;
+  if (!(guardRound(seconds) || (options?.automatic && seconds === 14_400)) || !canPlayRound(round) || !displayPredictPrice(price) || price <= 0 || costMicro <= 0n || round.closeTime * 1000 <= now) return null;
   const contracts = costMicro * 1_000_000n / priceMicro(price);
   const value = paperValue(contracts, price).toString();
   return {
@@ -100,7 +100,7 @@ export function paperStep(play: PaperPlay, price: number | null, now: number): P
   // Test-only profile: no initial wait and no trailing floor. The final-stretch pause matches the real guard.
   const peak = value > prevPeak ? value : prevPeak;
   const levels = paperLevels(cost, play.takeBps);
-  const pausedNow = play.closeTime * 1000 - now <= guardPauseMs(play.seconds);
+  const pausedNow = play.closeTime * 1000 - now <= (play.seconds === 14_400 ? 120_000 : guardPauseMs(play.seconds));
   const action: "take" | "stop" | null = pausedNow ? null : value >= levels.take ? "take" : value <= levels.stop ? "stop" : null;
   const next: PaperPlay = { ...play, lastMicro: value.toString(), peakMicro: peak.toString(), watching: true };
   const path = sampled(play, price, now);

@@ -1,0 +1,2 @@
+ALTER TABLE public.predict_paper_plays DROP CONSTRAINT predict_paper_plays_seconds_check;
+ALTER TABLE public.predict_paper_plays ADD CONSTRAINT predict_paper_plays_seconds_check CHECK (seconds IN (300, 900, 14400));

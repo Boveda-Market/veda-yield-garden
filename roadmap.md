@@ -1,3 +1,9 @@
+## Reentradas y prueba de 4 horas
+- [x] BTC, reentrada tras meta al lado opuesto, espera 60 s, hasta 3 intentos en 15 min y 4 h; 5 min conserva una entrada.
+- [x] Guardado, seguimiento prolongado, estadísticas por duración y versión publicada v6 conservada.
+- [x] 51 pruebas aprobadas; compilación correcta; tarjeta y horario 4 h comprobados con datos de ejemplo en celular/escritorio, ES/EN y Día/Noche. Revisión sin hallazgos críticos o altos.
+- [ ] Activación: espera publicación; reglas provisionales de 4 h confirmadas.
+
 ## Seguimiento en la tarjeta automática abierta
 - [x] Porcentajes Sube/Baja de la misma ronda, valor y PnL estimado en dólares y porcentaje, reloj restante; sin modificar la estrategia.
 - [x] 19 pruebas aprobadas; tarjeta comprobada con datos de ejemplo en celular/escritorio, ES/EN y Día/Noche; compilación correcta.

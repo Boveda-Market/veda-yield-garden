@@ -127,7 +127,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
       {budget && <div className="mt-2 border-t border-border pt-2">
         <p className="text-xs font-semibold text-muted-foreground">{t("Ganancia neta acumulada")}</p>
         <p role="status" aria-label={t("Ganancia neta acumulada")} className={`font-display text-2xl font-bold tabular-nums ${net < 0n ? "text-destructive" : net > 0n ? "text-success" : "text-foreground"}`}>{signed(net)}</p>
-        <p className="mt-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground">{budget.windows.map((w) => t("{w}: {v} en {n} jugadas", { w: w.window === "15m" ? "15 min" : "5 min", v: signed(BigInt(w.netMicro)), n: String(w.plays) })).join(" · ")}</p>
+        <p className="mt-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground">{budget.windows.map((w) => t("{w}: {v} en {n} jugadas", { w: w.window === "4h" ? "4 h" : w.window === "15m" ? "15 min" : "5 min", v: signed(BigInt(w.netMicro)), n: String(w.plays) })).join(" · ")}</p>
         <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{t("Después de comisiones estimadas, desde el último reinicio del presupuesto.")}</p>
         <p className="mt-2 text-xs font-semibold text-muted-foreground">{t("Presupuesto simulado")}</p>
         <p role="status" aria-label={t("Saldo del presupuesto simulado")} className={`font-display text-base font-bold tabular-nums ${BigInt(budget.balanceMicro) < BigInt(budget.budgetMicro) ? "text-destructive" : BigInt(budget.balanceMicro) > BigInt(budget.budgetMicro) ? "text-success" : "text-foreground"}`}>{signed(BigInt(budget.balanceMicro)).replace("+", "")} <span className="text-xs font-semibold text-muted-foreground">{t("de ${b}", { b: usd(budget.budgetMicro) })}</span></p>
@@ -145,7 +145,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
       <PredictPaperRecent plays={auto.state?.plays ?? []} />
     </div>
 
-    <p className="mt-3 text-xs leading-snug text-muted-foreground">{t("Sugerencia según tus pruebas: entrar al lado que va perdiendo; en 5 min entre 25% y 31% con 2 a 4 minutos restantes, y en 15 min entre 28% y 35% con 4 a 12 minutos restantes.")}</p>
+    <p className="mt-3 text-xs leading-snug text-muted-foreground">{t("Solo BTC · $5 por intento. 5 min: 25%–31%, con 2–4 min restantes, meta +50% y una entrada. 15 min: 28%–35%, con 4–12 min restantes y meta +40%. 4 h (prueba provisional): 28%–35%, con 1 h 4 min–3 h 12 min restantes y meta +40%. Límite −35% en todas. En 15 min y 4 h: hasta 3 intentos, solo tras meta alcanzada, al lado opuesto y esperando 60 s.")}</p>
     {canStart && round ? <>
       <div className="mt-2 grid grid-cols-4 gap-1.5" role="group" aria-label={t("Monto de prueba")}>{QUICK.map((v) => <button key={v} type="button" aria-pressed={amount === v} onClick={() => setAmount(v)} className={`min-h-10 rounded-full border text-sm font-bold tabular-nums transition active:scale-95 ${amount === v ? "border-foreground bg-foreground text-background" : "border-border bg-background text-foreground"}`}>${v}</button>)}</div>
       <div className="mt-2 grid grid-cols-2 gap-2">

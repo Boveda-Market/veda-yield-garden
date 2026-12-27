@@ -1,26 +1,29 @@
 import { createWorkflow } from "@lovable.dev/workflows-sdk";
 import { z } from "zod";
 import { startPaperAutoWatch, watchPaperAuto } from "./watch.server";
-import { paperAutoV5 } from "./v5";
+import { paperAutoV6 } from "./v6";
 
 const result = z.object({ accounts: z.number(), blocks: z.number() });
 
 export const paperAuto = createWorkflow({
-  id: "paper-auto", version: "v6",
+  id: "paper-auto", version: "v7",
   description: "Abre y vigila las pruebas sin dinero automáticas de Doble o Nada con la app cerrada, para reunir datos de la estrategia.",
   output: result,
-}).previousVersions([paperAutoV5]).handler(async (ctx) => {
+}).previousVersions([paperAutoV6]).handler(async (ctx) => {
   const first = await ctx.step("watch-1", () => startPaperAutoWatch(), {
     timeout: 90000,
     retry: { maxAttempts: 4, backoff: "fixed", baseMs: 10000 },
-    meta: { title: "Vigilar Bitcoin", description: `Vigila durante cerca de un minuto las rondas reales de Bitcoin de 5 y 15 minutos, leyendo los porcentajes cada 10 segundos.
+    meta: { title: "Vigilar Bitcoin", description: `Vigila durante cerca de un minuto las rondas reales de Bitcoin de 5 y 15 minutos y de 4 horas, leyendo los porcentajes cada 10 segundos.
 - Solo actúa para la cuenta de prueba que encendió «Automático» en Prueba sin dinero.
-- Abre una prueba ficticia de $5, una sola por ronda, en el lado que va perdiendo.
+- Abre una prueba ficticia de $5, en el lado que va perdiendo; una por ronda de 5 minutos y hasta tres por ronda de 15 minutos o 4 horas.
 - Rondas de 5 minutos: entra entre 25% y 31% cuando quedan entre 2 y 4 minutos, y cobra al tocar +50%.
 - Rondas de 15 minutos: entra entre 28% y 35% cuando quedan entre 4 y 12 minutos, y cobra al tocar +40%.
+- Rondas de 4 horas: prueba provisional entre 28% y 35% con 1 h 4 min a 3 h 12 min restantes; meta +40%.
+- En 15 minutos y 4 horas, reentra solo tras meta alcanzada, al lado opuesto y después de 60 segundos; tras pérdida no reentra.
 - Solo entra si el presupuesto simulado compartido alcanza para la jugada y su comisión estimada.
-- Corta en −35% en ambas duraciones; cierra con el valor observado y guarda la prueba para análisis.
+- Corta en −35% en las tres duraciones; cierra con el valor observado y guarda la prueba para análisis.
 - Si el presupuesto simulado se agota, pausa las entradas y envía un único aviso por Telegram.
+- En 4 horas, pausa cierres anticipados durante los últimos 2 minutos y mantiene el seguimiento entre arranques.
 - Nunca firma, cotiza ni mueve dinero real.
 - Si nadie tiene el modo automático encendido ni pruebas abiertas, termina de inmediato.
 - Si falla, lo intenta de nuevo hasta 3 veces más, con 10 segundos de espera.` },
@@ -28,7 +31,7 @@ export const paperAuto = createWorkflow({
   for (const block of first.blocks) await ctx.step(`watch-${block.id}`, () => watchPaperAuto(first.until), {
     timeout: 90000,
     retry: { maxAttempts: 4, backoff: "fixed", baseMs: 10000 },
-    meta: { title: "Seguir vigilando", description: `Repite la misma vigilancia de las rondas de Bitcoin de 5 y 15 minutos durante el minuto siguiente, con las mismas reglas y sin dinero real.
+    meta: { title: "Seguir vigilando", description: `Repite la misma vigilancia de las rondas de Bitcoin de 5 y 15 minutos y de 4 horas durante el minuto siguiente, con las mismas reglas y sin dinero real.
 - Se repite hasta cubrir unos 14 minutos desde el arranque; el siguiente arranque continúa el seguimiento.
 - Solo ocurre si hay una cuenta con el modo automático encendido o con pruebas abiertas.
 - Si falla, lo intenta de nuevo hasta 3 veces más, con 10 segundos de espera.`, group: { id: "watch-blocks", label: "Seguir vigilando" } },

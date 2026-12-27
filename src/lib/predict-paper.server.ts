@@ -47,7 +47,7 @@ export async function saveOwnPaperPlay(privyUserId: string, d: PaperSaveInput) {
   const { assertReadableWallet } = await import("./trade-guard.server");
   await assertReadableWallet(privyUserId, d.wallet);
   // Ids starting with "auto:" belong to the server's own plays; the browser can never write or replace one.
-  if (d.play.id.startsWith("auto:") || !(await writePaperRow(privyUserId, d.wallet, d.play as PaperPlay, d.final, false))) throw new Error("No se pudo guardar la prueba.");
+  if (d.play.window === "4h" || d.play.id.startsWith("auto:") || !(await writePaperRow(privyUserId, d.wallet, d.play as PaperPlay, d.final, false))) throw new Error("No se pudo guardar la prueba.");
   return { success: true };
 }
 

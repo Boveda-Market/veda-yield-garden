@@ -5,24 +5,20 @@
 import { canPlayRound, type LiveRound, type PredictSide } from "@/lib/predict";
 import { paperOpen, paperPrice, paperStep, type PaperPlay } from "@/lib/predict-paper";
 
-export type PaperAutoRule = { minPrice: number; maxPrice: number; minLeftMs: number; maxLeftMs: number; takeBps: number };
-/**
- * Bitcoin only, $5, one entry per round on the side that is losing, with its own rule per round length:
- * 5 minutes enters between 25% and 31% with 2 to 4 minutes left and cashes out at +50%; 15 minutes enters between
- * 28% and 35% with 4 to 12 minutes left and cashes out at +40%. Estimated venue cost: 4.7% of the stake on entry
- * and again on a sale.
- */
+export type PaperAutoRule = { minPrice: number; maxPrice: number; minLeftMs: number; maxLeftMs: number; takeBps: number; maxAttempts: number };
+/** BTC-only pretend swings: one entry in 5m; up to three in 15m/4h, after a take on the opposite side. */
 export const PAPER_AUTO = {
   assets: ["BTC"] as readonly string[], costMicro: 5_000_000n, pollMs: 10_000,
   rules: {
-    "5m": { minPrice: 0.25, maxPrice: 0.31, minLeftMs: 120_000, maxLeftMs: 240_000, takeBps: 15_000 },
-    "15m": { minPrice: 0.28, maxPrice: 0.35, minLeftMs: 240_000, maxLeftMs: 720_000, takeBps: 14_000 },
+    "5m": { minPrice: 0.25, maxPrice: 0.31, minLeftMs: 120_000, maxLeftMs: 240_000, takeBps: 15_000, maxAttempts: 1 },
+    "15m": { minPrice: 0.28, maxPrice: 0.35, minLeftMs: 240_000, maxLeftMs: 720_000, takeBps: 14_000, maxAttempts: 3 },
+    "4h": { minPrice: 0.28, maxPrice: 0.35, minLeftMs: 3_840_000, maxLeftMs: 11_520_000, takeBps: 14_000, maxAttempts: 3 },
   } as Readonly<Record<string, PaperAutoRule>>,
-  profile: "swing-btc-v6", feeSideBps: 470n,
+  profile: "swing-btc-v7", reentryWaitMs: 60_000, feeSideBps: 470n,
   budgetMicro: 100_000_000n, minBudgetMicro: 5_000_000n, maxBudgetMicro: 10_000_000_000n,
 } as const;
 /** Round lengths the automatic test plays, shortest first. */
-export const PAPER_AUTO_WINDOWS = ["5m", "15m"] as const;
+export const PAPER_AUTO_WINDOWS = ["5m", "15m", "4h"] as const;
 export const paperAutoRule = (window: string): PaperAutoRule | null => Object.hasOwn(PAPER_AUTO.rules, window) ? PAPER_AUTO.rules[window] ?? null : null;
 
 /** The side to enter on this round right now, or null. Never the favourite, and only inside the entry window. */
@@ -67,7 +63,7 @@ export type PaperAutoTick = {
 
 /**
  * One observation for one account. `rounds` is null when the odds could not be read: nothing is observed or opened,
- * only a round's own end is applied. One entry per round, and only while `availableMicro` covers stake and entry cost.
+ * only a round's own end is applied. Reentry needs a completed take from this profile, an opposite side and a 60s cooldown. Only while `availableMicro` covers stake and entry cost.
  */
 export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly LiveRound[] | null, now: number, enabled: boolean, availableMicro: bigint): PaperAutoTick {
   const next: PaperPlay[] = [], saves: PaperAutoTick["saves"] = [];
@@ -80,11 +76,14 @@ export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly Live
     next.push(n);
   }
   if (enabled && rounds) for (const r of rounds) {
-    // Closed tests stay tracked until their round ends, so a round is never entered twice.
-    if (available < PAPER_AUTO_ENTRY_MICRO || next.some((p) => p.roundId === r.marketId)) continue;
+    const attempts = next.filter((p) => p.roundId === r.marketId);
     const side = paperAutoEntry(r, now), rule = paperAutoRule(r.window);
-    const p = side && rule ? paperOpen(r, side, PAPER_AUTO.costMicro, now) : null;
-    if (p && rule) { next.push({ ...p, id: `auto:${r.marketId}:${side}:1`, takeBps: rule.takeBps, profile: PAPER_AUTO.profile }); available -= PAPER_AUTO_ENTRY_MICRO; changed = true; }
+    if (!side || !rule || available < PAPER_AUTO_ENTRY_MICRO || attempts.length >= rule.maxAttempts || attempts.some((p) => !p.done)) continue;
+    // Keep all closed attempts until round end. Never extend a round opened by a previous profile.
+    const last = attempts.reduce<PaperPlay | null>((latest, p) => !latest || p.armedAt > latest.armedAt ? p : latest, null);
+    if (last && (attempts.some((p) => p.profile !== PAPER_AUTO.profile) || last.done?.kind !== "take" || last.side === side || now - last.done.at < PAPER_AUTO.reentryWaitMs)) continue;
+    const p = paperOpen(r, side, PAPER_AUTO.costMicro, now, { automatic: true });
+    if (p) { next.push({ ...p, id: `auto:${r.marketId}:${side}:${attempts.length + 1}`, takeBps: rule.takeBps, profile: PAPER_AUTO.profile }); available -= PAPER_AUTO_ENTRY_MICRO; changed = true; }
   }
   return { plays: next, saves, changed };
 }
