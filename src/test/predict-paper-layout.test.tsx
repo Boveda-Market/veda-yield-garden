@@ -11,7 +11,7 @@ describe("automatic test area", () => {
   it("prioritizes net profit without duplicating finished results and keeps secondary controls folded", () => {
     render(<PredictPaper rounds={[]} round={null} fresh={false} />);
     const net = screen.getByRole("status", { name: "Ganancia neta acumulada" });
-    const card = screen.getByRole("article", { name: "Prueba automática terminada" });
+    const card = screen.getByRole("button", { name: /Ver tarjetas terminadas/ });
     expect(net.textContent).toBe("+$1.53");
     expect(net.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByRole("list", { name: "Pruebas automáticas recientes" })).toBeNull();

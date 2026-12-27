@@ -2,6 +2,8 @@ import { useState, type ComponentProps } from "react";
 import { PredictPaperActive } from "./predict-paper-active";
 import { Button } from "./ui/button";
 import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogCancel } from "./ui/alert-dialog";
+import { Dialog, DialogTrigger, DialogTitle, DialogDescription } from "./ui/dialog";
+import { ActionSheetContent } from "./ui/action-sheet";
 import { useT } from "@/lib/i18n";
 
 type Props = ComponentProps<typeof PredictPaperActive> & {
@@ -26,7 +28,13 @@ export function PredictPaperCards({ window, onWindow, count, loading, hasMore, l
       <h4 className="text-sm font-semibold">{t("En curso")} <span className="text-muted-foreground">({open.length})</span></h4>
       {open.length ? <PredictPaperActive {...cards} plays={open} /> : <p className="mt-2 text-xs text-muted-foreground">{t("No hay pruebas en curso.")}</p>}
     </section>
-    <section aria-label={t("Pruebas terminadas")} className="mt-4 border-t border-border pt-3">
+    <Dialog>
+      <DialogTrigger asChild><Button type="button" variant="outline" className="mt-4 min-h-11 w-full justify-between"><span>{t("Ver tarjetas terminadas")}</span><span className="tabular-nums text-muted-foreground">{count !== null ? count : "—"} ›</span></Button></DialogTrigger>
+      <ActionSheetContent closeLabel={t("Cerrar")} className="max-w-2xl">
+        <DialogTitle>{t("Pruebas terminadas")}</DialogTitle>
+        <DialogDescription>{t("Revisa el desglose, filtra por duración o limpia las tarjetas. Cerrar este panel no borra resultados.")}</DialogDescription>
+        <section aria-label={t("Pruebas terminadas")}>
+
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
         <h4 className="text-sm font-semibold">{t("Terminadas")} {count !== null && <span className="text-muted-foreground">({count})</span>}</h4>
         <Button type="button" variant="outline" size="sm" className="min-h-11 text-xs" disabled={clearing || loading} onClick={() => setConfirm(true)}>{t("Limpiar terminadas")}</Button>
@@ -37,6 +45,8 @@ export function PredictPaperCards({ window, onWindow, count, loading, hasMore, l
       {loading ? <p role="status" className="mt-3 text-xs text-muted-foreground">{t("Cargando pruebas terminadas…")}</p> : finished.length ? <PredictPaperActive {...cards} plays={finished} /> : <p className="mt-3 text-xs text-muted-foreground">{t("No hay tarjetas terminadas para mostrar.")}</p>}
       {hasMore && <Button type="button" variant="outline" className="mt-2 min-h-11 w-full" disabled={loadingMore || clearing} onClick={onMore}>{t("Ver más pruebas guardadas")}</Button>}
     </section>
+      </ActionSheetContent>
+    </Dialog>
     <AlertDialog open={confirm} onOpenChange={(value) => { if (!clearing) { setConfirm(value); setFailed(false); } }}>
       <AlertDialogContent className="w-[calc(100%-2rem)] rounded-xl">
         <AlertDialogTitle>{t("¿Limpiar todas las terminadas?")}</AlertDialogTitle>

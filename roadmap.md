@@ -1,3 +1,9 @@
+## Panel de tarjetas terminadas
+- [x] Abrir las terminadas en un panel centrado con filtros, desglose y limpieza; abiertas visibles.
+- [x] Comprobar apertura, cierre sin borrado y confirmación en celular/escritorio.
+
+- [x] 5 pruebas aprobadas y panel comprobado con datos de ejemplo en celular/escritorio ES/EN, Día/Noche; compilación correcta.
+
 ## Organización de la prueba automática
 - [x] Resumen neto primero, abiertas separadas, terminadas compactas con filtro por duración; presupuesto y manual plegables, sin duplicados.
 - [x] Limpiar todas las terminadas con confirmación; conservar análisis, acumulados y pruebas abiertas.

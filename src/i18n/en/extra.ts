@@ -1,5 +1,7 @@
 /** English strings for the homepage, wallet, portfolio, operation dialogs, affiliates and account redesigns. */
 export const extra: Record<string, string> = {
+  "Ver tarjetas terminadas": "View finished cards",
+  "Revisa el desglose, filtra por duración o limpia las tarjetas. Cerrar este panel no borra resultados.": "Review the breakdown, filter by duration or clear the cards. Closing this panel does not delete results.",
   "Ganancia protegida": "Protected profit",
   "Solo tu cuenta · Sin dinero real. Los resultados se guardan para análisis.": "Your account only · No real money. Results are saved for analysis.",
   "Pruebas en curso": "Tests in progress",
