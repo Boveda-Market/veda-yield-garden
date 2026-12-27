@@ -120,7 +120,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
         <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{t("Después de comisiones estimadas, desde el último reinicio del presupuesto.")}</p>
       </div>}
       <PredictPaperCards plays={auto.state?.plays ?? []} rounds={rounds} fresh={fresh} onDismiss={auto.dismissCard} dismissing={auto.dismissing} window={window} onWindow={changeWindow} count={auto.finishedCount} loading={auto.historyLoading} hasMore={!!auto.hasMore} loadingMore={auto.loadingMore} onMore={auto.loadMore} onClear={auto.clearCards} clearing={auto.clearingCards} />
-      {budget && <details className="mt-4 border-t border-border pt-2"><summary className="min-h-11 cursor-pointer text-sm font-semibold">{t("Presupuesto y recargas")}</summary><div>
+      {budget && <div className="mt-4 border-t border-border pt-3"><p className="text-sm font-semibold">{t("Presupuesto y recargas")}</p><div>
         <p className="mt-2 text-xs font-semibold text-muted-foreground">{t("Presupuesto simulado")}</p>
         <p role="status" aria-label={t("Saldo del presupuesto simulado")} className={`font-display text-base font-bold tabular-nums ${BigInt(budget.balanceMicro) < BigInt(budget.budgetMicro) ? "text-destructive" : BigInt(budget.balanceMicro) > BigInt(budget.budgetMicro) ? "text-success" : "text-foreground"}`}>{signed(BigInt(budget.balanceMicro)).replace("+", "")} <span className="text-xs font-semibold text-muted-foreground">{t("de ${b}", { b: usd(budget.budgetMicro) })}</span></p>
         <p className="mt-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground">{t("{n} jugadas · Resultado: {r} · Comisiones estimadas: −${f}", { n: String(budget.plays), r: signed(BigInt(budget.pnlMicro)), f: usd(budget.feesMicro) })}</p>
@@ -133,7 +133,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
           <Button type="button" variant="outline" size="sm" className="min-h-11" disabled={!budgetOk || auto.funding} onClick={() => auto.setBudget(newBudget)}>{t("Reiniciar presupuesto")}</Button>
         </div>
         <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{t("Dinero ficticio para medir gastos: cada jugada automática descuenta comisiones estimadas, unos $0.47 si vende y la mitad si la ronda termina sola. Reiniciar empieza la cuenta de nuevo con el monto que escribas, entre $5 y $10,000, y lo anota como fondos añadidos. Si se agota, el automático se pausa y te avisa por Telegram.")}</p>
-      </div></details>}
+      </div></div>}
     </div>
 
     <details className="mt-3 border-t border-border pt-2"><summary className="min-h-11 cursor-pointer text-sm font-semibold">{t("Reglas del automático")}</summary>

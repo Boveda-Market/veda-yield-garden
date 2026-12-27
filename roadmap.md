@@ -887,3 +887,7 @@
 ## Registro de recargas de la prueba sin dinero
 - [x] Cada inicio o reinicio del presupuesto simulado se guarda con monto y fecha; la tarjeta muestra cuántas veces, el total y la última.
 - [ ] Publicar para verlo en la app pública.
+
+## Presupuesto siempre visible en la prueba automática
+- [x] «Presupuesto y recargas» sale siempre en la tarjeta, sin desplegar; reglas y prueba manual siguen plegables.
+- [ ] Publicar para verlo en la app pública.

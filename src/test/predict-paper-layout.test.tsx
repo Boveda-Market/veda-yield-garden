@@ -15,7 +15,8 @@ describe("automatic test area", () => {
     expect(net.textContent).toBe("+$1.53");
     expect(net.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByRole("list", { name: "Pruebas automáticas recientes" })).toBeNull();
-    expect(screen.getByText("Presupuesto y recargas").closest("details")?.open).toBe(false);
+    expect(screen.getByText("Presupuesto y recargas").closest("details")).toBeNull();
+    expect(screen.getByRole("status", { name: "Saldo del presupuesto simulado" })).toBeTruthy();
     expect(screen.getByText("Prueba manual", { exact: true }).closest("details")?.open).toBe(false);
     expect(screen.getByText("Reglas del automático").closest("details")?.open).toBe(false);
   });
