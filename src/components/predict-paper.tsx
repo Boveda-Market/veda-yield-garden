@@ -1,0 +1,104 @@
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowDownRight, ArrowUpRight, FlaskConical } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useBovedaSession } from "@/hooks/use-boveda-session";
+import { useT } from "@/lib/i18n";
+import { WINDOW_SECONDS, canPlayRound, type LiveRound, type PredictSide } from "@/lib/predict";
+import { guardLevels, guardRound, guardTrailFloor } from "@/lib/predict-guard";
+import { paperEligible, paperOpen, paperPrice, paperStep, readPaper, subscribePaper, writePaper, type PaperEvent, type PaperPlay } from "@/lib/predict-paper";
+
+const NONE: PaperPlay[] = [];
+const QUICK = [5, 10, 20, 50];
+const usd = (micro: string | bigint) => (Number(micro) / 1e6).toFixed(2);
+const clock = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const hour = (at: number) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+/**
+ * Operator's private test: pretend plays on the real live rounds, watched by the real «Protección equilibrada» rules.
+ * It never quotes, signs or moves money, and renders nothing for any other account.
+ */
+export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRound[]; round: LiveRound | null; fresh: boolean }) {
+  const t = useT();
+  const session = useBovedaSession();
+  const wallet = session.walletAddress;
+  const allowed = session.authenticated && !!wallet && paperEligible(session.security?.email);
+  const plays = useSyncExternalStore(subscribePaper, () => readPaper(allowed ? wallet : null), () => NONE);
+  const [amount, setAmount] = useState(5);
+  const [now, setNow] = useState(0);
+  const live = useRef({ rounds, fresh });
+  live.current = { rounds, fresh };
+  const running = plays.some((p) => !p.done);
+
+  useEffect(() => {
+    if (!allowed || !wallet || !running) return;
+    const tick = () => {
+      const at = Date.now();
+      setNow(at);
+      // Stale odds are never used as an observation; only the round's own end is applied while they are stale.
+      writePaper(wallet, (list) => { let changed = false; const next = list.map((p) => { const n = paperStep(p, live.current.fresh ? paperPrice(live.current.rounds, p) : null, at); if (n !== p) changed = true; return n; }); return changed ? next : list; });
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [allowed, wallet, running]);
+
+  if (!allowed || !wallet) return null;
+  const seconds = round ? WINDOW_SECONDS[round.window] : null;
+  const canStart = !!round && fresh && guardRound(seconds) && canPlayRound(round);
+  const start = (side: PredictSide) => { if (!round) return; const p = paperOpen(round, side, BigInt(amount) * 1_000_000n, Date.now()); if (p) writePaper(wallet, (list) => [...list, p]); };
+  const text = (e: PaperEvent) => {
+    const v = usd(e.valueMicro), f = e.floorMicro ? usd(e.floorMicro) : "";
+    switch (e.kind) {
+      case "start": return t("Entrada de prueba registrada. Espera inicial de 25 s.");
+      case "watch": return t("Terminó la espera: las reglas ya vigilan. Valor ${v}.", { v });
+      case "shield": return t("Tocó +20%: ganancia protegida activa. Piso ${f}.", { f });
+      case "raise": return t("Nuevo máximo ${p}: el piso sube a ${f}.", { p: usd(e.peakMicro), f });
+      case "pause": return t("Tramo final: cierre automático en pausa. Valor ${v}.", { v });
+      case "held": return e.rule === "stop" ? t("Disparo del límite de pérdida con valor ${v}: quedó bajo el límite, la regla actual no cerraría. Reintenta cada 10 s.", { v }) : t("Disparo de ganancia protegida con valor ${v}: quedó bajo el piso ${f}, la regla actual no cerraría. Reintenta cada 10 s.", { v, f });
+      case "closed": return e.rule === "stop" ? t("Cierre simulado por límite de pérdida: ${v}.", { v }) : t("Cierre simulado por ganancia protegida: ${v}.", { v });
+      case "ended": return t("La ronda terminó sin cierre automático. Último valor observado: ${v}.", { v });
+    }
+  };
+  const shown = [...plays].reverse().slice(0, 6);
+
+  return <section aria-label={t("Prueba sin dinero")} className="rounded-2xl border border-dashed border-border bg-card p-3 sm:p-4">
+    <div className="flex flex-wrap items-center gap-2">
+      <FlaskConical size={16} className="shrink-0 text-primary" aria-hidden />
+      <h3 className="font-display text-base font-bold">{t("Prueba sin dinero")}</h3>
+      <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t("Solo tu cuenta")}</span>
+    </div>
+    <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("Jugada ficticia sobre la ronda real en pantalla, vigilada con las reglas de Protección equilibrada. No firma, no mueve dólares y no aparece en tu historial.")}</p>
+
+    {canStart && round ? <>
+      <div className="mt-3 grid grid-cols-4 gap-1.5" role="group" aria-label={t("Monto de prueba")}>{QUICK.map((v) => <button key={v} type="button" aria-pressed={amount === v} onClick={() => setAmount(v)} className={`min-h-10 rounded-full border text-sm font-bold tabular-nums transition active:scale-95 ${amount === v ? "border-foreground bg-foreground text-background" : "border-border bg-background text-foreground"}`}>${v}</button>)}</div>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        {(["up", "down"] as const).map((s) => { const p = s === "up" ? round.upPrice : round.downPrice; const Icon = s === "up" ? ArrowUpRight : ArrowDownRight; return <Button key={s} type="button" variant="outline" className="h-11 justify-between rounded-xl font-bold" onClick={() => start(s)}><span className="inline-flex items-center gap-1">{t(s === "up" ? "Probar Sube" : "Probar Baja")}<Icon size={16} aria-hidden /></span><span className="tabular-nums">{p ? `${Math.round(p * 100)}%` : "—"}</span></Button>; })}
+      </div>
+    </> : <p className="mt-3 rounded-xl bg-muted px-3 py-2 text-center text-xs text-muted-foreground">{round && !guardRound(seconds) ? t("La prueba usa solo rondas de 5 y 15 minutos.") : t("Esperando una ronda abierta con porcentajes para iniciar la prueba.")}</p>}
+
+    {shown.length > 0 && <ul className="mt-3 space-y-2">{shown.map((p) => {
+      const cost = BigInt(p.costMicro), value = BigInt(p.done?.valueMicro ?? p.lastMicro), pnl = value - cost;
+      const floor = guardTrailFloor(cost, BigInt(p.peakMicro));
+      const left = p.closeTime * 1000 - now;
+      const state = p.done ? t(p.done.kind === "trail" ? "Cierre simulado: ganancia protegida" : p.done.kind === "stop" ? "Cierre simulado: límite de pérdida" : "Ronda terminada sin cierre")
+        : p.holding ? t("Disparo activo: oferta bajo el nivel") : p.paused ? t("En pausa por tramo final") : !p.watching ? t("Espera inicial") : p.shielded ? t("Ganancia protegida activa") : t("Vigilando");
+      const Cell = ({ k, v, tone = "" }: { k: string; v: string; tone?: string }) => <div><p className="text-[10px] uppercase tracking-wide text-muted-foreground">{k}</p><p className={`font-display text-sm font-semibold tabular-nums ${tone}`}>{v}</p></div>;
+      return <li key={p.id} className="rounded-xl border border-border bg-background/40 p-3">
+        <div className="flex items-center justify-between gap-2">
+          <p className="min-w-0 truncate text-sm font-semibold">{p.asset} · {t(p.side === "up" ? "Sube" : "Baja")} · {p.seconds === 900 ? "15 min" : "5 min"} · ${usd(cost)}</p>
+          {!p.done && now > 0 && <span className="shrink-0 font-display text-sm font-bold tabular-nums">{clock(left)}</span>}
+        </div>
+        <p role="status" className="mt-0.5 text-xs font-semibold text-muted-foreground">{state}</p>
+        <div className="mt-2 grid grid-cols-4 gap-2 text-center">
+          <Cell k={t(p.done ? "Valor final" : "Valor ahora")} v={`$${usd(value)}`} />
+          <Cell k="PnL" v={`${pnl < 0n ? "−" : "+"}$${usd(pnl < 0n ? -pnl : pnl)}`} tone={pnl < 0n ? "text-destructive" : "text-success"} />
+          <Cell k={t("Máximo")} v={`$${usd(p.peakMicro)}`} />
+          <Cell k={t(floor !== null ? "Piso" : "Límite")} v={`$${usd(floor ?? guardLevels(cost).stop)}`} tone={floor !== null ? "" : "text-destructive"} />
+        </div>
+        <ol aria-label={t("Bitácora")} className="mt-2 space-y-1 border-t border-border pt-2 text-[11px] leading-snug text-muted-foreground">{p.events.map((e, i) => <li key={`${e.at}-${i}`} className="grid grid-cols-[auto_minmax(0,1fr)] gap-2"><span className="tabular-nums">{hour(e.at)}</span><span>{text(e)}</span></li>)}</ol>
+        <Button type="button" variant="ghost" size="sm" className="mt-1 w-full" onClick={() => writePaper(wallet, (list) => list.filter((x) => x.id !== p.id))}>{t(p.done ? "Borrar esta prueba" : "Detener y borrar esta prueba")}</Button>
+      </li>;
+    })}</ul>}
+    <p className="mt-2 text-[11px] leading-snug text-muted-foreground">{t("Usa los porcentajes en vivo de la ronda, sin libro de órdenes: una venta real suele pagar un poco menos. Solo avanza con esta pantalla abierta.")}</p>
+  </section>;
+}

@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Loader2, Zap } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { PredictLive } from "@/components/predict-live";
+import { PredictPaper } from "@/components/predict-paper";
 import { PriceChart, type OddsPoint } from "@/components/price-chart";
 import { MARKETS, type MarketId } from "@/lib/markets";
 import { useLiveTicks, useLivePrices } from "@/hooks/use-live-price";
@@ -167,6 +168,7 @@ export function MarketsPanel(_: { identity: string }) {
           </div>; })()}</div><div className="mt-2 border-t border-border px-3 pt-2"><RoundTimeline asset={market} window={win} round={round} /></div></div></div></TradePulse>} />
       <PoweredBy brand="polymarket" className="justify-end border-t border-border pt-2" />
       </section>
+      <PredictPaper rounds={rounds} round={round} fresh={fresh} />
       <PendingClaims />
       <CompactOpenPredictions />
     </div>

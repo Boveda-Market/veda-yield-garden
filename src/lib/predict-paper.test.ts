@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { paperEligible, paperOpen, paperStep, paperValue, type PaperPlay } from "@/lib/predict-paper";
+import type { LiveRound } from "@/lib/predict";
+
+const T0 = 1_800_000_000_000;
+const round = (window: LiveRound["window"], up = 0.2): LiveRound => ({ eventId: "e", asset: "BTC", window, openTime: T0 / 1000, closeTime: T0 / 1000 + (window === "5m" ? 300 : window === "15m" ? 900 : 14_400), marketId: "POLY-1", downMarketId: "POLY-2", upPrice: up, downPrice: 1 - up, volume: 0 });
+const open = (): PaperPlay => { const p = paperOpen(round("5m"), "up", 5_000_000n, T0); if (!p) throw new Error("no play"); return p; };
+const kinds = (p: PaperPlay) => p.events.map((e) => e.kind);
+
+describe("prueba sin dinero de Doble o Nada", () => {
+  it("is offered only to the operator's test account", () => {
+    expect(paperEligible(" PackratAgent@gmail.com ")).toBe(true);
+    expect(paperEligible("locbassman@gmail.com")).toBe(false);
+    expect(paperEligible(null)).toBe(false);
+  });
+  it("sizes the pretend play from the round's real odds and refuses 4-hour rounds", () => {
+    const p = open();
+    expect(p.contractsMicro).toBe("25000000");
+    expect(paperValue(25_000_000n, 0.28)).toBe(7_000_000n);
+    expect(paperOpen(round("4h"), "up", 5_000_000n, T0)).toBeNull();
+    expect(paperOpen(round("5m", 0.995), "up", 5_000_000n, T0)).toBeNull();
+  });
+  it("waits 25 s before any rule can act", () => {
+    const p = paperStep(open(), 0.1, T0 + 10_000);
+    expect(p.done).toBeUndefined();
+    expect(kinds(p)).toEqual(["start"]);
+  });
+  it("protects 60% of the highest profit from +20% and holds while the offer is under that floor", () => {
+    let p = paperStep(open(), 0.28, T0 + 30_000); // $7.00 → floor $6.20
+    expect(p.shielded).toBe(true);
+    expect(p.events.at(-1)).toMatchObject({ kind: "shield", floorMicro: "6200000" });
+    p = paperStep(p, 0.244, T0 + 40_000); // $6.10, under the floor: the real close would not sign
+    expect(p.done).toBeUndefined();
+    expect(p.events.at(-1)).toMatchObject({ kind: "held", rule: "trail", valueMicro: "6100000" });
+    p = paperStep(p, 0.248, T0 + 51_000); // back at $6.20 after the 10 s retry
+    expect(p.done).toMatchObject({ kind: "trail", valueMicro: "6200000" });
+  });
+  it("stops at −35% only when the offer still pays that limit", () => {
+    let p = paperStep(open(), 0.12, T0 + 30_000); // $3.00 < $3.25
+    expect(p.done).toBeUndefined();
+    expect(p.events.at(-1)).toMatchObject({ kind: "held", rule: "stop" });
+    p = paperStep(p, 0.13, T0 + 41_000); // exactly $3.25
+    expect(p.done).toMatchObject({ kind: "stop", valueMicro: "3250000" });
+  });
+  it("pauses in the last 30 s and ends with the round without a simulated close", () => {
+    let p = paperStep(open(), 0.1, T0 + 275_000);
+    expect(kinds(p)).toContain("pause");
+    expect(p.done).toBeUndefined();
+    p = paperStep(p, null, T0 + 300_000);
+    expect(p.done).toMatchObject({ kind: "ended", valueMicro: "2500000" });
+    expect(paperStep(p, 0.5, T0 + 301_000)).toBe(p);
+  });
+});
