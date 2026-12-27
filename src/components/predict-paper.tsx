@@ -138,6 +138,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
 
     <details className="mt-3 border-t border-border pt-2"><summary className="min-h-11 cursor-pointer text-sm font-semibold">{t("Reglas del automático")}</summary>
       <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("Solo Bitcoin, $5 por intento. Sin meta fija: al llegar a +20%, el piso queda en +10%; desde +40%, protege el 80% de la ganancia máxima. Deja correr las subidas y cierra si toca el piso observado, salvo la pausa final. Límite −35%. Revisa cada 10 s con la app cerrada. Sin dinero real.")}</p>
+    <p className="mt-2 text-xs leading-snug text-muted-foreground">{t("En nuevas pruebas de 15 min, el límite −35% se activa cuando faltan 4 min; antes solo actúa el piso de ganancia. Se conserva la pausa de los últimos 2 min. En 5 min y 4 h, el límite sigue igual. Cierra al valor observado, que puede estar por debajo del límite.")}</p>
     <p className="mt-3 text-xs leading-snug text-muted-foreground">{t("Entradas BTC: 5 min, 25%–31% con 2–4 min restantes y un intento. 15 min, 28%–35% con 4–12 min restantes. 4 h provisional, 28%–35% con 1 h 4 min–3 h 12 min restantes. En 15 min y 4 h: hasta 3 intentos, solo después de un cierre protegido con ganancia neta estimada positiva, al lado opuesto y tras 60 s. Las pruebas anteriores conservan sus reglas.")}</p>
     </details>
     <details className="mt-3 border-t border-border pt-2"><summary className="min-h-11 cursor-pointer text-sm font-semibold">{t("Prueba manual")}</summary>

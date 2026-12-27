@@ -1,11 +1,11 @@
 import { createWorkflow } from "@lovable.dev/workflows-sdk";
 import { z } from "zod";
-import { startPaperAutoWatch, watchPaperAuto } from "./watch-v7.server";
+import { startPaperAutoWatch, watchPaperAuto } from "./watch-v8.server";
 
 const result = z.object({ accounts: z.number(), blocks: z.number() });
 
-export const paperAutoV7 = createWorkflow({
-  id: "paper-auto", version: "v7",
+export const paperAutoV8 = createWorkflow({
+  id: "paper-auto", version: "v8",
   description: "Abre y vigila las pruebas sin dinero automáticas de Doble o Nada con la app cerrada, para reunir datos de la estrategia.",
   output: result,
 }).handler(async (ctx) => {
@@ -15,11 +15,12 @@ export const paperAutoV7 = createWorkflow({
     meta: { title: "Vigilar Bitcoin", description: `Vigila durante cerca de un minuto las rondas reales de Bitcoin de 5 y 15 minutos y de 4 horas, leyendo los porcentajes cada 10 segundos.
 - Solo actúa para la cuenta de prueba que encendió «Automático» en Prueba sin dinero.
 - Abre una prueba ficticia de $5, en el lado que va perdiendo; una por ronda de 5 minutos y hasta tres por ronda de 15 minutos o 4 horas.
-- Rondas de 5 minutos: entra entre 25% y 31% cuando quedan entre 2 y 4 minutos, y cobra al tocar +50%.
-- Rondas de 15 minutos: entra entre 28% y 35% cuando quedan entre 4 y 12 minutos, y cobra al tocar +40%.
-- Rondas de 4 horas: prueba provisional entre 28% y 35% con 1 h 4 min a 3 h 12 min restantes; meta +40%.
-- En 15 minutos y 4 horas, reentra solo tras meta alcanzada, al lado opuesto y después de 60 segundos; tras pérdida no reentra.
+- Rondas de 5 minutos: entra entre 25% y 31% cuando quedan entre 2 y 4 minutos, sin meta fija.
+- Rondas de 15 minutos: entra entre 28% y 35% cuando quedan entre 4 y 12 minutos, sin meta fija.
+- Rondas de 4 horas: prueba provisional entre 28% y 35% con 1 h 4 min a 3 h 12 min restantes; sin meta fija.
+- En 15 minutos y 4 horas, reentra solo tras cierre con ganancia neta protegida, al lado opuesto y después de 60 segundos; tras pérdida no reentra.
 - Solo entra si el presupuesto simulado compartido alcanza para la jugada y su comisión estimada.
+- Al alcanzar +20%, fija el piso en +10%; desde +40%, protege el 80% de la mayor ganancia y deja correr la ganadora sin meta fija.
 - Corta en −35% en las tres duraciones; cierra con el valor observado y guarda la prueba para análisis.
 - Si el presupuesto simulado se agota, pausa las entradas y envía un único aviso por Telegram.
 - En 4 horas, pausa cierres anticipados durante los últimos 2 minutos y mantiene el seguimiento entre arranques.

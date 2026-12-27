@@ -1,3 +1,8 @@
+## Stop tardío de la prueba automática
+- [x] Nuevas pruebas BTC 15 min: activar −35% desde 4 min restantes, preservar pausa final, piso y perfiles anteriores.
+- [x] 38 pruebas aprobadas; compilación correcta y revisión independiente limpia. v8 publicada conservada; texto nuevo ES/EN. La prueba general de traducciones detecta 559 faltantes previos ajenos a este cambio.
+- [ ] Activación: espera publicación.
+
 ## Panel de tarjetas terminadas
 - [x] Abrir las terminadas en un panel centrado con filtros, desglose y limpieza; abiertas visibles.
 - [x] Comprobar apertura, cierre sin borrado y confirmación en celular/escritorio.

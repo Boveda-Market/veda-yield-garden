@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PAPER_AUTO, paperAutoTick } from "./predict-paper-auto";
+import { paperAutoTick as paperAutoTickV8 } from "./predict-paper-auto-v8";
 import { paperSwingFloor, paperStep, type PaperPlay } from "./predict-paper";
 import type { LiveRound } from "./predict";
 
@@ -48,14 +49,45 @@ describe("piso de dos escalones de la nueva prueba automática", () => {
     expect(tick.plays[0]?.done).toBeUndefined();
     expect(paperAutoTick(tick.plays, [round(0.4)], at + 20_000, true, money).changed).toBe(false);
   });
-  it("retains the −35% stop and final pause, and records the round's last observed value at its end", () => {
+  it("delays the 15m −35% stop until four minutes remain and retains the final pause", () => {
     const p = fifteen();
-    expect(paperStep(p, 0.18, at + 10_000).done?.kind).toBe("stop");
+    expect(p.stopLeftMs).toBe(240_000);
+    expect(paperStep(p, 0.18, at + 359_999).done).toBeUndefined();
+    expect(paperStep(p, 0.18, at + 360_000).done).toMatchObject({ kind: "stop", valueMicro: "2999999" });
     const peak = paperStep(p, 0.6, at + 10_000);
     const paused = paperStep(peak, 0.2, at + 500_000);
     expect(paused.done).toBeUndefined();
     expect(paused.events.at(-1)?.kind).toBe("pause");
     expect(paperStep(paused, null, at + 600_000).done).toMatchObject({ kind: "ended", valueMicro: "3333333" });
+  });
+  it("does not sell a recovered 15m play when the late stop activates", () => {
+    const fallen = paperStep(fifteen(), 0.18, at + 10_000);
+    expect(fallen.done).toBeUndefined();
+    expect(paperStep(fallen, 0.24, at + 360_000).done).toBeUndefined();
+    expect(paperStep(fallen, null, at + 360_000)).toBe(fallen);
+  });
+  it("still protects a winning 15m play before the loss-stop window", () => {
+    const peak = paperStep(fifteen(), 0.45, at + 10_000);
+    expect(paperStep(peak, 0.40, at + 20_000).done?.kind).toBe("trail");
+  });
+  it.each(["5m", "4h"] as const)("keeps the immediate loss stop in %s", (window) => {
+    const p = paperAutoTick([], [round(0.3, window)], at, true, money).plays[0]!;
+    expect(p.stopLeftMs).toBeUndefined();
+    expect(paperStep(p, 0.18, at + 10_000).done?.kind).toBe("stop");
+  });
+  it("preserves an already-open v8 play through serialization and current automatic ticks", () => {
+    const { stopLeftMs: _stopLeftMs, ...old } = fifteen();
+    const previous = { ...old, profile: "swing-btc-v8" };
+    const tick = paperAutoTick(JSON.parse(JSON.stringify([previous])) as PaperPlay[], [round(0.18)], at + 10_000, true, money);
+    expect(tick.plays[0]?.done?.kind).toBe("stop");
+    expect(tick.saves[0]?.play.profile).toBe("swing-btc-v8");
+    expect(tick.plays).toHaveLength(1);
+  });
+  it("keeps the published v8 execution on its original immediate stop", () => {
+    const p = paperAutoTickV8([], [round(0.3)], at, true, money).plays[0]!;
+    expect(p.profile).toBe("swing-btc-v8");
+    expect(p.stopLeftMs).toBeUndefined();
+    expect(paperAutoTickV8([p], [round(0.18)], at + 10_000, true, money).plays[0]?.done?.kind).toBe("stop");
   });
   it.each(["15m", "4h"] as const)("reenters %s only after a net-positive protected close, opposite side and 60 seconds, at most three times", (window) => {
     let plays = paperAutoTick([], [round(0.3, window)], at, true, money).plays;
@@ -79,7 +111,7 @@ describe("piso de dos escalones de la nueva prueba automática", () => {
     const p = open("5m")!;
     const closed = { ...p, done: { kind: "trail" as const, valueMicro: "10000000", at } };
     expect(paperAutoTick([closed], [round(0.7, "5m")], at + 60_000, true, money).plays).toHaveLength(1);
-    const { protection: _protection, ...old } = fifteen();
+    const { protection: _protection, stopLeftMs: _stopLeftMs, ...old } = fifteen();
     const legacy = { ...old, profile: "swing-btc-v7" };
     expect(paperStep(legacy, 0.43, at + 10_000).done?.kind).toBe("take");
   });

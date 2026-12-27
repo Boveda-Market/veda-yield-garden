@@ -1,5 +1,6 @@
 /** English strings for the homepage, wallet, portfolio, operation dialogs, affiliates and account redesigns. */
 export const extra: Record<string, string> = {
+  "En nuevas pruebas de 15 min, el límite −35% se activa cuando faltan 4 min; antes solo actúa el piso de ganancia. Se conserva la pausa de los últimos 2 min. En 5 min y 4 h, el límite sigue igual. Cierra al valor observado, que puede estar por debajo del límite.": "In new 15 min tests, the −35% stop activates with 4 min left; before then, only the profit floor applies. The final 2 min pause is preserved. In 5 min and 4 h tests, the stop stays unchanged. Closes at the observed value, which may be below the limit.",
   "Ver tarjetas terminadas": "View finished cards",
   "Revisa el desglose, filtra por duración o limpia las tarjetas. Cerrar este panel no borra resultados.": "Review the breakdown, filter by duration or clear the cards. Closing this panel does not delete results.",
   "Ganancia protegida": "Protected profit",

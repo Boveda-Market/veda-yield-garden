@@ -6,7 +6,7 @@ import { canPlayRound, type LiveRound, type PredictSide } from "@/lib/predict";
 import { paperOpen, paperPrice, paperStep, type PaperPlay } from "@/lib/predict-paper";
 
 export type PaperAutoRule = { minPrice: number; maxPrice: number; minLeftMs: number; maxLeftMs: number; takeBps: number; maxAttempts: number };
-/** BTC-only pretend swings: one entry in 5m; up to three in 15m/4h, after a take on the opposite side. */
+/** BTC-only pretend swings: one entry in 5m; up to three in 15m/4h after net-positive protected exits. */
 export const PAPER_AUTO = {
   assets: ["BTC"] as readonly string[], costMicro: 5_000_000n, pollMs: 10_000,
   rules: {
@@ -14,7 +14,7 @@ export const PAPER_AUTO = {
     "15m": { minPrice: 0.28, maxPrice: 0.35, minLeftMs: 240_000, maxLeftMs: 720_000, takeBps: 14_000, maxAttempts: 3 },
     "4h": { minPrice: 0.28, maxPrice: 0.35, minLeftMs: 3_840_000, maxLeftMs: 11_520_000, takeBps: 14_000, maxAttempts: 3 },
   } as Readonly<Record<string, PaperAutoRule>>,
-  profile: "swing-btc-v7", reentryWaitMs: 60_000, feeSideBps: 470n,
+  profile: "swing-btc-v8", reentryWaitMs: 60_000, feeSideBps: 470n,
   budgetMicro: 100_000_000n, minBudgetMicro: 5_000_000n, maxBudgetMicro: 10_000_000_000n,
 } as const;
 /** Round lengths the automatic test plays, shortest first. */
@@ -63,13 +63,14 @@ export type PaperAutoTick = {
 
 /**
  * One observation for one account. `rounds` is null when the odds could not be read: nothing is observed or opened,
- * only a round's own end is applied. Reentry needs a completed take from this profile, an opposite side and a 60s cooldown. Only while `availableMicro` covers stake and entry cost.
+ * only a round's own end is applied. Reentry needs a net-positive protected exit from this profile, an opposite side and a 60s cooldown. Only while `availableMicro` covers stake and entry cost.
  */
 export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly LiveRound[] | null, now: number, enabled: boolean, availableMicro: bigint): PaperAutoTick {
   const next: PaperPlay[] = [], saves: PaperAutoTick["saves"] = [];
   let changed = false, available = availableMicro;
   for (const p of plays) {
     const n = paperStep(p, rounds ? paperPrice(rounds, p) : null, now);
+    if (n.shielded !== p.shielded || n.loggedFloorMicro !== p.loggedFloorMicro || n.paused !== p.paused || n.peakMicro !== p.peakMicro) changed = true;
     const over = n.done?.kind === "ended" || now >= n.closeTime * 1000;
     if (n.done && !p.done) { changed = true; saves.push({ play: n, final: over }); }
     else if (n.done && over) saves.push({ play: n, final: true });
@@ -81,9 +82,9 @@ export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly Live
     if (!side || !rule || available < PAPER_AUTO_ENTRY_MICRO || attempts.length >= rule.maxAttempts || attempts.some((p) => !p.done)) continue;
     // Keep all closed attempts until round end. Never extend a round opened by a previous profile.
     const last = attempts.reduce<PaperPlay | null>((latest, p) => !latest || p.armedAt > latest.armedAt ? p : latest, null);
-    if (last && (attempts.some((p) => p.profile !== PAPER_AUTO.profile) || last.done?.kind !== "take" || last.side === side || now - last.done.at < PAPER_AUTO.reentryWaitMs)) continue;
+    if (last && (attempts.some((p) => p.profile !== PAPER_AUTO.profile) || !last.done || !["take", "trail"].includes(last.done.kind) || BigInt(last.done.valueMicro) - BigInt(last.costMicro) <= paperAutoFee(BigInt(last.costMicro)) * 2n || last.side === side || now - last.done.at < PAPER_AUTO.reentryWaitMs)) continue;
     const p = paperOpen(r, side, PAPER_AUTO.costMicro, now, { automatic: true });
-    if (p) { next.push({ ...p, id: `auto:${r.marketId}:${side}:${attempts.length + 1}`, takeBps: rule.takeBps, profile: PAPER_AUTO.profile }); available -= PAPER_AUTO_ENTRY_MICRO; changed = true; }
+    if (p) { next.push({ ...p, id: `auto:${r.marketId}:${side}:${attempts.length + 1}`, takeBps: rule.takeBps, protection: "swing-floor-v1", profile: PAPER_AUTO.profile }); available -= PAPER_AUTO_ENTRY_MICRO; changed = true; }
   }
   return { plays: next, saves, changed };
 }

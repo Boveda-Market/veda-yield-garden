@@ -1,15 +1,15 @@
 import { createWorkflow } from "@lovable.dev/workflows-sdk";
 import { z } from "zod";
 import { startPaperAutoWatch, watchPaperAuto } from "./watch.server";
-import { paperAutoV7 } from "./v7";
+import { paperAutoV8 } from "./v8";
 
 const result = z.object({ accounts: z.number(), blocks: z.number() });
 
 export const paperAuto = createWorkflow({
-  id: "paper-auto", version: "v8",
+  id: "paper-auto", version: "v9",
   description: "Abre y vigila las pruebas sin dinero automáticas de Doble o Nada con la app cerrada, para reunir datos de la estrategia.",
   output: result,
-}).previousVersions([paperAutoV7]).handler(async (ctx) => {
+}).previousVersions([paperAutoV8]).handler(async (ctx) => {
   const first = await ctx.step("watch-1", () => startPaperAutoWatch(), {
     timeout: 90000,
     retry: { maxAttempts: 4, backoff: "fixed", baseMs: 10000 },
@@ -22,7 +22,8 @@ export const paperAuto = createWorkflow({
 - En 15 minutos y 4 horas, reentra solo tras cierre con ganancia neta protegida, al lado opuesto y después de 60 segundos; tras pérdida no reentra.
 - Solo entra si el presupuesto simulado compartido alcanza para la jugada y su comisión estimada.
 - Al alcanzar +20%, fija el piso en +10%; desde +40%, protege el 80% de la mayor ganancia y deja correr la ganadora sin meta fija.
-- Corta en −35% en las tres duraciones; cierra con el valor observado y guarda la prueba para análisis.
+- En nuevas pruebas de 15 minutos, activa el límite −35% solo cuando faltan 4 minutos; conserva la pausa de los últimos 2 minutos. Antes, solo actúa el piso de ganancia.
+- En 5 minutos y 4 horas mantiene el límite −35% anterior. Las pruebas ya abiertas conservan sus reglas; cierra con el valor observado y guarda la prueba para análisis.
 - Si el presupuesto simulado se agota, pausa las entradas y envía un único aviso por Telegram.
 - En 4 horas, pausa cierres anticipados durante los últimos 2 minutos y mantiene el seguimiento entre arranques.
 - Nunca firma, cotiza ni mueve dinero real.

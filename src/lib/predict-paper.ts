@@ -33,6 +33,8 @@ export type PaperPlay = {
   takeBps?: number; profile?: string;
   /** New automatic profile only; absent on manual and previously opened tests. */
   protection?: "swing-floor-v1";
+  /** New automatic 15m plays only: enable the loss stop inside this remaining-time window. */
+  stopLeftMs?: number;
   /** Observed odds as [seconds since entry, price]; keeps going after a simulated close until the round ends. */
   path?: [number, number][];
   /** Analysis copy: 1 = saved at close, 2 = saved again once the round ended. */
@@ -110,7 +112,8 @@ export function paperStep(play: PaperPlay, price: number | null, now: number): P
   const levels = paperLevels(cost, play.takeBps);
   const pausedNow = play.closeTime * 1000 - now <= (play.seconds === 14_400 ? 120_000 : guardPauseMs(play.seconds));
   const floor = play.protection === "swing-floor-v1" ? paperSwingFloor(cost, peak) : null;
-  const action: PaperRule | null = pausedNow ? null : value <= levels.stop ? "stop" : play.protection === "swing-floor-v1" ? floor !== null && value <= floor ? "trail" : null : value >= levels.take ? "take" : null;
+  const stopActive = play.stopLeftMs === undefined || play.closeTime * 1000 - now <= play.stopLeftMs;
+  const action: PaperRule | null = pausedNow ? null : stopActive && value <= levels.stop ? "stop" : play.protection === "swing-floor-v1" ? floor !== null && value <= floor ? "trail" : null : value >= levels.take ? "take" : null;
   const next: PaperPlay = { ...play, lastMicro: value.toString(), peakMicro: peak.toString(), watching: true };
   if (floor !== null) {
     next.shielded = true;
