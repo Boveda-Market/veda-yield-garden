@@ -54,7 +54,7 @@ export function DigitalGiftCard({
   return (
     <figure
       aria-label={t(illustration ? "Ejemplo de tarjeta de regalo" : "Tarjeta de regalo digital")}
-      className={`gift-card-surface relative isolate flex aspect-[1.586/1] w-full flex-col overflow-hidden rounded-2xl border text-left ${compact ? "min-h-[190px] p-4" : "min-h-[215px] p-5 sm:p-6"}`}
+      className={`gift-card-surface relative isolate flex w-full flex-col overflow-hidden rounded-2xl border text-left ${hasNote ? "" : "aspect-[1.586/1]"} ${compact ? "min-h-[190px] p-4" : "min-h-[215px] p-5 sm:p-6"}`}
     >
       <div aria-hidden className={`pointer-events-none absolute inset-0 -z-10 opacity-40 ${AURA_CLASS[id]}`} />
       <div aria-hidden className={`absolute inset-x-0 top-0 h-1 ${RIBBON_CLASS[id]}`} />
