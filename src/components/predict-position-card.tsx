@@ -26,6 +26,12 @@ export function roundSeconds(title: string): number | null {
   return / Up or Down on /i.test(title) ? 86400 : null;
 }
 
+/** Only label a supported duration when the round title identifies it. */
+export function roundDurationText(title: string): string | null {
+  const seconds = roundSeconds(title);
+  return seconds === 300 ? "5 min" : seconds === 900 ? "15 min" : seconds === 14_400 ? "4 h" : null;
+}
+
 /** Round window in the viewer's own time zone (titles are in US Eastern time, which confuses other regions). */
 export function roundWindowText(title: string, closeTime: number | null, locale?: string, timeZone?: string): string {
   const dur = roundSeconds(title);
@@ -94,6 +100,7 @@ export function PredictPositionCard({ p, onSell, selling, disabled, onClaim, cla
   const open = p.status === "open";
   const asset = assetOfTitle(p.title);
   const when = roundWindowText(p.title, p.closeTime, locale);
+  const marketDuration = roundDurationText(p.title);
   const pnl = p.pnlMicro ? BigInt(p.pnlMicro) : null;
   const cost = BigInt(p.costMicro || "0"), payout = BigInt(p.payoutMicro || "0");
   const profit = payout - cost;
@@ -112,6 +119,7 @@ export function PredictPositionCard({ p, onSell, selling, disabled, onClaim, cla
       <div className="min-w-0">
         <h3 className="flex items-center gap-2 font-display text-lg font-semibold">{asset && <TokenIcon symbol={asset} size={22} />}{asset ?? "—"}
           <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-bold ${Up ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>{Up ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}{t(Up ? "Sube" : "Baja")}</span></h3>
+        {marketDuration && <p className="mt-1 text-xs font-semibold text-foreground">{marketDuration}</p>}
         <p className="mt-1 text-xs text-muted-foreground">{when}</p>
         <PoweredBy brand="polymarket" className="mt-1 !justify-start" />
       </div>

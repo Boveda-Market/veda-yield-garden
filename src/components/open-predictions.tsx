@@ -10,7 +10,7 @@ import type { PredictPosition } from "@/lib/predict";
 import { executePredict, preparePredictSell } from "@/lib/predict.functions";
 import { annotateRecord } from "@/lib/predict-history";
 import { buildSwap, JUPUSD_MINT, quoteSwap, readTokenBalance } from "@/lib/wallet-actions";
-import { PredictPositionCard, usdcText, LivePositionStats, useStrike, roundSeconds, usePositionOdds } from "@/components/predict-position-card";
+import { PredictPositionCard, usdcText, LivePositionStats, useStrike, roundSeconds, roundDurationText, usePositionOdds } from "@/components/predict-position-card";
 import { useLivePrice } from "@/hooks/use-live-price";
 import type { MarketId } from "@/lib/markets";
 import { Link } from "@tanstack/react-router";
@@ -175,12 +175,12 @@ export function CompactOpenPredictions() {
   const { items } = useOpenPredictions();
   if (items.length === 0) return null;
   return <section aria-label={t("Predicciones abiertas")} className="space-y-2">
-    {items.map((p) => { const a = assetOfTitle(p.title); const Up = p.side === "up"; return (
+    {items.map((p) => { const a = assetOfTitle(p.title); const Up = p.side === "up"; const marketDuration = roundDurationText(p.title); return (
       <div key={p.pubkey} className="flex items-center gap-3 rounded-2xl border border-border bg-card px-3 py-2.5">
         {a && <TokenIcon symbol={a} size={24} />}
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 text-sm font-semibold">{a ?? "—"}<span className={`inline-flex items-center rounded-full px-1.5 text-[11px] font-bold ${Up ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>{Up ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}{t(Up ? "Sube" : "Baja")}</span></p>
-          <p className="text-xs text-muted-foreground"><Countdown close={p.closeTime} /> · {t("Premio")} <span className="font-semibold text-success tabular-nums">${usdcText(p.payoutMicro)}</span></p>
+          <p className="text-xs text-muted-foreground">{marketDuration && <><span className="font-semibold text-foreground">{marketDuration}</span> · </>}<Countdown close={p.closeTime} /> · {t("Premio")} <span className="font-semibold text-success tabular-nums">${usdcText(p.payoutMicro)}</span></p>
           <CompactLive p={p} />
         </div>
         <Link to="/portfolio" className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold">{t("Ver posición")}<ChevronRight size={14} /></Link>
