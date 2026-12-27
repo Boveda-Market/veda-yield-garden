@@ -1,3 +1,7 @@
+## Tiempos de pruebas automáticas recientes
+- [x] Hora local de entrada y duración de cierre en segunda línea; contador de abiertas, ES/EN.
+- [x] 13 pruebas aprobadas; cuatro vistas ES/EN en celular/escritorio y Día/Noche con datos de ejemplo: duración fija, contador activo y sin desbordes. Revisión sin hallazgos.
+
 ## Prueba automática solo BTC en 5 y 15 min
 - [x] Solo Bitcoin; 5 min 25%–31% con 2–4 min restantes y meta +50%; 15 min 28%–35% con 4–12 min y meta +40%; límite −35%; ejecución publicada v5 conservada.
 - [x] Ganancia neta acumulada destacada, total y por 5 min / 15 min, ES/EN.

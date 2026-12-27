@@ -3,6 +3,7 @@ import { ArrowDownRight, ArrowUpRight, FlaskConical } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { PredictPaperActive } from "@/components/predict-paper-active";
+import { PredictPaperRecent } from "@/components/predict-paper-recent";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { usePaperAuto } from "@/hooks/use-paper-auto";
 import { useT } from "@/lib/i18n";
@@ -139,7 +140,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
         </div>
         <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{t("Dinero ficticio para medir gastos: cada jugada automática descuenta comisiones estimadas, unos $0.47 si vende y la mitad si la ronda termina sola. Reiniciar empieza la cuenta de nuevo con el monto que escribas, entre $5 y $10,000. Si se agota, el automático se pausa y te avisa por Telegram.")}</p>
       </div>}
-      {!!auto.state?.plays.length && <ul aria-label={t("Pruebas automáticas recientes")} className="mt-2 space-y-1 border-t border-border pt-2 text-[11px] leading-snug text-muted-foreground">{auto.state.plays.map((p) => { const pnl = BigInt(p.valueMicro) - BigInt(p.costMicro); return <li key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"><span className="min-w-0 truncate">{p.asset} · {p.window === "15m" ? "15 min" : "5 min"} · {t(p.side === "up" ? "Sube" : "Baja")} · {Math.round(p.entryPrice * 100)}% · {t(p.state === "open" ? "En curso" : p.state === "take" ? "Meta alcanzada" : p.state === "stop" ? "Límite de pérdida" : "Ronda terminada")}</span><span className={`font-semibold tabular-nums ${pnl < 0n ? "text-destructive" : pnl > 0n ? "text-success" : ""}`}>{signed(pnl)}</span></li>; })}</ul>}
+      <PredictPaperRecent plays={auto.state?.plays ?? []} />
     </div>
 
     <p className="mt-3 text-xs leading-snug text-muted-foreground">{t("Sugerencia según tus pruebas: entrar al lado que va perdiendo; en 5 min entre 25% y 31% con 2 a 4 minutos restantes, y en 15 min entre 28% y 35% con 4 a 12 minutos restantes.")}</p>

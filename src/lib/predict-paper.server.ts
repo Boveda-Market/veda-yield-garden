@@ -67,7 +67,7 @@ export type PaperAutoState = {
     /** Result after estimated venue costs since the budget reset, in total and per round length. */
     netMicro: string; windows: { window: string; plays: number; netMicro: string }[];
   };
-  plays: { id: string; asset: string; window: string; side: "up" | "down"; entryPrice: number; costMicro: string; valueMicro: string; state: "open" | "take" | "stop" | "ended" | "trail"; at: number }[];
+  plays: { id: string; asset: string; window: string; side: "up" | "down"; entryPrice: number; costMicro: string; valueMicro: string; state: "open" | "take" | "stop" | "ended" | "trail"; at: number; openedAt: number; closedAt: number | null }[];
 };
 
 /** The automatic test's switch, its accumulated result since the last reset and its latest pretend plays. */
@@ -81,14 +81,14 @@ export async function readPaperAuto(privyUserId: string, wallet: string): Promis
     db.rpc("predict_paper_auto_summary", { p_user: privyUserId, p_since: since }),
     db.rpc("predict_paper_auto_budget", { p_user: privyUserId, p_since: budgetSince }),
     db.rpc("predict_paper_auto_budget_windows", { p_user: privyUserId, p_since: budgetSince }),
-    db.from("predict_paper_plays").select("play_id, asset, round_window, side, entry_price, cost_micro, final_micro, outcome, closed_at").eq("privy_user_id", privyUserId).eq("auto", true).order("opened_at", { ascending: false }).limit(6),
+    db.from("predict_paper_plays").select("play_id, asset, round_window, side, entry_price, cost_micro, final_micro, outcome, opened_at, closed_at").eq("privy_user_id", privyUserId).eq("auto", true).order("opened_at", { ascending: false }).limit(6),
   ]);
   if (sum.error || spent.error || byWindow.error || recent.error) throw new Error("No se pudo leer el modo automático.");
   const total = sum.data?.[0];
   const tracked = (Array.isArray(row?.open_plays) ? (row.open_plays as unknown as PaperPlay[]) : []).filter((p) => p && typeof p.id === "string" && !p.done);
   const plays: PaperAutoState["plays"] = [
-    ...tracked.map((p) => ({ id: p.id, asset: p.asset, window: p.window, side: p.side, entryPrice: p.entryPrice, costMicro: String(p.costMicro), valueMicro: String(p.lastMicro), state: "open" as const, at: p.armedAt })).reverse(),
-    ...(recent.data ?? []).map((r) => ({ id: r.play_id, asset: r.asset, window: r.round_window, side: r.side as "up" | "down", entryPrice: Number(r.entry_price), costMicro: String(r.cost_micro), valueMicro: String(r.final_micro), state: r.outcome as PaperAutoState["plays"][number]["state"], at: new Date(r.closed_at).getTime() })),
+    ...tracked.map((p) => ({ id: p.id, asset: p.asset, window: p.window, side: p.side, entryPrice: p.entryPrice, costMicro: String(p.costMicro), valueMicro: String(p.lastMicro), state: "open" as const, at: p.armedAt, openedAt: p.armedAt, closedAt: null })).reverse(),
+    ...(recent.data ?? []).map((r) => ({ id: r.play_id, asset: r.asset, window: r.round_window, side: r.side as "up" | "down", entryPrice: Number(r.entry_price), costMicro: String(r.cost_micro), valueMicro: String(r.final_micro), state: r.outcome as PaperAutoState["plays"][number]["state"], at: new Date(r.closed_at).getTime(), openedAt: new Date(r.opened_at).getTime(), closedAt: new Date(r.closed_at).getTime() })),
   ].slice(0, 6);
   const budgetMicro = row ? BigInt(Math.trunc(Number(row.budget_micro))) : PAPER_AUTO.budgetMicro;
   const totals = { plays: Number(spent.data?.[0]?.plays ?? 0), sales: Number(spent.data?.[0]?.sales ?? 0), pnlMicro: BigInt(Math.trunc(Number(spent.data?.[0]?.pnl_micro ?? 0))) };

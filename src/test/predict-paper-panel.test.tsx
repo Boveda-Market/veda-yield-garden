@@ -5,7 +5,7 @@ vi.mock("@/hooks/use-paper-auto", () => ({ usePaperAuto: (wallet: string | null)
 vi.mock("@tanstack/react-start", async (orig) => ({ ...(await orig<object>()), useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/predict-paper.functions", () => ({ savePaperPlay: mock.save }));
 vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ ready: true, authenticated: true, externalWallet: false, security: { email: mock.email }, walletAddress: "test-wallet", signOnly: mock.sign, signAndSend: mock.send }) }));
-vi.mock("@/lib/i18n", () => ({ useT: () => (text: string, v?: Record<string, string>) => Object.entries(v ?? {}).reduce((s, [k, x]) => s.split(`{${k}}`).join(x), text) }));
+vi.mock("@/lib/i18n", () => ({ useLocale: () => "es-ES", useT: () => (text: string, v?: Record<string, string>) => Object.entries(v ?? {}).reduce((s, [k, x]) => s.split(`{${k}}`).join(x), text) }));
 import { PredictPaper } from "@/components/predict-paper";
 import { readPaper } from "@/lib/predict-paper";
 import type { LiveRound } from "@/lib/predict";
