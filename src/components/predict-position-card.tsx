@@ -11,6 +11,7 @@ import { DetailsToggle } from "@/components/ui/details-toggle";
 import { useT, useLocale } from "@/lib/i18n";
 import { assetOfTitle, positionLeading, positionLivePnl, positionOdds, positionWon, pricePerContract, type PredictPosition, type PredictWindow, type RoundOdds } from "@/lib/predict";
 import { useLiveRounds } from "@/lib/predict-rounds-query";
+import { PredictGuardRow } from "@/components/predict-guard";
 
 export const usdcText = (micro: string | bigint | null) => micro === null ? "—" : (Number(micro) / 1e6).toFixed(2);
 
@@ -123,6 +124,7 @@ export function PredictPositionCard({ p, onSell, selling, disabled, onClaim, cla
     {(open || !won) && <><p className="mt-3 text-xs text-muted-foreground">{t("Premio si aciertas")}</p>
     <p className="font-display text-3xl font-semibold text-success tabular-nums">${usdcText(payout)}</p>
     <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">{t("Pones")} ${usdcText(cost)} · {t("Ganancia posible")} +${usdcText(profit)}{cost > 0n ? ` (${(Number(payout) / Number(cost)).toFixed(2)}×)` : ""}</p></>}
+    {open && onSell && <PredictGuardRow p={p} />}
     {open && onSell && <Button className="mt-3 w-full" variant="outline" disabled={disabled} onClick={onSell}>{selling ? <Loader2 className="animate-spin" size={16} /> : p.valueMicro ? t("Cerrar y vender ahora · ≈ ${v}", { v: usdcText(p.valueMicro) }) : t("Cerrar ahora")}</Button>}
     {!open && won && <div className="mt-3 rounded-xl bg-success/10 p-3"><p className="text-xs text-muted-foreground">{t("Cantidad final para tu wallet")}</p><p className="font-display text-3xl font-bold text-success tabular-nums">${usdcText(payout)}</p><p className="text-xs text-muted-foreground">{t("Ganancia neta")} +${usdcText(profit)}</p>
       {onClaim && <Button className="mt-2 w-full" disabled={disabled} onClick={onClaim}>{claiming ? <Loader2 className="animate-spin" size={16} /> : t("Reclamar premio ganado")}</Button>}</div>}

@@ -23,6 +23,7 @@ import { ActionSheetContent } from "@/components/ui/action-sheet";
 import { Button } from "@/components/ui/button";
 import { ActionSuccess } from "@/components/action-success";
 import { ProgressSteps, WorkingLine } from "@/components/move-steps";
+import { usePredictGuard } from "@/components/predict-guard";
 
 const fromB64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const toB64 = (b: Uint8Array) => btoa(Array.from(b, (x) => String.fromCharCode(x)).join(""));
@@ -38,6 +39,7 @@ export function useOpenPredictions() {
   const open = (q.data ?? []).filter((p) => p.status === "open");
   const items = held && !open.some((p) => p.pubkey === held.pubkey) ? [...open, held] : open;
   const refresh = useCallback(async () => { await qc.invalidateQueries({ queryKey: ["predict-positions", wallet] }); }, [qc, wallet]);
+  usePredictGuard(session, open, refresh);
   return { items, refresh, session, wallet, setHeld };
 }
 

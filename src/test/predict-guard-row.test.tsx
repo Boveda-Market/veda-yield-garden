@@ -1,0 +1,38 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+const mock = vi.hoisted(() => ({ email: "packratagent@gmail.com", external: false }));
+vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ ready: true, authenticated: true, externalWallet: mock.external, security: { email: mock.email }, walletAddress: "test-wallet", signOnly: vi.fn(), signAndSend: vi.fn() }) }));
+vi.mock("@/lib/predict.functions", () => ({ preparePredictSell: vi.fn(), executePredict: vi.fn() }));
+vi.mock("@/lib/wallet-actions", () => ({ buildSwap: vi.fn(), quoteSwap: vi.fn(), readTokenBalance: vi.fn(), JUPUSD_MINT: "x" }));
+vi.mock("@/lib/notify", () => ({ notify: vi.fn() }));
+vi.mock("@/lib/i18n", () => ({ useT: () => (text: string, v?: Record<string, string>) => text.replace("{v}", v?.["v"] ?? "") }));
+import { PredictGuardRow } from "@/components/predict-guard";
+import type { PredictPosition } from "@/lib/predict";
+
+const play = (title: string): PredictPosition => ({ pubkey: "pos1", marketId: "POLY-1", title, side: "up", outcome: "Up", contractsMicro: "7000000", costMicro: "5000000", valueMicro: "4900000", payoutMicro: "7000000", pnlMicro: null, closeTime: Math.floor(Date.now() / 1000) + 240, status: "open", result: null });
+beforeEach(() => { localStorage.clear(); mock.email = "packratagent@gmail.com"; mock.external = false; });
+afterEach(cleanup);
+
+describe("Protección equilibrada en la tarjeta", () => {
+  it("starts off and shows the dollar levels of a $5 play once switched on", () => {
+    render(<PredictGuardRow p={play("Bitcoin Up or Down - 1:15PM-1:20PM ET")} />);
+    const sw = screen.getByRole("switch", { name: "Protección equilibrada" });
+    expect(sw.getAttribute("aria-checked")).toBe("false");
+    expect(screen.queryByText("$6.75")).toBeNull();
+    fireEvent.click(sw);
+    expect(screen.getByText("$6.75")).toBeTruthy();
+    expect(screen.getByText("$6.25")).toBeTruthy();
+    expect(screen.getByText("$4.00")).toBeTruthy();
+  });
+  it("is hidden for other accounts, own wallets and 4 hour rounds", () => {
+    mock.email = "otra@example.com";
+    const { container, rerender } = render(<PredictGuardRow p={play("Bitcoin Up or Down - 1:15PM-1:20PM ET")} />);
+    expect(container.innerHTML).toBe("");
+    mock.email = "locbassman@gmail.com"; mock.external = true;
+    rerender(<PredictGuardRow p={play("Bitcoin Up or Down - 1:15PM-1:20PM ET")} />);
+    expect(container.innerHTML).toBe("");
+    mock.external = false;
+    rerender(<PredictGuardRow p={play("Bitcoin Up or Down - 1:00PM-5:00PM ET")} />);
+    expect(container.innerHTML).toBe("");
+  });
+});
