@@ -16,7 +16,9 @@ export function paperEligible(email: string | null | undefined): boolean {
 
 /** Test profile for underdog swings: cash out the moment the value touches cost +30%; the stop stays at the guard's −35%. */
 export const PAPER_TAKE_BPS = 13_000n;
-export const paperLevels = (costMicro: bigint) => ({ take: costMicro * PAPER_TAKE_BPS / 10_000n, stop: guardLevels(costMicro).stop });
+/** A play may carry its own take-profit (the automatic test does); anything else uses the +30% test profile. */
+export const paperTakeBps = (takeBps?: number) => typeof takeBps === "number" && Number.isInteger(takeBps) && takeBps > 10_000 && takeBps <= 100_000 ? BigInt(takeBps) : PAPER_TAKE_BPS;
+export const paperLevels = (costMicro: bigint, takeBps?: number) => ({ take: costMicro * paperTakeBps(takeBps) / 10_000n, stop: guardLevels(costMicro).stop });
 
 export type PaperRule = "take" | "stop" | "trail";
 export type PaperEventKind = "start" | "watch" | "shield" | "raise" | "held" | "closed" | "pause" | "ended";
@@ -27,6 +29,8 @@ export type PaperPlay = {
   shielded: boolean; peakMicro: string; lastMicro: string; loggedFloorMicro: string;
   watching: boolean; paused: boolean; holding: boolean; retryAt: number;
   done?: { kind: PaperRule | "ended"; valueMicro: string; at: number };
+  /** Automatic tests only: their own take-profit in basis points of cost, and the strategy profile that opened them. */
+  takeBps?: number; profile?: string;
   /** Observed odds as [seconds since entry, price]; keeps going after a simulated close until the round ends. */
   path?: [number, number][];
   /** Analysis copy: 1 = saved at close, 2 = saved again once the round ended. */
@@ -95,7 +99,7 @@ export function paperStep(play: PaperPlay, price: number | null, now: number): P
   const value = paperValue(BigInt(play.contractsMicro), price);
   // Test-only profile: no initial wait and no trailing floor. The final-stretch pause matches the real guard.
   const peak = value > prevPeak ? value : prevPeak;
-  const levels = paperLevels(cost);
+  const levels = paperLevels(cost, play.takeBps);
   const pausedNow = play.closeTime * 1000 - now <= guardPauseMs(play.seconds);
   const action: "take" | "stop" | null = pausedNow ? null : value >= levels.take ? "take" : value <= levels.stop ? "stop" : null;
   const next: PaperPlay = { ...play, lastMicro: value.toString(), peakMicro: peak.toString(), watching: true };

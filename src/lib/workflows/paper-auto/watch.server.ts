@@ -1,36 +1,64 @@
-import { PAPER_AUTO, paperAutoTick } from "@/lib/predict-paper-auto";
+import { PAPER_AUTO, paperAutoBudget, paperAutoTick, type PaperBudgetTotals } from "@/lib/predict-paper-auto";
 import type { PaperPlay } from "@/lib/predict-paper";
 
 const WATCH_MS = 55_000, GIVE_UP_MS = 3_600_000;
-type Account = { id: string; wallet: string; enabled: boolean; plays: PaperPlay[]; dirty: boolean };
+type Account = { id: string; wallet: string; enabled: boolean; plays: PaperPlay[]; dirty: boolean; budgetMicro: bigint; resetAt: string; alerted: boolean; totals: PaperBudgetTotals | null };
 const isPlay = (p: unknown): p is PaperPlay => !!p && typeof p === "object" && typeof (p as PaperPlay).id === "string" && Array.isArray((p as PaperPlay).events);
+const usd = (micro: bigint) => `${micro < 0n ? "−" : ""}$${(Number(micro < 0n ? -micro : micro) / 1e6).toFixed(2)}`;
 
 /**
  * Watches the real rounds for about a minute for every account with the automatic test on (or with a test still
- * open), reading the odds every 10 s. Pretend plays only: it never quotes, signs, sends or reads a balance.
+ * open), reading the odds every 10 s. Pretend plays and a pretend budget only: it never quotes, signs, sends or
+ * reads a balance. Entries stop when the pretend budget runs out, with one Telegram notice per budget.
  */
 export async function watchPaperAuto(): Promise<{ accounts: number; opened: number; closed: number }> {
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const { listRounds } = await import("@/lib/predict.server");
   const { writePaperRow } = await import("@/lib/predict-paper.server");
-  const { data, error } = await db.from("predict_paper_auto").select("privy_user_id, wallet, enabled, open_plays").order("privy_user_id").limit(5);
+  const { data, error } = await db.from("predict_paper_auto").select("privy_user_id, wallet, enabled, open_plays, budget_micro, budget_reset_at, budget_alerted_at").order("privy_user_id").limit(5);
   if (error) throw new Error("Paper test settings unavailable");
-  const accounts: Account[] = (data ?? []).map((r) => ({ id: r.privy_user_id, wallet: r.wallet, enabled: r.enabled, plays: Array.isArray(r.open_plays) ? (r.open_plays as unknown[]).filter(isPlay) : [], dirty: false }))
-    .filter((a) => a.enabled || a.plays.length > 0);
+  const accounts: Account[] = (data ?? []).map((r) => ({
+    id: r.privy_user_id, wallet: r.wallet, enabled: r.enabled, plays: Array.isArray(r.open_plays) ? (r.open_plays as unknown[]).filter(isPlay) : [], dirty: false,
+    budgetMicro: BigInt(Math.trunc(Number(r.budget_micro))), resetAt: r.budget_reset_at, alerted: !!r.budget_alerted_at, totals: null,
+  })).filter((a) => (a.enabled && !a.alerted) || a.plays.length > 0);
   let opened = 0, closed = 0;
   if (!accounts.length) return { accounts: 0, opened, closed };
   const store = async (a: Account) => {
-    // Only the tracked plays are written: the switch and the reset date belong to the account's own requests.
+    // Only the tracked plays are written: the switch, the budget and the reset dates belong to the account's own requests.
     const { error: e } = await db.from("predict_paper_auto").update({ open_plays: JSON.parse(JSON.stringify(a.plays)), updated_at: new Date().toISOString() }).eq("privy_user_id", a.id);
     if (!e) a.dirty = false;
   };
+  // Without a fresh total the budget is unknown, so nothing new is opened until it can be read again.
+  const refresh = async (a: Account) => {
+    const { data: rows, error: e } = await db.rpc("predict_paper_auto_budget", { p_user: a.id, p_since: a.resetAt });
+    const t = rows?.[0];
+    a.totals = e || !t ? null : { plays: Number(t.plays), sales: Number(t.sales), pnlMicro: BigInt(Math.trunc(Number(t.pnl_micro))) };
+  };
+  const budgetOf = (a: Account) => a.totals ? paperAutoBudget(a.budgetMicro, a.totals, a.plays.filter((p) => !p.done && p.profile).length) : null;
+  const notifyExhausted = async (a: Account) => {
+    const b = budgetOf(a);
+    if (a.alerted || !a.totals || !b?.exhausted) return;
+    // Claim the notice first, and only for the budget this run read: a reset in between must not be paused.
+    const { data: claimed } = await db.from("predict_paper_auto").update({ budget_alerted_at: new Date().toISOString() }).eq("privy_user_id", a.id).eq("budget_reset_at", a.resetAt).is("budget_alerted_at", null).select("privy_user_id");
+    a.alerted = true;
+    if (!claimed?.length) return;
+    const { userAlert, treasuryAlert } = await import("@/lib/telegram.server");
+    const { tgCard, tgRow } = await import("@/lib/telegram-format");
+    const html = tgCard("🧪", "Prueba sin dinero: presupuesto agotado", [
+      tgRow("💵", "Presupuesto", usd(a.budgetMicro)), tgRow("🎯", "Jugadas", String(a.totals.plays)), tgRow("📈", "Resultado de las jugadas", usd(a.totals.pnlMicro)),
+      tgRow("🧾", "Comisiones estimadas", usd(-b.feesMicro)), tgRow("👛", "Saldo simulado", usd(b.balanceMicro)), "",
+      "El modo automático quedó en pausa. Reinicia el presupuesto en Doble o Nada para seguir probando.", "<i>Es una prueba: no se movió dinero real.</i>",
+    ]);
+    if (!(await userAlert(a.id, html, "predict"))) await treasuryAlert(html).catch(() => undefined);
+  };
+  for (const a of accounts) { await refresh(a); await notifyExhausted(a); }
   const start = Date.now();
   for (;;) {
     const rounds = await listRounds().catch(() => null);
     const now = Date.now();
     for (const a of accounts) {
       const before = a.plays.length;
-      const tick = paperAutoTick(a.plays, rounds, now, a.enabled);
+      const tick = paperAutoTick(a.plays, rounds, now, a.enabled && !a.alerted, budgetOf(a)?.availableMicro ?? 0n);
       opened += Math.max(0, tick.plays.length - before);
       const drop = new Set<string>();
       for (const s of tick.saves) {
@@ -43,6 +71,7 @@ export async function watchPaperAuto(): Promise<{ accounts: number; opened: numb
       if (tick.changed || drop.size > 0 || plays.some((p, i) => p !== a.plays[i])) a.dirty = true;
       a.plays = plays;
       if (tick.changed || drop.size > 0) await store(a);
+      if (tick.saves.length > 0 || !a.totals) { await refresh(a); await notifyExhausted(a); }
     }
     if (Date.now() - start >= WATCH_MS) break;
     await new Promise((r) => setTimeout(r, PAPER_AUTO.pollMs));

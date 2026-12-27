@@ -1,3 +1,8 @@
+## Nueva tanda de la prueba automática sin dinero
+- [x] Solo Bitcoin 15 min, entrada 28%–35% con 4–12 min restantes, meta +40% / límite −35%, una jugada por ronda; prueba manual sin cambios.
+- [x] Presupuesto simulado de $100 editable con reinicio, comisiones estimadas descontadas, pausa al agotarse y aviso único por Telegram.
+- [ ] Activación: espera publicación del sitio.
+
 ## Cierre automático de la prueba sin dinero
 - [x] Cerrar al dispararse ganancia protegida o límite de pérdida, también bajo el nivel; conservar desglose hasta Borrar, sin cambiar protección real.
 - [x] 23 pruebas y cuatro vistas ES/EN de celular/escritorio: cierres, acumulado, persistencia al recargar y borrado manual comprobados; compilación correcta. Sin dinero ni firmas reales.

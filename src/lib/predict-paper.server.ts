@@ -1,6 +1,7 @@
 import { paperEligible } from "./predict-paper";
 import type { PaperPlay } from "./predict-paper";
 import { paperSavePlay, type PaperSaveInput } from "./predict-paper-save";
+import { PAPER_AUTO, paperAutoBudget } from "./predict-paper-auto";
 
 const APP_ID = "cmw6ftcf900ge0hl0jyw3rc75";
 const allowed = new Map<string, number>();
@@ -32,6 +33,8 @@ export async function writePaperRow(privyUserId: string, wallet: string, play: P
     opened_at: new Date(p.armedAt).toISOString(), round_close_at: new Date(p.closeTime * 1000).toISOString(), closed_at: new Date(p.done.at).toISOString(),
     outcome: p.done.kind, cost_micro: Number(p.costMicro), contracts_micro: Number(p.contractsMicro), entry_price: p.entryPrice,
     peak_micro: Number(p.peakMicro), final_micro: Number(p.done.valueMicro), shielded: p.shielded, round_complete: final, auto,
+    // Only the server's own plays carry the strategy profile that opened them; it scopes the pretend budget.
+    profile: auto && typeof play.profile === "string" && /^[a-z0-9-]{1,40}$/.test(play.profile) ? play.profile : null,
     events: p.events, price_path: p.path, updated_at: new Date().toISOString(),
   };
   // The first save never replaces a later, complete one: only the final save overwrites.
@@ -58,27 +61,34 @@ async function own(privyUserId: string, wallet: string) {
 
 export type PaperAutoState = {
   enabled: boolean; closes: number; pnlMicro: string;
+  /** Pretend wallet since the last budget reset: finished plays, their estimated venue costs and what is left. */
+  budget: { budgetMicro: string; balanceMicro: string; feesMicro: string; pnlMicro: string; plays: number; paused: boolean };
   plays: { id: string; window: string; side: "up" | "down"; entryPrice: number; costMicro: string; valueMicro: string; state: "open" | "take" | "stop" | "ended" | "trail"; at: number }[];
 };
 
 /** The automatic test's switch, its accumulated result since the last reset and its latest pretend plays. */
 export async function readPaperAuto(privyUserId: string, wallet: string): Promise<PaperAutoState> {
   const db = await own(privyUserId, wallet);
-  const { data: row, error } = await db.from("predict_paper_auto").select("enabled, open_plays, total_reset_at").eq("privy_user_id", privyUserId).maybeSingle();
+  const { data: row, error } = await db.from("predict_paper_auto").select("enabled, open_plays, total_reset_at, budget_micro, budget_reset_at, budget_alerted_at").eq("privy_user_id", privyUserId).maybeSingle();
   if (error) throw new Error("No se pudo leer el modo automático.");
   const since = row?.total_reset_at ?? new Date(0).toISOString();
-  const [sum, recent] = await Promise.all([
+  const [sum, spent, recent] = await Promise.all([
     db.rpc("predict_paper_auto_summary", { p_user: privyUserId, p_since: since }),
+    db.rpc("predict_paper_auto_budget", { p_user: privyUserId, p_since: row?.budget_reset_at ?? new Date().toISOString() }),
     db.from("predict_paper_plays").select("play_id, round_window, side, entry_price, cost_micro, final_micro, outcome, closed_at").eq("privy_user_id", privyUserId).eq("auto", true).order("opened_at", { ascending: false }).limit(6),
   ]);
-  if (sum.error || recent.error) throw new Error("No se pudo leer el modo automático.");
+  if (sum.error || spent.error || recent.error) throw new Error("No se pudo leer el modo automático.");
   const total = sum.data?.[0];
   const tracked = (Array.isArray(row?.open_plays) ? (row.open_plays as unknown as PaperPlay[]) : []).filter((p) => p && typeof p.id === "string" && !p.done);
   const plays: PaperAutoState["plays"] = [
     ...tracked.map((p) => ({ id: p.id, window: p.window, side: p.side, entryPrice: p.entryPrice, costMicro: String(p.costMicro), valueMicro: String(p.lastMicro), state: "open" as const, at: p.armedAt })).reverse(),
     ...(recent.data ?? []).map((r) => ({ id: r.play_id, window: r.round_window, side: r.side as "up" | "down", entryPrice: Number(r.entry_price), costMicro: String(r.cost_micro), valueMicro: String(r.final_micro), state: r.outcome as PaperAutoState["plays"][number]["state"], at: new Date(r.closed_at).getTime() })),
   ].slice(0, 6);
-  return { enabled: !!row?.enabled, closes: Number(total?.plays ?? 0), pnlMicro: String(total?.pnl_micro ?? 0), plays };
+  const budgetMicro = row ? BigInt(Math.trunc(Number(row.budget_micro))) : PAPER_AUTO.budgetMicro;
+  const totals = { plays: Number(spent.data?.[0]?.plays ?? 0), sales: Number(spent.data?.[0]?.sales ?? 0), pnlMicro: BigInt(Math.trunc(Number(spent.data?.[0]?.pnl_micro ?? 0))) };
+  const b = paperAutoBudget(budgetMicro, totals, tracked.filter((p) => p.profile).length);
+  const budget = { budgetMicro: budgetMicro.toString(), balanceMicro: b.balanceMicro.toString(), feesMicro: b.feesMicro.toString(), pnlMicro: totals.pnlMicro.toString(), plays: totals.plays, paused: !!row?.budget_alerted_at || b.exhausted };
+  return { enabled: !!row?.enabled, closes: Number(total?.plays ?? 0), pnlMicro: String(total?.pnl_micro ?? 0), budget, plays };
 }
 
 /** Turns the automatic test on or off. Tests already open keep being watched until their round ends. */
@@ -95,5 +105,15 @@ export async function resetOwnPaperAuto(privyUserId: string, wallet: string) {
   const at = new Date().toISOString();
   const { error } = await db.from("predict_paper_auto").upsert({ privy_user_id: privyUserId, wallet, total_reset_at: at, updated_at: at }, { onConflict: "privy_user_id" });
   if (error) throw new Error("No se pudo reiniciar el resultado.");
+  return { success: true };
+}
+
+/** Sets the pretend budget and starts it over: later plays count from here, and a paused automatic test resumes. */
+export async function setOwnPaperBudget(privyUserId: string, wallet: string, budgetMicro: bigint) {
+  if (budgetMicro < PAPER_AUTO.minBudgetMicro || budgetMicro > PAPER_AUTO.maxBudgetMicro) throw new Error("El presupuesto no es válido.");
+  const db = await own(privyUserId, wallet);
+  const at = new Date().toISOString();
+  const { error } = await db.from("predict_paper_auto").upsert({ privy_user_id: privyUserId, wallet, budget_micro: Number(budgetMicro), budget_reset_at: at, budget_alerted_at: null, updated_at: at }, { onConflict: "privy_user_id" });
+  if (error) throw new Error("No se pudo reiniciar el presupuesto.");
   return { success: true };
 }

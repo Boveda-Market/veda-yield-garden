@@ -33,3 +33,10 @@ export const resetPaperAuto = createServerFn({ method: "POST" }).middleware([req
     const { resetOwnPaperAuto } = await import("./predict-paper.server");
     return resetOwnPaperAuto(context.privyUserId, data.wallet);
   });
+
+export const setPaperBudget = createServerFn({ method: "POST" }).middleware([requirePrivyAuth])
+  .inputValidator((d: unknown) => walletInput.extend({ budgetUsd: z.number().int().min(5).max(10_000) }).strict().parse(d))
+  .handler(async ({ data, context }) => {
+    const { setOwnPaperBudget } = await import("./predict-paper.server");
+    return setOwnPaperBudget(context.privyUserId, data.wallet, BigInt(data.budgetUsd) * 1_000_000n);
+  });

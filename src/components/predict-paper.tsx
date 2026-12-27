@@ -30,6 +30,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
   const totalMicro = useSyncExternalStore(subscribePaper, () => readPaperTotal(allowed ? wallet : null), () => "0");
   const [amount, setAmount] = useState(5);
   const [now, setNow] = useState(0);
+  const [budgetText, setBudgetText] = useState("100");
   const live = useRef({ rounds, fresh });
   live.current = { rounds, fresh };
   const save = useServerFn(savePaperPlay);
@@ -86,6 +87,9 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
   const total = manual + autoPnl;
   const signed = (v: bigint) => v === 0n ? "$0.00" : `${v < 0n ? "−" : "+"}$${usd(v < 0n ? -v : v)}`;
   const autoOn = !!auto.state?.enabled;
+  const budget = auto.state?.budget ?? null;
+  const newBudget = /^\d{1,5}$/.test(budgetText) ? Number(budgetText) : NaN;
+  const budgetOk = newBudget >= 5 && newBudget <= 10_000;
 
   return <section aria-label={t("Prueba sin dinero")} className="rounded-2xl border border-dashed border-border bg-card p-3 sm:p-4">
     <div className="flex flex-wrap items-center gap-2">
@@ -113,12 +117,25 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
         <p className="min-w-0 text-sm font-semibold">{t("Automático con la app cerrada")}</p>
         <button type="button" role="switch" aria-checked={autoOn} aria-label={t("Pruebas automáticas")} disabled={!auto.state || auto.busy} onClick={() => auto.setEnabled(!autoOn)} className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-50 ${autoOn ? "bg-primary" : "bg-muted-foreground/40"}`}><span aria-hidden className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-background transition-transform ${autoOn ? "translate-x-5" : ""}`} /></button>
       </div>
-      <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("Bitcoin en rondas de 5 y 15 min, con $5 por entrada. Puede volver a entrar después de cerrar la anterior, desde la siguiente lectura, si el lado que va perdiendo está entre 22% y 35%. Mantiene una sola prueba abierta por ronda; cobra en +30% y corta en −35%. Revisa cada 10 segundos, también con la app cerrada, sin dinero real.")}</p>
-      <p role="status" className="mt-1 text-xs font-semibold text-muted-foreground">{auto.failed ? t("No se pudo actualizar el modo automático. Inténtalo de nuevo.") : !auto.state ? t("Cargando el modo automático…") : autoOn ? t("Encendido. Puede tardar hasta 5 minutos en empezar.") : t("Apagado. Las pruebas automáticas ya abiertas terminan su ronda.")}</p>
+      <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("Bitcoin en rondas de 15 min, con $5 y una sola entrada por ronda: entra al lado que va perdiendo cuando está entre 28% y 35% y quedan entre 4 y 12 minutos. Cobra en +40% y corta en −35%. Revisa cada 10 segundos, también con la app cerrada, sin dinero real.")}</p>
+      <p role="status" className="mt-1 text-xs font-semibold text-muted-foreground">{auto.failed ? t("No se pudo actualizar el modo automático. Inténtalo de nuevo.") : !auto.state ? t("Cargando el modo automático…") : autoOn ? budget?.paused ? t("En pausa: el presupuesto simulado se agotó.") : t("Encendido. Puede tardar hasta 5 minutos en empezar.") : t("Apagado. Las pruebas automáticas ya abiertas terminan su ronda.")}</p>
+      {budget && <div className="mt-2 border-t border-border pt-2">
+        <p className="text-xs font-semibold text-muted-foreground">{t("Presupuesto simulado")}</p>
+        <p role="status" aria-label={t("Saldo del presupuesto simulado")} className={`font-display text-xl font-bold tabular-nums ${BigInt(budget.balanceMicro) < BigInt(budget.budgetMicro) ? "text-destructive" : BigInt(budget.balanceMicro) > BigInt(budget.budgetMicro) ? "text-success" : "text-foreground"}`}>{signed(BigInt(budget.balanceMicro)).replace("+", "")} <span className="text-xs font-semibold text-muted-foreground">{t("de ${b}", { b: usd(budget.budgetMicro) })}</span></p>
+        <p className="mt-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground">{t("{n} jugadas · Resultado: {r} · Comisiones estimadas: −${f}", { n: String(budget.plays), r: signed(BigInt(budget.pnlMicro)), f: usd(budget.feesMicro) })}</p>
+        {budget.paused && <p role="alert" className="mt-1 text-xs font-semibold text-destructive">{t("Presupuesto agotado: el automático está en pausa. Reinícialo para seguir probando.")}</p>}
+        <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+          <label className="min-w-0 text-[11px] font-semibold text-muted-foreground">{t("Presupuesto nuevo (dólares)")}
+            <input type="text" inputMode="numeric" value={budgetText} onChange={(e) => setBudgetText(e.target.value.replace(/\D/g, "").slice(0, 5))} className="mt-1 block h-11 w-full rounded-xl border border-border bg-background px-3 font-display text-base font-bold tabular-nums text-foreground" />
+          </label>
+          <Button type="button" variant="outline" size="sm" className="min-h-11" disabled={!budgetOk || auto.funding} onClick={() => auto.setBudget(newBudget)}>{t("Reiniciar presupuesto")}</Button>
+        </div>
+        <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{t("Dinero ficticio para medir gastos: cada jugada automática descuenta comisiones estimadas, unos $0.47 si vende y la mitad si la ronda termina sola. Reiniciar empieza la cuenta de nuevo con el monto que escribas, entre $5 y $10,000. Si se agota, el automático se pausa y te avisa por Telegram.")}</p>
+      </div>}
       {!!auto.state?.plays.length && <ul aria-label={t("Pruebas automáticas recientes")} className="mt-2 space-y-1 border-t border-border pt-2 text-[11px] leading-snug text-muted-foreground">{auto.state.plays.map((p) => { const pnl = BigInt(p.valueMicro) - BigInt(p.costMicro); return <li key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"><span className="min-w-0 truncate">{p.window === "15m" ? "15 min" : "5 min"} · {t(p.side === "up" ? "Sube" : "Baja")} · {Math.round(p.entryPrice * 100)}% · {t(p.state === "open" ? "En curso" : p.state === "take" ? "Meta alcanzada" : p.state === "stop" ? "Límite de pérdida" : "Ronda terminada")}</span><span className={`font-semibold tabular-nums ${pnl < 0n ? "text-destructive" : pnl > 0n ? "text-success" : ""}`}>{signed(pnl)}</span></li>; })}</ul>}
     </div>
 
-    <p className="mt-3 text-xs leading-snug text-muted-foreground">{t("Sugerencia según tus pruebas: rondas de 15 min y entrar al lado que va perdiendo, entre 22% y 35%.")}</p>
+    <p className="mt-3 text-xs leading-snug text-muted-foreground">{t("Sugerencia según tus pruebas: rondas de 15 min y entrar al lado que va perdiendo, entre 28% y 35%, cuando quedan entre 4 y 12 minutos.")}</p>
     {canStart && round ? <>
       <div className="mt-2 grid grid-cols-4 gap-1.5" role="group" aria-label={t("Monto de prueba")}>{QUICK.map((v) => <button key={v} type="button" aria-pressed={amount === v} onClick={() => setAmount(v)} className={`min-h-10 rounded-full border text-sm font-bold tabular-nums transition active:scale-95 ${amount === v ? "border-foreground bg-foreground text-background" : "border-border bg-background text-foreground"}`}>${v}</button>)}</div>
       <div className="mt-2 grid grid-cols-2 gap-2">

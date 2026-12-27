@@ -829,6 +829,9 @@ export type Database = {
       }
       predict_paper_auto: {
         Row: {
+          budget_alerted_at: string | null
+          budget_micro: number
+          budget_reset_at: string
           created_at: string
           enabled: boolean
           open_plays: NonNullable<Json>
@@ -839,6 +842,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          budget_alerted_at?: string | null
+          budget_micro?: number
+          budget_reset_at?: string
           created_at?: string
           enabled?: boolean
           open_plays?: NonNullable<Json>
@@ -848,6 +854,9 @@ export type Database = {
           wallet: string
         }
         Update: {
+          budget_alerted_at?: string | null
+          budget_micro?: number
+          budget_reset_at?: string
           created_at?: string
           enabled?: boolean
           open_plays?: NonNullable<Json>
@@ -875,6 +884,7 @@ export type Database = {
           play_id: string
           price_path: NonNullable<Json>
           privy_user_id: string
+          profile: string | null
           round_close_at: string
           round_complete: boolean
           round_id: string
@@ -902,6 +912,7 @@ export type Database = {
           play_id: string
           price_path?: NonNullable<Json>
           privy_user_id: string
+          profile?: string | null
           round_close_at: string
           round_complete?: boolean
           round_id: string
@@ -928,6 +939,7 @@ export type Database = {
           play_id?: string
           price_path?: NonNullable<Json>
           privy_user_id?: string
+          profile?: string | null
           round_close_at?: string
           round_complete?: boolean
           round_id?: string
@@ -1387,6 +1399,14 @@ export type Database = {
           completed: number
           deposit_cards: number
           verified_deposits: number
+        }[]
+      }
+      predict_paper_auto_budget: {
+        Args: { p_since: string; p_user: string }
+        Returns: {
+          plays: number
+          pnl_micro: number
+          sales: number
         }[]
       }
       predict_paper_auto_summary: {
