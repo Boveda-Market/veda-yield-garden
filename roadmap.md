@@ -1,3 +1,8 @@
+## Prueba automática solo BTC en 5 y 15 min
+- [x] Solo Bitcoin; 5 min 25%–31% con 2–4 min restantes y meta +50%; 15 min 28%–35% con 4–12 min y meta +40%; límite −35%; ejecución publicada v5 conservada.
+- [x] Ganancia neta acumulada destacada, total y por 5 min / 15 min, ES/EN.
+- [ ] Activación: espera publicación del sitio.
+
 ## Ampliar prueba automática a ETH y SOL
 - [x] BTC, ETH y SOL 15 min con las mismas reglas y presupuesto compartido; ejecución publicada v3 conservada.
 - [x] Moneda identificada en tarjetas activas e historial ES/EN; 32 pruebas aprobadas y ocho vistas de tarjetas en celular/escritorio y Día/Noche comprobadas, con datos simulados. Revisión sin hallazgos críticos o altos.

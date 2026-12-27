@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PAPER_AUTO, PAPER_AUTO_ENTRY_MICRO, paperAutoBudget, paperAutoEntry, paperAutoTick } from "@/lib/predict-paper-auto";
+import { PAPER_AUTO, PAPER_AUTO_ENTRY_MICRO, paperAutoBudget, paperAutoEntry, paperAutoTick, paperAutoWindowNet } from "@/lib/predict-paper-auto";
 import { paperSavePlay } from "@/lib/predict-paper-save";
 import type { LiveRound } from "@/lib/predict";
 
@@ -7,6 +7,7 @@ const T0 = 1_800_000_000_000, MIN = 60_000;
 /** Entry moment used by most cases: 5 minutes into the round, 10 minutes left. */
 const T = T0 + 5 * MIN;
 const PLENTY = 100_000_000n;
+const five = (up: number, o: Partial<LiveRound> = {}): LiveRound => round(up, { window: "5m", closeTime: T0 / 1000 + 300, ...o });
 const round = (up: number, o: Partial<LiveRound> = {}): LiveRound => ({ eventId: "e", asset: "BTC", window: "15m", openTime: T0 / 1000, closeTime: T0 / 1000 + 900, marketId: "POLY-1", downMarketId: "POLY-2", upPrice: up, downPrice: Math.round((1 - up) * 1e4) / 1e4, volume: 0, ...o });
 
 describe("prueba sin dinero automática", () => {
@@ -19,11 +20,10 @@ describe("prueba sin dinero automática", () => {
     expect(paperAutoEntry(round(0.36), T)).toBeNull();
     expect(paperAutoEntry(round(0.5), T)).toBeNull();
   });
-  it("plays BTC, ETH and SOL in 15 minute rounds only, with 4 to 12 minutes left", () => {
-    expect(paperAutoEntry(round(0.3, { window: "5m", closeTime: T0 / 1000 + 300 }), T0)).toBeNull();
-    for (const asset of ["BTC", "ETH", "SOL"] as const) {
-      expect(paperAutoEntry(round(0.3, { asset }), T)).toBe("up");
-      expect(paperAutoEntry(round(0.3, { asset, window: "5m", closeTime: T0 / 1000 + 300 }), T0)).toBeNull();
+  it("plays Bitcoin only: 15 minute rounds with 4 to 12 minutes left, never ETH, SOL or 4 hour rounds", () => {
+    for (const asset of ["ETH", "SOL"] as const) {
+      expect(paperAutoEntry(round(0.3, { asset }), T)).toBeNull();
+      expect(paperAutoEntry(five(0.28, { asset }), T0 + 2 * MIN)).toBeNull();
     }
     expect(paperAutoEntry(round(0.3, { window: "4h", closeTime: T0 / 1000 + 14400 }), T)).toBeNull();
     // 15 and 12:01 minutes left: too early. 12:00 and 4:00: inside. 3:59: too late.
@@ -32,6 +32,20 @@ describe("prueba sin dinero automática", () => {
     expect(paperAutoEntry(round(0.3), T0 + 3 * MIN)).toBe("up");
     expect(paperAutoEntry(round(0.3), T0 + 11 * MIN)).toBe("up");
     expect(paperAutoEntry(round(0.3), T0 + 11 * MIN + 1000)).toBeNull();
+  });
+  it("enters 5 minute rounds only between 25% and 31%, with 2 to 4 minutes left", () => {
+    const at = T0 + 2 * MIN;
+    expect(paperAutoEntry(five(0.24), at)).toBeNull();
+    expect(paperAutoEntry(five(0.25), at)).toBe("up");
+    expect(paperAutoEntry(five(0.31), at)).toBe("up");
+    expect(paperAutoEntry(five(0.72), at)).toBe("down");
+    expect(paperAutoEntry(five(0.32), at)).toBeNull();
+    // 5:00 and 4:01 left: too early. 4:00 and 2:00: inside. 1:59: too late.
+    expect(paperAutoEntry(five(0.28), T0)).toBeNull();
+    expect(paperAutoEntry(five(0.28), T0 + MIN - 1000)).toBeNull();
+    expect(paperAutoEntry(five(0.28), T0 + MIN)).toBe("up");
+    expect(paperAutoEntry(five(0.28), T0 + 3 * MIN)).toBe("up");
+    expect(paperAutoEntry(five(0.28), T0 + 3 * MIN + 1000)).toBeNull();
   });
   it("opens one $5 test per round, only while switched on and with odds available", () => {
     expect(paperAutoTick([], [round(0.3)], T, false, PLENTY).plays).toHaveLength(0);
@@ -83,18 +97,31 @@ describe("prueba sin dinero automática", () => {
     expect(closed.plays[0]!.done).toMatchObject({ kind: "take" });
     expect(paperAutoTick(closed.plays, [round(0.3)], T + 60_000, true, PLENTY).plays).toHaveLength(1);
   });
-  it("opens independent $5 plays for all three coins without exceeding their shared budget or re-entering a round", () => {
-    const rounds = (["BTC", "ETH", "SOL"] as const).map((asset) => round(0.3, { asset, marketId: `POLY-${asset}`, downMarketId: `POLY-${asset}-DOWN` }));
-    const first = paperAutoTick([], rounds, T, true, PLENTY);
-    expect(first.plays.map((p) => p.asset)).toEqual(["BTC", "ETH", "SOL"]);
-    expect(first.plays.every((p) => p.costMicro === "5000000" && p.profile === "swing15-v4")).toBe(true);
-    expect(new Set(first.plays.map((p) => p.id)).size).toBe(3);
-    expect(paperAutoBudget(PLENTY, { plays: 0, sales: 0, pnlMicro: 0n }, 3).availableMicro).toBe(84_295_000n);
-    expect(paperAutoTick([], rounds, T, true, 2n * PAPER_AUTO_ENTRY_MICRO).plays).toHaveLength(2);
-    const closed = paperAutoTick(first.plays, rounds.map((r) => ({ ...r, upPrice: 0.43, downPrice: 0.57 })), T + 20_000, true, PLENTY);
-    expect(closed.saves.map((s) => s.play.asset)).toEqual(["BTC", "ETH", "SOL"]);
-    expect(closed.saves.every((s) => paperSavePlay(s.play)?.asset === s.play.asset)).toBe(true);
-    expect(paperAutoTick(closed.plays, rounds, T + 40_000, true, PLENTY).plays).toHaveLength(3);
+  it("opens one $5 play in each Bitcoin round length from the shared budget, cashing out 5 minutes at +50% and 15 minutes at +40%", () => {
+    // 7 minutes in: 8 minutes left in the 15 minute round, 3 in the 5 minute round that opened at minute 5.
+    const now = T0 + 7 * MIN;
+    const short = (up: number) => five(up, { marketId: "POLY-5", downMarketId: "POLY-6", openTime: T0 / 1000 + 300, closeTime: T0 / 1000 + 600 });
+    const others = (["ETH", "SOL"] as const).map((asset) => round(0.3, { asset, marketId: `POLY-${asset}`, downMarketId: `POLY-${asset}-DOWN` }));
+    const first = paperAutoTick([], [round(0.3), short(0.3), ...others], now, true, PLENTY);
+    expect(first.plays.map((p) => [p.asset, p.window, p.takeBps])).toEqual([["BTC", "15m", 14_000], ["BTC", "5m", 15_000]]);
+    expect(first.plays.every((p) => p.costMicro === "5000000" && p.profile === "swing-btc-v6")).toBe(true);
+    expect(paperAutoBudget(PLENTY, { plays: 0, sales: 0, pnlMicro: 0n }, 2).availableMicro).toBe(89_530_000n);
+    expect(paperAutoTick([], [round(0.3), short(0.3)], now, true, PAPER_AUTO_ENTRY_MICRO).plays).toHaveLength(1);
+    // +43%: only the 15 minute test cashes out.
+    const mid = paperAutoTick(first.plays, [round(0.43), short(0.43)], now + 20_000, true, PLENTY);
+    expect(mid.saves.map((s) => s.play.window)).toEqual(["15m"]);
+    // +53%: now the 5 minute test does too.
+    const top = paperAutoTick(mid.plays, [round(0.43), short(0.46)], now + 30_000, true, PLENTY);
+    expect(top.saves.map((s) => [s.play.window, s.play.done?.kind])).toEqual([["5m", "take"]]);
+    expect(paperSavePlay(top.saves[0]!.play)?.asset).toBe("BTC");
+    // Back in range: neither round is entered again.
+    expect(paperAutoTick(top.plays, [round(0.3), short(0.3)], now + 40_000, true, PLENTY).plays).toHaveLength(2);
+  });
+  it("reports the net result of each round length after its estimated costs", () => {
+    // 5 min: 4 plays, 3 sold, +$3.00 → 7 fee sides ($1.645). 15 min: no plays yet.
+    expect(paperAutoWindowNet([{ window: "5m", plays: 4, sales: 3, pnlMicro: 3_000_000n }])).toEqual([
+      { window: "5m", plays: 4, netMicro: 1_355_000n }, { window: "15m", plays: 0, netMicro: 0n },
+    ]);
   });
   it("charges $0.235 on entry and again on a sale, and counts a round that simply ended with its entry cost only", () => {
     // $100, 10 plays of which 8 sold, plays lost $20 in total: 18 fee sides = $4.23.

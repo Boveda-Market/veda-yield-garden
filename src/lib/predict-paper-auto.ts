@@ -1,30 +1,41 @@
 /**
- * Automatic «Prueba sin dinero»: the server opens the same pretend plays on real BTC/ETH/SOL rounds while the app is
+ * Automatic «Prueba sin dinero»: the server opens the same pretend plays on real Bitcoin rounds while the app is
  * closed, to collect strategy data. Nothing here quotes, signs or touches a balance; the budget is pretend too.
  */
 import { canPlayRound, type LiveRound, type PredictSide } from "@/lib/predict";
 import { paperOpen, paperPrice, paperStep, type PaperPlay } from "@/lib/predict-paper";
 
+export type PaperAutoRule = { minPrice: number; maxPrice: number; minLeftMs: number; maxLeftMs: number; takeBps: number };
 /**
- * BTC, ETH and SOL, 15 minute rounds, $5, one entry per round on the side that is losing between 28% and 35%, with
- * 4 to 12 minutes left; cash out at +40%. Estimated venue cost: 4.7% of the stake on entry and again on a sale.
+ * Bitcoin only, $5, one entry per round on the side that is losing, with its own rule per round length:
+ * 5 minutes enters between 25% and 31% with 2 to 4 minutes left and cashes out at +50%; 15 minutes enters between
+ * 28% and 35% with 4 to 12 minutes left and cashes out at +40%. Estimated venue cost: 4.7% of the stake on entry
+ * and again on a sale.
  */
 export const PAPER_AUTO = {
-  assets: ["BTC", "ETH", "SOL"] as readonly string[], windows: ["15m"] as readonly string[], costMicro: 5_000_000n, minPrice: 0.28, maxPrice: 0.35, pollMs: 10_000,
-  minLeftMs: 240_000, maxLeftMs: 720_000, takeBps: 14_000, profile: "swing15-v4", feeSideBps: 470n,
+  assets: ["BTC"] as readonly string[], costMicro: 5_000_000n, pollMs: 10_000,
+  rules: {
+    "5m": { minPrice: 0.25, maxPrice: 0.31, minLeftMs: 120_000, maxLeftMs: 240_000, takeBps: 15_000 },
+    "15m": { minPrice: 0.28, maxPrice: 0.35, minLeftMs: 240_000, maxLeftMs: 720_000, takeBps: 14_000 },
+  } as Readonly<Record<string, PaperAutoRule>>,
+  profile: "swing-btc-v6", feeSideBps: 470n,
   budgetMicro: 100_000_000n, minBudgetMicro: 5_000_000n, maxBudgetMicro: 10_000_000_000n,
 } as const;
+/** Round lengths the automatic test plays, shortest first. */
+export const PAPER_AUTO_WINDOWS = ["5m", "15m"] as const;
+export const paperAutoRule = (window: string): PaperAutoRule | null => Object.hasOwn(PAPER_AUTO.rules, window) ? PAPER_AUTO.rules[window] ?? null : null;
 
 /** The side to enter on this round right now, or null. Never the favourite, and only inside the entry window. */
 export function paperAutoEntry(round: LiveRound, now: number): PredictSide | null {
-  if (!PAPER_AUTO.assets.includes(round.asset) || !PAPER_AUTO.windows.includes(round.window) || !canPlayRound(round)) return null;
+  const rule = paperAutoRule(round.window);
+  if (!rule || !PAPER_AUTO.assets.includes(round.asset) || !canPlayRound(round)) return null;
   const up = round.upPrice!, down = round.downPrice!;
   if (up === down) return null;
   const side: PredictSide = up < down ? "up" : "down";
   const price = Math.min(up, down);
-  if (price < PAPER_AUTO.minPrice || price > PAPER_AUTO.maxPrice) return null;
+  if (price < rule.minPrice || price > rule.maxPrice) return null;
   const left = round.closeTime * 1000 - now;
-  if (left < PAPER_AUTO.minLeftMs || left > PAPER_AUTO.maxLeftMs) return null;
+  if (left < rule.minLeftMs || left > rule.maxLeftMs) return null;
   return side;
 }
 
@@ -71,9 +82,18 @@ export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly Live
   if (enabled && rounds) for (const r of rounds) {
     // Closed tests stay tracked until their round ends, so a round is never entered twice.
     if (available < PAPER_AUTO_ENTRY_MICRO || next.some((p) => p.roundId === r.marketId)) continue;
-    const side = paperAutoEntry(r, now);
-    const p = side ? paperOpen(r, side, PAPER_AUTO.costMicro, now) : null;
-    if (p) { next.push({ ...p, id: `auto:${r.marketId}:${side}:1`, takeBps: PAPER_AUTO.takeBps, profile: PAPER_AUTO.profile }); available -= PAPER_AUTO_ENTRY_MICRO; changed = true; }
+    const side = paperAutoEntry(r, now), rule = paperAutoRule(r.window);
+    const p = side && rule ? paperOpen(r, side, PAPER_AUTO.costMicro, now) : null;
+    if (p && rule) { next.push({ ...p, id: `auto:${r.marketId}:${side}:1`, takeBps: rule.takeBps, profile: PAPER_AUTO.profile }); available -= PAPER_AUTO_ENTRY_MICRO; changed = true; }
   }
   return { plays: next, saves, changed };
+}
+
+/** Net result of each round length: its plays' result minus their estimated venue costs. */
+export function paperAutoWindowNet(rows: readonly { window: string; plays: number; sales: number; pnlMicro: bigint }[]) {
+  return PAPER_AUTO_WINDOWS.map((window) => {
+    const r = rows.find((x) => x.window === window);
+    const plays = r?.plays ?? 0;
+    return { window, plays, netMicro: (r?.pnlMicro ?? 0n) - paperAutoFee(PAPER_AUTO.costMicro) * BigInt(plays + (r?.sales ?? 0)) };
+  });
 }

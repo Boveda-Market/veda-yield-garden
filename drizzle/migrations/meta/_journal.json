@@ -365,6 +365,13 @@
       "when": 1798371206223,
       "tag": "0051_predict_paper_budget",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1798375596502,
+      "tag": "0052_predict_paper_budget_windows",
+      "breakpoints": true
     }
   ]
 }

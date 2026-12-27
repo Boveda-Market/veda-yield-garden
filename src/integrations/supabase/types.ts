@@ -1409,6 +1409,15 @@ export type Database = {
           sales: number
         }[]
       }
+      predict_paper_auto_budget_windows: {
+        Args: { p_since: string; p_user: string }
+        Returns: {
+          plays: number
+          pnl_micro: number
+          round_window: string
+          sales: number
+        }[]
+      }
       predict_paper_auto_summary: {
         Args: { p_since: string; p_user: string }
         Returns: {

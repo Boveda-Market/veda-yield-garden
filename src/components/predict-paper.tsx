@@ -89,6 +89,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
   const signed = (v: bigint) => v === 0n ? "$0.00" : `${v < 0n ? "−" : "+"}$${usd(v < 0n ? -v : v)}`;
   const autoOn = !!auto.state?.enabled;
   const budget = auto.state?.budget ?? null;
+  const net = BigInt(budget?.netMicro ?? "0");
   const newBudget = /^\d{1,5}$/.test(budgetText) ? Number(budgetText) : NaN;
   const budgetOk = newBudget >= 5 && newBudget <= 10_000;
 
@@ -118,12 +119,16 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
         <p className="min-w-0 text-sm font-semibold">{t("Automático con la app cerrada")}</p>
         <button type="button" role="switch" aria-checked={autoOn} aria-label={t("Pruebas automáticas")} disabled={!auto.state || auto.busy} onClick={() => auto.setEnabled(!autoOn)} className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-50 ${autoOn ? "bg-primary" : "bg-muted-foreground/40"}`}><span aria-hidden className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-background transition-transform ${autoOn ? "translate-x-5" : ""}`} /></button>
       </div>
-      <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("BTC, ETH y SOL en rondas de 15 min, con $5 y una sola entrada por ronda de cada moneda: entra al lado que va perdiendo cuando está entre 28% y 35% y quedan entre 4 y 12 minutos. Cobra en +40% y corta en −35%. Revisa cada 10 segundos, también con la app cerrada, sin dinero real.")}</p>
+      <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("Solo Bitcoin, con $5 y una sola entrada por ronda, al lado que va perdiendo. En 5 min entra entre 25% y 31% cuando quedan entre 2 y 4 minutos y cobra en +50%. En 15 min entra entre 28% y 35% cuando quedan entre 4 y 12 minutos y cobra en +40%. Corta en −35% en ambas. Revisa cada 10 segundos, también con la app cerrada, sin dinero real.")}</p>
       <p role="status" className="mt-1 text-xs font-semibold text-muted-foreground">{auto.failed ? t("No se pudo actualizar el modo automático. Inténtalo de nuevo.") : !auto.state ? t("Cargando el modo automático…") : autoOn ? budget?.paused ? t("En pausa: el presupuesto simulado se agotó.") : t("Encendido. Puede tardar hasta 15 minutos en empezar.") : t("Apagado. Las pruebas automáticas ya abiertas terminan su ronda.")}</p>
       <PredictPaperActive plays={auto.state?.plays ?? []} />
       {budget && <div className="mt-2 border-t border-border pt-2">
-        <p className="text-xs font-semibold text-muted-foreground">{t("Presupuesto simulado")}</p>
-        <p role="status" aria-label={t("Saldo del presupuesto simulado")} className={`font-display text-xl font-bold tabular-nums ${BigInt(budget.balanceMicro) < BigInt(budget.budgetMicro) ? "text-destructive" : BigInt(budget.balanceMicro) > BigInt(budget.budgetMicro) ? "text-success" : "text-foreground"}`}>{signed(BigInt(budget.balanceMicro)).replace("+", "")} <span className="text-xs font-semibold text-muted-foreground">{t("de ${b}", { b: usd(budget.budgetMicro) })}</span></p>
+        <p className="text-xs font-semibold text-muted-foreground">{t("Ganancia neta acumulada")}</p>
+        <p role="status" aria-label={t("Ganancia neta acumulada")} className={`font-display text-2xl font-bold tabular-nums ${net < 0n ? "text-destructive" : net > 0n ? "text-success" : "text-foreground"}`}>{signed(net)}</p>
+        <p className="mt-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground">{budget.windows.map((w) => t("{w}: {v} en {n} jugadas", { w: w.window === "15m" ? "15 min" : "5 min", v: signed(BigInt(w.netMicro)), n: String(w.plays) })).join(" · ")}</p>
+        <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{t("Después de comisiones estimadas, desde el último reinicio del presupuesto.")}</p>
+        <p className="mt-2 text-xs font-semibold text-muted-foreground">{t("Presupuesto simulado")}</p>
+        <p role="status" aria-label={t("Saldo del presupuesto simulado")} className={`font-display text-base font-bold tabular-nums ${BigInt(budget.balanceMicro) < BigInt(budget.budgetMicro) ? "text-destructive" : BigInt(budget.balanceMicro) > BigInt(budget.budgetMicro) ? "text-success" : "text-foreground"}`}>{signed(BigInt(budget.balanceMicro)).replace("+", "")} <span className="text-xs font-semibold text-muted-foreground">{t("de ${b}", { b: usd(budget.budgetMicro) })}</span></p>
         <p className="mt-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground">{t("{n} jugadas · Resultado: {r} · Comisiones estimadas: −${f}", { n: String(budget.plays), r: signed(BigInt(budget.pnlMicro)), f: usd(budget.feesMicro) })}</p>
         {budget.paused && <p role="alert" className="mt-1 text-xs font-semibold text-destructive">{t("Presupuesto agotado: el automático está en pausa. Reinícialo para seguir probando.")}</p>}
         <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
@@ -137,7 +142,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
       {!!auto.state?.plays.length && <ul aria-label={t("Pruebas automáticas recientes")} className="mt-2 space-y-1 border-t border-border pt-2 text-[11px] leading-snug text-muted-foreground">{auto.state.plays.map((p) => { const pnl = BigInt(p.valueMicro) - BigInt(p.costMicro); return <li key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"><span className="min-w-0 truncate">{p.asset} · {p.window === "15m" ? "15 min" : "5 min"} · {t(p.side === "up" ? "Sube" : "Baja")} · {Math.round(p.entryPrice * 100)}% · {t(p.state === "open" ? "En curso" : p.state === "take" ? "Meta alcanzada" : p.state === "stop" ? "Límite de pérdida" : "Ronda terminada")}</span><span className={`font-semibold tabular-nums ${pnl < 0n ? "text-destructive" : pnl > 0n ? "text-success" : ""}`}>{signed(pnl)}</span></li>; })}</ul>}
     </div>
 
-    <p className="mt-3 text-xs leading-snug text-muted-foreground">{t("Sugerencia según tus pruebas: rondas de 15 min y entrar al lado que va perdiendo, entre 28% y 35%, cuando quedan entre 4 y 12 minutos.")}</p>
+    <p className="mt-3 text-xs leading-snug text-muted-foreground">{t("Sugerencia según tus pruebas: entrar al lado que va perdiendo; en 5 min entre 25% y 31% con 2 a 4 minutos restantes, y en 15 min entre 28% y 35% con 4 a 12 minutos restantes.")}</p>
     {canStart && round ? <>
       <div className="mt-2 grid grid-cols-4 gap-1.5" role="group" aria-label={t("Monto de prueba")}>{QUICK.map((v) => <button key={v} type="button" aria-pressed={amount === v} onClick={() => setAmount(v)} className={`min-h-10 rounded-full border text-sm font-bold tabular-nums transition active:scale-95 ${amount === v ? "border-foreground bg-foreground text-background" : "border-border bg-background text-foreground"}`}>${v}</button>)}</div>
       <div className="mt-2 grid grid-cols-2 gap-2">

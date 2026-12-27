@@ -1,7 +1,7 @@
 import { paperEligible } from "./predict-paper";
 import type { PaperPlay } from "./predict-paper";
 import { paperSavePlay, type PaperSaveInput } from "./predict-paper-save";
-import { PAPER_AUTO, paperAutoBudget } from "./predict-paper-auto";
+import { PAPER_AUTO, paperAutoBudget, paperAutoWindowNet } from "./predict-paper-auto";
 
 const APP_ID = "cmw6ftcf900ge0hl0jyw3rc75";
 const allowed = new Map<string, number>();
@@ -62,7 +62,11 @@ async function own(privyUserId: string, wallet: string) {
 export type PaperAutoState = {
   enabled: boolean; closes: number; pnlMicro: string;
   /** Pretend wallet since the last budget reset: finished plays, their estimated venue costs and what is left. */
-  budget: { budgetMicro: string; balanceMicro: string; feesMicro: string; pnlMicro: string; plays: number; paused: boolean };
+  budget: {
+    budgetMicro: string; balanceMicro: string; feesMicro: string; pnlMicro: string; plays: number; paused: boolean;
+    /** Result after estimated venue costs since the budget reset, in total and per round length. */
+    netMicro: string; windows: { window: string; plays: number; netMicro: string }[];
+  };
   plays: { id: string; asset: string; window: string; side: "up" | "down"; entryPrice: number; costMicro: string; valueMicro: string; state: "open" | "take" | "stop" | "ended" | "trail"; at: number }[];
 };
 
@@ -72,12 +76,14 @@ export async function readPaperAuto(privyUserId: string, wallet: string): Promis
   const { data: row, error } = await db.from("predict_paper_auto").select("enabled, open_plays, total_reset_at, budget_micro, budget_reset_at, budget_alerted_at").eq("privy_user_id", privyUserId).maybeSingle();
   if (error) throw new Error("No se pudo leer el modo automático.");
   const since = row?.total_reset_at ?? new Date(0).toISOString();
-  const [sum, spent, recent] = await Promise.all([
+  const budgetSince = row?.budget_reset_at ?? new Date().toISOString();
+  const [sum, spent, byWindow, recent] = await Promise.all([
     db.rpc("predict_paper_auto_summary", { p_user: privyUserId, p_since: since }),
-    db.rpc("predict_paper_auto_budget", { p_user: privyUserId, p_since: row?.budget_reset_at ?? new Date().toISOString() }),
+    db.rpc("predict_paper_auto_budget", { p_user: privyUserId, p_since: budgetSince }),
+    db.rpc("predict_paper_auto_budget_windows", { p_user: privyUserId, p_since: budgetSince }),
     db.from("predict_paper_plays").select("play_id, asset, round_window, side, entry_price, cost_micro, final_micro, outcome, closed_at").eq("privy_user_id", privyUserId).eq("auto", true).order("opened_at", { ascending: false }).limit(6),
   ]);
-  if (sum.error || spent.error || recent.error) throw new Error("No se pudo leer el modo automático.");
+  if (sum.error || spent.error || byWindow.error || recent.error) throw new Error("No se pudo leer el modo automático.");
   const total = sum.data?.[0];
   const tracked = (Array.isArray(row?.open_plays) ? (row.open_plays as unknown as PaperPlay[]) : []).filter((p) => p && typeof p.id === "string" && !p.done);
   const plays: PaperAutoState["plays"] = [
@@ -87,7 +93,11 @@ export async function readPaperAuto(privyUserId: string, wallet: string): Promis
   const budgetMicro = row ? BigInt(Math.trunc(Number(row.budget_micro))) : PAPER_AUTO.budgetMicro;
   const totals = { plays: Number(spent.data?.[0]?.plays ?? 0), sales: Number(spent.data?.[0]?.sales ?? 0), pnlMicro: BigInt(Math.trunc(Number(spent.data?.[0]?.pnl_micro ?? 0))) };
   const b = paperAutoBudget(budgetMicro, totals, tracked.filter((p) => p.profile).length);
-  const budget = { budgetMicro: budgetMicro.toString(), balanceMicro: b.balanceMicro.toString(), feesMicro: b.feesMicro.toString(), pnlMicro: totals.pnlMicro.toString(), plays: totals.plays, paused: !!row?.budget_alerted_at || b.exhausted };
+  const windows = paperAutoWindowNet((byWindow.data ?? []).map((r) => ({ window: r.round_window, plays: Number(r.plays), sales: Number(r.sales), pnlMicro: BigInt(Math.trunc(Number(r.pnl_micro))) })));
+  const budget = {
+    budgetMicro: budgetMicro.toString(), balanceMicro: b.balanceMicro.toString(), feesMicro: b.feesMicro.toString(), pnlMicro: totals.pnlMicro.toString(), plays: totals.plays, paused: !!row?.budget_alerted_at || b.exhausted,
+    netMicro: (totals.pnlMicro - b.feesMicro).toString(), windows: windows.map((w) => ({ window: w.window, plays: w.plays, netMicro: w.netMicro.toString() })),
+  };
   return { enabled: !!row?.enabled, closes: Number(total?.plays ?? 0), pnlMicro: String(total?.pnl_micro ?? 0), budget, plays };
 }
 
