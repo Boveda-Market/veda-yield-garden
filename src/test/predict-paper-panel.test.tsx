@@ -1,6 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-const mock = vi.hoisted(() => ({ email: "packratagent@gmail.com", sign: vi.fn(), send: vi.fn() }));
+const mock = vi.hoisted(() => ({ email: "packratagent@gmail.com", sign: vi.fn(), send: vi.fn(), save: vi.fn() }));
+vi.mock("@tanstack/react-start", async (orig) => ({ ...(await orig<object>()), useServerFn: (fn: unknown) => fn }));
+vi.mock("@/lib/predict-paper.functions", () => ({ savePaperPlay: mock.save }));
 vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ ready: true, authenticated: true, externalWallet: false, security: { email: mock.email }, walletAddress: "test-wallet", signOnly: mock.sign, signAndSend: mock.send }) }));
 vi.mock("@/lib/i18n", () => ({ useT: () => (text: string, v?: Record<string, string>) => Object.entries(v ?? {}).reduce((s, [k, x]) => s.split(`{${k}}`).join(x), text) }));
 import { PredictPaper } from "@/components/predict-paper";
@@ -9,7 +11,7 @@ import type { LiveRound } from "@/lib/predict";
 
 const T0 = 1_800_000_000_000;
 const round = (up: number, window: LiveRound["window"] = "5m"): LiveRound => ({ eventId: "e", asset: "BTC", window, openTime: T0 / 1000, closeTime: T0 / 1000 + 300, marketId: "POLY-1", downMarketId: "POLY-2", upPrice: up, downPrice: 1 - up, volume: 0 });
-beforeEach(() => { localStorage.clear(); mock.email = "packratagent@gmail.com"; mock.sign.mockReset(); mock.send.mockReset(); vi.useFakeTimers(); vi.setSystemTime(T0); });
+beforeEach(() => { localStorage.clear(); mock.email = "packratagent@gmail.com"; mock.sign.mockReset(); mock.send.mockReset(); mock.save.mockReset(); mock.save.mockResolvedValue({ success: true }); vi.useFakeTimers(); vi.setSystemTime(T0); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe("tarjeta Prueba sin dinero", () => {
@@ -70,5 +72,36 @@ describe("tarjeta Prueba sin dinero", () => {
     expect(screen.getByRole("status", { name: "Resultado acumulado" }).textContent).toBe("+$1.10");
     expect(mock.sign).not.toHaveBeenCalled();
     expect(mock.send).not.toHaveBeenCalled();
+  });
+  it("saves a finished test to the account at its close and again when the round ends, even after deleting it", async () => {
+    const view = render(<PredictPaper rounds={[round(0.2)]} round={round(0.2)} fresh />);
+    fireEvent.click(screen.getByRole("button", { name: /Probar Sube/ }));
+    expect(mock.save).not.toHaveBeenCalled();
+    view.rerender(<PredictPaper rounds={[round(0.12)]} round={round(0.12)} fresh />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(31_000); });
+    expect(mock.save).toHaveBeenCalledTimes(1);
+    expect(mock.save.mock.calls[0]?.[0]).toMatchObject({ data: { wallet: "test-wallet", final: false, play: { side: "up", done: { kind: "stop", valueMicro: "3000000" } } } });
+    expect(screen.getByText("Guardada en tu cuenta para análisis")).toBeTruthy();
+    view.rerender(<PredictPaper rounds={[round(0.05)]} round={round(0.05)} fresh />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(280_000); });
+    expect(mock.save).toHaveBeenCalledTimes(2);
+    const last = mock.save.mock.calls[1]?.[0] as { data: { final: boolean; play: { path: [number, number][] } } };
+    expect(last.data.final).toBe(true);
+    expect(last.data.play.path.at(-1)?.[1]).toBe(0.05);
+    expect(readPaper("test-wallet")[0]?.synced).toBe(2);
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(mock.save).toHaveBeenCalledTimes(2);
+    expect(mock.sign).not.toHaveBeenCalled();
+  });
+  it("retries a failed save no more than every 30 s", async () => {
+    mock.save.mockRejectedValue(new Error("offline"));
+    const view = render(<PredictPaper rounds={[round(0.2)]} round={round(0.2)} fresh />);
+    fireEvent.click(screen.getByRole("button", { name: /Probar Sube/ }));
+    view.rerender(<PredictPaper rounds={[round(0.12)]} round={round(0.12)} fresh />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(40_000); });
+    expect(mock.save).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Guardando en tu cuenta…")).toBeTruthy();
+    await act(async () => { await vi.advanceTimersByTimeAsync(25_000); });
+    expect(mock.save).toHaveBeenCalledTimes(2);
   });
 });

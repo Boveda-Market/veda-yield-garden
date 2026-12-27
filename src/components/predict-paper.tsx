@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowDownRight, ArrowUpRight, FlaskConical } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { useT } from "@/lib/i18n";
 import { WINDOW_SECONDS, canPlayRound, type LiveRound, type PredictSide } from "@/lib/predict";
 import { guardLevels, guardRound, guardTrailFloor } from "@/lib/predict-guard";
+import { savePaperPlay } from "@/lib/predict-paper.functions";
+import { paperSavePlay, paperSaveStage } from "@/lib/predict-paper-save";
 import { paperEligible, paperOpen, paperPrice, paperStep, readPaper, readPaperTotal, resetPaperTotal, subscribePaper, writePaper, type PaperEvent, type PaperPlay } from "@/lib/predict-paper";
 
 const NONE: PaperPlay[] = [];
@@ -28,7 +31,10 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
   const [now, setNow] = useState(0);
   const live = useRef({ rounds, fresh });
   live.current = { rounds, fresh };
-  const running = plays.some((p) => !p.done);
+  const save = useServerFn(savePaperPlay);
+  const tried = useRef(new Map<string, number>());
+  // Keep ticking after a simulated close until the round's remaining odds are recorded and saved.
+  const running = plays.some((p) => !p.done || (p.synced ?? 0) < 2);
 
   useEffect(() => {
     if (!allowed || !wallet || !running) return;
@@ -37,11 +43,24 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
       setNow(at);
       // Stale odds are never used as an observation; only the round's own end is applied while they are stale.
       writePaper(wallet, (list) => { let changed = false; const next = list.map((p) => { const n = paperStep(p, live.current.fresh ? paperPrice(live.current.rounds, p) : null, at); if (n !== p) changed = true; return n; }); return changed ? next : list; });
+      // Copy finished tests to the account's private analysis record: once at the close, once when the round ends.
+      let sent = 0;
+      for (const p of readPaper(wallet)) {
+        const stage = paperSaveStage(p, at);
+        if (!stage || (p.synced ?? 0) >= stage || sent >= 3 || at - (tried.current.get(p.id) ?? 0) < 30_000) continue;
+        const play = paperSavePlay(p);
+        tried.current.set(p.id, at);
+        const mark = () => writePaper(wallet, (list) => list.some((x) => x.id === p.id && (x.synced ?? 0) < stage) ? list.map((x) => x.id === p.id ? { ...x, synced: stage } : x) : list);
+        // A test that cannot be read as a valid record is never retried.
+        if (!play) { mark(); continue; }
+        sent++;
+        void save({ data: { wallet, final: stage === 2, play } }).then(() => { tried.current.delete(p.id); mark(); }, () => undefined);
+      }
     };
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [allowed, wallet, running]);
+  }, [allowed, wallet, running, save]);
 
   if (!allowed || !wallet) return null;
   const seconds = round ? WINDOW_SECONDS[round.window] : null;
@@ -70,6 +89,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
       <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t("Solo tu cuenta")}</span>
     </div>
     <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("Jugada ficticia sobre la ronda real en pantalla, vigilada con las reglas de Protección equilibrada. No firma, no mueve dólares y no aparece en tu historial.")}</p>
+    <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("Cada prueba terminada se guarda de forma privada en tu cuenta para analizar la estrategia, aunque la borres de esta pantalla.")}</p>
     <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("La prueba se cierra al dispararse la regla, incluso bajo el límite. Conserva el desglose hasta que la borres. La protección real mantiene sus condiciones de venta.")}</p>
     <div className="mt-3 rounded-xl bg-muted p-3">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
@@ -102,6 +122,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
           {!p.done && now > 0 && <span className="shrink-0 font-display text-sm font-bold tabular-nums">{clock(left)}</span>}
         </div>
         <p role="status" className="mt-0.5 text-xs font-semibold text-muted-foreground">{state}</p>
+        {p.done && <p className="mt-0.5 text-[11px] text-muted-foreground">{t(p.synced ? "Guardada en tu cuenta para análisis" : "Guardando en tu cuenta…")}</p>}
         <div className="mt-2 grid grid-cols-4 gap-2 text-center">
           <Cell k={t(p.done ? "Valor final" : "Valor ahora")} v={`$${usd(value)}`} />
           <Cell k="PnL" v={`${pnl < 0n ? "−" : "+"}$${usd(pnl < 0n ? -pnl : pnl)}`} tone={pnl < 0n ? "text-destructive" : "text-success"} />

@@ -2547,5 +2547,8 @@ export const extra: Record<string, string> = {
   "Venta enviada automáticamente. El monto final y el cambio a dólares pueden variar.": "Sale submitted automatically. The final amount and conversion to dollars may vary.",
   "Resultado acumulado": "Cumulative result",
   "Reiniciar a cero": "Reset to zero",
+  "Guardada en tu cuenta para análisis": "Saved to your account for analysis",
+  "Guardando en tu cuenta…": "Saving to your account…",
+  "Cada prueba terminada se guarda de forma privada en tu cuenta para analizar la estrategia, aunque la borres de esta pantalla.": "Every finished test is saved privately to your account to analyze the strategy, even if you delete it from this screen.",
   "Suma ganancias y pérdidas de cierres simulados. Reiniciar no borra la bitácora ni detiene pruebas abiertas.": "Adds profits and losses from simulated closes. Resetting does not delete the log or stop open tests.",
 };

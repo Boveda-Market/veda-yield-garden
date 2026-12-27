@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { paperEligible, paperOpen, paperStep, paperValue, readPaper, readPaperTotal, resetPaperTotal, writePaper, type PaperPlay } from "@/lib/predict-paper";
 import type { LiveRound } from "@/lib/predict";
+import { paperSaveInput, paperSavePlay, paperSaveStage } from "@/lib/predict-paper-save";
 
 const T0 = 1_800_000_000_000;
 const round = (window: LiveRound["window"], up = 0.2): LiveRound => ({ eventId: "e", asset: "BTC", window, openTime: T0 / 1000, closeTime: T0 / 1000 + (window === "5m" ? 300 : window === "15m" ? 900 : 14_400), marketId: "POLY-1", downMarketId: "POLY-2", upPrice: up, downPrice: 1 - up, volume: 0 });
@@ -69,13 +70,16 @@ describe("prueba sin dinero de Doble o Nada", () => {
     p = paperStep(p, 0.244, T0 + 40_000); // $6.10, below the $6.20 floor
     expect(p.done).toMatchObject({ kind: "trail", valueMicro: "6100000" });
     expect(p.events.at(-1)).toMatchObject({ kind: "closed", rule: "trail", valueMicro: "6100000" });
-    expect(paperStep(p, 0.4, T0 + 51_000)).toBe(p);
+    const after = paperStep(p, 0.4, T0 + 51_000); // only the odds path keeps recording
+    expect({ ...after, path: p.path }).toEqual(p);
+    expect(after.path?.at(-1)).toEqual([51, 0.4]);
+    expect(paperStep(after, 0.41, T0 + 52_000)).toBe(after);
   });
   it("closes a loss trigger at its observed value even below −35%", () => {
     const p = paperStep(open(), 0.12, T0 + 30_000); // $3.00 < $3.25
     expect(p.done).toMatchObject({ kind: "stop", valueMicro: "3000000" });
     expect(p.events.at(-1)).toMatchObject({ kind: "closed", rule: "stop", valueMicro: "3000000" });
-    expect(paperStep(p, 0.13, T0 + 41_000)).toBe(p);
+    expect(paperStep(p, 0.13, T0 + 41_000).done).toEqual(p.done);
   });
   it("closes an older held test without waiting for its retry lock", () => {
     const p = { ...paperStep(open(), 0.28, T0 + 30_000), holding: true, retryAt: T0 + 90_000 };
@@ -88,5 +92,19 @@ describe("prueba sin dinero de Doble o Nada", () => {
     p = paperStep(p, null, T0 + 300_000);
     expect(p.done).toMatchObject({ kind: "ended", valueMicro: "2500000" });
     expect(paperStep(p, 0.5, T0 + 301_000)).toBe(p);
+  });
+  it("builds the analysis record only for finished tests, with the odds path and the right stage", () => {
+    const live = open();
+    expect(paperSaveStage(live, T0 + 10_000)).toBe(0);
+    expect(paperSavePlay(live)).toBeNull();
+    const closed = paperStep(live, 0.12, T0 + 30_000);
+    expect(paperSaveStage(closed, T0 + 31_000)).toBe(1);
+    expect(paperSaveStage(closed, T0 + 300_000)).toBe(2);
+    const dto = paperSavePlay(closed);
+    expect(dto).toMatchObject({ side: "up", window: "5m", costMicro: "5000000", done: { kind: "stop", valueMicro: "3000000" }, path: [[0, 0.2], [30, 0.12]] });
+    expect(paperSaveInput.safeParse({ wallet: "Cd8XAab9MWwphZAA1FoYBBNFrMmrvcErGPbdkrUvQVPX", final: false, play: dto }).success).toBe(true);
+    expect(paperSaveInput.safeParse({ wallet: "Cd8XAab9MWwphZAA1FoYBBNFrMmrvcErGPbdkrUvQVPX", final: false, play: { ...dto, extra: 1 } }).success).toBe(false);
+    const ended = paperStep(live, null, T0 + 300_000);
+    expect(paperSaveStage(ended, T0 + 300_000)).toBe(2);
   });
 });

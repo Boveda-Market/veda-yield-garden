@@ -337,6 +337,13 @@
       "when": 1798343738279,
       "tag": "0047_predict_auto_close_notices",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1798345891861,
+      "tag": "0048_predict_paper_plays",
+      "breakpoints": true
     }
   ]
 }

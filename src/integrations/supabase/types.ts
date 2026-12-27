@@ -827,6 +827,85 @@ export type Database = {
         }
         Relationships: []
       }
+      predict_paper_plays: {
+        Row: {
+          asset: string
+          closed_at: string
+          contracts_micro: number
+          cost_micro: number
+          created_at: string
+          entry_price: number
+          events: NonNullable<Json>
+          final_micro: number
+          opened_at: string
+          outcome: string
+          peak_micro: number
+          play_id: string
+          price_path: NonNullable<Json>
+          privy_user_id: string
+          round_close_at: string
+          round_complete: boolean
+          round_id: string
+          round_window: string
+          seconds: number
+          shielded: boolean
+          side: string
+          updated_at: string
+          wallet: string
+        }
+        ComputedFields: never
+        Insert: {
+          asset: string
+          closed_at: string
+          contracts_micro: number
+          cost_micro: number
+          created_at?: string
+          entry_price: number
+          events?: NonNullable<Json>
+          final_micro: number
+          opened_at: string
+          outcome: string
+          peak_micro: number
+          play_id: string
+          price_path?: NonNullable<Json>
+          privy_user_id: string
+          round_close_at: string
+          round_complete?: boolean
+          round_id: string
+          round_window: string
+          seconds: number
+          shielded?: boolean
+          side: string
+          updated_at?: string
+          wallet: string
+        }
+        Update: {
+          asset?: string
+          closed_at?: string
+          contracts_micro?: number
+          cost_micro?: number
+          created_at?: string
+          entry_price?: number
+          events?: NonNullable<Json>
+          final_micro?: number
+          opened_at?: string
+          outcome?: string
+          peak_micro?: number
+          play_id?: string
+          price_path?: NonNullable<Json>
+          privy_user_id?: string
+          round_close_at?: string
+          round_complete?: boolean
+          round_id?: string
+          round_window?: string
+          seconds?: number
+          shielded?: boolean
+          side?: string
+          updated_at?: string
+          wallet?: string
+        }
+        Relationships: []
+      }
       predict_result_alerts: {
         Row: {
           outcome: string

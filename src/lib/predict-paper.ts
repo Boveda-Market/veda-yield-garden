@@ -2,6 +2,7 @@
  * «Prueba sin dinero» for Doble o Nada (operator's private test account only): a pretend play that follows a real
  * round's live odds and shares «Protección equilibrada» triggers; simulated closes occur even below the rule's floor.
  * Nothing here quotes, signs, sends or touches a balance; plays live in the browser and are never shown as real.
+ * Finished plays are also copied to the account's private analysis table (predict-paper-save.ts), odds path included.
  */
 import { GUARD, guardDecision, guardPauseMs, guardRound, guardTrailFloor } from "@/lib/predict-guard";
 import { WINDOW_SECONDS, canPlayRound, displayPredictPrice, type LiveRound, type PredictSide } from "@/lib/predict";
@@ -20,12 +21,26 @@ export type PaperPlay = {
   shielded: boolean; peakMicro: string; lastMicro: string; loggedFloorMicro: string;
   watching: boolean; paused: boolean; holding: boolean; retryAt: number;
   done?: { kind: "trail" | "stop" | "ended"; valueMicro: string; at: number };
+  /** Observed odds as [seconds since entry, price]; keeps going after a simulated close until the round ends. */
+  path?: [number, number][];
+  /** Analysis copy: 1 = saved at close, 2 = saved again once the round ended. */
+  synced?: 1 | 2;
   events: PaperEvent[];
 };
 
-const MAX_EVENTS = 40, MAX_PLAYS = 20;
+const MAX_EVENTS = 40, MAX_PLAYS = 20, MAX_PATH = 400;
 const priceMicro = (p: number) => BigInt(Math.round(p * 1e6));
 const sidePrice = (r: LiveRound, side: PredictSide) => side === "up" ? r.upPrice : r.downPrice;
+
+/** Next odds sample, or null when it is too soon: at most one every 3 s, and every 15 s while the price is flat. */
+function sampled(play: PaperPlay, price: number, now: number): [number, number][] | null {
+  const path = play.path ?? [];
+  const last = path[path.length - 1];
+  const t = Math.max(0, Math.round((now - play.armedAt) / 1000)), p = Math.round(price * 1e4) / 1e4;
+  if (path.length >= MAX_PATH || t > 1000) return null;
+  if (last && (t - last[0] < 3 || (last[1] === p && t - last[0] < 15))) return null;
+  return [...path, [t, p]];
+}
 
 /** Value of the pretend contracts at the round's current reference odds (no order book, so no selling spread). */
 export const paperValue = (contractsMicro: bigint, price: number) => contractsMicro * priceMicro(price) / 1_000_000n;
@@ -40,7 +55,7 @@ export function paperOpen(round: LiveRound, side: PredictSide, costMicro: bigint
     id: `${round.marketId}:${side}:${now}`, asset: round.asset, window: round.window, seconds, side, roundId: round.marketId, closeTime: round.closeTime,
     costMicro: costMicro.toString(), contractsMicro: contracts.toString(), entryPrice: price, armedAt: now,
     shielded: false, peakMicro: value, lastMicro: value, loggedFloorMicro: "0", watching: false, paused: false, holding: false, retryAt: 0,
-    events: [{ at: now, kind: "start", valueMicro: value, peakMicro: value, floorMicro: null }],
+    events: [{ at: now, kind: "start", valueMicro: value, peakMicro: value, floorMicro: null }], path: [[0, Math.round(price * 1e4) / 1e4]],
   };
 }
 
@@ -53,7 +68,12 @@ export function paperPrice(rounds: readonly LiveRound[], play: Pick<PaperPlay, "
 
 /** One observation. Returns the same object when nothing changed, so callers can skip the write. */
 export function paperStep(play: PaperPlay, price: number | null, now: number): PaperPlay {
-  if (play.done) return play;
+  if (play.done) {
+    // After a simulated close, only keep recording the round's odds: they show what holding would have done.
+    if (play.done.kind === "ended" || price === null || now >= play.closeTime * 1000) return play;
+    const path = sampled(play, price, now);
+    return path ? { ...play, path } : play;
+  }
   const cost = BigInt(play.costMicro), prevPeak = BigInt(play.peakMicro);
   const events: PaperEvent[] = [];
   const add = (kind: PaperEventKind, value: bigint, peak: bigint, floor: bigint | null, rule?: "trail" | "stop") =>
@@ -69,6 +89,8 @@ export function paperStep(play: PaperPlay, price: number | null, now: number): P
   const value = paperValue(BigInt(play.contractsMicro), price);
   const d = guardDecision({ cost, value, shielded: play.shielded, peak: prevPeak, armedAt: play.armedAt, now, closeTime: play.closeTime, seconds: play.seconds });
   let next: PaperPlay = { ...play, lastMicro: value.toString(), peakMicro: d.peak.toString(), shielded: d.shielded };
+  const path = sampled(play, price, now);
+  if (path) next.path = path;
   if (!play.watching && now - play.armedAt >= GUARD.graceMs) { next.watching = true; add("watch", value, d.peak, d.floor); }
   if (d.floor !== null) {
     const logged = BigInt(play.loggedFloorMicro);
@@ -83,7 +105,7 @@ export function paperStep(play: PaperPlay, price: number | null, now: number): P
     add("closed", value, d.peak, d.floor, d.action);
     return finish({ ...next, holding: false, retryAt: 0, done: { kind: d.action, valueMicro: value.toString(), at: now } });
   } else if (play.holding) next.holding = false;
-  const same = !events.length && next.lastMicro === play.lastMicro && next.peakMicro === play.peakMicro && next.shielded === play.shielded && next.holding === play.holding && next.retryAt === play.retryAt;
+  const same = !events.length && !path && next.lastMicro === play.lastMicro && next.peakMicro === play.peakMicro && next.shielded === play.shielded && next.holding === play.holding && next.retryAt === play.retryAt;
   return same ? play : finish(next);
 }
 

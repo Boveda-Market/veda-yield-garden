@@ -807,3 +807,7 @@
 - [x] Consultar incidentes públicos cada 60 segundos mientras la tarjeta está abierta, sin compartir datos de cuentas.
 - [x] Mostrar aviso relevante antes de Coinbase y durante la espera de bóvedas y Doble o Nada; aclarar que Cancelar no cancela la compra.
 - [x] 42 pruebas aprobadas; tarjeta compartida comprobada ES/EN en celular y escritorio con incidentes simulados relevantes, ajenos y consulta fallida; sin compras ni firmas.
+
+## Guardado de la Prueba sin dinero
+- [x] Cada prueba terminada se guarda en la cuenta (cierre y fin de ronda) con bitácora y recorrido de porcentajes, solo para la cuenta de prueba.
+- [ ] Analizar los resultados y proponer ajustes cuando Angel acumule pruebas guardadas.
