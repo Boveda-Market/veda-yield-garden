@@ -2561,7 +2561,7 @@ export const extra: Record<string, string> = {
   "Manuales: {m} · Automáticas: {a} en {n} cierres": "Manual: {m} · Automatic: {a} over {n} closes",
   "Automático con la app cerrada": "Automatic with the app closed",
   "Pruebas automáticas": "Automatic tests",
-  "Bitcoin en rondas de 5 y 15 min, con $5. Entra una vez por ronda al lado que va perdiendo cuando está entre 22% y 35%; cobra en +30% y corta en −35%. Revisa los porcentajes cada 10 segundos, también con la app cerrada, y nunca usa dinero real.": "Bitcoin in 5- and 15-minute rounds, with $5. It enters once per round on the losing side when it is between 22% and 35%; it cashes out at +30% and cuts at −35%. It checks the percentages every 10 seconds, even with the app closed, and never uses real money.",
+  "Bitcoin en rondas de 5 y 15 min, con $5 por entrada. Puede volver a entrar después de cerrar la anterior, desde la siguiente lectura, si el lado que va perdiendo está entre 22% y 35%. Mantiene una sola prueba abierta por ronda; cobra en +30% y corta en −35%. Revisa cada 10 segundos, también con la app cerrada, sin dinero real.": "Bitcoin in 5- and 15-minute rounds, with $5 per entry. It can re-enter after the previous test closes, from the next check, if the losing side is between 22% and 35%. It keeps only one test open per round; it cashes out at +30% and cuts at −35%. It checks every 10 seconds, even with the app closed, without real money.",
   "No se pudo actualizar el modo automático. Inténtalo de nuevo.": "The automatic mode could not be updated. Please try again.",
   "Cargando el modo automático…": "Loading automatic mode…",
   "Encendido. Puede tardar hasta 5 minutos en empezar.": "On. It can take up to 5 minutes to start.",

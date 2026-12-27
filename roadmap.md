@@ -817,6 +817,11 @@
 - [ ] Nueva tanda de 20–30 pruebas y decidir si la protección real adopta la meta fija.
 
 ## Prueba sin dinero automática
-- [x] Interruptor «Automático con la app cerrada»: Bitcoin, 5 y 15 min, $5, lado perdedor entre 22% y 35%, una entrada por ronda, meta +30% y límite −35%.
+- [x] Interruptor «Automático con la app cerrada»: Bitcoin, 5 y 15 min, $5, lado perdedor entre 22% y 35%, reentradas tras cerrar la anterior (una abierta por ronda), meta +30% y límite −35%.
 - [x] Las pruebas automáticas se guardan marcadas aparte y suman al Resultado acumulado; el modo manual se conserva.
 - [ ] Publicar para que empiece a correr (la tarea automática solo funciona en la app publicada) y comprobar las primeras pruebas automáticas guardadas.
+
+## Reentradas de la prueba automática
+- [x] Permitir entradas sucesivas de $5 en la misma ronda, desde una nueva lectura tras el cierre; guardar cada resultado con identidad separada.
+- [x] 27 pruebas aprobadas: reentradas, identidades separadas, PnL, compatibilidad v1 y modo manual; compilación correcta.
+- [ ] Publicar v2 para activar las reentradas y observarlas en la cuenta de prueba.

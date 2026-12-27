@@ -33,7 +33,7 @@ export type PaperAutoTick = {
 
 /**
  * One observation for one account. `rounds` is null when the odds could not be read: nothing is observed or opened,
- * only a round's own end is applied. One entry per round: a round already tracked is never entered again.
+ * only a round's own end is applied. Re-enter after the prior close, never with two open tests on one round.
  */
 export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly LiveRound[] | null, now: number, enabled: boolean): PaperAutoTick {
   const next: PaperPlay[] = [], saves: PaperAutoTick["saves"] = [];
@@ -46,10 +46,13 @@ export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly Live
     next.push(n);
   }
   if (enabled && rounds) for (const r of rounds) {
-    if (next.some((p) => p.roundId === r.marketId)) continue;
+    const prior = next.filter((p) => p.roundId === r.marketId);
+    // Keep all closed tests until the round ends: they provide stable entry numbering across workflow steps.
+    // A fresh observation at least 10 s after the close avoids opening again on the same trigger sample.
+    if (prior.some((p) => !p.done || now - p.done.at < PAPER_AUTO.pollMs)) continue;
     const side = paperAutoEntry(r, now);
     const p = side ? paperOpen(r, side, PAPER_AUTO.costMicro, now) : null;
-    if (p) { next.push({ ...p, id: `auto:${r.marketId}:${side}` }); changed = true; }
+    if (p) { next.push({ ...p, id: `auto:${r.marketId}:${side}:${prior.length + 1}` }); changed = true; }
   }
   return { plays: next, saves, changed };
 }

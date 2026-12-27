@@ -1,19 +1,21 @@
 import { createWorkflow } from "@lovable.dev/workflows-sdk";
 import { z } from "zod";
 import { watchPaperAuto } from "./watch.server";
+import { paperAutoV1 } from "./v1";
 
 const result = z.object({ accounts: z.number(), opened: z.number(), closed: z.number() });
 
 export const paperAuto = createWorkflow({
-  id: "paper-auto", version: "v1",
+  id: "paper-auto", version: "v2",
   description: "Abre y vigila las pruebas sin dinero automáticas de Doble o Nada con la app cerrada, para reunir datos de la estrategia.",
   output: result,
-}).handler(async (ctx) => {
+}).previousVersions([paperAutoV1]).handler(async (ctx) => {
   const first = await ctx.step("watch-1", () => watchPaperAuto(), {
     retry: { maxAttempts: 1 },
     meta: { title: "Vigilar rondas de Bitcoin", description: `Vigila durante cerca de un minuto las rondas reales de Bitcoin de 5 y 15 minutos, leyendo los porcentajes cada 10 segundos.
 - Solo actúa para la cuenta de prueba que encendió «Automático» en Prueba sin dinero.
-- Abre una prueba ficticia de $5, una vez por ronda, en el lado que va perdiendo cuando está entre 22% y 35%.
+- Abre pruebas ficticias de $5, una sola abierta por ronda, en el lado que va perdiendo cuando está entre 22% y 35%.
+- Puede volver a entrar tras cerrar la anterior, desde la siguiente lectura (al menos 10 segundos después), si vuelve a cumplir las condiciones.
 - No entra en el tramo final de la ronda.
 - Cierra la prueba al tocar +30% o −35%, con el valor observado, y la guarda para análisis.
 - Nunca firma, cotiza ni mueve dinero real.
