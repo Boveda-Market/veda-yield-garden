@@ -867,6 +867,31 @@ export type Database = {
         }
         Relationships: []
       }
+      predict_paper_budget_fundings: {
+        Row: {
+          amount_micro: number
+          created_at: string
+          id: string
+          privy_user_id: string
+          wallet: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_micro: number
+          created_at?: string
+          id?: string
+          privy_user_id: string
+          wallet: string
+        }
+        Update: {
+          amount_micro?: number
+          created_at?: string
+          id?: string
+          privy_user_id?: string
+          wallet?: string
+        }
+        Relationships: []
+      }
       predict_paper_plays: {
         Row: {
           asset: string
@@ -1423,6 +1448,15 @@ export type Database = {
         Returns: {
           plays: number
           pnl_micro: number
+        }[]
+      }
+      predict_paper_budget_fundings_summary: {
+        Args: { p_user: string }
+        Returns: {
+          last_at: string
+          last_micro: number
+          times: number
+          total_micro: number
         }[]
       }
       record_journey_observation: {

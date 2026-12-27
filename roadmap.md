@@ -853,3 +853,7 @@
 - [x] La tarea automática arranca cada 15 min (96 al día en vez de 288) y vigila unos 14 min seguidos en bloques de ~55 s, leyendo cada 10 s.
 - [x] Cada bloque se reintenta solo hasta 3 veces más si falla; las pruebas guardadas se retoman en el siguiente arranque.
 - [ ] Publicar para activar el horario nuevo.
+
+## Registro de recargas de la prueba sin dinero
+- [x] Cada inicio o reinicio del presupuesto simulado se guarda con monto y fecha; la tarjeta muestra cuántas veces, el total y la última.
+- [ ] Publicar para verlo en la app pública.

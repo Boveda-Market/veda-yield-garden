@@ -66,6 +66,8 @@ export type PaperAutoState = {
     budgetMicro: string; balanceMicro: string; feesMicro: string; pnlMicro: string; plays: number; paused: boolean;
     /** Result after estimated venue costs since the budget reset, in total and per round length. */
     netMicro: string; windows: { window: string; plays: number; netMicro: string }[];
+    /** Every time the pretend budget was started or restarted, to compare what was put in against the result. */
+    fundings: { times: number; totalMicro: string; lastAt: number | null; lastMicro: string | null };
   };
   plays: { id: string; asset: string; window: string; side: "up" | "down"; entryPrice: number; costMicro: string; valueMicro: string; state: "open" | "take" | "stop" | "ended" | "trail"; at: number; openedAt: number; closedAt: number | null; roundCloseAt: number }[];
 };
@@ -77,13 +79,14 @@ export async function readPaperAuto(privyUserId: string, wallet: string): Promis
   if (error) throw new Error("No se pudo leer el modo automático.");
   const since = row?.total_reset_at ?? new Date(0).toISOString();
   const budgetSince = row?.budget_reset_at ?? new Date().toISOString();
-  const [sum, spent, byWindow, recent] = await Promise.all([
+  const [sum, spent, byWindow, funded, recent] = await Promise.all([
     db.rpc("predict_paper_auto_summary", { p_user: privyUserId, p_since: since }),
     db.rpc("predict_paper_auto_budget", { p_user: privyUserId, p_since: budgetSince }),
     db.rpc("predict_paper_auto_budget_windows", { p_user: privyUserId, p_since: budgetSince }),
+    db.rpc("predict_paper_budget_fundings_summary", { p_user: privyUserId }),
     db.from("predict_paper_plays").select("play_id, asset, round_window, side, entry_price, cost_micro, final_micro, outcome, opened_at, closed_at, round_close_at").eq("privy_user_id", privyUserId).eq("auto", true).order("opened_at", { ascending: false }).limit(6),
   ]);
-  if (sum.error || spent.error || byWindow.error || recent.error) throw new Error("No se pudo leer el modo automático.");
+  if (sum.error || spent.error || byWindow.error || funded.error || recent.error) throw new Error("No se pudo leer el modo automático.");
   const total = sum.data?.[0];
   const tracked = (Array.isArray(row?.open_plays) ? (row.open_plays as unknown as PaperPlay[]) : []).filter((p) => p && typeof p.id === "string" && !p.done);
   const plays: PaperAutoState["plays"] = [
@@ -94,9 +97,11 @@ export async function readPaperAuto(privyUserId: string, wallet: string): Promis
   const totals = { plays: Number(spent.data?.[0]?.plays ?? 0), sales: Number(spent.data?.[0]?.sales ?? 0), pnlMicro: BigInt(Math.trunc(Number(spent.data?.[0]?.pnl_micro ?? 0))) };
   const b = paperAutoBudget(budgetMicro, totals, tracked.filter((p) => p.profile).length);
   const windows = paperAutoWindowNet((byWindow.data ?? []).map((r) => ({ window: r.round_window, plays: Number(r.plays), sales: Number(r.sales), pnlMicro: BigInt(Math.trunc(Number(r.pnl_micro))) })));
+  const f = funded.data?.[0];
+  const fundings = { times: Number(f?.times ?? 0), totalMicro: String(BigInt(Math.trunc(Number(f?.total_micro ?? 0)))), lastAt: f?.last_at ? new Date(f.last_at).getTime() : null, lastMicro: f?.last_micro == null ? null : String(BigInt(Math.trunc(Number(f.last_micro)))) };
   const budget = {
     budgetMicro: budgetMicro.toString(), balanceMicro: b.balanceMicro.toString(), feesMicro: b.feesMicro.toString(), pnlMicro: totals.pnlMicro.toString(), plays: totals.plays, paused: !!row?.budget_alerted_at || b.exhausted,
-    netMicro: (totals.pnlMicro - b.feesMicro).toString(), windows: windows.map((w) => ({ window: w.window, plays: w.plays, netMicro: w.netMicro.toString() })),
+    netMicro: (totals.pnlMicro - b.feesMicro).toString(), windows: windows.map((w) => ({ window: w.window, plays: w.plays, netMicro: w.netMicro.toString() })), fundings,
   };
   return { enabled: !!row?.enabled, closes: Number(total?.plays ?? 0), pnlMicro: String(total?.pnl_micro ?? 0), budget, plays };
 }
@@ -118,7 +123,7 @@ export async function resetOwnPaperAuto(privyUserId: string, wallet: string) {
   return { success: true };
 }
 
-/** Sets the pretend budget and starts it over: later plays count from here, and a paused automatic test resumes. */
+/** Sets the pretend budget and starts it over: later plays count from here, and a paused automatic test resumes. The database records each start as one funding. */
 export async function setOwnPaperBudget(privyUserId: string, wallet: string, budgetMicro: bigint) {
   if (budgetMicro < PAPER_AUTO.minBudgetMicro || budgetMicro > PAPER_AUTO.maxBudgetMicro) throw new Error("El presupuesto no es válido.");
   const db = await own(privyUserId, wallet);

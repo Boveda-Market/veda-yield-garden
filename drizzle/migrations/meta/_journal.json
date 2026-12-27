@@ -372,6 +372,13 @@
       "when": 1798375596502,
       "tag": "0052_predict_paper_budget_windows",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1798381225907,
+      "tag": "0053_predict_paper_budget_fundings",
+      "breakpoints": true
     }
   ]
 }

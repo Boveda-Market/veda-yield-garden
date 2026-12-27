@@ -17,6 +17,7 @@ const NONE: PaperPlay[] = [];
 const QUICK = [5, 10, 20, 50];
 const usd = (micro: string | bigint) => (Number(micro) / 1e6).toFixed(2);
 const clock = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const day = (at: number) => new Date(at).toLocaleString([], { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 const hour = (at: number) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
 /**
@@ -131,6 +132,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
         <p className="mt-2 text-xs font-semibold text-muted-foreground">{t("Presupuesto simulado")}</p>
         <p role="status" aria-label={t("Saldo del presupuesto simulado")} className={`font-display text-base font-bold tabular-nums ${BigInt(budget.balanceMicro) < BigInt(budget.budgetMicro) ? "text-destructive" : BigInt(budget.balanceMicro) > BigInt(budget.budgetMicro) ? "text-success" : "text-foreground"}`}>{signed(BigInt(budget.balanceMicro)).replace("+", "")} <span className="text-xs font-semibold text-muted-foreground">{t("de ${b}", { b: usd(budget.budgetMicro) })}</span></p>
         <p className="mt-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground">{t("{n} jugadas · Resultado: {r} · Comisiones estimadas: −${f}", { n: String(budget.plays), r: signed(BigInt(budget.pnlMicro)), f: usd(budget.feesMicro) })}</p>
+        {budget.fundings.times > 0 && <p role="status" aria-label={t("Fondos añadidos a la prueba")} className="mt-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground">{t(budget.fundings.times === 1 ? "Fondos añadidos: {n} vez · Total: ${v}" : "Fondos añadidos: {n} veces · Total: ${v}", { n: String(budget.fundings.times), v: usd(budget.fundings.totalMicro) })}{budget.fundings.lastAt !== null && budget.fundings.lastMicro !== null ? ` · ${t("Última: ${v} el {d}", { v: usd(budget.fundings.lastMicro), d: day(budget.fundings.lastAt) })}` : ""}</p>}
         {budget.paused && <p role="alert" className="mt-1 text-xs font-semibold text-destructive">{t("Presupuesto agotado: el automático está en pausa. Reinícialo para seguir probando.")}</p>}
         <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
           <label className="min-w-0 text-[11px] font-semibold text-muted-foreground">{t("Presupuesto nuevo (dólares)")}
@@ -138,7 +140,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
           </label>
           <Button type="button" variant="outline" size="sm" className="min-h-11" disabled={!budgetOk || auto.funding} onClick={() => auto.setBudget(newBudget)}>{t("Reiniciar presupuesto")}</Button>
         </div>
-        <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{t("Dinero ficticio para medir gastos: cada jugada automática descuenta comisiones estimadas, unos $0.47 si vende y la mitad si la ronda termina sola. Reiniciar empieza la cuenta de nuevo con el monto que escribas, entre $5 y $10,000. Si se agota, el automático se pausa y te avisa por Telegram.")}</p>
+        <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{t("Dinero ficticio para medir gastos: cada jugada automática descuenta comisiones estimadas, unos $0.47 si vende y la mitad si la ronda termina sola. Reiniciar empieza la cuenta de nuevo con el monto que escribas, entre $5 y $10,000, y lo anota como fondos añadidos. Si se agota, el automático se pausa y te avisa por Telegram.")}</p>
       </div>}
       <PredictPaperRecent plays={auto.state?.plays ?? []} />
     </div>
