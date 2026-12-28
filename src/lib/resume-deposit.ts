@@ -6,6 +6,8 @@ export const RESUME_PLAY_KEY = "boveda:resume-play";
 export const RESUME_MAX_MS = 30 * 60_000;
 /** Reminder of where the person was (24 h), never a saved price, signature or authorization: the quote is always recalculated live. */
 export const DEPOSIT_RESUME_MAX_MS = 24 * 60 * 60_000;
+/** Funding return reminder for Doble o Nada (24 h) so Coinbase KYC or transfers still resume on the live round; never a saved price or authorization. */
+export const PLAY_RESUME_MAX_MS = 24 * 60 * 60_000;
 export const PENDING_DEPOSIT_KEY = "boveda:pending-deposit:v2";
 /** Same cap as the deposit form ($5,000). */
 export const RESUME_MAX_MICRO = 5_000_000_000n;
@@ -129,7 +131,7 @@ export function takeResumeDeposit(store: Pick<Storage, "getItem" | "removeItem">
 export function saveResumePlay(r: Omit<ResumePlay, "at">, store: Pick<Storage, "setItem"> = ls(), now = Date.now()) { save(RESUME_PLAY_KEY, r, store, now); }
 export function clearResumePlay(store: Pick<Storage, "removeItem"> = ls()) { clear(RESUME_PLAY_KEY, store); }
 export function peekResumePlay(store: Pick<Storage, "getItem" | "removeItem"> = ls(), now = Date.now()): ResumePlay | null {
-  return peek<ResumePlay>(RESUME_PLAY_KEY, (r) => typeof r.market === "string" && typeof r.window === "string" && (r.side === "up" || r.side === "down") && typeof r.amount === "string" && okBaseline(r.baseline), store, now);
+  return peek<ResumePlay>(RESUME_PLAY_KEY, (r) => typeof r.market === "string" && typeof r.window === "string" && (r.side === "up" || r.side === "down") && typeof r.amount === "string" && okBaseline(r.baseline), store, now, PLAY_RESUME_MAX_MS);
 }
 
 /** Browser-only intent, not a quote or authorization; survives OAuth for at most 30 minutes. */

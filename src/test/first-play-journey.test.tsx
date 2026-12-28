@@ -97,6 +97,13 @@ describe("guided first play", () => {
     expect(mock.buy).toHaveBeenCalledWith(expect.objectContaining({ coinbaseOnly: true, needMicro: 18_500_000n, fundingTotalMicro: 20_500_000n, resumePlay: expect.objectContaining({ amount: "20", chooseNewSide: true }) }));
     expect(screen.queryByText(/MoonPay/)).toBeNull(); expect(mock.session.signOnly).not.toHaveBeenCalled();
   });
+  it.each(["es", "en"] as const)("offers card or another app as a secondary option in %s without losing the play funding state", async (lang) => {
+    view(<FirstPlayFunding draft={draft} />, lang);
+    const alt = await screen.findByRole("button", { name: lang === "en" ? "No Coinbase? Use card or another app" : "¿No tienes Coinbase? Usa tarjeta u otra app" });
+    fireEvent.click(alt);
+    expect(mock.buy).toHaveBeenCalledWith(expect.objectContaining({ buttonVariant: "ghost", needMicro: 18_500_000n, fundingTotalMicro: 20_500_000n, resumePlay: expect.objectContaining({ amount: "20", chooseNewSide: true }) }));
+    expect(mock.buy.mock.calls[0]?.[0]?.coinbaseOnly).toBeUndefined();
+  });
   it("waits for the wallet without treating an unread balance as zero", () => {
     mock.session.walletAddress = null; view(<FirstPlayFunding draft={draft} />);
     expect(screen.getByRole("status")).toHaveTextContent("Preparando tu billetera…"); expect(mock.read).not.toHaveBeenCalled(); expect(mock.reserve).not.toHaveBeenCalled(); expect(mock.buy).not.toHaveBeenCalled();

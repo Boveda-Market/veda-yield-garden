@@ -28,7 +28,7 @@ type Receipt = { added: bigint; total: bigint };
 const usdc = (v: bigint) => (Number(v) / 1e6).toFixed(2);
 
 /** One "Add funds" button: users with network reserve buy USDC directly; others get the starter card purchase (auto-activated by StartGuide). */
-export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, resume, resumePlay, label, onFinished, disabled = false, coinbaseOnly = false, hidePlayFundingNotice = false }: { hidePlayFundingNotice?: boolean; coinbaseOnly?: boolean; disabled?: boolean; onFinished?: () => void; label?: string; resume?: Omit<ResumeDeposit, "at" | "baseline">; resumePlay?: Omit<ResumePlay, "at" | "baseline">; className?: string; only?: "SOL" | "USDC"; auto?: number; hot?: boolean; needMicro?: bigint | undefined; fundingTotalMicro?: bigint | undefined }) {
+export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, resume, resumePlay, label, onFinished, disabled = false, coinbaseOnly = false, hidePlayFundingNotice = false, buttonVariant = "default" }: { buttonVariant?: "default" | "ghost"; hidePlayFundingNotice?: boolean; coinbaseOnly?: boolean; disabled?: boolean; onFinished?: () => void; label?: string; resume?: Omit<ResumeDeposit, "at" | "baseline">; resumePlay?: Omit<ResumePlay, "at" | "baseline">; className?: string; only?: "SOL" | "USDC"; auto?: number; hot?: boolean; needMicro?: bigint | undefined; fundingTotalMicro?: bigint | undefined }) {
   const t = useT();
   const { lang } = useI18n();
   const playStake = resumePlay ? decimalToUnits(resumePlay.amount, 6) ?? 0n : 0n;
@@ -113,6 +113,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
         // If the browser never leaves, stop saying so and fall back to the normal wait.
         setTimeout(() => { if (mountedRef.current) setOpening(false); }, 10_000);
       } else {
+        if (resumePlay) saveResumePlay({ ...resumePlay, baseline: before.usdc.toString() });
         // Card purchases are always USDC priced in US dollars, so a typed "10" can never mean 10 SOL; the network reserve refills from USDC.
         if (!session.buyUsdc) throw new Error("Pago con tarjeta no disponible");
         await session.buyUsdc(needMicro && needMicro > 0n ? Number(needMicro) / 1e6 : undefined);
@@ -134,7 +135,7 @@ export function BuyUsdc({ className, auto, hot, needMicro, fundingTotalMicro, re
     {coinbaseOnly && <CoinbaseDelayNotice />}
     {coinbaseOnly && !hidePlayFundingNotice && playFundingNotice}
     {auto ? (waiting || opening) && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 size={16} className="animate-spin" />{t(opening ? "Abriendo Coinbase…" : "Esperando tus USDC…")}</p> : <div className="flex flex-wrap gap-2">
-      <Button onClick={() => void add()} disabled={waiting || opening || disabled} className={hot ? "hot-cta w-full font-bold text-hot-surface" : undefined}>{waiting || opening ? <Loader2 size={16} className="animate-spin" /> : <CreditCard size={16} />}{opening ? t("Abriendo Coinbase…") : waiting ? t("Esperando tus USDC…") : (label ?? t("Depositar USDC"))}</Button>
+      <Button variant={buttonVariant} size={buttonVariant === "ghost" ? "sm" : "default"} onClick={() => void add()} disabled={waiting || opening || disabled} className={hot ? "hot-cta w-full font-bold text-hot-surface" : buttonVariant === "ghost" ? "w-full text-xs text-muted-foreground" : undefined}>{waiting || opening ? <Loader2 size={16} className="animate-spin" /> : buttonVariant === "ghost" ? null : <CreditCard size={16} />}{opening ? t("Abriendo Coinbase…") : waiting ? t("Esperando tus USDC…") : (label ?? t("Depositar USDC"))}</Button>
     </div>}
     <Dialog open={choosing} onOpenChange={(v) => { if (!incomingBusy) setChoosing(v); }}><ActionSheetContent closeLabel={t("Cerrar")}>
       <SofiaGuide reserveClose steps={FIRST_FUND_METHOD_STEPS} stage="funding-method" autoStart={resume?.vaultId === "btc" && readWalletJourney() === "deposit"} blocked={transferring || incomingBusy || waiting}>

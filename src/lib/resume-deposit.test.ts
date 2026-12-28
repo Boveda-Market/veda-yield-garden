@@ -60,10 +60,10 @@ describe("resume after topping up", () => {
     expect(fitResumeAmount("", 30_000_000n)).toBe("30");
     expect(fitResumeAmount("", 9_000_000_000n)).toBe("5000");
   });
-  it("remembers the Doble o Nada play (coin, duration, side, amount) for 30 minutes", () => {
+  it("remembers the Doble o Nada funding return (coin, duration, side, amount) for 24 hours", () => {
     const s = memory(); saveResumePlay({ market: "BTC", window: "5m", side: "down", amount: "5", baseline: "0" }, s, 0);
-    expect(peekResumePlay(s, 60_000)).toMatchObject({ market: "BTC", window: "5m", side: "down", amount: "5" });
-    expect(peekResumePlay(s, 30 * 60_000 + 1)).toBeNull();
+    expect(peekResumePlay(s, 23 * 60 * 60_000)).toMatchObject({ market: "BTC", window: "5m", side: "down", amount: "5" });
+    expect(peekResumePlay(s, 24 * 60 * 60_000 + 1)).toBeNull();
     saveResumePlay({ market: "BTC", window: "5m", side: "up", amount: "5" }, s, 0);
     clearResumePlay(s);
     expect(s.has(RESUME_PLAY_KEY)).toBe(false);
