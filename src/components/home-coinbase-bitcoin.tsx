@@ -15,6 +15,8 @@ import { BootSplash } from "@/components/boot-splash";
 import { isHeroReview } from "@/lib/hero-variants";
 import homeTime from "@/assets/bitcoin/bitcoin-home-time.webp.asset.json";
 
+const LOVABLE_AFFILIATE_URL = "https://lovable.dev/invite/H2LS4BK";
+
 /** Main homepage only: a device that has already signed in gets quick access. Campaign pages remain public. */
 export function MainBitcoinHome() {
   const { t } = useI18n();
@@ -96,7 +98,14 @@ export function CoinbaseBitcoinHome() {
   const action = <Button asChild className={firstVault ? "sofia-fab min-h-12 h-auto w-full whitespace-normal py-3 text-sofia-foreground sm:w-auto sm:max-w-md" : "h-12 w-full bg-hot text-hot-surface hover:bg-hot-2 sm:w-auto sm:min-w-64"}><Link to="/wallet" onClick={openApp}>{firstVault && <Headset size={20} className="shrink-0" aria-hidden />}<span>{firstVault ? (lang === "en" ? "Tap to open your first vault from $20" : "Oprime para abrir tu primera bóveda desde $20") : c.cta}</span><ArrowRight size={18} className="shrink-0" aria-hidden /></Link></Button>;
   const icons = [Repeat2, Clock3, ShieldCheck];
   return <div className="vault-btc min-h-screen bg-background text-foreground">
-    <header className="mx-auto flex max-w-6xl items-center px-5 pb-3 pt-14 sm:px-8 sm:pb-6 sm:pt-16"><OriginHomeLink aria-label="Bóveda Market"><BrandLogo size="sm" /></OriginHomeLink></header>
+    <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 pb-3 pt-14 sm:px-8 sm:pb-6 sm:pt-16">
+      <OriginHomeLink aria-label="Bóveda Market"><BrandLogo size="sm" /></OriginHomeLink>
+      <a href={LOVABLE_AFFILIATE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-hot/50 hover:text-foreground">
+        <span>Built with:</span>
+        <img src="/brands/lovable.svg" alt="" width={16} height={16} className="h-4 w-4 shrink-0" />
+        <span className="font-semibold text-foreground">Lovable</span>
+      </a>
+    </header>
     <main className="mx-auto max-w-6xl px-5 sm:px-8">
       <section className="grid items-center gap-7 pb-10 pt-3 sm:gap-10 sm:py-14 lg:grid-cols-[1.15fr_1fr]" aria-labelledby="cb-title">
         <div>
