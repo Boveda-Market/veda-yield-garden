@@ -5,7 +5,7 @@ export async function readBtcContext(): Promise<BtcContext | null> {
   try {
     const now = Date.now();
     const end = Math.floor(now / 60_000) * 60;
-    const qs = new URLSearchParams({ granularity: "60", start: new Date((end - 20 * 60) * 1000).toISOString(), end: new Date(end * 1000).toISOString() });
+    const qs = new URLSearchParams({ granularity: "60", start: new Date((end - 65 * 60) * 1000).toISOString(), end: new Date(end * 1000).toISOString() });
     const res = await fetch(`https://api.exchange.coinbase.com/products/BTC-USD/candles?${qs}`, {
       headers: { accept: "application/json", "User-Agent": "BovedaMarket/1.0" }, signal: AbortSignal.timeout(2000),
     });
