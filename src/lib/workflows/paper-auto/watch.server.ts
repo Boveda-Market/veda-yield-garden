@@ -1,6 +1,8 @@
 import { PAPER_AUTO, paperAutoBudget, paperAutoTick, type PaperBudgetTotals } from "@/lib/predict-paper-auto";
 import type { PaperPlay } from "@/lib/predict-paper";
 import { observeRounds, type RoundLog } from "@/lib/predict-round-log";
+import { observeBtcContext, type BtcContext } from "@/lib/predict-btc-context";
+import { readBtcContext } from "@/lib/predict-btc-context.server";
 
 const WATCH_MS = 55_000, GIVE_UP_MS = 3_600_000;
 /** One run covers about 14 of the 15 minutes between starts, so it has ended before the next start (an open run skips it). */
@@ -31,12 +33,18 @@ export async function watchPaperAuto(until: number): Promise<{ accounts: number;
   const recording = (data ?? []).some((r) => r.enabled);
   if (!accounts.length && !recording) return { accounts: 0, opened, closed, recording };
   const logs = new Map<string, RoundLog>();
+  const contexts = new Map<string, BtcContext>();
+  const reference = recording ? await readBtcContext() : null;
   // Best effort: a failed write only loses this block's samples and never affects the plays.
   const flushLogs = async () => {
-    for (const l of logs.values()) await db.rpc("predict_round_log_append", {
-      p_market: l.marketId, p_event: l.eventId, p_asset: l.asset, p_window: l.window,
-      p_open: new Date(l.openTime * 1000).toISOString(), p_close: new Date(l.closeTime * 1000).toISOString(), p_volume: l.volume, p_points: l.points,
-    }).then(() => undefined, () => undefined);
+    for (const l of logs.values()) {
+      const { error: logError } = await db.rpc("predict_round_log_append", {
+        p_market: l.marketId, p_event: l.eventId, p_asset: l.asset, p_window: l.window,
+        p_open: new Date(l.openTime * 1000).toISOString(), p_close: new Date(l.closeTime * 1000).toISOString(), p_volume: l.volume, p_points: l.points,
+      }).then((result) => result, () => ({ error: true }));
+      const context = contexts.get(l.marketId);
+      if (!logError && context) await db.rpc("predict_round_btc_append", { p_market: l.marketId, p_context: [context] }).then(() => undefined, () => undefined);
+    }
   };
   const store = async (a: Account) => {
     // Only the tracked plays are written: the switch, the budget and the reset dates belong to the account's own requests.
@@ -72,7 +80,10 @@ export async function watchPaperAuto(until: number): Promise<{ accounts: number;
   for (;;) {
     const rounds = await listRounds().catch(() => null);
     const now = Date.now();
-    if (recording && rounds) observeRounds(logs, rounds, now);
+    if (recording && rounds) {
+      observeRounds(logs, rounds, now);
+      observeBtcContext(contexts, rounds, reference, now);
+    }
     for (const a of accounts) {
       const before = a.plays.length;
       const tick = paperAutoTick(a.plays, rounds, now, a.enabled && !a.alerted, budgetOf(a)?.availableMicro ?? 0n);

@@ -1,0 +1,45 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { BtcContext } from "@/lib/predict-btc-context";
+import type { LiveRound } from "@/lib/predict";
+const mocks = vi.hoisted(() => ({ rpc: vi.fn(), from: vi.fn(), reference: vi.fn(), rounds: vi.fn(), write: vi.fn() }));
+vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: mocks.rpc, from: mocks.from } }));
+vi.mock("@/lib/predict.server", () => ({ listRounds: mocks.rounds }));
+vi.mock("@/lib/predict-paper.server", () => ({ writePaperRow: mocks.write }));
+vi.mock("@/lib/predict-btc-context.server", () => ({ readBtcContext: mocks.reference }));
+import { watchPaperAuto } from "./watch.server";
+
+const reference: BtcContext = { observedAt: 1200, candleCloseAt: 1200, priceUsd: 10000, change5Pct: 0, change15Pct: 0, range15Pct: 0, efficiency15: 0, regime: "lateral", source: "coinbase-btc-usd", classifier: "btc-regime-v1" };
+const round: LiveRound = { marketId: "round", downMarketId: "down", eventId: "event", asset: "BTC", window: "15m", openTime: 1000, closeTime: 1900, upPrice: 0.35, downPrice: 0.65, volume: 0 };
+const setAccounts = (rows: unknown[]) => mocks.from.mockReturnValue({ select: () => ({ order: () => ({ limit: async () => ({ data: rows, error: null }) }) }) });
+beforeEach(() => {
+  vi.spyOn(Date, "now").mockReturnValue(1_200_000);
+  vi.clearAllMocks();
+  // An exhausted account continues recording, but must not open anything or alter budget.
+  setAccounts([{ privy_user_id: "test", wallet: "test", enabled: true, budget_alerted_at: "already", budget_micro: 0, budget_reset_at: "2026-12-28", open_plays: [] }]);
+  mocks.rpc.mockResolvedValue({ data: null, error: null });
+  mocks.reference.mockResolvedValue(reference);
+  mocks.rounds.mockResolvedValue([round]);
+});
+afterEach(() => vi.restoreAllMocks());
+describe("silent Bitcoin context in automatic watch", () => {
+  it("stores odds and context with exhausted budget and opens no play", async () => {
+    expect(await watchPaperAuto(0)).toMatchObject({ accounts: 0, opened: 0, closed: 0, recording: true });
+    expect(mocks.reference).toHaveBeenCalledTimes(1);
+    expect(mocks.rpc).toHaveBeenCalledWith("predict_round_log_append", expect.objectContaining({ p_market: "round" }));
+    expect(mocks.rpc).toHaveBeenCalledWith("predict_round_btc_append", { p_market: "round", p_context: [reference] });
+    expect(mocks.write).not.toHaveBeenCalled();
+    expect(mocks.from).toHaveBeenCalledTimes(1);
+  });
+  it("still stores odds when the reference is unavailable", async () => {
+    mocks.reference.mockResolvedValue(null);
+    await watchPaperAuto(0);
+    expect(mocks.rpc).toHaveBeenCalledTimes(1);
+    expect(mocks.rpc).toHaveBeenCalledWith("predict_round_log_append", expect.anything());
+  });
+  it("does not request any Bitcoin reference when automatic recording is off", async () => {
+    setAccounts([]);
+    expect(await watchPaperAuto(0)).toMatchObject({ recording: false, opened: 0 });
+    expect(mocks.reference).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+});

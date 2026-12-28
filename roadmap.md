@@ -1,3 +1,8 @@
+## Contexto de movimiento BTC para análisis
+- [x] Referencia privada de BTC por bloque, minutos completos, cambios 5/15 min, rango y dirección provisional; entradas y presupuesto intactos.
+- [x] 42 pruebas aprobadas; referencia real BTC comprobada, guardado sin duplicados en transacción deshecha, acceso privado verificado, compilación correcta y revisión independiente sin hallazgos.
+- [ ] Activación: espera publicación (15 min, 96 arranques al día).
+
 ## Registro de comportamiento de rondas
 - [x] Guardar el recorrido Sube/Baja de BTC 5 min, 15 min y 4 h sin abrir jugadas; reglas v13 y presupuesto intactos; versión publicada v13 conservada.
 - [ ] Activación: espera publicación (mismos arranques cada 15 min, 96 al día).

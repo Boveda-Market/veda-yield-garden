@@ -1005,6 +1005,7 @@ export type Database = {
       predict_round_logs: {
         Row: {
           asset: string
+          btc_context: NonNullable<Json>
           close_at: string
           created_at: string
           event_id: string
@@ -1019,6 +1020,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           asset: string
+          btc_context?: NonNullable<Json>
           close_at: string
           created_at?: string
           event_id: string
@@ -1032,6 +1034,7 @@ export type Database = {
         }
         Update: {
           asset?: string
+          btc_context?: NonNullable<Json>
           close_at?: string
           created_at?: string
           event_id?: string
@@ -1504,6 +1507,10 @@ export type Database = {
           times: number
           total_micro: number
         }[]
+      }
+      predict_round_btc_append: {
+        Args: { p_context: Json; p_market: string }
+        Returns: undefined
       }
       predict_round_log_append: {
         Args: {

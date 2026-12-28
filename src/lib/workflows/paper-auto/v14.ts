@@ -1,22 +1,22 @@
 import { createWorkflow } from "@lovable.dev/workflows-sdk";
 import { z } from "zod";
-import { startPaperAutoWatch, watchPaperAuto } from "./watch-v12.server";
+import { startPaperAutoWatch, watchPaperAuto } from "./watch-v14.server";
 
 const result = z.object({ accounts: z.number(), blocks: z.number() });
 
-export const paperAutoV12 = createWorkflow({
-  id: "paper-auto", version: "v12",
+export const paperAutoV14 = createWorkflow({
+  id: "paper-auto", version: "v14",
   description: "Abre y vigila las pruebas sin dinero automáticas de Doble o Nada con la app cerrada, para reunir datos de la estrategia.",
   output: result,
 }).handler(async (ctx) => {
   const first = await ctx.step("watch-1", () => startPaperAutoWatch(), {
     timeout: 90000,
     retry: { maxAttempts: 4, backoff: "fixed", baseMs: 10000 },
-    meta: { title: "Vigilar Bitcoin", description: `Vigila durante cerca de un minuto las rondas reales de Bitcoin de 5 y 15 minutos y de 4 horas, leyendo los porcentajes cada 10 segundos.
+    meta: { title: "Vigilar Bitcoin", description: `Vigila durante cerca de un minuto las rondas reales de Bitcoin de 5 y 15 minutos y de 4 horas, leyendo los porcentajes cada 5 segundos.
 - Solo actúa para la cuenta de prueba que encendió «Automático» en Prueba sin dinero.
 - Abre una prueba ficticia de $5, en el lado que va perdiendo; una por ronda de 15 minutos y hasta tres por ronda de 4 horas.
 - Rondas de 5 minutos: en pausa, no abre pruebas nuevas; las que ya estaban abiertas terminan con sus reglas.
-- Rondas de 15 minutos: entra entre 28% y 35% cuando quedan entre 4 y 12 minutos. Desde +70% de ganancia activa un piso que retiene el 80% de la mayor ganancia observada; sin meta fija ni límite de pérdida. Cierra al cruzar el piso con el valor observado, nunca garantizado; no vende en el último minuto. Una entrada por ronda, sin reentradas.
+- Rondas de 15 minutos: entra entre 33% y 36% cuando quedan entre 4 y 12 minutos. Desde +60% de ganancia activa un piso que retiene el 80% de la mayor ganancia observada; sin meta fija ni límite de pérdida. Cierra al cruzar el piso con el valor observado, nunca garantizado; no vende en el último minuto. Una entrada por ronda, sin reentradas.
 - Al terminar una ronda de 15 minutos, estima el resultado con la última lectura: si el lado iba por encima de 50% cuenta $1 por contrato; si no, $0.
 - Rondas de 4 horas: prueba provisional entre 28% y 35% con 1 h 4 min a 3 h 12 min restantes; al alcanzar +20% fija el piso en +10% y desde +40% protege el 80% de la mayor ganancia, con límite −35%.
 - En 4 horas, reentra solo tras cierre con ganancia neta protegida, al lado opuesto y después de 60 segundos; tras pérdida no reentra.
@@ -24,6 +24,7 @@ export const paperAutoV12 = createWorkflow({
 - Las pruebas ya abiertas conservan sus reglas; cierra con el valor observado y guarda la prueba para análisis.
 - Si el presupuesto simulado se agota, pausa las entradas y envía un único aviso por Telegram.
 - En 4 horas, pausa cierres anticipados durante los últimos 2 minutos y mantiene el seguimiento entre arranques.
+- Mientras el modo automático esté encendido, guarda en silencio el recorrido de los porcentajes de Sube y Baja de cada ronda de Bitcoin de 5 y 15 minutos y de 4 horas, sin abrir jugadas, para analizar su comportamiento; sigue guardando aunque el presupuesto simulado se agote.
 - Nunca firma, cotiza ni mueve dinero real.
 - Si nadie tiene el modo automático encendido ni pruebas abiertas, termina de inmediato.
 - Si falla, lo intenta de nuevo hasta 3 veces más, con 10 segundos de espera.` },
@@ -34,6 +35,7 @@ export const paperAutoV12 = createWorkflow({
     meta: { title: "Seguir vigilando", description: `Repite la misma vigilancia de las rondas de Bitcoin de 5 y 15 minutos y de 4 horas durante el minuto siguiente, con las mismas reglas y sin dinero real.
 - Se repite hasta cubrir unos 14 minutos desde el arranque; el siguiente arranque continúa el seguimiento.
 - Solo ocurre si hay una cuenta con el modo automático encendido o con pruebas abiertas.
+- Añade las lecturas nuevas al registro de comportamiento de cada ronda.
 - Si falla, lo intenta de nuevo hasta 3 veces más, con 10 segundos de espera.`, group: { id: "watch-blocks", label: "Seguir vigilando" } },
   });
   return { accounts: first.accounts, blocks: first.blocks.length + 1 };

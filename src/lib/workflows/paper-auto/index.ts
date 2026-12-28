@@ -1,16 +1,16 @@
 import { createWorkflow } from "@lovable.dev/workflows-sdk";
 import { z } from "zod";
 import { startPaperAutoWatch, watchPaperAuto } from "./watch.server";
-import { paperAutoV12 } from "./v12";
+import { paperAutoV14 } from "./v14";
 import { paperAutoV13 } from "./v13";
 
 const result = z.object({ accounts: z.number(), blocks: z.number() });
 
 export const paperAuto = createWorkflow({
-  id: "paper-auto", version: "v14",
+  id: "paper-auto", version: "v15",
   description: "Abre y vigila las pruebas sin dinero automáticas de Doble o Nada con la app cerrada, para reunir datos de la estrategia.",
   output: result,
-}).previousVersions([paperAutoV13, paperAutoV12]).handler(async (ctx) => {
+}).previousVersions([paperAutoV14, paperAutoV13]).handler(async (ctx) => {
   const first = await ctx.step("watch-1", () => startPaperAutoWatch(), {
     timeout: 90000,
     retry: { maxAttempts: 4, backoff: "fixed", baseMs: 10000 },
@@ -27,6 +27,7 @@ export const paperAuto = createWorkflow({
 - Si el presupuesto simulado se agota, pausa las entradas y envía un único aviso por Telegram.
 - En 4 horas, pausa cierres anticipados durante los últimos 2 minutos y mantiene el seguimiento entre arranques.
 - Mientras el modo automático esté encendido, guarda en silencio el recorrido de los porcentajes de Sube y Baja de cada ronda de Bitcoin de 5 y 15 minutos y de 4 horas, sin abrir jugadas, para analizar su comportamiento; sigue guardando aunque el presupuesto simulado se agote.
+- Añade una referencia de precio BTC-USD de Coinbase por bloque de vigilancia usando solo minutos terminados; guarda cambios de 5 y 15 minutos, amplitud y dirección provisional lateral/subida/bajada. Estas etiquetas no cambian ninguna jugada ni el presupuesto. Si falta la referencia, continúa sin inventarla.
 - Nunca firma, cotiza ni mueve dinero real.
 - Si nadie tiene el modo automático encendido ni pruebas abiertas, termina de inmediato.
 - Si falla, lo intenta de nuevo hasta 3 veces más, con 10 segundos de espera.` },
