@@ -10,7 +10,7 @@ const usd = (micro: bigint) => `${micro < 0n ? "−" : ""}$${(Number(micro < 0n 
 
 /**
  * Watches the real rounds for about a minute for every account with the automatic test on (or with a test still
- * open), reading the odds every 10 s. Pretend plays and a pretend budget only: it never quotes, signs, sends or
+ * open), reading the odds every 5 s. Pretend plays and a pretend budget only: it never quotes, signs, sends or
  * reads a balance. Entries stop when the pretend budget runs out, with one Telegram notice per budget.
  * `until` is the run's deadline: a block watches for at most the time left, and past it makes a single pass.
  */

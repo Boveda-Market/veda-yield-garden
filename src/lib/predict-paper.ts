@@ -36,6 +36,8 @@ export type PaperPlay = {
   protection?: "swing-floor-v1" | "hold-v1" | "high-floor-v1";
   /** New automatic 15m plays only: enable the loss stop inside this remaining-time window. */
   stopLeftMs?: number;
+  /** High-floor activation fixed at entry; absent on v12 plays, which retain +70%. */
+  highFloorArmBps?: number;
   /** Observed odds as [seconds since entry, price]; keeps going after a simulated close until the round ends. */
   path?: [number, number][];
   /** Analysis copy: 1 = saved at close, 2 = saved again once the round ended. */
@@ -66,9 +68,9 @@ export function paperSwingFloor(cost: bigint, peak: bigint): bigint | null {
   return peak < cost * 14_000n / 10_000n ? cost * 11_000n / 10_000n : cost + (peak - cost) * 80n / 100n;
 }
 
-/** New 15m profile: arm at +70% gross gain, retain 80% of peak gain; no loss stop. */
-export function paperHighFloor(cost: bigint, peak: bigint): bigint | null {
-  if (peak * 100n < cost * 170n) return null;
+/** Retain 80% of peak profit after the play-specific threshold; default +70% preserves v12. */
+export function paperHighFloor(cost: bigint, peak: bigint, armBps = 17_000): bigint | null {
+  if (peak * 10_000n < cost * BigInt(armBps)) return null;
   return cost + (peak - cost) * 80n / 100n;
 }
 
@@ -121,7 +123,7 @@ export function paperStep(play: PaperPlay, price: number | null, now: number): P
   const levels = paperLevels(cost, play.takeBps);
   const highFloor = play.protection === "high-floor-v1";
   const pausedNow = play.closeTime * 1000 - now <= (highFloor ? 60_000 : play.seconds === 14_400 ? 120_000 : guardPauseMs(play.seconds));
-  const floor = highFloor ? paperHighFloor(cost, peak) : play.protection === "swing-floor-v1" ? paperSwingFloor(cost, peak) : null;
+  const floor = highFloor ? paperHighFloor(cost, peak, play.highFloorArmBps) : play.protection === "swing-floor-v1" ? paperSwingFloor(cost, peak) : null;
   const stopActive = play.stopLeftMs === undefined || play.closeTime * 1000 - now <= play.stopLeftMs;
   const action: PaperRule | null = pausedNow || play.protection === "hold-v1" ? null : highFloor ? floor !== null && value <= floor ? "trail" : null : stopActive && value <= levels.stop ? "stop" : play.protection === "swing-floor-v1" ? floor !== null && value <= floor ? "trail" : null : value >= levels.take ? "take" : null;
   const next: PaperPlay = { ...play, lastMicro: value.toString(), peakMicro: peak.toString(), watching: true };

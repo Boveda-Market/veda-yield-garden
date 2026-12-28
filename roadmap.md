@@ -1,3 +1,9 @@
+## Prueba selectiva v13
+- [x] Entrada BTC 15 min 33%–36%, 4–12 min, piso +60%/80%, $5 y una entrada; 5 min en pausa.
+- [x] Revisión cada 5 s; ejecución v12 y jugadas anteriores conservadas; presupuesto sin reiniciar.
+- [x] 33 pruebas aprobadas: reglas, compatibilidad, comisiones y tarjetas; compilación correcta.
+- [ ] Activación: espera publicación (15 min, 96 arranques al día).
+
 ## Piso alto de 15 minutos
 - [x] Nuevas pruebas: +70% de ganancia → piso del 80% del máximo, sin stop loss; 5 min en pausa, abiertas/4 h/manual intactas.
 - [x] 34 pruebas aprobadas: reglas, comisiones, tarjetas y compatibilidad con v11 publicada; compilación correcta y revisión sin hallazgos.

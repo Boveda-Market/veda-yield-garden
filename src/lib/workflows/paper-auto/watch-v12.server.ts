@@ -1,4 +1,4 @@
-import { PAPER_AUTO, paperAutoBudget, paperAutoTick, type PaperBudgetTotals } from "@/lib/predict-paper-auto-v11";
+import { PAPER_AUTO, paperAutoBudget, paperAutoTick, type PaperBudgetTotals } from "@/lib/predict-paper-auto-v12";
 import type { PaperPlay } from "@/lib/predict-paper";
 
 const WATCH_MS = 55_000, GIVE_UP_MS = 3_600_000;

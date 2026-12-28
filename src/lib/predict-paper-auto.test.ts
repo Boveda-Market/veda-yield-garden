@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { PAPER_AUTO, paperAutoBudget, paperAutoTick } from "./predict-paper-auto";
-import { paperAutoTick as paperAutoTickV11 } from "./predict-paper-auto-v11";
-import { paperSwingFloor, paperStep, type PaperPlay } from "./predict-paper";
+import { paperAutoTick as paperAutoTickV12, PAPER_AUTO as PAPER_AUTO_V12 } from "./predict-paper-auto-v12";
+import { paperSwingFloor, paperHighFloor, paperOpen, paperStep, type PaperPlay } from "./predict-paper";
 import type { LiveRound } from "./predict";
 
 const at = 1_800_000_000_000, money = 100_000_000n;
 const round = (price: number, window: LiveRound["window"] = "15m"): LiveRound => ({ marketId: "POLY-1", downMarketId: "POLY-2", eventId: "e", asset: "BTC", window, openTime: at / 1000 - 120, closeTime: at / 1000 + (window === "4h" ? 7200 : window === "15m" ? 600 : 180), upPrice: price, downPrice: 1 - price, volume: 0 });
-const fifteen = () => paperAutoTickV11([], [round(0.3)], at, true, money).plays[0]!;
+const fifteen = (): PaperPlay => ({ ...paperOpen(round(0.3), "up", 5_000_000n, at)!, profile: "hold-btc-v11", protection: "hold-v1" });
 describe("reglas de la prueba automática", () => {
   it("starts at +20% with a +10% floor and retains 80% of peak profit from +40%", () => {
     expect(paperSwingFloor(5_000_000n, 5_999_999n)).toBeNull();
@@ -70,42 +70,58 @@ describe("reglas de la prueba automática", () => {
     expect(p.stopLeftMs).toBeUndefined();
     expect(paperStep(p, 0.18, at + 10_000).done?.kind).toBe("stop");
   });
-  it("keeps the published v11 execution and already-open held plays on their original rules", () => {
-    const p = fifteen();
-    expect(p).toMatchObject({ profile: "hold-btc-v11", protection: "hold-v1" });
-    const oldTick = paperAutoTickV11([p], [round(0.6)], at + 10_000, true, money);
-    const next = paperAutoTick(JSON.parse(JSON.stringify(oldTick.plays)) as PaperPlay[], [round(0.1)], at + 20_000, true, money);
-    expect(next.plays[0]?.done).toBeUndefined();
-    expect(next.plays[0]?.shielded).toBe(false);
-    expect(next.plays).toHaveLength(1);
-  });
-  it("arms the new 15m floor at +70% gain, retains 80% of peak gain and has no stop or fixed target", () => {
-    const p = paperAutoTick([], [round(0.3125)], at, true, money).plays[0]!;
+  it("keeps published v12 executions and open plays at +70%, even after the new version loads", () => {
+    const p = paperAutoTickV12([], [round(0.3125)], at, true, money).plays[0]!;
     expect(p).toMatchObject({ profile: "high-floor-btc-v12", protection: "high-floor-v1" });
+    expect(PAPER_AUTO_V12.pollMs).toBe(10_000);
+    expect(p.highFloorArmBps).toBeUndefined();
+    const next = paperAutoTick(JSON.parse(JSON.stringify([p])) as PaperPlay[], [round(0.5)], at + 10_000, true, money);
+    expect(next.plays[0]?.shielded).toBe(false); // +60% must not arm v12
+    expect(next.plays).toHaveLength(1);
+    const armed = paperStep(next.plays[0]!, 0.53125, at + 20_000);
+    expect(armed.loggedFloorMicro).toBe("7800000");
+  });
+  it("accepts only 33%–36% with 4–12 minutes remaining, on BTC, with $5 and 5-second checks", () => {
+    expect(PAPER_AUTO.pollMs).toBe(5_000);
+    for (const price of [0.3299, 0.3601]) expect(paperAutoTick([], [round(price)], at, true, money).plays).toHaveLength(0);
+    for (const price of [0.33, 0.36]) {
+      const p = paperAutoTick([], [round(price)], at, true, money).plays[0]!;
+      expect(p.costMicro).toBe("5000000");
+      expect(p.highFloorArmBps).toBe(16_000);
+    }
+    for (const left of [239, 721]) expect(paperAutoTick([], [{ ...round(0.35), closeTime: at / 1000 + left }], at, true, money).plays).toHaveLength(0);
+    for (const left of [240, 720]) expect(paperAutoTick([], [{ ...round(0.35), closeTime: at / 1000 + left }], at, true, money).plays).toHaveLength(1);
+    expect(paperAutoTick([], [{ ...round(0.35), asset: "ETH" }], at, true, money).plays).toHaveLength(0);
+    expect(paperHighFloor(5_000_000n, 7_999_999n, 16_000)).toBeNull();
+    expect(paperHighFloor(5_000_000n, 8_000_000n, 16_000)).toBe(7_400_000n);
+  });
+  it("arms the new 15m floor at +60% gain, retains 80% of peak gain and has no stop or fixed target", () => {
+    const p = paperAutoTick([], [round(0.35)], at, true, money).plays[0]!;
+    expect(p).toMatchObject({ profile: "high-floor-btc-v13", protection: "high-floor-v1", highFloorArmBps: 16_000 });
     let next = paperStep(p, 0.1, at + 10_000); // loss never sells
     expect(next.done).toBeUndefined();
-    next = paperStep(next, 0.531249, at + 20_000); // just below +70%
+    next = paperStep(next, 0.559999, at + 20_000); // just below +60%
     expect(next.shielded).toBe(false);
-    next = paperStep(next, 0.53125, at + 30_000); // $8.50; floor $7.80
+    next = paperStep(next, 0.560001, at + 30_000); // just above $8; floor near $7.40
     expect(next.done).toBeUndefined();
-    expect(next.loggedFloorMicro).toBe("7800000");
-    expect(next.events.at(-1)).toMatchObject({ kind: "shield", floorMicro: "7800000" });
-    next = paperStep(next, 0.625, at + 40_000); // $10; floor $9
+    expect(next.loggedFloorMicro).toBe("7400011");
+    expect(next.events.at(-1)).toMatchObject({ kind: "shield", floorMicro: "7400011" });
+    next = paperStep(next, 0.7, at + 40_000); // $10; floor $9
     expect(next.done).toBeUndefined();
-    expect(next.loggedFloorMicro).toBe("9000000");
-    next = paperStep(next, 0.575, at + 50_000);
-    expect(next.loggedFloorMicro).toBe("9000000");
+    expect(next.loggedFloorMicro).toBe("8999999");
+    next = paperStep(next, 0.65, at + 50_000);
+    expect(next.loggedFloorMicro).toBe("8999999");
     expect(next.done).toBeUndefined();
-    next = paperStep(next, 0.55, at + 60_000); // crossed, freezes actual $8.80, not $9
-    expect(next.done).toMatchObject({ kind: "trail", valueMicro: "8800000" });
+    next = paperStep(next, 0.616, at + 60_000); // crossed, freezes actual $8.80, not $9
+    expect(next.done).toMatchObject({ kind: "trail", valueMicro: "8799999" });
     const tick = paperAutoTick([next], [round(0.7)], at + 120_000, true, money);
     expect(tick.plays).toHaveLength(1); // no 15m reentry
   });
   it("pauses new-profile sales in the last minute and estimates expiry if no sale occurred", () => {
-    const p = paperAutoTick([], [round(0.3125)], at, true, money).plays[0]!;
-    const high = paperStep(p, 0.625, at + 10_000);
-    expect(paperStep(high, 0.55, at + 539_999).done?.kind).toBe("trail");
-    const paused = paperStep(high, 0.55, at + 540_000);
+    const p = paperAutoTick([], [round(0.35)], at, true, money).plays[0]!;
+    const high = paperStep(p, 0.7, at + 10_000);
+    expect(paperStep(high, 0.616, at + 539_999).done?.kind).toBe("trail");
+    const paused = paperStep(high, 0.616, at + 540_000);
     expect(paused.done).toBeUndefined();
     expect(paused.paused).toBe(true);
     expect(paperStep(paused, null, at + 600_000).done).toMatchObject({ kind: "ended", valueMicro: p.contractsMicro });

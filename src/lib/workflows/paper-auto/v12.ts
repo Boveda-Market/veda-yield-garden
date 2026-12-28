@@ -1,11 +1,11 @@
 import { createWorkflow } from "@lovable.dev/workflows-sdk";
 import { z } from "zod";
-import { startPaperAutoWatch, watchPaperAuto } from "./watch-v11.server";
+import { startPaperAutoWatch, watchPaperAuto } from "./watch-v12.server";
 
 const result = z.object({ accounts: z.number(), blocks: z.number() });
 
-export const paperAutoV11 = createWorkflow({
-  id: "paper-auto", version: "v11",
+export const paperAutoV12 = createWorkflow({
+  id: "paper-auto", version: "v12",
   description: "Abre y vigila las pruebas sin dinero automáticas de Doble o Nada con la app cerrada, para reunir datos de la estrategia.",
   output: result,
 }).handler(async (ctx) => {
@@ -16,7 +16,7 @@ export const paperAutoV11 = createWorkflow({
 - Solo actúa para la cuenta de prueba que encendió «Automático» en Prueba sin dinero.
 - Abre una prueba ficticia de $5, en el lado que va perdiendo; una por ronda de 15 minutos y hasta tres por ronda de 4 horas.
 - Rondas de 5 minutos: en pausa, no abre pruebas nuevas; las que ya estaban abiertas terminan con sus reglas.
-- Rondas de 15 minutos: entra entre 28% y 35% cuando quedan entre 4 y 12 minutos y la deja correr hasta el cierre, sin ventas: sin meta, sin piso y sin límite de pérdida.
+- Rondas de 15 minutos: entra entre 28% y 35% cuando quedan entre 4 y 12 minutos. Desde +70% de ganancia activa un piso que retiene el 80% de la mayor ganancia observada; sin meta fija ni límite de pérdida. Cierra al cruzar el piso con el valor observado, nunca garantizado; no vende en el último minuto. Una entrada por ronda, sin reentradas.
 - Al terminar una ronda de 15 minutos, estima el resultado con la última lectura: si el lado iba por encima de 50% cuenta $1 por contrato; si no, $0.
 - Rondas de 4 horas: prueba provisional entre 28% y 35% con 1 h 4 min a 3 h 12 min restantes; al alcanzar +20% fija el piso en +10% y desde +40% protege el 80% de la mayor ganancia, con límite −35%.
 - En 4 horas, reentra solo tras cierre con ganancia neta protegida, al lado opuesto y después de 60 segundos; tras pérdida no reentra.
