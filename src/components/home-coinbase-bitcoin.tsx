@@ -35,7 +35,7 @@ const COPY = {
     label: "PARA QUIENES ELIGEN cbBTC", title: "Tu Bitcoin de Coinbase puede hacer más.", emphasis: "Ponlo a ganar intereses.",
     intro: "Activa una bóveda inteligente con cbBTC. Tus intereses se reinvierten y el piloto automático hace los ajustes por ti, sin vigilar gráficas.",
     start: "Desde $20 · Acceso con email o Google", cta: "Abrir Bóveda Market", learn: "Descubre cómo funciona",
-    illustration: "Cómo funciona · No es una cotización", reserve: "Tu reserva", earnings: "Genera intereses", reinvest: "Se reinvierten", cycle: "Interés compuesto automático", cycleBody: "Lo que genera tu bóveda vuelve a trabajar en ella.",
+    illustration: "Todo en una sola app · No es una cotización", reserve: "Abres tu reserva desde la app", earnings: "Genera intereses en automático", reinvest: "Se reinvierten solos, sin salir de aquí", cycle: "Interés compuesto automático", cycleBody: "Sin varias plataformas ni pasos manuales: lo sigues todo en Bóveda Market.",
     problemLabel: "TU TIEMPO TAMBIÉN VALE", problem: "Tener Bitcoin es una cosa. Gestionarlo todo el día es otra.",
     quiet: "Dejarlo quieto", quietBody: "Puedes beneficiarte si cambia su precio, pero mantener cbBTC por sí solo no genera intereses.", manual: "Hacerlo a mano", manualBody: "Vigilar el mercado, hacer ajustes y reinvertir tus intereses requiere tiempo.", solution: "Con Bóveda Market", solutionBody: "Tú abres tu bóveda. El piloto automático se ocupa de los ajustes que autorizas.",
     benefitLabel: "MENOS PANTALLAS. MÁS TIEMPO PARA TI.", benefit: "Tu reserva trabaja. Tú sigues con tu día.",
@@ -61,7 +61,7 @@ const COPY = {
     label: "FOR PEOPLE WHO CHOOSE cbBTC", title: "Your Coinbase Bitcoin can do more.", emphasis: "Put it to work earning interest.",
     intro: "Open a smart vault with cbBTC. Your interest is reinvested and Autopilot handles adjustments for you, without watching charts.",
     start: "From $20 · Sign in with email or Google", cta: "Open Boveda Market", learn: "Discover how it works",
-    illustration: "How it works · Not a quote", reserve: "Your reserve", earnings: "Earns interest", reinvest: "Reinvested", cycle: "Automatic compound interest", cycleBody: "What your vault earns goes back to work in it.",
+    illustration: "All in one app · Not a quote", reserve: "Open your reserve from the app", earnings: "Earns interest automatically", reinvest: "Reinvests on its own, right here", cycle: "Automatic compound interest", cycleBody: "No multiple platforms or manual steps: track everything in Bóveda Market.",
     problemLabel: "YOUR TIME MATTERS TOO", problem: "Holding Bitcoin is one thing. Managing it all day is another.",
     quiet: "Leaving it idle", quietBody: "You may benefit from price changes, but holding cbBTC alone does not earn interest.", manual: "Doing it manually", manualBody: "Watching the market, making adjustments and reinvesting interest takes time.", solution: "With Bóveda Market", solutionBody: "You open your vault. Autopilot takes care of the adjustments you authorize.",
     benefitLabel: "LESS SCREEN TIME. MORE TIME FOR YOU.", benefit: "Your reserve works. You get on with your day.",
@@ -111,7 +111,17 @@ export function CoinbaseBitcoinHome() {
           <p className="text-[10px] font-semibold uppercase tracking-widest text-hot-muted">{c.illustration}</p>
           <div className="my-6 flex items-center gap-4"><img src="/tokens/btc.svg" alt="Bitcoin" width={64} height={64} className="h-16 w-16" /><div><p className="font-display text-2xl font-bold">{lang === "en" ? "Coinbase Bitcoin" : "Bitcoin de Coinbase"}</p><p className="text-sm text-hot-muted">cbBTC + USDC</p></div></div>
           <ol className="space-y-2">{[c.reserve, c.earnings, c.reinvest].map((label, i) => <li key={label} className="flex items-center gap-3 rounded-2xl border border-hot/20 bg-hot-surface/60 px-4 py-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-hot/15 text-xs font-bold text-hot">{i + 1}</span><span className="text-sm font-semibold">{label}</span>{i === 2 && <Repeat2 size={18} className="ml-auto text-hot" aria-hidden />}</li>)}</ol>
-          <div className="mt-5 border-t border-hot/20 pt-4"><p className="flex items-center gap-2 text-sm font-bold text-hot"><Repeat2 size={18} aria-hidden />{c.cycle}</p><p className="mt-1 text-xs leading-5 text-hot-muted">{c.cycleBody}</p></div>
+          <div className="mt-5 border-t border-hot/20 pt-4">
+            <p className="flex items-center gap-2 text-sm font-bold text-hot"><Repeat2 size={18} aria-hidden />{c.cycle}</p>
+            <p className="mt-1 text-xs leading-5 text-hot-muted">{c.cycleBody}</p>
+            <p className="mt-3 border-t border-hot/15 pt-3 text-[11px] leading-[1.45] text-hot-muted">
+              {lang === "en" ? <>
+                Bóveda Market is a decentralized app that automates creating and tracking a liquidity pool on Meteora. The safest way to use Bóveda Market is through Google, though if you already have a wallet you can use it in advanced mode by securely linking your keys via Privy. All data and receipts are public on the Solana network and can be viewed and analyzed on Solscan. Opening vaults may take a few moments depending on network conditions. For security, we recommend using Coinbase to add or withdraw funds. The $20 amount is suggested: you can open with less, though we do not recommend it. Access to your account stays protected as long as you do not share your private keys. Bóveda Market does not custody or take responsibility for your funds. You may see less value due to <Link to="/en/blog/defi-safety-impermanent-loss-wallet-keys" className="text-hot-foreground/90 underline underline-offset-2 hover:text-hot">impermanent loss</Link>. By entering, you accept the <Link to="/en/terms" className="text-hot-foreground/90 underline underline-offset-2 hover:text-hot">terms and conditions</Link>. Not financial advice.
+              </> : <>
+                Bóveda Market es una aplicación descentralizada que automatiza la creación y el seguimiento de una piscina de liquidez en Meteora. La forma más segura de utilizar Bóveda Market es a través de Google, pero si ya tienes billetera, puedes usarla en modo avanzado añadiendo tus llaves de forma segura a través de Privy. Todos los datos y recibos son públicos en la red Solana y se pueden ver y analizar en Solscan. La apertura de bóvedas puede tardar unos momentos según la red. Por seguridad, recomendamos usar Coinbase para añadir o retirar fondos. El monto de $20 es sugerido: puedes abrir con menos, aunque no lo recomendamos. El acceso a tu cuenta permanece protegido mientras no compartas tus llaves privadas. Bóveda Market no custodia ni es responsable de tus fondos. Puede haber menos valor por <Link to="/blog/seguridad-defi-perdida-impermanente-llaves" className="text-hot-foreground/90 underline underline-offset-2 hover:text-hot">pérdida impermanente (<em>impermanent loss</em>)</Link>. Al entrar aceptas los <Link to="/terminos" className="text-hot-foreground/90 underline underline-offset-2 hover:text-hot">términos y condiciones</Link>. No es consejo financiero.
+              </>}
+            </p>
+          </div>
         </div>
       </section>
       <section id="como-funciona" className="scroll-mt-16 border-t border-border py-10 sm:py-16" aria-labelledby="cb-problem">
