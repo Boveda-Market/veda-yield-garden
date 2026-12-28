@@ -33,7 +33,7 @@ export type PaperPlay = {
   takeBps?: number; profile?: string;
   /** New automatic profile only; absent on manual and previously opened tests. */
   /** "hold-v1": never sold; at the round's end it is settled from the last observed odds (above 50% pays $1 a contract, else $0). */
-  protection?: "swing-floor-v1" | "hold-v1";
+  protection?: "swing-floor-v1" | "hold-v1" | "high-floor-v1";
   /** New automatic 15m plays only: enable the loss stop inside this remaining-time window. */
   stopLeftMs?: number;
   /** Observed odds as [seconds since entry, price]; keeps going after a simulated close until the round ends. */
@@ -64,6 +64,12 @@ export const paperValue = (contractsMicro: bigint, price: number) => contractsMi
 export function paperSwingFloor(cost: bigint, peak: bigint): bigint | null {
   if (peak < cost * 12_000n / 10_000n) return null;
   return peak < cost * 14_000n / 10_000n ? cost * 11_000n / 10_000n : cost + (peak - cost) * 80n / 100n;
+}
+
+/** New 15m profile: arm at +70% gross gain, retain 80% of peak gain; no loss stop. */
+export function paperHighFloor(cost: bigint, peak: bigint): bigint | null {
+  if (peak * 100n < cost * 170n) return null;
+  return cost + (peak - cost) * 80n / 100n;
 }
 
 export function paperOpen(round: LiveRound, side: PredictSide, costMicro: bigint, now: number, options?: { automatic: boolean }): PaperPlay | null {
@@ -104,7 +110,7 @@ export function paperStep(play: PaperPlay, price: number | null, now: number): P
   if (now >= play.closeTime * 1000) {
     const seen = BigInt(play.lastMicro), contracts = BigInt(play.contractsMicro);
     // A held play is an estimate of the settlement, not an observed sale: the side last seen above 50% is taken as the winner.
-    const last = play.protection === "hold-v1" ? seen * 2n >= contracts ? contracts : 0n : seen;
+    const last = play.protection === "hold-v1" || play.protection === "high-floor-v1" ? seen * 2n >= contracts ? contracts : 0n : seen;
     add("ended", last, prevPeak, null);
     return finish({ ...play, done: { kind: "ended", valueMicro: last.toString(), at: now } });
   }
@@ -113,10 +119,11 @@ export function paperStep(play: PaperPlay, price: number | null, now: number): P
   // Manual/legacy profiles retain fixed targets; only new automatic plays opt into the two-step floor.
   const peak = value > prevPeak ? value : prevPeak;
   const levels = paperLevels(cost, play.takeBps);
-  const pausedNow = play.closeTime * 1000 - now <= (play.seconds === 14_400 ? 120_000 : guardPauseMs(play.seconds));
-  const floor = play.protection === "swing-floor-v1" ? paperSwingFloor(cost, peak) : null;
+  const highFloor = play.protection === "high-floor-v1";
+  const pausedNow = play.closeTime * 1000 - now <= (highFloor ? 60_000 : play.seconds === 14_400 ? 120_000 : guardPauseMs(play.seconds));
+  const floor = highFloor ? paperHighFloor(cost, peak) : play.protection === "swing-floor-v1" ? paperSwingFloor(cost, peak) : null;
   const stopActive = play.stopLeftMs === undefined || play.closeTime * 1000 - now <= play.stopLeftMs;
-  const action: PaperRule | null = pausedNow || play.protection === "hold-v1" ? null : stopActive && value <= levels.stop ? "stop" : play.protection === "swing-floor-v1" ? floor !== null && value <= floor ? "trail" : null : value >= levels.take ? "take" : null;
+  const action: PaperRule | null = pausedNow || play.protection === "hold-v1" ? null : highFloor ? floor !== null && value <= floor ? "trail" : null : stopActive && value <= levels.stop ? "stop" : play.protection === "swing-floor-v1" ? floor !== null && value <= floor ? "trail" : null : value >= levels.take ? "take" : null;
   const next: PaperPlay = { ...play, lastMicro: value.toString(), peakMicro: peak.toString(), watching: true };
   if (floor !== null) {
     next.shielded = true;

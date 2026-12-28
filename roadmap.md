@@ -1,3 +1,8 @@
+## Piso alto de 15 minutos
+- [x] Nuevas pruebas: +70% de ganancia → piso del 80% del máximo, sin stop loss; 5 min en pausa, abiertas/4 h/manual intactas.
+- [x] 34 pruebas aprobadas: reglas, comisiones, tarjetas y compatibilidad con v11 publicada; compilación correcta y revisión sin hallazgos.
+- [ ] Activación: espera publicación.
+
 ## 15 min sin ventas y 5 min en pausa
 - [x] Nuevas pruebas BTC 15 min: hasta el cierre sin ventas, una por ronda; 5 min en pausa; $5 fijos; 4 h y pruebas abiertas intactas.
 - [x] Versión publicada v10 conservada para su ejecución abierta.
