@@ -2,14 +2,15 @@ import { createWorkflow } from "@lovable.dev/workflows-sdk";
 import { z } from "zod";
 import { startPaperAutoWatch, watchPaperAuto } from "./watch.server";
 import { paperAutoV12 } from "./v12";
+import { paperAutoV13 } from "./v13";
 
 const result = z.object({ accounts: z.number(), blocks: z.number() });
 
 export const paperAuto = createWorkflow({
-  id: "paper-auto", version: "v13",
+  id: "paper-auto", version: "v14",
   description: "Abre y vigila las pruebas sin dinero automáticas de Doble o Nada con la app cerrada, para reunir datos de la estrategia.",
   output: result,
-}).previousVersions([paperAutoV12]).handler(async (ctx) => {
+}).previousVersions([paperAutoV13, paperAutoV12]).handler(async (ctx) => {
   const first = await ctx.step("watch-1", () => startPaperAutoWatch(), {
     timeout: 90000,
     retry: { maxAttempts: 4, backoff: "fixed", baseMs: 10000 },
@@ -25,6 +26,7 @@ export const paperAuto = createWorkflow({
 - Las pruebas ya abiertas conservan sus reglas; cierra con el valor observado y guarda la prueba para análisis.
 - Si el presupuesto simulado se agota, pausa las entradas y envía un único aviso por Telegram.
 - En 4 horas, pausa cierres anticipados durante los últimos 2 minutos y mantiene el seguimiento entre arranques.
+- Mientras el modo automático esté encendido, guarda en silencio el recorrido de los porcentajes de Sube y Baja de cada ronda de Bitcoin de 5 y 15 minutos y de 4 horas, sin abrir jugadas, para analizar su comportamiento; sigue guardando aunque el presupuesto simulado se agote.
 - Nunca firma, cotiza ni mueve dinero real.
 - Si nadie tiene el modo automático encendido ni pruebas abiertas, termina de inmediato.
 - Si falla, lo intenta de nuevo hasta 3 veces más, con 10 segundos de espera.` },
@@ -35,6 +37,7 @@ export const paperAuto = createWorkflow({
     meta: { title: "Seguir vigilando", description: `Repite la misma vigilancia de las rondas de Bitcoin de 5 y 15 minutos y de 4 horas durante el minuto siguiente, con las mismas reglas y sin dinero real.
 - Se repite hasta cubrir unos 14 minutos desde el arranque; el siguiente arranque continúa el seguimiento.
 - Solo ocurre si hay una cuenta con el modo automático encendido o con pruebas abiertas.
+- Añade las lecturas nuevas al registro de comportamiento de cada ronda.
 - Si falla, lo intenta de nuevo hasta 3 veces más, con 10 segundos de espera.`, group: { id: "watch-blocks", label: "Seguir vigilando" } },
   });
   return { accounts: first.accounts, blocks: first.blocks.length + 1 };

@@ -1002,6 +1002,49 @@ export type Database = {
         }
         Relationships: []
       }
+      predict_round_logs: {
+        Row: {
+          asset: string
+          close_at: string
+          created_at: string
+          event_id: string
+          last_t: number
+          market_id: string
+          open_at: string
+          points: NonNullable<Json>
+          round_window: string
+          updated_at: string
+          volume: number
+        }
+        ComputedFields: never
+        Insert: {
+          asset: string
+          close_at: string
+          created_at?: string
+          event_id: string
+          last_t?: number
+          market_id: string
+          open_at: string
+          points?: NonNullable<Json>
+          round_window: string
+          updated_at?: string
+          volume?: number
+        }
+        Update: {
+          asset?: string
+          close_at?: string
+          created_at?: string
+          event_id?: string
+          last_t?: number
+          market_id?: string
+          open_at?: string
+          points?: NonNullable<Json>
+          round_window?: string
+          updated_at?: string
+          volume?: number
+        }
+        Relationships: []
+      }
       referrals: {
         Row: {
           affiliate_privy_id: string
@@ -1461,6 +1504,19 @@ export type Database = {
           times: number
           total_micro: number
         }[]
+      }
+      predict_round_log_append: {
+        Args: {
+          p_asset: string
+          p_close: string
+          p_event: string
+          p_market: string
+          p_open: string
+          p_points: Json
+          p_volume: number
+          p_window: string
+        }
+        Returns: undefined
       }
       record_journey_observation: {
         Args: {

@@ -1,3 +1,7 @@
+## Registro de comportamiento de rondas
+- [x] Guardar el recorrido Sube/Baja de BTC 5 min, 15 min y 4 h sin abrir jugadas; reglas v13 y presupuesto intactos; versión publicada v13 conservada.
+- [ ] Activación: espera publicación (mismos arranques cada 15 min, 96 al día).
+
 ## Prueba selectiva v13
 - [x] Entrada BTC 15 min 33%–36%, 4–12 min, piso +60%/80%, $5 y una entrada; 5 min en pausa.
 - [x] Revisión cada 5 s; ejecución v12 y jugadas anteriores conservadas; presupuesto sin reiniciar.
