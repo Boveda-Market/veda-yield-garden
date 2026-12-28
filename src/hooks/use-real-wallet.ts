@@ -45,7 +45,9 @@ export function useRealWallet(wallet: string | null | undefined, pollInterval: n
     },
     placeholderData: (prev) => prev ?? readCache<RealWalletResult>(`vaults:${wallet}`) ?? undefined,
     enabled: Boolean(wallet),
-    staleTime: 30_000,
+    // Shared by Billetera, Mi Portafolio and Bóvedas: moving between them reuses one read; operations invalidate it themselves.
+    staleTime: 120_000,
+    refetchOnWindowFocus: true,
     retry: 3,
     retryDelay: (n) => Math.min(1000 * 2 ** n, 4000),
     // Until a successful read arrives (e.g. right after sign-in), keep trying every few seconds instead of waiting for a manual refresh.

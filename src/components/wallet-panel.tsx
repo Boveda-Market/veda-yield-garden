@@ -88,7 +88,8 @@ export function WalletPanel() {
   const [depositRequest, setDepositRequest] = useState(0);
   const queryClient = useQueryClient();
   const [depositPending, setDepositPending] = useState(false);
-  const vaults = useRealWallet(address, depositPending ? false : 20_000);
+  // No fixed clock: read on entry, on returning to the screen, after operations and on manual refresh (idle polling only spent provider requests).
+  const vaults = useRealWallet(address);
   const refunds = usePredictRefunds(address);
   const vaultPositions = vaults.data?.success ? vaults.data.data.positions : [];
   const { rows: vaultRows, capital, knownCapital, loading: pricesLoading, totalFees, change24h } = usePositionRows(vaultPositions);

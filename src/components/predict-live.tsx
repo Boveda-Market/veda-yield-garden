@@ -24,6 +24,7 @@ import { PREDICT_MAX_USDC, PREDICT_MIN_USDC, canPlayRound, displayPredictPrice, 
 import { executePredict, getPredictOrderStatus, getPredictPositions, preparePredictBuy, preparePredictClaim, preparePredictSell } from "@/lib/predict.functions";
 import { buildSwap, JUPUSD_MINT, quoteSwap, readTokenBalance, toBaseUnits } from "@/lib/wallet-actions";
 import { getRealWallet } from "@/lib/solana.functions";
+import { playBalancePolls } from "@/lib/idle-reads";
 import { decimalToUnits } from "@/lib/onboarding";
 import { annotateRecord } from "@/lib/predict-history";
 import { predictClaimFee } from "@/lib/fees";
@@ -105,7 +106,8 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
       else setBalanceIssue("fail");
     } catch { setBalanceIssue("fail"); /* keep last */ }
   }, [wallet]);
-  useEffect(() => { void loadBalance(); const id = setInterval(() => void loadBalance(), 20_000); return () => clearInterval(id); }, [loadBalance]);
+  // Read on entry and on returning to the screen; never on a fixed clock while the person only looks.
+  useEffect(() => { void loadBalance(); const seen = () => { if (document.visibilityState === "visible") void loadBalance(); }; document.addEventListener("visibilitychange", seen); return () => document.removeEventListener("visibilitychange", seen); }, [loadBalance]);
 
   const playable = fresh && canPlayRound(round);
   const priceOf = (s: PredictSide) => round ? (s === "up" ? round.upPrice : round.downPrice) : null;
@@ -118,6 +120,10 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
   const activationQ = useActivationQuote(wallet, !!side, true);
   const play = units && units > 0n && activationQ.data ? playQuote(units, activationQ.data.charge, 0n) : null;
   const short = !!units && balance !== null && (play?.total ?? units) > balance;
+  // Choosing a side reads the balance again; it repeats only until known or while the open ticket waits for a top-up.
+  const balancePolls = playBalancePolls({ balanceKnown: balance !== null, ticketOpen: !!side, short });
+  useEffect(() => { if (side) void loadBalance(); }, [side, loadBalance]);
+  useEffect(() => { if (!balancePolls) return; const id = setInterval(() => void loadBalance(), 20_000); return () => clearInterval(id); }, [balancePolls, loadBalance]);
   // Never quote before the balance is known: an unread balance looked like enough dollars and replaced the ticket with the activation card.
   const valid = playable && inRange && balance !== null && !short && !!round && !!side && !!selPrice;
   // The purchase keeps the play even while one round hands over to the next.

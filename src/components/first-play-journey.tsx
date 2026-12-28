@@ -1,3 +1,4 @@
+import { firstPlayFundsPollMs, firstPlayReservePollMs } from "@/lib/idle-reads";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -61,12 +62,12 @@ export function FirstPlayFunding({ draft, returned = false, onClose }: { draft: 
   const session = useBovedaSession(); const { lang } = useI18n(); const en = lang === "en";
   const navigate = useNavigate(); const read = useServerFn(getRealWallet); const reserve = useServerFn(prepareGasRefill);
   const wallet = session.walletAddress;
-  const balance = useQuery({ queryKey: ["first-play-funds", wallet, returned ? draft.at : "initial"], enabled: session.authenticated && !!wallet, refetchInterval: 5000, retry: 2, queryFn: async () => {
+  const balance = useQuery({ queryKey: ["first-play-funds", wallet, returned ? draft.at : "initial"], enabled: session.authenticated && !!wallet, refetchInterval: firstPlayFundsPollMs(returned), refetchOnWindowFocus: true, retry: 2, queryFn: async () => {
     const r = await read({ data: { wallet: wallet! } });
     if (!r.success) throw new Error("balance unavailable");
     const value = decimalToUnits(r.data.usdc, 6); if (value == null) throw new Error("balance unavailable"); return value;
   } });
-  const charge = useQuery({ queryKey: ["first-play-reserve", wallet, returned ? draft.at : "initial"], enabled: session.authenticated && !!wallet, refetchInterval: 20000, retry: 2, queryFn: async () => {
+  const charge = useQuery({ queryKey: ["first-play-reserve", wallet, returned ? draft.at : "initial"], enabled: session.authenticated && !!wallet, refetchInterval: firstPlayReservePollMs(returned), refetchOnWindowFocus: true, retry: 2, queryFn: async () => {
     const r = await reserve({ data: { wallet: wallet!, activation: true, quoteOnly: true, play: true } });
     if (r.success) return BigInt(r.chargeMicro);
     if (r.ready) return 0n; throw new Error("reserve unavailable");
