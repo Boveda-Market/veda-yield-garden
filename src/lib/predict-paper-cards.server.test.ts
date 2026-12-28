@@ -55,4 +55,13 @@ describe("tarjetas privadas guardadas", () => {
     expect(await writePaperRow("owner-cards", "wallet-1", finished, true, true)).toBe(true);
     expect(mock.upsert.mock.calls[0]?.[0]).not.toHaveProperty("dismissed_at");
   });
+  it("saves the opposite reentry profile and returns it in the owner's history", async () => {
+    const at = 1_800_000_000_000;
+    const p = paperOpen({ eventId: "e", marketId: "POLY-1", downMarketId: "POLY-2", asset: "BTC", window: "15m", openTime: at / 1000, closeTime: at / 1000 + 900, upPrice: 0.4, downPrice: 0.6, volume: 0 }, "down", 5_000_000n, at)!;
+    const finished = paperStep({ ...p, id: "auto:POLY-1:down:2", profile: "opposite-trail-15m-v1", protection: "hold-v1" }, 0.8, at + 900_000);
+    expect(await writePaperRow("owner-cards", "wallet-1", finished, true, true)).toBe(true);
+    expect(mock.upsert.mock.calls[0]?.[0]).toMatchObject({ profile: "opposite-trail-15m-v1", play_id: "auto:POLY-1:down:2", auto: true });
+    mock.result.data = [{ play_id: "auto:POLY-1:down:2", profile: "opposite-trail-15m-v1", asset: "BTC", round_window: "15m", side: "down", entry_price: 0.6, cost_micro: 5000000, final_micro: 8333333, outcome: "ended", opened_at: new Date(at).toISOString(), closed_at: new Date(at + 900_000).toISOString(), round_close_at: new Date(at + 900_000).toISOString(), peak_micro: 8333333, events: [] }];
+    expect((await readOwnPaperHistory("owner-cards", "wallet-1", null)).plays[0]).toMatchObject({ profile: "opposite-trail-15m-v1", state: "ended" });
+  });
 });

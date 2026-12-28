@@ -31,6 +31,8 @@ export type PaperPlay = {
   done?: { kind: PaperRule | "ended"; valueMicro: string; at: number };
   /** Automatic tests only: their own take-profit in basis points of cost, and the strategy profile that opened them. */
   takeBps?: number; profile?: string;
+  /** Fixed at initial entry: permits the one experimental opposite-side 15m reentry; absent preserves old rounds. */
+  oppositeReentry?: boolean;
   /** New automatic profile only; absent on manual and previously opened tests. */
   /** "hold-v1": never sold; at the round's end it is settled from the last observed odds (above 50% pays $1 a contract, else $0). */
   protection?: "swing-floor-v1" | "hold-v1" | "high-floor-v1";
