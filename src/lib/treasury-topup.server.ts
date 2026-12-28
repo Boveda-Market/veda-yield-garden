@@ -13,11 +13,11 @@ async function treasurySigner(secret: string) {
 }
 
 /** Reads treasury SOL, USDC and pending affiliate commissions (never spent). */
-export async function treasuryBalances(apiKey: string) {
+export async function treasuryBalances(apiKey: string, knownSol?: bigint) {
   const { PublicKey } = await import("@solana/web3.js");
   const { heliusConnection } = await import("@/lib/solana-read.server");
   const conn = heliusConnection(apiKey), owner = new PublicKey(FEE_WALLET);
-  const sol = BigInt(await conn.getBalance(owner, "confirmed"));
+  const sol = knownSol ?? BigInt(await conn.getBalance(owner, "confirmed"));
   const accts = await conn.getParsedTokenAccountsByOwner(owner, { mint: new PublicKey(USDC) }, "confirmed");
   const usdcMicro = accts.value.reduce((a, x) => a + BigInt((x.account.data.parsed as { info: { tokenAmount: { amount: string } } }).info.tokenAmount.amount), 0n);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -64,11 +64,19 @@ export async function swapTreasuryToSol(apiKey: string, secret: string, amountMi
 }
 
 /** Runs one refill decision end to end. Returns what happened; never throws. */
-export async function runTreasuryTopup(opts: { lastAt: number | null; manual?: boolean }) {
+export async function runTreasuryTopup(opts: { lastAt: number | null; manual?: boolean; sol?: bigint }) {
   const key = process.env["HELIUS_API_KEY"], secret = process.env["AFFILIATE_PAYOUT_SECRET_KEY"];
   if (!key || !secret) return { done: false as const, reason: "config" };
   try {
-    const b = await treasuryBalances(key);
+    if (opts.sol !== undefined && !opts.manual) {
+      const early = decideTopup({ sol: opts.sol, usdcMicro: 0n, pendingMicro: 0n, lastAt: opts.lastAt, now: Date.now(), manual: false });
+      if (early.kind === "skip" && early.reason !== "no-dollars") {
+        const { reconcileGiftFunding } = await import("@/lib/vault-gifts.server");
+        await reconcileGiftFunding(key).catch(() => {});
+        return { done: false as const, reason: early.reason, sol: opts.sol };
+      }
+    }
+    const b = await treasuryBalances(key, opts.sol);
     const d = decideTopup({ ...b, lastAt: opts.lastAt, now: Date.now(), manual: opts.manual ?? false });
     if (d.kind === "skip") return { done: false as const, reason: d.reason, sol: b.sol };
     const r = await swapTreasuryToSol(key, secret, d.amountMicro);

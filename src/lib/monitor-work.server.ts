@@ -229,12 +229,13 @@ export async function runMonitorWork(job: MonitorJob, ctx: MonitorContext) {
   if (job === "treasury") {
     // Treasury SOL reserve: sponsored activations fail without it; alert operator once, then on recovery.
     const key = process.env["HELIUS_API_KEY"];
+    let lamports: bigint | undefined;
     if (key) {
       const { PublicKey } = await import("@solana/web3.js");
       const { heliusConnection } = await import("@/lib/solana-read.server");
       const { FEE_WALLET } = await import("@/lib/fees");
       const { treasuryReserveAlert } = await import("@/lib/treasury-reserve");
-      const lamports = BigInt(
+      lamports = BigInt(
         await heliusConnection(key).getBalance(new PublicKey(FEE_WALLET), "confirmed"),
       );
       const prev = rows.get("treasury_sol");
@@ -264,7 +265,7 @@ export async function runMonitorWork(job: MonitorJob, ctx: MonitorContext) {
     // Treasury self-refill: swap free treasury dollars into network reserve before it runs dry (4 h cooldown).
     const last = rows.get("treasury_topup")?.first_down_at;
     const { runTreasuryTopup } = await import("@/lib/treasury-topup.server");
-    const r = await runTreasuryTopup({ lastAt: last ? Date.parse(last) : null });
+    const r = await runTreasuryTopup({ lastAt: last ? Date.parse(last) : null, ...(lamports !== undefined ? { sol: lamports } : {}) });
     if (r.done) {
       await db
         .from("system_service_status")
