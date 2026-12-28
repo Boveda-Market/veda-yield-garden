@@ -3,6 +3,7 @@ import { ArrowDownRight, ArrowUpRight, FlaskConical } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { PredictPaperCards } from "@/components/predict-paper-cards";
+import { PredictPaperStats } from "@/components/predict-paper-stats";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { usePaperAuto } from "@/hooks/use-paper-auto";
@@ -119,6 +120,7 @@ export function PredictPaper({ rounds, round, fresh }: { rounds: readonly LiveRo
         <p className="mt-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground">{budget.windows.map((w) => t("{w}: {v} en {n} jugadas", { w: w.window === "4h" ? "4 h" : w.window === "15m" ? "15 min" : "5 min", v: signed(BigInt(w.netMicro)), n: String(w.plays) })).join(" · ")}</p>
         <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{t("Después de comisiones estimadas, desde el último reinicio del presupuesto.")}</p>
       </div>}
+      {budget?.stats && <PredictPaperStats stats={budget.stats} />}
       <PredictPaperCards plays={auto.state?.plays ?? []} rounds={rounds} fresh={fresh} onDismiss={auto.dismissCard} dismissing={auto.dismissing} window={window} onWindow={changeWindow} count={auto.finishedCount} loading={auto.historyLoading} hasMore={!!auto.hasMore} loadingMore={auto.loadingMore} onMore={auto.loadMore} onClear={auto.clearCards} clearing={auto.clearingCards} />
       {budget && <div className="mt-4 border-t border-border pt-3"><p className="text-sm font-semibold">{t("Presupuesto y recargas")}</p><div>
         <p className="mt-2 text-xs font-semibold text-muted-foreground">{t("Presupuesto simulado")}</p>
