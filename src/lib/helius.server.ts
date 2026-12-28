@@ -2,6 +2,11 @@ import { Connection } from "@solana/web3.js";
 
 const READ_METHODS = new Set(["getAccountInfo", "getMultipleAccounts", "getBalance", "getTokenAccountsByOwner", "getProgramAccounts", "getLatestBlockhash", "getBlockHeight", "isBlockhashValid", "getSignatureStatuses", "getTransaction", "getSignaturesForAddress", "getTokenAccountBalance", "getTokenSupply", "getMinimumBalanceForRentExemption", "getSlot", "getGenesisHash", "getFeeForMessage", "getRecentPrioritizationFees", "simulateTransaction"]);
 const TRANSIENT_STATUS = new Set([408, 429, 500, 502, 503, 504]);
+const UNAVAILABLE = "La consulta de Solana no está disponible";
+/** Marker for a provider request-limit failure: callers slow their polling instead of repeating reads that are refused anyway. */
+export const RPC_BUSY = `${UNAVAILABLE} (límite de solicitudes)`;
+/** web3.js wraps transport errors in new messages, so the marker is matched as text. */
+export const isRpcBusy = (error: unknown) => String(error instanceof Error ? error.message : error).includes(RPC_BUSY);
 
 /** Only allowlisted reads can retry. Never replay a broadcast, unknown method or mixed batch. */
 function rpcRead(body: unknown): { retryable: boolean; method: string } {
@@ -35,7 +40,7 @@ export function heliusConnection(apiKey: string) {
         console.warn("[rpc-read]", { method, category, attempt: attempt + 1, retry });
         // Release the response before another fetch; never retain a stream across attempts.
         await response?.body?.cancel().catch(() => {});
-        if (!retry) throw new Error("La consulta de Solana no está disponible");
+        if (!retry) throw new Error(category === "rate_limit" ? RPC_BUSY : UNAVAILABLE);
         const after = response?.headers.get("retry-after");
         const seconds = after == null ? 0 : Number(after);
         const dateDelay = after == null || Number.isFinite(seconds) ? 0 : Date.parse(after) - Date.now();

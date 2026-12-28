@@ -78,4 +78,4 @@ export type RealWalletData = {
 
 export type RealWalletResult =
   | { success: true; data: RealWalletData }
-  | { success: false; error: string };
+  | { success: false; error: string; busy?: true };

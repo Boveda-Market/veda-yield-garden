@@ -17,6 +17,14 @@ export function pickWalletRead(next: RealWalletResult, prev: RealWalletResult | 
   return complete(next) || !complete(prev) ? next : prev!;
 }
 
+/** Wait before the next read after the provider refused by request limit: repeating sooner is refused again and keeps the limit on. */
+export const BUSY_RETRY_MS = 45_000;
+/** Next automatic read: normal polling after a good read, a quick retry after a passing failure, a long pause while the provider is limiting. */
+export function walletRefetchInterval(data: RealWalletResult | undefined, pollInterval: number | false): number | false {
+  if (data?.success) return pollInterval;
+  return data?.busy ? BUSY_RETRY_MS : 5_000;
+}
+
 /**
  * The one shared on-chain wallet read (balances + vault positions). Every screen using the
  * ["real-solana", wallet] cache must go through here so a transient failure never replaces
@@ -41,6 +49,6 @@ export function useRealWallet(wallet: string | null | undefined, pollInterval: n
     retry: 3,
     retryDelay: (n) => Math.min(1000 * 2 ** n, 4000),
     // Until a successful read arrives (e.g. right after sign-in), keep trying every few seconds instead of waiting for a manual refresh.
-    refetchInterval: (q) => (q.state.data?.success ? pollInterval : 5_000),
+    refetchInterval: (q) => walletRefetchInterval(q.state.data, pollInterval),
   });
 }

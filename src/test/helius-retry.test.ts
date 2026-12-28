@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const captured = vi.hoisted(() => ({ fetch: null as ((input: string, init: RequestInit) => Promise<Response>) | null }));
 vi.mock("@solana/web3.js", () => ({ Connection: class { constructor(_url: string, config: { fetch: typeof captured.fetch }) { captured.fetch = config.fetch; } } }));
-import { heliusConnection } from "@/lib/helius.server";
+import { heliusConnection, isRpcBusy, RPC_BUSY } from "@/lib/helius.server";
 const upstream = vi.fn();
 const call = (method = "getAccountInfo") => captured.fetch!("https://private.invalid/?api-key=never-log", { body: JSON.stringify({ method, params: ["private-wallet"] }) });
 beforeEach(() => { vi.useFakeTimers(); vi.stubGlobal("fetch", upstream); upstream.mockReset(); vi.spyOn(console, "warn").mockImplementation(() => {}); heliusConnection("never-log"); });
@@ -23,6 +23,16 @@ describe("bounded RPC read recovery", () => {
     upstream.mockResolvedValue(new Response("", { status: 503 }));
     const pending = expect(call()).rejects.toThrow("La consulta de Solana no está disponible"); await vi.runAllTimersAsync(); await pending;
     expect(upstream).toHaveBeenCalledTimes(3);
+  });
+  it("marks a persistent request limit so callers can slow down, and nothing else", async () => {
+    upstream.mockResolvedValue(new Response("", { status: 429 }));
+    const limited = call().catch((e: unknown) => e); await vi.runAllTimersAsync();
+    // web3.js rewraps transport errors in a new message; the marker must survive that.
+    expect(isRpcBusy(new Error(`failed to get balance of account x: ${String(await limited)}`))).toBe(true);
+    expect(String(await limited)).toContain("La consulta de Solana no está disponible"); expect(RPC_BUSY).not.toMatch(/never-log/);
+    upstream.mockResolvedValue(new Response("", { status: 503 }));
+    const down = call().catch((e: unknown) => e); await vi.runAllTimersAsync();
+    expect(isRpcBusy(await down)).toBe(false);
   });
   it.each(["sendTransaction", "requestAirdrop", "unknownMethod"])("never automatically retries %s", async (method) => {
     upstream.mockRejectedValue(new Error("offline"));

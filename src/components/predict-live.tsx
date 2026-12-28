@@ -32,6 +32,8 @@ import { FlowSteps, WorkingLine } from "@/components/move-steps";
 import { FundsKeptCard } from "@/components/funds-kept-card";
 import { PENDING_PLAY_CHANGED, clearPendingPlay, clearResumePlay, peekPendingPlay, peekResumePlay, resumePlayRoundId, savePendingPlay } from "@/lib/resume-deposit";
 import { LoginSheet } from "@/components/login-nudge";
+import { MarketWait } from "@/components/market-wait";
+import { BUSY_RETRY_MS } from "@/hooks/use-real-wallet";
 import { DetailsToggle } from "@/components/ui/details-toggle";
 
 const usdc = (micro: string | bigint | null) => micro === null ? "—" : (Number(micro) / 1e6).toFixed(2);
@@ -91,11 +93,19 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
   }, [wallet, t]);
   const dismissLost = (pk: string) => { setLost((l) => l.filter((p) => p.pubkey !== pk)); if (wallet) try { const k = `boveda:predict-lost-seen:${wallet}`; localStorage.setItem(k, JSON.stringify([...dismissedLost(wallet), pk].slice(-200))); } catch {} };
   useEffect(() => { void refresh(); const id = setInterval(refresh, 15_000); return () => clearInterval(id); }, [refresh]);
-  const loadBalance = useCallback(async () => {
-    if (!wallet) return;
-    try { const r = await getRealWallet({ data: { wallet } }); if (r.success) setBalance(decimalToUnits(r.data.usdc, 6) ?? 0n); } catch { /* keep last */ }
+  // A balance that cannot be read is said calmly instead of leaving the ticket silent; while the network limits requests, reads pause instead of repeating.
+  const [balanceIssue, setBalanceIssue] = useState<"busy" | "fail" | null>(null);
+  const balancePause = useRef(0);
+  const loadBalance = useCallback(async (force = false) => {
+    if (!wallet || (!force && Date.now() < balancePause.current)) return;
+    try {
+      const r = await getRealWallet({ data: { wallet } });
+      if (r.success) { setBalance(decimalToUnits(r.data.usdc, 6) ?? 0n); setBalanceIssue(null); balancePause.current = 0; }
+      else if (r.busy) { balancePause.current = Date.now() + BUSY_RETRY_MS; setBalanceIssue("busy"); }
+      else setBalanceIssue("fail");
+    } catch { setBalanceIssue("fail"); /* keep last */ }
   }, [wallet]);
-  useEffect(() => { void loadBalance(); const id = setInterval(loadBalance, 20_000); return () => clearInterval(id); }, [loadBalance]);
+  useEffect(() => { void loadBalance(); const id = setInterval(() => void loadBalance(), 20_000); return () => clearInterval(id); }, [loadBalance]);
 
   const playable = fresh && canPlayRound(round);
   const priceOf = (s: PredictSide) => round ? (s === "up" ? round.upPrice : round.downPrice) : null;
@@ -147,7 +157,7 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
   }, [session.authenticated, wallet, round?.marketId, round?.asset, round?.window, pendingVersion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fast follow-up refreshes after a signed order so balances and cards update in about a second.
-  const sync = () => { for (const ms of [600, 1500, 4000]) setTimeout(() => { void refresh(); void loadBalance(); for (const k of ["predict-positions", "my-wallet", "my-wallet-tokens"]) void qc.invalidateQueries({ queryKey: [k, wallet] }); }, ms); };
+  const sync = () => { for (const ms of [600, 1500, 4000]) setTimeout(() => { void refresh(); void loadBalance(true); for (const k of ["predict-positions", "my-wallet", "my-wallet-tokens"]) void qc.invalidateQueries({ queryKey: [k, wallet] }); }, ms); };
   // Entering a round stays instant; only prize claims ask the device's fingerprint / Face ID.
   const sign = async (tx: string, context: string, verify = false) => {
     if (!session.signOnly) throw new Error(t("Tu wallet no admite esta operación."));
@@ -160,6 +170,7 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
   const [quoting, setQuoting] = useState(false);
   const [quoteErr, setQuoteErr] = useState<string | null>(null);
   const [needsReserve, setNeedsReserve] = useState(false);
+  const [quoteBusy, setQuoteBusy] = useState(false);
   const [retryQuote, setRetryQuote] = useState(0);
   const seq = useRef(0);
   const unitsKey = units?.toString() ?? "";
@@ -172,8 +183,8 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
       try {
         const r = await preparePredictBuy({ data: { wallet, marketId: round.marketId, isYes: side === "up", amount: unitsKey } });
         if (id !== seq.current) return;
-        if (!r.success) { setNeedsReserve("reserve" in r && r.reserve === true); throw new Error(r.error); }
-        setNeedsReserve(false);
+        if (!r.success) { setNeedsReserve("reserve" in r && r.reserve === true); setQuoteBusy("busy" in r && r.busy === true); throw new Error(r.error); }
+        setNeedsReserve(false); setQuoteBusy(false);
         setReview({ side, round, quote: r.quote, tx: r.transaction, context: r.context, order: r.orderPubkey ?? null, ticket: r.orderTicket ?? null }); setQuoteErr(null);
       } catch (e) { if (id === seq.current) { setReview(null); setQuoteErr(e instanceof Error ? e.message : String(e)); } }
       finally { if (id === seq.current) setQuoting(false); }
@@ -325,7 +336,8 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
           {!side && <p className="mt-3 text-center text-xs text-muted-foreground">{t("Elige Sube o Baja para ver tu pago.")}</p>}
           {!wallet ? <p className="mt-3 rounded-xl bg-secondary p-3 text-center text-sm font-semibold">{t("Entra con tu cuenta para predecir en vivo con los dólares de tu wallet.")}</p>
             : !review && !short && <Button disabled className="mt-3 h-12 w-full rounded-xl text-base font-bold">{quoting ? <><Loader2 className="animate-spin" /> {t("Cotizando en la red…")}</> : side ? t(side === "up" ? "Predecir Sube" : "Predecir Baja") : t("Elige Sube o Baja")}</Button>}
-          {quoteErr && !needsReserve && <p className="mt-2 text-xs text-destructive">{t("No se pudo cotizar ahora mismo. Reintentando…")}</p>}
+          {quoteErr && !needsReserve && (quoteBusy ? <MarketWait className="mt-2 text-muted-foreground" text="La red está muy ocupada en este momento. Seguimos intentando; no se ha movido dinero." /> : <p className="mt-2 text-xs text-destructive">{t("No se pudo cotizar ahora mismo. Reintentando…")}</p>)}
+          {wallet && side && balance === null && balanceIssue && <MarketWait className="mt-2 text-muted-foreground" text={balanceIssue === "busy" ? "La red está muy ocupada y aún no pudimos leer tu saldo. Volvemos a intentar en unos segundos; no se ha movido dinero." : "Aún no pudimos leer tu saldo. Seguimos intentando; no se ha movido dinero."} />}
           {wallet && <ActivationSheet open={needsReserve} usdc={balance ?? 0n} needMicro={play && play.reserve > 0n ? play.total : playActivationNeedMicro(units ?? 0n)} {...(keepPlay ? { resumePlay: keepPlay } : {})} onClose={() => setNeedsReserve(false)} onActivated={() => { setNeedsReserve(false); setReview(null); setTimeout(() => setRetryQuote((n) => n + 1), 1500); }} />}
           {side && !review && <Button type="button" variant="ghost" className="mt-2 w-full" onClick={cancelQuote}>{t("Cancelar cotización")}</Button>}
         </section>

@@ -90,7 +90,8 @@ export const preparePredictBuy = createServerFn({ method: "POST" })
           if (sol < SOL_RESERVE_LAMPORTS) return { success: false as const, reserve: true as const, error: "Te falta un poco de reserva de operaciones para entrar a la ronda." };
         } catch { /* fall through */ }
       }
-      return { success: false as const, error: FAIL };
+      const { isRpcBusy } = await import("@/lib/helius.server");
+      return { success: false as const, error: FAIL, ...(isRpcBusy(e) ? { busy: true as const } : {}) };
     }
   });
 

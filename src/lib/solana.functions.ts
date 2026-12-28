@@ -14,8 +14,10 @@ export const getRealWallet = createServerFn({ method: "POST" })
     try {
       const { readRealWallet } = await import("@/lib/solana-read.server");
       return { success: true, data: await readRealWallet(key, data.wallet) };
-    } catch {
+    } catch (e) {
       // Provider errors may include the private RPC URL. Never serialize or log them.
-      return { success: false, error: "No se pudo consultar Solana. Inténtalo de nuevo; no se ha movido dinero." };
+      const { isRpcBusy } = await import("@/lib/helius.server");
+      // `busy`: the provider refused by request limit, so screens space out their next reads.
+      return { success: false, error: "No se pudo consultar Solana. Inténtalo de nuevo; no se ha movido dinero.", ...(isRpcBusy(e) ? { busy: true as const } : {}) };
     }
   });
