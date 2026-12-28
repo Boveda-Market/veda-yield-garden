@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BtcContext } from "@/lib/predict-btc-context";
 import type { LiveRound } from "@/lib/predict";
 const mocks = vi.hoisted(() => ({ rpc: vi.fn(), from: vi.fn(), reference: vi.fn(), rounds: vi.fn(), write: vi.fn() }));
+vi.mock("@/lib/predict-btc-flow.server", () => ({ readBtcFlow: async () => null }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: mocks.rpc, from: mocks.from } }));
 vi.mock("@/lib/predict.server", () => ({ listRounds: mocks.rounds }));
 vi.mock("@/lib/predict-paper.server", () => ({ writePaperRow: mocks.write }));

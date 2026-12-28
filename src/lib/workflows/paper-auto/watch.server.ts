@@ -3,6 +3,8 @@ import type { PaperPlay } from "@/lib/predict-paper";
 import { observeRounds, type RoundLog } from "@/lib/predict-round-log";
 import { observeBtcContext, type BtcContext } from "@/lib/predict-btc-context";
 import { readBtcContext } from "@/lib/predict-btc-context.server";
+import { readBtcFlow } from "@/lib/predict-btc-flow.server";
+import type { BtcFlow } from "@/lib/predict-btc-flow";
 
 const WATCH_MS = 55_000, GIVE_UP_MS = 3_600_000;
 /** One run covers about 14 of the 15 minutes between starts, so it has ended before the next start (an open run skips it). */
@@ -35,6 +37,7 @@ export async function watchPaperAuto(until: number): Promise<{ accounts: number;
   const logs = new Map<string, RoundLog>();
   const contexts = new Map<string, BtcContext>();
   const reference = recording ? await readBtcContext() : null;
+  let flow: BtcFlow | null = null;
   // Best effort: a failed write only loses this block's samples and never affects the plays.
   const flushLogs = async () => {
     for (const l of logs.values()) {
@@ -44,6 +47,8 @@ export async function watchPaperAuto(until: number): Promise<{ accounts: number;
       }).then((result) => result, () => ({ error: true }));
       const context = contexts.get(l.marketId);
       if (!logError && context) await db.rpc("predict_round_btc_append", { p_market: l.marketId, p_context: [context] }).then(() => undefined, () => undefined);
+      if (!logError && flow && flow.observedAt >= l.openTime && flow.observedAt < l.closeTime)
+        await db.rpc("predict_round_flow_append", { p_market: l.marketId, p_flow: [flow] }).then(() => undefined, () => undefined);
     }
   };
   const store = async (a: Account) => {
@@ -105,6 +110,8 @@ export async function watchPaperAuto(until: number): Promise<{ accounts: number;
     await new Promise((r) => setTimeout(r, PAPER_AUTO.pollMs));
   }
   for (const a of accounts) if (a.dirty) await store(a);
+  // Capture after the trading loop so market-data pagination never delays a floor check.
+  if (recording && logs.size > 0) flow = await readBtcFlow().catch(() => null);
   await flushLogs();
   return { accounts: accounts.length, opened, closed, recording };
 }

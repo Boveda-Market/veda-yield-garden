@@ -1,3 +1,9 @@
+## Flujo de Bitcoin para análisis
+- [x] Fuente pública Coinbase, métricas separadas de future.news; entradas y presupuesto intactos.
+- [x] Captura acotada por bloque y guardado privado de CVD 60 s, Taker Ratio y OBI.
+- [x] 55 pruebas aprobadas; captura real de las tres señales, privacidad y ejecución anterior verificadas; compilación y revisión sin hallazgos.
+- [ ] Activación: espera publicación (15 min, 96 arranques al día).
+
 ## Contexto de movimiento BTC para análisis
 - [x] Referencia privada de BTC por bloque, minutos completos, cambios 5/15 min, rango y dirección provisional; entradas y presupuesto intactos.
 - [x] 42 pruebas aprobadas; referencia real BTC comprobada, guardado sin duplicados en transacción deshecha, acceso privado verificado, compilación correcta y revisión independiente sin hallazgos.
