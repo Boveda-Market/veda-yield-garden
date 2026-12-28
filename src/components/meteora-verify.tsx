@@ -5,7 +5,6 @@ import { VAULTS } from "@/lib/vaults";
 import { isDlmmVault } from "@/lib/solana-data";
 import { Dialog, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ActionSheetContent } from "@/components/ui/action-sheet";
-import { GITHUB_REPO_URL, GithubMark } from "@/components/github-link";
 
 /** Vaults a curious visitor can audit on the public pool provider (home only; in-app Meteora URLs stay copy-only). */
 const IDS = ["btc", "trump", "dcty"] as const;
@@ -45,7 +44,7 @@ function VerifyBody() {
     <p className="text-sm leading-6 text-muted-foreground">{t("Meteora es un protocolo público de liquidez: sus pools generan intereses con los intercambios. Bóveda Market es solo la interfaz intermediaria que te conecta con esos pools y automatiza su gestión con el Piloto Automático; no es dueña de las bóvedas ni garantiza los intereses.")}</p>
     <p className="text-sm leading-6 text-muted-foreground">{t("Cuando el precio sale del rango, por arriba o por abajo, el Piloto Automático reinvierte tus ganancias en la misma bóveda: tus intereses también pueden generar intereses. Eso es interés compuesto. Actúa cuando se cumplen sus controles; las ganancias no están garantizadas.")}</p>
     <VerifyPoolList />
-    <p className="flex items-start gap-2 rounded-xl border border-border bg-secondary/50 p-3 text-xs leading-5 text-muted-foreground"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-primary" /><span>{t("Bóveda Market es solo la interfaz intermediaria: no recibe ni custodia tus depósitos. Al depositar, aportas liquidez al pool público y tu billetera controla tu posición.")} <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary underline"><GithubMark size={12} />{t("Código abierto en GitHub")}</a></span></p>
+    <p className="flex items-start gap-2 rounded-xl border border-border bg-secondary/50 p-3 text-xs leading-5 text-muted-foreground"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-primary" /><span>{t("Bóveda Market es solo la interfaz intermediaria: no recibe ni custodia tus depósitos. Al depositar, aportas liquidez al pool público y tu billetera controla tu posición.")}</span></p>
   </div>;
 }
 

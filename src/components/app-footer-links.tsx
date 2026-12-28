@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
-import { GithubMark, GITHUB_REPO_URL } from "@/components/github-link";
 import { X_HANDLE, X_URL } from "@/components/social-links";
 
 /** App-shell footer: About, the two legal pages and the official profiles. Threads stays only on About. Public home variants keep their separate footer. */
@@ -21,10 +20,6 @@ export function AppFooterLinks() {
       <a href={X_URL} target="_blank" rel="noopener noreferrer" className={link}>
         <span aria-hidden className="font-bold">𝕏</span>
         X {X_HANDLE}
-      </a>
-      <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={link}>
-        <GithubMark size={15} />
-        GitHub
       </a>
     </nav>
   );

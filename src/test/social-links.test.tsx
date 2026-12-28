@@ -6,7 +6,6 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 import { AppFooterLinks } from "@/components/app-footer-links";
-import { GITHUB_REPO_URL } from "@/components/github-link";
 import { en } from "@/i18n/en";
 import { THREADS_HANDLE, THREADS_URL, X_HANDLE, X_URL } from "@/components/social-links";
 
@@ -19,7 +18,7 @@ describe("official profiles shown to users", () => {
     expect(screen.getByRole("link", { name: "Términos y condiciones" })).toHaveAttribute("href", "/terminos");
     expect(screen.getByRole("link", { name: "Política de privacidad" })).toHaveAttribute("href", "/privacidad");
     expect(screen.getByRole("link", { name: `X ${X_HANDLE}` })).toHaveAttribute("href", X_URL);
-    expect(screen.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", GITHUB_REPO_URL);
+    expect(screen.queryByRole("link", { name: "GitHub" })).toBeNull();
     expect(screen.queryByRole("link", { name: `Threads ${THREADS_HANDLE}` })).toBeNull();
   });
 

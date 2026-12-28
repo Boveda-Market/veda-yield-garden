@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight, Eye, MessageCircle, SlidersHorizontal } from "lucide-react";
 import office from "@/assets/boveda-office.png.asset.json";
 import { BrandLogo } from "@/components/brand-logo";
-import { GithubMark, GITHUB_REPO_URL } from "@/components/github-link";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { THREADS_HANDLE, THREADS_URL, ThreadsMark, X_HANDLE, X_URL } from "@/components/social-links";
@@ -71,7 +70,6 @@ export function AboutPage() {
           <Button asChild variant="outline" className="mt-4 h-11"><a href={THREADS_URL} target="_blank" rel="noopener noreferrer">{t("Seguir en Threads @yoelbass")}<ArrowUpRight /></a></Button>
         </div>
       </div>
-      <Button asChild variant="outline" className="mt-4 h-11"><a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer"><GithubMark size={16} />{t("Código abierto del proyecto")}<ArrowUpRight /></a></Button>
     </section>
     <section className="mx-auto max-w-5xl px-5 py-9 sm:px-8 sm:py-12">
       <p className="text-xs font-semibold uppercase tracking-wide text-primary">{t("Contacto oficial")}</p>
