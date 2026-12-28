@@ -100,11 +100,6 @@ export function CoinbaseBitcoinHome() {
   return <div className="vault-btc min-h-screen bg-background text-foreground">
     <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 pb-3 pt-14 sm:px-8 sm:pb-6 sm:pt-16">
       <OriginHomeLink aria-label="Bóveda Market"><BrandLogo size="sm" /></OriginHomeLink>
-      <a href={LOVABLE_AFFILIATE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-hot/50 hover:text-foreground">
-        <span>Built with:</span>
-        <img src="/brands/lovable.svg" alt="" width={16} height={16} className="h-4 w-4 shrink-0" />
-        <span className="font-semibold text-foreground">Lovable</span>
-      </a>
     </header>
     <main className="mx-auto max-w-6xl px-5 sm:px-8">
       <section className="grid items-center gap-7 pb-10 pt-3 sm:gap-10 sm:py-14 lg:grid-cols-[1.15fr_1fr]" aria-labelledby="cb-title">
@@ -115,6 +110,11 @@ export function CoinbaseBitcoinHome() {
           <p className="mt-5 text-xs font-semibold">{c.start}</p>
           <div className="mt-3">{action}</div>
           <a href="#como-funciona" className="mt-4 inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-muted-foreground underline underline-offset-4">{c.learn}<ArrowDown size={14} aria-hidden /></a>
+          <a href={LOVABLE_AFFILIATE_URL} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-9 w-fit items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-hot/50 hover:text-foreground">
+            <span>Built with:</span>
+            <img src="/brands/lovable.svg" alt="" width={16} height={16} className="h-4 w-4 shrink-0" />
+            <span className="font-semibold text-foreground">Lovable</span>
+          </a>
         </div>
         <div className="rounded-[2rem] border border-hot/25 bg-[image:var(--gradient-hot-surface)] p-5 text-hot-foreground sm:p-7">
           <p className="text-[10px] font-semibold uppercase tracking-widest text-hot-muted">{c.illustration}</p>
