@@ -1,4 +1,4 @@
-import { PAPER_AUTO, paperAutoBudget, paperAutoTick, type PaperBudgetTotals } from "@/lib/predict-paper-auto";
+import { PAPER_AUTO, paperAutoBudget, paperAutoTick, type PaperBudgetTotals } from "@/lib/predict-paper-auto-v13";
 import type { PaperPlay } from "@/lib/predict-paper";
 import { observeRounds, type RoundLog } from "@/lib/predict-round-log";
 import { observeBtcContext, type BtcContext } from "@/lib/predict-btc-context";

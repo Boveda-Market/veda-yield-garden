@@ -2,15 +2,15 @@ import { createWorkflow } from "@lovable.dev/workflows-sdk";
 import { z } from "zod";
 import { startPaperAutoWatch, watchPaperAuto } from "./watch.server";
 import { paperAutoV15 } from "./v15";
-import { paperAutoV13 } from "./v13";
+import { paperAutoV16 } from "./v16";
 
 const result = z.object({ accounts: z.number(), blocks: z.number() });
 
 export const paperAuto = createWorkflow({
-  id: "paper-auto", version: "v16",
+  id: "paper-auto", version: "v17",
   description: "Abre y vigila las pruebas sin dinero automáticas de Doble o Nada con la app cerrada, para reunir datos de la estrategia.",
   output: result,
-}).previousVersions([paperAutoV15, paperAutoV13]).handler(async (ctx) => {
+}).previousVersions([paperAutoV16, paperAutoV15]).handler(async (ctx) => {
   const first = await ctx.step("watch-1", () => startPaperAutoWatch(), {
     timeout: 90000,
     retry: { maxAttempts: 4, backoff: "fixed", baseMs: 10000 },
@@ -20,7 +20,7 @@ export const paperAuto = createWorkflow({
 - Rondas de 5 minutos: en pausa, no abre pruebas nuevas; las que ya estaban abiertas terminan con sus reglas.
 - Rondas de 15 minutos: entra entre 33% y 36% cuando quedan entre 4 y 12 minutos. Desde +60% de ganancia activa un piso que retiene el 80% de la mayor ganancia observada; sin meta fija ni límite de pérdida. Cierra al cruzar el piso con el valor observado, nunca garantizado; no vende en el último minuto. Una entrada por ronda, sin reentradas.
 - Al terminar una ronda de 15 minutos, estima el resultado con la última lectura: si el lado iba por encima de 50% cuenta $1 por contrato; si no, $0.
-- Rondas de 4 horas: prueba provisional entre 28% y 35% con 1 h 4 min a 3 h 12 min restantes; al alcanzar +20% fija el piso en +10% y desde +40% protege el 80% de la mayor ganancia, con límite −35%.
+- Rondas de 4 horas: prueba provisional entre 28% y 35% con 1 h 4 min a 3 h 12 min restantes; desde +60% de ganancia protege el 80% de la mayor ganancia, sin meta fija ni límite de pérdida. Si no vende, estima el resultado al cierre con la última lectura (50% o más paga $1 por contrato; si no, $0).
 - En 4 horas, reentra solo tras cierre con ganancia neta protegida, al lado opuesto y después de 60 segundos; tras pérdida no reentra.
 - Solo entra si el presupuesto simulado compartido alcanza para la jugada y su comisión estimada.
 - Las pruebas ya abiertas conservan sus reglas; cierra con el valor observado y guarda la prueba para análisis.

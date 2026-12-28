@@ -1,11 +1,11 @@
 import { createWorkflow } from "@lovable.dev/workflows-sdk";
 import { z } from "zod";
-import { startPaperAutoWatch, watchPaperAuto } from "./watch-v13.server";
+import { startPaperAutoWatch, watchPaperAuto } from "./watch-v16.server";
 
 const result = z.object({ accounts: z.number(), blocks: z.number() });
 
-export const paperAutoV13 = createWorkflow({
-  id: "paper-auto", version: "v13",
+export const paperAutoV16 = createWorkflow({
+  id: "paper-auto", version: "v16",
   description: "Abre y vigila las pruebas sin dinero automáticas de Doble o Nada con la app cerrada, para reunir datos de la estrategia.",
   output: result,
 }).handler(async (ctx) => {
@@ -24,6 +24,9 @@ export const paperAutoV13 = createWorkflow({
 - Las pruebas ya abiertas conservan sus reglas; cierra con el valor observado y guarda la prueba para análisis.
 - Si el presupuesto simulado se agota, pausa las entradas y envía un único aviso por Telegram.
 - En 4 horas, pausa cierres anticipados durante los últimos 2 minutos y mantiene el seguimiento entre arranques.
+- Mientras el modo automático esté encendido, guarda en silencio el recorrido de los porcentajes de Sube y Baja de cada ronda de Bitcoin de 5 y 15 minutos y de 4 horas, sin abrir jugadas, para analizar su comportamiento; sigue guardando aunque el presupuesto simulado se agote.
+- Añade una referencia de precio BTC-USD de Coinbase por bloque de vigilancia usando solo minutos terminados; guarda cambios de 5 y 15 minutos, amplitud y dirección provisional lateral/subida/bajada. Estas etiquetas no cambian ninguna jugada ni el presupuesto. Si falta la referencia, continúa sin inventarla.
+- Al final de cada bloque añade flujo BTC-USD de Coinbase: compras y ventas agresivas de 60 segundos y desbalance de los primeros 20 niveles del libro. No son métricas de Polymarket ni de future.news y no cambian entradas. Si la ventana está incompleta, omite sus porcentajes y flujo; si falla la fuente, continúa con las pruebas.
 - Nunca firma, cotiza ni mueve dinero real.
 - Si nadie tiene el modo automático encendido ni pruebas abiertas, termina de inmediato.
 - Si falla, lo intenta de nuevo hasta 3 veces más, con 10 segundos de espera.` },
@@ -34,6 +37,7 @@ export const paperAutoV13 = createWorkflow({
     meta: { title: "Seguir vigilando", description: `Repite la misma vigilancia de las rondas de Bitcoin de 5 y 15 minutos y de 4 horas durante el minuto siguiente, con las mismas reglas y sin dinero real.
 - Se repite hasta cubrir unos 14 minutos desde el arranque; el siguiente arranque continúa el seguimiento.
 - Solo ocurre si hay una cuenta con el modo automático encendido o con pruebas abiertas.
+- Añade las lecturas nuevas al registro de comportamiento de cada ronda.
 - Si falla, lo intenta de nuevo hasta 3 veces más, con 10 segundos de espera.`, group: { id: "watch-blocks", label: "Seguir vigilando" } },
   });
   return { accounts: first.accounts, blocks: first.blocks.length + 1 };

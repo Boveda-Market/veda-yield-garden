@@ -6,7 +6,7 @@ import { canPlayRound, type LiveRound, type PredictSide } from "@/lib/predict";
 import { paperOpen, paperPrice, paperStep, type PaperPlay } from "@/lib/predict-paper";
 
 export type PaperAutoRule = { minPrice: number; maxPrice: number; minLeftMs: number; maxLeftMs: number; takeBps: number; maxAttempts: number };
-/** BTC-only pretend plays: 5m paused; 15m high profit floor without stop; 4h unchanged. */
+/** BTC-only pretend plays: 5m paused; 15m and 4h high profit floors without stops. */
 export const PAPER_AUTO = {
   assets: ["BTC"] as readonly string[], costMicro: 5_000_000n, pollMs: 5_000,
   rules: {
@@ -19,6 +19,7 @@ export const PAPER_AUTO = {
 } as const;
 /** Round lengths the automatic test plays, shortest first. */
 export const PAPER_AUTO_WINDOWS = ["5m", "15m", "4h"] as const;
+export const paperAutoProfile = (window: string) => window === "4h" ? "high-floor-4h-v1" : PAPER_AUTO.profile;
 export const paperAutoRule = (window: string): PaperAutoRule | null => Object.hasOwn(PAPER_AUTO.rules, window) ? PAPER_AUTO.rules[window] ?? null : null;
 
 /** The side to enter on this round right now, or null. Never the favourite, and only inside the entry window. */
@@ -82,9 +83,9 @@ export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly Live
     if (!side || !rule || available < PAPER_AUTO_ENTRY_MICRO || attempts.length >= rule.maxAttempts || attempts.some((p) => !p.done)) continue;
     // Keep all closed attempts until round end. Never extend a round opened by a previous profile.
     const last = attempts.reduce<PaperPlay | null>((latest, p) => !latest || p.armedAt > latest.armedAt ? p : latest, null);
-    if (last && (attempts.some((p) => p.profile !== PAPER_AUTO.profile) || !last.done || !["take", "trail"].includes(last.done.kind) || BigInt(last.done.valueMicro) - BigInt(last.costMicro) <= paperAutoFee(BigInt(last.costMicro)) * 2n || last.side === side || now - last.done.at < PAPER_AUTO.reentryWaitMs)) continue;
+    if (last && (attempts.some((p) => p.profile !== paperAutoProfile(r.window)) || !last.done || !["take", "trail"].includes(last.done.kind) || BigInt(last.done.valueMicro) - BigInt(last.costMicro) <= paperAutoFee(BigInt(last.costMicro)) * 2n || last.side === side || now - last.done.at < PAPER_AUTO.reentryWaitMs)) continue;
     const p = paperOpen(r, side, PAPER_AUTO.costMicro, now, { automatic: true });
-    if (p) { next.push({ ...p, id: `auto:${r.marketId}:${side}:${attempts.length + 1}`, takeBps: rule.takeBps, ...(r.window === "15m" ? { highFloorArmBps: 16_000 } : {}), protection: r.window === "15m" ? "high-floor-v1" as const : "swing-floor-v1" as const, profile: PAPER_AUTO.profile }); available -= PAPER_AUTO_ENTRY_MICRO; changed = true; }
+    if (p) { next.push({ ...p, id: `auto:${r.marketId}:${side}:${attempts.length + 1}`, takeBps: rule.takeBps, highFloorArmBps: 16_000, ...(r.window === "4h" ? { highFloorPauseMs: 120_000 } : {}), protection: "high-floor-v1" as const, profile: paperAutoProfile(r.window) }); available -= PAPER_AUTO_ENTRY_MICRO; changed = true; }
   }
   return { plays: next, saves, changed };
 }

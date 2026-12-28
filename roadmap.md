@@ -1,3 +1,8 @@
+## Piso alto de 4 horas
+- [x] Nuevas pruebas: +60%/80%, sin stop, pausa final 2 min; abiertas, 15 min y presupuesto conservados.
+- [x] 57 pruebas aprobadas: reglas, pausa final, compatibilidad, seguimiento, comisiones, tarjetas e historial; compilación correcta.
+- [ ] Activación: espera publicación (15 min, 96 arranques al día).
+
 ## Flujo de Bitcoin para análisis
 - [x] Fuente pública Coinbase, métricas separadas de future.news; entradas y presupuesto intactos.
 - [x] Captura acotada por bloque y guardado privado de CVD 60 s, Taker Ratio y OBI.

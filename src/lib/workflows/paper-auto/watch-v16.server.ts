@@ -1,5 +1,10 @@
 import { PAPER_AUTO, paperAutoBudget, paperAutoTick, type PaperBudgetTotals } from "@/lib/predict-paper-auto-v13";
 import type { PaperPlay } from "@/lib/predict-paper";
+import { observeRounds, type RoundLog } from "@/lib/predict-round-log";
+import { observeBtcContext, type BtcContext } from "@/lib/predict-btc-context";
+import { readBtcContext } from "@/lib/predict-btc-context.server";
+import { readBtcFlow } from "@/lib/predict-btc-flow.server";
+import type { BtcFlow } from "@/lib/predict-btc-flow";
 
 const WATCH_MS = 55_000, GIVE_UP_MS = 3_600_000;
 /** One run covers about 14 of the 15 minutes between starts, so it has ended before the next start (an open run skips it). */
@@ -12,9 +17,10 @@ const usd = (micro: bigint) => `${micro < 0n ? "−" : ""}$${(Number(micro < 0n 
  * Watches the real rounds for about a minute for every account with the automatic test on (or with a test still
  * open), reading the odds every 5 s. Pretend plays and a pretend budget only: it never quotes, signs, sends or
  * reads a balance. Entries stop when the pretend budget runs out, with one Telegram notice per budget.
+ * While any account has the switch on, the odds path of every watched round is also stored for analysis (no play).
  * `until` is the run's deadline: a block watches for at most the time left, and past it makes a single pass.
  */
-export async function watchPaperAuto(until: number): Promise<{ accounts: number; opened: number; closed: number }> {
+export async function watchPaperAuto(until: number): Promise<{ accounts: number; opened: number; closed: number; recording: boolean }> {
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const { listRounds } = await import("@/lib/predict.server");
   const { writePaperRow } = await import("@/lib/predict-paper.server");
@@ -25,7 +31,26 @@ export async function watchPaperAuto(until: number): Promise<{ accounts: number;
     budgetMicro: BigInt(Math.trunc(Number(r.budget_micro))), resetAt: r.budget_reset_at, alerted: !!r.budget_alerted_at, totals: null,
   })).filter((a) => (a.enabled && !a.alerted) || a.plays.length > 0);
   let opened = 0, closed = 0;
-  if (!accounts.length) return { accounts: 0, opened, closed };
+  // Round behaviour is recorded while the switch is on, even with the budget used up or no play open.
+  const recording = (data ?? []).some((r) => r.enabled);
+  if (!accounts.length && !recording) return { accounts: 0, opened, closed, recording };
+  const logs = new Map<string, RoundLog>();
+  const contexts = new Map<string, BtcContext>();
+  const reference = recording ? await readBtcContext() : null;
+  let flow: BtcFlow | null = null;
+  // Best effort: a failed write only loses this block's samples and never affects the plays.
+  const flushLogs = async () => {
+    for (const l of logs.values()) {
+      const { error: logError } = await db.rpc("predict_round_log_append", {
+        p_market: l.marketId, p_event: l.eventId, p_asset: l.asset, p_window: l.window,
+        p_open: new Date(l.openTime * 1000).toISOString(), p_close: new Date(l.closeTime * 1000).toISOString(), p_volume: l.volume, p_points: l.points,
+      }).then((result) => result, () => ({ error: true }));
+      const context = contexts.get(l.marketId);
+      if (!logError && context) await db.rpc("predict_round_btc_append", { p_market: l.marketId, p_context: [context] }).then(() => undefined, () => undefined);
+      if (!logError && flow && flow.observedAt >= l.openTime && flow.observedAt < l.closeTime)
+        await db.rpc("predict_round_flow_append", { p_market: l.marketId, p_flow: [flow] }).then(() => undefined, () => undefined);
+    }
+  };
   const store = async (a: Account) => {
     // Only the tracked plays are written: the switch, the budget and the reset dates belong to the account's own requests.
     const { error: e } = await db.from("predict_paper_auto").update({ open_plays: JSON.parse(JSON.stringify(a.plays)), updated_at: new Date().toISOString() }).eq("privy_user_id", a.id);
@@ -60,6 +85,10 @@ export async function watchPaperAuto(until: number): Promise<{ accounts: number;
   for (;;) {
     const rounds = await listRounds().catch(() => null);
     const now = Date.now();
+    if (recording && rounds) {
+      observeRounds(logs, rounds, now);
+      observeBtcContext(contexts, rounds, reference, now);
+    }
     for (const a of accounts) {
       const before = a.plays.length;
       const tick = paperAutoTick(a.plays, rounds, now, a.enabled && !a.alerted, budgetOf(a)?.availableMicro ?? 0n);
@@ -81,7 +110,10 @@ export async function watchPaperAuto(until: number): Promise<{ accounts: number;
     await new Promise((r) => setTimeout(r, PAPER_AUTO.pollMs));
   }
   for (const a of accounts) if (a.dirty) await store(a);
-  return { accounts: accounts.length, opened, closed };
+  // Capture after the trading loop so market-data pagination never delays a floor check.
+  if (recording && logs.size > 0) flow = await readBtcFlow().catch(() => null);
+  await flushLogs();
+  return { accounts: accounts.length, opened, closed, recording };
 }
 
 /**
@@ -90,6 +122,6 @@ export async function watchPaperAuto(until: number): Promise<{ accounts: number;
  */
 export async function startPaperAutoWatch(): Promise<{ accounts: number; until: number; blocks: { id: string }[] }> {
   const until = Date.now() + RUN_MS;
-  const { accounts } = await watchPaperAuto(until);
-  return { accounts, until, blocks: accounts > 0 ? Array.from({ length: BLOCKS - 1 }, (_, i) => ({ id: String(i + 2) })) : [] };
+  const { accounts, recording } = await watchPaperAuto(until);
+  return { accounts, until, blocks: accounts > 0 || recording ? Array.from({ length: BLOCKS - 1 }, (_, i) => ({ id: String(i + 2) })) : [] };
 }

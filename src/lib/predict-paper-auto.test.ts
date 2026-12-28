@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PAPER_AUTO, paperAutoBudget, paperAutoTick } from "./predict-paper-auto";
+import { paperAutoTick as paperAutoTickV13 } from "./predict-paper-auto-v13";
 import { paperAutoTick as paperAutoTickV12, PAPER_AUTO as PAPER_AUTO_V12 } from "./predict-paper-auto-v12";
 import { paperSwingFloor, paperHighFloor, paperOpen, paperStep, type PaperPlay } from "./predict-paper";
 import type { LiveRound } from "./predict";
@@ -17,7 +18,7 @@ describe("reglas de la prueba automática", () => {
   });
   it.each(["4h"] as const)("lets %s winners exceed former targets and freezes only on a floor crossing", (window) => {
     const p = paperAutoTick([], [round(0.3, window)], at, true, money).plays[0]!;
-    expect(p.protection).toBe("swing-floor-v1");
+    expect(p.protection).toBe("high-floor-v1");
     let next = paperStep(p, 0.6, at + 10_000); // +100%, no take
     expect(next.done).toBeUndefined();
     expect(next.loggedFloorMicro).toBe("8999999");
@@ -64,11 +65,51 @@ describe("reglas de la prueba automática", () => {
     expect(tick.saves).toEqual([{ play: tick.plays[0], final: true }]);
     expect(paperAutoTick(tick.plays, [round(0.7)], at + 601_000, true, money).plays).toHaveLength(1);
   });
-  it("keeps the floor and the immediate loss stop in 4h", () => {
-    const p = paperAutoTick([], [round(0.3, "4h")], at, true, money).plays[0]!;
-    expect(p.protection).toBe("swing-floor-v1");
-    expect(p.stopLeftMs).toBeUndefined();
-    expect(paperStep(p, 0.18, at + 10_000).done?.kind).toBe("stop");
+  it("gives new 4h plays room until +60%, retains 80% of peak profit, with no loss stop", () => {
+    const p = paperAutoTick([], [round(0.3125, "4h")], at, true, money).plays[0]!;
+    expect(p).toMatchObject({ profile: "high-floor-4h-v1", protection: "high-floor-v1", highFloorArmBps: 16_000, highFloorPauseMs: 120_000 });
+    expect(p.costMicro).toBe("5000000");
+    let next = paperStep(p, 0.1, at + 10_000);
+    expect(next.done).toBeUndefined(); // no −35% stop
+    next = paperStep(next, 0.375, at + 20_000); // +20%: no old +10% floor
+    expect(next.shielded).toBe(false);
+    next = paperStep(next, 0.499999, at + 30_000);
+    expect(next.shielded).toBe(false);
+    next = paperStep(next, 0.5, at + 40_000); // $8 → $7.40 floor
+    expect(next.loggedFloorMicro).toBe("7400000");
+    expect(next.done).toBeUndefined();
+    next = paperStep(next, 0.625, at + 50_000); // $10 → $9 floor
+    expect(next.loggedFloorMicro).toBe("9000000");
+    next = paperStep(next, 0.575, at + 60_000); // $9.20: floor never lowers
+    expect(next.loggedFloorMicro).toBe("9000000");
+    expect(next.done).toBeUndefined();
+    next = paperStep(next, 0.55, at + 70_000);
+    expect(next.done).toMatchObject({ kind: "trail", valueMicro: "8800000" });
+  });
+  it("pauses new 4h sales for the final two minutes and estimates expiry, without changing 15m", () => {
+    const p = paperAutoTick([], [round(0.3125, "4h")], at, true, money).plays[0]!;
+    const high = paperStep(p, 0.625, at + 10_000);
+    expect(paperStep(high, 0.55, at + 7_079_999).done?.kind).toBe("trail");
+    const paused = paperStep(high, 0.55, at + 7_080_000);
+    expect(paused.paused).toBe(true);
+    expect(paused.done).toBeUndefined();
+    expect(paperStep(paused, null, at + 7_200_000).done).toMatchObject({ kind: "ended", valueMicro: p.contractsMicro });
+    const lost = paperStep(paperStep(high, 0.49, at + 7_190_000), null, at + 7_200_000);
+    expect(lost.done).toMatchObject({ kind: "ended", valueMicro: "0" });
+    const fifteen = paperAutoTick([], [round(0.35)], at, true, money).plays[0]!;
+    expect(fifteen).toMatchObject({ profile: "high-floor-btc-v13", highFloorArmBps: 16_000 });
+    expect(fifteen.highFloorPauseMs).toBeUndefined();
+  });
+  it("preserves published 4h swing floors and stops and never extends an older round", () => {
+    const p = paperAutoTickV13([], [round(0.3125, "4h")], at, true, money).plays[0]!;
+    expect(p).toMatchObject({ protection: "swing-floor-v1", profile: "high-floor-btc-v13" });
+    expect(paperAutoTick([p], [round(0.1, "4h")], at + 10_000, true, money).plays[0]?.done?.kind).toBe("stop");
+    const high = paperStep(p, 0.4, at + 10_000);
+    expect(high.loggedFloorMicro).toBe("5500000");
+    const closed = paperStep(high, 0.34375, at + 20_000);
+    expect(closed.done?.kind).toBe("trail");
+    const netPositive = { ...closed, done: { kind: "trail" as const, valueMicro: "8000000", at: at + 20_000 } };
+    expect(paperAutoTick([netPositive], [round(0.7, "4h")], at + 80_000, true, money).plays).toHaveLength(1);
   });
   it("keeps published v12 executions and open plays at +70%, even after the new version loads", () => {
     const p = paperAutoTickV12([], [round(0.3125)], at, true, money).plays[0]!;
