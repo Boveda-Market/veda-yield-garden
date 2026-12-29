@@ -123,3 +123,50 @@ export const executePredict = createServerFn({ method: "POST" })
     try { const { execute } = await import("@/lib/predict.server"); return { success: true as const, signature: await execute(data.wallet, data.signed, data.context) }; }
     catch (e) { console.error("[predict] execute", e instanceof Error ? e.message : e); return { success: false as const, error: "No se pudo enviar la predicción. Revisa tu saldo e inténtalo de nuevo." }; }
   });
+
+/** Best-effort conversion log for confirmed real-money plays; verified against venue state without Helius calls. */
+export const recordPredictRealPlay = createServerFn({ method: "POST" })
+  .middleware([requirePrivyAuth])
+  .inputValidator((i: unknown) => z.object({
+    wallet: solanaAddressSchema,
+    signature: z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{64,88}$/),
+    marketId: z.string().regex(MARKET_ID_RE),
+    asset: z.enum(PREDICT_ASSETS),
+    window: z.enum(PREDICT_WINDOWS),
+    side: z.enum(["up", "down"]),
+    costMicro: z.string().regex(/^\d{1,12}$/).transform((v) => BigInt(v)).refine(validPredictAmount),
+    order: solanaAddressSchema.optional(),
+    ticket: z.string().min(20).max(64).optional(),
+  }).strict().parse(i))
+  .handler(async ({ data, context }): Promise<{ ok: boolean }> => {
+    try {
+      const { assertReadableWallet } = await import("@/lib/trade-guard.server");
+      await assertReadableWallet(context.privyUserId, data.wallet);
+      const { orderStatus, listPositions } = await import("@/lib/predict.server");
+      let confirmed = false;
+      if (data.order || data.ticket) {
+        if (!data.order || !data.ticket) return { ok: false };
+        const { ticketValid } = await import("@/lib/issued-ticket.server");
+        if (!(await ticketValid("predict-order", context.privyUserId, data.order, data.ticket))) return { ok: false };
+        confirmed = (await orderStatus(data.order).catch(() => "pending")) === "filled";
+      }
+      if (!confirmed) {
+        const positions = await listPositions(data.wallet).catch(() => []);
+        confirmed = positions.some((p) => p.marketId === data.marketId);
+      }
+      if (!confirmed) return { ok: false };
+      const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+      const { error } = await db.from("predict_real_plays").upsert({
+        signature: data.signature,
+        privy_user_id: context.privyUserId,
+        wallet: data.wallet,
+        market_id: data.marketId,
+        asset: data.asset,
+        round_window: data.window,
+        side: data.side,
+        cost_micro: Number(data.costMicro),
+        ...(data.order ? { order_pubkey: data.order } : {}),
+      }, { onConflict: "signature", ignoreDuplicates: true });
+      return { ok: !error };
+    } catch { return { ok: false }; }
+  });

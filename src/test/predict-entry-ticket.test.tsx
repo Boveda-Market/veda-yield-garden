@@ -9,7 +9,7 @@ const mock = vi.hoisted(() => ({ session: {} as BovedaSession, usdc: "0", wait: 
 vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => mock.session }));
 vi.mock("@/hooks/use-affiliate-report", () => ({ useAffiliateReport: () => vi.fn() }));
 vi.mock("@/hooks/use-activation-quote", () => ({ useActivationQuote: () => ({ data: { charge: 500_000n }, isFetching: false }) }));
-vi.mock("@/lib/predict.functions", () => ({ preparePredictBuy: mock.prepare, executePredict: mock.execute, getPredictPositions: async () => ({ success: true, positions: [] }), getPredictOrderStatus: vi.fn(), preparePredictClaim: vi.fn(), preparePredictSell: vi.fn() }));
+vi.mock("@/lib/predict.functions", () => ({ preparePredictBuy: mock.prepare, executePredict: mock.execute, recordPredictRealPlay: vi.fn().mockResolvedValue({ ok: true }), getPredictPositions: async () => ({ success: true, positions: [] }), getPredictOrderStatus: vi.fn(), preparePredictClaim: vi.fn(), preparePredictSell: vi.fn() }));
 vi.mock("@/lib/solana.functions", () => ({ getRealWallet: async () => { if (mock.wait) await mock.wait; return { success: true, data: { usdc: mock.usdc } }; } }));
 vi.mock("@/components/buy-usdc", () => ({ BuyUsdc: (props: { label: string; needMicro: bigint; resumePlay: Omit<ResumePlay, "at" | "baseline"> }) => <button onClick={() => mock.buy(props)}>{props.label}</button> }));
 vi.mock("@/components/predict-position-card", () => ({ PredictPositionCard: () => null }));

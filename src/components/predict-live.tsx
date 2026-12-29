@@ -21,7 +21,7 @@ import { useActivationQuote } from "@/hooks/use-activation-quote";
 import { playQuote } from "@/lib/deposit-quote";
 import { useT } from "@/lib/i18n";
 import { PREDICT_MAX_USDC, PREDICT_MIN_USDC, canPlayRound, displayPredictPrice, assetOfTitle, positionWon, potentialProfit, type LiveRound, type PredictPosition, type PredictQuote, type PredictSide } from "@/lib/predict";
-import { executePredict, getPredictOrderStatus, getPredictPositions, preparePredictBuy, preparePredictClaim, preparePredictSell } from "@/lib/predict.functions";
+import { executePredict, getPredictOrderStatus, getPredictPositions, preparePredictBuy, preparePredictClaim, preparePredictSell, recordPredictRealPlay } from "@/lib/predict.functions";
 import { buildSwap, JUPUSD_MINT, quoteSwap, readTokenBalance, toBaseUnits } from "@/lib/wallet-actions";
 import { getRealWallet } from "@/lib/solana.functions";
 import { playBalancePolls } from "@/lib/idle-reads";
@@ -213,12 +213,14 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
       setBalance((b) => b === null ? b : b > spent ? b - spent : 0n);
       sync();
       const base = { side: review.side, cost: usdc(review.quote.costMicro), payout: usdc(review.quote.contractsMicro), sig };
-      if (review.order && review.ticket) { setPlaced({ ...base, phase: "confirming" }); void followOrder(review.order, review.ticket, sig, review.quote.costMicro, review.side === "up" ? review.round.marketId : review.round.downMarketId, before); }
-      else { setPlaced({ ...base, phase: "active" }); notify("round", t("Predicción enviada"), t("Te avisamos al cerrar la ronda")); }
+      const enteredMarket = review.side === "up" ? review.round.marketId : review.round.downMarketId;
+      const meta = { asset: review.round.asset, window: review.round.window, side: review.side, marketId: enteredMarket, costMicro: review.quote.costMicro };
+      if (review.order && review.ticket) { setPlaced({ ...base, phase: "confirming" }); void followOrder(review.order, review.ticket, sig, meta, before); }
+      else { setPlaced({ ...base, phase: "active" }); notify("round", t("Predicción enviada"), t("Te avisamos al cerrar la ronda")); void recordPredictRealPlay({ data: { wallet, signature: sig, ...meta } }).catch(() => {}); }
     } catch (e) { setMsg({ ok: false, text: e instanceof Error ? e.message : String(e) }); } finally { setBusy(null); }
   };
   // The signature only creates the order; the market fills it seconds later or refunds it. Tell the user which one happened.
-  const followOrder = async (order: string, ticket: string, sig: string, costMicro: string, marketId: string, before: ReadonlyMap<string, string>) => {
+  const followOrder = async (order: string, ticket: string, sig: string, meta: { asset: LiveRound["asset"]; window: LiveRound["window"]; side: PredictSide; marketId: string; costMicro: string }, before: ReadonlyMap<string, string>) => {
     const started = Date.now();
     let wait = 1000;
     while (Date.now() - started < 45_000) {
@@ -227,13 +229,14 @@ export function PredictLive({ round, chart, fresh = true }: { round: LiveRound |
       const [r, pos] = await Promise.all([getPredictOrderStatus({ data: { order, ticket } }).catch(() => null), getPredictPositions({ data: { wallet: wallet! } }).catch(() => null)]);
       if (r?.state === "refunded") {
         setPlaced((x) => x && x.sig === sig ? { ...x, phase: "refunded" } : x);
-        setMsg({ ok: true, sticky: true, wallet: true, text: t("Orden no completada: el precio cambió antes de entrar a la ronda. Te devolvimos ${v} completos y están listos en Mi Billetera.", { v: usdc(costMicro) }) });
+        setMsg({ ok: true, sticky: true, wallet: true, text: t("Orden no completada: el precio cambió antes de entrar a la ronda. Te devolvimos ${v} completos y están listos en Mi Billetera.", { v: usdc(meta.costMicro) }) });
         notify("info", t("Orden no completada"), t("Te devolvimos tu dinero · Mi Billetera"));
         sync(); void qc.invalidateQueries({ queryKey: ["predict-refunds", wallet] }); return;
       }
-      if (r?.state === "filled" || (pos?.success && orderEntered(pos.positions, marketId, before))) {
+      if (r?.state === "filled" || (pos?.success && orderEntered(pos.positions, meta.marketId, before))) {
         setPlaced((x) => x && x.sig === sig ? { ...x, phase: "active" } : x);
         notify("round", t("Predicción activa"), t("Te avisamos al cerrar la ronda"));
+        void recordPredictRealPlay({ data: { wallet: wallet!, signature: sig, ...meta, order, ticket } }).catch(() => {});
         sync(); return;
       }
       if (Date.now() - started >= 10_000) setPlaced((x) => x && x.sig === sig && !x.late ? { ...x, late: true } : x);

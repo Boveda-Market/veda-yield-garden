@@ -980,6 +980,46 @@ export type Database = {
         }
         Relationships: []
       }
+      predict_real_plays: {
+        Row: {
+          asset: string
+          cost_micro: number
+          created_at: string
+          market_id: string
+          order_pubkey: string | null
+          privy_user_id: string
+          round_window: string
+          side: string
+          signature: string
+          wallet: string
+        }
+        ComputedFields: never
+        Insert: {
+          asset: string
+          cost_micro: number
+          created_at?: string
+          market_id: string
+          order_pubkey?: string | null
+          privy_user_id: string
+          round_window: string
+          side: string
+          signature: string
+          wallet: string
+        }
+        Update: {
+          asset?: string
+          cost_micro?: number
+          created_at?: string
+          market_id?: string
+          order_pubkey?: string | null
+          privy_user_id?: string
+          round_window?: string
+          side?: string
+          signature?: string
+          wallet?: string
+        }
+        Relationships: []
+      }
       predict_result_alerts: {
         Row: {
           outcome: string
