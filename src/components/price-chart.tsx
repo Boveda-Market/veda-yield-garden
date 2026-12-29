@@ -399,7 +399,7 @@ export function OddsDuel({ series, odds, reference, referenceLabel, compact = fa
             {lead && !compact && <span className={`absolute inset-0 animate-ping rounded-full ${bg} opacity-60`} />}
           </span>
         ))}
-        {reference && <div className="pointer-events-none absolute left-1 top-1/2 -translate-y-1/2 rounded bg-strike px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-background">🎯 {referenceLabel} · {fmt(reference)}</div>}
+        {reference && <div className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 whitespace-nowrap rounded bg-strike px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-background">🎯 {referenceLabel} · {fmt(reference)}</div>}
       </div>
       {!compact && <p className="px-3 pt-1 text-center text-[10px] text-muted-foreground">{t("La línea que va arriba es la que va ganando según los porcentajes del mercado: verde para Sube, roja para Baja.")}</p>}
     </div>
