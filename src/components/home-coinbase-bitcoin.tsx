@@ -111,7 +111,7 @@ export function CoinbaseBitcoinHome() {
           <div className="mt-3">{action}</div>
           <a href="#como-funciona" className="mt-4 inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-muted-foreground underline underline-offset-4">{c.learn}<ArrowDown size={14} aria-hidden /></a>
           <a href={LOVABLE_AFFILIATE_URL} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-9 w-fit items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-hot/50 hover:text-foreground">
-            <span>Built with:</span>
+            <span>{"\n"}</span>
             <img src="/brands/lovable.svg" alt="" width={16} height={16} className="h-4 w-4 shrink-0" />
             <span className="font-semibold text-foreground">Lovable</span>
           </a>
