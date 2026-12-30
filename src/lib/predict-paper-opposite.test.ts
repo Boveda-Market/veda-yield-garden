@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PAPER_OPPOSITE_PROFILE, PAPER_AUTO_ENTRY_MICRO, paperAutoTick } from "./predict-paper-auto";
-import { paperAutoTick as publishedTick } from "./predict-paper-auto-v17";
+import { paperAutoTick as publishedTick } from "./predict-paper-auto-v18";
 import { paperStep, type PaperPlay } from "./predict-paper";
 import type { LiveRound } from "./predict";
 
@@ -11,13 +11,13 @@ function closed(): PaperPlay {
   return { ...first, done: { kind: "trail", valueMicro: "6500000", at: at + 20_000 } };
 }
 describe("one opposite-side reentry after a 15m trailing close", () => {
-  it("opens once at the 55% boundary, keeps the first profile, and holds the separate $5 attempt to expiry", () => {
+  it("opens once at the 60% boundary, keeps the first profile, and holds the separate $5 attempt to expiry", () => {
     const first = closed();
-    const tick = paperAutoTick([first], [round(0.45)], at + 80_000, true, budget);
+    const tick = paperAutoTick([first], [round(0.4)], at + 80_000, true, budget);
     expect(tick.plays).toHaveLength(2);
-    expect(tick.plays[0]?.profile).toBe("high-floor-btc-v13");
+    expect(tick.plays[0]?.profile).toBe("high-floor-btc-v14");
     const second = tick.plays[1]!;
-    expect(second).toMatchObject({ side: "down", costMicro: "5000000", entryPrice: 0.55, profile: PAPER_OPPOSITE_PROFILE, protection: "hold-v1", id: "auto:reentry:down:2" });
+    expect(second).toMatchObject({ side: "down", costMicro: "5000000", entryPrice: 0.6, profile: PAPER_OPPOSITE_PROFILE, protection: "hold-v1", id: "auto:reentry:down:2" });
     const high = paperStep(second, 0.95, at + 100_000);
     const low = paperStep(high, 0.1, at + 200_000);
     expect(low.done).toBeUndefined();
@@ -27,8 +27,8 @@ describe("one opposite-side reentry after a 15m trailing close", () => {
     const finished = { ...second, done: { kind: "trail" as const, valueMicro: "8000000", at: at + 100_000 } };
     expect(paperAutoTick([first, finished], [round(0.7)], at + 200_000, true, budget).plays).toHaveLength(2);
   });
-  it("never reenters below 55% or on the original side", () => {
-    for (const up of [0.4501, 0.55, 0.7]) expect(paperAutoTick([closed()], [round(up)], at + 80_000, true, budget).plays).toHaveLength(1);
+  it("never reenters below 60% or on the original side", () => {
+    for (const up of [0.4001, 0.55, 0.7]) expect(paperAutoTick([closed()], [round(up)], at + 80_000, true, budget).plays).toHaveLength(1);
   });
   it("requires 60 seconds after the trail, more than a minute left and a current quote", () => {
     expect(paperAutoTick([closed()], [round(0.4)], at + 79_999, true, budget).plays).toHaveLength(1);
@@ -50,12 +50,12 @@ describe("one opposite-side reentry after a 15m trailing close", () => {
       expect(paperAutoTick([{ ...first, done: { ...first.done!, kind } }], [round(0.4)], at + 80_000, true, budget).plays).toHaveLength(1);
     }
   });
-  it("does not extend old v13 rounds or change the published v17 execution", () => {
+  it("keeps v18's 55% reentry separate and does not extend old v13 rounds", () => {
     const old = publishedTick([], [round()], at, true, budget).plays[0]!;
-    expect(old.oppositeReentry).toBeUndefined();
+    expect(old.oppositeReentry).toBe(true);
     const done = { ...old, done: { kind: "trail" as const, valueMicro: "8000000", at: at + 20_000 } };
-    expect(paperAutoTick([done], [round(0.4)], at + 80_000, true, budget).plays).toHaveLength(1);
-    expect(publishedTick([closed()], [round(0.4)], at + 80_000, true, budget).plays).toHaveLength(1);
+    expect(paperAutoTick([done], [round(0.45)], at + 80_000, true, budget).plays).toHaveLength(1);
+    expect(publishedTick([done], [round(0.45)], at + 80_000, true, budget).plays).toHaveLength(2);
     const saved = JSON.parse(JSON.stringify(closed())) as PaperPlay;
     expect(paperAutoTick([saved], [round(0.4)], at + 80_000, true, budget).plays[1]?.profile).toBe(PAPER_OPPOSITE_PROFILE);
   });

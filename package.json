@@ -28,7 +28,7 @@
     "@lovable.dev/email-js": "0.20.0",
     "@lovable.dev/mcp-js": "^3.6.0",
     "@lovable.dev/webhooks-js": "0.0.3",
-    "@lovable.dev/workflows-sdk": "1.4.0",
+    "@lovable.dev/workflows-sdk": "1.4.1",
     "@meteora-ag/cp-amm-sdk": "^1.5.1",
     "@meteora-ag/dlmm": "^1.9.14",
     "@noble/curves": "^2.4.0",

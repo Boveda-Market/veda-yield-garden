@@ -10,7 +10,7 @@ export type PaperAutoRule = { minPrice: number; maxPrice: number; minLeftMs: num
 export const PAPER_AUTO = {
   assets: ["BTC"] as readonly string[], costMicro: 5_000_000n, pollMs: 5_000,
   rules: {
-    // 5m entries remain paused; 15m keeps one entry even after a protected exit.
+    // 5m entries remain paused; 15m has one initial entry plus the separately gated opposite reentry.
     "15m": { minPrice: 0.33, maxPrice: 0.36, minLeftMs: 240_000, maxLeftMs: 720_000, takeBps: 14_000, maxAttempts: 1 },
     "4h": { minPrice: 0.28, maxPrice: 0.35, minLeftMs: 3_840_000, maxLeftMs: 11_520_000, takeBps: 14_000, maxAttempts: 3 },
   } as Readonly<Record<string, PaperAutoRule>>,
@@ -19,6 +19,7 @@ export const PAPER_AUTO = {
 } as const;
 /** Round lengths the automatic test plays, shortest first. */
 export const PAPER_AUTO_WINDOWS = ["5m", "15m", "4h"] as const;
+export const PAPER_OPPOSITE_PROFILE = "opposite-trail-15m-v1";
 export const paperAutoProfile = (window: string) => window === "4h" ? "high-floor-4h-v1" : PAPER_AUTO.profile;
 export const paperAutoRule = (window: string): PaperAutoRule | null => Object.hasOwn(PAPER_AUTO.rules, window) ? PAPER_AUTO.rules[window] ?? null : null;
 
@@ -64,7 +65,8 @@ export type PaperAutoTick = {
 
 /**
  * One observation for one account. `rounds` is null when the odds could not be read: nothing is observed or opened,
- * only a round's own end is applied. Reentry needs a net-positive protected exit from this profile, an opposite side and a 60s cooldown. Only while `availableMicro` covers stake and entry cost.
+ * only a round's own end is applied. 4h reentry needs a net-positive protected exit; 15m permits one experimental
+ * opposite-side hold after a trail. Both wait 60s and require available stake plus entry cost.
  */
 export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly LiveRound[] | null, now: number, enabled: boolean, availableMicro: bigint): PaperAutoTick {
   const next: PaperPlay[] = [], saves: PaperAutoTick["saves"] = [];
@@ -79,13 +81,27 @@ export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly Live
   }
   if (enabled && rounds) for (const r of rounds) {
     const attempts = next.filter((p) => p.roundId === r.marketId);
-    const side = paperAutoEntry(r, now), rule = paperAutoRule(r.window);
-    if (!side || !rule || available < PAPER_AUTO_ENTRY_MICRO || attempts.length >= rule.maxAttempts || attempts.some((p) => !p.done)) continue;
-    // Keep all closed attempts until round end. Never extend a round opened by a previous profile.
+    const rule = paperAutoRule(r.window);
+    if (!rule || available < PAPER_AUTO_ENTRY_MICRO || attempts.some((p) => !p.done)) continue;
     const last = attempts.reduce<PaperPlay | null>((latest, p) => !latest || p.armedAt > latest.armedAt ? p : latest, null);
+    if (r.window === "15m" && last) {
+      // The permission is fixed on a new initial entry; old v13 rounds must never gain an extra attempt.
+      if (attempts.length !== 1 || !last.oppositeReentry || last.profile !== PAPER_AUTO.profile || last.done?.kind !== "trail" || now - last.done.at < PAPER_AUTO.reentryWaitMs || !canPlayRound(r)) continue;
+      const left = r.closeTime * 1000 - now;
+      const side: PredictSide = last.side === "up" ? "down" : "up";
+      const price = side === "up" ? r.upPrice : r.downPrice;
+      // Only a current leading opposite side; even a perfect result must exceed stake plus entry cost.
+      if (left <= 60_000 || price == null || !Number.isFinite(price) || price < 0.55 || PAPER_AUTO.costMicro * 1_000_000n / BigInt(Math.round(price * 1e6)) <= PAPER_AUTO_ENTRY_MICRO) continue;
+      const p = paperOpen(r, side, PAPER_AUTO.costMicro, now, { automatic: true });
+      if (p) { next.push({ ...p, id: `auto:${r.marketId}:${side}:2`, protection: "hold-v1", profile: PAPER_OPPOSITE_PROFILE }); available -= PAPER_AUTO_ENTRY_MICRO; changed = true; }
+      continue;
+    }
+    const side = paperAutoEntry(r, now);
+    if (!side || attempts.length >= rule.maxAttempts) continue;
+    // 4h reentries retain their existing net-profit requirement and profile restrictions.
     if (last && (attempts.some((p) => p.profile !== paperAutoProfile(r.window)) || !last.done || !["take", "trail"].includes(last.done.kind) || BigInt(last.done.valueMicro) - BigInt(last.costMicro) <= paperAutoFee(BigInt(last.costMicro)) * 2n || last.side === side || now - last.done.at < PAPER_AUTO.reentryWaitMs)) continue;
     const p = paperOpen(r, side, PAPER_AUTO.costMicro, now, { automatic: true });
-    if (p) { next.push({ ...p, id: `auto:${r.marketId}:${side}:${attempts.length + 1}`, takeBps: rule.takeBps, highFloorArmBps: 16_000, ...(r.window === "4h" ? { highFloorPauseMs: 120_000 } : {}), protection: "high-floor-v1" as const, profile: paperAutoProfile(r.window) }); available -= PAPER_AUTO_ENTRY_MICRO; changed = true; }
+    if (p) { next.push({ ...p, id: `auto:${r.marketId}:${side}:${attempts.length + 1}`, takeBps: rule.takeBps, highFloorArmBps: 16_000, ...(r.window === "4h" ? { highFloorPauseMs: 120_000 } : { oppositeReentry: true }), protection: "high-floor-v1" as const, profile: paperAutoProfile(r.window) }); available -= PAPER_AUTO_ENTRY_MICRO; changed = true; }
   }
   return { plays: next, saves, changed };
 }

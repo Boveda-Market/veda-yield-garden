@@ -6,21 +6,22 @@ import { canPlayRound, type LiveRound, type PredictSide } from "@/lib/predict";
 import { paperOpen, paperPrice, paperStep, type PaperPlay } from "@/lib/predict-paper";
 
 export type PaperAutoRule = { minPrice: number; maxPrice: number; minLeftMs: number; maxLeftMs: number; takeBps: number; maxAttempts: number };
-/** BTC-only pretend plays: 5m paused; 15m and 4h high profit floors without stops. */
+/** BTC-only pretend plays: 5m late-tie holds, 15m high profit floors without stops; 4h paused. */
 export const PAPER_AUTO = {
   assets: ["BTC"] as readonly string[], costMicro: 5_000_000n, pollMs: 5_000,
   rules: {
-    // 5m entries remain paused; 15m has one initial entry plus the separately gated opposite reentry.
-    "15m": { minPrice: 0.33, maxPrice: 0.36, minLeftMs: 240_000, maxLeftMs: 720_000, takeBps: 14_000, maxAttempts: 1 },
-    "4h": { minPrice: 0.28, maxPrice: 0.35, minLeftMs: 3_840_000, maxLeftMs: 11_520_000, takeBps: 14_000, maxAttempts: 3 },
+    // 5m tests one late near-tie hold; 15m has one initial entry plus the separately gated opposite reentry.
+    "5m": { minPrice: 0.45, maxPrice: 0.49, minLeftMs: 60_000, maxLeftMs: 120_000, takeBps: 14_000, maxAttempts: 1 },
+    "15m": { minPrice: 0.33, maxPrice: 0.36, minLeftMs: 240_000, maxLeftMs: 600_000, takeBps: 14_000, maxAttempts: 1 },
   } as Readonly<Record<string, PaperAutoRule>>,
-  profile: "high-floor-btc-v13", reentryWaitMs: 60_000, feeSideBps: 470n,
+  profile: "high-floor-btc-v14", reentryWaitMs: 60_000, feeSideBps: 470n,
   budgetMicro: 100_000_000n, minBudgetMicro: 5_000_000n, maxBudgetMicro: 10_000_000_000n,
 } as const;
 /** Round lengths the automatic test plays, shortest first. */
 export const PAPER_AUTO_WINDOWS = ["5m", "15m", "4h"] as const;
-export const PAPER_OPPOSITE_PROFILE = "opposite-trail-15m-v1";
-export const paperAutoProfile = (window: string) => window === "4h" ? "high-floor-4h-v1" : PAPER_AUTO.profile;
+export const PAPER_OPPOSITE_PROFILE = "opposite-trail-15m-v2";
+export const PAPER_LATE_TIE_PROFILE = "late-tie-5m-v1";
+export const paperAutoProfile = (window: string) => window === "4h" ? "high-floor-4h-v1" : window === "5m" ? PAPER_LATE_TIE_PROFILE : PAPER_AUTO.profile;
 export const paperAutoRule = (window: string): PaperAutoRule | null => Object.hasOwn(PAPER_AUTO.rules, window) ? PAPER_AUTO.rules[window] ?? null : null;
 
 /** The side to enter on this round right now, or null. Never the favourite, and only inside the entry window. */
@@ -65,8 +66,8 @@ export type PaperAutoTick = {
 
 /**
  * One observation for one account. `rounds` is null when the odds could not be read: nothing is observed or opened,
- * only a round's own end is applied. 4h reentry needs a net-positive protected exit; 15m permits one experimental
- * opposite-side hold after a trail. Both wait 60s and require available stake plus entry cost.
+ * only a round's own end is applied. 15m permits one experimental opposite-side hold after a trail; 5m is a single
+ * late-tie hold. New entries require available stake plus entry cost; preserved versions keep their own 4h rules.
  */
 export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly LiveRound[] | null, now: number, enabled: boolean, availableMicro: bigint): PaperAutoTick {
   const next: PaperPlay[] = [], saves: PaperAutoTick["saves"] = [];
@@ -91,7 +92,7 @@ export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly Live
       const side: PredictSide = last.side === "up" ? "down" : "up";
       const price = side === "up" ? r.upPrice : r.downPrice;
       // Only a current leading opposite side; even a perfect result must exceed stake plus entry cost.
-      if (left <= 60_000 || price == null || !Number.isFinite(price) || price < 0.55 || PAPER_AUTO.costMicro * 1_000_000n / BigInt(Math.round(price * 1e6)) <= PAPER_AUTO_ENTRY_MICRO) continue;
+      if (left <= 60_000 || price == null || !Number.isFinite(price) || price < 0.60 || PAPER_AUTO.costMicro * 1_000_000n / BigInt(Math.round(price * 1e6)) <= PAPER_AUTO_ENTRY_MICRO) continue;
       const p = paperOpen(r, side, PAPER_AUTO.costMicro, now, { automatic: true });
       if (p) { next.push({ ...p, id: `auto:${r.marketId}:${side}:2`, protection: "hold-v1", profile: PAPER_OPPOSITE_PROFILE }); available -= PAPER_AUTO_ENTRY_MICRO; changed = true; }
       continue;
@@ -101,7 +102,12 @@ export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly Live
     // 4h reentries retain their existing net-profit requirement and profile restrictions.
     if (last && (attempts.some((p) => p.profile !== paperAutoProfile(r.window)) || !last.done || !["take", "trail"].includes(last.done.kind) || BigInt(last.done.valueMicro) - BigInt(last.costMicro) <= paperAutoFee(BigInt(last.costMicro)) * 2n || last.side === side || now - last.done.at < PAPER_AUTO.reentryWaitMs)) continue;
     const p = paperOpen(r, side, PAPER_AUTO.costMicro, now, { automatic: true });
-    if (p) { next.push({ ...p, id: `auto:${r.marketId}:${side}:${attempts.length + 1}`, takeBps: rule.takeBps, highFloorArmBps: 16_000, ...(r.window === "4h" ? { highFloorPauseMs: 120_000 } : { oppositeReentry: true }), protection: "high-floor-v1" as const, profile: paperAutoProfile(r.window) }); available -= PAPER_AUTO_ENTRY_MICRO; changed = true; }
+    if (p) {
+      const opened: PaperPlay = r.window === "5m"
+        ? { ...p, id: `auto:${r.marketId}:${side}:${attempts.length + 1}`, protection: "hold-v1", profile: PAPER_LATE_TIE_PROFILE }
+        : { ...p, id: `auto:${r.marketId}:${side}:${attempts.length + 1}`, takeBps: rule.takeBps, highFloorArmBps: 16_000, ...(r.window === "4h" ? { highFloorPauseMs: 120_000 } : { oppositeReentry: true }), protection: "high-floor-v1" as const, profile: paperAutoProfile(r.window) };
+      next.push(opened); available -= PAPER_AUTO_ENTRY_MICRO; changed = true;
+    }
   }
   return { plays: next, saves, changed };
 }

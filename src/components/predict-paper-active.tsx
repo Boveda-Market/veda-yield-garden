@@ -55,10 +55,10 @@ export function PredictPaperActive({ plays, rounds = [], fresh = false, onDismis
           <div className="min-w-0"><p className="text-sm">{p.asset} · {p.window === "4h" ? "4 h" : p.window === "15m" ? "15 min" : "5 min"} · {t(up ? "Sube" : "Baja")}</p><p className="mt-1 text-xs font-normal text-muted-foreground">{t(p.state === "trail" ? "Ganancia protegida" : p.state === "stop" ? "Límite de pérdida" : p.state === "take" ? "Meta alcanzada" : "Ronda terminada")}</p><span className="mt-1 block text-[10px] text-muted-foreground">{t("Ver desglose")} ▾</span></div>
           <strong className={`text-right text-sm tabular-nums ${net < 0n ? "text-destructive" : net > 0n ? "text-success" : "text-foreground"}`}>{net < 0n ? "−" : net > 0n ? "+" : ""}{money(net < 0n ? -net : net)}<span className="block text-[10px] font-normal text-muted-foreground">{t("Neto estimado")}</span></strong>
         </div>}
-        {!open && p.profile === "opposite-trail-15m-v1" && <p className="mt-1 text-[11px] font-normal text-muted-foreground">{t("Reentrada al opuesto · Hasta el cierre")}</p>}
+        {!open && p.profile?.startsWith("opposite-trail-15m-") && <p className="mt-1 text-[11px] font-normal text-muted-foreground">{t("Reentrada al opuesto · Hasta el cierre")}</p>}
         {!open && range && <p className="mt-1 text-[11px] font-normal tabular-nums text-muted-foreground">{t("Ronda {time}", { time: range })}</p>}
       </summary>
-      {p.profile === "opposite-trail-15m-v1" && <p className="mt-1 text-xs font-semibold text-muted-foreground">{t("Reentrada al opuesto · Hasta el cierre")}</p>}
+      {p.profile?.startsWith("opposite-trail-15m-") && <p className="mt-1 text-xs font-semibold text-muted-foreground">{t("Reentrada al opuesto · Hasta el cierre")}</p>}
       {range && <p className="mt-2 text-xs tabular-nums text-muted-foreground">{t("Ronda {time}", { time: range })}</p>}
       {duration && p.openedAt && <p className="mt-1 text-[11px] tabular-nums text-muted-foreground">{new Date(p.openedAt).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", hour12: true })} · {open ? t("lleva {d}", { d: duration }) : duration}</p>}
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
