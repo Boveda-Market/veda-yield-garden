@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "sdkVersion": "1.4.0",
+  "sdkVersion": "1.4.1",
   "workflowId": "coinbase-incidents",
   "description": "Avisa en @bovedamarket una vez por demora oficial de Coinbase y otra cuando se resuelve.",
   "workflowVersion": "v1",

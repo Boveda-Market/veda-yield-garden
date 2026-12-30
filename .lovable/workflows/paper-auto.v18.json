@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "sdkVersion": "1.4.0",
+  "sdkVersion": "1.4.1",
   "workflowId": "paper-auto",
   "description": "Abre y vigila las pruebas sin dinero automáticas de Doble o Nada con la app cerrada, para reunir datos de la estrategia.",
   "workflowVersion": "v18",
@@ -21,22 +21,7 @@
     ],
     "type": "object"
   },
-  "triggers": [
-    {
-      "id": "paper-auto-watch",
-      "schedule": {
-        "cadence": {
-          "minutes": {
-            "interval": 15
-          }
-        },
-        "timeZone": "UTC",
-        "enabled": true,
-        "overlapPolicy": "skip",
-        "input": {}
-      }
-    }
-  ],
+  "triggers": [],
   "graph": {
     "source": "inferred",
     "scope": "handler",
@@ -85,6 +70,6 @@
     ],
     "diagnostics": []
   },
-  "current": true,
+  "current": false,
   "routePath": "/api/workflows"
 }
