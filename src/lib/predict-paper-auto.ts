@@ -3,6 +3,7 @@
  * closed, to collect strategy data. Nothing here quotes, signs or touches a balance; the budget is pretend too.
  */
 import { canPlayRound, type LiveRound, type PredictSide } from "@/lib/predict";
+import type { RoundPoint } from "@/lib/predict-round-log";
 import { paperOpen, paperPrice, paperStep, type PaperPlay } from "@/lib/predict-paper";
 
 export type PaperAutoRule = { minPrice: number; maxPrice: number; minLeftMs: number; maxLeftMs: number; takeBps: number; maxAttempts: number };
@@ -14,13 +15,13 @@ export const PAPER_AUTO = {
     "5m": { minPrice: 0.45, maxPrice: 0.49, minLeftMs: 60_000, maxLeftMs: 120_000, takeBps: 14_000, maxAttempts: 1 },
     "15m": { minPrice: 0.33, maxPrice: 0.36, minLeftMs: 240_000, maxLeftMs: 600_000, takeBps: 14_000, maxAttempts: 1 },
   } as Readonly<Record<string, PaperAutoRule>>,
-  profile: "high-floor-btc-v14", reentryWaitMs: 60_000, feeSideBps: 470n,
+  profile: "high-floor-btc-v15", reentryWaitMs: 60_000, feeSideBps: 470n,
   budgetMicro: 100_000_000n, minBudgetMicro: 5_000_000n, maxBudgetMicro: 10_000_000_000n,
 } as const;
 /** Round lengths the automatic test plays, shortest first. */
 export const PAPER_AUTO_WINDOWS = ["5m", "15m", "4h"] as const;
-export const PAPER_OPPOSITE_PROFILE = "opposite-trail-15m-v2";
-export const PAPER_LATE_TIE_PROFILE = "late-tie-5m-v1";
+export const PAPER_OPPOSITE_PROFILE = "opposite-trail-15m-v3";
+export const PAPER_LATE_TIE_PROFILE = "late-tie-5m-v2";
 export const paperAutoProfile = (window: string) => window === "4h" ? "high-floor-4h-v1" : window === "5m" ? PAPER_LATE_TIE_PROFILE : PAPER_AUTO.profile;
 export const paperAutoRule = (window: string): PaperAutoRule | null => Object.hasOwn(PAPER_AUTO.rules, window) ? PAPER_AUTO.rules[window] ?? null : null;
 
@@ -36,6 +37,26 @@ export function paperAutoEntry(round: LiveRound, now: number): PredictSide | nul
   const left = round.closeTime * 1000 - now;
   if (left < rule.minLeftMs || left > rule.maxLeftMs) return null;
   return side;
+}
+
+/** Count only observed crossings before entry. Touching 50% is not a crossing; missing history blocks entry. */
+export function paperPriorCrosses(points: readonly RoundPoint[], round: LiveRound, now: number): number {
+  let previous = 0, crosses = 0;
+  for (const [t, up] of points) {
+    if (t < round.openTime || t * 1000 >= now || !Number.isFinite(up) || up < 0 || up > 10_000) continue;
+    const side = Math.sign(up - 5000);
+    if (!side) continue;
+    if (previous && side !== previous) crosses++;
+    previous = side;
+  }
+  return crosses;
+}
+
+/** No same-direction BTC exposure across the two durations; finished/expired plays do not block. */
+export function paperEntryFilters(plays: readonly PaperPlay[], round: LiveRound, side: PredictSide, now: number, points: readonly RoundPoint[]): boolean {
+  return paperPriorCrosses(points, round, now) >= 1 && !plays.some((p) =>
+    p.asset === round.asset && p.window !== round.window && ["5m", "15m"].includes(p.window) &&
+    !p.done && p.closeTime * 1000 > now && p.side === side);
 }
 
 /** Estimated venue cost of one side (entry, or sale) of a play. */
@@ -69,7 +90,7 @@ export type PaperAutoTick = {
  * only a round's own end is applied. 15m permits one experimental opposite-side hold after a trail; 5m is a single
  * late-tie hold. New entries require available stake plus entry cost; preserved versions keep their own 4h rules.
  */
-export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly LiveRound[] | null, now: number, enabled: boolean, availableMicro: bigint): PaperAutoTick {
+export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly LiveRound[] | null, now: number, enabled: boolean, availableMicro: bigint, entryPaths: ReadonlyMap<string, readonly RoundPoint[]> = new Map()): PaperAutoTick {
   const next: PaperPlay[] = [], saves: PaperAutoTick["saves"] = [];
   let changed = false, available = availableMicro;
   for (const p of plays) {
@@ -87,12 +108,13 @@ export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly Live
     const last = attempts.reduce<PaperPlay | null>((latest, p) => !latest || p.armedAt > latest.armedAt ? p : latest, null);
     if (r.window === "15m" && last) {
       // The permission is fixed on a new initial entry; old v13 rounds must never gain an extra attempt.
-      if (attempts.length !== 1 || !last.oppositeReentry || last.profile !== PAPER_AUTO.profile || last.done?.kind !== "trail" || now - last.done.at < PAPER_AUTO.reentryWaitMs || !canPlayRound(r)) continue;
+      if (attempts.length !== 1 || !last.oppositeReentry || ![PAPER_AUTO.profile, "high-floor-btc-v14"].includes(last.profile ?? "") || last.done?.kind !== "trail" || now - last.done.at < PAPER_AUTO.reentryWaitMs || !canPlayRound(r)) continue;
       const left = r.closeTime * 1000 - now;
       const side: PredictSide = last.side === "up" ? "down" : "up";
       const price = side === "up" ? r.upPrice : r.downPrice;
       // Only a current leading opposite side; even a perfect result must exceed stake plus entry cost.
       if (left <= 60_000 || price == null || !Number.isFinite(price) || price < 0.60 || PAPER_AUTO.costMicro * 1_000_000n / BigInt(Math.round(price * 1e6)) <= PAPER_AUTO_ENTRY_MICRO) continue;
+      if (!paperEntryFilters(next, r, side, now, entryPaths.get(r.marketId) ?? [])) continue;
       const p = paperOpen(r, side, PAPER_AUTO.costMicro, now, { automatic: true });
       if (p) { next.push({ ...p, id: `auto:${r.marketId}:${side}:2`, protection: "hold-v1", profile: PAPER_OPPOSITE_PROFILE }); available -= PAPER_AUTO_ENTRY_MICRO; changed = true; }
       continue;
@@ -101,6 +123,7 @@ export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly Live
     if (!side || attempts.length >= rule.maxAttempts) continue;
     // 4h reentries retain their existing net-profit requirement and profile restrictions.
     if (last && (attempts.some((p) => p.profile !== paperAutoProfile(r.window)) || !last.done || !["take", "trail"].includes(last.done.kind) || BigInt(last.done.valueMicro) - BigInt(last.costMicro) <= paperAutoFee(BigInt(last.costMicro)) * 2n || last.side === side || now - last.done.at < PAPER_AUTO.reentryWaitMs)) continue;
+    if (!paperEntryFilters(next, r, side, now, entryPaths.get(r.marketId) ?? [])) continue;
     const p = paperOpen(r, side, PAPER_AUTO.costMicro, now, { automatic: true });
     if (p) {
       const opened: PaperPlay = r.window === "5m"

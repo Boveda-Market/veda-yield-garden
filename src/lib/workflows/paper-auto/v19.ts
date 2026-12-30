@@ -1,11 +1,11 @@
 import { createWorkflow } from "@lovable.dev/workflows-sdk";
 import { z } from "zod";
-import { startPaperAutoWatch, watchPaperAuto } from "./watch-v18.server";
+import { startPaperAutoWatch, watchPaperAuto } from "./watch-v19.server";
 
 const result = z.object({ accounts: z.number(), blocks: z.number() });
 
-export const paperAutoV18 = createWorkflow({
-  id: "paper-auto", version: "v18",
+export const paperAutoV19 = createWorkflow({
+  id: "paper-auto", version: "v19",
   description: "Abre y vigila las pruebas sin dinero automáticas de Doble o Nada con la app cerrada, para reunir datos de la estrategia.",
   output: result,
 }).handler(async (ctx) => {
@@ -14,12 +14,11 @@ export const paperAutoV18 = createWorkflow({
     retry: { maxAttempts: 4, backoff: "fixed", baseMs: 10000 },
     meta: { title: "Vigilar Bitcoin", description: `Vigila durante cerca de un minuto las rondas reales de Bitcoin de 5 y 15 minutos y de 4 horas, leyendo los porcentajes cada 5 segundos.
 - Solo actúa para la cuenta de prueba que encendió «Automático» en Prueba sin dinero.
-- Abre una prueba ficticia de $5, en el lado que va perdiendo; una inicial más una reentrada opuesta por ronda de 15 minutos y hasta tres por ronda de 4 horas.
-- Rondas de 5 minutos: en pausa, no abre pruebas nuevas; las que ya estaban abiertas terminan con sus reglas.
-- Rondas de 15 minutos: entra entre 33% y 36% cuando quedan entre 4 y 12 minutos. Desde +60% de ganancia activa un piso que retiene el 80% de la mayor ganancia observada; sin meta fija ni límite de pérdida. Cierra al cruzar el piso con el valor observado, nunca garantizado; no vende en el último minuto. Tras un cierre por piso móvil de una nueva prueba, permite una única reentrada de $5 al lado opuesto desde 55%, esperando 60 segundos, fuera del último minuto y solo con margen máximo positivo después de la comisión. La reentrada usa su propio perfil y se deja hasta el cierre estimado sin ventas; no extiende pruebas anteriores.
+- Abre una prueba ficticia de $5, en el lado que va perdiendo; una por ronda de 5 minutos y una inicial más una reentrada opuesta por ronda de 15 minutos.
+- Rondas de 5 minutos: entra entre 45% y 49% cuando quedan entre 1 y 2 minutos; una prueba de $5 por ronda, sin venta anticipada ni reentrada. Al cierre, estima el resultado con la última lectura: 50% o más paga $1 por contrato; si no, $0.
+- Rondas de 15 minutos: entra entre 33% y 36% cuando quedan entre 4 y 10 minutos. Desde +60% de ganancia activa un piso que retiene el 80% de la mayor ganancia observada; sin meta fija ni límite de pérdida. Cierra al cruzar el piso con el valor observado, nunca garantizado; no vende en el último minuto. Tras un cierre por piso móvil de una nueva prueba, permite una única reentrada de $5 al lado opuesto desde 60%, esperando 60 segundos, fuera del último minuto y solo con margen máximo positivo después de la comisión. La reentrada usa su propio perfil y se deja hasta el cierre estimado sin ventas; no extiende pruebas anteriores.
 - Al terminar una ronda de 15 minutos, estima el resultado con la última lectura: si el lado iba por encima de 50% cuenta $1 por contrato; si no, $0.
-- Rondas de 4 horas: prueba provisional entre 28% y 35% con 1 h 4 min a 3 h 12 min restantes; desde +60% de ganancia protege el 80% de la mayor ganancia, sin meta fija ni límite de pérdida. Si no vende, estima el resultado al cierre con la última lectura (50% o más paga $1 por contrato; si no, $0).
-- En 4 horas, reentra solo tras cierre con ganancia neta protegida, al lado opuesto y después de 60 segundos; tras pérdida no reentra.
+- Rondas de 4 horas: en pausa, no abre pruebas nuevas; las que ya estaban abiertas terminan con sus reglas.
 - Solo entra si el presupuesto simulado compartido alcanza para la jugada y su comisión estimada.
 - Las pruebas ya abiertas conservan sus reglas; cierra con el valor observado y guarda la prueba para análisis.
 - Si el presupuesto simulado se agota, pausa las entradas y envía un único aviso por Telegram.

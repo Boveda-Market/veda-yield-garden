@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mock = vi.hoisted(() => ({ email: "packratagent@gmail.com", sign: vi.fn(), send: vi.fn(), save: vi.fn(), setAuto: vi.fn(), resetAuto: vi.fn(), setBudget: vi.fn(), auto: null as null | { enabled: boolean; closes: number; pnlMicro: string; budget: { budgetMicro: string; balanceMicro: string; feesMicro: string; pnlMicro: string; plays: number; paused: boolean; netMicro: string; windows: { window: string; plays: number; netMicro: string }[]; fundings: { times: number; totalMicro: string; lastAt: number | null; lastMicro: string | null } }; plays: { id: string; asset: string; window: string; side: "up" | "down"; entryPrice: number; costMicro: string; valueMicro: string; state: string; at: number }[] } }));
 vi.mock("@/hooks/use-paper-auto", () => ({ usePaperAuto: (wallet: string | null) => ({ state: wallet ? mock.auto : null, failed: false, busy: false, setEnabled: mock.setAuto, reset: mock.resetAuto, funding: false, setBudget: mock.setBudget }) }));
@@ -26,7 +26,11 @@ describe("tarjeta Prueba sin dinero", () => {
     const active = screen.getAllByRole("article", { name: "Prueba automática en curso" });
     expect(active).toHaveLength(2);
     expect(active.map((card) => card.textContent).join(" ")).not.toContain("ETH");
-    expect(screen.getByRole("list", { name: "Pruebas automáticas recientes" }).textContent).toContain("ETH · 15 min · Sube · 30% · Meta alcanzada");
+    fireEvent.click(screen.getByRole("button", { name: /Ver tarjetas terminadas/ }));
+    const finished = within(screen.getByRole("article", { name: "Prueba automática terminada" }));
+    expect(finished.getByText("ETH · 15 min · Sube")).toBeTruthy();
+    expect(finished.getByText("Meta alcanzada")).toBeTruthy();
+    expect(finished.getByText("15 min · Entrada 30%")).toBeTruthy();
     expect(mock.sign).not.toHaveBeenCalled();
     expect(mock.send).not.toHaveBeenCalled();
   });
@@ -42,7 +46,11 @@ describe("tarjeta Prueba sin dinero", () => {
     mock.auto!.plays = [{ ...p, state: "take", valueMicro: "7000000" }];
     view.rerender(<PredictPaper rounds={[round(0.2)]} round={round(0.2)} fresh />);
     expect(screen.queryByRole("article", { name: "Prueba automática en curso" })).toBeNull();
-    expect(screen.getByText(/15 min · Baja · 30% · Meta alcanzada/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Ver tarjetas terminadas/ }));
+    const finished = within(screen.getByRole("article", { name: "Prueba automática terminada" }));
+    expect(finished.getByText("BTC · 15 min · Baja")).toBeTruthy();
+    expect(finished.getByText("Meta alcanzada")).toBeTruthy();
+    expect(finished.getByText("15 min · Entrada 30%")).toBeTruthy();
     expect(mock.sign).not.toHaveBeenCalled();
     expect(mock.send).not.toHaveBeenCalled();
   });
@@ -146,11 +154,15 @@ describe("tarjeta Prueba sin dinero", () => {
     expect(mock.setAuto).toHaveBeenCalledWith(true);
     expect(screen.getByRole("status", { name: "Resultado acumulado" }).textContent).toBe("−$0.25");
     expect(screen.getByText("Manuales: $0.00 · Automáticas: −$0.25 en 2 cierres")).toBeTruthy();
-    expect(screen.getByText(/15 min · Baja · 28% · Meta alcanzada/)).toBeTruthy();
     // The manual buttons stay available next to the automatic mode.
     expect(screen.getByRole("button", { name: /Probar Baja/ })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Reiniciar a cero" }));
     expect(mock.resetAuto).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: /Ver tarjetas terminadas/ }));
+    const finished = within(screen.getByRole("article", { name: "Prueba automática terminada" }));
+    expect(finished.getByText("BTC · 15 min · Baja")).toBeTruthy();
+    expect(finished.getByText("Meta alcanzada")).toBeTruthy();
+    expect(finished.getByText("15 min · Entrada 28%")).toBeTruthy();
     expect(mock.sign).not.toHaveBeenCalled();
     expect(mock.send).not.toHaveBeenCalled();
   });

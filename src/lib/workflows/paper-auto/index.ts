@@ -1,15 +1,15 @@
 import { createWorkflow } from "@lovable.dev/workflows-sdk";
 import { z } from "zod";
 import { startPaperAutoWatch, watchPaperAuto } from "./watch.server";
-import { paperAutoV18 } from "./v18";
+import { paperAutoV19 } from "./v19";
 
 const result = z.object({ accounts: z.number(), blocks: z.number() });
 
 export const paperAuto = createWorkflow({
-  id: "paper-auto", version: "v19",
+  id: "paper-auto", version: "v20",
   description: "Abre y vigila las pruebas sin dinero automáticas de Doble o Nada con la app cerrada, para reunir datos de la estrategia.",
   output: result,
-}).previousVersions([paperAutoV18]).handler(async (ctx) => {
+}).previousVersions([paperAutoV19]).handler(async (ctx) => {
   const first = await ctx.step("watch-1", () => startPaperAutoWatch(), {
     timeout: 90000,
     retry: { maxAttempts: 4, backoff: "fixed", baseMs: 10000 },
@@ -20,6 +20,7 @@ export const paperAuto = createWorkflow({
 - Rondas de 15 minutos: entra entre 33% y 36% cuando quedan entre 4 y 10 minutos. Desde +60% de ganancia activa un piso que retiene el 80% de la mayor ganancia observada; sin meta fija ni límite de pérdida. Cierra al cruzar el piso con el valor observado, nunca garantizado; no vende en el último minuto. Tras un cierre por piso móvil de una nueva prueba, permite una única reentrada de $5 al lado opuesto desde 60%, esperando 60 segundos, fuera del último minuto y solo con margen máximo positivo después de la comisión. La reentrada usa su propio perfil y se deja hasta el cierre estimado sin ventas; no extiende pruebas anteriores.
 - Al terminar una ronda de 15 minutos, estima el resultado con la última lectura: si el lado iba por encima de 50% cuenta $1 por contrato; si no, $0.
 - Rondas de 4 horas: en pausa, no abre pruebas nuevas; las que ya estaban abiertas terminan con sus reglas.
+- Antes de toda entrada nueva exige al menos un cruce observado del 50% en su propia ronda y evita abrir el mismo lado si ya hay una prueba BTC abierta de la otra duración (5/15 min). Aplica también a la reentrada. No hay pausa por rachas de pérdidas.
 - Solo entra si el presupuesto simulado compartido alcanza para la jugada y su comisión estimada.
 - Las pruebas ya abiertas conservan sus reglas; cierra con el valor observado y guarda la prueba para análisis.
 - Si el presupuesto simulado se agota, pausa las entradas y envía un único aviso por Telegram.

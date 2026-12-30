@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { PAPER_OPPOSITE_PROFILE, PAPER_AUTO_ENTRY_MICRO, paperAutoTick } from "./predict-paper-auto";
+import { PAPER_OPPOSITE_PROFILE, PAPER_AUTO_ENTRY_MICRO, paperAutoTick as filteredTick } from "./predict-paper-auto";
 import { paperAutoTick as publishedTick } from "./predict-paper-auto-v18";
 import { paperStep, type PaperPlay } from "./predict-paper";
 import type { LiveRound } from "./predict";
 
+const paperAutoTick: typeof filteredTick = (plays, rounds, now, enabled, budget) => filteredTick(plays, rounds, now, enabled, budget,
+  new Map((rounds ?? []).map((r) => [r.marketId, [[r.openTime, 6000, 4000], [r.openTime + 1, 4000, 6000]] as [number, number, number][]])));
 const at = 1_800_000_000_000, budget = 100_000_000n;
 const round = (up = 0.35): LiveRound => ({ marketId: "reentry", downMarketId: "down", eventId: "event", asset: "BTC", window: "15m", openTime: at / 1000 - 300, closeTime: at / 1000 + 600, upPrice: up, downPrice: 1 - up, volume: 0 });
 function closed(): PaperPlay {
@@ -15,7 +17,7 @@ describe("one opposite-side reentry after a 15m trailing close", () => {
     const first = closed();
     const tick = paperAutoTick([first], [round(0.4)], at + 80_000, true, budget);
     expect(tick.plays).toHaveLength(2);
-    expect(tick.plays[0]?.profile).toBe("high-floor-btc-v14");
+    expect(tick.plays[0]?.profile).toBe("high-floor-btc-v15");
     const second = tick.plays[1]!;
     expect(second).toMatchObject({ side: "down", costMicro: "5000000", entryPrice: 0.6, profile: PAPER_OPPOSITE_PROFILE, protection: "hold-v1", id: "auto:reentry:down:2" });
     const high = paperStep(second, 0.95, at + 100_000);

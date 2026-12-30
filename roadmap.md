@@ -942,3 +942,8 @@
 ## Presupuesto siempre visible en la prueba automática
 - [x] «Presupuesto y recargas» sale siempre en la tarjeta, sin desplegar; reglas y prueba manual siguen plegables.
 - [ ] Publicar para verlo en la app pública.
+
+## Filtros de prueba sin pausa
+- [x] Aplicar cruce previo y evitar mismo lado abierto 5/15 min; conservar versión publicada y abiertas.
+- [x] 51 pruebas aprobadas, compilación limpia y revisión sin hallazgos críticos o altos.
+- [ ] Activación pendiente de publicación; mismo arranque cada 15 min.

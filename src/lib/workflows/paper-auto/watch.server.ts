@@ -1,6 +1,6 @@
 import { PAPER_AUTO, paperAutoBudget, paperAutoTick, type PaperBudgetTotals } from "@/lib/predict-paper-auto";
 import type { PaperPlay } from "@/lib/predict-paper";
-import { observeRounds, type RoundLog } from "@/lib/predict-round-log";
+import { observeRounds, type RoundLog, type RoundPoint } from "@/lib/predict-round-log";
 import { observeBtcContext, type BtcContext } from "@/lib/predict-btc-context";
 import { readBtcContext } from "@/lib/predict-btc-context.server";
 import { readBtcFlow } from "@/lib/predict-btc-flow.server";
@@ -35,6 +35,26 @@ export async function watchPaperAuto(until: number): Promise<{ accounts: number;
   const recording = (data ?? []).some((r) => r.enabled);
   if (!accounts.length && !recording) return { accounts: 0, opened, closed, recording };
   const logs = new Map<string, RoundLog>();
+  // Separate full entry evidence from this block's append-only samples. Read only the two current BTC rounds.
+  const entryLogs = new Map<string, RoundLog>();
+  const loaded = new Set<string>();
+  const loadEntryPaths = async (rounds: NonNullable<Awaited<ReturnType<typeof listRounds>>>) => {
+    const current = rounds.filter((r) => r.asset === "BTC" && ["5m", "15m"].includes(r.window));
+    const ids = current.filter((r) => !loaded.has(r.marketId)).map((r) => r.marketId).slice(0, 2);
+    if (!ids.length) return;
+    const { data: rows, error: readError } = await db.from("predict_round_logs").select("market_id, points").in("market_id", ids).limit(2);
+    if (readError) return; // No invented crosses; new observations can still establish the required crossing.
+    for (const id of ids) {
+      loaded.add(id);
+      const r = current.find((x) => x.marketId === id);
+      const raw = rows?.find((x) => x.market_id === id)?.points;
+      if (!r) continue;
+      const points: RoundPoint[] = Array.isArray(raw) ? raw.slice(-2000).filter((p): p is RoundPoint =>
+        Array.isArray(p) && p.length === 3 && p.every((n) => typeof n === "number" && Number.isFinite(n))) : [];
+      points.sort((a, b) => a[0] - b[0]);
+      entryLogs.set(id, { marketId: id, eventId: r.eventId, asset: r.asset, window: r.window, openTime: r.openTime, closeTime: r.closeTime, volume: r.volume, points });
+    }
+  };
   const contexts = new Map<string, BtcContext>();
   const reference = recording ? await readBtcContext() : null;
   let flow: BtcFlow | null = null;
@@ -86,12 +106,14 @@ export async function watchPaperAuto(until: number): Promise<{ accounts: number;
     const rounds = await listRounds().catch(() => null);
     const now = Date.now();
     if (recording && rounds) {
+      await loadEntryPaths(rounds);
+      observeRounds(entryLogs, rounds.filter((r) => r.asset === "BTC" && ["5m", "15m"].includes(r.window)), now);
       observeRounds(logs, rounds, now);
       observeBtcContext(contexts, rounds, reference, now);
     }
     for (const a of accounts) {
       const before = a.plays.length;
-      const tick = paperAutoTick(a.plays, rounds, now, a.enabled && !a.alerted, budgetOf(a)?.availableMicro ?? 0n);
+      const tick = paperAutoTick(a.plays, rounds, now, a.enabled && !a.alerted, budgetOf(a)?.availableMicro ?? 0n, new Map([...entryLogs].map(([id, log]) => [id, log.points])));
       opened += Math.max(0, tick.plays.length - before);
       const drop = new Set<string>();
       for (const s of tick.saves) {
