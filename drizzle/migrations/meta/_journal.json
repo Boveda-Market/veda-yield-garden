@@ -421,6 +421,13 @@
       "when": 1798543468521,
       "tag": "0059_create_predict_real_plays",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1798667105741,
+      "tag": "0060_predict_round_btc_volume",
+      "breakpoints": true
     }
   ]
 }

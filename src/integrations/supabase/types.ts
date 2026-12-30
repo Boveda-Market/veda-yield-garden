@@ -1047,6 +1047,7 @@ export type Database = {
           asset: string
           btc_context: NonNullable<Json>
           btc_flow: NonNullable<Json>
+          btc_volume: Json | null
           close_at: string
           created_at: string
           event_id: string
@@ -1063,6 +1064,7 @@ export type Database = {
           asset: string
           btc_context?: NonNullable<Json>
           btc_flow?: NonNullable<Json>
+          btc_volume?: Json | null
           close_at: string
           created_at?: string
           event_id: string
@@ -1078,6 +1080,7 @@ export type Database = {
           asset?: string
           btc_context?: NonNullable<Json>
           btc_flow?: NonNullable<Json>
+          btc_volume?: Json | null
           close_at?: string
           created_at?: string
           event_id?: string
@@ -1553,6 +1556,10 @@ export type Database = {
       }
       predict_round_btc_append: {
         Args: { p_context: Json; p_market: string }
+        Returns: undefined
+      }
+      predict_round_btc_volume_append: {
+        Args: { p_market: string; p_volume: Json }
         Returns: undefined
       }
       predict_round_flow_append: {
