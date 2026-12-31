@@ -7,6 +7,7 @@ import { strategyCompanion } from "@/lib/strategy-autopilot";
 import { livePairs, type StrategyPair } from "@/lib/strategy-pairs";
 import type { MonitorRow } from "@/lib/status-monitor";
 import { AUTOPILOT_POLICY_ID, AUTOPILOT_PROGRAMS, AUTOPILOT_SIGNER_ID, PRIVY_APP_ID, privyWalletRpc } from "@/lib/privy-signer";
+import { CUSTOM_VAULT_ID, customPauseKey, isCustomAutopilotWallet } from "@/lib/custom-positions";
 import { AUTOPILOT_MEMO, AUTOPILOT_FEE_ATA, AUTOPILOT_MAX_IMPACT_PCT, AUTOPILOT_MAX_PER_RUN, autopilotAttemptKey, autopilotPositionDecision, autopilotDoneText, autopilotReceiptTag, vaultFromResult, gainsDestinationFromResult, rebalanceDirectionFromResult, rebalanceGainsFromResult, onlyAllowedPrograms, withFailure, type AutopilotRow, type RebalanceNotice } from "@/lib/autopilot";
 
 type Db = { from: (t: string) => any };
@@ -77,6 +78,9 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           if (!result.error) opts.rows.delete(key);
         }
       };
+      // Self-opened positions (owner test bench): pair label and pool by position address; filled after the on-chain read.
+      const customNames = new Map<string, string>(), customPools = new Map<string, string>();
+      const nameOf = (row: PositionPilot) => row.vault_id === CUSTOM_VAULT_ID ? `posición ${customNames.get(row.position) ?? "propia"}` : opts.vaultName(row.vault_id);
       const confirmed = async (row: PositionPilot, valueUsd?: string) => {
         // Persist before notification: subsequent runs cannot announce the same receipt twice.
         const parsed = rebalanceGainsFromResult(row.last_result);
@@ -91,10 +95,23 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
         await save(row, { state: "confirmed", last_rebalance_at: iso, last_result: result });
         await saveWallet(e.wallet, { last_rebalance_at: iso, last_signature: row.last_signature, last_result: result, last_gains_usd: row.last_gains_usd });
         await clearClocks(row.position);
-        await opts.alert(e.privy_user_id, autopilotDoneText(opts.vaultName(row.vault_id), valueUsd, notice), { text: "👀 Ver Mi Billetera", url: "https://bovedamarket.app/wallet" }).catch(() => undefined);
+        await opts.alert(e.privy_user_id, autopilotDoneText(nameOf(row), valueUsd, notice), { text: "👀 Ver Mi Billetera", url: "https://bovedamarket.app/wallet" }).catch(() => undefined);
         done++;
       };
       const positions = await readDlmmPositions(connection, new PublicKey(e.wallet)).catch(() => null);
+      if (positions && isCustomAutopilotWallet(e.wallet)) {
+        // A failed discovery or pause read maintains nothing extra on this pass; catalog vaults continue normally.
+        const { readCustomPositions } = await import("@/lib/custom-positions.server");
+        const custom = await readCustomPositions(connection, new PublicKey(e.wallet), { labels: true }).catch(() => []);
+        const pauseRead = custom.length ? await db.from("system_service_status").select("service").in("service", custom.map(c => customPauseKey(c.position))) : { data: [], error: null };
+        const paused = new Set<string>(((pauseRead.data ?? []) as { service: string }[]).map(r => r.service));
+        for (const c of custom) {
+          customNames.set(c.position, c.pair);
+          if (pauseRead.error || c.blocked || paused.has(customPauseKey(c.position))) continue;
+          customPools.set(c.position, c.pool);
+          positions.push({ address: c.position, vaultId: CUSTOM_VAULT_ID, symbol: c.pair, tokenAmount: null, usdcAmount: null, feeTokenAmount: null, feeUsdcAmount: null, locked: false, outOfRange: c.outOfRange });
+        }
+      }
       // During rollout, the still-published old cron can write a NEW wallet-level
       // pending receipt after the backfill. Import it before any new signature.
       const legacy = e as Enrollment & { last_signature?: string | null; last_gains_usd?: number | string | null };
@@ -177,12 +194,17 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           // Do not sweep shared wallet leftovers while a sibling has an in-flight transaction.
           const hasPending = [...states.values()].some(s => s.state === "pending");
           const companion = strategyCompanion(pairs, positions, p.address, new Set([...states.values()].filter(s => s.state === "pending").map(s => s.position)), since, new Map([...states.values()].map(s => [s.position, s.last_rebalance_at])));
-          const cross = credits ? await credits.forRebalance(p, companion).catch(() => null) : null;
+          const customPool = p.vaultId === CUSTOM_VAULT_ID ? customPools.get(p.address) : undefined;
+          if (p.vaultId === CUSTOM_VAULT_ID && !customPool) continue;
+          const cross = credits && !customPool ? await credits.forRebalance(p, companion).catch(() => null) : null;
           // Pair earnings use exact durable deltas, never the general sweep's entire wallet balance.
-          const swept = vaultMint && !hasPending && !paired.has(p.address) && !credits?.reserved() ? await autopilotSweep(connection, { wallet: e.wallet, walletId: e.wallet_id, vaultMint, appSecret, seed, stillEnabled }).catch(() => 0n) : 0n;
+          const swept = vaultMint && !customPool && !hasPending && !paired.has(p.address) && !credits?.reserved() ? await autopilotSweep(connection, { wallet: e.wallet, walletId: e.wallet_id, vaultMint, appSecret, seed, stillEnabled }).catch(() => 0n) : 0n;
           const baseOptions = { prepare: true, maxImpactPct: AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, absorbWalletToken: true, absorbUsdc: swept, adaptiveSlippage: true, adaptivePriority: true };
           let useCross = !!cross;
-          let quote = await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, cross ? { ...baseOptions, absorbUsdc: cross.credit, absorbUsdcFloor: cross.floor } : baseOptions).catch(() => null);
+          // Self-opened positions re-centre only what the position itself holds: no wallet balance joins and no fee is charged.
+          let quote = customPool
+            ? await (await import("@/lib/custom-positions.server")).simulateCustomRebalance(connection, { wallet: e.wallet, position: p.address, pool: customPool }, { prepare: true, maxImpactPct: AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, adaptiveSlippage: true, adaptivePriority: true }).catch(() => null)
+            : await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, cross ? { ...baseOptions, absorbUsdc: cross.credit, absorbUsdcFloor: cross.floor } : baseOptions).catch(() => null);
           // Optional earnings must not stop a safe normal rebalance; leave their durable credit for recovery.
           if (cross && (!quote?.success || !quote.prepared) && Date.now() < (opts.deadline ?? Infinity)) {
             useCross = false;
@@ -197,7 +219,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           const programs = [...new Set(tx.message.compiledInstructions.map(ix => keys[ix.programIdIndex] ?? ""))];
           const tokenIxs = tx.message.compiledInstructions.filter(ix => keys[ix.programIdIndex] === "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
           const feeOnly = tokenIxs.length <= 1 && tokenIxs.every(ix => ix.data[0] === 12 && keys[ix.accountKeyIndexes[2] ?? -1] === AUTOPILOT_FEE_ATA);
-          if (keys[0] !== e.wallet || tx.message.addressTableLookups.length || !feeOnly || !onlyAllowedPrograms(programs, AUTOPILOT_PROGRAMS)) { await fail(row, "Operación fuera de lo permitido; no se firmó."); continue; }
+          if (keys[0] !== e.wallet || tx.message.addressTableLookups.length || !feeOnly || (customPool && tokenIxs.length > 0) || !onlyAllowedPrograms(programs, AUTOPILOT_PROGRAMS)) { await fail(row, "Operación fuera de lo permitido; no se firmó."); continue; }
           const height = quote.prepared.lastValidBlockHeight;
           if (!Number.isSafeInteger(height) || height <= 0 || await connection.getBlockHeight("finalized") > height) { await fail(row, "Cotización vencida; se reintentará."); continue; }
           const out = await privyWalletRpc(e.wallet_id, { method: "signTransaction", chain_type: "solana", params: { transaction: quote.prepared.transaction, encoding: "base64" } }, { appSecret, seed });

@@ -1,0 +1,255 @@
+import BN from "bn.js";
+import { Buffer } from "buffer";
+import { ComputeBudgetProgram, PublicKey, SystemProgram, TransactionInstruction, TransactionMessage, VersionedTransaction, type AccountInfo, type Connection } from "@solana/web3.js";
+import { AccountLayout, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID, createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync, getExtensionTypes, getMint } from "@solana/spl-token";
+import { loadDlmmSdk } from "@/lib/dlmm-sdk.server";
+import { token2022ExtensionsSafe } from "@/lib/dlmm.server";
+import { ALL_POOLS, USDC_MINT, tokenAmount } from "@/lib/solana-data";
+import { compactDepositInstructions, dropExistingAtaCreates } from "@/lib/compact-deposit";
+import { computeBudgetIxs, computeLimit, MAX_COMPUTE_UNITS, networkFeeOf, PRIORITY_MICRO_LAMPORTS, recentAutopilotPriority } from "@/lib/compute-budget";
+import { autopilotSlippageBps, feesToTokenSwapPlan, DLMM_MAX_SWAP_IMPACT_PCT, type RebalanceResult } from "@/lib/dlmm";
+import { WSOL_MINT, customQuote, customTokenSafe, customUsd, isCustomAutopilotWallet, type CustomBlock, type CustomPosition, type CustomQuote } from "@/lib/custom-positions";
+
+type Sdk = Awaited<ReturnType<typeof loadDlmmSdk>>;
+type Pool = Awaited<ReturnType<Sdk["DLMM"]["create"]>>;
+type SimAccount = { owner: string; lamports: number; data: [string, string] | string[] } | null;
+
+const MAINNET = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
+const catalogPools = () => new Set<string>(ALL_POOLS.map((p) => p.pool));
+const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
+const log = (stage: string, error: unknown) => console.error("[custom-rebalance]", stage, String(error instanceof Error ? error.message : error).replace(/api-key=[^&\s"]+/gi, "api-key=***").slice(0, 500));
+
+function rawFloor(value: string | number | { toString(): string }) {
+  const text = String(value);
+  if (/e/i.test(text)) return BigInt(Math.floor(Number(text)));
+  const whole = text.split(".")[0] ?? "0";
+  return /^\d+$/.test(whole) ? BigInt(whole) : 0n;
+}
+function tokenBalance(account: SimAccount, mint: PublicKey, owner: PublicKey, program: PublicKey) {
+  if (!account) return 0n;
+  if (account.owner !== program.toBase58() || !account.data[0]) throw new Error("Cuenta de token inesperada");
+  const decoded = AccountLayout.decode(Buffer.from(account.data[0], "base64"));
+  if (!decoded.mint.equals(mint) || !decoded.owner.equals(owner)) throw new Error("Cuenta de token inesperada");
+  return decoded.amount;
+}
+const asSim = (a: AccountInfo<Buffer> | null | undefined): SimAccount => a ? { owner: a.owner.toBase58(), lamports: a.lamports, data: [Buffer.from(a.data).toString("base64"), "base64"] } : null;
+
+/** Live safety read of a self-opened pool: money side, token programs, status, rewards and the other coin's issuer powers. */
+async function poolCheck(connection: Connection, pool: Pool): Promise<{ quote: CustomQuote | null; blocked?: CustomBlock }> {
+  const lb = pool.lbPair;
+  const mintX = lb.tokenXMint.toBase58(), mintY = lb.tokenYMint.toBase58();
+  const quote = customQuote(mintX, mintY, USDC_MINT);
+  if (!quote || !pool.tokenY.owner.equals(TOKEN_PROGRAM_ID)) return { quote, blocked: "quote" };
+  if (lb.status !== 0) return { quote, blocked: "status" };
+  if (!lb.rewardInfos.every((r) => r.mint.equals(PublicKey.default))) return { quote, blocked: "rewards" };
+  const programX = pool.tokenX.owner;
+  const token2022 = programX.equals(TOKEN_2022_PROGRAM_ID);
+  if (!token2022 && !programX.equals(TOKEN_PROGRAM_ID)) return { quote, blocked: "token" };
+  if (mintX === USDC_MINT || mintX === WSOL_MINT) return { quote };
+  const mint = await getMint(connection, lb.tokenXMint, "confirmed", programX).catch(() => null);
+  if (!mint) return { quote, blocked: "token" };
+  const safe = customTokenSafe({ freezeAuthority: mint.freezeAuthority !== null, mintAuthority: mint.mintAuthority !== null, token2022, extensionsSafe: token2022ExtensionsSafe(getExtensionTypes(mint.tlvData)) });
+  return safe ? { quote } : { quote, blocked: "token" };
+}
+
+/** Best-effort market name; a failure only shows short addresses, it never blocks maintenance. */
+async function pairLabel(pool: string, mintX: string, quote: CustomQuote | null): Promise<string> {
+  try {
+    const res = await fetch(`https://api.dexscreener.com/latest/dex/pairs/solana/${pool}`, { signal: AbortSignal.timeout(2500) });
+    const body = (await res.json()) as { pairs?: Array<{ pairAddress?: string; baseToken?: { symbol?: string }; quoteToken?: { symbol?: string } }> | null };
+    const pair = body.pairs?.find((p) => p.pairAddress === pool);
+    const base = pair?.baseToken?.symbol?.slice(0, 12), quoteSymbol = pair?.quoteToken?.symbol?.slice(0, 12);
+    if (base && quoteSymbol) return `${base} / ${quoteSymbol}`;
+  } catch { /* fall through to addresses */ }
+  return `${short(mintX)} / ${quote ?? "?"}`;
+}
+
+/** Positions this allowlisted wallet opened by itself in classic DLMM pools outside the catalog. */
+export async function readCustomPositions(connection: Connection, wallet: PublicKey, opts: { labels?: boolean } = {}): Promise<CustomPosition[]> {
+  if (!isCustomAutopilotWallet(wallet.toBase58())) return [];
+  const sdk = await loadDlmmSdk();
+  const found = await sdk.DLMM.getAllLbPairPositionsByUser(connection, wallet);
+  const skip = catalogPools();
+  const out: CustomPosition[] = [];
+  for (const [poolAddress, info] of found) {
+    if (skip.has(poolAddress)) continue;
+    const pool = await sdk.DLMM.create(connection, new PublicKey(poolAddress));
+    if (pool.pubkey.toBase58() !== poolAddress) continue;
+    const check = await poolCheck(connection, pool);
+    const pair = opts.labels ? await pairLabel(poolAddress, pool.lbPair.tokenXMint.toBase58(), check.quote) : `${short(pool.lbPair.tokenXMint.toBase58())} / ${check.quote ?? "?"}`;
+    const active = pool.lbPair.activeId;
+    for (const p of info.lbPairPositionsData) {
+      const d = p.positionData;
+      if (!d.owner.equals(wallet)) continue;
+      if (d.feeOwner && !(d.feeOwner.equals(PublicKey.default) || d.feeOwner.equals(wallet))) continue;
+      out.push({
+        position: p.publicKey.toBase58(), pool: poolAddress, program: "dlmm", pair, quote: check.quote,
+        outOfRange: active < d.lowerBinId || active > d.upperBinId, paused: false,
+        ...(check.blocked ? { blocked: check.blocked } : {}),
+      });
+    }
+  }
+  return out;
+}
+
+/** Dollars per SOL for receipts only; null when unavailable (amounts are then left out, never guessed). */
+async function solUsd(): Promise<number | null> {
+  try {
+    const res = await fetch(`https://lite-api.jup.ag/price/v3?ids=${WSOL_MINT}`, { signal: AbortSignal.timeout(2500) });
+    const body = (await res.json()) as Record<string, { usdPrice?: number } | undefined>;
+    const price = body[WSOL_MINT]?.usdPrice;
+    return typeof price === "number" && Number.isFinite(price) && price > 0 ? price : null;
+  } catch { return null; }
+}
+
+const stripBudget = (ixs: TransactionInstruction[]) => ixs.filter((ix) => !ix.programId.equals(ComputeBudgetProgram.programId));
+
+/**
+ * SOL pairs stay wrapped from start to finish: the SDK's wrap (System transfer + sync) and unwrap (close) of the wallet's
+ * wrapped-SOL account are removed, so the position's SOL never mixes with the wallet's operations reserve and the
+ * unattended signer never needs the System program.
+ */
+export function stripNativeWrap(ixs: TransactionInstruction[], wsolAta: PublicKey): TransactionInstruction[] {
+  return ixs.filter((ix) => {
+    if (ix.programId.equals(SystemProgram.programId)) return !(ix.data.length >= 4 && ix.data.readUInt32LE(0) === 2 && ix.keys[1]?.pubkey.equals(wsolAta));
+    if (ix.programId.equals(TOKEN_PROGRAM_ID)) return !((ix.data[0] === 17 || ix.data[0] === 9) && ix.keys[0]?.pubkey.equals(wsolAta));
+    return true;
+  });
+}
+
+/**
+ * Re-centres a self-opened classic DLMM position in one transaction: claim fees, remove all liquidity (no close),
+ * swap inside the same pool to 50/50 and add everything back around the current price. No Bóveda Market fee and no
+ * wallet balance joins it: only what the position itself held. Prior wallet balances are verified untouched.
+ */
+export async function simulateCustomRebalance(connection: Connection, input: { wallet: string; position: string; pool: string }, options: { prepare?: boolean; maxImpactPct?: number; memo?: string; adaptiveSlippage?: boolean; adaptivePriority?: boolean } = {}): Promise<RebalanceResult> {
+  const startedAt = Date.now();
+  let stage = "Lectura de posición";
+  const fail = (message: string): RebalanceResult => ({ success: false, message });
+  try {
+    if (!isCustomAutopilotWallet(input.wallet)) return fail("Esta billetera no tiene posiciones propias habilitadas.");
+    if (catalogPools().has(input.pool)) return fail("Esta posición pertenece a una bóveda del catálogo.");
+    if (await connection.getGenesisHash() !== MAINNET) return fail("La conexión no corresponde a la red principal.");
+    const sdk = await loadDlmmSdk();
+    const pool = await sdk.DLMM.create(connection, new PublicKey(input.pool));
+    if (pool.pubkey.toBase58() !== input.pool) return fail("Pool no válido.");
+    const check = await poolCheck(connection, pool);
+    if (check.blocked || !check.quote) return fail("Este pool no cumple las comprobaciones de seguridad.");
+    const quote = check.quote;
+    const owner = new PublicKey(input.wallet), position = new PublicKey(input.position);
+    const mintX = pool.lbPair.tokenXMint, mintY = pool.lbPair.tokenYMint, programX = pool.tokenX.owner;
+    const info = await connection.getAccountInfo(position);
+    if (!info || info.lamports <= 0 || !info.owner.equals(pool.program.programId)) return fail("La posición no pertenece a esta wallet y pool.");
+    const wrapped = sdk.wrapPosition(pool.program, position, info);
+    const feeOwner = wrapped.feeOwner();
+    if (!wrapped.lbPair().equals(pool.pubkey) || !wrapped.owner().equals(owner) || !(feeOwner.equals(PublicKey.default) || feeOwner.equals(owner))) return fail("La posición no pertenece a esta wallet y pool.");
+    if (!new BN(wrapped.lockReleasePoint().toString()).isZero()) return fail("Esta posición está bloqueada y no se puede rebalancear.");
+    const lb = await pool.getPosition(position);
+    const data = lb.positionData;
+    const active = pool.lbPair.activeId;
+    if (active >= data.lowerBinId && active <= data.upperBinId) return fail("La posición está dentro del rango; no necesita rebalanceo.");
+    const x = rawFloor(data.totalXAmount) + BigInt(data.feeX.toString()), y = rawFloor(data.totalYAmount) + BigInt(data.feeY.toString());
+    if (x === 0n && y === 0n) return fail("Esta posición no tiene saldo para rebalancear.");
+    const price = Number(sdk.getPriceOfBinByBinId(active, pool.lbPair.binStep).toString());
+    const ataX = getAssociatedTokenAddressSync(mintX, owner, false, programX), ataY = getAssociatedTokenAddressSync(mintY, owner, false, TOKEN_PROGRAM_ID);
+    const wsol = new PublicKey(WSOL_MINT);
+    const wsolAta = mintY.equals(wsol) ? ataY : mintX.equals(wsol) ? ataX : null;
+    const addresses = [ataY, ataX, position, owner];
+    const before = await connection.getMultipleAccountsInfo(addresses);
+    const yBefore = tokenBalance(asSim(before[0]), mintY, owner, TOKEN_PROGRAM_ID), xBefore = tokenBalance(asSim(before[1]), mintX, owner, programX);
+    if (BigInt(before[3]?.lamports ?? 0) < 10_000_000n) return fail("Necesitas un poco más de reserva de operaciones para rebalancear.");
+
+    stage = "Preparación del rebalanceo";
+    const claims = data.feeX.isZero() && data.feeY.isZero() ? [] : await pool.claimSwapFee({ owner, position: lb });
+    const removals = await pool.removeLiquidity({ user: owner, position, fromBinId: data.lowerBinId, toBinId: data.upperBinId, bps: new BN(10_000), shouldClaimAndClose: false });
+    const removal = removals[0];
+    if (claims.length > 1 || removals.length !== 1 || !removal) return fail("Este rebalanceo necesitaría varias firmas; no se preparó.");
+    const baseX = rawFloor(data.totalXAmount), baseY = rawFloor(data.totalYAmount);
+    const plan = feesToTokenSwapPlan(x * 995n / 1000n, y * 995n / 1000n, baseX * 995n / 1000n, baseY * 995n / 1000n, price);
+    let swapIxs: TransactionInstruction[] = [], outMin = 0n;
+    if (plan.amountIn > 0n) {
+      stage = "Cotización del intercambio";
+      const binArrays = await pool.getBinArrayForSwap(plan.swapForY, 4);
+      const amount = new BN(plan.amountIn.toString());
+      const initial = pool.swapQuote(amount, plan.swapForY, new BN(100), binArrays);
+      const impact = Number(initial.priceImpact.toString());
+      if (!Number.isFinite(impact) || impact > (options.maxImpactPct ?? DLMM_MAX_SWAP_IMPACT_PCT)) return fail("Ahora mismo el rebalanceo movería demasiado el precio de este pool. Se reintentará.");
+      const slippageBps = options.adaptiveSlippage ? autopilotSlippageBps(impact, Number(pool.lbPair.vParameters.volatilityAccumulator)) : 100;
+      const swapQuote = slippageBps === 100 ? initial : pool.swapQuote(amount, plan.swapForY, new BN(slippageBps), binArrays);
+      if (swapQuote.minOutAmount.isZero()) return fail("No hay liquidez suficiente para rebalancear ahora.");
+      outMin = BigInt(swapQuote.minOutAmount.toString());
+      const [inToken, outToken] = plan.swapForY ? [mintX, mintY] : [mintY, mintX];
+      const swapTx = await pool.swap({ inToken, outToken, inAmount: amount, minOutAmount: swapQuote.minOutAmount, lbPair: pool.pubkey, user: owner, binArraysPubkey: swapQuote.binArraysPubkey });
+      swapIxs = stripBudget(swapTx.instructions);
+    }
+    const depX = (plan.swapForY ? x - plan.amountIn : x + outMin) * 99n / 100n;
+    const depY = (plan.swapForY ? y + outMin : y - plan.amountIn) * 99n / 100n;
+    if (depX <= 0n && depY <= 0n) return fail("El saldo es demasiado pequeño para rebalancear.");
+    stage = "Nuevo rango centrado";
+    const emptied = { ...data, totalXAmount: "0", totalYAmount: "0", feeX: new BN(0), feeY: new BN(0), rewardOne: new BN(0), rewardTwo: new BN(0), positionBinData: data.positionBinData.map((b) => ({ ...b, positionXAmount: "0", positionYAmount: "0", positionFeeXAmount: "0", positionFeeYAmount: "0", positionLiquidity: "0" })) } as typeof data;
+    const planned = await pool.simulateRebalancePositionWithBalancedStrategy(position, emptied, sdk.StrategyType.Spot, new BN(depX.toString()), new BN(depY.toString()), new BN(0), new BN(0));
+    if (planned.binArrayCount > 0) return fail("El precio actual está en una zona sin liquidez preparada; rebalancear costaría una reserva extra no recuperable. Se reintentará.");
+    const rebalance = await pool.rebalancePosition(planned, new BN(3), owner, 1);
+    if (rebalance.initBinArrayInstructions.length) return fail("El precio actual está en una zona sin liquidez preparada. Se reintentará.");
+    let core = stripBudget([...(claims[0]?.instructions ?? []), ...removal.instructions, ...swapIxs, ...rebalance.rebalancePositionInstruction]);
+    if (wsolAta) {
+      core = stripNativeWrap(core, wsolAta);
+      // The wrapped-SOL account must exist before the first instruction pays into it.
+      const exists = wsolAta.equals(ataY) ? !!before[0] : !!before[1];
+      if (!exists) core = [createAssociatedTokenAccountIdempotentInstruction(owner, wsolAta, owner, wsol), ...core];
+    }
+    // Nothing may move plain SOL or tokens directly: every transfer happens inside the pool program.
+    if (core.some((ix) => ix.programId.equals(SystemProgram.programId) || ix.programId.equals(TOKEN_PROGRAM_ID) || ix.programId.equals(TOKEN_2022_PROGRAM_ID))) return fail("Este pool necesitaría movimientos fuera de lo permitido; no se preparó.");
+    const existingAtas = new Set([before[0] ? ataY.toBase58() : "", before[1] ? ataX.toBase58() : ""].filter(Boolean));
+    core = dropExistingAtaCreates(core, existingAtas);
+    const block = await connection.getLatestBlockhash();
+    const memoIx = options.memo ? new TransactionInstruction({ programId: new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"), keys: [], data: Buffer.from(options.memo) }) : null;
+    const build = (ixs: TransactionInstruction[], units: number, priority: number) => new VersionedTransaction(new TransactionMessage({ payerKey: owner, recentBlockhash: block.blockhash, instructions: compactDepositInstructions([...computeBudgetIxs(units, priority), ...ixs]) }).compileToV0Message());
+    const fits = (ixs: TransactionInstruction[]) => { try { return build(ixs, MAX_COMPUTE_UNITS, PRIORITY_MICRO_LAMPORTS).serialize().length <= 1232; } catch { return false; } };
+    const instructions = memoIx && fits([...core, memoIx]) ? [...core, memoIx] : core;
+    const simulate = async (units = MAX_COMPUTE_UNITS, priority = PRIORITY_MICRO_LAMPORTS) => {
+      const tx = build(instructions, units, priority);
+      if (tx.serialize().length > 1232) throw new Error("Tamaño excedido");
+      const networkFee = await networkFeeOf(connection, tx.message, units, priority);
+      const r = await connection.simulateTransaction(tx, { sigVerify: false, replaceRecentBlockhash: true, accounts: { encoding: "base64", addresses: addresses.map((a) => a.toBase58()) } });
+      if (r.value.err || !r.value.accounts || r.value.accounts.length !== addresses.length) throw new Error(`Simulación rechazada ${JSON.stringify(r.value.err)} ${(r.value.logs ?? []).slice(-4).join(" | ")}`);
+      return { tx, accounts: r.value.accounts, units: r.value.unitsConsumed, networkFee };
+    };
+    stage = "Simulación del rebalanceo";
+    const sized = await simulate();
+    const finalUnits = computeLimit(sized.units);
+    const priority = options.adaptivePriority ? await recentAutopilotPriority(connection, finalUnits, [pool.pubkey, position]) : PRIORITY_MICRO_LAMPORTS;
+    const final = await simulate(finalUnits, priority);
+    const yLeft = tokenBalance(final.accounts[0] ?? null, mintY, owner, TOKEN_PROGRAM_ID) - yBefore, xLeft = tokenBalance(final.accounts[1] ?? null, mintX, owner, programX) - xBefore;
+    const pa = final.accounts[2];
+    let rangeOk = false;
+    if (pa?.data[0] && pa.owner === pool.program.programId.toBase58()) {
+      const state = sdk.wrapPosition(pool.program, position, { data: Buffer.from(pa.data[0], "base64"), owner: pool.program.programId, lamports: pa.lamports, executable: false } as AccountInfo<Buffer>);
+      rangeOk = state.lbPair().equals(pool.pubkey) && state.owner().equals(owner) && state.lowerBinId().toNumber() <= active && state.upperBinId().toNumber() >= active && state.liquidityShares().some((s) => !s.isZero());
+    }
+    const solSpent = BigInt(before[3]?.lamports ?? 0) - BigInt(final.accounts[3]?.lamports ?? 0);
+    const newAtaRent = [0, 1].reduce((sum, i) => sum + BigInt(before[i] ? 0 : final.accounts[i]?.lamports ?? 0), 0n);
+    const checks = { range: rangeOk, balances: yLeft >= 0n && xLeft >= 0n, budget: solSpent <= final.networkFee + newAtaRent + 2_000_000n };
+    if (!Object.values(checks).every(Boolean)) { log("checks", JSON.stringify({ ...checks, solSpent: solSpent.toString() })); return fail("El rebalanceo no superó todas las comprobaciones. No se pidió ninguna firma."); }
+    if (options.prepare && Date.now() - startedAt > 45_000) return fail("La preparación tardó demasiado. Se reintentará.");
+    const sol = quote === "SOL" ? await solUsd() : null;
+    const value = customUsd(Number(depX) * price + Number(depY), quote, sol);
+    const gains = customUsd(Number(BigInt(data.feeX.toString())) * price + Number(BigInt(data.feeY.toString())), quote, sol);
+    const decimalsY = quote === "USDC" ? 6 : 9;
+    return {
+      success: true,
+      ...(value !== null ? { valueUsd: value.toFixed(2) } : {}),
+      feesUsdc: tokenAmount(data.feeY.toString(), decimalsY), feesToken: tokenAmount(data.feeX.toString(), pool.tokenX.mint.decimals),
+      usdcLeft: tokenAmount(yLeft.toString(), decimalsY), tokenLeft: tokenAmount(xLeft.toString(), pool.tokenX.mint.decimals),
+      swapped: plan.amountIn === 0n ? "none" : plan.swapForY ? "token" : "usdc",
+      bovedaFeeUsdc: "0",
+      ...(gains !== null ? { gainsAddedUsd: gains.toFixed(2) } : {}),
+      direction: active < data.lowerBinId ? "down" : "up",
+      message: "Rebalanceo verificado: la posición vuelve a quedar centrada.",
+      ...(options.prepare ? { prepared: { transaction: Buffer.from(final.tx.serialize()).toString("base64"), expiresAt: startedAt + 45_000, lastValidBlockHeight: block.lastValidBlockHeight, wallet: input.wallet, position: input.position } } : {}),
+    };
+  } catch (error) {
+    log(stage, error);
+    return fail(`No se pudo preparar el rebalanceo. Etapa: ${stage}. No se firmó ni envió nada; la posición sigue intacta.`);
+  }
+}

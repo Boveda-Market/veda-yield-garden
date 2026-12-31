@@ -961,3 +961,10 @@
 ## Banda de 5 min cerrada a 48%
 - [x] Cerrar la entrada automática de BTC 5 min a 45%–48% (fuera 49%) con perfil `late-tie-5m-v3`; conservar abiertas, 15 min, reentrada, presupuesto y freno de volumen.
 - [ ] Activación pendiente de publicación; mismo arranque cada 15 min.
+
+## Posiciones propias con Piloto automático (billetera 8Jp2…5P91)
+- [x] Detectar solas las posiciones DLMM abiertas en Meteora fuera del catálogo, emparejadas con USDC o SOL.
+- [x] El Piloto automático las recentra al salir de rango (sin comisión, sin tocar otros saldos, SOL de la posición separado de la reserva); simulado sobre posiciones reales de ambos tipos.
+- [x] Tarjeta en Billetera › Avanzado con interruptor de pausa por posición.
+- [ ] DLMM Pro: pendiente. Necesita un permiso de firma nuevo para el piloto (el actual no admite ese programa) y una posición real abierta para probarlo.
+- [ ] Publicar para activarlo y abrir una posición pequeña de prueba para ver el primer recentrado real.
