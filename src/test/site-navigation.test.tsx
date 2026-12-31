@@ -9,6 +9,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 import { SiteNavigation } from "@/components/site-navigation";
+import { LanguageProvider } from "@/lib/i18n";
 
 afterEach(cleanup);
 
@@ -28,7 +29,8 @@ describe("shared site header", () => {
   });
 
   it("keeps the english guides header in english", () => {
-    render(<SiteNavigation lang="en" section="guides" onArticle />);
+    // English pages force the app language, which is what the brand link follows.
+    render(<LanguageProvider forced="en"><SiteNavigation lang="en" section="guides" onArticle /></LanguageProvider>);
     expect(screen.getByRole("link", { name: "Bóveda Market — Home" })).toHaveAttribute("href", "/en");
     expect(screen.getByRole("link", { name: "All guides" })).toHaveAttribute("href", "/en/guides");
     expect(screen.getByRole("link", { name: "Bitcoin savings" })).toHaveAttribute("href", "/en/bitcoin-savings");

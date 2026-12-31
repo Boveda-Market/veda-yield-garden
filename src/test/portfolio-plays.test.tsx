@@ -8,7 +8,7 @@ const sell = vi.fn();
 const state = vi.hoisted(() => ({ won: [] as unknown[], odds: { up: 0.62, down: 0.38 } as { up: number; down: number } | undefined }));
 vi.mock("@/components/open-predictions", () => ({ Countdown: () => null, useOpenPredictions: () => ({}), useSellPrediction: () => ({ sell, busy: null, msg: null, sheet: null }) }));
 vi.mock("@/components/pending-claims", () => ({ usePrizeClaims: () => ({ wallet: "w", items: state.won, claim, busy: false, flow: null, sheet: null }) }));
-vi.mock("@/components/predict-position-card", () => ({ usdcText: (m: string | bigint) => (Number(m) / 1e6).toFixed(2), usePositionOdds: () => state.odds, PredictPositionCard: ({ onSell }: { onSell: () => void }) => <button onClick={onSell}>vender</button> }));
+vi.mock("@/components/predict-position-card", () => ({ usdcText: (m: string | bigint) => (Number(m) / 1e6).toFixed(2), usePositionOdds: () => state.odds, roundDurationText: () => null, PredictPositionCard: ({ onSell }: { onSell: () => void }) => <button onClick={onSell}>vender</button> }));
 vi.mock("@/components/token-icon", () => ({ TokenIcon: () => null }));
 vi.mock("@/lib/preferences", () => ({ MASK: "***", useHideBalances: () => [false] }));
 afterEach(() => { cleanup(); state.won = []; state.odds = { up: 0.62, down: 0.38 }; claim.mockClear(); sell.mockClear(); });

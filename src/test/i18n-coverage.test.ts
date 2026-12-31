@@ -28,7 +28,8 @@ describe("English coverage", () => {
     expect(missing).toEqual([]);
   });
   it("every literal t() text has an English translation", () => {
-    const re = /\bt\(\s*"((?:\\.|[^"\\])*)"\s*[,)]/g;
+    // Articles use a local t(es, english) helper with the English text inline: only dictionary calls are checked.
+    const re = /\bt\(\s*"((?:\\.|[^"\\])*)"\s*(?:\)|,(?!\s*["'`]))/g;
     const missing: string[] = [];
     for (const f of files("src")) for (const m of readFileSync(f, "utf8").matchAll(re)) {
       const key = JSON.parse(`"${m[1]}"`) as string;

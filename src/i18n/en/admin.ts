@@ -147,4 +147,9 @@ export const admin: Record<string, string> = {
   "Así se ve el comprobante final. No hubo una operación real.": "This is what the final receipt looks like. No real operation took place.",
   "Depósito simulado": "Simulated deposit",
   "Simulación privada del operador · sin conexión": "Private operator simulation · offline",
+  "Solicitudes de consultoría": "Consulting requests",
+  "No se pudieron cargar las solicitudes.": "Couldn't load the requests.",
+  "Ver solicitudes": "View requests",
+  "Aún no hay solicitudes.": "No requests yet.",
+  "Marcar como revisada": "Mark as reviewed",
 };
