@@ -215,6 +215,7 @@ export const rangeVaults: Record<string, string> = {
   "El piloto automático solo funciona con tu billetera protegida de Bóveda Market.": "Autopilot only works with your protected Bóveda Market wallet.",
   "El piloto automático no está disponible ahora mismo.": "Autopilot is not available right now.",
   "Tu Bóveda GTA6": "Your GTA6 Vault",
+  "Recentramos tu posición y las comisiones cosechadas quedaron en tu billetera. No tienes que hacer ninguna acción.": "We re-centred your position and the harvested fees stayed in your wallet. You don't need to do anything.",
   "Piloto automático rebalanceó tu bóveda": "Autopilot rebalanced your vault",
   "Ver mi bóveda": "View my vault",
   "Se sumaron +${amount} de tus ganancias a tu inversión. Tu contador de ganancias empieza desde cero porque esos dólares ya están rindiendo. No tienes que hacer ninguna acción.": "+${amount} of your earnings was added to your investment. Your earnings counter starts from zero because those dollars are already working. No action needed on your part.",

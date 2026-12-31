@@ -435,6 +435,13 @@
       "when": 1798712849583,
       "tag": "0061_paper_auto_volume_brake",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1798751562762,
+      "tag": "0062_monitor_owner_fast_lane",
+      "breakpoints": true
     }
   ]
 }

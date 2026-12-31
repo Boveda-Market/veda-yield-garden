@@ -974,3 +974,8 @@
 - [x] Tarjeta en Billetera › Avanzado con interruptor de pausa por posición.
 - [ ] DLMM Pro: pendiente. Necesita un permiso de firma nuevo para el piloto (el actual no admite ese programa) y una posición real abierta para probarlo.
 - [ ] Publicar para activarlo y abrir una posición pequeña de prueba para ver el primer recentrado real.
+
+## Cosecha de comisiones y detección rápida (billetera 8Jp2…5P91)
+- [x] Al recentrar posiciones propias (clásico y Pro), las comisiones quedan en la billetera en SOL o USDC; solo el capital vuelve al rango. Simulado sobre la posición Pro real y sobre posiciones clásicas reales.
+- [x] Revisión cada 2 minutos solo para esa billetera; recentra tras dos revisiones seguidas fuera de rango.
+- [ ] Publicar para activarlo (la revisión rápida ya está programada y empieza a funcionar al publicar).

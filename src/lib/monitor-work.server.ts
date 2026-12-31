@@ -306,7 +306,7 @@ export async function runMonitorWork(job: MonitorJob, ctx: MonitorContext) {
     }
     return;
   }
-  if (job === "autopilot") {
+  if (job === "autopilot" || job === "owner") {
     const key = process.env["HELIUS_API_KEY"];
     if (!key) return;
     const { heliusConnection } = await import("@/lib/solana-read.server");
@@ -316,6 +316,15 @@ export async function runMonitorWork(job: MonitorJob, ctx: MonitorContext) {
     const { VAULTS } = await import("@/lib/vaults");
     const connection = heliusConnection(key);
     const vaultName = (id: string) => VAULTS.find((v) => v.id === id)?.name ?? "bóveda";
+    if (job === "owner") {
+      // Fast lane (every 2 minutes) for the owner's self-opened positions only; runAutopilot re-checks enrollment and the wallet lease.
+      const { CUSTOM_AUTOPILOT_WALLETS } = await import("@/lib/custom-positions");
+      for (const wallet of CUSTOM_AUTOPILOT_WALLETS) {
+        if (Date.now() >= ctx.deadline) break;
+        await runAutopilot({ db, connection, rows, now, vaultName, wallet, deadline: ctx.deadline, alert: (id, html, button) => tg.userAlert(id, html, "range", button) });
+      }
+      return;
+    }
     let query = db.from("autopilot_enrollments").select("wallet").eq("enabled", true);
     // One wallet per invocation leaves room for a fresh simulation; each position's receipts remain durable.
     if (ctx.cursor) query = query.gt("wallet", ctx.cursor);

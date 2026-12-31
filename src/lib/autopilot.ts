@@ -33,17 +33,17 @@ export type AutopilotRow = { enabled: boolean; last_attempt_at: string | null; l
 export const autopilotAttemptKey = (position: string) => `autopilot:attempt:${position}`;
 
 /** Enrollment timestamps are informational; only this position's durable attempt gates its retry. */
-export function autopilotPositionDecision(enabled: boolean, outSince: string | null | undefined, lastAttempt: string | null | undefined, now: number) {
-  return autopilotDecision({ enabled, last_attempt_at: lastAttempt ?? null, last_rebalance_at: null }, outSince, now);
+export function autopilotPositionDecision(enabled: boolean, outSince: string | null | undefined, lastAttempt: string | null | undefined, now: number, waitMs = AUTOPILOT_WAIT_MS) {
+  return autopilotDecision({ enabled, last_attempt_at: lastAttempt ?? null, last_rebalance_at: null }, outSince, now, waitMs);
 }
 
 const ms = (v: string | null | undefined) => { const t = v ? Date.parse(v) : NaN; return Number.isFinite(t) ? t : null; };
 
 /** Why Autopilot should (or should not) re-centre a position on this pass. */
-export function autopilotDecision(row: AutopilotRow, outSince: string | null | undefined, now: number): "due" | "off" | "waiting" | "retry" {
+export function autopilotDecision(row: AutopilotRow, outSince: string | null | undefined, now: number, waitMs = AUTOPILOT_WAIT_MS): "due" | "off" | "waiting" | "retry" {
   if (!row.enabled) return "off";
   const out = ms(outSince);
-  if (out === null || now - out < AUTOPILOT_WAIT_MS) return "waiting";
+  if (out === null || now - out < waitMs) return "waiting";
   const tried = ms(row.last_attempt_at);
   if (tried !== null && now - tried < AUTOPILOT_RETRY_MS) return "retry";
   return "due";
@@ -66,6 +66,8 @@ export type RebalanceNotice = {
   direction?: RebalanceDirection | null;
   gainsAddedUsd?: string | number | null;
   gainsKeptUsd?: string | number | null;
+  /** Self-opened positions: fees kept in the wallet, e.g. «0.012345 SOL». */
+  harvest?: string | null;
 };
 
 const usdCents = (value: string | number | null | undefined) => {
@@ -80,6 +82,14 @@ export function autopilotDoneText(vaultName: string, valueUsd: string | undefine
   const value = valueUsd && Number.isFinite(Number(valueUsd)) && Number(valueUsd) > 0 ? `$${Number(valueUsd).toFixed(2)}` : null;
   const added = usdCents(notice.gainsAddedUsd), kept = usdCents(notice.gainsKeptUsd);
   const arrow = notice.direction === "up" ? " ↗️" : notice.direction === "down" ? " ↘️" : "";
+  if (notice.harvest) return tgCard("🤖", `Piloto automático rebalanceó ${vaultName}${arrow}`, [
+    tgRow("🌾", "Comisiones cosechadas", `${notice.harvest}${kept !== null && Number(kept) > 0 ? ` (≈ $${kept})` : ""}`),
+    value ? tgRow("📊", "Nueva posición activa", value) : null,
+    tgRow("🎯", "Estado", "Centrada en el precio actual"),
+    "",
+    `✅ Tus comisiones quedaron en tu billetera en ${notice.harvest.endsWith("SOL") ? "SOL" : "USDC"}; no volvieron a la posición.`,
+    "✨ <b>No tienes que hacer ninguna acción.</b>",
+  ]);
   return tgCard("🤖", `Piloto automático rebalanceó ${vaultName}${arrow}`, [
     tgRow("🏦", "Bóveda", vaultName),
     added !== null && kept !== null ? tgRow("🔄", "Comisiones reinvertidas", `+$${added}`) : destination === "wallet" ? "💵 Intereses convertidos a dólares digitales disponibles" : "💵 Intereses acumulados reinvertidos",
@@ -104,6 +114,8 @@ export function rebalanceGainsFromResult(r: string | null | undefined): Pick<Reb
   return { gainsAddedUsd: added, gainsKeptUsd: kept };
 }
 
+export const rebalanceHarvestFromResult = (r: string | null | undefined): string | null => { const m = /·h=(\d+(?:\.\d+)?):(SOL|USDC)\b/.exec(r ?? ""); return m ? `${m[1]} ${m[2]}` : null; };
+
 /** Server-written receipt metadata survives delayed confirmation without another schema field. */
 export function autopilotReceiptTag(details: RebalanceNotice & { vaultId: string }) {
   const added = usdCents(details.gainsAddedUsd), kept = usdCents(details.gainsKeptUsd);
@@ -111,7 +123,8 @@ export function autopilotReceiptTag(details: RebalanceNotice & { vaultId: string
     + ` ·g=${details.destination ?? "vault"}`
     + (details.direction ? ` ·d=${details.direction}` : "")
     + (added !== null ? ` ·a=${added}` : "")
-    + (kept !== null ? ` ·k=${kept}` : "");
+    + (kept !== null ? ` ·k=${kept}` : "")
+    + (details.harvest && /^\d+(?:\.\d+)? (SOL|USDC)$/.test(details.harvest) ? ` ·h=${details.harvest.replace(" ", ":")}` : "");
 }
 
 /** Range vaults (GTA6) run on Autopilot by default: turn it on only for wallets that never had a choice recorded; a wallet that switched it off stays off. */

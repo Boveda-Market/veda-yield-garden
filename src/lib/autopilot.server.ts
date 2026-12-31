@@ -8,8 +8,8 @@ import { livePairs, type StrategyPair } from "@/lib/strategy-pairs";
 import type { MonitorRow } from "@/lib/status-monitor";
 import { AUTOPILOT_POLICY_ID, AUTOPILOT_PROGRAMS, AUTOPILOT_SIGNER_ID, PRIVY_APP_ID, privyWalletRpc } from "@/lib/privy-signer";
 import { CUSTOM_PRO_PROGRAMS, proPermission } from "@/lib/custom-pro";
-import { CUSTOM_VAULT_ID, customPauseKey, isCustomAutopilotWallet } from "@/lib/custom-positions";
-import { AUTOPILOT_MEMO, AUTOPILOT_FEE_ATA, AUTOPILOT_MAX_IMPACT_PCT, AUTOPILOT_MAX_PER_RUN, autopilotAttemptKey, autopilotPositionDecision, autopilotDoneText, autopilotReceiptTag, vaultFromResult, gainsDestinationFromResult, rebalanceDirectionFromResult, rebalanceGainsFromResult, onlyAllowedPrograms, withFailure, type AutopilotRow, type RebalanceNotice } from "@/lib/autopilot";
+import { CUSTOM_VAULT_ID, CUSTOM_WAIT_MS, customPauseKey, isCustomAutopilotWallet } from "@/lib/custom-positions";
+import { AUTOPILOT_MEMO, AUTOPILOT_FEE_ATA, AUTOPILOT_MAX_IMPACT_PCT, AUTOPILOT_MAX_PER_RUN, autopilotAttemptKey, autopilotPositionDecision, autopilotDoneText, autopilotReceiptTag, vaultFromResult, gainsDestinationFromResult, rebalanceDirectionFromResult, rebalanceGainsFromResult, rebalanceHarvestFromResult, onlyAllowedPrograms, withFailure, type AutopilotRow, type RebalanceNotice } from "@/lib/autopilot";
 
 type Db = { from: (t: string) => any };
 type Enrollment = AutopilotRow & { last_result?: string | null; wallet: string; privy_user_id: string; wallet_id: string };
@@ -100,6 +100,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           direction: rebalanceDirectionFromResult(row.last_result),
           gainsAddedUsd: parsed.gainsAddedUsd ?? (row.gains_destination === "vault" ? legacy : legacy !== null ? 0 : null),
           gainsKeptUsd: parsed.gainsKeptUsd ?? (row.gains_destination === "wallet" ? legacy : legacy !== null ? 0 : null),
+          harvest: rebalanceHarvestFromResult(row.last_result),
         };
         const result = "Rebalanceada" + autopilotReceiptTag({ vaultId: row.vault_id, ...notice });
         await save(row, { state: "confirmed", last_rebalance_at: iso, last_result: result });
@@ -182,7 +183,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           continue;
         }
         const attemptKey = autopilotAttemptKey(p.address);
-        if (autopilotPositionDecision(e.enabled, since, row.last_attempt_at ?? opts.rows.get(attemptKey)?.first_down_at, now) !== "due") continue;
+        if (autopilotPositionDecision(e.enabled, since, row.last_attempt_at ?? opts.rows.get(attemptKey)?.first_down_at, now, p.vaultId === CUSTOM_VAULT_ID ? CUSTOM_WAIT_MS : undefined) !== "due") continue;
         const attempt = { service: attemptKey, first_down_at: iso, operator_alerted: false, public_alerted: false };
         const saved = await db.from("system_service_status").upsert({ ...attempt, updated_at: iso }, { onConflict: "service" });
         if (saved.error) continue;
@@ -256,14 +257,23 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           const signature = bs58.encode(signatureBytes);
           if (useCross && cross) await cross.bind(signature, tx.message.recentBlockhash, height);
           // Net earnings always join the re-centred position; "wallet" survives only in receipts written before this rule.
-          const destination = "vault" as const;
-          const notice: RebalanceNotice = {
+          // Self-opened positions are the exception: their fees are harvested to the wallet (SOL or USDC).
+          const harvested = customPool ? quote.harvested : undefined;
+          const destination = harvested ? "wallet" as const : "vault" as const;
+          const notice: RebalanceNotice = harvested ? {
+            destination,
+            direction: quote.direction ?? null,
+            gainsAddedUsd: harvested.usd != null ? 0 : null,
+            gainsKeptUsd: harvested.usd ?? null,
+            harvest: `${harvested.amount} ${harvested.symbol}`,
+          } : {
             destination,
             direction: quote.direction ?? null,
             gainsAddedUsd: quote.gainsAddedUsd ?? null,
             gainsKeptUsd: quote.gainsAddedUsd != null ? 0 : null,
           };
-          await save(row, { state: "pending", last_signature: signature, blockhash: tx.message.recentBlockhash, last_valid_block_height: height, submitted_at: new Date().toISOString(), last_gains_usd: quote.gainsAddedUsd != null ? Number(quote.gainsAddedUsd) : null, gains_destination: destination, last_result: "Enviada; confirmando…" + autopilotReceiptTag({ vaultId: p.vaultId, ...notice }) });
+          const gainsUsd = harvested ? harvested.usd : quote.gainsAddedUsd;
+          await save(row, { state: "pending", last_signature: signature, blockhash: tx.message.recentBlockhash, last_valid_block_height: height, submitted_at: new Date().toISOString(), last_gains_usd: gainsUsd != null ? Number(gainsUsd) : null, gains_destination: destination, last_result: "Enviada; confirmando…" + autopilotReceiptTag({ vaultId: p.vaultId, ...notice }) });
           // Signature and validity are durable BEFORE sending; ambiguous sends stay pending.
           const bytes = Buffer.from(signed, "base64");
           await connection.sendRawTransaction(bytes, { skipPreflight: false, maxRetries: 3 }).catch(() => undefined);

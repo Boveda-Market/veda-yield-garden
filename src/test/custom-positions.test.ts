@@ -2,9 +2,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { Keypair, PublicKey, SystemProgram, TransactionInstruction, type Connection } from "@solana/web3.js";
 import { TOKEN_PROGRAM_ID, createCloseAccountInstruction, createSyncNativeInstruction } from "@solana/spl-token";
-import { CUSTOM_AUTOPILOT_WALLETS, CUSTOM_VAULT_ID, WSOL_MINT, customPauseKey, customQuote, customTokenSafe, customUsd, isCustomAutopilotWallet } from "@/lib/custom-positions";
+import { CUSTOM_AUTOPILOT_WALLETS, CUSTOM_VAULT_ID, WSOL_MINT, customPauseKey, customQuote, customTokenSafe, customUsd, isCustomAutopilotWallet, CUSTOM_WAIT_MS, customHarvestPlan, customHarvestDeposit, customHarvested } from "@/lib/custom-positions";
 import { readCustomPositions, simulateCustomRebalance, stripNativeWrap } from "@/lib/custom-positions.server";
-import { vaultFromResult, autopilotReceiptTag } from "@/lib/autopilot";
+import { vaultFromResult, autopilotReceiptTag, autopilotPositionDecision, autopilotDoneText, rebalanceHarvestFromResult } from "@/lib/autopilot";
 
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const OWNER = "8Jp2KwLmcEuu3iNbWHpr77mHY6fnFHTJuWAwa6nG5P91";
@@ -67,5 +67,52 @@ describe("posiciones abiertas por cuenta propia", () => {
   it("recibos y pausa usan claves que el piloto ya entiende", () => {
     expect(vaultFromResult("Rebalanceada" + autopilotReceiptTag({ vaultId: CUSTOM_VAULT_ID }))).toBe("custom");
     expect(customPauseKey("abc")).toBe("autopilot:paused:abc");
+  });
+
+  it("cosecha las comisiones en la moneda del par: solo el capital vuelve al rango", () => {
+    // Fuera de rango por abajo: todo en la moneda (1,000) más comisiones de 10 monedas y 5 del lado del dinero; precio 2.
+    const plan = customHarvestPlan(1_010n, 5n, 10n, 5n, 2)!;
+    expect(plan.harvest).toBe(25n); // 5 + 10 × 2
+    expect(plan.swapForY).toBe(true);
+    expect(plan.amountIn).toBe(510n); // 10 de comisiones + la mitad del capital
+    const dep = customHarvestDeposit(plan, 1_010n, 5n, 1_020n)!;
+    // Lo que no vuelve al rango del lado del dinero cubre la cosecha completa.
+    expect(5n + 1_020n - dep.depY).toBeGreaterThanOrEqual(25n);
+    expect(dep).toEqual({ depX: 495n, depY: 990n });
+    // Fuera de rango por arriba: todo del lado del dinero; las comisiones no se recompran.
+    const up = customHarvestPlan(10n, 2_025n, 10n, 5n, 2)!;
+    expect(up).toEqual({ harvest: 25n, swapForY: false, amountIn: 990n });
+    expect(customHarvestDeposit(up, 10n, 2_025n, 480n)).toEqual({ depX: 485n, depY: 999n });
+  });
+
+  it("sin comisiones no retiene nada y nunca prepara con datos imposibles", () => {
+    expect(customHarvestPlan(1_000n, 0n, 0n, 0n, 2)).toEqual({ harvest: 0n, swapForY: true, amountIn: 500n });
+    expect(customHarvestPlan(10n, 10n, 11n, 0n, 2)).toBeNull();
+    expect(customHarvestPlan(10n, 10n, 0n, 0n, 0)).toBeNull();
+    expect(customHarvestDeposit({ harvest: 50n, swapForY: true, amountIn: 0n }, 10n, 20n, 0n)).toBeNull();
+    expect(customHarvested(0n, "SOL", 100)).toBeNull();
+  });
+
+  it("el recibo dice cuánto se cosechó en SOL o USDC", () => {
+    expect(customHarvested(12_345_000n, "SOL", 200)).toEqual({ amount: "0.012345", symbol: "SOL", usd: "2.47" });
+    expect(customHarvested(12_345_000n, "SOL", null)).toEqual({ amount: "0.012345", symbol: "SOL" });
+    expect(customHarvested(2_500_000n, "USDC", null)).toEqual({ amount: "2.50", symbol: "USDC", usd: "2.50" });
+    const tag = autopilotReceiptTag({ vaultId: CUSTOM_VAULT_ID, destination: "wallet", harvest: "0.012345 SOL", gainsKeptUsd: "2.47", gainsAddedUsd: 0 });
+    expect(rebalanceHarvestFromResult("Rebalanceada" + tag)).toBe("0.012345 SOL");
+    expect(rebalanceHarvestFromResult("Rebalanceada ·v=btc ·g=vault")).toBeNull();
+    const text = autopilotDoneText("posición LEANBOY / SOL", undefined, { destination: "wallet", harvest: "0.012345 SOL", gainsKeptUsd: "2.47", gainsAddedUsd: 0 });
+    expect(text).toContain("Comisiones cosechadas");
+    expect(text).toContain("0.012345 SOL (≈ $2.47)");
+    expect(text).not.toContain("reinvertid");
+  });
+
+  it("recentra tras dos revisiones seguidas de 2 minutos; las bóvedas siguen en 5 minutos", () => {
+    const now = Date.parse("2026-12-31T12:00:00Z");
+    const ago = (s: number) => new Date(now - s * 1000).toISOString();
+    expect(CUSTOM_WAIT_MS).toBeLessThanOrEqual(120_000);
+    expect(autopilotPositionDecision(true, ago(60), null, now, CUSTOM_WAIT_MS)).toBe("waiting");
+    expect(autopilotPositionDecision(true, ago(118), null, now, CUSTOM_WAIT_MS)).toBe("due");
+    expect(autopilotPositionDecision(true, ago(118), null, now)).toBe("waiting");
+    expect(autopilotPositionDecision(true, ago(300), null, now)).toBe("due");
   });
 });
