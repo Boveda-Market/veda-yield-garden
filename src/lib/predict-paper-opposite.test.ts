@@ -17,7 +17,7 @@ describe("one opposite-side reentry after a 15m trailing close", () => {
     const first = closed();
     const tick = paperAutoTick([first], [round(0.4)], at + 80_000, true, budget);
     expect(tick.plays).toHaveLength(2);
-    expect(tick.plays[0]?.profile).toBe("high-floor-btc-v15");
+    expect(tick.plays[0]?.profile).toBe("high-floor-btc-v16");
     const second = tick.plays[1]!;
     expect(second).toMatchObject({ side: "down", costMicro: "5000000", entryPrice: 0.6, profile: PAPER_OPPOSITE_PROFILE, protection: "hold-v1", id: "auto:reentry:down:2" });
     const high = paperStep(second, 0.95, at + 100_000);

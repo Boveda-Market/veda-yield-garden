@@ -111,7 +111,7 @@ describe("reglas de la prueba automática", () => {
     const lost = paperStep(paperStep(high, 0.49, at + 7_190_000), null, at + 7_200_000);
     expect(lost.done).toMatchObject({ kind: "ended", valueMicro: "0" });
     const fifteen = paperAutoTick([], [round(0.35)], at, true, money).plays[0]!;
-    expect(fifteen).toMatchObject({ profile: "high-floor-btc-v15", highFloorArmBps: 16_000 });
+    expect(fifteen).toMatchObject({ profile: "high-floor-btc-v16", highFloorArmBps: 16_000 });
     expect(fifteen.highFloorPauseMs).toBeUndefined();
   });
   it("pauses new 4h entries while an existing 4h play keeps its own rules", () => {
@@ -160,7 +160,7 @@ describe("reglas de la prueba automática", () => {
   });
   it("arms the new 15m floor at +60% gain, retains 80% of peak gain and has no stop or fixed target", () => {
     const p = paperAutoTick([], [round(0.35)], at, true, money).plays[0]!;
-    expect(p).toMatchObject({ profile: "high-floor-btc-v15", protection: "high-floor-v1", highFloorArmBps: 16_000 });
+    expect(p).toMatchObject({ profile: "high-floor-btc-v16", protection: "high-floor-v1", highFloorArmBps: 16_000 });
     let next = paperStep(p, 0.1, at + 10_000); // loss never sells
     expect(next.done).toBeUndefined();
     next = paperStep(next, 0.559999, at + 20_000); // just below +60%

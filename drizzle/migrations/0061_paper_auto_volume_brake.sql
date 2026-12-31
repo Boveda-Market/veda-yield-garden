@@ -1,0 +1,2 @@
+ALTER TABLE public.predict_paper_auto ADD COLUMN volume_paused boolean NOT NULL DEFAULT false;
+COMMENT ON COLUMN public.predict_paper_auto.volume_paused IS 'Automatic paper-only initial 15m entry brake: pause at BTC 24h volume change >=75%, resume at <=60%; missing data preserves state.';

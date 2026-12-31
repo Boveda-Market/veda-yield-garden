@@ -838,6 +838,7 @@ export type Database = {
           privy_user_id: string
           total_reset_at: string
           updated_at: string
+          volume_paused: boolean
           wallet: string
         }
         ComputedFields: never
@@ -851,6 +852,7 @@ export type Database = {
           privy_user_id: string
           total_reset_at?: string
           updated_at?: string
+          volume_paused?: boolean
           wallet: string
         }
         Update: {
@@ -863,6 +865,7 @@ export type Database = {
           privy_user_id?: string
           total_reset_at?: string
           updated_at?: string
+          volume_paused?: boolean
           wallet?: string
         }
         Relationships: []

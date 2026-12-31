@@ -1,4 +1,4 @@
-/** Analysis only. Never a settlement oracle or an entry signal. */
+/** Completed-hour volume reference; only the main automatic 15m paper entry uses its brake. Never a settlement oracle. */
 export type BtcHourCandle = { t: number; volume: number };
 export type BtcVolume = {
   observedAt: number; windowEndAt: number;

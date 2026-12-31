@@ -1,3 +1,8 @@
+## Freno de volumen de la prueba de 15 min
+- [x] Aplicar +75% / +60% con estado privado persistente, sin cambiar 5 min, reentrada, abiertas ni presupuesto.
+- [x] 68 pruebas dirigidas aprobadas: reglas, persistencia, compatibilidad, panel y traducciones; compilación correcta.
+- [ ] Activación: espera publicación (15 min, 96 arranques diarios).
+
 ## Reentrada opuesta de prueba
 - [x] Una reentrada de $5 tras trail, opuesto ≥55%, perfil separado, espera 60 s, fuera del último minuto y margen máximo positivo; abiertas conservadas.
 - [x] 57 pruebas aprobadas: reglas, presupuesto, perfil en historial privado y compatibilidad; compilación correcta y revisión sin hallazgos.

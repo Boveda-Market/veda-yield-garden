@@ -428,6 +428,13 @@
       "when": 1798667105741,
       "tag": "0060_predict_round_btc_volume",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1798712849583,
+      "tag": "0061_paper_auto_volume_brake",
+      "breakpoints": true
     }
   ]
 }

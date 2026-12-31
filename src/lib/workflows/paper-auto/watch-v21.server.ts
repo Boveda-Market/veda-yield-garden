@@ -1,10 +1,12 @@
-import { PAPER_AUTO, paperAutoBudget, paperAutoTick, type PaperBudgetTotals } from "@/lib/predict-paper-auto";
+import { PAPER_AUTO, paperAutoBudget, paperAutoTick, type PaperBudgetTotals } from "@/lib/predict-paper-auto-v21";
 import type { PaperPlay } from "@/lib/predict-paper";
 import { observeRounds, type RoundLog, type RoundPoint } from "@/lib/predict-round-log";
 import { observeBtcContext, type BtcContext } from "@/lib/predict-btc-context";
 import { readBtcContext } from "@/lib/predict-btc-context.server";
 import { readBtcFlow } from "@/lib/predict-btc-flow.server";
 import type { BtcFlow } from "@/lib/predict-btc-flow";
+import { readBtcVolume } from "@/lib/predict-btc-volume.server";
+import type { BtcVolume } from "@/lib/predict-btc-volume";
 
 const WATCH_MS = 55_000, GIVE_UP_MS = 3_600_000;
 /** One run covers about 14 of the 15 minutes between starts, so it has ended before the next start (an open run skips it). */
@@ -57,6 +59,8 @@ export async function watchPaperAuto(until: number): Promise<{ accounts: number;
   };
   const contexts = new Map<string, BtcContext>();
   const reference = recording ? await readBtcContext() : null;
+  // One 24h volume reference per block, best effort: a missing read only leaves this round without it.
+  const volume: BtcVolume | null = recording ? await readBtcVolume() : null;
   let flow: BtcFlow | null = null;
   // Best effort: a failed write only loses this block's samples and never affects the plays.
   const flushLogs = async () => {
@@ -69,6 +73,7 @@ export async function watchPaperAuto(until: number): Promise<{ accounts: number;
       if (!logError && context) await db.rpc("predict_round_btc_append", { p_market: l.marketId, p_context: [context] }).then(() => undefined, () => undefined);
       if (!logError && flow && flow.observedAt >= l.openTime && flow.observedAt < l.closeTime)
         await db.rpc("predict_round_flow_append", { p_market: l.marketId, p_flow: [flow] }).then(() => undefined, () => undefined);
+      if (!logError && volume) await db.rpc("predict_round_btc_volume_append", { p_market: l.marketId, p_volume: volume }).then(() => undefined, () => undefined);
     }
   };
   const store = async (a: Account) => {
