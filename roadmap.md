@@ -1,3 +1,9 @@
+## Posición DLMM Pro del dueño
+- [x] Detectar y validar la posición Pro recién abierta ($LEANBOY / SOL), NFT y dueño.
+- [x] Simular el recentrado real fuera de rango y en producción local, sin firmar ni enviar; mismo NFT, saldos e impacto verificados. Política Privy separada registrada.
+- [x] Tarjeta real en ocho vistas ES/EN móvil/escritorio con datos de ejemplo; 59 pruebas dirigidas y 2,223 del proyecto aprobadas. Permiso actual del dueño verificado: renovación segura disponible. Compilación correcta; revisión de autorización corregida y comprobada.
+- [ ] Activar el mantenimiento: espera publicación y «Autorizar piloto Pro» del dueño en Billetera › Avanzado; primer recibo real pendiente de esos pasos.
+
 ## Avisos de desarrollo y Beta
 - [x] Añadir avisos discretos ES/EN en pies, bienvenida existente, Sobre, Estado y Términos; Beta solo en logo interno.
 - [x] Nueve pruebas aprobadas; veinte vistas ES/EN en celular/escritorio comprobadas, sin desbordes; compilación correcta. Bienvenida privada añadida sin cambiar su frecuencia, no abierta con sesión real.

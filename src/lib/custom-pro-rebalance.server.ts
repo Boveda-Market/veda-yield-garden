@@ -1,0 +1,140 @@
+import { Buffer } from "buffer";
+import { PublicKey, TransactionInstruction, TransactionMessage, VersionedTransaction, ComputeBudgetProgram, SystemProgram, type Connection, type AccountInfo } from "@solana/web3.js";
+import { AccountLayout, TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID, getAssociatedTokenAddressSync } from "@solana/spl-token";
+import { address, createNoopSigner, createSolanaRpc, type Instruction } from "@solana/kit";
+import { loadDlmmProSdk } from "./dlmm-pro-sdk.server";
+import { readProPositions } from "./custom-pro.server";
+import { CUSTOM_PRO_PROGRAMS, proRange, proImpactAllowed } from "./custom-pro";
+import { DLMM_PRO_PROGRAM, isCustomAutopilotWallet, WSOL_MINT, customUsd } from "./custom-positions";
+import { stripNativeWrap } from "./custom-positions.server";
+import { compactDepositInstructions, dropExistingAtaCreates } from "./compact-deposit";
+import { computeBudgetIxs, computeLimit, MAX_COMPUTE_UNITS, PRIORITY_MICRO_LAMPORTS, networkFeeOf, recentAutopilotPriority } from "./compute-budget";
+import { onlyAllowedPrograms } from "./autopilot";
+import type { RebalanceResult } from "./dlmm";
+
+const MAINNET = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
+type SimAccount = { owner: string; lamports: number; data: string[] } | null;
+const asSim = (a: AccountInfo<Buffer> | null | undefined): SimAccount => a ? { owner: a.owner.toBase58(), lamports: a.lamports, data: [Buffer.from(a.data).toString("base64"), "base64"] } : null;
+function balance(a: SimAccount | undefined, mint: PublicKey, owner: PublicKey, program: PublicKey) {
+  if (!a) return 0n;
+  if (a.owner !== program.toBase58() || !a.data[0]) throw new Error("Cuenta de token inesperada");
+  const d = AccountLayout.decode(Buffer.from(a.data[0], "base64"));
+  if (!d.mint.equals(mint) || !d.owner.equals(owner) || d.state !== 1) throw new Error("Cuenta de token inesperada");
+  return d.amount;
+}
+function web3(ix: Instruction) {
+  return new TransactionInstruction({ programId: new PublicKey(ix.programAddress), data: Buffer.from(ix.data ?? []), keys: (ix.accounts ?? []).map(a => ({ pubkey: new PublicKey(a.address), isSigner: a.role === 2 || a.role === 3, isWritable: a.role === 1 || a.role === 3 })) });
+}
+
+/** One atomic Pro recentre, same NFT, no wallet-token budget, no Bóveda fee, no top-level SOL transfer. */
+export async function simulateProRebalance(connection: Connection, input: { wallet: string; position: string; pool: string }, options: { prepare?: boolean; testInRange?: boolean; maxImpactPct?: number; memo?: string; adaptivePriority?: boolean } = {}): Promise<RebalanceResult> {
+  const started = Date.now();
+  const fail = (message: string): RebalanceResult => ({ success: false, message });
+  let stage = "Lectura Pro";
+  try {
+    if (!isCustomAutopilotWallet(input.wallet)) return fail("No disponible para esta billetera.");
+    if (options.testInRange && options.prepare) return fail("Una prueba dentro del rango nunca permite firmar.");
+    if (await connection.getGenesisHash() !== MAINNET) return fail("La conexión no corresponde a la red principal.");
+    const owner = new PublicKey(input.wallet), position = new PublicKey(input.position);
+    const found = (await readProPositions(connection, owner)).find(p => p.position === input.position && p.pool === input.pool && !p.blocked);
+    if (!found?.quote) return fail("La posición Pro no superó las comprobaciones de dueño y seguridad.");
+    if (!found.outOfRange && !options.testInRange) return fail("La posición está dentro del rango; no necesita rebalanceo.");
+    const sdk = await loadDlmmProSdk();
+    const client = new sdk.DlmmProClient(createSolanaRpc(connection.rpcEndpoint));
+    const poolAddress = address(input.pool);
+    const { pool, positionArray: pa, positions } = await client.state.fetchPoolAndPositionArray(poolAddress, address(input.position));
+    if (pa.pool !== input.pool || positions.length !== 1 || !positions[0] || pa.vesting.initialize !== 0) return fail("Solo se recentran posiciones Pro de un rango y sin bloqueos.");
+    const slot = positions[0], quote = found.quote;
+    if (slot.permanentLockedLiquidity || slot.vestingLiquidity || slot.unlockedLiquidity <= 0n) return fail("Esta posición Pro tiene liquidez bloqueada o está vacía.");
+    const nft = new PublicKey(pa.nftMint), nftAta = getAssociatedTokenAddressSync(nft, owner, false, TOKEN_2022_PROGRAM_ID);
+    const mintX = new PublicKey(pool.tokenXMint), mintY = new PublicKey(pool.tokenYMint);
+    const mint = await connection.getAccountInfo(mintX);
+    if (!mint) return fail("No se pudo verificar la moneda.");
+    const programX = mint.owner;
+    const ataX = getAssociatedTokenAddressSync(mintX, owner, false, programX), ataY = getAssociatedTokenAddressSync(mintY, owner, false, TOKEN_PROGRAM_ID);
+    const addresses = [owner, ataX, ataY, position, nftAta, new PublicKey(input.pool)];
+    const before = await connection.getMultipleAccountsInfo(addresses);
+    if (balance(asSim(before[4]), nft, owner, TOKEN_2022_PROGRAM_ID) !== 1n) return fail("El NFT de la posición no pertenece a esta billetera.");
+    if (BigInt(before[0]?.lamports ?? 0) < 10_000_000n) return fail("Necesitas un poco más de reserva de operaciones.");
+    const beforeX = balance(asSim(before[1]), mintX, owner, programX), beforeY = balance(asSim(before[2]), mintY, owner, TOKEN_PROGRAM_ID);
+    const signer = createNoopSigner(address(input.wallet));
+    const oldRange = [{ tickLowerId: slot.tickLowerId, tickUpperId: slot.tickUpperId }];
+    const range = proRange(pool.tickCurrentId, pool.tickSpacing, slot.tickLowerId, slot.tickUpperId);
+    if (!range) return fail("No se pudo calcular un rango Pro válido.");
+    const ac = { pool: poolAddress, nftMint: pa.nftMint, owner: address(input.wallet), signer, tokenXMint: pool.tokenXMint, tokenYMint: pool.tokenYMint, tokenXProgram: address(programX.toBase58()), tokenYProgram: address(TOKEN_PROGRAM_ID.toBase58()), nftAccount: address(nftAta.toBase58()), tickRanges: oldRange };
+    const removal = await client.position.removeLiquidityByBps({ ...ac, parameters: { minAmountX: 0n, minAmountY: 0n, bps: 10_000, bitmap: 1n, expectedLayoutVersion: pa.layoutVersion } });
+    const claims = await client.position.claimFee({ ...ac, bitmap: 1n });
+    const wsolAta = mintY.toBase58() === WSOL_MINT ? ataY : mintX.toBase58() === WSOL_MINT ? ataX : null;
+    const existing = new Set([before[1] ? ataX.toBase58() : "", before[2] ? ataY.toBase58() : ""].filter(Boolean));
+    const clean = (ixs: Instruction[]) => {
+      let out = ixs.map(web3).filter(ix => !ix.programId.equals(ComputeBudgetProgram.programId));
+      if (wsolAta) out = stripNativeWrap(out, wsolAta);
+      if (out.some(ix => ix.programId.equals(SystemProgram.programId) || ix.programId.equals(TOKEN_PROGRAM_ID) || ix.programId.equals(TOKEN_2022_PROGRAM_ID))) throw new Error("Movimiento directo no permitido");
+      return dropExistingAtaCreates(compactDepositInstructions(out), existing);
+    };
+    const block = await connection.getLatestBlockhash();
+    const build = (ixs: TransactionInstruction[], units: number, priority: number) => new VersionedTransaction(new TransactionMessage({ payerKey: owner, recentBlockhash: block.blockhash, instructions: compactDepositInstructions([...computeBudgetIxs(units, priority), ...ixs]) }).compileToV0Message());
+    const simulate = async (ixs: TransactionInstruction[], units = MAX_COMPUTE_UNITS, priority = PRIORITY_MICRO_LAMPORTS) => {
+      const tx = build(ixs, units, priority);
+      if (tx.serialize().length > 1232 || tx.message.addressTableLookups.length || tx.message.header.numRequiredSignatures !== 1 || !onlyAllowedPrograms(ixs.map(ix => ix.programId.toBase58()), CUSTOM_PRO_PROGRAMS)) throw new Error(`Operación Pro fuera de los límites (${tx.serialize().length} bytes, ${tx.message.header.numRequiredSignatures} firmas)`);
+      const fee = await networkFeeOf(connection, tx.message, units, priority);
+      const r = await connection.simulateTransaction(tx, { sigVerify: false, replaceRecentBlockhash: true, accounts: { encoding: "base64", addresses: addresses.map(a => a.toBase58()) } });
+      if (r.value.err || !r.value.accounts || r.value.accounts.length !== addresses.length) throw new Error(`Simulación Pro rechazada: ${JSON.stringify(r.value.err)}`);
+      return { tx, accounts: r.value.accounts, units: r.value.unitsConsumed, fee };
+    };
+    stage = "Verificación de fondos propios";
+    const withdrew = await simulate(clean([...removal.instructions, ...claims.instructions]));
+    const x = balance(withdrew.accounts[1], mintX, owner, programX) - beforeX;
+    const y = balance(withdrew.accounts[2], mintY, owner, TOKEN_PROGRAM_ID) - beforeY;
+    if (x < 0n || y < 0n || (x === 0n && y === 0n)) return fail("No se verificaron fondos propios suficientes.");
+    const price = Number(pool.sqrtPrice) ** 2 / Number(1n << 128n);
+    if (!Number.isFinite(price) || price <= 0) return fail("Precio Pro no disponible.");
+    const diff = (Number(x) * price - Number(y)) / 2;
+    const swapForY = diff > 0;
+    const amount = BigInt(Math.floor(Math.abs(diff) / (swapForY ? price : 1)));
+    const maxBps = Math.min(150, Math.floor((options.maxImpactPct ?? 1.5) * 100));
+    let swap: Instruction[] = [], min = 0n;
+    stage = "Cotización Pro";
+    if (amount > 0n) {
+      const q = await client.pool.quoteExactIn({ pool: poolAddress, inputAmount: amount, swapForY, swapper: address(input.wallet), maxTickArrays: 4 });
+      if (q.quote.amountLeft !== 0n || q.quote.transferFeeExcludedOutAmount <= 0n || !proImpactAllowed(pool.sqrtPrice, q.quote.nextSqrtPrice, maxBps)) return fail("El cambio movería más de 1.5% el precio; el piloto esperará.");
+      min = q.quote.transferFeeExcludedOutAmount * 99n / 100n;
+      const built = await client.pool.swap({ ...ac, user: signer, swapForY, tickArrays: q.tickArrays, tickArrayBitmapExtension: q.tickArrayBitmapExtension, parameters: { inputAmount: amount, minimumOutputAmount: min } });
+      swap = built.instructions;
+    }
+    const dx = (swapForY ? x - amount : x + min) * 99n / 100n, dy = (swapForY ? y + min : y - amount) * 99n / 100n;
+    if (dx < 0n || dy < 0n || (dx === 0n && dy === 0n)) return fail("Fondos Pro insuficientes para el nuevo rango.");
+    stage = "Nuevo rango Pro";
+    const expand = await client.position.expandPosition({ pool: poolAddress, nftMint: pa.nftMint, owner: ac.owner, signer, payer: signer, tickRanges: [range] });
+    const remove = await client.position.removePosition({ pool: poolAddress, nftMint: pa.nftMint, owner: ac.owner, signer, rentReceiver: ac.owner, nftAccount: ac.nftAccount, tickRanges: oldRange, parameters: { bitmap: 1n, expectedLayoutVersion: pa.layoutVersion + 1 } });
+    const minLiquidity = sdk.getLiquidityFromAmounts({ maxTokenX: dx, maxTokenY: dy, tickLowerId: range.tickLowerId, tickUpperId: range.tickUpperId, tickCurrentId: pool.tickCurrentId, currentSqrtPrice: pool.sqrtPrice }) * 98n / 100n;
+    if (minLiquidity <= 0n) return fail("La posición es demasiado pequeña para recentrarla.");
+    const deposit = await client.position.addLiquidityImbalance({ ...ac, tickRanges: [range], parameters: { index: 0, maxAmountX: dx || null, maxAmountY: dy || null, expectedLayoutVersion: pa.layoutVersion + 2, slippage: { sqrtPriceSlippage: null, minLiquidity } } });
+    const core = clean([...removal.instructions, ...claims.instructions, ...expand.instructions, ...remove.instructions, ...swap, ...deposit.instructions]);
+    if (options.memo) {
+      const memo = new TransactionInstruction({ programId: new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"), keys: [], data: Buffer.from(options.memo) });
+      try { if (build([...core, memo], MAX_COMPUTE_UNITS, PRIORITY_MICRO_LAMPORTS).serialize().length <= 1232) core.push(memo); } catch { /* optional receipt memo */ }
+    }
+    stage = "Simulación final Pro";
+    const sized = await simulate(core);
+    const units = computeLimit(sized.units);
+    const priority = options.adaptivePriority ? await recentAutopilotPriority(connection, units, [position, new PublicKey(input.pool)]) : PRIORITY_MICRO_LAMPORTS;
+    const final = await simulate(core, units, priority);
+    const post = final.accounts[3], postPool = final.accounts[5];
+    if (!post?.data[0] || post.owner !== DLMM_PRO_PROGRAM || !postPool?.data[0] || postPool.owner !== DLMM_PRO_PROGRAM) return fail("No se pudo verificar el rango resultante.");
+    const state = sdk.getPositionArrayDecoder().decode(Buffer.from(post.data[0], "base64"));
+    const slots = sdk.decodePositionsFromData(Buffer.from(post.data[0], "base64"), false);
+    const ps = sdk.getPoolDecoder().decode(Buffer.from(postPool.data[0], "base64"));
+    const leftX = balance(final.accounts[1], mintX, owner, programX) - beforeX, leftY = balance(final.accounts[2], mintY, owner, TOKEN_PROGRAM_ID) - beforeY;
+    const spent = BigInt(before[0]?.lamports ?? 0) - BigInt(final.accounts[0]?.lamports ?? 0);
+    const rent = [1, 2].reduce((sum, i) => sum + BigInt(before[i] ? 0 : final.accounts[i]?.lamports ?? 0), 0n);
+    const newSlot = slots[0];
+    if (state.pool !== input.pool || state.nftMint !== pa.nftMint || slots.length !== 1 || !newSlot || newSlot.unlockedLiquidity < minLiquidity || newSlot.tickLowerId !== range.tickLowerId || newSlot.tickUpperId !== range.tickUpperId || ps.tickCurrentId < range.tickLowerId || ps.tickCurrentId >= range.tickUpperId || !proImpactAllowed(pool.sqrtPrice, ps.sqrtPrice, maxBps) || leftX < 0n || leftY < 0n || balance(final.accounts[4], nft, owner, TOKEN_2022_PROGRAM_ID) !== 1n || spent > final.fee + rent + 2_000_000n) return fail("El recentrado Pro no superó todas las comprobaciones; no se firmará.");
+    if (options.prepare && Date.now() - started > 45_000) return fail("La preparación Pro tardó demasiado; se reintentará.");
+    const value = quote === "USDC" ? customUsd(Number(dx) * price + Number(dy), quote, null) : null;
+    return { success: true, bovedaFeeUsdc: "0", direction: pool.tickCurrentId < slot.tickLowerId ? "down" : "up", message: "Recentrado Pro verificado, con el mismo NFT y sin gastar otros tokens.", ...(value !== null ? { valueUsd: value.toFixed(2) } : {}), ...(options.prepare ? { prepared: { transaction: Buffer.from(final.tx.serialize()).toString("base64"), wallet: input.wallet, position: input.position, expiresAt: started + 45_000, lastValidBlockHeight: block.lastValidBlockHeight } } : {}) };
+  } catch (error) {
+    console.error("[pro-rebalance]", stage, String(error instanceof Error ? error.message : error).replace(/api-key=[^&\s"]+/gi, "api-key=***").slice(0, 500));
+    return fail(`No se pudo verificar el recentrado Pro. Etapa: ${stage}. No se firmó ni envió nada.`);
+  }
+}

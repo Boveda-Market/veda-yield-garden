@@ -12,10 +12,11 @@ async function ownCustomWallet(privyUserId: string, wallet: string) {
   const secret = process.env["PRIVY_APP_SECRET"], key = process.env["HELIUS_API_KEY"];
   if (!isCustomAutopilotWallet(wallet) || !secret || !key) throw new Error("No disponible para esta billetera.");
   const { embeddedWalletId } = await import("@/lib/autopilot.server");
-  if (!(await embeddedWalletId(privyUserId, wallet, secret))) throw new Error("No disponible para esta billetera.");
+  const walletId = await embeddedWalletId(privyUserId, wallet, secret);
+  if (!walletId) throw new Error("No disponible para esta billetera.");
   const { heliusConnection } = await import("@/lib/solana-read.server");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return { connection: heliusConnection(key), db: supabaseAdmin as unknown as { from: (t: string) => any } };
+  return { walletId, secret, connection: heliusConnection(key), db: supabaseAdmin as unknown as { from: (t: string) => any } };
 }
 
 async function listWithPauses(ctx: Awaited<ReturnType<typeof ownCustomWallet>>, wallet: string): Promise<CustomPosition[]> {
@@ -26,7 +27,14 @@ async function listWithPauses(ctx: Awaited<ReturnType<typeof ownCustomWallet>>, 
   const { data, error } = await ctx.db.from("system_service_status").select("service").in("service", list.map((p) => customPauseKey(p.position)));
   if (error) throw new Error("No se pudo leer el estado de tus posiciones.");
   const paused = new Set<string>(((data ?? []) as { service: string }[]).map((r) => r.service));
-  return list.map((p) => ({ ...p, paused: paused.has(customPauseKey(p.position)) }));
+  let proReady = false;
+  if (list.some(p => p.program === "dlmm-pro") && ctx.walletId) {
+    const { readProPermission } = await import("./autopilot.server");
+    const { autopilotGlobalOn } = await import("./autopilot-policy.server");
+    const { data: enrollment, error: enrollmentError } = await ctx.db.from("autopilot_enrollments").select("enabled").eq("wallet", wallet).maybeSingle();
+    proReady = !enrollmentError && enrollment?.enabled === true && await autopilotGlobalOn() && await readProPermission(ctx.walletId, wallet, ctx.secret);
+  }
+  return list.map((p) => ({ ...p, paused: paused.has(customPauseKey(p.position)), ...(p.program === "dlmm-pro" && !p.blocked && !proReady ? { blocked: "permission" as const } : {}) }));
 }
 
 /** Positions the owner's test wallet opened by itself on Meteora, with their Autopilot state. */
@@ -54,4 +62,14 @@ export const setCustomPositionPause = createServerFn({ method: "POST" })
       : await ctx.db.from("system_service_status").delete().eq("service", key);
     if (result.error) throw new Error("No se pudo guardar el cambio. Inténtalo de nuevo.");
     return list.map((p) => (p.position === data.position ? { ...p, paused: data.paused } : p));
+  });
+
+/** Read-only preflight for a Pro authorization upgrade; no signer is changed by the server. */
+export const prepareCustomProPermission = createServerFn({ method: "POST" })
+  .middleware([requirePrivyAuth])
+  .inputValidator((input: unknown) => walletInput.parse(input))
+  .handler(async ({ data, context }) => {
+    const ctx = await ownCustomWallet(context.privyUserId, data.wallet);
+    const { proGrantPlan } = await import("./custom-pro.server");
+    return proGrantPlan(ctx.walletId, data.wallet, ctx.secret);
   });

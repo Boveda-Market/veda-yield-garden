@@ -9,6 +9,8 @@ import { sessionWalletAddress, SOLANA_CREATE_ON_LOGIN } from "@/lib/session-wall
 import { advancedSetup, showBeginnerGuides } from "@/lib/advanced-wallet";
 import { PrivyProvider, useAddFunds, useLinkAccount, useLogin, useLoginWithEmail, useLoginWithOAuth, useLoginWithPasskey, useMfaEnrollment, usePrivy, useSigners } from "@privy-io/react-auth";
 import { EmailLoginSheet } from "@/components/email-login-sheet";
+import { CUSTOM_PRO_POLICY_ID } from "@/lib/custom-pro";
+import { isCustomAutopilotWallet } from "@/lib/custom-positions";
 import { AUTOPILOT_POLICY_ID, AUTOPILOT_SIGNER_ID } from "@/lib/autopilot";
 import { useUpdateEmail } from "@privy-io/react-auth/ui";
 import { toSolanaWalletConnectors, useCreateWallet, useExportWallet, useImportWallet, useFundWallet, useSignMessage, useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
@@ -316,7 +318,7 @@ function SessionBridge({ children }: { children: ReactNode }) {
     creatingWallet: authenticated && !walletAddress && (creatingWallet || (viaAccount && !hasOwnSolana)),
     loginCount,
     autopilot: embedded && walletAddress && tradeBlock === null ? {
-      grant: async () => { await addSigners({ address: walletAddress, signers: [{ signerId: AUTOPILOT_SIGNER_ID, policyIds: [AUTOPILOT_POLICY_ID] }] }); },
+      grant: async () => { await addSigners({ address: walletAddress, signers: [{ signerId: AUTOPILOT_SIGNER_ID, policyIds: [isCustomAutopilotWallet(walletAddress) ? CUSTOM_PRO_POLICY_ID : AUTOPILOT_POLICY_ID] }] }); },
       revoke: async () => { await removeSigners({ address: walletAddress }); },
     } : undefined,
     logout: doLogout,

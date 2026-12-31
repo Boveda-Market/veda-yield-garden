@@ -7,6 +7,7 @@ import { strategyCompanion } from "@/lib/strategy-autopilot";
 import { livePairs, type StrategyPair } from "@/lib/strategy-pairs";
 import type { MonitorRow } from "@/lib/status-monitor";
 import { AUTOPILOT_POLICY_ID, AUTOPILOT_PROGRAMS, AUTOPILOT_SIGNER_ID, PRIVY_APP_ID, privyWalletRpc } from "@/lib/privy-signer";
+import { CUSTOM_PRO_PROGRAMS, proPermission } from "@/lib/custom-pro";
 import { CUSTOM_VAULT_ID, customPauseKey, isCustomAutopilotWallet } from "@/lib/custom-positions";
 import { AUTOPILOT_MEMO, AUTOPILOT_FEE_ATA, AUTOPILOT_MAX_IMPACT_PCT, AUTOPILOT_MAX_PER_RUN, autopilotAttemptKey, autopilotPositionDecision, autopilotDoneText, autopilotReceiptTag, vaultFromResult, gainsDestinationFromResult, rebalanceDirectionFromResult, rebalanceGainsFromResult, onlyAllowedPrograms, withFailure, type AutopilotRow, type RebalanceNotice } from "@/lib/autopilot";
 
@@ -28,9 +29,18 @@ export async function embeddedWalletId(privyUserId: string, address: string, sec
 export async function readAutopilotPermission(walletId: string, secret: string): Promise<{ granted: boolean; present: boolean }> {
   const res = await fetch(`https://api.privy.io/v1/wallets/${encodeURIComponent(walletId)}`, { headers: basic(secret), signal: AbortSignal.timeout(8000) });
   if (!res.ok) throw new Error("No se pudo verificar el permiso del piloto automático.");
-  const body = (await res.json()) as { additional_signers?: Array<{ signer_id?: string; override_policy_ids?: string[] }> };
+  const body = (await res.json()) as { address?: string; additional_signers?: Array<{ signer_id?: string; override_policy_ids?: string[] }> };
   if (!Array.isArray(body.additional_signers)) throw new Error("No se pudo verificar el permiso del piloto automático.");
-  return { granted: exactAutopilotPermission(body.additional_signers, AUTOPILOT_SIGNER_ID, AUTOPILOT_POLICY_ID), present: body.additional_signers.some(s => s.signer_id === AUTOPILOT_SIGNER_ID) };
+  return { granted: (exactAutopilotPermission(body.additional_signers, AUTOPILOT_SIGNER_ID, AUTOPILOT_POLICY_ID) || proPermission(body.address ?? "", body.additional_signers, AUTOPILOT_SIGNER_ID)), present: body.additional_signers.some(s => s.signer_id === AUTOPILOT_SIGNER_ID) };
+}
+
+/** Only this verified owner wallet may use the separately registered Pro policy. */
+export async function readProPermission(walletId: string, wallet: string, secret: string): Promise<boolean> {
+  if (!isCustomAutopilotWallet(wallet)) return false;
+  const res = await fetch(`https://api.privy.io/v1/wallets/${encodeURIComponent(walletId)}`, { headers: basic(secret), signal: AbortSignal.timeout(8000) });
+  if (!res.ok) return false;
+  const body = (await res.json()) as { address?: string; additional_signers?: Array<{ signer_id?: string; override_policy_ids?: string[] }> };
+  return body.address === wallet && Array.isArray(body.additional_signers) && proPermission(wallet, body.additional_signers, AUTOPILOT_SIGNER_ID);
 }
 
 export async function hasAutopilotSigner(walletId: string, secret: string): Promise<boolean> {
@@ -79,7 +89,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
         }
       };
       // Self-opened positions (owner test bench): pair label and pool by position address; filled after the on-chain read.
-      const customNames = new Map<string, string>(), customPools = new Map<string, string>();
+      const customNames = new Map<string, string>(), customPools = new Map<string, string>(), customPrograms = new Map<string, string>();
       const nameOf = (row: PositionPilot) => row.vault_id === CUSTOM_VAULT_ID ? `posición ${customNames.get(row.position) ?? "propia"}` : opts.vaultName(row.vault_id);
       const confirmed = async (row: PositionPilot, valueUsd?: string) => {
         // Persist before notification: subsequent runs cannot announce the same receipt twice.
@@ -108,7 +118,9 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
         for (const c of custom) {
           customNames.set(c.position, c.pair);
           if (pauseRead.error || c.blocked || paused.has(customPauseKey(c.position))) continue;
+          if (c.program === "dlmm-pro" && !(await readProPermission(e.wallet_id, e.wallet, appSecret))) continue;
           customPools.set(c.position, c.pool);
+          customPrograms.set(c.position, c.program);
           positions.push({ address: c.position, vaultId: CUSTOM_VAULT_ID, symbol: c.pair, tokenAmount: null, usdcAmount: null, feeTokenAmount: null, feeUsdcAmount: null, locked: false, outOfRange: c.outOfRange });
         }
       }
@@ -202,7 +214,11 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           const baseOptions = { prepare: true, maxImpactPct: AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, absorbWalletToken: true, absorbUsdc: swept, adaptiveSlippage: true, adaptivePriority: true };
           let useCross = !!cross;
           // Self-opened positions re-centre only what the position itself holds: no wallet balance joins and no fee is charged.
-          let quote = customPool
+          const isPro = customPrograms.get(p.address) === "dlmm-pro";
+          if (isPro && !(await readProPermission(e.wallet_id, e.wallet, appSecret))) { await fail(row, "Falta verificar el permiso Pro; no se firmó."); continue; }
+          let quote = customPool && isPro
+            ? await (await import("@/lib/custom-pro-rebalance.server")).simulateProRebalance(connection, { wallet: e.wallet, position: p.address, pool: customPool }, { prepare: true, maxImpactPct: AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, adaptivePriority: true }).catch(() => null)
+            : customPool
             ? await (await import("@/lib/custom-positions.server")).simulateCustomRebalance(connection, { wallet: e.wallet, position: p.address, pool: customPool }, { prepare: true, maxImpactPct: AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, adaptiveSlippage: true, adaptivePriority: true }).catch(() => null)
             : await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, cross ? { ...baseOptions, absorbUsdc: cross.credit, absorbUsdcFloor: cross.floor } : baseOptions).catch(() => null);
           // Optional earnings must not stop a safe normal rebalance; leave their durable credit for recovery.
@@ -219,9 +235,15 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           const programs = [...new Set(tx.message.compiledInstructions.map(ix => keys[ix.programIdIndex] ?? ""))];
           const tokenIxs = tx.message.compiledInstructions.filter(ix => keys[ix.programIdIndex] === "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
           const feeOnly = tokenIxs.length <= 1 && tokenIxs.every(ix => ix.data[0] === 12 && keys[ix.accountKeyIndexes[2] ?? -1] === AUTOPILOT_FEE_ATA);
-          if (keys[0] !== e.wallet || tx.message.addressTableLookups.length || !feeOnly || (customPool && tokenIxs.length > 0) || !onlyAllowedPrograms(programs, AUTOPILOT_PROGRAMS)) { await fail(row, "Operación fuera de lo permitido; no se firmó."); continue; }
+          if (keys[0] !== e.wallet || tx.message.addressTableLookups.length || !feeOnly || (customPool && tokenIxs.length > 0) || !onlyAllowedPrograms(programs, isPro ? CUSTOM_PRO_PROGRAMS : AUTOPILOT_PROGRAMS)) { await fail(row, "Operación fuera de lo permitido; no se firmó."); continue; }
           const height = quote.prepared.lastValidBlockHeight;
           if (!Number.isSafeInteger(height) || height <= 0 || await connection.getBlockHeight("finalized") > height) { await fail(row, "Cotización vencida; se reintentará."); continue; }
+          if (isPro && Date.now() >= quote.prepared.expiresAt) { await fail(row, "Cotización Pro vencida; se reintentará."); continue; }
+          if (customPool) {
+            const pausedNow = await db.from("system_service_status").select("service").eq("service", customPauseKey(p.address)).maybeSingle();
+            if (pausedNow.error || pausedNow.data) { await fail(row, "Posición pausada o estado no verificable; no se firmó."); continue; }
+          }
+          if (isPro && !(await readProPermission(e.wallet_id, e.wallet, appSecret))) { await fail(row, "El permiso Pro no está activo; no se firmó."); continue; }
           const out = await privyWalletRpc(e.wallet_id, { method: "signTransaction", chain_type: "solana", params: { transaction: quote.prepared.transaction, encoding: "base64" } }, { appSecret, seed });
           const signed = out.data?.signed_transaction;
           if (!signed) { await fail(row, "No se pudo firmar; se reintentará."); continue; }

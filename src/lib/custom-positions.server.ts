@@ -53,7 +53,7 @@ async function poolCheck(connection: Connection, pool: Pool): Promise<{ quote: C
 }
 
 /** Best-effort market name; a failure only shows short addresses, it never blocks maintenance. */
-async function pairLabel(pool: string, mintX: string, quote: CustomQuote | null): Promise<string> {
+export async function pairLabel(pool: string, mintX: string, quote: CustomQuote | null): Promise<string> {
   try {
     const res = await fetch(`https://api.dexscreener.com/latest/dex/pairs/solana/${pool}`, { signal: AbortSignal.timeout(2500) });
     const body = (await res.json()) as { pairs?: Array<{ pairAddress?: string; baseToken?: { symbol?: string }; quoteToken?: { symbol?: string } }> | null };
@@ -89,7 +89,8 @@ export async function readCustomPositions(connection: Connection, wallet: Public
       });
     }
   }
-  return out;
+  const { readProPositions } = await import("./custom-pro.server");
+  return [...out, ...await readProPositions(connection, wallet, opts.labels)];
 }
 
 /** Dollars per SOL for receipts only; null when unavailable (amounts are then left out, never guessed). */

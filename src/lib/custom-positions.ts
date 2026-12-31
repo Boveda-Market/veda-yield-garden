@@ -14,7 +14,7 @@ export const WSOL_MINT = "So11111111111111111111111111111111111111112";
 export const DLMM_PRO_PROGRAM = "dPro1D5wiqnGMH8vMDG23jh35btTHoWdyqXjqkqxe8n";
 
 export type CustomQuote = "USDC" | "SOL";
-export type CustomBlock = "quote" | "token" | "rewards" | "status" | "locked" | "pro";
+export type CustomBlock = "quote" | "token" | "rewards" | "status" | "locked" | "pro" | "permission";
 export type CustomPosition = {
   position: string; pool: string; program: "dlmm" | "dlmm-pro";
   /** Pair label such as «AINN / SOL»; short addresses when the market name is unavailable. */

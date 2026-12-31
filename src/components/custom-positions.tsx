@@ -5,7 +5,9 @@ import { Loader2, Radar, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/lib/i18n";
-import { customPositions, setCustomPositionPause } from "@/lib/custom-positions.functions";
+import { useBovedaSession } from "@/hooks/use-boveda-session";
+import { disableAutopilot, enableAutopilot } from "@/lib/autopilot.functions";
+import { customPositions, prepareCustomProPermission, setCustomPositionPause } from "@/lib/custom-positions.functions";
 import { isCustomAutopilotWallet, type CustomBlock, type CustomPosition } from "@/lib/custom-positions";
 
 const BLOCKED: Record<CustomBlock, [string, string]> = {
@@ -14,12 +16,17 @@ const BLOCKED: Record<CustomBlock, [string, string]> = {
   rewards: ["Este pool reparte recompensas adicionales que el piloto todavía no cobra; no se mantiene.", "This pool pays extra rewards Autopilot does not collect yet; it is not maintained."],
   status: ["Este pool está pausado por su creador; no se mantiene.", "This pool is paused by its creator; it is not maintained."],
   locked: ["Esta posición está bloqueada; no se mantiene.", "This position is locked; it is not maintained."],
-  pro: ["Posición de DLMM Pro: el mantenimiento automático todavía no está disponible.", "DLMM Pro position: automatic maintenance is not available yet."],
+  permission: ["Falta autorizar el mantenimiento Pro para esta cuenta.", "Pro maintenance must be authorized for this account."],
+  pro: ["El piloto Pro mantiene posiciones con un solo rango. Esta posición necesita revisión.", "Pro Autopilot maintains single-range positions. This position needs review."],
 };
 
 /** Owner's test bench (allowlisted wallet only): positions opened directly on Meteora that Autopilot keeps centred. */
 export function CustomPositions({ wallet }: { wallet: string }) {
   const { lang } = useI18n();
+  const session = useBovedaSession();
+  const enable = useServerFn(enableAutopilot);
+  const disable = useServerFn(disableAutopilot);
+  const plan = useServerFn(prepareCustomProPermission);
   const en = lang === "en";
   const [open, setOpen] = useState(false);
   const read = useServerFn(customPositions);
@@ -32,6 +39,22 @@ export function CustomPositions({ wallet }: { wallet: string }) {
     mutationFn: (v: { position: string; paused: boolean }) => pause({ data: { wallet, ...v } }),
     onSuccess: (list: CustomPosition[]) => queryClient.setQueryData(key, list),
   });
+  const authorize = useMutation({
+    mutationFn: async () => {
+      if (session.walletAddress !== wallet || !session.autopilot) throw new Error("No disponible");
+      const upgrade = await plan({ data: { wallet } });
+      if (upgrade.replace) {
+        await disable({ data: { wallet } });
+        await session.autopilot.revoke();
+      }
+      if (!upgrade.granted) await session.autopilot.grant();
+      await enable({ data: { wallet } });
+      const list = await read({ data: { wallet } });
+      if (list.some(p => p.program === "dlmm-pro" && p.blocked === "permission")) throw new Error("Permiso no verificado");
+      return list;
+    },
+    onSuccess: (list: CustomPosition[]) => { queryClient.setQueryData(key, list); void queryClient.invalidateQueries({ queryKey: ["autopilot", wallet] }); },
+  });
   if (!allowed) return null;
   const list = query.data ?? [];
   return <div className="space-y-3 rounded-lg border border-border bg-background p-4">
@@ -39,7 +62,7 @@ export function CustomPositions({ wallet }: { wallet: string }) {
       <Radar size={22} className="shrink-0 text-primary" />
       <div className="min-w-0">
         <h3 className="font-display text-base font-semibold">{en ? "Positions you opened on Meteora" : "Posiciones que abriste en Meteora"}</h3>
-        <p className="mt-1 text-sm leading-5 text-muted-foreground">{en ? "Autopilot finds the DLMM positions in this wallet paired with USDC or SOL and recenters them when they leave their range. It uses only what the position holds and charges no fee." : "El piloto automático detecta las posiciones DLMM de esta billetera emparejadas con USDC o SOL y las recentra cuando salen de su rango. Usa solo lo que tiene la posición y no cobra comisión."}</p>
+        <p className="mt-1 text-sm leading-5 text-muted-foreground">{en ? "Autopilot finds the DLMM and DLMM Pro positions in this wallet paired with USDC or SOL and recenters them when they leave their range. It uses only what the position holds and charges no fee." : "El piloto automático detecta las posiciones DLMM y DLMM Pro de esta billetera emparejadas con USDC o SOL y las recentra cuando salen de su rango. Usa solo lo que tiene la posición y no cobra comisión."}</p>
       </div>
     </div>
     {!open ? <Button variant="outline" className="min-h-11 w-full" onClick={() => setOpen(true)}>{en ? "Find my positions" : "Buscar mis posiciones"}</Button> : query.isPending ? <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status"><Loader2 size={16} className="animate-spin motion-reduce:animate-none" />{en ? "Reading your wallet…" : "Leyendo tu billetera…"}</p> : query.isError ? <p role="alert" className="text-sm text-destructive">{en ? "Your positions could not be read. Try again." : "No se pudieron leer tus posiciones. Inténtalo de nuevo."}</p> : list.length === 0 ? <p className="text-sm text-muted-foreground">{en ? "No positions found outside the vault catalog. Open one on Meteora and it will show up here." : "No hay posiciones fuera del catálogo de bóvedas. Abre una en Meteora y aparecerá aquí."}</p> : <ul className="space-y-2">
@@ -49,7 +72,7 @@ export function CustomPositions({ wallet }: { wallet: string }) {
         return <li key={p.position} className="rounded-lg border border-border p-3">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             <div className="min-w-0">
-              <p className="truncate font-medium">{p.pair}</p>
+              <p className="truncate font-medium">{p.pair} {p.program === "dlmm-pro" && <span className="text-xs text-muted-foreground">· Pro</span>}</p>
               <p className="truncate text-xs text-muted-foreground">{p.position.slice(0, 4)}…{p.position.slice(-4)} · {p.outOfRange ? (en ? "Out of range" : "Fuera de rango") : (en ? "In range" : "En rango")}</p>
             </div>
             <Switch checked={on} disabled={!!blocked || toggle.isPending} aria-label={en ? `Autopilot for ${p.pair}` : `Piloto automático para ${p.pair}`} onCheckedChange={(checked) => toggle.mutate({ position: p.position, paused: !checked })} />
@@ -59,6 +82,8 @@ export function CustomPositions({ wallet }: { wallet: string }) {
       })}
     </ul>}
     {open && !query.isPending && <Button variant="ghost" className="min-h-11 w-full" disabled={query.isFetching} onClick={() => void query.refetch()}><RefreshCw size={16} className={query.isFetching ? "animate-spin motion-reduce:animate-none" : ""} />{en ? "Refresh" : "Actualizar"}</Button>}
+    {list.some(p => p.program === "dlmm-pro" && p.blocked === "permission") && <Button className="min-h-11 w-full" disabled={authorize.isPending || !session.autopilot} onClick={() => authorize.mutate()}>{authorize.isPending && <Loader2 size={16} className="animate-spin motion-reduce:animate-none" />}{authorize.isPending ? (en ? "Verifying Pro authorization…" : "Verificando autorización Pro…") : (en ? "Authorize Pro Autopilot" : "Autorizar piloto Pro")}</Button>}
+    {authorize.isError && <p role="alert" className="text-sm text-destructive">{en ? "Pro authorization could not be verified. Try again; no funds moved." : "No se pudo verificar la autorización Pro. Inténtalo de nuevo; no se movieron fondos."}</p>}
     {toggle.isError && <p role="alert" className="text-sm text-destructive">{en ? "The change could not be saved. Try again." : "No se pudo guardar el cambio. Inténtalo de nuevo."}</p>}
   </div>;
 }
