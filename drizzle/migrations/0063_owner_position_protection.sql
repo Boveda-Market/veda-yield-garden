@@ -1,0 +1,4 @@
+ALTER TABLE public.autopilot_positions ADD COLUMN protection jsonb DEFAULT NULL, ADD COLUMN pending_harvest_raw text DEFAULT NULL, ADD COLUMN pending_exit_raw text DEFAULT NULL;
+COMMENT ON COLUMN public.autopilot_positions.protection IS 'Owner-only position protection: baseline and earned quote units, monotonic floor, observed breach, exit latch and idempotent receipt credit. Server verified only; no public access.';
+COMMENT ON COLUMN public.autopilot_positions.pending_harvest_raw IS 'Conservative money-side harvest floor of the currently signed operation, credited once only after on-chain receipt and token-delta verification.';
+COMMENT ON COLUMN public.autopilot_positions.pending_exit_raw IS 'Guaranteed money-side minimum of an owner protection exit; never permission to reopen.';

@@ -8,6 +8,9 @@ export type PositionPilot = {
   last_gains_usd: number | string | null; gains_destination: "wallet" | "vault";
   last_valid_block_height: number | string | null; blockhash: string | null;
   submitted_at: string | null;
+  protection?: import("./custom-protection").CustomProtection | null;
+  pending_harvest_raw?: string | null;
+  pending_exit_raw?: string | null;
 };
 
 /** An RPC outage is unknown, NEVER evidence that a transaction expired. */

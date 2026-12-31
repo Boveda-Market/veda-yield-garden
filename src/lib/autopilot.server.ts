@@ -1,3 +1,6 @@
+import { observeProtection, protectionDisplay } from "./custom-protection";
+import { customProtectionValue, protectionReceipt } from "./custom-protection.server";
+import { AUTOPILOT_RETRY_MS } from "./autopilot";
 import bs58 from "bs58";
 import { Buffer } from "buffer";
 import { reconcilePilotReceipt, type PositionPilot } from "@/lib/autopilot-receipt.server";
@@ -81,7 +84,12 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
         if (result.error) throw new Error("No se pudo guardar el seguimiento del piloto.");
         Object.assign(row, patch); states.set(row.position, row);
       };
-      const fail = (row: PositionPilot, message: string) => save(row, { state: "failed", last_result: withFailure(row.last_result, message) });
+      const fail = async (row: PositionPilot, message: string) => {
+        const exiting = row.protection?.enabled && (row.protection.status === "exiting" || row.protection.status === "blocked");
+        const notify = exiting && !row.protection?.alerted;
+        await save(row, { state: "failed", last_result: withFailure(row.last_result, message), ...(exiting && row.protection ? { protection: { ...row.protection, status: "blocked" as const, alerted: true } } : {}) });
+        if (notify) await opts.alert(e.privy_user_id, "🛡️ <b>Salida de protección pendiente</b>\nNo se pudo completar una salida segura. El recentrado queda detenido; se seguirá intentando la salida dentro del límite de 5%. Revisa tu posición.", { text: "Ver Billetera", url: "https://bovedamarket.app/wallet" }).catch(() => undefined);
+      };
       const clearClocks = async (position: string) => {
         for (const key of [rangeKey(position), autopilotAttemptKey(position)]) {
           const result = await db.from("system_service_status").delete().eq("service", key);
@@ -92,6 +100,16 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
       const customNames = new Map<string, string>(), customPools = new Map<string, string>(), customPrograms = new Map<string, string>();
       const nameOf = (row: PositionPilot) => row.vault_id === CUSTOM_VAULT_ID ? `posición ${customNames.get(row.position) ?? "propia"}` : opts.vaultName(row.vault_id);
       const confirmed = async (row: PositionPilot, valueUsd?: string) => {
+        // The receipt's harvest is credited once only after chain metadata proves its quote-token delta.
+        const protectedReceipt = row.protection ? await protectionReceipt(connection, row) : null;
+        if (row.pending_exit_raw != null) {
+          if (!protectedReceipt?.exitAmount) throw new Error("Salida pendiente de verificación");
+          const amount = protectionDisplay(protectedReceipt.exitAmount, protectedReceipt.protection.quote);
+          await save(row, { state: "confirmed", protection: protectedReceipt.protection, pending_exit_raw: null, pending_harvest_raw: null, last_result: `Protección: salida confirmada · ${amount} ${protectedReceipt.protection.quote}` });
+          await clearClocks(row.position);
+          await opts.alert(e.privy_user_id, `🛡️ <b>Salida de protección confirmada</b>\nTu posición propia salió a ${amount} ${protectedReceipt.protection.quote}. No se volverá a abrir automáticamente.`, { text: "Ver Billetera", url: "https://bovedamarket.app/wallet" }).catch(() => undefined);
+          done++; return;
+        }
         // Persist before notification: subsequent runs cannot announce the same receipt twice.
         const parsed = rebalanceGainsFromResult(row.last_result);
         const legacy = row.last_gains_usd != null && Number.isFinite(Number(row.last_gains_usd)) ? Number(row.last_gains_usd) : null;
@@ -103,7 +121,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           harvest: rebalanceHarvestFromResult(row.last_result),
         };
         const result = "Rebalanceada" + autopilotReceiptTag({ vaultId: row.vault_id, ...notice });
-        await save(row, { state: "confirmed", last_rebalance_at: iso, last_result: result });
+        await save(row, { state: "confirmed", last_rebalance_at: iso, last_result: result, ...(protectedReceipt ? { protection: protectedReceipt.protection } : {}), pending_harvest_raw: null });
         await saveWallet(e.wallet, { last_rebalance_at: iso, last_signature: row.last_signature, last_result: result, last_gains_usd: row.last_gains_usd });
         await clearClocks(row.position);
         await opts.alert(e.privy_user_id, autopilotDoneText(nameOf(row), valueUsd, notice), { text: "👀 Ver Mi Billetera", url: "https://bovedamarket.app/wallet" }).catch(() => undefined);
@@ -144,7 +162,10 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
         if (Date.now() >= (opts.deadline ?? Infinity)) break;
         if (row.state !== "pending") continue;
         const outcome = await reconcilePilotReceipt(connection, row);
-        if (outcome === "confirmed") await confirmed(row);
+        if (outcome === "confirmed") {
+          try { await confirmed(row); }
+          catch { continue; } // Missing receipt metadata only holds this position, never its siblings.
+        }
         else if (outcome === "expired" || outcome === "failed") await fail(row, outcome === "expired" ? "Operación vencida; se reintentará." : "Operación rechazada; se reintentará.");
       }
       if (!positions) continue;
@@ -172,10 +193,28 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
         const row = states.get(p.address) ?? { position: p.address, wallet: e.wallet, vault_id: p.vaultId, state: "idle" as const, last_attempt_at: null, last_rebalance_at: null, last_signature: null, last_result: null, last_gains_usd: null, gains_destination: "vault" as const, last_valid_block_height: null, blockhash: null, submitted_at: null };
         // Pending only blocks ITS position, including when reads are unavailable.
         if (row.state === "pending" || p.locked) continue;
-        if (!p.outOfRange) { await clearClocks(p.address); continue; }
+        let protectionExit = false;
+        if (p.vaultId === CUSTOM_VAULT_ID && row.protection?.enabled) {
+          if (row.protection.status === "closed") continue;
+          if (row.protection.status === "watching") {
+            const pool = customPools.get(p.address);
+            if (!pool) continue;
+            try {
+              const value = await customProtectionValue(connection, e.wallet, { position: p.address, pool, program: customPrograms.get(p.address) === "dlmm-pro" ? "dlmm-pro" : "dlmm" });
+              if (value.quote !== row.protection.quote) continue;
+              const observed = observeProtection(row.protection, value.raw, Date.now());
+              await save(row, { protection: observed.state });
+              protectionExit = observed.exit;
+              // A first breach freezes recentring while the second observation is awaited.
+              if (!protectionExit && observed.state.breachAt !== null) continue;
+            } catch { continue; } // An unavailable price cannot permit a rebalance or an unverified stop.
+          } else protectionExit = true;
+        }
+        if (protectionExit && row.last_attempt_at && now - Date.parse(row.last_attempt_at) < AUTOPILOT_RETRY_MS) continue;
+        if (!protectionExit && !p.outOfRange) { await clearClocks(p.address); continue; }
         const k = rangeKey(p.address);
         let since = opts.rows.get(k)?.first_down_at ?? null;
-        if (!since) {
+        if (!since && !protectionExit) {
           since = iso;
           const clock = { service: k, first_down_at: since, operator_alerted: false, public_alerted: false };
           const saved = await db.from("system_service_status").upsert({ ...clock, updated_at: iso }, { onConflict: "service" });
@@ -183,7 +222,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           continue;
         }
         const attemptKey = autopilotAttemptKey(p.address);
-        if (autopilotPositionDecision(e.enabled, since, row.last_attempt_at ?? opts.rows.get(attemptKey)?.first_down_at, now, p.vaultId === CUSTOM_VAULT_ID ? CUSTOM_WAIT_MS : undefined) !== "due") continue;
+        if (!protectionExit && autopilotPositionDecision(e.enabled, since, row.last_attempt_at ?? opts.rows.get(attemptKey)?.first_down_at, now, p.vaultId === CUSTOM_VAULT_ID ? CUSTOM_WAIT_MS : undefined) !== "due") continue;
         const attempt = { service: attemptKey, first_down_at: iso, operator_alerted: false, public_alerted: false };
         const saved = await db.from("system_service_status").upsert({ ...attempt, updated_at: iso }, { onConflict: "service" });
         if (saved.error) continue;
@@ -206,7 +245,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           const vaultMint = dlmmConfig(p.vaultId)?.mint ?? "";
           // Do not sweep shared wallet leftovers while a sibling has an in-flight transaction.
           const hasPending = [...states.values()].some(s => s.state === "pending");
-          const companion = strategyCompanion(pairs, positions, p.address, new Set([...states.values()].filter(s => s.state === "pending").map(s => s.position)), since, new Map([...states.values()].map(s => [s.position, s.last_rebalance_at])));
+          const companion = strategyCompanion(pairs, positions, p.address, new Set([...states.values()].filter(s => s.state === "pending").map(s => s.position)), since ?? iso, new Map([...states.values()].map(s => [s.position, s.last_rebalance_at])));
           const customPool = p.vaultId === CUSTOM_VAULT_ID ? customPools.get(p.address) : undefined;
           if (p.vaultId === CUSTOM_VAULT_ID && !customPool) continue;
           const cross = credits && !customPool ? await credits.forRebalance(p, companion).catch(() => null) : null;
@@ -217,10 +256,11 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           // Self-opened positions re-centre only what the position itself holds: no wallet balance joins and no fee is charged.
           const isPro = customPrograms.get(p.address) === "dlmm-pro";
           if (isPro && !(await readProPermission(e.wallet_id, e.wallet, appSecret))) { await fail(row, "Falta verificar el permiso Pro; no se firmó."); continue; }
+          const ownerOptions = { prepare: true, maxImpactPct: protectionExit ? 5 : AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, adaptivePriority: true, mode: protectionExit ? "exit" as const : "rebalance" as const };
           let quote = customPool && isPro
-            ? await (await import("@/lib/custom-pro-rebalance.server")).simulateProRebalance(connection, { wallet: e.wallet, position: p.address, pool: customPool }, { prepare: true, maxImpactPct: AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, adaptivePriority: true }).catch(() => null)
+            ? await (await import("@/lib/custom-pro-rebalance.server")).simulateProRebalance(connection, { wallet: e.wallet, position: p.address, pool: customPool }, ownerOptions).catch(() => null)
             : customPool
-            ? await (await import("@/lib/custom-positions.server")).simulateCustomRebalance(connection, { wallet: e.wallet, position: p.address, pool: customPool }, { prepare: true, maxImpactPct: AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, adaptiveSlippage: true, adaptivePriority: true }).catch(() => null)
+            ? await (await import("@/lib/custom-positions.server")).simulateCustomRebalance(connection, { wallet: e.wallet, position: p.address, pool: customPool }, { ...ownerOptions, adaptiveSlippage: true }).catch(() => null)
             : await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, cross ? { ...baseOptions, absorbUsdc: cross.credit, absorbUsdcFloor: cross.floor } : baseOptions).catch(() => null);
           // Optional earnings must not stop a safe normal rebalance; leave their durable credit for recovery.
           if (cross && (!quote?.success || !quote.prepared) && Date.now() < (opts.deadline ?? Infinity)) {
@@ -228,7 +268,10 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
             quote = await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, baseOptions).catch(() => null);
           }
           if (!quote) { await fail(row, "No se pudo preparar el rebalanceo; se reintentará."); continue; }
-          if (!quote.success || !quote.prepared || quote.prepared.wallet !== e.wallet) { await fail(row, quote.message); continue; }
+          if (!quote.success || !quote.prepared || quote.prepared.wallet !== e.wallet || (protectionExit && !quote.exitRaw)) {
+            await fail(row, quote.message);
+            continue;
+          }
           // Leave time to persist and broadcast; an unfinished quote never authorizes signing.
           if (Date.now() >= (opts.deadline ?? Infinity)) break;
           const tx = VersionedTransaction.deserialize(Buffer.from(quote.prepared.transaction, "base64"));
@@ -239,7 +282,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           if (keys[0] !== e.wallet || tx.message.addressTableLookups.length || !feeOnly || (customPool && tokenIxs.length > 0) || !onlyAllowedPrograms(programs, isPro ? CUSTOM_PRO_PROGRAMS : AUTOPILOT_PROGRAMS)) { await fail(row, "Operación fuera de lo permitido; no se firmó."); continue; }
           const height = quote.prepared.lastValidBlockHeight;
           if (!Number.isSafeInteger(height) || height <= 0 || await connection.getBlockHeight("finalized") > height) { await fail(row, "Cotización vencida; se reintentará."); continue; }
-          if (isPro && Date.now() >= quote.prepared.expiresAt) { await fail(row, "Cotización Pro vencida; se reintentará."); continue; }
+          if ((isPro || customPool) && Date.now() >= quote.prepared.expiresAt) { await fail(row, "Cotización Pro vencida; se reintentará."); continue; }
           if (customPool) {
             const pausedNow = await db.from("system_service_status").select("service").eq("service", customPauseKey(p.address)).maybeSingle();
             if (pausedNow.error || pausedNow.data) { await fail(row, "Posición pausada o estado no verificable; no se firmó."); continue; }
@@ -258,7 +301,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           if (useCross && cross) await cross.bind(signature, tx.message.recentBlockhash, height);
           // Net earnings always join the re-centred position; "wallet" survives only in receipts written before this rule.
           // Self-opened positions are the exception: their fees are harvested to the wallet (SOL or USDC).
-          const harvested = customPool ? quote.harvested : undefined;
+          const harvested = customPool && !protectionExit ? quote.harvested : undefined;
           const destination = harvested ? "wallet" as const : "vault" as const;
           const notice: RebalanceNotice = harvested ? {
             destination,
@@ -273,7 +316,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
             gainsKeptUsd: quote.gainsAddedUsd != null ? 0 : null,
           };
           const gainsUsd = harvested ? harvested.usd : quote.gainsAddedUsd;
-          await save(row, { state: "pending", last_signature: signature, blockhash: tx.message.recentBlockhash, last_valid_block_height: height, submitted_at: new Date().toISOString(), last_gains_usd: gainsUsd != null ? Number(gainsUsd) : null, gains_destination: destination, last_result: "Enviada; confirmando…" + autopilotReceiptTag({ vaultId: p.vaultId, ...notice }) });
+          await save(row, { state: "pending", last_signature: signature, blockhash: tx.message.recentBlockhash, last_valid_block_height: height, submitted_at: new Date().toISOString(), last_gains_usd: gainsUsd != null ? Number(gainsUsd) : null, gains_destination: destination, pending_harvest_raw: customPool && row.protection?.enabled && !protectionExit ? quote.harvestRaw ?? null : null, pending_exit_raw: protectionExit ? quote.exitRaw ?? null : null, last_result: (protectionExit ? "Protección: salida enviada; confirmando…" : "Enviada; confirmando…") + autopilotReceiptTag({ vaultId: p.vaultId, ...notice }) });
           // Signature and validity are durable BEFORE sending; ambiguous sends stay pending.
           const bytes = Buffer.from(signed, "base64");
           await connection.sendRawTransaction(bytes, { skipPreflight: false, maxRetries: 3 }).catch(() => undefined);

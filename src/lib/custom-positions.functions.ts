@@ -5,6 +5,7 @@ import { customPauseKey, isCustomAutopilotWallet, type CustomPosition } from "@/
 
 const address = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/);
 const walletInput = z.object({ wallet: address }).strict();
+const protectionInput = z.object({ wallet: address, position: address, enabled: z.boolean(), initialAmount: z.string().max(24).optional() }).strict();
 const pauseInput = z.object({ wallet: address, position: address, paused: z.boolean() }).strict();
 
 /** Allowlisted wallet + the caller's own protected wallet at Privy; anyone else gets the same refusal. */
@@ -23,8 +24,8 @@ async function listWithPauses(ctx: Awaited<ReturnType<typeof ownCustomWallet>>, 
   const { PublicKey } = await import("@solana/web3.js");
   const { readCustomPositions } = await import("@/lib/custom-positions.server");
   const list = await readCustomPositions(ctx.connection, new PublicKey(wallet), { labels: true });
-  if (!list.length) return list;
-  const { data, error } = await ctx.db.from("system_service_status").select("service").in("service", list.map((p) => customPauseKey(p.position)));
+
+  const { data, error } = list.length ? await ctx.db.from("system_service_status").select("service").in("service", list.map((p) => customPauseKey(p.position))) : { data: [], error: null };
   if (error) throw new Error("No se pudo leer el estado de tus posiciones.");
   const paused = new Set<string>(((data ?? []) as { service: string }[]).map((r) => r.service));
   let proReady = false;
@@ -34,7 +35,16 @@ async function listWithPauses(ctx: Awaited<ReturnType<typeof ownCustomWallet>>, 
     const { data: enrollment, error: enrollmentError } = await ctx.db.from("autopilot_enrollments").select("enabled").eq("wallet", wallet).maybeSingle();
     proReady = !enrollmentError && enrollment?.enabled === true && await autopilotGlobalOn() && await readProPermission(ctx.walletId, wallet, ctx.secret);
   }
-  return list.map((p) => ({ ...p, paused: paused.has(customPauseKey(p.position)), ...(p.program === "dlmm-pro" && !p.blocked && !proReady ? { blocked: "permission" as const } : {}) }));
+  const protectionRead = await ctx.db.from("autopilot_positions").select("position,protection").eq("wallet", wallet).eq("vault_id", "custom").limit(100);
+  if (protectionRead.error) throw new Error("No se pudo leer la protección.");
+  const protections = new Map<string, import("./custom-protection").CustomProtection>((protectionRead.data ?? []).filter((r: { protection: unknown }) => r.protection).map((r: { position: string; protection: import("./custom-protection").CustomProtection }) => [r.position, r.protection]));
+  const current = list.map((p) => ({ ...p, protection: protections.get(p.position) ?? null, paused: paused.has(customPauseKey(p.position)), ...(p.program === "dlmm-pro" && !p.blocked && !proReady ? { blocked: "permission" as const } : {}) }));
+  // A fully exited Pro slot no longer appears in discovery, but its private receipt must remain visible.
+  const closed: CustomPosition[] = [];
+  for (const [position, protection] of protections) {
+    if (protection.status === "closed" && protection.pool && protection.program && !current.some(p => p.position === position)) closed.push({ position, pool: protection.pool, program: protection.program, pair: protection.pair ?? "Posición propia", quote: protection.quote, outOfRange: false, paused: true, protection });
+  }
+  return [...current, ...closed];
 }
 
 /** Positions the owner's test wallet opened by itself on Meteora, with their Autopilot state. */
@@ -56,6 +66,8 @@ export const setCustomPositionPause = createServerFn({ method: "POST" })
     const list = await listWithPauses(ctx, data.wallet).catch(() => null);
     // Only a position found on-chain under this wallet can be switched.
     if (!list?.some((p) => p.position === data.position)) throw new Error("No se encontró esa posición en tu billetera.");
+    const protection = list.find(p => p.position === data.position)?.protection;
+    if (!data.paused && protection && protection.status !== "watching") throw new Error("La salida de protección no permite reabrir la posición.");
     const key = customPauseKey(data.position);
     const result = data.paused
       ? await ctx.db.from("system_service_status").upsert({ service: key, first_down_at: null, operator_alerted: true, public_alerted: false, updated_at: new Date().toISOString() }, { onConflict: "service" })
@@ -72,4 +84,46 @@ export const prepareCustomProPermission = createServerFn({ method: "POST" })
     const ctx = await ownCustomWallet(context.privyUserId, data.wallet);
     const { proGrantPlan } = await import("./custom-pro.server");
     return proGrantPlan(ctx.walletId, data.wallet, ctx.secret);
+  });
+
+/** Owner's explicit protection choice; shares the signing lease so configuration cannot race a transaction. */
+export const setCustomProtection = createServerFn({ method: "POST" })
+  .middleware([requirePrivyAuth])
+  .inputValidator((input: unknown) => protectionInput.parse(input))
+  .handler(async ({ data, context }) => {
+    const ctx = await ownCustomWallet(context.privyUserId, data.wallet);
+    const token = crypto.randomUUID(), now = new Date().toISOString();
+    const claim = await ctx.db.from("autopilot_enrollments").update({ run_token: token, run_lock_until: new Date(Date.now() + 120_000).toISOString() }).eq("wallet", data.wallet).or(`run_lock_until.is.null,run_lock_until.lt.${now}`).select("enabled");
+    if (claim.error || !claim.data?.length) throw new Error("El piloto está revisando tu cuenta. Inténtalo de nuevo en un momento.");
+    try {
+      const list = await listWithPauses(ctx, data.wallet);
+      const p = list.find(p => p.position === data.position);
+      if (!p || p.blocked || !p.quote) throw new Error("Esta posición no puede activar la protección.");
+      const read = await ctx.db.from("autopilot_positions").select("*").eq("position", data.position).eq("wallet", data.wallet).maybeSingle();
+      if (read.error || read.data?.state === "pending") throw new Error("Hay una operación pendiente; espera su comprobante.");
+      const previous = read.data?.protection as import("./custom-protection").CustomProtection | null;
+      if (previous && previous.status !== "watching") throw new Error("La protección ya inició una salida; no se puede reabrir automáticamente.");
+      const { customProtectionValue } = await import("./custom-protection.server");
+      const { newProtection, protectionAmount } = await import("./custom-protection");
+      let protection;
+      if (data.enabled) {
+        if (!claim.data[0]?.enabled || p.paused) throw new Error("Activa primero el piloto automático de esta posición.");
+        if (previous?.enabled) return list;
+        const value = await customProtectionValue(ctx.connection, data.wallet, p);
+        const initial = data.initialAmount ? protectionAmount(data.initialAmount, value.quote) : BigInt(value.raw);
+        if (!initial) throw new Error("El capital inicial debe ser mayor que cero y estar en la moneda del par.");
+        protection = { ...newProtection(initial.toString(), value.quote), pool: p.pool, program: p.program, pair: p.pair };
+      } else {
+        protection = previous ? { ...previous, enabled: false, breachAt: null, checkedAt: null } : null;
+      }
+      const row = read.data ?? { position: data.position, wallet: data.wallet, vault_id: "custom", state: "idle", gains_destination: "wallet" };
+      // The lease is checked again after a potentially slow valuation.
+      const owns = await ctx.db.from("autopilot_enrollments").select("wallet").eq("wallet", data.wallet).eq("run_token", token).gt("run_lock_until", new Date().toISOString()).maybeSingle();
+      if (owns.error || !owns.data) throw new Error("La revisión tardó demasiado. Inténtalo de nuevo.");
+      const saved = await ctx.db.from("autopilot_positions").upsert({ ...row, protection, updated_at: new Date().toISOString() }, { onConflict: "position" });
+      if (saved.error) throw new Error("No se pudo guardar la protección.");
+      return list.map(p => p.position === data.position ? { ...p, protection } : p);
+    } finally {
+      await ctx.db.from("autopilot_enrollments").update({ run_token: null, run_lock_until: null }).eq("wallet", data.wallet).eq("run_token", token);
+    }
   });

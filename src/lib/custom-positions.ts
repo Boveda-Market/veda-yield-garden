@@ -21,6 +21,7 @@ export type CustomPosition = {
   pair: string;
   quote: CustomQuote | null;
   outOfRange: boolean; paused: boolean;
+  protection?: import("./custom-protection").CustomProtection | null;
   /** Why Autopilot cannot keep this position centred; absent when it can. */
   blocked?: CustomBlock;
 };

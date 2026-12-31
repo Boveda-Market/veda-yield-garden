@@ -137,6 +137,8 @@ export type RebalanceResult = {
   /** Direction in which the market price left the position's previous range. */
   direction?: "up" | "down";
   /** Self-opened positions only: fees kept in the wallet on the money side instead of returning to the range. */
+  /** Owner-only valuation/receipt units: never a public-vault authorization. */
+  valueRaw?: string; harvestRaw?: string; exitRaw?: string; quoteSymbol?: "SOL" | "USDC";
   harvested?: { amount: string; symbol: "SOL" | "USDC"; usd?: string };
   prepared?: { transaction: string; expiresAt: number; lastValidBlockHeight: number; wallet: string; position: string };
 };

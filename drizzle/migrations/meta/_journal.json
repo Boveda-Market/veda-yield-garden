@@ -442,6 +442,13 @@
       "when": 1798751562762,
       "tag": "0062_monitor_owner_fast_lane",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1798752571630,
+      "tag": "0063_owner_position_protection",
+      "breakpoints": true
     }
   ]
 }

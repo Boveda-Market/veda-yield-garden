@@ -1,3 +1,9 @@
+## Protección de posiciones propias del dueño
+- [x] Guardar pisos −20% / 0% / +20%, capital y cosechas verificadas por posición.
+- [x] Evaluar cada revisión, salir a wSOL/USDC sin reabrir y conservar recibos/reintentos.
+- [x] Controles ES/EN y avisos; 74 pruebas dirigidas y 12 vistas de la tarjeta comprobadas. Salidas simuladas contra SOL: Pro en Node y producción local, clásica en Node; sin firmas. No probada una salida real ni un par contra USDC.
+- [ ] Activación real: publicación y encendido de la protección por el dueño; permiso Pro si aún no está concedido.
+
 ## Posición DLMM Pro del dueño
 - [x] Detectar y validar la posición Pro recién abierta ($LEANBOY / SOL), NFT y dueño.
 - [x] Simular el recentrado real fuera de rango y en producción local, sin firmar ni enviar; mismo NFT, saldos e impacto verificados. Política Privy separada registrada.

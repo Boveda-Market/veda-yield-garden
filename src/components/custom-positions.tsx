@@ -7,7 +7,8 @@ import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/lib/i18n";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { disableAutopilot, enableAutopilot } from "@/lib/autopilot.functions";
-import { customPositions, prepareCustomProPermission, setCustomPositionPause } from "@/lib/custom-positions.functions";
+import { customPositions, prepareCustomProPermission, setCustomPositionPause, setCustomProtection } from "@/lib/custom-positions.functions";
+import { CustomProtectionControl } from "./custom-protection-control";
 import { isCustomAutopilotWallet, type CustomBlock, type CustomPosition } from "@/lib/custom-positions";
 
 const BLOCKED: Record<CustomBlock, [string, string]> = {
@@ -31,12 +32,17 @@ export function CustomPositions({ wallet }: { wallet: string }) {
   const [open, setOpen] = useState(false);
   const read = useServerFn(customPositions);
   const pause = useServerFn(setCustomPositionPause);
+  const protect = useServerFn(setCustomProtection);
   const queryClient = useQueryClient();
   const key = ["custom-positions", wallet];
   const allowed = isCustomAutopilotWallet(wallet);
   const query = useQuery({ queryKey: key, queryFn: () => read({ data: { wallet } }), enabled: allowed && open, staleTime: 120_000, retry: false });
   const toggle = useMutation({
     mutationFn: (v: { position: string; paused: boolean }) => pause({ data: { wallet, ...v } }),
+    onSuccess: (list: CustomPosition[]) => queryClient.setQueryData(key, list),
+  });
+  const protection = useMutation({
+    mutationFn: (v: { position: string; enabled: boolean; initialAmount?: string }) => protect({ data: { wallet, ...v } }),
     onSuccess: (list: CustomPosition[]) => queryClient.setQueryData(key, list),
   });
   const authorize = useMutation({
@@ -68,16 +74,18 @@ export function CustomPositions({ wallet }: { wallet: string }) {
     {!open ? <Button variant="outline" className="min-h-11 w-full" onClick={() => setOpen(true)}>{en ? "Find my positions" : "Buscar mis posiciones"}</Button> : query.isPending ? <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status"><Loader2 size={16} className="animate-spin motion-reduce:animate-none" />{en ? "Reading your wallet…" : "Leyendo tu billetera…"}</p> : query.isError ? <p role="alert" className="text-sm text-destructive">{en ? "Your positions could not be read. Try again." : "No se pudieron leer tus posiciones. Inténtalo de nuevo."}</p> : list.length === 0 ? <p className="text-sm text-muted-foreground">{en ? "No positions found outside the vault catalog. Open one on Meteora and it will show up here." : "No hay posiciones fuera del catálogo de bóvedas. Abre una en Meteora y aparecerá aquí."}</p> : <ul className="space-y-2">
       {list.map((p) => {
         const blocked = p.blocked ? BLOCKED[p.blocked] : null;
-        const on = !blocked && !p.paused;
+        const stopped = !!p.protection && p.protection.status !== "watching";
+        const on = !blocked && !p.paused && !stopped;
         return <li key={p.position} className="rounded-lg border border-border p-3">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             <div className="min-w-0">
               <p className="truncate font-medium">{p.pair} {p.program === "dlmm-pro" && <span className="text-xs text-muted-foreground">· Pro</span>}</p>
               <p className="truncate text-xs text-muted-foreground">{p.position.slice(0, 4)}…{p.position.slice(-4)} · {p.outOfRange ? (en ? "Out of range" : "Fuera de rango") : (en ? "In range" : "En rango")}</p>
             </div>
-            <Switch checked={on} disabled={!!blocked || toggle.isPending} aria-label={en ? `Autopilot for ${p.pair}` : `Piloto automático para ${p.pair}`} onCheckedChange={(checked) => toggle.mutate({ position: p.position, paused: !checked })} />
+            <Switch checked={on} disabled={!!blocked || toggle.isPending || stopped} aria-label={en ? `Autopilot for ${p.pair}` : `Piloto automático para ${p.pair}`} onCheckedChange={(checked) => toggle.mutate({ position: p.position, paused: !checked })} />
           </div>
           <p className="mt-2 text-xs leading-4 text-muted-foreground">{blocked ? (en ? blocked[1] : blocked[0]) : on ? (en ? "Autopilot keeps it centred." : "El piloto automático la mantiene centrada.") : (en ? "Paused: Autopilot will not touch it." : "En pausa: el piloto automático no la toca.")}</p>
+          <CustomProtectionControl position={p} en={en} pending={protection.isPending} onChange={(enabled, initialAmount) => protection.mutate({ position: p.position, enabled, ...(initialAmount ? { initialAmount } : {}) })} />
         </li>;
       })}
     </ul>}
@@ -85,5 +93,6 @@ export function CustomPositions({ wallet }: { wallet: string }) {
     {list.some(p => p.program === "dlmm-pro" && p.blocked === "permission") && <Button className="min-h-11 w-full" disabled={authorize.isPending || !session.autopilot} onClick={() => authorize.mutate()}>{authorize.isPending && <Loader2 size={16} className="animate-spin motion-reduce:animate-none" />}{authorize.isPending ? (en ? "Verifying Pro authorization…" : "Verificando autorización Pro…") : (en ? "Authorize Pro Autopilot" : "Autorizar piloto Pro")}</Button>}
     {authorize.isError && <p role="alert" className="text-sm text-destructive">{en ? "Pro authorization could not be verified. Try again; no funds moved." : "No se pudo verificar la autorización Pro. Inténtalo de nuevo; no se movieron fondos."}</p>}
     {toggle.isError && <p role="alert" className="text-sm text-destructive">{en ? "The change could not be saved. Try again." : "No se pudo guardar el cambio. Inténtalo de nuevo."}</p>}
+    {protection.isError && <p role="alert" className="text-sm text-destructive">{en ? "Protection could not be saved. Wait for any current operation to finish, then try again." : "No se pudo guardar la protección. Espera a que termine cualquier operación en curso y vuelve a intentarlo."}</p>}
   </div>;
 }

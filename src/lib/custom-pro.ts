@@ -24,6 +24,13 @@ export function proImpactAllowed(before: bigint, after: bigint, maxBps: number) 
   return (next > old ? next - old : old - next) * 10_000n <= old * BigInt(maxBps);
 }
 
+/** Owner protection exits only; normal recentres retain their independent 150-bps ceiling. */
+export function proExitImpactAllowed(before: bigint, after: bigint, maxBps: number) {
+  if (before <= 0n || after <= 0n || !Number.isSafeInteger(maxBps) || maxBps < 0 || maxBps > 500) return false;
+  const old = before * before, next = after * after;
+  return (next > old ? next - old : old - next) * 10_000n <= old * BigInt(maxBps);
+}
+
 export function proPermission(wallet: string, signers: readonly { signer_id?: string; override_policy_ids?: string[] }[], signerId: string) {
   return isCustomAutopilotWallet(wallet) && !!CUSTOM_PRO_POLICY_ID && signers.some(s => s.signer_id === signerId && s.override_policy_ids?.length === 1 && s.override_policy_ids[0] === CUSTOM_PRO_POLICY_ID);
 }

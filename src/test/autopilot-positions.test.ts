@@ -7,7 +7,12 @@ import { runAutopilot } from "@/lib/autopilot.server";
 import type { PositionPilot } from "@/lib/autopilot-receipt.server";
 import type { MonitorRow } from "@/lib/status-monitor";
 
-const mocks = vi.hoisted(() => ({ read: vi.fn(), quote: vi.fn(), sign: vi.fn(), sweep: vi.fn(), credits: vi.fn() }));
+import { newProtection } from "@/lib/custom-protection";
+const OWNER = "8Jp2KwLmcEuu3iNbWHpr77mHY6fnFHTJuWAwa6nG5P91";
+const mocks = vi.hoisted(() => ({ custom: vi.fn(), customQuote: vi.fn(), value: vi.fn(), receipt: vi.fn(), read: vi.fn(), quote: vi.fn(), sign: vi.fn(), sweep: vi.fn(), credits: vi.fn() }));
+vi.mock("@/lib/custom-positions.server", () => ({ readCustomPositions: mocks.custom, simulateCustomRebalance: mocks.customQuote }));
+vi.mock("@/lib/custom-pro-rebalance.server", () => ({ simulateProRebalance: mocks.customQuote }));
+vi.mock("@/lib/custom-protection.server", () => ({ customProtectionValue: mocks.value, protectionReceipt: mocks.receipt }));
 vi.mock("@/lib/strategy-autopilot.server", () => ({ strategyCreditController: mocks.credits }));
 vi.mock("@/lib/dlmm.server", () => ({ readDlmmPositions: mocks.read, simulateDlmmRebalance: mocks.quote, dlmmConfig: () => null }));
 vi.mock("@/lib/autopilot-sweep.server", () => ({ autopilotSweep: mocks.sweep }));
@@ -21,7 +26,8 @@ const transaction = new VersionedTransaction(new TransactionMessage({ payerKey: 
 const quote = () => ({ success: true, message: "verified", prepared: { wallet, transaction: Buffer.from(transaction.serialize()).toString("base64"), lastValidBlockHeight: 1000 } });
 const pilot = (position: string, patch: Partial<PositionPilot> = {}): PositionPilot => ({ position, wallet, vault_id: position === "gta" ? "gta6" : "trump", state: "idle", last_attempt_at: null, last_rebalance_at: null, last_signature: null, last_result: null, last_gains_usd: null, gains_destination: "vault", last_valid_block_height: null, blockhash: null, submitted_at: null, ...patch });
 
-function harness(withPair = false) {
+function harness(withPair = false, custom = false) {
+  const wallet = custom ? OWNER : owner.publicKey.toBase58();
   const rows = new Map<string, MonitorRow>();
   const persisted = new Map<string, MonitorRow>();
   for (const position of ["gta", "trump", "btc"]) {
@@ -37,6 +43,7 @@ function harness(withPair = false) {
     const filters: Array<[string, unknown]> = [];
     const query = {
       select: (_fields?: string) => query,
+      in: (_key: string, _values: unknown[]) => query,
       eq: (key: string, value: unknown) => { filters.push([key, value]); return query; },
       order: (_key: string, _opts?: unknown) => query,
       limit: (_n: number) => query,
@@ -60,6 +67,7 @@ function harness(withPair = false) {
       then: (resolve: (value: Awaited<ReturnType<typeof execute>>) => unknown) => execute().then(resolve),
     };
     async function execute(): Promise<{ data: Array<Record<string, unknown>>; error: null }> {
+      if (table === "system_service_status" && !deleting) return { data: [], error: null };
       if (table === "strategy_pairs") return { data: withPair ? [{ btc_position: "btc", trump_position: "trump" }] : [], error: null };
       if (deleting) {
         const key = filters.find(([k]) => k === "service")?.[1];
@@ -96,6 +104,8 @@ beforeEach(() => {
     return { data: { signed_transaction: Buffer.from(signed.serialize()).toString("base64") } };
   });
   mocks.credits.mockResolvedValue(null);
+  mocks.custom.mockResolvedValue([]);
+  mocks.value.mockResolvedValue({ raw: "70", quote: "SOL" });
 });
 
 describe("Independent position autopilots", () => {
@@ -244,5 +254,74 @@ describe("Independent position autopilots", () => {
     expect(await h.pass()).toBe(1);
     expect(h.states.get("gta")?.state).toBe("pending"); expect(h.states.get("gta")?.last_signature).toBe("legacy");
     expect(mocks.quote.mock.calls.map(c => c[1].position)).toEqual(["trump"]);
+  });
+});
+
+
+describe("Owner protection before recentring", () => {
+  function own(program: "dlmm" | "dlmm-pro" = "dlmm") {
+    const h = harness(false, true);
+    mocks.read.mockResolvedValue([]);
+    mocks.custom.mockResolvedValue([{ position: "self", pool: PublicKey.default.toBase58(), program, quote: "SOL", pair: "COIN / SOL", outOfRange: false, paused: false }]);
+    h.states.set("self", { ...pilot("self"), wallet: OWNER, vault_id: "custom", protection: newProtection("100", "SOL") });
+    const tx = new VersionedTransaction(new TransactionMessage({ payerKey: new PublicKey(OWNER), recentBlockhash: PublicKey.default.toBase58(), instructions: [new TransactionInstruction({ programId: new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"), keys: [], data: Buffer.from("test") })] }).compileToV0Message());
+    mocks.customQuote.mockResolvedValue({ success: true, message: "verified", exitRaw: "69", quoteSymbol: "SOL", prepared: { transaction: Buffer.from(tx.serialize()).toString("base64"), wallet: OWNER, position: "self", expiresAt: start + 1000000, lastValidBlockHeight: 1000 } });
+    mocks.sign.mockImplementation(async (_id, rpc) => {
+      const signed = VersionedTransaction.deserialize(Buffer.from(rpc.params.transaction, "base64"));
+      signed.signatures[0] = new Uint8Array(64).fill(1); // offline signature fixture, never sent to a real connection
+      return { data: { signed_transaction: Buffer.from(signed.serialize()).toString("base64") } };
+    });
+    mocks.receipt.mockImplementation(async (_connection, row) => ({ protection: { ...row.protection, status: "closed" }, exitAmount: "70" }));
+    const pass = async (time: number) => {
+      const spy = vi.spyOn(Date, "now").mockReturnValue(time);
+      try { return await h.pass(time, true); } finally { spy.mockRestore(); }
+    };
+    return { h, pass };
+  }
+  it("waits for two breaches and exits even if the position is in range", async () => {
+    const { h, pass } = own();
+    expect(await pass(start)).toBe(0); expect(mocks.customQuote).not.toHaveBeenCalled();
+    const result = await pass(start + 120000);
+    expect(result).toBe(1);
+    expect(mocks.customQuote.mock.calls[0]?.[2]).toMatchObject({ mode: "exit", maxImpactPct: 5 });
+    expect(h.states.get("self")?.protection?.status).toBe("closed");
+    expect(h.send).toHaveBeenCalledOnce();
+    expect(await pass(start + 240000)).toBe(0); expect(h.send).toHaveBeenCalledOnce();
+  });
+  it("an unverified valuation permits neither an exit nor a rebalance", async () => {
+    const { h, pass } = own();
+    mocks.value.mockRejectedValue(new Error("price unavailable"));
+    mocks.custom.mockResolvedValue([{ position: "self", pool: PublicKey.default.toBase58(), program: "dlmm", quote: "SOL", outOfRange: true }]);
+    expect(await pass(start)).toBe(0); expect(mocks.customQuote).not.toHaveBeenCalled(); expect(h.send).not.toHaveBeenCalled();
+  });
+  it("a failed emergency quote latches the exit, alerts once and preserves the 5-minute retry", async () => {
+    const { h, pass } = own();
+    mocks.customQuote.mockResolvedValue({ success: false, message: "impact above 5%" });
+    await pass(start); await pass(start + 120000);
+    expect(h.states.get("self")?.protection?.status).toBe("blocked"); expect(h.alert).toHaveBeenCalledOnce();
+    mocks.value.mockResolvedValue({ raw: "150", quote: "SOL" });
+    await pass(start + 240000); expect(mocks.customQuote).toHaveBeenCalledOnce();
+    await pass(start + 480000); expect(mocks.customQuote).toHaveBeenCalledTimes(2); expect(h.alert).toHaveBeenCalledOnce();
+    expect(mocks.customQuote.mock.calls[1]?.[2]?.mode).toBe("exit"); expect(h.send).not.toHaveBeenCalled();
+  });
+  it("a pending protective exit never sends a replacement while the outcome is unknown", async () => {
+    const { h, pass } = own();
+    h.statuses.mockRejectedValue(new Error("offline"));
+    await pass(start); await pass(start + 120000); await pass(start + 480000);
+    expect(h.states.get("self")?.state).toBe("pending"); expect(h.states.get("self")?.pending_exit_raw).toBe("69");
+    expect(mocks.sign).toHaveBeenCalledOnce(); expect(h.send).toHaveBeenCalledOnce();
+  });
+});
+
+
+describe("Receipt isolation", () => {
+  it("missing protected receipt metadata holds only its position while a sibling continues", async () => {
+    const h = harness();
+    h.states.set("gta", pilot("gta", { state: "pending", last_signature: "old", last_valid_block_height: 1000, protection: newProtection("100", "SOL"), pending_harvest_raw: "10" }));
+    mocks.receipt.mockRejectedValue(new Error("metadata unavailable"));
+    expect(await h.pass()).toBe(1);
+    expect(h.states.get("gta")?.state).toBe("pending");
+    expect(h.states.get("trump")?.state).toBe("confirmed");
+    expect(mocks.sign).toHaveBeenCalledOnce();
   });
 });

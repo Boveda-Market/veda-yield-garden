@@ -374,7 +374,10 @@ export type Database = {
           last_result: string | null
           last_signature: string | null
           last_valid_block_height: number | null
+          pending_exit_raw: string | null
+          pending_harvest_raw: string | null
           position: string
+          protection: Json | null
           state: string
           submitted_at: string | null
           updated_at: string
@@ -391,7 +394,10 @@ export type Database = {
           last_result?: string | null
           last_signature?: string | null
           last_valid_block_height?: number | null
+          pending_exit_raw?: string | null
+          pending_harvest_raw?: string | null
           position: string
+          protection?: Json | null
           state?: string
           submitted_at?: string | null
           updated_at?: string
@@ -407,7 +413,10 @@ export type Database = {
           last_result?: string | null
           last_signature?: string | null
           last_valid_block_height?: number | null
+          pending_exit_raw?: string | null
+          pending_harvest_raw?: string | null
           position?: string
+          protection?: Json | null
           state?: string
           submitted_at?: string | null
           updated_at?: string
