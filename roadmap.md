@@ -957,3 +957,7 @@
 - [x] Aplicar cruce previo y evitar mismo lado abierto 5/15 min; conservar versión publicada y abiertas.
 - [x] 51 pruebas aprobadas, compilación limpia y revisión sin hallazgos críticos o altos.
 - [ ] Activación pendiente de publicación; mismo arranque cada 15 min.
+
+## Banda de 5 min cerrada a 48%
+- [x] Cerrar la entrada automática de BTC 5 min a 45%–48% (fuera 49%) con perfil `late-tie-5m-v3`; conservar abiertas, 15 min, reentrada, presupuesto y freno de volumen.
+- [ ] Activación pendiente de publicación; mismo arranque cada 15 min.

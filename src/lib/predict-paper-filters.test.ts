@@ -39,7 +39,7 @@ describe("filtros automáticos sin pausa por pérdidas", () => {
     const result = tick(losses, [round("5m")]);
     expect(result.plays).toHaveLength(3);
     expect(result.plays.slice(0, 2).map((p) => p.done)).toEqual(losses.map((p) => p.done));
-    expect(result.plays[2]?.profile).toBe("late-tie-5m-v2");
+    expect(result.plays[2]?.profile).toBe("late-tie-5m-v3");
   });
   it("applies both filters to opposite-side reentry too", () => {
     const first = tick([], [round("15m")]).plays[0]!;

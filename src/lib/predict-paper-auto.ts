@@ -18,7 +18,7 @@ export const PAPER_AUTO = {
   assets: ["BTC"] as readonly string[], costMicro: 5_000_000n, pollMs: 5_000,
   rules: {
     // 5m tests one late near-tie hold; 15m has one initial entry plus the separately gated opposite reentry.
-    "5m": { minPrice: 0.45, maxPrice: 0.49, minLeftMs: 60_000, maxLeftMs: 120_000, takeBps: 14_000, maxAttempts: 1 },
+    "5m": { minPrice: 0.45, maxPrice: 0.48, minLeftMs: 60_000, maxLeftMs: 120_000, takeBps: 14_000, maxAttempts: 1 },
     "15m": { minPrice: 0.33, maxPrice: 0.36, minLeftMs: 240_000, maxLeftMs: 600_000, takeBps: 14_000, maxAttempts: 1 },
   } as Readonly<Record<string, PaperAutoRule>>,
   profile: "high-floor-btc-v16", reentryWaitMs: 60_000, feeSideBps: 470n,
@@ -27,7 +27,7 @@ export const PAPER_AUTO = {
 /** Round lengths the automatic test plays, shortest first. */
 export const PAPER_AUTO_WINDOWS = ["5m", "15m", "4h"] as const;
 export const PAPER_OPPOSITE_PROFILE = "opposite-trail-15m-v3";
-export const PAPER_LATE_TIE_PROFILE = "late-tie-5m-v2";
+export const PAPER_LATE_TIE_PROFILE = "late-tie-5m-v3";
 export const paperAutoProfile = (window: string) => window === "4h" ? "high-floor-4h-v1" : window === "5m" ? PAPER_LATE_TIE_PROFILE : PAPER_AUTO.profile;
 export const paperAutoRule = (window: string): PaperAutoRule | null => Object.hasOwn(PAPER_AUTO.rules, window) ? PAPER_AUTO.rules[window] ?? null : null;
 

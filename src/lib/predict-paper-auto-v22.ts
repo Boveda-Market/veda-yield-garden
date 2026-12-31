@@ -6,6 +6,12 @@ import { canPlayRound, type LiveRound, type PredictSide } from "@/lib/predict";
 import type { RoundPoint } from "@/lib/predict-round-log";
 import { paperOpen, paperPrice, paperStep, type PaperPlay } from "@/lib/predict-paper";
 
+/** Hysteresis: missing readings preserve the durable state, never invent a recovery. */
+export function paperVolumePaused(paused: boolean, changePct: number | null): boolean {
+  if (changePct == null || !Number.isFinite(changePct)) return paused;
+  return paused ? changePct > 60 : changePct >= 75;
+}
+
 export type PaperAutoRule = { minPrice: number; maxPrice: number; minLeftMs: number; maxLeftMs: number; takeBps: number; maxAttempts: number };
 /** BTC-only pretend plays: 5m late-tie holds, 15m high profit floors without stops; 4h paused. */
 export const PAPER_AUTO = {
@@ -15,7 +21,7 @@ export const PAPER_AUTO = {
     "5m": { minPrice: 0.45, maxPrice: 0.49, minLeftMs: 60_000, maxLeftMs: 120_000, takeBps: 14_000, maxAttempts: 1 },
     "15m": { minPrice: 0.33, maxPrice: 0.36, minLeftMs: 240_000, maxLeftMs: 600_000, takeBps: 14_000, maxAttempts: 1 },
   } as Readonly<Record<string, PaperAutoRule>>,
-  profile: "high-floor-btc-v15", reentryWaitMs: 60_000, feeSideBps: 470n,
+  profile: "high-floor-btc-v16", reentryWaitMs: 60_000, feeSideBps: 470n,
   budgetMicro: 100_000_000n, minBudgetMicro: 5_000_000n, maxBudgetMicro: 10_000_000_000n,
 } as const;
 /** Round lengths the automatic test plays, shortest first. */
@@ -90,7 +96,7 @@ export type PaperAutoTick = {
  * only a round's own end is applied. 15m permits one experimental opposite-side hold after a trail; 5m is a single
  * late-tie hold. New entries require available stake plus entry cost; preserved versions keep their own 4h rules.
  */
-export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly LiveRound[] | null, now: number, enabled: boolean, availableMicro: bigint, entryPaths: ReadonlyMap<string, readonly RoundPoint[]> = new Map()): PaperAutoTick {
+export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly LiveRound[] | null, now: number, enabled: boolean, availableMicro: bigint, entryPaths: ReadonlyMap<string, readonly RoundPoint[]> = new Map(), volumePaused = false): PaperAutoTick {
   const next: PaperPlay[] = [], saves: PaperAutoTick["saves"] = [];
   let changed = false, available = availableMicro;
   for (const p of plays) {
@@ -108,7 +114,7 @@ export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly Live
     const last = attempts.reduce<PaperPlay | null>((latest, p) => !latest || p.armedAt > latest.armedAt ? p : latest, null);
     if (r.window === "15m" && last) {
       // The permission is fixed on a new initial entry; old v13 rounds must never gain an extra attempt.
-      if (attempts.length !== 1 || !last.oppositeReentry || ![PAPER_AUTO.profile, "high-floor-btc-v14"].includes(last.profile ?? "") || last.done?.kind !== "trail" || now - last.done.at < PAPER_AUTO.reentryWaitMs || !canPlayRound(r)) continue;
+      if (attempts.length !== 1 || !last.oppositeReentry || ![PAPER_AUTO.profile, "high-floor-btc-v15", "high-floor-btc-v14"].includes(last.profile ?? "") || last.done?.kind !== "trail" || now - last.done.at < PAPER_AUTO.reentryWaitMs || !canPlayRound(r)) continue;
       const left = r.closeTime * 1000 - now;
       const side: PredictSide = last.side === "up" ? "down" : "up";
       const price = side === "up" ? r.upPrice : r.downPrice;
@@ -119,6 +125,8 @@ export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly Live
       if (p) { next.push({ ...p, id: `auto:${r.marketId}:${side}:2`, protection: "hold-v1", profile: PAPER_OPPOSITE_PROFILE }); available -= PAPER_AUTO_ENTRY_MICRO; changed = true; }
       continue;
     }
+    // Only the initial 15m entry is gated; existing plays and opposite reentry keep running.
+    if (r.window === "15m" && volumePaused) continue;
     const side = paperAutoEntry(r, now);
     if (!side || attempts.length >= rule.maxAttempts) continue;
     // 4h reentries retain their existing net-profit requirement and profile restrictions.

@@ -34,7 +34,7 @@ describe("freno de volumen solo para entrada principal de 15 min", () => {
   });
   it("blocks only new main 15m entries; 5m remains intact", () => {
     expect(paperAutoTick([], [round("15m")], now, true, budget, paths, true).plays).toHaveLength(0);
-    expect(paperAutoTick([], [round("5m")], now, true, budget, paths, true).plays[0]?.profile).toBe("late-tie-5m-v2");
+    expect(paperAutoTick([], [round("5m")], now, true, budget, paths, true).plays[0]?.profile).toBe("late-tie-5m-v3");
     expect(paperAutoTick([], [round("15m")], now, true, budget, paths, false).plays[0]?.profile).toBe("high-floor-btc-v16");
   });
   it("preserves open v15 plays and permits their opposite reentry while paused", () => {
