@@ -1,3 +1,8 @@
+## Avisos de desarrollo y Beta
+- [x] Añadir avisos discretos ES/EN en pies, bienvenida existente, Sobre, Estado y Términos; Beta solo en logo interno.
+- [x] Nueve pruebas aprobadas; veinte vistas ES/EN en celular/escritorio comprobadas, sin desbordes; compilación correcta. Bienvenida privada añadida sin cambiar su frecuencia, no abierta con sesión real.
+- [ ] Disponibilidad pública: espera publicación.
+
 ## Freno de volumen de la prueba de 15 min
 - [x] Aplicar +75% / +60% con estado privado persistente, sin cambiar 5 min, reentrada, abiertas ni presupuesto.
 - [x] 68 pruebas dirigidas aprobadas: reglas, persistencia, compatibilidad, panel y traducciones; compilación correcta.

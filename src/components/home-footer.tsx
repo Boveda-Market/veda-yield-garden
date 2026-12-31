@@ -3,6 +3,7 @@ import { AdvancedAccess } from "@/components/entry-access";
 import { guidesIndexHref } from "@/components/guide-layout";
 import { SofiaRestore } from "@/components/support-chat";
 import { useI18n, useT } from "@/lib/i18n";
+import { DevelopmentNotice } from "@/components/development-notice";
 
 const DISCLAIMERS: [string, string][] = [
   ["Propósito de la plataforma", "Bóveda Market es una interfaz tecnológica creada para que cualquier persona pueda convertirse en proveedor de liquidez en la red Solana de manera simple, automatizada y segura."],
@@ -15,6 +16,7 @@ function HomeDisclaimers() {
   const t = useT();
   return <div className="mx-auto mt-6 max-w-3xl space-y-3 text-[11px] leading-relaxed text-muted-foreground">
     {DISCLAIMERS.map(([h, b]) => <p key={h}><strong className="font-semibold text-foreground">{t(h)}:</strong> {t(b)}</p>)}
+    <DevelopmentNotice />
   </div>;
 }
 

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getSystemStatus, type ServiceState, type GlobalMetric } from "@/lib/system-status.functions";
 import { useT } from "@/lib/i18n";
+import { DevelopmentNotice } from "@/components/development-notice";
 
 const SERVICE_LABEL: Record<string, string> = {
   network: "Red y transacciones", vaults: "Bóvedas de liquidez", predict: "Predicciones Sube o Baja",
@@ -53,6 +54,7 @@ export function SystemStatusView() {
   const headline = isLoading ? t("Comprobando servicios…") : isError || !overall ? t("No pudimos comprobar el estado. Reintentando…") : overall === "up" ? t("Todos los sistemas operativos") : overall === "degraded" ? t("Algunos servicios responden lento") : t("Algunos servicios presentan fallas");
   const m: GlobalMetric | undefined = data?.meteora, p: GlobalMetric | undefined = data?.polymarket;
   return <div className="space-y-6 text-foreground">
+    <DevelopmentNotice detailed />
     <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-5"><StatusDot state={overall} /><div><p className="font-display text-xl font-bold">{headline}</p>{data && <p className="text-xs text-muted-foreground">{t("Última comprobación")}: {new Date(data.checkedAt).toLocaleTimeString()} · {t("se actualiza cada minuto")}</p>}</div></div>
     {data && data.services.some((s) => s.state !== "up") && <section role="alert" className="rounded-2xl border border-destructive/40 bg-destructive/10 p-5"><p className="mb-3 font-display text-base font-semibold text-foreground">{t("Aviso de servicio")}</p><ul className="space-y-2">{data.services.filter((s) => s.state !== "up").map((s) => <li key={s.id} className="flex items-center justify-between gap-3 text-sm"><span className="flex items-center gap-3"><StatusDot state={s.state} />{SERVICE_ICON[s.id] && <img src={SERVICE_ICON[s.id]} alt="" className="h-5 w-5 rounded-full" loading="lazy" />}{t(SERVICE_LABEL[s.id] ?? s.id)}</span><span className="text-muted-foreground">{s.state === "down" ? t("Fuera de servicio o en mantenimiento") : t("Responde lento")}</span></li>)}</ul></section>}
     <Provider title="Bóvedas de liquidez · global" by="Meteora" logo="/brands/meteora.svg" rows={[["Liquidez total depositada", "En contratos inteligentes", m?.tvl ?? null], ["Comisiones pagadas (24h)", "Repartidas a proveedores de liquidez", m?.fees24h ?? null], ["Comisiones pagadas (histórico)", "Desde el lanzamiento", m?.feesAll ?? null]]} />

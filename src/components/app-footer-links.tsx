@@ -1,12 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
 import { X_HANDLE, X_URL } from "@/components/social-links";
+import { DevelopmentNotice } from "@/components/development-notice";
 
 /** App-shell footer: About, the two legal pages and the official profiles. Threads stays only on About. Public home variants keep their separate footer. */
 export function AppFooterLinks() {
   const { lang, t } = useI18n();
   const link = "inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:underline";
   return (
+    <div className="mt-3">
+    <DevelopmentNotice />
     <nav className="mt-3 flex flex-wrap gap-x-5 text-primary">
       <Link to={lang === "en" ? "/en/about" : "/about"} className={link}>
         {t("Sobre Bóveda Market")}
@@ -22,5 +25,6 @@ export function AppFooterLinks() {
         X {X_HANDLE}
       </a>
     </nav>
+    </div>
   );
 }

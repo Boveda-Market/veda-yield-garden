@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n";
 import { shouldShowSafety } from "@/lib/safety-reminder";
 import { X_URL } from "@/components/social-links";
+import { DevelopmentNotice } from "@/components/development-notice";
 
 export const SUPPORT_URL = "https://t.me/bovedamarket";
 export { X_URL };
@@ -47,6 +48,7 @@ export function SafetyWelcome() {
       <DialogTitle className="flex items-center gap-2 font-display text-xl"><ShieldCheck size={22} className="text-primary" />{t("Aviso oficial de seguridad")}</DialogTitle>
       <DialogDescription>{t("Protege tus fondos de imitadores y estafadores.")}</DialogDescription>
       <SafetyNotice />
+      <DevelopmentNotice />
       <Button className="mt-1 h-12 w-full" onClick={close}>{t("Entendido, entrar a Bóveda Market")}</Button>
     </DialogContent>
   </Dialog>;

@@ -376,7 +376,7 @@ function Dashboard({
         <OriginHomeLink
           aria-label={t("Bóveda Market · Ir al inicio")}
           className="flex items-center gap-2 font-display text-xl font-bold"
-        ><BrandLogo /></OriginHomeLink>
+        ><BrandLogo beta /></OriginHomeLink>
         {(user || session.ready) && (
           <div className="ml-auto flex items-center gap-2">
             <ProfileMenu

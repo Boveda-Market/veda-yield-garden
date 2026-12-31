@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight, Eye, MessageCircle, SlidersHorizontal } from "lucide-react";
 import office from "@/assets/boveda-office.png.asset.json";
 import { BrandLogo } from "@/components/brand-logo";
+import { DevelopmentNotice } from "@/components/development-notice";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { THREADS_HANDLE, THREADS_URL, ThreadsMark, X_HANDLE, X_URL } from "@/components/social-links";
@@ -35,6 +36,7 @@ export function AboutPage() {
       <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">{t("Bóveda Market es solo la interfaz que conecta al usuario con la liquidez de las bóvedas públicas en Meteora. No es un DEX, ni un banco, ni un protocolo propio: las bóvedas son públicas y tu dinero se queda en tu propia billetera.")}</p>
       <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">{t("Nuestra misión es que cualquier persona pueda aportar liquidez nueva a la blockchain y cobrar intereses por mantener sus bóvedas inteligentes abiertas, mientras el Piloto Automático se encarga de la parte técnica.")}</p>
       <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">{t("Puedes conocer las bóvedas, entender cómo trabajan y revisar lo que vas a hacer antes de decidir.")}</p>
+      <DevelopmentNotice detailed className="mt-4 max-w-2xl" />
       <Button asChild variant="link" className="mt-3 h-auto min-h-11 max-w-full whitespace-normal px-0 text-left"><Link to={lang === "en" ? "/en/blog/how-boveda-generates-usdc-yield" : "/blog/como-boveda-genera-rendimiento-usdc"}>{t("Lee cómo funciona Bóveda Market y de dónde salen los intereses")}<ArrowUpRight className="shrink-0" /></Link></Button>
     </section>
     <section className="border-y border-border bg-muted/40">
