@@ -19,6 +19,13 @@ export function exactAutopilotPermission(signers: readonly { signer_id?: string;
 export type SetupAccount = { type: string; address: string | undefined; embedded: boolean; imported: boolean };
 export type AdvancedSetup = { needsKey: boolean; needsEmail: boolean };
 
+/** Owner-designated external wallets exempt from linking an email before using or depositing in Bóveda Market. */
+export const EMAIL_EXEMPT_WALLETS: readonly string[] = ["8Jp2KwLmcEuu3iNbWHpr77mHY6fnFHTJuWAwa6nG5P91"];
+
+export function isEmailExemptWallet(wallet: string | null | undefined): boolean {
+  return !!wallet && EMAIL_EXEMPT_WALLETS.includes(wallet);
+}
+
 /**
  * Activation state of an account that came in with its own wallet; null for Google/email accounts.
  * Read from verified Privy accounts only. Key first, then email, so the email always opens this same wallet.
@@ -27,7 +34,10 @@ export function advancedSetup(wallet: string | null, accounts: readonly SetupAcc
   if (!wallet) return null;
   const same = accounts.filter((a) => a.type === "wallet" && a.address === wallet);
   if (!same.some((a) => !a.embedded || a.imported)) return null;
-  return { needsKey: !same.some((a) => a.embedded), needsEmail: !accounts.some((a) => a.type === "email" || a.type === "google_oauth") };
+  return {
+    needsKey: !same.some((a) => a.embedded),
+    needsEmail: !isEmailExemptWallet(wallet) && !accounts.some((a) => a.type === "email" || a.type === "google_oauth"),
+  };
 }
 
 export function advancedSetupPending(setup: AdvancedSetup | null | undefined): boolean {

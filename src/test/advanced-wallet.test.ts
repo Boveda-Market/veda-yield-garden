@@ -66,4 +66,13 @@ describe("own-wallet accounts activate before depositing", () => {
     ];
     expect(sessionWalletAddress([], true, linked)).toBe(W);
   });
+  it("exempts the owner wallet 8Jp2KwLmcEuu3iNbWHpr77mHY6fnFHTJuWAwa6nG5P91 from linking an email", () => {
+    const ownerWallet = "8Jp2KwLmcEuu3iNbWHpr77mHY6fnFHTJuWAwa6nG5P91";
+    const ownerExt = { type: "wallet", address: ownerWallet, embedded: false, imported: false };
+    const ownerKey = { type: "wallet", address: ownerWallet, embedded: true, imported: true };
+    expect(advancedSetup(ownerWallet, [ownerExt])).toEqual({ needsKey: true, needsEmail: false });
+    expect(advancedSetupPending(advancedSetup(ownerWallet, [ownerExt]))).toBe(true);
+    expect(advancedSetup(ownerWallet, [ownerExt, ownerKey])).toEqual({ needsKey: false, needsEmail: false });
+    expect(advancedSetupPending(advancedSetup(ownerWallet, [ownerExt, ownerKey]))).toBe(false);
+  });
 });

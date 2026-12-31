@@ -26,6 +26,11 @@ describe("activation card for own-wallet accounts", () => {
     expect(screen.getByRole("button", { name: "Continuar" })).toBeEnabled();
     expect(screen.getByText("Cuenta activada. Ya puedes depositar.")).toBeInTheDocument();
   });
+  it("hides the email step for the owner email-exempt wallet", () => {
+    render(<BovedaSessionContext.Provider value={{ ...base, walletAddress: "8Jp2KwLmcEuu3iNbWHpr77mHY6fnFHTJuWAwa6nG5P91", advancedSetup: { needsKey: true, needsEmail: false }, security }}><Dialog open><DialogContent><AdvancedActivation onDone={() => {}} onCancel={() => {}} /></DialogContent></Dialog></BovedaSessionContext.Provider>);
+    expect(screen.queryByText("Vincula tu email")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Conecta la llave para continuar" })).toBeDisabled();
+  });
 });
 
 import { fireEvent } from "@testing-library/react";
@@ -56,5 +61,11 @@ describe("Sofía's journey for own-wallet accounts in Billetera", () => {
     expect(advancedJourneyActive({ needsKey: false, needsEmail: false }, 0)).toBe(true);
     expect(advancedJourneyActive({ needsKey: true, needsEmail: true }, 1)).toBe(false);
     expect(advancedJourneyActive(null, 0)).toBe(false);
+  });
+  it("shows a two-step journey without email for the owner email-exempt wallet", () => {
+    render(<BovedaSessionContext.Provider value={{ ...base, walletAddress: "8Jp2KwLmcEuu3iNbWHpr77mHY6fnFHTJuWAwa6nG5P91", advancedSetup: { needsKey: false, needsEmail: false }, security }}><AdvancedJourneyWelcome onActivate={vi.fn()} /></BovedaSessionContext.Provider>);
+    expect(screen.getByText("Dos pasos para tu primera bóveda")).toBeInTheDocument();
+    expect(screen.queryByText("Vincula tu email")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Activar mi reserva" })).toBeEnabled();
   });
 });
