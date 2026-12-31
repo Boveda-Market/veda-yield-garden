@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paperAutoTick, paperVolumePaused } from "./predict-paper-auto";
+import { paperAutoTick, paperVolumePaused } from "./predict-paper-auto-v23";
 import { paperOpen } from "./predict-paper";
 import type { LiveRound } from "./predict";
 import type { RoundPoint } from "./predict-round-log";

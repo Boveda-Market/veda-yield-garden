@@ -15,10 +15,12 @@
 - [x] Nueve pruebas aprobadas; veinte vistas ES/EN en celular/escritorio comprobadas, sin desbordes; compilación correcta. Bienvenida privada añadida sin cambiar su frecuencia, no abierta con sesión real.
 - [ ] Disponibilidad pública: espera publicación.
 
-## Freno de volumen de la prueba de 15 min
-- [x] Aplicar +75% / +60% con estado privado persistente, sin cambiar 5 min, reentrada, abiertas ni presupuesto.
-- [x] 68 pruebas dirigidas aprobadas: reglas, persistencia, compatibilidad, panel y traducciones; compilación correcta.
-- [ ] Activación: espera publicación (15 min, 96 arranques diarios).
+## Retirar bloqueo de volumen y evaluar consenso
+- [x] Evaluar consenso de últimas tres rondas, flujo agresivo y tendencia de 60 min; análisis preliminar, no validación futura.
+- [x] Retirar el bloqueo conservando el volumen silencioso, las abiertas y la versión publicada.
+- [x] 61 pruebas dirigidas aprobadas: consenso, volumen alto y freno antiguo, reentrada, abiertas y panel.
+- [x] Implementar consenso ≥2/3 en entrada principal 15 min; conservar 5 min y reentrada.
+- [ ] Activación: espera publicar; arranques cada 15 min, 96 diarios.
 
 ## Reentrada opuesta de prueba
 - [x] Una reentrada de $5 tras trail, opuesto ≥55%, perfil separado, espera 60 s, fuera del último minuto y margen máximo positivo; abiertas conservadas.

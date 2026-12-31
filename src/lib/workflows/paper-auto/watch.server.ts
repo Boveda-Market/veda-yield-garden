@@ -1,4 +1,4 @@
-import { PAPER_AUTO, paperAutoBudget, paperAutoTick, paperVolumePaused, type PaperBudgetTotals } from "@/lib/predict-paper-auto";
+import { PAPER_AUTO, paperAutoBudget, paperAutoTick, type PaperBudgetTotals } from "@/lib/predict-paper-auto";
 import type { PaperPlay } from "@/lib/predict-paper";
 import { observeRounds, type RoundLog, type RoundPoint } from "@/lib/predict-round-log";
 import { observeBtcContext, type BtcContext } from "@/lib/predict-btc-context";
@@ -7,11 +7,13 @@ import { readBtcFlow } from "@/lib/predict-btc-flow.server";
 import type { BtcFlow } from "@/lib/predict-btc-flow";
 import { readBtcVolume } from "@/lib/predict-btc-volume.server";
 import type { BtcVolume } from "@/lib/predict-btc-volume";
+import { paperLastThree, paperConsensus, type PriorPaperRound } from "@/lib/predict-paper-consensus";
+import type { PredictSide } from "@/lib/predict";
 
 const WATCH_MS = 55_000, GIVE_UP_MS = 3_600_000;
 /** One run covers about 14 of the 15 minutes between starts, so it has ended before the next start (an open run skips it). */
 const RUN_MS = 840_000, BLOCKS = 16;
-type Account = { id: string; wallet: string; enabled: boolean; plays: PaperPlay[]; dirty: boolean; volumePaused: boolean; budgetMicro: bigint; resetAt: string; alerted: boolean; totals: PaperBudgetTotals | null };
+type Account = { id: string; wallet: string; enabled: boolean; plays: PaperPlay[]; dirty: boolean; budgetMicro: bigint; resetAt: string; alerted: boolean; totals: PaperBudgetTotals | null };
 const isPlay = (p: unknown): p is PaperPlay => !!p && typeof p === "object" && typeof (p as PaperPlay).id === "string" && Array.isArray((p as PaperPlay).events);
 const usd = (micro: bigint) => `${micro < 0n ? "−" : ""}$${(Number(micro < 0n ? -micro : micro) / 1e6).toFixed(2)}`;
 
@@ -26,10 +28,10 @@ export async function watchPaperAuto(until: number): Promise<{ accounts: number;
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const { listRounds } = await import("@/lib/predict.server");
   const { writePaperRow } = await import("@/lib/predict-paper.server");
-  const { data, error } = await db.from("predict_paper_auto").select("privy_user_id, wallet, enabled, open_plays, budget_micro, budget_reset_at, budget_alerted_at, volume_paused").order("privy_user_id").limit(5);
+  const { data, error } = await db.from("predict_paper_auto").select("privy_user_id, wallet, enabled, open_plays, budget_micro, budget_reset_at, budget_alerted_at").order("privy_user_id").limit(5);
   if (error) throw new Error("Paper test settings unavailable");
   const accounts: Account[] = (data ?? []).map((r) => ({
-    id: r.privy_user_id, wallet: r.wallet, enabled: r.enabled, plays: Array.isArray(r.open_plays) ? (r.open_plays as unknown[]).filter(isPlay) : [], dirty: false, volumePaused: r.volume_paused === true,
+    id: r.privy_user_id, wallet: r.wallet, enabled: r.enabled, plays: Array.isArray(r.open_plays) ? (r.open_plays as unknown[]).filter(isPlay) : [], dirty: false,
     budgetMicro: BigInt(Math.trunc(Number(r.budget_micro))), resetAt: r.budget_reset_at, alerted: !!r.budget_alerted_at, totals: null,
   })).filter((a) => (a.enabled && !a.alerted) || a.plays.length > 0);
   let opened = 0, closed = 0;
@@ -40,6 +42,7 @@ export async function watchPaperAuto(until: number): Promise<{ accounts: number;
   // Separate full entry evidence from this block's append-only samples. Read only the two current BTC rounds.
   const entryLogs = new Map<string, RoundLog>();
   const loaded = new Set<string>();
+  const lastThree = new Map<string, PredictSide | null>();
   const loadEntryPaths = async (rounds: NonNullable<Awaited<ReturnType<typeof listRounds>>>) => {
     const current = rounds.filter((r) => r.asset === "BTC" && ["5m", "15m"].includes(r.window));
     const ids = current.filter((r) => !loaded.has(r.marketId)).map((r) => r.marketId).slice(0, 2);
@@ -59,16 +62,10 @@ export async function watchPaperAuto(until: number): Promise<{ accounts: number;
   };
   const contexts = new Map<string, BtcContext>();
   const reference = recording ? await readBtcContext() : null;
+  // Read before entry; end-of-block flow must never justify an earlier play.
+  const entryFlow = accounts.some((a) => a.enabled && !a.alerted) ? await readBtcFlow().catch(() => null) : null;
   // One 24h volume reference per block, best effort: a missing read only leaves this round without it.
   const volume: BtcVolume | null = recording ? await readBtcVolume() : null;
-  // Persist transitions before any new entry. A failed save retries the block, never loses a brake.
-  for (const a of accounts) {
-    const paused = paperVolumePaused(a.volumePaused, volume?.volume24hChangePct ?? null);
-    if (paused === a.volumePaused) continue;
-    const { error: brakeError } = await db.from("predict_paper_auto").update({ volume_paused: paused }).eq("privy_user_id", a.id);
-    if (brakeError) throw new Error("Paper volume brake unavailable");
-    a.volumePaused = paused;
-  }
   let flow: BtcFlow | null = null;
   // Best effort: a failed write only loses this block's samples and never affects the plays.
   const flushLogs = async () => {
@@ -120,13 +117,22 @@ export async function watchPaperAuto(until: number): Promise<{ accounts: number;
     const now = Date.now();
     if (recording && rounds) {
       await loadEntryPaths(rounds);
+      for (const r of rounds.filter((r) => r.asset === "BTC" && r.window === "15m")) {
+        if (lastThree.has(r.marketId) || !accounts.some((a) => a.enabled && !a.alerted)) continue;
+        const { data: prior, error: priorError } = await db.from("predict_round_logs").select("open_at, close_at, points")
+          .eq("asset", "BTC").eq("round_window", "15m").lte("close_at", new Date(r.openTime * 1000).toISOString()).order("close_at", { ascending: false }).limit(3);
+        const rows: PriorPaperRound[] = (prior ?? []).map((row) => ({ openTime: Date.parse(row.open_at) / 1000, closeTime: Date.parse(row.close_at) / 1000,
+          points: Array.isArray(row.points) ? row.points.slice(-2000).filter((p): p is RoundPoint => Array.isArray(p) && p.length === 3 && p.every((n) => typeof n === "number" && Number.isFinite(n))) : [] }));
+        lastThree.set(r.marketId, priorError ? null : paperLastThree(rows, r.openTime));
+      }
       observeRounds(entryLogs, rounds.filter((r) => r.asset === "BTC" && ["5m", "15m"].includes(r.window)), now);
       observeRounds(logs, rounds, now);
       observeBtcContext(contexts, rounds, reference, now);
     }
     for (const a of accounts) {
       const before = a.plays.length;
-      const tick = paperAutoTick(a.plays, rounds, now, a.enabled && !a.alerted, budgetOf(a)?.availableMicro ?? 0n, new Map([...entryLogs].map(([id, log]) => [id, log.points])), a.volumePaused);
+      const tick = paperAutoTick(a.plays, rounds, now, a.enabled && !a.alerted, budgetOf(a)?.availableMicro ?? 0n, new Map([...entryLogs].map(([id, log]) => [id, log.points])),
+        new Map((rounds ?? []).filter((r) => r.window === "15m").map((r) => [r.marketId, paperConsensus(lastThree.get(r.marketId) ?? null, reference, entryFlow, now)])));
       opened += Math.max(0, tick.plays.length - before);
       const drop = new Set<string>();
       for (const s of tick.saves) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paperAutoTick, paperPriorCrosses } from "./predict-paper-auto";
+import { paperAutoTick as rawTick, paperPriorCrosses } from "./predict-paper-auto";
 import { paperAutoTick as publishedTick } from "./predict-paper-auto-v19";
 import { paperOpen, type PaperPlay } from "./predict-paper";
 import type { LiveRound } from "./predict";
@@ -59,3 +59,11 @@ describe("filtros automáticos sin pausa por pérdidas", () => {
     expect(next.plays[0]?.done).toBeUndefined();
   });
 });
+// Other rules are tested with a valid consensus fixture, never with absent evidence.
+function paperAutoTick(...args: Parameters<typeof rawTick>) {
+  args[6] ??= new Map((args[1] ?? []).map((r) => {
+    const side = (r.upPrice ?? 1) < (r.downPrice ?? 1) ? "up" as const : "down" as const;
+    return [r.marketId, { last3: side, flow: side, trend60: null }];
+  }));
+  return rawTick(...args);
+}
