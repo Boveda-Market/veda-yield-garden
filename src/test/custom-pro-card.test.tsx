@@ -28,6 +28,24 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 describe("posiciones propias visibles", () => {
+  it("abre el área dedicada con dirección y métricas, conservando ajustes accesibles", async () => {
+    const protection = { ...newProtection("100000000", "SOL"), valueRaw: "160000000", peakRaw: "160000000", trailingFloorRaw: "148000000", checkedAt: 1000 };
+    const rows = [{ ...row, protection }];
+    mocks.read.mockResolvedValue(rows);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(["custom-positions", wallet], rows);
+    render(<QueryClientProvider client={client}><CustomPositions wallet={wallet} panel /></QueryClientProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Mis posiciones en Meteora" }));
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByLabelText("Dirección de la posición COIN / SOL")).toHaveValue(wallet);
+    expect(screen.getByText("0.160000000 SOL")).toBeVisible();
+    expect(screen.getByText("0.148000000 SOL")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Autocompound" }).closest("details")).not.toHaveAttribute("open");
+    fireEvent.click(screen.getByText("Ajustes del piloto y salida"));
+    expect(screen.getByRole("button", { name: "Autocompound" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Guardar Take Profit" })).toBeVisible();
+  });
+
   it("oculta las cerradas del caché y conserva las abiertas, en salida y bloqueadas", async () => {
     const protection = newProtection("100000000", "SOL");
     const rows = [

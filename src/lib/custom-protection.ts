@@ -10,7 +10,10 @@ export type CustomProtection = {
   /** Last pool price seen by the watch, in pair money per whole coin (display and take-profit only). */
   price?: number;
   takeProfit?: CustomTakeProfit | null;
-  exitReason?: "take-profit";
+  exitReason?: "take-profit" | "trailing-floor";
+  /** High-water total (position + confirmed harvests) and protected amount; legacy fixed floors are ignored. */
+  peakRaw?: string;
+  trailingFloorRaw?: string | null;
 };
 /** Owner-set price goal: `target` and `base` are pool prices in pair money per whole coin; `pct` is kept for display. */
 export type CustomTakeProfit = { target: number; base: number; pct: number | null; hitAt: number | null };
@@ -31,7 +34,7 @@ export function protectionDisplay(raw: string, quote: CustomQuote) {
 }
 export function newProtection(initialRaw: string, quote: CustomQuote): CustomProtection {
   if (!/^\d+$/.test(initialRaw) || BigInt(initialRaw) <= 0n) throw new Error("Capital no válido");
-  return { enabled: true, quote, initialRaw, earnedRaw: "0", floorBps: -2000, status: "watching", breachAt: null, checkedAt: null, valueRaw: null, creditedSignature: null, alerted: false };
+  return { enabled: true, quote, initialRaw, earnedRaw: "0", floorBps: -2000, peakRaw: initialRaw, trailingFloorRaw: null, status: "watching", breachAt: null, checkedAt: null, valueRaw: null, creditedSignature: null, alerted: false };
 }
 
 /** Two valid observations, no future samples and no automatic reopening after a stop. */
@@ -45,8 +48,18 @@ export function observeProtection(p: CustomProtection, valueRaw: string, now: nu
   const tp = p.takeProfit ?? null;
   const hitAt = tp && seen !== null && seen >= tp.target ? (continuous ? tp.hitAt ?? now : now) : null;
   const take = hitAt !== null && now - hitAt >= PROTECTION_CONFIRM_MS;
-  // Legacy floor fields remain readable for receipts, but never trigger new exits.
-  return { state: { ...p, breachAt: null, checkedAt: now, valueRaw, ...(seen !== null ? { price: seen } : {}), ...(tp ? { takeProfit: { ...tp, hitAt } } : {}), ...(take ? { exitReason: "take-profit" as const } : {}), status: take ? "exiting" : "watching" }, exit: take };
+  const initial = BigInt(p.initialRaw), total = BigInt(valueRaw) + BigInt(p.earnedRaw);
+  const previousPeak = BigInt(p.peakRaw ?? p.initialRaw);
+  const peak = total > previousPeak ? total : previousPeak;
+  // No initial stop: arm at +60%, keep 80% of peak profit, never lower an armed floor.
+  const previousFloor = p.trailingFloorRaw != null ? BigInt(p.trailingFloorRaw) : null;
+  const candidate = peak * 100n >= initial * 160n ? initial + (peak - initial) * 80n / 100n : null;
+  const floor = previousFloor !== null && (candidate === null || previousFloor > candidate) ? previousFloor : candidate;
+  const breachAt = floor !== null && total <= floor ? (continuous && previousFloor !== null ? p.breachAt ?? now : now) : null;
+  const trail = breachAt !== null && now - breachAt >= PROTECTION_CONFIRM_MS;
+  const exit = take || trail;
+  const reason = take && (!trail || hitAt! <= breachAt!) ? "take-profit" as const : "trailing-floor" as const;
+  return { state: { ...p, peakRaw: peak.toString(), trailingFloorRaw: floor?.toString() ?? null, breachAt, checkedAt: now, valueRaw, ...(seen !== null ? { price: seen } : {}), ...(tp ? { takeProfit: { ...tp, hitAt } } : {}), ...(exit ? { exitReason: reason } : {}), status: exit ? "exiting" : "watching" }, exit };
 }
 
 /** Goal from an exact price or a % rise over the current pool price; it must sit above the current price. */

@@ -8,43 +8,52 @@ import { WSOL_MINT } from "@/lib/custom-positions";
 import type { PositionPilot } from "@/lib/autopilot-receipt.server";
 
 describe("Protección del dueño", () => {
-  it("fija el piso inicial en −20% y exige dos observaciones separadas", () => {
-    const p = newProtection("1000000000", "SOL");
-    const first = observeProtection(p, "800000000", 1000);
-    expect(first.state.floorBps).toBe(-2000); expect(first.exit).toBe(false);
-    expect(observeProtection(first.state, "799000000", 121000).exit).toBe(true);
+  it("no vende por pérdidas antes de alcanzar +60%, incluso con un piso legado", () => {
+    const p = { ...newProtection("100", "SOL"), floorBps: 2000 as const, breachAt: 1 };
+    const first = observeProtection(p, "20", 1000);
+    expect(first.state.trailingFloorRaw).toBeNull(); expect(first.state.breachAt).toBeNull();
+    expect(observeProtection(first.state, "10", 121000).exit).toBe(false);
+    expect(observeProtection(newProtection("100", "SOL"), "159", 1000).state.trailingFloorRaw).toBeNull();
   });
-  it("al llegar a +20% sube a 0% y nunca vuelve a −20%", () => {
-    const raised = observeProtection(newProtection("100", "USDC"), "120", 1000).state;
-    expect(raised.floorBps).toBe(0);
-    expect(observeProtection(raised, "110", 121000).state.floorBps).toBe(0);
-    const first = observeProtection(raised, "100", 121000);
-    expect(first.exit).toBe(false); expect(observeProtection(first.state, "99", 241000).exit).toBe(true);
+  it("activa en +60% y protege +48%; luego +80% y +120% sin bajar", () => {
+    let p = observeProtection(newProtection("100", "USDC"), "160", 1000).state;
+    expect(p.trailingFloorRaw).toBe("148");
+    p = observeProtection(p, "200", 121000).state;
+    expect(p.trailingFloorRaw).toBe("180");
+    p = observeProtection(p, "250", 241000).state;
+    expect(p.trailingFloorRaw).toBe("220"); expect(p.peakRaw).toBe("250");
+    expect(observeProtection(p, "230", 361000).state.trailingFloorRaw).toBe("220");
   });
-  it("al llegar a +40% sube a +20% incluso si no pasó por +20%", () => {
-    const raised = observeProtection(newProtection("100", "USDC"), "140", 1000).state;
-    expect(raised.floorBps).toBe(2000);
-    const first = observeProtection(raised, "120", 121000);
-    expect(first.state.floorBps).toBe(2000); expect(first.exit).toBe(false);
-    expect(observeProtection(first.state, "119", 241000).exit).toBe(true);
+  it("cuenta cosechas confirmadas desde la activación sin duplicarlas en el piso", () => {
+    const p = creditProtection(newProtection("100", "SOL"), "receipt", "60", 61n);
+    const armed = observeProtection(p, "100", 1000).state;
+    expect(armed.trailingFloorRaw).toBe("148");
+    expect(observeProtection(armed, "89", 121000).state.breachAt).toBeNull();
+    const first = observeProtection(armed, "88", 121000);
+    expect(first.exit).toBe(false);
+    expect(observeProtection(first.state, "87", 241000).exit).toBe(true);
   });
-  it("cuenta cosechas confirmadas desde la activación en la moneda del par", () => {
-    const p = creditProtection(newProtection("100", "SOL"), "receipt", "40", 41n);
-    expect(observeProtection(p, "100", 1000).state.floorBps).toBe(2000);
-    expect(observeProtection(p, "81", 121000).exit).toBe(false);
-  });
-  it("una recuperación borra la primera caída y una lectura tardía no es consecutiva", () => {
-    const first = observeProtection(newProtection("100", "USDC"), "70", 1000).state;
-    const recovered = observeProtection(first, "90", 121000).state;
+  it("exige dos revisiones bajo el piso y reinicia si se recupera o hay un hueco", () => {
+    const armed = observeProtection(newProtection("100", "USDC"), "160", 1000).state;
+    const first = observeProtection(armed, "147", 121000).state;
+    expect(observeProtection(first, "146", 241000).state.exitReason).toBe("trailing-floor");
+    const recovered = observeProtection(first, "150", 241000).state;
     expect(recovered.breachAt).toBeNull();
-    expect(observeProtection(recovered, "70", 241000).exit).toBe(false);
-    expect(observeProtection(first, "70", 400000).exit).toBe(false);
+    expect(observeProtection(recovered, "147", 361000).exit).toBe(false);
+    expect(observeProtection(first, "147", 500000).exit).toBe(false);
   });
   it("una salida disparada no se cancela ni reabre al recuperarse el precio", () => {
-    const first = observeProtection(newProtection("100", "USDC"), "70", 1000).state;
-    const triggered = observeProtection(first, "70", 121000).state;
-    expect(observeProtection(triggered, "150", 241000).exit).toBe(true);
-    expect(observeProtection({ ...triggered, status: "closed" }, "150", 241000).exit).toBe(false);
+    const armed = observeProtection(newProtection("100", "USDC"), "160", 1000).state;
+    const first = observeProtection(armed, "147", 121000).state;
+    const triggered = observeProtection(first, "147", 241000).state;
+    expect(observeProtection(triggered, "250", 361000).exit).toBe(true);
+    expect(observeProtection({ ...triggered, status: "closed" }, "250", 361000).exit).toBe(false);
+  });
+  it("calcula con enteros grandes y nunca usa porcentajes redondeados para activar", () => {
+    const initial = 1000000000000000000n;
+    const p = newProtection(initial.toString(), "USDC");
+    expect(observeProtection(p, (initial * 160n / 100n - 1n).toString(), 1000).state.trailingFloorRaw).toBeNull();
+    expect(observeProtection(p, (initial * 160n / 100n).toString(), 1000).state.trailingFloorRaw).toBe("1480000000000000000");
   });
   it("no duplica cosechas ni acredita una cantidad mayor que la recibida", () => {
     const p = newProtection("100", "SOL"), paid = creditProtection(p, "s", "10", 10n);
@@ -98,10 +107,14 @@ describe("Take Profit por precio del dueño", () => {
     const rich = observeProtection(armed, "300", 1000, 1.2).state;
     expect(observeProtection(rich, "300", 121000, 1.2).exit).toBe(false);
   });
-  it("el piso sigue cerrando por caída aunque haya meta y no lo atribuye al Take Profit", () => {
-    const first = observeProtection(armed, "70", 1000, 0.5).state;
-    const out = observeProtection(first, "70", 121000, 0.5);
-    expect(out.exit).toBe(true); expect(out.state.exitReason).toBeUndefined();
+  it("el piso y el Take Profit conviven y cierra el primero confirmado", () => {
+    const raised = observeProtection(armed, "160", 1000, 1.2).state;
+    const first = observeProtection(raised, "147", 121000, 1.2).state;
+    const out = observeProtection(first, "146", 241000, 1.6);
+    expect(out.exit).toBe(true); expect(out.state.exitReason).toBe("trailing-floor");
+    const takeFirst = observeProtection(raised, "160", 121000, 1.6).state;
+    const took = observeProtection(takeFirst, "147", 241000, 1.6);
+    expect(took.exit).toBe(true); expect(took.state.exitReason).toBe("take-profit");
   });
   it("muestra precios diminutos sin notación exponencial", () => {
     expect(priceText(0.0000123456)).toBe("0.00001235");

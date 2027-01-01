@@ -1,7 +1,7 @@
-## Posiciones propias: sin stop loss y vista compacta
-- [ ] Eliminar disparadores por pérdida sin cancelar recibos o salidas ya iniciadas; Take Profit independiente.
-- [ ] Área dedicada en Billetera con métricas, dirección y ajustes compactos.
-- [ ] Pruebas de reglas y revisión visual móvil/escritorio.
+## Posiciones propias: piso móvil y área compacta
+- [x] Sin stop inicial; piso desde +60% que conserva 80% de ganancia máxima (valor + cosechas), junto a Take Profit por precio; salidas y recibos conservados.
+- [x] Área dedicada en Billetera, con métricas de última revisión, dirección completa y ajustes desplegables.
+- [x] 73 pruebas dirigidas aprobadas; compilación correcta y revisión sin hallazgos críticos/altos. Panel ES/EN comprobado con datos de ejemplo en celular/escritorio, sin desbordes y métricas iniciales visibles. Sesión privada y salidas reales no ejercitadas.
 - [ ] Activación publicada: espera publicación por el dueño.
 
 ## Precio exacto en 5 min y techo de reentrada

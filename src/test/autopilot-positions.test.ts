@@ -8,6 +8,7 @@ import type { PositionPilot } from "@/lib/autopilot-receipt.server";
 import type { MonitorRow } from "@/lib/status-monitor";
 
 import { newProtection } from "@/lib/custom-protection";
+import { CUSTOM_PRO_POLICY_ID } from "@/lib/custom-pro";
 const OWNER = "8Jp2KwLmcEuu3iNbWHpr77mHY6fnFHTJuWAwa6nG5P91";
 const mocks = vi.hoisted(() => ({ custom: vi.fn(), customQuote: vi.fn(), value: vi.fn(), receipt: vi.fn(), read: vi.fn(), quote: vi.fn(), sign: vi.fn(), sweep: vi.fn(), credits: vi.fn() }));
 vi.mock("@/lib/custom-positions.server", () => ({ readCustomPositions: mocks.custom, simulateCustomRebalance: mocks.customQuote }));
@@ -263,7 +264,7 @@ describe("Owner protection before recentring", () => {
     const h = harness(false, true);
     mocks.read.mockResolvedValue([]);
     mocks.custom.mockResolvedValue([{ position: "self", pool: PublicKey.default.toBase58(), program, quote: "SOL", pair: "COIN / SOL", outOfRange: false, paused: false }]);
-    h.states.set("self", { ...pilot("self"), wallet: OWNER, vault_id: "custom", protection: newProtection("100", "SOL") });
+    h.states.set("self", { ...pilot("self"), wallet: OWNER, vault_id: "custom", protection: { ...newProtection("100", "SOL"), peakRaw: "160", trailingFloorRaw: "148" } });
     const tx = new VersionedTransaction(new TransactionMessage({ payerKey: new PublicKey(OWNER), recentBlockhash: PublicKey.default.toBase58(), instructions: [new TransactionInstruction({ programId: new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"), keys: [], data: Buffer.from("test") })] }).compileToV0Message());
     mocks.customQuote.mockResolvedValue({ success: true, message: "verified", exitRaw: "69", quoteSymbol: "SOL", prepared: { transaction: Buffer.from(tx.serialize()).toString("base64"), wallet: OWNER, position: "self", expiresAt: start + 1000000, lastValidBlockHeight: 1000 } });
     mocks.sign.mockImplementation(async (_id, rpc) => {
@@ -287,6 +288,23 @@ describe("Owner protection before recentring", () => {
     expect(h.states.get("self")?.protection?.status).toBe("closed");
     expect(h.send).toHaveBeenCalledOnce();
     expect(await pass(start + 240000)).toBe(0); expect(h.send).toHaveBeenCalledOnce();
+  });
+  it("does not exit a loss before the high-profit floor arms", async () => {
+    const { h, pass } = own();
+    h.states.get("self")!.protection = newProtection("100", "SOL");
+    await pass(start); await pass(start + 120000);
+    expect(mocks.customQuote).not.toHaveBeenCalled(); expect(h.send).not.toHaveBeenCalled();
+    expect(h.states.get("self")?.protection?.status).toBe("watching");
+  });
+  it("price Take Profit still exits before a trailing floor has armed", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ address: OWNER, additional_signers: [{ signer_id: AUTOPILOT_SIGNER_ID, override_policy_ids: [CUSTOM_PRO_POLICY_ID] }] }) }));
+    const { h, pass } = own("dlmm-pro");
+    h.states.get("self")!.protection = { ...newProtection("100", "SOL"), takeProfit: { target: 1.5, base: 1, pct: 50, hitAt: null } };
+    mocks.value.mockResolvedValue({ raw: "100", quote: "SOL", price: 1.6 });
+    await pass(start); await pass(start + 120000);
+    expect(h.states.get("self")?.protection?.exitReason).toBe("take-profit");
+    expect(h.states.get("self")?.protection?.status).toBe("closed");
+    expect(mocks.customQuote.mock.calls[0]?.[2]).toMatchObject({ mode: "exit", maxImpactPct: 5 });
   });
   it("an unverified valuation permits neither an exit nor a rebalance", async () => {
     const { h, pass } = own();

@@ -360,12 +360,12 @@ export function WalletPanel() {
     {vaultPositions.length > 0 && <Dialog open={posOpen} onOpenChange={setPosOpen}><DialogTrigger asChild><button type="button" className="flex w-full items-center justify-between gap-2 rounded-2xl border border-border bg-card p-4 text-left"><span className="font-display text-base font-semibold">{t("Posiciones abiertas")} · {vaultPositions.length}</span><ChevronDown size={18} className="shrink-0 text-muted-foreground" aria-hidden /></button></DialogTrigger>
       <ActionSheetContent closeLabel={t("Cerrar")}><DialogHeader><DialogTitle>{t("Posiciones abiertas")}</DialogTitle></DialogHeader><div className="max-h-[75vh] overflow-y-auto px-4 pb-6"><WalletPositions wallet={address} bare /></div></ActionSheetContent></Dialog>}
 
+    {isCustomAutopilotWallet(address) && <CustomPositions wallet={address} panel />}
     <ActivityView trial={false} wallet={address} rows={NO_ROWS} heading="Actividad de mi billetera" level={2} collapsed />
 
     <details id="wallet-advanced" className="group rounded-2xl border border-border bg-card p-5">
       <summary className="flex cursor-pointer list-none items-center justify-between font-display text-lg"><span className="flex items-center gap-2"><ShieldAlert size={18} />{t("Avanzado")}</span><ChevronDown size={18} className="transition-transform group-open:rotate-180" /></summary>
       <div className="mt-3"><AdvancedAutopilot /></div>
-      {isCustomAutopilotWallet(address) && <div className="mt-3"><CustomPositions wallet={address} /></div>}
       {session.switchWallet && <div className="mt-4"><h4 className="flex items-center gap-2 font-medium"><RefreshCw size={16} />{lang === "en" ? "Use a different wallet" : "Usar otra billetera"}</h4>
         <p className="mt-2 text-sm text-muted-foreground">{lang === "en" ? "This session belongs to the wallet you signed in with. To use another one, sign out here and choose it when you come back in." : "Esta sesión pertenece a la billetera con la que entraste. Para usar otra, cierra sesión aquí y elígela al volver a entrar."}</p>
         <Button className="mt-3" variant="outline" onClick={() => void session.switchWallet?.().catch(fail)}>{lang === "en" ? "Sign out and switch wallet" : "Cerrar sesión y cambiar billetera"}</Button></div>}

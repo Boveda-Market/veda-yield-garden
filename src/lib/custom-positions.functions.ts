@@ -169,7 +169,7 @@ export const setCustomTakeProfit = createServerFn({ method: "POST" })
       const previous = read.data?.protection as import("./custom-protection").CustomProtection | null | undefined;
       if (previous && previous.status !== "watching") throw new Error("Esta posición ya inició una salida; espera su comprobante.");
       if (!previous && data.pct === undefined && data.price === undefined) return list;
-      let protection = previous ? { ...previous, takeProfit: null, breachAt: null } : null;
+      let protection: import("./custom-protection").CustomProtection | null = previous ? { ...previous, takeProfit: null } : null;
       if (data.pct !== undefined || data.price !== undefined) {
         const { customProtectionValue } = await import("./custom-protection.server");
         const { takeProfitTarget } = await import("./custom-protection");
@@ -179,7 +179,7 @@ export const setCustomTakeProfit = createServerFn({ method: "POST" })
         if (value.price === null || (previous && value.quote !== previous.quote)) throw new Error("No se pudo leer el precio del pool. Inténtalo de nuevo.");
         const target = takeProfitTarget(value.price, { pct: data.pct, price: data.price });
         if (target === null) throw new Error("La meta debe ser mayor que el precio actual.");
-        protection = { ...(previous ?? newProtection(value.raw, value.quote)), enabled: true, breachAt: null, pool: p.pool, program: p.program, pair: p.pair, price: value.price, takeProfit: { target, base: value.price, pct: data.pct ?? null, hitAt: null } };
+        protection = { ...(previous ?? newProtection(value.raw, value.quote)), enabled: true, pool: p.pool, program: p.program, pair: p.pair, price: value.price, takeProfit: { target, base: value.price, pct: data.pct ?? null, hitAt: null } };
       }
       const owns = await ctx.db.from("autopilot_enrollments").select("wallet").eq("wallet", data.wallet).eq("run_token", token).gt("run_lock_until", new Date().toISOString()).maybeSingle();
       if (owns.error || !owns.data) throw new Error("La revisión tardó demasiado. Inténtalo de nuevo.");
