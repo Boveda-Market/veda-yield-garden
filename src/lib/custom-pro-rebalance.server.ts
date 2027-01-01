@@ -4,7 +4,7 @@ import { AccountLayout, TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID, getAssociatedTo
 import { address, createNoopSigner, createSolanaRpc, type Instruction } from "@solana/kit";
 import { loadDlmmProSdk } from "./dlmm-pro-sdk.server";
 import { readProPositions } from "./custom-pro.server";
-import { CUSTOM_PRO_PROGRAMS, CUSTOM_PRO_MAX_RANGES, proRanges, proScaledLiquidities, proShapeSwap, proSlotsMatch, proInRange, proImpactAllowed, proExitImpactAllowed } from "./custom-pro";
+import { CUSTOM_PRO_PROGRAMS, CUSTOM_PRO_MAX_RANGES, proRanges, proWeightShape, proWeightMultiplier, proShapeSwap, proSlotsMatch, proInRange, proImpactAllowed, proExitImpactAllowed } from "./custom-pro";
 import { DLMM_PRO_PROGRAM, isCustomAutopilotWallet, WSOL_MINT, customUsd, customRebalancePlan, customCompoundedUsd, customHarvestAfterFeeQuote, customHarvestAmount, customHarvestDeposit, customHarvested, CUSTOM_STEP_HARVEST_MIN, type CustomFeeMode } from "./custom-positions";
 import { stripNativeWrap, solUsd } from "./custom-positions.server";
 import { compactDepositInstructions, dropExistingAtaCreates } from "./compact-deposit";
@@ -80,10 +80,15 @@ export async function simulateProRebalance(connection: Connection, input: { wall
       return dropExistingAtaCreates(compactDepositInstructions(out), existing);
     };
     const block = await connection.getLatestBlockhash();
-    const build = (ixs: TransactionInstruction[], units: number, priority: number) => new VersionedTransaction(new TransactionMessage({ payerKey: owner, recentBlockhash: block.blockhash, instructions: compactDepositInstructions([...computeBudgetIxs(units, priority), ...ixs]) }).compileToV0Message());
+    const build = (ixs: TransactionInstruction[], units: number, priority: number, lean = false) => new VersionedTransaction(new TransactionMessage({ payerKey: owner, recentBlockhash: block.blockhash, instructions: compactDepositInstructions([...(lean ? [ComputeBudgetProgram.setComputeUnitPrice({ microLamports: priority })] : computeBudgetIxs(units, priority)), ...ixs]) }).compileToV0Message());
+    // A few bytes over the packet: drop the explicit unit limit and let the network default apply; the simulation still proves it is enough.
+    const defaultUnits = (ixs: TransactionInstruction[]) => Math.min(MAX_COMPUTE_UNITS, 200_000 * ixs.length);
+    // An oversized message cannot even be encoded: report it as too large, never as a crash.
+    const size = (tx: VersionedTransaction) => { try { return tx.serialize().length; } catch { return 9999; } };
     const simulate = async (ixs: TransactionInstruction[], units = MAX_COMPUTE_UNITS, priority = PRIORITY_MICRO_LAMPORTS) => {
-      const tx = build(ixs, units, priority);
-      if (tx.serialize().length > 1232 || tx.message.addressTableLookups.length || tx.message.header.numRequiredSignatures !== 1 || !onlyAllowedPrograms(ixs.map(ix => ix.programId.toBase58()), CUSTOM_PRO_PROGRAMS)) throw new Error(`Operación Pro fuera de los límites (${tx.serialize().length} bytes, ${tx.message.header.numRequiredSignatures} firmas)`);
+      let tx = build(ixs, units, priority);
+      if (size(tx) > 1232) { units = defaultUnits(ixs); tx = build(ixs, units, priority, true); }
+      if (size(tx) > 1232 || tx.message.addressTableLookups.length || tx.message.header.numRequiredSignatures !== 1 || !onlyAllowedPrograms(ixs.map(ix => ix.programId.toBase58()), CUSTOM_PRO_PROGRAMS)) throw new Error(`Operación Pro fuera de los límites (${size(tx)} bytes, ${tx.message.header.numRequiredSignatures} firmas)`);
       const fee = await networkFeeOf(connection, tx.message, units, priority);
       const r = await connection.simulateTransaction(tx, { sigVerify: false, replaceRecentBlockhash: true, accounts: { encoding: "base64", addresses: addresses.map(a => a.toBase58()) } });
       if (r.value.err || !r.value.accounts || r.value.accounts.length !== addresses.length) throw new Error(`Simulación Pro rechazada: ${JSON.stringify(r.value.err)} ${(r.value.logs ?? []).slice(-6).join(" | ")}`);
@@ -110,42 +115,87 @@ export async function simulateProRebalance(connection: Connection, input: { wall
     // A fee harvest leaves liquidity untouched: it only claims and sells the token-side fees.
     let plan = mode === "exit" ? { feeX: 0n, feeY: 0n, swapForY: true, amountIn: x } : mode === "harvest" ? { feeX, feeY, swapForY: true, amountIn: 0n } : customRebalancePlan(x, y, feeX, feeY, price, feeMode);
     if (!plan) return fail("No se pudo calcular la cosecha de comisiones Pro.");
-    const weights = positions.map(s => s.unlockedLiquidity);
-    const shapeAmounts = ranges.map((r, i) => sdk.getAmountsFromLiquidity({ ...r, tickCurrentId: pool.tickCurrentId, currentSqrtPrice: pool.sqrtPrice, liquidity: weights[i] ?? 0n }));
+    const multi = positions.length > 1;
+    // Several ranges are re-added as `unit * weight`: the program's compact form, so the whole recentre fits one packet.
+    const shape = proWeightShape(positions.map(s => s.unlockedLiquidity));
+    if (!shape) return fail("No se pudo leer la distribución de la posición Pro.");
+    const amountsAt = (tickCurrentId: number, currentSqrtPrice: bigint) => ranges.map((r, i) => sdk.getAmountsFromLiquidity({ ...r, tickCurrentId, currentSqrtPrice, liquidity: BigInt(shape.weights[i] ?? 0) * shape.unit }));
+    let shapeAmounts = amountsAt(pool.tickCurrentId, pool.sqrtPrice);
     const priceNumerator = pool.sqrtPrice * pool.sqrtPrice, priceDenominator = 1n << 128n;
+    // The capital balance starts at the pool price and is refined with the quoted execution price.
+    let tradeNumerator = priceNumerator, tradeDenominator = priceDenominator;
     const shapePlan = (p: NonNullable<typeof plan>) => {
-      const capitalSwap = proShapeSwap(x - p.feeX, y - p.feeY, shapeAmounts, priceNumerator, priceDenominator);
+      const capitalSwap = proShapeSwap(x - p.feeX, y - p.feeY, shapeAmounts, tradeNumerator, tradeDenominator);
       return capitalSwap ? { ...p, ...capitalSwap } : null;
     };
-    if (mode === "rebalance" && positions.length > 1) {
+    if (mode === "rebalance" && multi) {
       plan = shapePlan(plan);
       if (!plan) return fail("No se pudo equilibrar el capital para sus rangos Pro.");
     }
     const maxBps = Math.min(mode === "exit" ? 500 : 150, Math.floor((options.maxImpactPct ?? 1.5) * 100));
     const impactAllowed = mode === "exit" ? proExitImpactAllowed : proImpactAllowed;
     const buildSwap = async (swapForY: boolean, amountIn: bigint, feeOnly = false) => {
-      if (amountIn <= 0n) return { instructions: [] as Instruction[], min: 0n };
+      if (amountIn <= 0n) return { instructions: [] as Instruction[], min: 0n, after: null };
       stage = "Cotización Pro";
       const q = await client.pool.quoteExactIn({ pool: poolAddress, inputAmount: amountIn, swapForY, swapper: address(input.wallet), maxTickArrays: 4 });
       if (q.quote.amountLeft !== 0n || !impactAllowed(pool.sqrtPrice, q.quote.nextSqrtPrice, maxBps)) return fail(mode === "exit" ? "La salida supera el límite de impacto del 5%; no se firmará." : "El cambio movería más de 1.5% el precio; el piloto esperará.");
       const min = q.quote.transferFeeExcludedOutAmount * 99n / 100n;
-      if (min <= 0n) return feeOnly ? { instructions: [] as Instruction[], min: 0n } : fail("No hay liquidez suficiente para recentrar la posición Pro.");
+      if (min <= 0n) return feeOnly ? { instructions: [] as Instruction[], min: 0n, after: null } : fail("No hay liquidez suficiente para recentrar la posición Pro.");
       const built = await client.pool.swap({ ...ac, user: signer, swapForY, tickArrays: q.tickArrays, tickArrayBitmapExtension: q.tickArrayBitmapExtension, parameters: { inputAmount: amountIn, minimumOutputAmount: min } });
-      return { instructions: built.instructions, min };
+      return { instructions: built.instructions, min, after: { sqrtPrice: q.quote.nextSqrtPrice, tickId: q.quote.nextTickId, out: q.quote.transferFeeExcludedOutAmount } };
     };
+    let feeSwap: { instructions: Instruction[]; min: bigint }, capitalSwap: { instructions: Instruction[]; min: bigint };
+    // Opposite directions: token fees stay in the range as capital and their exact pool-price value is harvested from the money side instead.
+    const internal = mode === "rebalance" && multi && plan.feeX > 0n && !plan.swapForY ? plan.feeX * priceNumerator / priceDenominator : 0n;
+    const netted = internal > 0n && y - plan.feeY >= internal ? proShapeSwap(x, y - plan.feeY - internal, shapeAmounts, priceNumerator, priceDenominator) : null;
+    if (netted) plan = { feeX: 0n, feeY: plan.feeY + internal, ...netted };
+    if (mode === "rebalance" && multi && (plan.feeX === 0n || plan.swapForY)) {
+      // One net in-pool swap: token fees and capital travel together and the guaranteed minimum is shared pro rata.
+      // The deposit happens at the price the swap leaves behind, so the split is re-quoted against that price.
+      let total = 0n, net: { instructions: Instruction[]; min: bigint } | null = null;
+      for (let pass = 0; pass < 4; pass++) {
+        const amount: bigint = plan.feeX + plan.amountIn;
+        const quoted = await buildSwap(plan.swapForY, amount, plan.amountIn === 0n);
+        if ("success" in quoted) return quoted;
+        total = amount; net = quoted;
+        if (plan.feeX > 0n && quoted.min * plan.feeX / amount === 0n) {
+          // A fee share rounded to zero cannot be harvested: fold that dust into capital.
+          const folded = customHarvestAfterFeeQuote(plan, x, y, price, 0n);
+          plan = folded && shapePlan(folded);
+          if (!plan) return fail("No se pudo equilibrar el capital Pro tras cotizar las comisiones.");
+          net = null;
+          continue;
+        }
+        if (!quoted.after || quoted.after.out <= 0n) break;
+        shapeAmounts = amountsAt(quoted.after.tickId, quoted.after.sqrtPrice);
+        if (pass >= 2) break;
+        [tradeNumerator, tradeDenominator] = plan.swapForY ? [quoted.after.out, amount] : [amount, quoted.after.out];
+        const refined = shapePlan(plan);
+        if (!refined || refined.swapForY !== plan.swapForY || refined.amountIn === plan.amountIn) break;
+        plan = refined;
+        net = null;
+      }
+      if (!net) return fail("No se pudo estabilizar el intercambio del recentrado Pro; se reintentará.");
+      const feeMin = plan.feeX > 0n && total > 0n ? net.min * plan.feeX / total : 0n;
+      feeSwap = { instructions: [], min: feeMin };
+      capitalSwap = { instructions: net.instructions, min: net.min - feeMin };
+    } else {
     // Token fees are sold even when the capital swap goes in the opposite direction.
-    const feeSwap = await buildSwap(true, mode === "exit" ? 0n : plan.feeX, true);
-    if ("success" in feeSwap) return feeSwap;
+    const sold = await buildSwap(true, mode === "exit" ? 0n : plan.feeX, true);
+    if ("success" in sold) return sold;
+    feeSwap = sold;
     if (mode === "rebalance") {
       plan = customHarvestAfterFeeQuote(plan, x, y, price, feeSwap.min);
       if (!plan) return fail("No se pudo calcular el capital Pro tras la cotización de comisiones.");
-      if (positions.length > 1) {
+      if (multi) {
         plan = shapePlan(plan);
         if (!plan) return fail("No se pudo equilibrar el capital Pro tras cotizar las comisiones.");
       }
     }
-    const capitalSwap = await buildSwap(plan.swapForY, plan.amountIn);
-    if ("success" in capitalSwap) return capitalSwap;
+    const traded = await buildSwap(plan.swapForY, plan.amountIn);
+    if ("success" in traded) return traded;
+    capitalSwap = traded;
+    }
     const swap = [...feeSwap.instructions, ...capitalSwap.instructions];
     const harvest = mode === "exit" ? 0n : customHarvestAmount(plan, feeSwap.min);
     if (mode === "harvest" && harvest < CUSTOM_STEP_HARVEST_MIN[quote]) return small;
@@ -161,17 +211,17 @@ export async function simulateProRebalance(connection: Connection, input: { wall
     const expand = await client.position.expandPosition({ pool: poolAddress, nftMint: pa.nftMint, owner: ac.owner, signer, payer: signer, tickRanges: ranges });
     const remove = await client.position.removePosition({ pool: poolAddress, nftMint: pa.nftMint, owner: ac.owner, signer, rentReceiver: ac.owner, nftAccount: ac.nftAccount, tickRanges: oldRange, parameters: { bitmap, expectedLayoutVersion: pa.layoutVersion + 1 } });
     let deposit: { instructions: Instruction[] };
-    if (positions.length === 1) {
+    if (!multi) {
       minLiquidity = sdk.getLiquidityFromAmounts({ maxTokenX: dx, maxTokenY: dy, tickLowerId: range.tickLowerId, tickUpperId: range.tickUpperId, tickCurrentId: pool.tickCurrentId, currentSqrtPrice: pool.sqrtPrice }) * 98n / 100n;
       if (minLiquidity <= 0n) return fail("La posición es demasiado pequeña para recentrarla.");
       expectedLiquidities = [minLiquidity];
       deposit = await client.position.addLiquidityImbalance({ ...ac, tickRanges: ranges, parameters: { index: 0, maxAmountX: dx || null, maxAmountY: dy || null, expectedLayoutVersion: pa.layoutVersion + 2, slippage: { sqrtPriceSlippage: null, minLiquidity } } });
     } else {
-      const scaled = proScaledLiquidities(weights, shapeAmounts, dx, dy);
-      if (!scaled) return fail("La posición es demasiado pequeña para conservar sus rangos.");
-      expectedLiquidities = scaled;
-      const indexes = scaled.flatMap((l, i) => l > 0n ? [i] : []);
-      deposit = await client.position.addLiquidity({ ...ac, tickRanges: ranges.filter((_, i) => (scaled[i] ?? 0n) > 0n), parameters: { bitmap: sdk.liquidityBitmap(indexes), liquidities: scaled.filter(l => l > 0n), maxAmountX: dx, maxAmountY: dy, expectedLayoutVersion: pa.layoutVersion + 2 } });
+      const multiplier = proWeightMultiplier(shape.unit, shapeAmounts, dx, dy);
+      if (!multiplier) return fail("La posición es demasiado pequeña para conservar sus rangos.");
+      expectedLiquidities = shape.weights.map(w => BigInt(w) * multiplier);
+      const indexes = shape.weights.flatMap((w, i) => w > 0 ? [i] : []);
+      deposit = await client.position.addLiquidityByWeight({ ...ac, tickRanges: ranges.filter((_, i) => (shape.weights[i] ?? 0) > 0), parameters: { bitmap: sdk.liquidityBitmap(indexes), multiplier, liquidities: Uint8Array.from(shape.weights.filter(w => w > 0)), maxAmountX: dx, maxAmountY: dy, expectedLayoutVersion: pa.layoutVersion + 2 } });
     }
     // Expansion precedes the swap and deposit, preserving the v1 recentre order.
     add = [...expand.instructions, ...remove.instructions, ...swap, ...deposit.instructions];
@@ -183,7 +233,8 @@ export async function simulateProRebalance(connection: Connection, input: { wall
     }
     stage = "Simulación final Pro";
     const sized = await simulate(core);
-    const units = computeLimit(sized.units);
+    const tight = computeLimit(sized.units);
+    const units = size(build(core, tight, PRIORITY_MICRO_LAMPORTS)) > 1232 ? defaultUnits(core) : tight;
     const priority = options.adaptivePriority ? await recentAutopilotPriority(connection, units, [position, new PublicKey(input.pool)]) : PRIORITY_MICRO_LAMPORTS;
     const final = await simulate(core, units, priority);
     const post = final.accounts[3], postPool = final.accounts[5];
@@ -196,15 +247,15 @@ export async function simulateProRebalance(connection: Connection, input: { wall
     const rent = [1, 2].reduce((sum, i) => sum + BigInt(before[i] ? 0 : final.accounts[i]?.lamports ?? 0), 0n);
     const rangesOk = mode === "rebalance" ? slots.length === ranges.length && slots.every((s, i) => {
       const r = ranges[i], minimum = expectedLiquidities[i];
-      return !!r && minimum !== undefined && s.tickLowerId === r.tickLowerId && s.tickUpperId === r.tickUpperId && s.permanentLockedLiquidity === 0n && s.vestingLiquidity === 0n && (positions.length === 1 ? s.unlockedLiquidity >= minimum : s.unlockedLiquidity === minimum);
+      return !!r && minimum !== undefined && s.tickLowerId === r.tickLowerId && s.tickUpperId === r.tickUpperId && s.permanentLockedLiquidity === 0n && s.vestingLiquidity === 0n && (multi ? s.unlockedLiquidity === minimum : s.unlockedLiquidity >= minimum);
     }) && proInRange(ps.tickCurrentId, slots) : proSlotsMatch(positions, slots, mode);
     const surplusValue = leftX * priceNumerator + (leftY - harvest) * priceDenominator;
     const capitalValue = (x - plan.feeX) * priceNumerator + (y - plan.feeY) * priceDenominator;
-    if (mode === "rebalance" && positions.length > 1 && surplusValue * 100n > capitalValue * 3n) return fail("El recentrado dejaría demasiado capital fuera de sus rangos; no se firmará.");
+    if (mode === "rebalance" && multi && surplusValue * 100n > capitalValue * 3n) return fail("El recentrado dejaría demasiado capital fuera de sus rangos; no se firmará.");
     if (state.pool !== input.pool || state.nftMint !== pa.nftMint || !rangesOk || !impactAllowed(pool.sqrtPrice, ps.sqrtPrice, maxBps) || leftX < 0n || (mode === "exit" && leftX > 1n) || leftY < (mode === "exit" ? exitMin : harvest) || balance(final.accounts[4], nft, owner, TOKEN_2022_PROGRAM_ID) !== 1n || spent > final.fee + rent + 2_000_000n) return fail("El recentrado Pro no superó todas las comprobaciones; no se firmará.");
     if (options.prepare && Date.now() - started > 45_000) return fail("La preparación Pro tardó demasiado; se reintentará.");
     const sol = quote === "SOL" ? await solUsd() : null;
-    const deposited = mode === "rebalance" && positions.length > 1 ? slots.map(s => sdk.getAmountsFromLiquidity({ tickLowerId: s.tickLowerId, tickUpperId: s.tickUpperId, tickCurrentId: ps.tickCurrentId, currentSqrtPrice: ps.sqrtPrice, liquidity: s.unlockedLiquidity })) : null;
+    const deposited = mode === "rebalance" && multi ? slots.map(s => sdk.getAmountsFromLiquidity({ tickLowerId: s.tickLowerId, tickUpperId: s.tickUpperId, tickCurrentId: ps.tickCurrentId, currentSqrtPrice: ps.sqrtPrice, liquidity: s.unlockedLiquidity })) : null;
     const value = mode === "harvest" ? null : deposited ? customUsd(deposited.reduce((n, a) => n + Number(a.amountX) * price + Number(a.amountY), 0), quote, sol) : customUsd(Number(dx) * price + Number(dy), quote, sol);
     const harvested = customHarvested(harvest, quote, sol);
     const gainsAddedUsd = mode === "rebalance" && feeMode === "compound" ? customCompoundedUsd(feeX, feeY, price, quote, sol) : undefined;

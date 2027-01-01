@@ -30,6 +30,7 @@ let finalSlots = slots;
 let currentMode: "rebalance" | "harvest" | "exit" | "value";
 let corrupt = false;
 let largeSurplus = false;
+let withdrawn = { x: 20000000n, y: 20000000n }, fees = { x: 0n, y: 5000000n }, finalY = 5000000n;
 function connection() {
   let count = 0;
   const own = { owner: PublicKey.default, data: Buffer.alloc(0), lamports: 100000000, executable: false };
@@ -41,8 +42,8 @@ function connection() {
     simulateTransaction: async () => {
       count++;
       const isFinal = count > 2;
-      const x = count === 1 ? 20000000n : isFinal && largeSurplus ? 10000000n : 0n;
-      const y = count === 1 ? 20000000n : currentMode === "exit" && isFinal ? 40000000n : 5000000n;
+      const x = count === 1 ? withdrawn.x : isFinal ? (largeSurplus ? 10000000n : 0n) : fees.x;
+      const y = count === 1 ? withdrawn.y : currentMode === "exit" && isFinal ? 40000000n : isFinal ? finalY : fees.y;
       if (isFinal && currentMode === "exit") finalSlots = slots.map((s, i) => ({ ...s, unlockedLiquidity: corrupt && i === 1 ? 1n : 0n }));
       if (isFinal && currentMode === "harvest") finalSlots = slots.map((s, i) => ({ ...s, unlockedLiquidity: corrupt && i === 1 ? 1n : s.unlockedLiquidity }));
       return { value: { err: null, unitsConsumed: 100000, accounts: [simulated(own), simulated(token(mintX, 50000000n + x)), simulated(token(mintY, 50000000n + y)), { owner: DLMM_PRO_PROGRAM, data: ["AQ==", "base64"], lamports: 1 }, simulated(token(nft, 1n, TOKEN_2022_PROGRAM_ID)), { owner: DLMM_PRO_PROGRAM, data: ["AQ==", "base64"], lamports: 1 }] } };
@@ -50,11 +51,12 @@ function connection() {
   } as unknown as Connection;
 }
 beforeEach(() => {
-  vi.clearAllMocks(); slots = [100000000n, 200000000n].map((unlockedLiquidity, i) => ({ tickLowerId: -512 + i * 128, tickUpperId: -128, unlockedLiquidity, permanentLockedLiquidity: 0n, vestingLiquidity: 0n })); ranges = proRanges(0, 128, slots)!; finalSlots = slots; corrupt = false; largeSurplus = false;
+  vi.clearAllMocks(); slots = [100000000n, 200000000n].map((unlockedLiquidity, i) => ({ tickLowerId: -512 + i * 128, tickUpperId: -128, unlockedLiquidity, permanentLockedLiquidity: 0n, vestingLiquidity: 0n })); ranges = proRanges(0, 128, slots)!; finalSlots = slots; corrupt = false; largeSurplus = false; withdrawn = { x: 20000000n, y: 20000000n }; fees = { x: 0n, y: 5000000n }; finalY = 5000000n;
   mocks.found.mockResolvedValue([{ wallet, position: position.toBase58(), pool: poolKey.toBase58(), quote: "SOL", outOfRange: true }]);
   for (const fn of [mocks.remove, mocks.claim, mocks.expand, mocks.removeSlots, mocks.swap]) fn.mockResolvedValue({ instructions: [ix] });
-  mocks.add.mockImplementation(async ({ parameters }: { parameters: { liquidities: bigint[] } }) => {
-    finalSlots = ranges.map((r, i) => ({ ...r, unlockedLiquidity: parameters.liquidities[i] ?? 0n, permanentLockedLiquidity: 0n, vestingLiquidity: 0n }));
+  mocks.add.mockImplementation(async ({ parameters }: { parameters: { bitmap: bigint; multiplier: bigint; liquidities: Uint8Array } }) => {
+    let next = 0;
+    finalSlots = ranges.map((r, i) => ({ ...r, unlockedLiquidity: (parameters.bitmap >> BigInt(i)) & 1n ? parameters.multiplier * BigInt(parameters.liquidities[next++] ?? 0) : 0n, permanentLockedLiquidity: 0n, vestingLiquidity: 0n }));
     return { instructions: [ix] };
   });
   mocks.sdk = {
@@ -65,8 +67,8 @@ beforeEach(() => {
     decodePositionsFromData: () => finalSlots,
     DlmmProClient: class {
       state = { fetchPoolAndPositionArray: async () => ({ pool, positionArray: pa, positions: slots }) };
-      position = { removeLiquidityByBps: mocks.remove, claimFee: mocks.claim, expandPosition: mocks.expand, removePosition: mocks.removeSlots, addLiquidity: mocks.add };
-      pool = { swap: mocks.swap, quoteExactIn: async ({ inputAmount }: { inputAmount: bigint }) => ({ quote: { amountLeft: 0n, nextSqrtPrice: pool.sqrtPrice, transferFeeExcludedOutAmount: inputAmount }, tickArrays: [] }) };
+      position = { removeLiquidityByBps: mocks.remove, claimFee: mocks.claim, expandPosition: mocks.expand, removePosition: mocks.removeSlots, addLiquidityByWeight: mocks.add };
+      pool = { swap: mocks.swap, quoteExactIn: async ({ inputAmount }: { inputAmount: bigint }) => ({ quote: { amountLeft: 0n, nextSqrtPrice: pool.sqrtPrice, nextTickId: pool.tickCurrentId, transferFeeExcludedOutAmount: inputAmount }, tickArrays: [] }) };
     },
   };
 });
@@ -86,8 +88,27 @@ describe("Motor Pro de varios rangos", () => {
     expect(mocks.removeSlots.mock.calls[0]?.[0].parameters).toEqual({ bitmap: 3n, expectedLayoutVersion: 8 });
     const deposit = mocks.add.mock.calls[0]?.[0];
     expect(deposit.parameters.expectedLayoutVersion).toBe(9);
-    expect(deposit.parameters.liquidities[1]).toBe(2n * deposit.parameters.liquidities[0]);
+    expect(Array.from(deposit.parameters.liquidities)).toEqual([1, 2]);
+    expect(deposit.parameters.multiplier > 0n).toBe(true);
+    expect(finalSlots[1]?.unlockedLiquidity).toBe(2n * (finalSlots[0]?.unlockedLiquidity ?? 0n));
     expect(result.prepared).toBeUndefined();
+  });
+  it("vende las comisiones del token y equilibra el capital en un solo intercambio, repartiendo el mínimo garantizado", async () => {
+    fees = { x: 2000000n, y: 5000000n }; finalY = 7000000n;
+    const result = await run("rebalance");
+    expect(result.success).toBe(true);
+    expect(mocks.swap).toHaveBeenCalledTimes(1);
+    expect(mocks.swap.mock.calls[0]?.[0]).toMatchObject({ swapForY: true, parameters: { inputAmount: 3500000n, minimumOutputAmount: 3465000n } });
+    // 5,000,000 de comisiones en SOL + la parte proporcional (2/3.5) del mínimo garantizado.
+    expect(result.harvestRaw).toBe("6980000");
+  });
+  it("si el capital necesita comprar token, las comisiones del token se quedan como capital y su valor se cosecha en la moneda del par, con un solo intercambio", async () => {
+    withdrawn = { x: 4000000n, y: 36000000n }; fees = { x: 2000000n, y: 5000000n }; finalY = 7000000n;
+    const result = await run("rebalance");
+    expect(result.success).toBe(true);
+    expect(mocks.swap).toHaveBeenCalledTimes(1);
+    expect(mocks.swap.mock.calls[0]?.[0]).toMatchObject({ swapForY: false, parameters: { inputAmount: 12500000n } });
+    expect(result.harvestRaw).toBe("7000000");
   });
   it("conserva un rango vacío sin intentar retirar liquidez inexistente", async () => {
     slots.push({ ...slots[0]!, tickLowerId: -256, unlockedLiquidity: 0n });

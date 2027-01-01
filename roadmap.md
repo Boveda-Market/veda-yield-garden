@@ -1,7 +1,8 @@
 ## Ampliación Pro de varios rangos
 - [x] Hasta ocho rangos Pro; conservar distribución con intercambio según proporción real, límite de sobrante 3%, todos los rangos verificados al cosechar/salir y límites privados intactos.
 - [x] 91 pruebas dirigidas y build de producción aprobados; WAR/SOL detectada sin bloqueo por sus cinco rangos y valorada en lectura real. Simulaciones de intercambio frenadas por impacto/liquidez, sin firmas; no se cambió autorización ni configuración.
-- [ ] Recentrado real de WAR/SOL: espera mercado dentro de límites y publicación. La prueba local de runtime de publicación no respondió; no verificada la sesión privada.
+- [x] Tamaño de la operación corregido: un intercambio neto, reparto afinado al precio final y reposición por pesos; WAR/SOL (4 rangos, fuera de rango) preparada en 1,215 de 1,232 bytes con recentrado, Autocompound, salida y valor verificados en simulación real, sin firmas. 94 pruebas dirigidas.
+- [ ] Primer recentrado real de WAR/SOL: espera publicación. No probado con más de 4 rangos reales ni en el runtime de publicación local.
 - [ ] Activación publicada: espera publicación del dueño.
 
 ## Posiciones propias: piso móvil y área compacta

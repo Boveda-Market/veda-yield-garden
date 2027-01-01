@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Keypair, type Connection } from "@solana/web3.js";
-import { CUSTOM_PRO_POLICY_ID, CUSTOM_PRO_PROGRAMS, proImpactAllowed, proInRange, proPermission, proRange, proRanges, proScaledLiquidities, proSlotsMatch, proShapeSwap } from "@/lib/custom-pro";
+import { CUSTOM_PRO_POLICY_ID, CUSTOM_PRO_PROGRAMS, proImpactAllowed, proInRange, proPermission, proRange, proRanges, proWeightMultiplier, proWeightShape, proSlotsMatch, proShapeSwap } from "@/lib/custom-pro";
 import { AUTOPILOT_POLICY_ID, AUTOPILOT_PROGRAMS, AUTOPILOT_SIGNER_ID } from "@/lib/autopilot";
 import { DLMM_PRO_PROGRAM } from "@/lib/custom-positions";
 import { proGrantPlan, readProPositions } from "@/lib/custom-pro.server";
@@ -19,13 +19,23 @@ describe("Pro privado", () => {
     expect(proRanges(0, 128, [{ tickLowerId: 1, tickUpperId: 128 }])).toBeNull();
     expect(proRanges(443630, 128, [{ tickLowerId: -128, tickUpperId: 128 }])).toBeNull();
   });
+  it("expresa la distribución como unidad por peso: exacta si hay unidad común y, si no, redondeada una vez a la escala de 255", () => {
+    expect(proWeightShape([6283841325n, 6283841325n, 6283841325n, 6283841325n])).toEqual({ unit: 6283841325n, weights: [1, 1, 1, 1] });
+    expect(proWeightShape([1000n, 2000n])).toEqual({ unit: 1000n, weights: [1, 2] });
+    expect(proWeightShape([0n, 10n, 30n])).toEqual({ unit: 10n, weights: [0, 1, 3] });
+    expect(proWeightShape([1000n, 1n])).toEqual({ unit: 3n, weights: [255, 1] });
+    expect(proWeightShape([])).toBeNull();
+    expect(proWeightShape([0n])).toBeNull();
+    expect(proWeightShape([5n, -1n])).toBeNull();
+  });
   it("reparte el capital con un multiplicador común, sin consumir saldo previo y limitado por cada moneda", () => {
     const amounts = [{ amountX: 20n, amountY: 10n }, { amountX: 40n, amountY: 20n }];
-    expect(proScaledLiquidities([1000n, 2000n], amounts, 120n, 30n)).toEqual([980n, 1960n]);
-    expect(proScaledLiquidities([1000n, 2000n], amounts, 60n, 60n)).toEqual([980n, 1960n]);
-    expect(proScaledLiquidities([1000n, 2000n], amounts, 120n, 60n)).toEqual([1960n, 3920n]);
-    expect(proScaledLiquidities([1n, 2n], amounts, 1n, 1n)).toBeNull();
-    expect(proScaledLiquidities([10n], [{ amountX: 0n, amountY: 5n }], 0n, 10n)).toEqual([19n]);
+    expect(proWeightMultiplier(1000n, amounts, 120n, 30n)).toBe(980n);
+    expect(proWeightMultiplier(1000n, amounts, 60n, 60n)).toBe(980n);
+    expect(proWeightMultiplier(1000n, amounts, 120n, 60n)).toBe(1960n);
+    expect(proWeightMultiplier(1n, amounts, 1n, 1n)).toBeNull();
+    expect(proWeightMultiplier(10n, [{ amountX: 0n, amountY: 5n }], 0n, 10n)).toBe(19n);
+    expect(proWeightMultiplier(0n, amounts, 120n, 60n)).toBeNull();
   });
   it("equilibra el capital para la proporción de los rangos, sin apartar grandes sobrantes", () => {
     const shape = [{ amountX: 80n, amountY: 20n }];

@@ -5,7 +5,7 @@ import { AUTOPILOT_PROGRAMS } from "./autopilot";
 export const CUSTOM_PRO_POLICY_ID = "luu1tfa9bnhhfql25dehm62k";
 export const CUSTOM_PRO_PROGRAMS: readonly string[] = [...AUTOPILOT_PROGRAMS, DLMM_PRO_PROGRAM];
 
-/** Bounded atomic owner operations, not permission to split transactions or exceed packet limits. */
+/** Bounded atomic owner operations, not permission to split transactions or exceed packet limits: one net swap and a by-weight deposit keep them inside one packet. */
 export const CUSTOM_PRO_MAX_RANGES = 8;
 export type ProRange = { tickLowerId: number; tickUpperId: number };
 export function proRanges(tick: number, spacing: number, slots: readonly ProRange[]) {
@@ -19,15 +19,26 @@ export function proRanges(tick: number, spacing: number, slots: readonly ProRang
   return ranges;
 }
 
-/** Exact common liquidity multiplier keeps the stepped distribution, rounding down, within both token budgets. */
-export function proScaledLiquidities(weights: readonly bigint[], amounts: readonly { amountX: bigint; amountY: bigint }[], x: bigint, y: bigint): bigint[] | null {
-  if (!weights.length || weights.length !== amounts.length || weights.some(w => w < 0n) || x < 0n || y < 0n || amounts.some(a => a.amountX < 0n || a.amountY < 0n)) return null;
+/** Liquidity as `unit * weight` (weights 1..255), the program's own compact shape: exact when the ranges share a common unit, else rounded once onto the 255 grid. */
+export function proWeightShape(liquidities: readonly bigint[]): { unit: bigint; weights: number[] } | null {
+  const live = liquidities.filter(l => l > 0n);
+  if (!live.length || liquidities.some(l => l < 0n)) return null;
+  const gcd = (a: bigint, b: bigint): bigint => b === 0n ? a : gcd(b, a % b);
+  const common = live.reduce((a, b) => gcd(a, b)), max = live.reduce((a, b) => a > b ? a : b);
+  const unit = max / common <= 255n ? common : max / 255n;
+  const weights = liquidities.map(l => l === 0n ? 0 : Math.min(255, Math.max(1, Number((l * 2n + unit) / (unit * 2n)))));
+  return { unit, weights };
+}
+
+/** Liquidity per weight unit that keeps the stepped distribution, rounded down with a 2% margin, within both token budgets. `amounts` are those of `unit * weight`. */
+export function proWeightMultiplier(unit: bigint, amounts: readonly { amountX: bigint; amountY: bigint }[], x: bigint, y: bigint): bigint | null {
+  if (unit <= 0n || !amounts.length || x < 0n || y < 0n || amounts.some(a => a.amountX < 0n || a.amountY < 0n)) return null;
   const totalX = amounts.reduce((n, a) => n + a.amountX, 0n), totalY = amounts.reduce((n, a) => n + a.amountY, 0n);
   if (totalX === 0n && totalY === 0n) return null;
   let numerator = totalX > 0n ? x : y, denominator = totalX > 0n ? totalX : totalY;
   if (totalY > 0n && y * denominator < numerator * totalY) { numerator = y; denominator = totalY; }
-  const liquidities = weights.map(w => w * numerator * 98n / (denominator * 100n));
-  return liquidities.some((l, i) => (weights[i] ?? 0n) > 0n && l <= 0n) ? null : liquidities;
+  const multiplier = unit * numerator * 98n / (denominator * 100n);
+  return multiplier > 0n ? multiplier : null;
 }
 
 /** Balance capital for the stepped shape, not 50/50; fees never join this swap. Price is the exact Q128 pool ratio. */
