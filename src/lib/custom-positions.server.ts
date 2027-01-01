@@ -8,7 +8,7 @@ import { ALL_POOLS, USDC_MINT, tokenAmount } from "@/lib/solana-data";
 import { compactDepositInstructions, dropExistingAtaCreates } from "@/lib/compact-deposit";
 import { computeBudgetIxs, computeLimit, MAX_COMPUTE_UNITS, networkFeeOf, PRIORITY_MICRO_LAMPORTS, recentAutopilotPriority } from "@/lib/compute-budget";
 import { autopilotSlippageBps, DLMM_MAX_SWAP_IMPACT_PCT, type RebalanceResult } from "@/lib/dlmm";
-import { WSOL_MINT, customQuote, customTokenSafe, customUsd, customHarvestPlan, customHarvestDeposit, customHarvested, isCustomAutopilotWallet, type CustomBlock, type CustomPosition, type CustomQuote } from "@/lib/custom-positions";
+import { WSOL_MINT, customQuote, customTokenSafe, customUsd, customHarvestPlan, customHarvestAmount, customHarvestDeposit, customHarvested, isCustomAutopilotWallet, type CustomBlock, type CustomPosition, type CustomQuote } from "@/lib/custom-positions";
 
 type Sdk = Awaited<ReturnType<typeof loadDlmmSdk>>;
 type Pool = Awaited<ReturnType<Sdk["DLMM"]["create"]>>;
@@ -168,26 +168,32 @@ export async function simulateCustomRebalance(connection: Connection, input: { w
     const removals = await pool.removeLiquidity({ user: owner, position, fromBinId: data.lowerBinId, toBinId: data.upperBinId, bps: new BN(10_000), shouldClaimAndClose: false });
     const removal = removals[0];
     if (claims.length > 1 || removals.length !== 1 || !removal) return fail("Este rebalanceo necesitaría varias firmas; no se preparó.");
-    const plan = mode === "exit" ? { harvest: 0n, swapForY: true, amountIn: x } : customHarvestPlan(x, y, BigInt(data.feeX.toString()), BigInt(data.feeY.toString()), price);
+    const plan = mode === "exit" ? { feeX: 0n, feeY: 0n, swapForY: true, amountIn: x } : customHarvestPlan(x, y, BigInt(data.feeX.toString()), BigInt(data.feeY.toString()), price);
     if (!plan) return fail("No se pudo calcular la cosecha de comisiones.");
-    let swapIxs: TransactionInstruction[] = [], outMin = 0n;
-    if (plan.amountIn > 0n) {
+    const buildSwap = async (swapForY: boolean, amountIn: bigint) => {
+      if (amountIn <= 0n) return { ixs: [] as TransactionInstruction[], outMin: 0n };
       stage = "Cotización del intercambio";
-      const binArrays = await pool.getBinArrayForSwap(plan.swapForY, 4);
-      const amount = new BN(plan.amountIn.toString());
-      const initial = pool.swapQuote(amount, plan.swapForY, new BN(100), binArrays);
+      const binArrays = await pool.getBinArrayForSwap(swapForY, 4);
+      const amount = new BN(amountIn.toString());
+      const initial = pool.swapQuote(amount, swapForY, new BN(100), binArrays);
       const impact = Number(initial.priceImpact.toString());
       if (!Number.isFinite(impact) || impact > Math.min(options.maxImpactPct ?? DLMM_MAX_SWAP_IMPACT_PCT, mode === "exit" ? 5 : 1.5)) return fail("Ahora mismo el rebalanceo movería demasiado el precio de este pool. Se reintentará.");
       const slippageBps = options.adaptiveSlippage ? autopilotSlippageBps(impact, Number(pool.lbPair.vParameters.volatilityAccumulator)) : 100;
-      const swapQuote = slippageBps === 100 ? initial : pool.swapQuote(amount, plan.swapForY, new BN(slippageBps), binArrays);
+      const swapQuote = slippageBps === 100 ? initial : pool.swapQuote(amount, swapForY, new BN(slippageBps), binArrays);
       if (swapQuote.minOutAmount.isZero()) return fail("No hay liquidez suficiente para rebalancear ahora.");
-      outMin = BigInt(swapQuote.minOutAmount.toString());
-      const [inToken, outToken] = plan.swapForY ? [mintX, mintY] : [mintY, mintX];
+      const [inToken, outToken] = swapForY ? [mintX, mintY] : [mintY, mintX];
       const swapTx = await pool.swap({ inToken, outToken, inAmount: amount, minOutAmount: swapQuote.minOutAmount, lbPair: pool.pubkey, user: owner, binArraysPubkey: swapQuote.binArraysPubkey });
-      swapIxs = stripBudget(swapTx.instructions);
-    }
-    const exitMin = y + outMin;
-    const deposit = mode === "exit" ? { depX: 0n, depY: 0n } : customHarvestDeposit(plan, x, y, outMin);
+      return { ixs: stripBudget(swapTx.instructions), outMin: BigInt(swapQuote.minOutAmount.toString()) };
+    };
+    // Sell token fees first, then balance only the capital. This also works when the capital needs to buy token.
+    const feeSwap = await buildSwap(true, mode === "exit" ? 0n : plan.feeX);
+    if ("success" in feeSwap) return feeSwap;
+    const capitalSwap = await buildSwap(plan.swapForY, plan.amountIn);
+    if ("success" in capitalSwap) return capitalSwap;
+    const swapIxs = [...feeSwap.ixs, ...capitalSwap.ixs];
+    const harvest = mode === "exit" ? 0n : customHarvestAmount(plan, feeSwap.outMin);
+    const exitMin = y + capitalSwap.outMin;
+    const deposit = mode === "exit" ? { depX: 0n, depY: 0n } : customHarvestDeposit(plan, x, y, capitalSwap.outMin);
     if (!deposit) return fail("El saldo es demasiado pequeño para rebalancear y cosechar.");
     const { depX, depY } = deposit;
     stage = "Nuevo rango centrado";
@@ -248,19 +254,19 @@ export async function simulateCustomRebalance(connection: Connection, input: { w
         exitImpactOk = Number.isFinite(next) && Math.abs(next - price) / price <= Math.min(options.maxImpactPct ?? 5, 5) / 100;
       }
     }
-    const checks = { range: rangeOk, impact: exitImpactOk, balances: yLeft >= (mode === "exit" ? exitMin : plan.harvest) && xLeft >= 0n && (mode !== "exit" || xLeft <= 1n), budget: solSpent <= final.networkFee + newAtaRent + 2_000_000n };
+    const checks = { range: rangeOk, impact: exitImpactOk, balances: yLeft >= (mode === "exit" ? exitMin : harvest) && xLeft >= 0n && (mode !== "exit" || xLeft <= 1n), budget: solSpent <= final.networkFee + newAtaRent + 2_000_000n };
     if (!Object.values(checks).every(Boolean)) { log("checks", JSON.stringify({ ...checks, solSpent: solSpent.toString() })); return fail("El rebalanceo no superó todas las comprobaciones. No se pidió ninguna firma."); }
     if (options.prepare && Date.now() - startedAt > 45_000) return fail("La preparación tardó demasiado. Se reintentará.");
     const sol = quote === "SOL" ? await solUsd() : null;
     const value = customUsd(Number(depX) * price + Number(depY), quote, sol);
-    const harvested = customHarvested(plan.harvest, quote, sol);
+    const harvested = customHarvested(harvest, quote, sol);
     const decimalsY = quote === "USDC" ? 6 : 9;
     return {
-      success: true, quoteSymbol: quote, ...(mode === "exit" ? { exitRaw: exitMin.toString() } : { harvestRaw: plan.harvest.toString() }),
+      success: true, quoteSymbol: quote, ...(mode === "exit" ? { exitRaw: exitMin.toString() } : { harvestRaw: harvest.toString() }),
       ...(value !== null ? { valueUsd: value.toFixed(2) } : {}),
       feesUsdc: tokenAmount(data.feeY.toString(), decimalsY), feesToken: tokenAmount(data.feeX.toString(), pool.tokenX.mint.decimals),
       usdcLeft: tokenAmount(yLeft.toString(), decimalsY), tokenLeft: tokenAmount(xLeft.toString(), pool.tokenX.mint.decimals),
-      swapped: plan.amountIn === 0n ? "none" : plan.swapForY ? "token" : "usdc",
+      swapped: plan.feeX === 0n && plan.amountIn === 0n ? "none" : plan.feeX > 0n || plan.swapForY ? "token" : "usdc",
       bovedaFeeUsdc: "0",
       ...(harvested ? { harvested } : {}),
       direction: active < data.lowerBinId ? "down" : "up",

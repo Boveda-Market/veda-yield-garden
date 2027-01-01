@@ -57,29 +57,42 @@ export function customUsd(raw: number, quote: CustomQuote, solUsd: number | null
  */
 export const CUSTOM_WAIT_MS = 100_000;
 
-export type CustomHarvestPlan = { harvest: bigint; swapForY: boolean; amountIn: bigint };
+export type CustomHarvestPlan = {
+  /** Token-side fees are always sold separately to the money side; they never re-enter the range. */
+  feeX: bigint;
+  feeY: bigint;
+  /** Net swap of the capital alone, after both fee amounts have been separated. */
+  swapForY: boolean;
+  amountIn: bigint;
+};
 /**
  * Fees are harvested, never returned to the range. `x`/`y` are everything the position pays out (capital + fees, raw units),
- * `price` is money-side units per coin unit. `harvest` is the money-side amount that must stay in the wallet (money-side fees
- * plus the coin fees at the pool price); the single in-pool swap both converts the coin fees and leaves the capital 50/50.
+ * `price` is money-side units per coin unit. Token fees have their own X→Y swap, so a capital swap can never buy them back.
  */
 export function customHarvestPlan(x: bigint, y: bigint, feeX: bigint, feeY: bigint, price: number): CustomHarvestPlan | null {
   if (!(price > 0) || !Number.isFinite(price) || x < 0n || y < 0n || feeX < 0n || feeY < 0n || feeX > x || feeY > y) return null;
-  const harvest = feeY + BigInt(Math.floor(Number(feeX) * price));
-  const total = Number(x) * price + Number(y);
-  const need = (Number(x) * price - Number(y) + Number(harvest)) / 2;
-  // A swap under 0.1% of the position is skipped when the money side already covers the harvest.
-  if (Math.abs(need) < total / 1000 && y >= harvest) return { harvest, swapForY: true, amountIn: 0n };
-  if (need > 0) { const inX = BigInt(Math.floor(need / price)); return { harvest, swapForY: true, amountIn: inX > x ? x : inX }; }
+  const capitalX = x - feeX, capitalY = y - feeY;
+  const total = Number(capitalX) * price + Number(capitalY);
+  if (total <= 0) return null;
+  const need = (Number(capitalX) * price - Number(capitalY)) / 2;
+  // Only a tiny capital imbalance may skip its swap; token fees still get their own conversion.
+  if (Math.abs(need) < total / 1000) return { feeX, feeY, swapForY: true, amountIn: 0n };
+  if (need > 0) { const inX = BigInt(Math.floor(need / price)); return { feeX, feeY, swapForY: true, amountIn: inX > capitalX ? capitalX : inX }; }
   const inY = BigInt(Math.floor(-need));
-  return { harvest, swapForY: false, amountIn: inY > y ? y : inY };
+  return { feeX, feeY, swapForY: false, amountIn: inY > capitalY ? capitalY : inY };
 }
-/** Capital that returns to the range after the swap's guaranteed minimum, with the harvest held back; null when it cannot be covered. */
+/** Guaranteed money-side harvest: money-side fees plus the minimum quoted output of the token-fee swap. */
+export function customHarvestAmount(plan: CustomHarvestPlan, feeOutMin: bigint) {
+  return plan.feeY + (feeOutMin > 0n ? feeOutMin : 0n);
+}
+/** Capital that returns to the range after the capital swap's guaranteed minimum; no deliberate 1% token leftover. */
 export function customHarvestDeposit(plan: CustomHarvestPlan, x: bigint, y: bigint, outMin: bigint): { depX: bigint; depY: bigint } | null {
-  const depX = plan.swapForY ? x - plan.amountIn : x + outMin;
-  const depY = (plan.swapForY ? y + outMin : y - plan.amountIn) - plan.harvest;
+  if (outMin < 0n || plan.amountIn < 0n || plan.feeX < 0n || plan.feeY < 0n || plan.feeX > x || plan.feeY > y) return null;
+  const capitalX = x - plan.feeX, capitalY = y - plan.feeY;
+  const depX = plan.swapForY ? capitalX - plan.amountIn : capitalX + outMin;
+  const depY = plan.swapForY ? capitalY + outMin : capitalY - plan.amountIn;
   if (depX < 0n || depY < 0n || (depX === 0n && depY === 0n)) return null;
-  return { depX: depX * 99n / 100n, depY: depY * 99n / 100n };
+  return { depX, depY };
 }
 /** Harvest shown on receipts: money-side amount, its symbol and dollars when the SOL price is known. */
 export function customHarvested(harvest: bigint, quote: CustomQuote, solUsd: number | null): { amount: string; symbol: CustomQuote; usd?: string } | null {
