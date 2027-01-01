@@ -9,11 +9,14 @@ export const isCustomAutopilotWallet = (wallet: string | null | undefined) => !!
 export const CUSTOM_VAULT_ID = "custom";
 /** Per-position pause switch, stored beside the Autopilot clocks (service-role only). */
 export const customPauseKey = (position: string) => `autopilot:paused:${position}`;
+/** Per-position fee mode switch: presence means autocompound; absence keeps the default swap-to-quote harvest. */
+export const customCompoundKey = (position: string) => `autopilot:compound:${position}`;
 
 export const WSOL_MINT = "So11111111111111111111111111111111111111112";
 export const DLMM_PRO_PROGRAM = "dPro1D5wiqnGMH8vMDG23jh35btTHoWdyqXjqkqxe8n";
 
 export type CustomQuote = "USDC" | "SOL";
+export type CustomFeeMode = "harvest" | "compound";
 export type CustomBlock = "quote" | "token" | "rewards" | "status" | "locked" | "pro" | "permission";
 export type CustomPosition = {
   position: string; pool: string; program: "dlmm" | "dlmm-pro";
@@ -21,6 +24,7 @@ export type CustomPosition = {
   pair: string;
   quote: CustomQuote | null;
   outOfRange: boolean; paused: boolean;
+  feeMode?: CustomFeeMode;
   protection?: import("./custom-protection").CustomProtection | null;
   /** Why Autopilot cannot keep this position centred; absent when it can. */
   blocked?: CustomBlock;
@@ -80,6 +84,17 @@ export function customHarvestPlan(x: bigint, y: bigint, feeX: bigint, feeY: bigi
   if (need > 0) { const inX = BigInt(Math.floor(need / price)); return { feeX, feeY, swapForY: true, amountIn: inX > capitalX ? capitalX : inX }; }
   const inY = BigInt(Math.floor(-need));
   return { feeX, feeY, swapForY: false, amountIn: inY > capitalY ? capitalY : inY };
+}
+/** Chooses between harvesting fees to the money side («harvest») or folding all claimed fees back into the range («compound»). */
+export function customRebalancePlan(x: bigint, y: bigint, feeX: bigint, feeY: bigint, price: number, feeMode: CustomFeeMode = "harvest"): CustomHarvestPlan | null {
+  if (feeX < 0n || feeY < 0n || feeX > x || feeY > y) return null;
+  return feeMode === "compound" ? customHarvestPlan(x, y, 0n, 0n, price) : customHarvestPlan(x, y, feeX, feeY, price);
+}
+/** Claimed fees reinvested into the new range, valued in dollars for receipts when the SOL price is known. */
+export function customCompoundedUsd(feeX: bigint, feeY: bigint, price: number, quote: CustomQuote, solUsd: number | null): string | undefined {
+  if ((feeX <= 0n && feeY <= 0n) || !(price > 0) || !Number.isFinite(price)) return undefined;
+  const usd = customUsd(Number(feeX) * price + Number(feeY), quote, solUsd);
+  return usd !== null && usd > 0 ? usd.toFixed(2) : undefined;
 }
 /** A fee quote rounded to zero cannot be sold: fold that dust into capital, preserving money-side harvest. */
 export function customHarvestAfterFeeQuote(plan: CustomHarvestPlan, x: bigint, y: bigint, price: number, feeOutMin: bigint): CustomHarvestPlan | null {

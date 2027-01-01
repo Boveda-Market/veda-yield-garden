@@ -3,9 +3,9 @@ import { render, screen, waitFor, cleanup, fireEvent } from "@testing-library/re
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CustomPositions } from "@/components/custom-positions";
 const wallet = "8Jp2KwLmcEuu3iNbWHpr77mHY6fnFHTJuWAwa6nG5P91";
-const mocks = vi.hoisted(() => ({ read: vi.fn(), plan: vi.fn(), disable: vi.fn(), enable: vi.fn(), grant: vi.fn(), revoke: vi.fn() }));
+const mocks = vi.hoisted(() => ({ read: vi.fn(), plan: vi.fn(), feeMode: vi.fn(), disable: vi.fn(), enable: vi.fn(), grant: vi.fn(), revoke: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
-vi.mock("@/lib/custom-positions.functions", () => ({ customPositions: mocks.read, prepareCustomProPermission: mocks.plan, setCustomPositionPause: vi.fn(), setCustomProtection: vi.fn() }));
+vi.mock("@/lib/custom-positions.functions", () => ({ customPositions: mocks.read, prepareCustomProPermission: mocks.plan, setCustomPositionPause: vi.fn(), setCustomFeeMode: mocks.feeMode, setCustomProtection: vi.fn() }));
 vi.mock("@/lib/autopilot.functions", () => ({ disableAutopilot: mocks.disable, enableAutopilot: mocks.enable }));
 vi.mock("@/hooks/use-boveda-session", () => ({ useBovedaSession: () => ({ walletAddress: "8Jp2KwLmcEuu3iNbWHpr77mHY6fnFHTJuWAwa6nG5P91", autopilot: { grant: mocks.grant, revoke: mocks.revoke } }) }));
 const row = { position: wallet, pool: wallet, program: "dlmm-pro", pair: "COIN / SOL", quote: "SOL", outOfRange: false, paused: false };
@@ -60,5 +60,23 @@ describe("autorización Pro", () => {
     mocks.read.mockResolvedValue([{ ...row, blocked: "permission" }]);
     await open();fireEvent.click(screen.getByRole("button", { name: "Autorizar piloto Pro" }));
     await screen.findByRole("alert");expect(screen.getByRole("switch", { name: "Piloto automático para COIN / SOL" })).not.toBeChecked();
+  });
+
+  it("permite alternar entre Swap fees y Autocompound en la cuenta autorizada", async () => {
+    mocks.feeMode.mockResolvedValueOnce([{ ...row, feeMode: "compound" }]).mockResolvedValueOnce([{ ...row, feeMode: "harvest" }]);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    client.setQueryData(["custom-positions", wallet], [{ ...row, feeMode: "harvest" }]);
+    render(<QueryClientProvider client={client}><CustomPositions wallet={wallet} /></QueryClientProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Buscar mis posiciones" }));
+    const swapBtn = await screen.findByRole("button", { name: "Swap fees" });
+    const compoundBtn = screen.getByRole("button", { name: "Autocompound" });
+    expect(swapBtn).toHaveAttribute("aria-pressed", "true");
+    expect(compoundBtn).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(compoundBtn);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Autocompound" })).toHaveAttribute("aria-pressed", "true"));
+    expect(mocks.feeMode).toHaveBeenCalledWith({ data: { wallet, position: wallet, feeMode: "compound" } });
+    fireEvent.click(screen.getByRole("button", { name: "Swap fees" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Swap fees" })).toHaveAttribute("aria-pressed", "true"));
+    expect(mocks.feeMode).toHaveBeenCalledWith({ data: { wallet, position: wallet, feeMode: "harvest" } });
   });
 });

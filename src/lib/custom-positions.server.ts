@@ -8,7 +8,7 @@ import { ALL_POOLS, USDC_MINT, tokenAmount } from "@/lib/solana-data";
 import { compactDepositInstructions, dropExistingAtaCreates } from "@/lib/compact-deposit";
 import { computeBudgetIxs, computeLimit, MAX_COMPUTE_UNITS, networkFeeOf, PRIORITY_MICRO_LAMPORTS, recentAutopilotPriority } from "@/lib/compute-budget";
 import { autopilotSlippageBps, DLMM_MAX_SWAP_IMPACT_PCT, type RebalanceResult } from "@/lib/dlmm";
-import { WSOL_MINT, customQuote, customTokenSafe, customUsd, customHarvestPlan, customHarvestAfterFeeQuote, customHarvestAmount, customHarvestDeposit, customHarvested, isCustomAutopilotWallet, type CustomBlock, type CustomPosition, type CustomQuote } from "@/lib/custom-positions";
+import { WSOL_MINT, customQuote, customTokenSafe, customUsd, customRebalancePlan, customCompoundedUsd, customHarvestAfterFeeQuote, customHarvestAmount, customHarvestDeposit, customHarvested, isCustomAutopilotWallet, type CustomBlock, type CustomFeeMode, type CustomPosition, type CustomQuote } from "@/lib/custom-positions";
 
 type Sdk = Awaited<ReturnType<typeof loadDlmmSdk>>;
 type Pool = Awaited<ReturnType<Sdk["DLMM"]["create"]>>;
@@ -124,9 +124,10 @@ export function stripNativeWrap(ixs: TransactionInstruction[], wsolAta: PublicKe
  * the wallet on the money side (USDC or wrapped SOL) and that amount is verified after simulation. No Bóveda Market fee and
  * no wallet balance joins it. Prior wallet balances are verified untouched.
  */
-export async function simulateCustomRebalance(connection: Connection, input: { wallet: string; position: string; pool: string }, options: { prepare?: boolean; maxImpactPct?: number; memo?: string; adaptiveSlippage?: boolean; adaptivePriority?: boolean; mode?: "rebalance" | "value" | "exit" } = {}): Promise<RebalanceResult> {
+export async function simulateCustomRebalance(connection: Connection, input: { wallet: string; position: string; pool: string }, options: { prepare?: boolean; maxImpactPct?: number; memo?: string; adaptiveSlippage?: boolean; adaptivePriority?: boolean; mode?: "rebalance" | "value" | "exit"; feeMode?: CustomFeeMode } = {}): Promise<RebalanceResult> {
   const startedAt = Date.now();
   const mode = options.mode ?? "rebalance";
+  const feeMode = options.feeMode ?? "harvest";
   let stage = "Lectura de posición";
   const fail = (message: string): RebalanceResult => ({ success: false, message });
   try {
@@ -168,7 +169,8 @@ export async function simulateCustomRebalance(connection: Connection, input: { w
     const removals = await pool.removeLiquidity({ user: owner, position, fromBinId: data.lowerBinId, toBinId: data.upperBinId, bps: new BN(10_000), shouldClaimAndClose: false });
     const removal = removals[0];
     if (claims.length > 1 || removals.length !== 1 || !removal) return fail("Este rebalanceo necesitaría varias firmas; no se preparó.");
-    let plan = mode === "exit" ? { feeX: 0n, feeY: 0n, swapForY: true, amountIn: x } : customHarvestPlan(x, y, BigInt(data.feeX.toString()), BigInt(data.feeY.toString()), price);
+    const rawFeeX = BigInt(data.feeX.toString()), rawFeeY = BigInt(data.feeY.toString());
+    let plan = mode === "exit" ? { feeX: 0n, feeY: 0n, swapForY: true, amountIn: x } : customRebalancePlan(x, y, rawFeeX, rawFeeY, price, feeMode);
     if (!plan) return fail("No se pudo calcular la cosecha de comisiones.");
     const buildSwap = async (swapForY: boolean, amountIn: bigint, feeOnly = false) => {
       if (amountIn <= 0n) return { ixs: [] as TransactionInstruction[], outMin: 0n };
@@ -264,6 +266,7 @@ export async function simulateCustomRebalance(connection: Connection, input: { w
     const sol = quote === "SOL" ? await solUsd() : null;
     const value = customUsd(Number(depX) * price + Number(depY), quote, sol);
     const harvested = customHarvested(harvest, quote, sol);
+    const gainsAddedUsd = mode === "rebalance" && feeMode === "compound" ? customCompoundedUsd(rawFeeX, rawFeeY, price, quote, sol) : undefined;
     const decimalsY = quote === "USDC" ? 6 : 9;
     return {
       success: true, quoteSymbol: quote, ...(mode === "exit" ? { exitRaw: exitMin.toString() } : { harvestRaw: harvest.toString() }),
@@ -273,8 +276,9 @@ export async function simulateCustomRebalance(connection: Connection, input: { w
       swapped: plan.feeX === 0n && plan.amountIn === 0n ? "none" : plan.feeX > 0n || plan.swapForY ? "token" : "usdc",
       bovedaFeeUsdc: "0",
       ...(harvested ? { harvested } : {}),
+      ...(gainsAddedUsd ? { gainsAddedUsd } : {}),
       direction: active < data.lowerBinId ? "down" : "up",
-      message: mode === "exit" ? "Salida de protección verificada: sin liquidez abierta; fondos en la moneda del par." : "Rebalanceo verificado: la posición vuelve a quedar centrada y las comisiones quedan en la billetera.",
+      message: mode === "exit" ? "Salida de protección verificada: sin liquidez abierta; fondos en la moneda del par." : feeMode === "compound" ? "Rebalanceo verificado: la posición vuelve a quedar centrada con las comisiones reinvertidas." : "Rebalanceo verificado: la posición vuelve a quedar centrada y las comisiones quedan en la billetera.",
       ...(options.prepare ? { prepared: { transaction: Buffer.from(final.tx.serialize()).toString("base64"), expiresAt: startedAt + 45_000, lastValidBlockHeight: block.lastValidBlockHeight, wallet: input.wallet, position: input.position } } : {}),
     };
   } catch (error) {

@@ -7,9 +7,9 @@ import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/lib/i18n";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { disableAutopilot, enableAutopilot } from "@/lib/autopilot.functions";
-import { customPositions, prepareCustomProPermission, setCustomPositionPause, setCustomProtection } from "@/lib/custom-positions.functions";
+import { customPositions, prepareCustomProPermission, setCustomFeeMode, setCustomPositionPause, setCustomProtection } from "@/lib/custom-positions.functions";
 import { CustomProtectionControl } from "./custom-protection-control";
-import { isCustomAutopilotWallet, type CustomBlock, type CustomPosition } from "@/lib/custom-positions";
+import { isCustomAutopilotWallet, type CustomBlock, type CustomFeeMode, type CustomPosition } from "@/lib/custom-positions";
 
 const BLOCKED: Record<CustomBlock, [string, string]> = {
   quote: ["Solo se mantienen pares contra dólares (USDC) o SOL.", "Only pairs against dollars (USDC) or SOL are maintained."],
@@ -32,6 +32,7 @@ export function CustomPositions({ wallet }: { wallet: string }) {
   const [open, setOpen] = useState(false);
   const read = useServerFn(customPositions);
   const pause = useServerFn(setCustomPositionPause);
+  const feeModeFn = useServerFn(setCustomFeeMode);
   const protect = useServerFn(setCustomProtection);
   const queryClient = useQueryClient();
   const key = ["custom-positions", wallet];
@@ -39,6 +40,10 @@ export function CustomPositions({ wallet }: { wallet: string }) {
   const query = useQuery({ queryKey: key, queryFn: () => read({ data: { wallet } }), enabled: allowed && open, staleTime: 120_000, retry: false });
   const toggle = useMutation({
     mutationFn: (v: { position: string; paused: boolean }) => pause({ data: { wallet, ...v } }),
+    onSuccess: (list: CustomPosition[]) => queryClient.setQueryData(key, list),
+  });
+  const feeMode = useMutation({
+    mutationFn: (v: { position: string; feeMode: CustomFeeMode }) => feeModeFn({ data: { wallet, ...v } }),
     onSuccess: (list: CustomPosition[]) => queryClient.setQueryData(key, list),
   });
   const protection = useMutation({
@@ -76,6 +81,8 @@ export function CustomPositions({ wallet }: { wallet: string }) {
         const blocked = p.blocked ? BLOCKED[p.blocked] : null;
         const stopped = !!p.protection && p.protection.status !== "watching";
         const on = !blocked && !p.paused && !stopped;
+        const mode: CustomFeeMode = p.feeMode ?? "harvest";
+        const quote = p.quote ?? "SOL/USDC";
         return <li key={p.position} className="rounded-lg border border-border p-3">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             <div className="min-w-0">
@@ -85,6 +92,14 @@ export function CustomPositions({ wallet }: { wallet: string }) {
             <Switch checked={on} disabled={!!blocked || toggle.isPending || stopped} aria-label={en ? `Autopilot for ${p.pair}` : `Piloto automático para ${p.pair}`} onCheckedChange={(checked) => toggle.mutate({ position: p.position, paused: !checked })} />
           </div>
           <p className="mt-2 text-xs leading-4 text-muted-foreground">{blocked ? (en ? blocked[1] : blocked[0]) : on ? (en ? "Autopilot keeps it centred." : "El piloto automático la mantiene centrada.") : (en ? "Paused: Autopilot will not touch it." : "En pausa: el piloto automático no la toca.")}</p>
+          {!blocked && <div className="mt-3 space-y-1.5 border-t border-border pt-3">
+            <p className="text-xs font-medium text-foreground">{en ? "Fees on recenter" : "Comisiones al recentrar"}</p>
+            <div role="group" aria-label={en ? `Fee mode for ${p.pair}` : `Modo de comisiones para ${p.pair}`} className="grid grid-cols-2 gap-1.5">
+              <Button type="button" size="sm" variant={mode === "harvest" ? "default" : "outline"} className="min-h-10" aria-pressed={mode === "harvest"} disabled={stopped || feeMode.isPending} onClick={() => mode !== "harvest" && feeMode.mutate({ position: p.position, feeMode: "harvest" })}>Swap fees</Button>
+              <Button type="button" size="sm" variant={mode === "compound" ? "default" : "outline"} className="min-h-10" aria-pressed={mode === "compound"} disabled={stopped || feeMode.isPending} onClick={() => mode !== "compound" && feeMode.mutate({ position: p.position, feeMode: "compound" })}>Autocompound</Button>
+            </div>
+            <p className="text-xs leading-4 text-muted-foreground">{mode === "compound" ? (en ? "Reinvests all fees inside the new range." : "Reinvierte todas las comisiones dentro del nuevo rango.") : (en ? `Swaps fees to ${quote} and leaves them in your wallet.` : `Convierte las comisiones a ${quote} y las deja en tu billetera.`)}</p>
+          </div>}
           <CustomProtectionControl position={p} en={en} pending={protection.isPending} onChange={(enabled, initialAmount) => protection.mutate({ position: p.position, enabled, ...(initialAmount ? { initialAmount } : {}) })} />
         </li>;
       })}
@@ -93,6 +108,7 @@ export function CustomPositions({ wallet }: { wallet: string }) {
     {list.some(p => p.program === "dlmm-pro" && p.blocked === "permission") && <Button className="min-h-11 w-full" disabled={authorize.isPending || !session.autopilot} onClick={() => authorize.mutate()}>{authorize.isPending && <Loader2 size={16} className="animate-spin motion-reduce:animate-none" />}{authorize.isPending ? (en ? "Verifying Pro authorization…" : "Verificando autorización Pro…") : (en ? "Authorize Pro Autopilot" : "Autorizar piloto Pro")}</Button>}
     {authorize.isError && <p role="alert" className="text-sm text-destructive">{en ? "Pro authorization could not be verified. Try again; no funds moved." : "No se pudo verificar la autorización Pro. Inténtalo de nuevo; no se movieron fondos."}</p>}
     {toggle.isError && <p role="alert" className="text-sm text-destructive">{en ? "The change could not be saved. Try again." : "No se pudo guardar el cambio. Inténtalo de nuevo."}</p>}
+    {feeMode.isError && <p role="alert" className="text-sm text-destructive">{en ? "The fee mode could not be saved. Try again." : "No se pudo cambiar el modo de comisiones. Inténtalo de nuevo."}</p>}
     {protection.isError && <p role="alert" className="text-sm text-destructive">{en ? "Protection could not be saved. Wait for any current operation to finish, then try again." : "No se pudo guardar la protección. Espera a que termine cualquier operación en curso y vuelve a intentarlo."}</p>}
   </div>;
 }

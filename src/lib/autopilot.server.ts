@@ -11,7 +11,7 @@ import { livePairs, type StrategyPair } from "@/lib/strategy-pairs";
 import type { MonitorRow } from "@/lib/status-monitor";
 import { AUTOPILOT_POLICY_ID, AUTOPILOT_PROGRAMS, AUTOPILOT_SIGNER_ID, PRIVY_APP_ID, privyWalletRpc } from "@/lib/privy-signer";
 import { CUSTOM_PRO_PROGRAMS, proPermission } from "@/lib/custom-pro";
-import { CUSTOM_VAULT_ID, CUSTOM_WAIT_MS, customPauseKey, isCustomAutopilotWallet } from "@/lib/custom-positions";
+import { CUSTOM_VAULT_ID, CUSTOM_WAIT_MS, customCompoundKey, customPauseKey, isCustomAutopilotWallet, type CustomFeeMode } from "@/lib/custom-positions";
 import { AUTOPILOT_MEMO, AUTOPILOT_FEE_ATA, AUTOPILOT_MAX_IMPACT_PCT, AUTOPILOT_MAX_PER_RUN, autopilotAttemptKey, autopilotPositionDecision, autopilotDoneText, autopilotReceiptTag, vaultFromResult, gainsDestinationFromResult, rebalanceDirectionFromResult, rebalanceGainsFromResult, rebalanceHarvestFromResult, onlyAllowedPrograms, withFailure, type AutopilotRow, type RebalanceNotice } from "@/lib/autopilot";
 
 type Db = { from: (t: string) => any };
@@ -97,7 +97,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
         }
       };
       // Self-opened positions (owner test bench): pair label and pool by position address; filled after the on-chain read.
-      const customNames = new Map<string, string>(), customPools = new Map<string, string>(), customPrograms = new Map<string, string>();
+      const customNames = new Map<string, string>(), customPools = new Map<string, string>(), customPrograms = new Map<string, string>(), customFeeModes = new Map<string, CustomFeeMode>();
       const nameOf = (row: PositionPilot) => row.vault_id === CUSTOM_VAULT_ID ? `posición ${customNames.get(row.position) ?? "propia"}` : opts.vaultName(row.vault_id);
       const confirmed = async (row: PositionPilot, valueUsd?: string) => {
         // The receipt's harvest is credited once only after chain metadata proves its quote-token delta.
@@ -132,14 +132,16 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
         // A failed discovery or pause read maintains nothing extra on this pass; catalog vaults continue normally.
         const { readCustomPositions } = await import("@/lib/custom-positions.server");
         const custom = await readCustomPositions(connection, new PublicKey(e.wallet), { labels: true }).catch(() => []);
-        const pauseRead = custom.length ? await db.from("system_service_status").select("service").in("service", custom.map(c => customPauseKey(c.position))) : { data: [], error: null };
-        const paused = new Set<string>(((pauseRead.data ?? []) as { service: string }[]).map(r => r.service));
+        const customKeys = custom.flatMap(c => [customPauseKey(c.position), customCompoundKey(c.position)]);
+        const pauseRead = customKeys.length ? await db.from("system_service_status").select("service").in("service", customKeys) : { data: [], error: null };
+        const flags = new Set<string>(((pauseRead.data ?? []) as { service: string }[]).map(r => r.service));
         for (const c of custom) {
           customNames.set(c.position, c.pair);
-          if (pauseRead.error || c.blocked || paused.has(customPauseKey(c.position))) continue;
+          if (pauseRead.error || c.blocked || flags.has(customPauseKey(c.position))) continue;
           if (c.program === "dlmm-pro" && !(await readProPermission(e.wallet_id, e.wallet, appSecret))) continue;
           customPools.set(c.position, c.pool);
           customPrograms.set(c.position, c.program);
+          customFeeModes.set(c.position, flags.has(customCompoundKey(c.position)) ? "compound" : "harvest");
           positions.push({ address: c.position, vaultId: CUSTOM_VAULT_ID, symbol: c.pair, tokenAmount: null, usdcAmount: null, feeTokenAmount: null, feeUsdcAmount: null, locked: false, outOfRange: c.outOfRange });
         }
       }
@@ -256,7 +258,8 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           // Self-opened positions re-centre only what the position itself holds: no wallet balance joins and no fee is charged.
           const isPro = customPrograms.get(p.address) === "dlmm-pro";
           if (isPro && !(await readProPermission(e.wallet_id, e.wallet, appSecret))) { await fail(row, "Falta verificar el permiso Pro; no se firmó."); continue; }
-          const ownerOptions = { prepare: true, maxImpactPct: protectionExit ? 5 : AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, adaptivePriority: true, mode: protectionExit ? "exit" as const : "rebalance" as const };
+          const feeMode = customPool ? (customFeeModes.get(p.address) ?? "harvest") : "harvest";
+          const ownerOptions = { prepare: true, maxImpactPct: protectionExit ? 5 : AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, adaptivePriority: true, mode: protectionExit ? "exit" as const : "rebalance" as const, feeMode };
           let quote = customPool && isPro
             ? await (await import("@/lib/custom-pro-rebalance.server")).simulateProRebalance(connection, { wallet: e.wallet, position: p.address, pool: customPool }, ownerOptions).catch(() => null)
             : customPool
@@ -284,8 +287,10 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           if (!Number.isSafeInteger(height) || height <= 0 || await connection.getBlockHeight("finalized") > height) { await fail(row, "Cotización vencida; se reintentará."); continue; }
           if ((isPro || customPool) && Date.now() >= quote.prepared.expiresAt) { await fail(row, "Cotización Pro vencida; se reintentará."); continue; }
           if (customPool) {
-            const pausedNow = await db.from("system_service_status").select("service").eq("service", customPauseKey(p.address)).maybeSingle();
-            if (pausedNow.error || pausedNow.data) { await fail(row, "Posición pausada o estado no verificable; no se firmó."); continue; }
+            const flagsNow = await db.from("system_service_status").select("service").in("service", [customPauseKey(p.address), customCompoundKey(p.address)]);
+            const flagSet = new Set<string>(((flagsNow.data ?? []) as { service: string }[]).map(r => r.service));
+            if (flagsNow.error || flagSet.has(customPauseKey(p.address))) { await fail(row, "Posición pausada o estado no verificable; no se firmó."); continue; }
+            if (!protectionExit && (flagSet.has(customCompoundKey(p.address)) ? "compound" : "harvest") !== feeMode) { await fail(row, "El modo de comisiones cambió; se reintentará con el modo nuevo."); continue; }
           }
           if (isPro && !(await readProPermission(e.wallet_id, e.wallet, appSecret))) { await fail(row, "El permiso Pro no está activo; no se firmó."); continue; }
           const out = await privyWalletRpc(e.wallet_id, { method: "signTransaction", chain_type: "solana", params: { transaction: quote.prepared.transaction, encoding: "base64" } }, { appSecret, seed });
@@ -316,7 +321,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
             gainsKeptUsd: quote.gainsAddedUsd != null ? 0 : null,
           };
           const gainsUsd = harvested ? harvested.usd : quote.gainsAddedUsd;
-          await save(row, { state: "pending", last_signature: signature, blockhash: tx.message.recentBlockhash, last_valid_block_height: height, submitted_at: new Date().toISOString(), last_gains_usd: gainsUsd != null ? Number(gainsUsd) : null, gains_destination: destination, pending_harvest_raw: customPool && row.protection?.enabled && !protectionExit ? quote.harvestRaw ?? null : null, pending_exit_raw: protectionExit ? quote.exitRaw ?? null : null, last_result: (protectionExit ? "Protección: salida enviada; confirmando…" : "Enviada; confirmando…") + autopilotReceiptTag({ vaultId: p.vaultId, ...notice }) });
+          await save(row, { state: "pending", last_signature: signature, blockhash: tx.message.recentBlockhash, last_valid_block_height: height, submitted_at: new Date().toISOString(), last_gains_usd: gainsUsd != null ? Number(gainsUsd) : null, gains_destination: destination, pending_harvest_raw: customPool && row.protection?.enabled && !protectionExit && feeMode === "harvest" ? quote.harvestRaw ?? null : null, pending_exit_raw: protectionExit ? quote.exitRaw ?? null : null, last_result: (protectionExit ? "Protección: salida enviada; confirmando…" : "Enviada; confirmando…") + autopilotReceiptTag({ vaultId: p.vaultId, ...notice }) });
           // Signature and validity are durable BEFORE sending; ambiguous sends stay pending.
           const bytes = Buffer.from(signed, "base64");
           await connection.sendRawTransaction(bytes, { skipPreflight: false, maxRetries: 3 }).catch(() => undefined);

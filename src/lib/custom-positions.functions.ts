@@ -1,12 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requirePrivyAuth } from "@/lib/privy-auth.middleware";
-import { customPauseKey, isCustomAutopilotWallet, type CustomPosition } from "@/lib/custom-positions";
+import { customCompoundKey, customPauseKey, isCustomAutopilotWallet, type CustomFeeMode, type CustomPosition } from "@/lib/custom-positions";
 
 const address = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/);
 const walletInput = z.object({ wallet: address }).strict();
 const protectionInput = z.object({ wallet: address, position: address, enabled: z.boolean(), initialAmount: z.string().max(24).optional() }).strict();
 const pauseInput = z.object({ wallet: address, position: address, paused: z.boolean() }).strict();
+const feeModeInput = z.object({ wallet: address, position: address, feeMode: z.enum(["harvest", "compound"]) }).strict();
 
 /** Allowlisted wallet + the caller's own protected wallet at Privy; anyone else gets the same refusal. */
 async function ownCustomWallet(privyUserId: string, wallet: string) {
@@ -25,9 +26,10 @@ async function listWithPauses(ctx: Awaited<ReturnType<typeof ownCustomWallet>>, 
   const { readCustomPositions } = await import("@/lib/custom-positions.server");
   const list = await readCustomPositions(ctx.connection, new PublicKey(wallet), { labels: true });
 
-  const { data, error } = list.length ? await ctx.db.from("system_service_status").select("service").in("service", list.map((p) => customPauseKey(p.position))) : { data: [], error: null };
+  const keys = list.flatMap((p) => [customPauseKey(p.position), customCompoundKey(p.position)]);
+  const { data, error } = keys.length ? await ctx.db.from("system_service_status").select("service").in("service", keys) : { data: [], error: null };
   if (error) throw new Error("No se pudo leer el estado de tus posiciones.");
-  const paused = new Set<string>(((data ?? []) as { service: string }[]).map((r) => r.service));
+  const flags = new Set<string>(((data ?? []) as { service: string }[]).map((r) => r.service));
   let proReady = false;
   if (list.some(p => p.program === "dlmm-pro") && ctx.walletId) {
     const { readProPermission } = await import("./autopilot.server");
@@ -38,7 +40,7 @@ async function listWithPauses(ctx: Awaited<ReturnType<typeof ownCustomWallet>>, 
   const protectionRead = await ctx.db.from("autopilot_positions").select("position,protection").eq("wallet", wallet).eq("vault_id", "custom").limit(100);
   if (protectionRead.error) throw new Error("No se pudo leer la protección.");
   const protections = new Map<string, import("./custom-protection").CustomProtection>((protectionRead.data ?? []).filter((r: { protection: unknown }) => r.protection).map((r: { position: string; protection: import("./custom-protection").CustomProtection }) => [r.position, r.protection]));
-  const current = list.map((p) => ({ ...p, protection: protections.get(p.position) ?? null, paused: paused.has(customPauseKey(p.position)), ...(p.program === "dlmm-pro" && !p.blocked && !proReady ? { blocked: "permission" as const } : {}) }));
+  const current = list.map((p) => ({ ...p, protection: protections.get(p.position) ?? null, paused: flags.has(customPauseKey(p.position)), feeMode: (flags.has(customCompoundKey(p.position)) ? "compound" : "harvest") as CustomFeeMode, ...(p.program === "dlmm-pro" && !p.blocked && !proReady ? { blocked: "permission" as const } : {}) }));
   // A fully exited Pro slot no longer appears in discovery, but its private receipt must remain visible.
   const closed: CustomPosition[] = [];
   for (const [position, protection] of protections) {
@@ -74,6 +76,24 @@ export const setCustomPositionPause = createServerFn({ method: "POST" })
       : await ctx.db.from("system_service_status").delete().eq("service", key);
     if (result.error) throw new Error("No se pudo guardar el cambio. Inténtalo de nuevo.");
     return list.map((p) => (p.position === data.position ? { ...p, paused: data.paused } : p));
+  });
+
+/** Switch one self-opened position between swapping fees to the pair's money side («harvest») and autocompounding them («compound»). */
+export const setCustomFeeMode = createServerFn({ method: "POST" })
+  .middleware([requirePrivyAuth])
+  .inputValidator((input: unknown) => feeModeInput.parse(input))
+  .handler(async ({ data, context }): Promise<CustomPosition[]> => {
+    const ctx = await ownCustomWallet(context.privyUserId, data.wallet);
+    const list = await listWithPauses(ctx, data.wallet).catch(() => null);
+    const target = list?.find((p) => p.position === data.position);
+    if (!target) throw new Error("No se encontró esa posición en tu billetera.");
+    if (target.protection && target.protection.status !== "watching") throw new Error("La protección ya cerró o está saliendo de esta posición.");
+    const key = customCompoundKey(data.position);
+    const result = data.feeMode === "compound"
+      ? await ctx.db.from("system_service_status").upsert({ service: key, first_down_at: null, operator_alerted: true, public_alerted: false, updated_at: new Date().toISOString() }, { onConflict: "service" })
+      : await ctx.db.from("system_service_status").delete().eq("service", key);
+    if (result.error) throw new Error("No se pudo cambiar el modo de comisiones. Inténtalo de nuevo.");
+    return list!.map((p) => (p.position === data.position ? { ...p, feeMode: data.feeMode } : p));
   });
 
 /** Read-only preflight for a Pro authorization upgrade; no signer is changed by the server. */

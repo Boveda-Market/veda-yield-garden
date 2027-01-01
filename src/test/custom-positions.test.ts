@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { Keypair, PublicKey, SystemProgram, TransactionInstruction, type Connection } from "@solana/web3.js";
 import { TOKEN_PROGRAM_ID, createCloseAccountInstruction, createSyncNativeInstruction } from "@solana/spl-token";
-import { CUSTOM_AUTOPILOT_WALLETS, CUSTOM_VAULT_ID, WSOL_MINT, customPauseKey, customQuote, customTokenSafe, customUsd, isCustomAutopilotWallet, CUSTOM_WAIT_MS, customHarvestPlan, customHarvestAfterFeeQuote, customHarvestAmount, customHarvestDeposit, customHarvested } from "@/lib/custom-positions";
+import { CUSTOM_AUTOPILOT_WALLETS, CUSTOM_VAULT_ID, WSOL_MINT, customCompoundKey, customPauseKey, customQuote, customTokenSafe, customUsd, isCustomAutopilotWallet, CUSTOM_WAIT_MS, customHarvestPlan, customRebalancePlan, customCompoundedUsd, customHarvestAfterFeeQuote, customHarvestAmount, customHarvestDeposit, customHarvested } from "@/lib/custom-positions";
 import { readCustomPositions, simulateCustomRebalance, stripNativeWrap } from "@/lib/custom-positions.server";
 import { vaultFromResult, autopilotReceiptTag, autopilotPositionDecision, autopilotDoneText, rebalanceHarvestFromResult } from "@/lib/autopilot";
 
@@ -67,6 +67,7 @@ describe("posiciones abiertas por cuenta propia", () => {
   it("recibos y pausa usan claves que el piloto ya entiende", () => {
     expect(vaultFromResult("Rebalanceada" + autopilotReceiptTag({ vaultId: CUSTOM_VAULT_ID }))).toBe("custom");
     expect(customPauseKey("abc")).toBe("autopilot:paused:abc");
+    expect(customCompoundKey("abc")).toBe("autopilot:compound:abc");
   });
 
   it("cosecha las comisiones en la moneda del par: solo el capital vuelve al rango", () => {
@@ -83,6 +84,19 @@ describe("posiciones abiertas por cuenta propia", () => {
     expect(up).toEqual({ feeX: 10n, feeY: 5n, swapForY: false, amountIn: 1_010n });
     expect(customHarvestAmount(up, 20n)).toBe(25n);
     expect(customHarvestDeposit(up, 10n, 2_025n, 480n)).toEqual({ depX: 480n, depY: 1_010n });
+  });
+
+  it("en modo autocompound reinvierte todas las comisiones dentro del nuevo rango sin retener cosecha", () => {
+    // Capital 1,000 + comisiones 10 monedas y 20 del lado del dinero; precio 2 → total 2,040, mitad 1,020.
+    const plan = customRebalancePlan(1_010n, 20n, 10n, 20n, 2, "compound")!;
+    expect(plan).toEqual({ feeX: 0n, feeY: 0n, swapForY: true, amountIn: 500n });
+    expect(customHarvestAmount(plan, 0n)).toBe(0n);
+    expect(customHarvestDeposit(plan, 1_010n, 20n, 1_000n)).toEqual({ depX: 510n, depY: 1_020n });
+    expect(customCompoundedUsd(10_000_000n, 20_000_000n, 2, "SOL", 100)).toBe("4.00");
+    expect(customCompoundedUsd(10_000_000n, 20_000_000n, 2, "SOL", null)).toBeUndefined();
+    expect(customRebalancePlan(10n, 10n, 11n, 0n, 2, "compound")).toBeNull();
+    // En modo harvest conserva el comportamiento actual de separar comisiones.
+    expect(customRebalancePlan(1_010n, 20n, 10n, 20n, 2, "harvest")).toEqual({ feeX: 10n, feeY: 20n, swapForY: true, amountIn: 500n });
   });
 
   it("una comisión cuyo cambio redondea a cero no bloquea el capital ni inventa cosecha", () => {
