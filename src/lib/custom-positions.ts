@@ -81,6 +81,11 @@ export function customHarvestPlan(x: bigint, y: bigint, feeX: bigint, feeY: bigi
   const inY = BigInt(Math.floor(-need));
   return { feeX, feeY, swapForY: false, amountIn: inY > capitalY ? capitalY : inY };
 }
+/** A fee quote rounded to zero cannot be sold: fold that dust into capital, preserving money-side harvest. */
+export function customHarvestAfterFeeQuote(plan: CustomHarvestPlan, x: bigint, y: bigint, price: number, feeOutMin: bigint): CustomHarvestPlan | null {
+  if (feeOutMin < 0n) return null;
+  return plan.feeX > 0n && feeOutMin === 0n ? customHarvestPlan(x, y, 0n, plan.feeY, price) : plan;
+}
 /** Guaranteed money-side harvest: money-side fees plus the minimum quoted output of the token-fee swap. */
 export function customHarvestAmount(plan: CustomHarvestPlan, feeOutMin: bigint) {
   return plan.feeY + (feeOutMin > 0n ? feeOutMin : 0n);

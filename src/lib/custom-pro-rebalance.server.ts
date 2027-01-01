@@ -5,7 +5,7 @@ import { address, createNoopSigner, createSolanaRpc, type Instruction } from "@s
 import { loadDlmmProSdk } from "./dlmm-pro-sdk.server";
 import { readProPositions } from "./custom-pro.server";
 import { CUSTOM_PRO_PROGRAMS, proRange, proImpactAllowed, proExitImpactAllowed } from "./custom-pro";
-import { DLMM_PRO_PROGRAM, isCustomAutopilotWallet, WSOL_MINT, customUsd, customHarvestPlan, customHarvestAmount, customHarvestDeposit, customHarvested } from "./custom-positions";
+import { DLMM_PRO_PROGRAM, isCustomAutopilotWallet, WSOL_MINT, customUsd, customHarvestPlan, customHarvestAfterFeeQuote, customHarvestAmount, customHarvestDeposit, customHarvested } from "./custom-positions";
 import { stripNativeWrap, solUsd } from "./custom-positions.server";
 import { compactDepositInstructions, dropExistingAtaCreates } from "./compact-deposit";
 import { computeBudgetIxs, computeLimit, MAX_COMPUTE_UNITS, PRIORITY_MICRO_LAMPORTS, networkFeeOf, recentAutopilotPriority } from "./compute-budget";
@@ -95,22 +95,27 @@ export async function simulateProRebalance(connection: Connection, input: { wall
     // Fees alone, measured by simulation: that part is harvested and never returns to the range.
     const claimed = await simulate(clean(claims.instructions));
     const feeX = balance(claimed.accounts[1], mintX, owner, programX) - beforeX, feeY = balance(claimed.accounts[2], mintY, owner, TOKEN_PROGRAM_ID) - beforeY;
-    const plan = mode === "exit" ? { feeX: 0n, feeY: 0n, swapForY: true, amountIn: x } : customHarvestPlan(x, y, feeX, feeY, price);
+    let plan = mode === "exit" ? { feeX: 0n, feeY: 0n, swapForY: true, amountIn: x } : customHarvestPlan(x, y, feeX, feeY, price);
     if (!plan) return fail("No se pudo calcular la cosecha de comisiones Pro.");
     const maxBps = Math.min(mode === "exit" ? 500 : 150, Math.floor((options.maxImpactPct ?? 1.5) * 100));
     const impactAllowed = mode === "exit" ? proExitImpactAllowed : proImpactAllowed;
-    const buildSwap = async (swapForY: boolean, amountIn: bigint) => {
+    const buildSwap = async (swapForY: boolean, amountIn: bigint, feeOnly = false) => {
       if (amountIn <= 0n) return { instructions: [] as Instruction[], min: 0n };
       stage = "Cotización Pro";
       const q = await client.pool.quoteExactIn({ pool: poolAddress, inputAmount: amountIn, swapForY, swapper: address(input.wallet), maxTickArrays: 4 });
-      if (q.quote.amountLeft !== 0n || q.quote.transferFeeExcludedOutAmount <= 0n || !impactAllowed(pool.sqrtPrice, q.quote.nextSqrtPrice, maxBps)) return fail(mode === "exit" ? "La salida supera el límite de impacto del 5%; no se firmará." : "El cambio movería más de 1.5% el precio; el piloto esperará.");
+      if (q.quote.amountLeft !== 0n || !impactAllowed(pool.sqrtPrice, q.quote.nextSqrtPrice, maxBps)) return fail(mode === "exit" ? "La salida supera el límite de impacto del 5%; no se firmará." : "El cambio movería más de 1.5% el precio; el piloto esperará.");
       const min = q.quote.transferFeeExcludedOutAmount * 99n / 100n;
+      if (min <= 0n) return feeOnly ? { instructions: [] as Instruction[], min: 0n } : fail("No hay liquidez suficiente para recentrar la posición Pro.");
       const built = await client.pool.swap({ ...ac, user: signer, swapForY, tickArrays: q.tickArrays, tickArrayBitmapExtension: q.tickArrayBitmapExtension, parameters: { inputAmount: amountIn, minimumOutputAmount: min } });
       return { instructions: built.instructions, min };
     };
     // Token fees are sold even when the capital swap goes in the opposite direction.
-    const feeSwap = await buildSwap(true, mode === "exit" ? 0n : plan.feeX);
+    const feeSwap = await buildSwap(true, mode === "exit" ? 0n : plan.feeX, true);
     if ("success" in feeSwap) return feeSwap;
+    if (mode !== "exit") {
+      plan = customHarvestAfterFeeQuote(plan, x, y, price, feeSwap.min);
+      if (!plan) return fail("No se pudo calcular el capital Pro tras la cotización de comisiones.");
+    }
     const capitalSwap = await buildSwap(plan.swapForY, plan.amountIn);
     if ("success" in capitalSwap) return capitalSwap;
     const swap = [...feeSwap.instructions, ...capitalSwap.instructions];

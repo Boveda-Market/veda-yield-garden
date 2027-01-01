@@ -8,7 +8,7 @@ import { ALL_POOLS, USDC_MINT, tokenAmount } from "@/lib/solana-data";
 import { compactDepositInstructions, dropExistingAtaCreates } from "@/lib/compact-deposit";
 import { computeBudgetIxs, computeLimit, MAX_COMPUTE_UNITS, networkFeeOf, PRIORITY_MICRO_LAMPORTS, recentAutopilotPriority } from "@/lib/compute-budget";
 import { autopilotSlippageBps, DLMM_MAX_SWAP_IMPACT_PCT, type RebalanceResult } from "@/lib/dlmm";
-import { WSOL_MINT, customQuote, customTokenSafe, customUsd, customHarvestPlan, customHarvestAmount, customHarvestDeposit, customHarvested, isCustomAutopilotWallet, type CustomBlock, type CustomPosition, type CustomQuote } from "@/lib/custom-positions";
+import { WSOL_MINT, customQuote, customTokenSafe, customUsd, customHarvestPlan, customHarvestAfterFeeQuote, customHarvestAmount, customHarvestDeposit, customHarvested, isCustomAutopilotWallet, type CustomBlock, type CustomPosition, type CustomQuote } from "@/lib/custom-positions";
 
 type Sdk = Awaited<ReturnType<typeof loadDlmmSdk>>;
 type Pool = Awaited<ReturnType<Sdk["DLMM"]["create"]>>;
@@ -168,9 +168,9 @@ export async function simulateCustomRebalance(connection: Connection, input: { w
     const removals = await pool.removeLiquidity({ user: owner, position, fromBinId: data.lowerBinId, toBinId: data.upperBinId, bps: new BN(10_000), shouldClaimAndClose: false });
     const removal = removals[0];
     if (claims.length > 1 || removals.length !== 1 || !removal) return fail("Este rebalanceo necesitaría varias firmas; no se preparó.");
-    const plan = mode === "exit" ? { feeX: 0n, feeY: 0n, swapForY: true, amountIn: x } : customHarvestPlan(x, y, BigInt(data.feeX.toString()), BigInt(data.feeY.toString()), price);
+    let plan = mode === "exit" ? { feeX: 0n, feeY: 0n, swapForY: true, amountIn: x } : customHarvestPlan(x, y, BigInt(data.feeX.toString()), BigInt(data.feeY.toString()), price);
     if (!plan) return fail("No se pudo calcular la cosecha de comisiones.");
-    const buildSwap = async (swapForY: boolean, amountIn: bigint) => {
+    const buildSwap = async (swapForY: boolean, amountIn: bigint, feeOnly = false) => {
       if (amountIn <= 0n) return { ixs: [] as TransactionInstruction[], outMin: 0n };
       stage = "Cotización del intercambio";
       const binArrays = await pool.getBinArrayForSwap(swapForY, 4);
@@ -180,14 +180,18 @@ export async function simulateCustomRebalance(connection: Connection, input: { w
       if (!Number.isFinite(impact) || impact > Math.min(options.maxImpactPct ?? DLMM_MAX_SWAP_IMPACT_PCT, mode === "exit" ? 5 : 1.5)) return fail("Ahora mismo el rebalanceo movería demasiado el precio de este pool. Se reintentará.");
       const slippageBps = options.adaptiveSlippage ? autopilotSlippageBps(impact, Number(pool.lbPair.vParameters.volatilityAccumulator)) : 100;
       const swapQuote = slippageBps === 100 ? initial : pool.swapQuote(amount, swapForY, new BN(slippageBps), binArrays);
-      if (swapQuote.minOutAmount.isZero()) return fail("No hay liquidez suficiente para rebalancear ahora.");
+      if (swapQuote.minOutAmount.isZero()) return feeOnly ? { ixs: [] as TransactionInstruction[], outMin: 0n } : fail("No hay liquidez suficiente para rebalancear ahora.");
       const [inToken, outToken] = swapForY ? [mintX, mintY] : [mintY, mintX];
       const swapTx = await pool.swap({ inToken, outToken, inAmount: amount, minOutAmount: swapQuote.minOutAmount, lbPair: pool.pubkey, user: owner, binArraysPubkey: swapQuote.binArraysPubkey });
       return { ixs: stripBudget(swapTx.instructions), outMin: BigInt(swapQuote.minOutAmount.toString()) };
     };
     // Sell token fees first, then balance only the capital. This also works when the capital needs to buy token.
-    const feeSwap = await buildSwap(true, mode === "exit" ? 0n : plan.feeX);
+    const feeSwap = await buildSwap(true, mode === "exit" ? 0n : plan.feeX, true);
     if ("success" in feeSwap) return feeSwap;
+    if (mode !== "exit") {
+      plan = customHarvestAfterFeeQuote(plan, x, y, price, feeSwap.outMin);
+      if (!plan) return fail("No se pudo calcular el capital tras la cotización de comisiones.");
+    }
     const capitalSwap = await buildSwap(plan.swapForY, plan.amountIn);
     if ("success" in capitalSwap) return capitalSwap;
     const swapIxs = [...feeSwap.ixs, ...capitalSwap.ixs];
