@@ -5,7 +5,7 @@ import { address, createNoopSigner, createSolanaRpc, type Instruction } from "@s
 import { loadDlmmProSdk } from "./dlmm-pro-sdk.server";
 import { readProPositions } from "./custom-pro.server";
 import { CUSTOM_PRO_PROGRAMS, proRange, proImpactAllowed, proExitImpactAllowed } from "./custom-pro";
-import { DLMM_PRO_PROGRAM, isCustomAutopilotWallet, WSOL_MINT, customUsd, customRebalancePlan, customCompoundedUsd, customHarvestAfterFeeQuote, customHarvestAmount, customHarvestDeposit, customHarvested, type CustomFeeMode } from "./custom-positions";
+import { DLMM_PRO_PROGRAM, isCustomAutopilotWallet, WSOL_MINT, customUsd, customRebalancePlan, customCompoundedUsd, customHarvestAfterFeeQuote, customHarvestAmount, customHarvestDeposit, customHarvested, CUSTOM_STEP_HARVEST_MIN, type CustomFeeMode } from "./custom-positions";
 import { stripNativeWrap, solUsd } from "./custom-positions.server";
 import { compactDepositInstructions, dropExistingAtaCreates } from "./compact-deposit";
 import { computeBudgetIxs, computeLimit, MAX_COMPUTE_UNITS, PRIORITY_MICRO_LAMPORTS, networkFeeOf, recentAutopilotPriority } from "./compute-budget";
@@ -27,7 +27,7 @@ function web3(ix: Instruction) {
 }
 
 /** One atomic Pro recentre, same NFT, no wallet-token budget, no Bóveda fee, no top-level SOL transfer. Fees are harvested to the wallet on the money side. */
-export async function simulateProRebalance(connection: Connection, input: { wallet: string; position: string; pool: string }, options: { prepare?: boolean; testInRange?: boolean; maxImpactPct?: number; memo?: string; adaptivePriority?: boolean; mode?: "rebalance" | "value" | "exit"; feeMode?: CustomFeeMode } = {}): Promise<RebalanceResult> {
+export async function simulateProRebalance(connection: Connection, input: { wallet: string; position: string; pool: string }, options: { prepare?: boolean; testInRange?: boolean; maxImpactPct?: number; memo?: string; adaptivePriority?: boolean; mode?: "rebalance" | "value" | "exit" | "harvest"; feeMode?: CustomFeeMode } = {}): Promise<RebalanceResult> {
   const started = Date.now();
   const mode = options.mode ?? "rebalance";
   const feeMode = options.feeMode ?? "harvest";
@@ -99,7 +99,11 @@ export async function simulateProRebalance(connection: Connection, input: { wall
     // Fees alone, measured by simulation: that part is harvested and never returns to the range.
     const claimed = await simulate(clean(claims.instructions));
     const feeX = balance(claimed.accounts[1], mintX, owner, programX) - beforeX, feeY = balance(claimed.accounts[2], mintY, owner, TOKEN_PROGRAM_ID) - beforeY;
-    let plan = mode === "exit" ? { feeX: 0n, feeY: 0n, swapForY: true, amountIn: x } : customRebalancePlan(x, y, feeX, feeY, price, feeMode);
+    const small: RebalanceResult = { success: false, belowMinimum: true, message: "Las comisiones pendientes aún no llegan al mínimo; se esperará." };
+    if (mode === "harvest" && (feeX < 0n || feeY < 0n)) return fail("No se pudieron medir las comisiones Pro.");
+    if (mode === "harvest" && feeX === 0n && feeY === 0n) return small;
+    // A fee harvest leaves liquidity untouched: it only claims and sells the token-side fees.
+    let plan = mode === "exit" ? { feeX: 0n, feeY: 0n, swapForY: true, amountIn: x } : mode === "harvest" ? { feeX, feeY, swapForY: true, amountIn: 0n } : customRebalancePlan(x, y, feeX, feeY, price, feeMode);
     if (!plan) return fail("No se pudo calcular la cosecha de comisiones Pro.");
     const maxBps = Math.min(mode === "exit" ? 500 : 150, Math.floor((options.maxImpactPct ?? 1.5) * 100));
     const impactAllowed = mode === "exit" ? proExitImpactAllowed : proImpactAllowed;
@@ -116,7 +120,7 @@ export async function simulateProRebalance(connection: Connection, input: { wall
     // Token fees are sold even when the capital swap goes in the opposite direction.
     const feeSwap = await buildSwap(true, mode === "exit" ? 0n : plan.feeX, true);
     if ("success" in feeSwap) return feeSwap;
-    if (mode !== "exit") {
+    if (mode === "rebalance") {
       plan = customHarvestAfterFeeQuote(plan, x, y, price, feeSwap.min);
       if (!plan) return fail("No se pudo calcular el capital Pro tras la cotización de comisiones.");
     }
@@ -124,8 +128,9 @@ export async function simulateProRebalance(connection: Connection, input: { wall
     if ("success" in capitalSwap) return capitalSwap;
     const swap = [...feeSwap.instructions, ...capitalSwap.instructions];
     const harvest = mode === "exit" ? 0n : customHarvestAmount(plan, feeSwap.min);
+    if (mode === "harvest" && harvest < CUSTOM_STEP_HARVEST_MIN[quote]) return small;
     const exitMin = y + capitalSwap.min;
-    const capital = mode === "exit" ? { depX: 0n, depY: 0n } : customHarvestDeposit(plan, x, y, capitalSwap.min);
+    const capital = mode !== "rebalance" ? { depX: 0n, depY: 0n } : customHarvestDeposit(plan, x, y, capitalSwap.min);
     if (!capital) return fail("Fondos Pro insuficientes para el nuevo rango.");
     const dx = capital.depX, dy = capital.depY;
     stage = "Nuevo rango Pro";
@@ -140,7 +145,7 @@ export async function simulateProRebalance(connection: Connection, input: { wall
     // Expansion precedes the swap and deposit, preserving the v1 recentre order.
     add = [...expand.instructions, ...remove.instructions, ...swap, ...deposit.instructions];
     }
-    const core = clean([...removal.instructions, ...claims.instructions, ...(mode === "exit" ? swap : add)]);
+    const core = clean(mode === "harvest" ? [...claims.instructions, ...swap] : [...removal.instructions, ...claims.instructions, ...(mode === "exit" ? swap : add)]);
     if (options.memo) {
       const memo = new TransactionInstruction({ programId: new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"), keys: [], data: Buffer.from(options.memo) });
       try { if (build([...core, memo], MAX_COMPUTE_UNITS, PRIORITY_MICRO_LAMPORTS).serialize().length <= 1232) core.push(memo); } catch { /* optional receipt memo */ }
@@ -159,13 +164,13 @@ export async function simulateProRebalance(connection: Connection, input: { wall
     const spent = BigInt(before[0]?.lamports ?? 0) - BigInt(final.accounts[0]?.lamports ?? 0);
     const rent = [1, 2].reduce((sum, i) => sum + BigInt(before[i] ? 0 : final.accounts[i]?.lamports ?? 0), 0n);
     const newSlot = slots[0];
-    if (state.pool !== input.pool || state.nftMint !== pa.nftMint || slots.length !== 1 || !newSlot || (mode === "exit" ? newSlot.unlockedLiquidity !== 0n || newSlot.permanentLockedLiquidity !== 0n || newSlot.vestingLiquidity !== 0n : newSlot.unlockedLiquidity < minLiquidity || newSlot.tickLowerId !== range.tickLowerId || newSlot.tickUpperId !== range.tickUpperId || ps.tickCurrentId < range.tickLowerId || ps.tickCurrentId >= range.tickUpperId) || !impactAllowed(pool.sqrtPrice, ps.sqrtPrice, maxBps) || leftX < 0n || (mode === "exit" && leftX > 1n) || leftY < (mode === "exit" ? exitMin : harvest) || balance(final.accounts[4], nft, owner, TOKEN_2022_PROGRAM_ID) !== 1n || spent > final.fee + rent + 2_000_000n) return fail("El recentrado Pro no superó todas las comprobaciones; no se firmará.");
+    if (state.pool !== input.pool || state.nftMint !== pa.nftMint || slots.length !== 1 || !newSlot || (mode === "exit" ? newSlot.unlockedLiquidity !== 0n || newSlot.permanentLockedLiquidity !== 0n || newSlot.vestingLiquidity !== 0n : mode === "harvest" ? newSlot.unlockedLiquidity !== slot.unlockedLiquidity || newSlot.permanentLockedLiquidity !== 0n || newSlot.vestingLiquidity !== 0n || newSlot.tickLowerId !== slot.tickLowerId || newSlot.tickUpperId !== slot.tickUpperId : newSlot.unlockedLiquidity < minLiquidity || newSlot.tickLowerId !== range.tickLowerId || newSlot.tickUpperId !== range.tickUpperId || ps.tickCurrentId < range.tickLowerId || ps.tickCurrentId >= range.tickUpperId) || !impactAllowed(pool.sqrtPrice, ps.sqrtPrice, maxBps) || leftX < 0n || (mode === "exit" && leftX > 1n) || leftY < (mode === "exit" ? exitMin : harvest) || balance(final.accounts[4], nft, owner, TOKEN_2022_PROGRAM_ID) !== 1n || spent > final.fee + rent + 2_000_000n) return fail("El recentrado Pro no superó todas las comprobaciones; no se firmará.");
     if (options.prepare && Date.now() - started > 45_000) return fail("La preparación Pro tardó demasiado; se reintentará.");
     const sol = quote === "SOL" ? await solUsd() : null;
-    const value = customUsd(Number(dx) * price + Number(dy), quote, sol);
+    const value = mode === "harvest" ? null : customUsd(Number(dx) * price + Number(dy), quote, sol);
     const harvested = customHarvested(harvest, quote, sol);
     const gainsAddedUsd = mode === "rebalance" && feeMode === "compound" ? customCompoundedUsd(feeX, feeY, price, quote, sol) : undefined;
-    return { success: true, quoteSymbol: quote, ...(mode === "exit" ? { exitRaw: exitMin.toString() } : { harvestRaw: harvest.toString() }), bovedaFeeUsdc: "0", ...(harvested ? { harvested } : {}), ...(gainsAddedUsd ? { gainsAddedUsd } : {}), direction: pool.tickCurrentId < slot.tickLowerId ? "down" : "up", message: mode === "exit" ? "Salida Pro verificada: liquidez retirada y fondos en la moneda del par." : feeMode === "compound" ? "Recentrado Pro verificado, con el mismo NFT y las comisiones reinvertidas." : "Recentrado Pro verificado, con el mismo NFT; las comisiones quedan en la billetera.", ...(value !== null ? { valueUsd: value.toFixed(2) } : {}), ...(options.prepare ? { prepared: { transaction: Buffer.from(final.tx.serialize()).toString("base64"), wallet: input.wallet, position: input.position, expiresAt: started + 45_000, lastValidBlockHeight: block.lastValidBlockHeight } } : {}) };
+    return { success: true, quoteSymbol: quote, ...(mode === "exit" ? { exitRaw: exitMin.toString() } : { harvestRaw: harvest.toString() }), bovedaFeeUsdc: "0", ...(harvested ? { harvested } : {}), ...(gainsAddedUsd ? { gainsAddedUsd } : {}), ...(mode === "harvest" ? {} : { direction: pool.tickCurrentId < slot.tickLowerId ? "down" as const : "up" as const }), message: mode === "harvest" ? "Cosecha Pro verificada: las comisiones quedan en la billetera y la liquidez sigue abierta." : mode === "exit" ? "Salida Pro verificada: liquidez retirada y fondos en la moneda del par." : feeMode === "compound" ? "Recentrado Pro verificado, con el mismo NFT y las comisiones reinvertidas." : "Recentrado Pro verificado, con el mismo NFT; las comisiones quedan en la billetera.", ...(value !== null ? { valueUsd: value.toFixed(2) } : {}), ...(options.prepare ? { prepared: { transaction: Buffer.from(final.tx.serialize()).toString("base64"), wallet: input.wallet, position: input.position, expiresAt: started + 45_000, lastValidBlockHeight: block.lastValidBlockHeight } } : {}) };
   } catch (error) {
     console.error("[pro-rebalance]", stage, String(error instanceof Error ? error.message : error).replace(/api-key=[^&\s"]+/gi, "api-key=***").slice(0, 500));
     return fail(`No se pudo verificar el recentrado Pro. Etapa: ${stage}. No se firmó ni envió nada.`);

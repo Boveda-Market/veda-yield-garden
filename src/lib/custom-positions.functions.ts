@@ -6,7 +6,7 @@ import { customCompoundKey, customPauseKey, isCustomAutopilotWallet, type Custom
 const address = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/);
 const walletInput = z.object({ wallet: address }).strict();
 const protectionInput = z.object({ wallet: address, position: address, enabled: z.boolean(), initialAmount: z.string().max(24).optional() }).strict();
-const takeProfitInput = z.object({ wallet: address, position: address, pct: z.number().min(1).max(100_000).optional(), price: z.string().regex(/^\d{1,12}(\.\d{1,12})?$/).optional() }).strict().refine(v => v.pct === undefined || v.price === undefined);
+const takeProfitInput = z.object({ wallet: address, position: address, stepPct: z.number().int().min(5).max(1000).optional() }).strict();
 const pauseInput = z.object({ wallet: address, position: address, paused: z.boolean() }).strict();
 const feeModeInput = z.object({ wallet: address, position: address, feeMode: z.enum(["harvest", "compound"]) }).strict();
 
@@ -150,7 +150,7 @@ export const setCustomProtection = createServerFn({ method: "POST" })
   });
 
 
-/** Owner's price goal for one protected position (exact price or % rise; neither removes it). It never moves funds by itself. */
+/** Owner's PnL step for one protected position (absent removes it): each new step harvests fees only. It never moves funds by itself. */
 export const setCustomTakeProfit = createServerFn({ method: "POST" })
   .middleware([requirePrivyAuth])
   .inputValidator((input: unknown) => takeProfitInput.parse(input))
@@ -168,18 +168,18 @@ export const setCustomTakeProfit = createServerFn({ method: "POST" })
       if (read.error || read.data?.state === "pending") throw new Error("Hay una operación pendiente; espera su comprobante.");
       const previous = read.data?.protection as import("./custom-protection").CustomProtection | null | undefined;
       if (previous && previous.status !== "watching") throw new Error("Esta posición ya inició una salida; espera su comprobante.");
-      if (!previous && data.pct === undefined && data.price === undefined) return list;
+      if (!previous && data.stepPct === undefined) return list;
       let protection: import("./custom-protection").CustomProtection | null = previous ? { ...previous, takeProfit: null } : null;
-      if (data.pct !== undefined || data.price !== undefined) {
+      if (data.stepPct !== undefined) {
         const { customProtectionValue } = await import("./custom-protection.server");
-        const { takeProfitTarget } = await import("./custom-protection");
-        const { newProtection } = await import("./custom-protection");
+        const { newProtection, takeProfitLevel } = await import("./custom-protection");
         if (!claim.data[0]?.enabled || p.paused) throw new Error("Activa primero el piloto automático de esta posición.");
         const value = await customProtectionValue(ctx.connection, data.wallet, p);
-        if (value.price === null || (previous && value.quote !== previous.quote)) throw new Error("No se pudo leer el precio del pool. Inténtalo de nuevo.");
-        const target = takeProfitTarget(value.price, { pct: data.pct, price: data.price });
-        if (target === null) throw new Error("La meta debe ser mayor que el precio actual.");
-        protection = { ...(previous ?? newProtection(value.raw, value.quote)), enabled: true, pool: p.pool, program: p.program, pair: p.pair, price: value.price, takeProfit: { target, base: value.price, pct: data.pct ?? null, hitAt: null } };
+        if (previous && value.quote !== previous.quote) throw new Error("No se pudo valorar la posición. Inténtalo de nuevo.");
+        const base = previous ?? newProtection(value.raw, value.quote);
+        // Steps already passed when the goal is set are not harvested retroactively: the ladder starts at the next one.
+        const level = takeProfitLevel(BigInt(base.initialRaw), BigInt(value.raw) + BigInt(base.earnedRaw), data.stepPct);
+        protection = { ...base, enabled: true, pool: p.pool, program: p.program, pair: p.pair, takeProfit: { stepPct: data.stepPct, level, hitAt: null, pendingLevel: null } };
       }
       const owns = await ctx.db.from("autopilot_enrollments").select("wallet").eq("wallet", data.wallet).eq("run_token", token).gt("run_lock_until", new Date().toISOString()).maybeSingle();
       if (owns.error || !owns.data) throw new Error("La revisión tardó demasiado. Inténtalo de nuevo.");

@@ -8,7 +8,7 @@ import { ALL_POOLS, USDC_MINT, tokenAmount } from "@/lib/solana-data";
 import { compactDepositInstructions, dropExistingAtaCreates } from "@/lib/compact-deposit";
 import { computeBudgetIxs, computeLimit, MAX_COMPUTE_UNITS, networkFeeOf, PRIORITY_MICRO_LAMPORTS, recentAutopilotPriority } from "@/lib/compute-budget";
 import { autopilotSlippageBps, DLMM_MAX_SWAP_IMPACT_PCT, type RebalanceResult } from "@/lib/dlmm";
-import { WSOL_MINT, customQuote, customTokenSafe, customUsd, customRebalancePlan, customCompoundedUsd, customHarvestAfterFeeQuote, customHarvestAmount, customHarvestDeposit, customHarvested, isCustomAutopilotWallet, type CustomBlock, type CustomFeeMode, type CustomPosition, type CustomQuote } from "@/lib/custom-positions";
+import { WSOL_MINT, customQuote, customTokenSafe, customUsd, customRebalancePlan, customCompoundedUsd, customHarvestAfterFeeQuote, customHarvestAmount, customHarvestDeposit, customHarvested, CUSTOM_STEP_HARVEST_MIN, isCustomAutopilotWallet, type CustomBlock, type CustomFeeMode, type CustomPosition, type CustomQuote } from "@/lib/custom-positions";
 
 type Sdk = Awaited<ReturnType<typeof loadDlmmSdk>>;
 type Pool = Awaited<ReturnType<Sdk["DLMM"]["create"]>>;
@@ -124,7 +124,7 @@ export function stripNativeWrap(ixs: TransactionInstruction[], wsolAta: PublicKe
  * the wallet on the money side (USDC or wrapped SOL) and that amount is verified after simulation. No Bóveda Market fee and
  * no wallet balance joins it. Prior wallet balances are verified untouched.
  */
-export async function simulateCustomRebalance(connection: Connection, input: { wallet: string; position: string; pool: string }, options: { prepare?: boolean; maxImpactPct?: number; memo?: string; adaptiveSlippage?: boolean; adaptivePriority?: boolean; mode?: "rebalance" | "value" | "exit"; feeMode?: CustomFeeMode } = {}): Promise<RebalanceResult> {
+export async function simulateCustomRebalance(connection: Connection, input: { wallet: string; position: string; pool: string }, options: { prepare?: boolean; maxImpactPct?: number; memo?: string; adaptiveSlippage?: boolean; adaptivePriority?: boolean; mode?: "rebalance" | "value" | "exit" | "harvest"; feeMode?: CustomFeeMode } = {}): Promise<RebalanceResult> {
   const startedAt = Date.now();
   const mode = options.mode ?? "rebalance";
   const feeMode = options.feeMode ?? "harvest";
@@ -166,12 +166,15 @@ export async function simulateCustomRebalance(connection: Connection, input: { w
     if (BigInt(before[3]?.lamports ?? 0) < 10_000_000n) return fail("Necesitas un poco más de reserva de operaciones para rebalancear.");
 
     stage = "Preparación del rebalanceo";
+    const small: RebalanceResult = { success: false, belowMinimum: true, message: "Las comisiones pendientes aún no llegan al mínimo; se esperará." };
+    if (mode === "harvest" && data.feeX.isZero() && data.feeY.isZero()) return small;
     const claims = data.feeX.isZero() && data.feeY.isZero() ? [] : await pool.claimSwapFee({ owner, position: lb });
-    const removals = await pool.removeLiquidity({ user: owner, position, fromBinId: data.lowerBinId, toBinId: data.upperBinId, bps: new BN(10_000), shouldClaimAndClose: false });
+    // A fee harvest leaves liquidity untouched: it only claims and sells the token-side fees.
+    const removals = mode === "harvest" ? [] : await pool.removeLiquidity({ user: owner, position, fromBinId: data.lowerBinId, toBinId: data.upperBinId, bps: new BN(10_000), shouldClaimAndClose: false });
     const removal = removals[0];
-    if (claims.length > 1 || removals.length !== 1 || !removal) return fail("Este rebalanceo necesitaría varias firmas; no se preparó.");
+    if (claims.length > 1 || (mode !== "harvest" && (removals.length !== 1 || !removal))) return fail("Este rebalanceo necesitaría varias firmas; no se preparó.");
     const rawFeeX = BigInt(data.feeX.toString()), rawFeeY = BigInt(data.feeY.toString());
-    let plan = mode === "exit" ? { feeX: 0n, feeY: 0n, swapForY: true, amountIn: x } : customRebalancePlan(x, y, rawFeeX, rawFeeY, price, feeMode);
+    let plan = mode === "exit" ? { feeX: 0n, feeY: 0n, swapForY: true, amountIn: x } : mode === "harvest" ? { feeX: rawFeeX, feeY: rawFeeY, swapForY: true, amountIn: 0n } : customRebalancePlan(x, y, rawFeeX, rawFeeY, price, feeMode);
     if (!plan) return fail("No se pudo calcular la cosecha de comisiones.");
     const buildSwap = async (swapForY: boolean, amountIn: bigint, feeOnly = false) => {
       if (amountIn <= 0n) return { ixs: [] as TransactionInstruction[], outMin: 0n };
@@ -191,7 +194,7 @@ export async function simulateCustomRebalance(connection: Connection, input: { w
     // Sell token fees first, then balance only the capital. This also works when the capital needs to buy token.
     const feeSwap = await buildSwap(true, mode === "exit" ? 0n : plan.feeX, true);
     if ("success" in feeSwap) return feeSwap;
-    if (mode !== "exit") {
+    if (mode === "rebalance") {
       plan = customHarvestAfterFeeQuote(plan, x, y, price, feeSwap.outMin);
       if (!plan) return fail("No se pudo calcular el capital tras la cotización de comisiones.");
     }
@@ -199,8 +202,9 @@ export async function simulateCustomRebalance(connection: Connection, input: { w
     if ("success" in capitalSwap) return capitalSwap;
     const swapIxs = [...feeSwap.ixs, ...capitalSwap.ixs];
     const harvest = mode === "exit" ? 0n : customHarvestAmount(plan, feeSwap.outMin);
+    if (mode === "harvest" && harvest < CUSTOM_STEP_HARVEST_MIN[quote]) return small;
     const exitMin = y + capitalSwap.outMin;
-    const deposit = mode === "exit" ? { depX: 0n, depY: 0n } : customHarvestDeposit(plan, x, y, capitalSwap.outMin);
+    const deposit = mode !== "rebalance" ? { depX: 0n, depY: 0n } : customHarvestDeposit(plan, x, y, capitalSwap.outMin);
     if (!deposit) return fail("El saldo es demasiado pequeño para rebalancear y cosechar.");
     const { depX, depY } = deposit;
     stage = "Nuevo rango centrado";
@@ -213,7 +217,7 @@ export async function simulateCustomRebalance(connection: Connection, input: { w
     if (rebalance.initBinArrayInstructions.length) return fail("El precio actual está en una zona sin liquidez preparada. Se reintentará.");
     addIxs = rebalance.rebalancePositionInstruction;
     }
-    let core = stripBudget([...(claims[0]?.instructions ?? []), ...removal.instructions, ...swapIxs, ...addIxs]);
+    let core = stripBudget([...(claims[0]?.instructions ?? []), ...(removal?.instructions ?? []), ...swapIxs, ...addIxs]);
     if (wsolAta) {
       core = stripNativeWrap(core, wsolAta);
       // The wrapped-SOL account must exist before the first instruction pays into it.
@@ -247,7 +251,8 @@ export async function simulateCustomRebalance(connection: Connection, input: { w
     let rangeOk = false;
     if (pa?.data[0] && pa.owner === pool.program.programId.toBase58()) {
       const state = sdk.wrapPosition(pool.program, position, { data: Buffer.from(pa.data[0], "base64"), owner: pool.program.programId, lamports: pa.lamports, executable: false } as AccountInfo<Buffer>);
-      rangeOk = state.lbPair().equals(pool.pubkey) && state.owner().equals(owner) && (mode === "exit" ? state.liquidityShares().every((s) => s.isZero()) : state.lowerBinId().toNumber() <= active && state.upperBinId().toNumber() >= active && state.liquidityShares().some((s) => !s.isZero()));
+      const shares = (list: { toString(): string }[]) => list.map((s) => s.toString()).join(",");
+      rangeOk = state.lbPair().equals(pool.pubkey) && state.owner().equals(owner) && (mode === "exit" ? state.liquidityShares().every((s) => s.isZero()) : mode === "harvest" ? state.lowerBinId().toNumber() === data.lowerBinId && state.upperBinId().toNumber() === data.upperBinId && shares(state.liquidityShares()) === shares(wrapped.liquidityShares()) : state.lowerBinId().toNumber() <= active && state.upperBinId().toNumber() >= active && state.liquidityShares().some((s) => !s.isZero()));
     }
     const solSpent = BigInt(before[3]?.lamports ?? 0) - BigInt(final.accounts[3]?.lamports ?? 0);
     const newAtaRent = [0, 1].reduce((sum, i) => sum + BigInt(before[i] ? 0 : final.accounts[i]?.lamports ?? 0), 0n);
@@ -265,7 +270,7 @@ export async function simulateCustomRebalance(connection: Connection, input: { w
     if (!Object.values(checks).every(Boolean)) { log("checks", JSON.stringify({ ...checks, solSpent: solSpent.toString() })); return fail("El rebalanceo no superó todas las comprobaciones. No se pidió ninguna firma."); }
     if (options.prepare && Date.now() - startedAt > 45_000) return fail("La preparación tardó demasiado. Se reintentará.");
     const sol = quote === "SOL" ? await solUsd() : null;
-    const value = customUsd(Number(depX) * price + Number(depY), quote, sol);
+    const value = mode === "harvest" ? null : customUsd(Number(depX) * price + Number(depY), quote, sol);
     const harvested = customHarvested(harvest, quote, sol);
     const gainsAddedUsd = mode === "rebalance" && feeMode === "compound" ? customCompoundedUsd(rawFeeX, rawFeeY, price, quote, sol) : undefined;
     const decimalsY = quote === "USDC" ? 6 : 9;
@@ -278,8 +283,8 @@ export async function simulateCustomRebalance(connection: Connection, input: { w
       bovedaFeeUsdc: "0",
       ...(harvested ? { harvested } : {}),
       ...(gainsAddedUsd ? { gainsAddedUsd } : {}),
-      direction: active < data.lowerBinId ? "down" : "up",
-      message: mode === "exit" ? "Salida de protección verificada: sin liquidez abierta; fondos en la moneda del par." : feeMode === "compound" ? "Rebalanceo verificado: la posición vuelve a quedar centrada con las comisiones reinvertidas." : "Rebalanceo verificado: la posición vuelve a quedar centrada y las comisiones quedan en la billetera.",
+      ...(mode === "harvest" ? {} : { direction: active < data.lowerBinId ? "down" as const : "up" as const }),
+      message: mode === "harvest" ? "Cosecha verificada: las comisiones quedan en la billetera y la liquidez sigue abierta." : mode === "exit" ? "Salida de protección verificada: sin liquidez abierta; fondos en la moneda del par." : feeMode === "compound" ? "Rebalanceo verificado: la posición vuelve a quedar centrada con las comisiones reinvertidas." : "Rebalanceo verificado: la posición vuelve a quedar centrada y las comisiones quedan en la billetera.",
       ...(options.prepare ? { prepared: { transaction: Buffer.from(final.tx.serialize()).toString("base64"), expiresAt: startedAt + 45_000, lastValidBlockHeight: block.lastValidBlockHeight, wallet: input.wallet, position: input.position } } : {}),
     };
   } catch (error) {

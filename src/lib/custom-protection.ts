@@ -7,7 +7,7 @@ export type CustomProtection = {
   breachAt: number | null; checkedAt: number | null; valueRaw: string | null;
   creditedSignature: string | null; alerted: boolean;
   pool?: string; program?: "dlmm" | "dlmm-pro"; pair?: string;
-  /** Last pool price seen by the watch, in pair money per whole coin (display and take-profit only). */
+  /** Last pool price seen by the watch, in pair money per whole coin (informational only). */
   price?: number;
   takeProfit?: CustomTakeProfit | null;
   exitReason?: "take-profit" | "trailing-floor";
@@ -15,8 +15,25 @@ export type CustomProtection = {
   peakRaw?: string;
   trailingFloorRaw?: string | null;
 };
-/** Owner-set price goal: `target` and `base` are pool prices in pair money per whole coin; `pct` is kept for display. */
-export type CustomTakeProfit = { target: number; base: number; pct: number | null; hitAt: number | null };
+/**
+ * Owner-set PnL ladder: every `stepPct` of total gain (position + confirmed harvests vs. starting capital) harvests the
+ * pending fees once and leaves liquidity open. `level` is the last step already harvested; `pendingLevel` is the step of a
+ * harvest in flight. Legacy price goals (no `stepPct`) are ignored and never close a position.
+ */
+export type CustomTakeProfit = { stepPct: number; level: number; hitAt: number | null; pendingLevel?: number | null; /** Fees were under the minimum: do not try this step again before this time. */ retryAt?: number | null };
+export const TAKE_PROFIT_SMALL_WAIT_MS = 10 * 60_000;
+export const TAKE_PROFIT_STEP_MIN = 5, TAKE_PROFIT_STEP_MAX = 1000;
+export function stepTakeProfit(p: { takeProfit?: unknown } | null | undefined): CustomTakeProfit | null {
+  const t = p?.takeProfit as Partial<CustomTakeProfit> | null | undefined;
+  if (!t || !Number.isInteger(t.stepPct) || !Number.isInteger(t.level)) return null;
+  return t.stepPct! >= TAKE_PROFIT_STEP_MIN && t.stepPct! <= TAKE_PROFIT_STEP_MAX && t.level! >= 0 ? t as CustomTakeProfit : null;
+}
+/** Whole PnL steps reached by `total` over `initial`, in integer units (exactly +30% counts as one 30% step). */
+export function takeProfitLevel(initial: bigint, total: bigint, stepPct: number): number {
+  if (!Number.isInteger(stepPct) || stepPct < TAKE_PROFIT_STEP_MIN || stepPct > TAKE_PROFIT_STEP_MAX || initial <= 0n || total <= initial) return 0;
+  const level = (total - initial) * 100n / (initial * BigInt(stepPct));
+  return level > 1_000_000n ? 1_000_000 : Number(level);
+}
 export const PROTECTION_CONFIRM_MS = 100_000;
 export const PROTECTION_MAX_GAP_MS = 5 * 60_000;
 
@@ -37,18 +54,21 @@ export function newProtection(initialRaw: string, quote: CustomQuote): CustomPro
   return { enabled: true, quote, initialRaw, earnedRaw: "0", floorBps: -2000, peakRaw: initialRaw, trailingFloorRaw: null, status: "watching", breachAt: null, checkedAt: null, valueRaw: null, creditedSignature: null, alerted: false };
 }
 
-/** Two valid observations, no future samples and no automatic reopening after a stop. */
-export function observeProtection(p: CustomProtection, valueRaw: string, now: number, price?: number | null): { state: CustomProtection; exit: boolean } {
-  if (!p.enabled || p.status === "closed") return { state: p, exit: false };
-  if (p.status !== "watching") return { state: p, exit: true };
+/**
+ * Two valid observations, no future samples and no automatic reopening after a stop. Only the trailing floor exits;
+ * `harvestLevel` is the confirmed Take Profit step whose fees should be harvested with liquidity left open.
+ */
+export function observeProtection(p: CustomProtection, valueRaw: string, now: number, price?: number | null): { state: CustomProtection; exit: boolean; harvestLevel: number | null } {
+  if (!p.enabled || p.status === "closed") return { state: p, exit: false, harvestLevel: null };
+  if (p.status !== "watching") return { state: p, exit: true, harvestLevel: null };
   if (!/^\d+$/.test(valueRaw) || !Number.isFinite(now) || (p.checkedAt !== null && now <= p.checkedAt)) throw new Error("Lectura no válida");
   const continuous = p.checkedAt !== null && now - p.checkedAt <= PROTECTION_MAX_GAP_MS;
-  // Take profit follows the pool price only: a missing or invalid price never counts as reaching the goal.
   const seen = typeof price === "number" && Number.isFinite(price) && price > 0 ? price : null;
-  const tp = p.takeProfit ?? null;
-  const hitAt = tp && seen !== null && seen >= tp.target ? (continuous ? tp.hitAt ?? now : now) : null;
-  const take = hitAt !== null && now - hitAt >= PROTECTION_CONFIRM_MS;
   const initial = BigInt(p.initialRaw), total = BigInt(valueRaw) + BigInt(p.earnedRaw);
+  // Take profit is a PnL ladder on the same total as the floor: a new step needs two consecutive checks and only harvests fees.
+  const tp = stepTakeProfit(p);
+  const reached = tp ? takeProfitLevel(initial, total, tp.stepPct) : 0;
+  const hitAt = tp && reached > tp.level ? (continuous ? tp.hitAt ?? now : now) : null;
   const previousPeak = BigInt(p.peakRaw ?? p.initialRaw);
   const peak = total > previousPeak ? total : previousPeak;
   // No initial stop: arm at +60%, keep 80% of peak profit, never lower an armed floor.
@@ -57,22 +77,9 @@ export function observeProtection(p: CustomProtection, valueRaw: string, now: nu
   const floor = previousFloor !== null && (candidate === null || previousFloor > candidate) ? previousFloor : candidate;
   const breachAt = floor !== null && total <= floor ? (continuous && previousFloor !== null ? p.breachAt ?? now : now) : null;
   const trail = breachAt !== null && now - breachAt >= PROTECTION_CONFIRM_MS;
-  const exit = take || trail;
-  const reason = take && (!trail || hitAt! <= breachAt!) ? "take-profit" as const : "trailing-floor" as const;
-  return { state: { ...p, peakRaw: peak.toString(), trailingFloorRaw: floor?.toString() ?? null, breachAt, checkedAt: now, valueRaw, ...(seen !== null ? { price: seen } : {}), ...(tp ? { takeProfit: { ...tp, hitAt } } : {}), ...(exit ? { exitReason: reason } : {}), status: exit ? "exiting" : "watching" }, exit };
-}
-
-/** Goal from an exact price or a % rise over the current pool price; it must sit above the current price. */
-export function takeProfitTarget(current: number, input: { pct?: number | undefined; price?: string | undefined }): number | null {
-  if (!Number.isFinite(current) || current <= 0) return null;
-  const target = input.price !== undefined ? (/^\d{1,12}(\.\d{1,12})?$/.test(input.price) ? Number(input.price) : NaN)
-    : input.pct !== undefined && input.pct > 0 ? current * (1 + input.pct / 100) : NaN;
-  return Number.isFinite(target) && target > current ? target : null;
-}
-/** Four significant digits without exponent notation, so tiny coin prices stay readable. */
-export function priceText(n: number): string {
-  if (!Number.isFinite(n) || n <= 0) return "—";
-  return n >= 1 ? n.toFixed(4) : n.toFixed(Math.min(14, 3 - Math.floor(Math.log10(n))));
+  const exit = trail;
+  const harvestLevel = !exit && hitAt !== null && now - hitAt >= PROTECTION_CONFIRM_MS ? reached : null;
+  return { state: { ...p, peakRaw: peak.toString(), trailingFloorRaw: floor?.toString() ?? null, breachAt, checkedAt: now, valueRaw, ...(seen !== null ? { price: seen } : {}), ...(tp ? { takeProfit: { ...tp, hitAt } } : {}), ...(exit ? { exitReason: "trailing-floor" as const } : {}), status: exit ? "exiting" : "watching" }, exit, harvestLevel };
 }
 
 /** Credit a harvest once, capped by the real on-chain delta, never by an optimistic quote. */

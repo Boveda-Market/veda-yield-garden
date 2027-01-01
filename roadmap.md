@@ -10,6 +10,7 @@
 - [ ] Activación: espera publicar; arranques cada 15 min, 96 diarios.
 
 ## Protección de posiciones propias del dueño
+- [x] Take Profit por escalones de PnL (por defecto +30%) que solo cosecha comisiones a SOL/USDC sin cerrar, mínimo 0.005 SOL / $1; el piso móvil queda como único cierre. Falta publicar y observar la primera cosecha real.
 - [x] Guardar pisos −20% / 0% / +20%, capital y cosechas verificadas por posición.
 - [x] Evaluar cada revisión, salir a wSOL/USDC sin reabrir y conservar recibos/reintentos.
 - [x] Controles ES/EN y avisos; 74 pruebas dirigidas y 12 vistas de la tarjeta comprobadas. Salidas simuladas contra SOL: Pro en Node y producción local, clásica en Node; sin firmas. No probada una salida real ni un par contra USDC.

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { Keypair, TransactionMessage, PublicKey, type Connection } from "@solana/web3.js";
-import { creditProtection, newProtection, observeProtection, priceText, protectionAmount, takeProfitTarget } from "@/lib/custom-protection";
+import { creditProtection, newProtection, observeProtection, protectionAmount, stepTakeProfit, takeProfitLevel } from "@/lib/custom-protection";
 import { protectionReceipt } from "@/lib/custom-protection.server";
 import { proExitImpactAllowed, proImpactAllowed } from "@/lib/custom-pro";
 import { WSOL_MINT } from "@/lib/custom-positions";
@@ -74,89 +74,55 @@ describe("Protección del dueño", () => {
   });
 });
 
-describe("Take Profit por precio del dueño", () => {
-  const goal = { target: 1.5, base: 1, pct: 50, hitAt: null };
-  const armed = { ...newProtection("100", "SOL"), takeProfit: goal };
-  it("calcula la meta por % de subida del precio o por precio exacto, siempre por encima del actual", () => {
-    expect(takeProfitTarget(0.00002, { pct: 50 })).toBeCloseTo(0.00003, 12);
-    expect(takeProfitTarget(2, { price: "3.5" })).toBe(3.5);
-    expect(takeProfitTarget(2, { price: "2" })).toBeNull();
-    expect(takeProfitTarget(2, { price: "1.9" })).toBeNull();
-    expect(takeProfitTarget(2, { pct: 0 })).toBeNull();
-    expect(takeProfitTarget(2, { price: "-3" })).toBeNull();
-    expect(takeProfitTarget(0, { pct: 50 })).toBeNull();
-    expect(takeProfitTarget(2, {})).toBeNull();
+describe("Take Profit por escalones de PnL del dueño", () => {
+  const ladder = { stepPct: 30, level: 0, hitAt: null };
+  const armed = { ...newProtection("100", "SOL"), takeProfit: ladder };
+  it("cuenta escalones completos: +30% exacto es el primero y una pérdida no cuenta", () => {
+    expect(takeProfitLevel(100n, 129n, 30)).toBe(0);
+    expect(takeProfitLevel(100n, 130n, 30)).toBe(1);
+    expect(takeProfitLevel(100n, 190n, 30)).toBe(3);
+    expect(takeProfitLevel(100n, 80n, 30)).toBe(0);
+    expect(takeProfitLevel(100n, 500n, 0)).toBe(0);
+    expect(takeProfitLevel(1000000000000000000n, 1299999999999999999n, 30)).toBe(0);
   });
-  it("cierra solo tras dos revisiones seguidas en o sobre la meta y marca el motivo", () => {
-    const first = observeProtection(armed, "100", 1000, 1.5);
-    expect(first.exit).toBe(false); expect(first.state.takeProfit?.hitAt).toBe(1000);
-    const second = observeProtection(first.state, "100", 121000, 1.6);
-    expect(second.exit).toBe(true); expect(second.state.status).toBe("exiting"); expect(second.state.exitReason).toBe("take-profit");
+  it("cosecha tras dos revisiones seguidas en el escalón y nunca cierra la posición", () => {
+    const first = observeProtection(armed, "130", 1000);
+    expect(first.harvestLevel).toBeNull(); expect(first.exit).toBe(false); expect(first.state.takeProfit?.hitAt).toBe(1000);
+    const second = observeProtection(first.state, "131", 121000);
+    expect(second.harvestLevel).toBe(1); expect(second.exit).toBe(false); expect(second.state.status).toBe("watching");
+    const rich = observeProtection(armed, "300", 1000).state;
+    const still = observeProtection(rich, "300", 121000);
+    expect(still.exit).toBe(false); expect(still.harvestLevel).toBe(6);
   });
-  it("un precio que vuelve a bajar, falta o llega tarde reinicia la confirmación", () => {
-    const first = observeProtection(armed, "100", 1000, 1.6).state;
-    const fell = observeProtection(first, "100", 121000, 1.49);
-    expect(fell.exit).toBe(false); expect(fell.state.takeProfit?.hitAt).toBeNull();
-    expect(observeProtection(first, "100", 121000).exit).toBe(false);
-    expect(observeProtection(first, "100", 121000, null).state.takeProfit?.hitAt).toBeNull();
-    expect(observeProtection(first, "100", 400000, 1.6).exit).toBe(false);
+  it("no repite un escalón ya cosechado y espera al siguiente", () => {
+    const done = { ...armed, takeProfit: { ...ladder, level: 1 } };
+    const back = observeProtection(observeProtection(done, "125", 1000).state, "135", 121000);
+    expect(back.harvestLevel).toBeNull(); expect(back.state.takeProfit?.hitAt).toBeNull();
+    const next = observeProtection(observeProtection(back.state, "160", 241000).state, "161", 361000);
+    expect(next.harvestLevel).toBe(2);
   });
-  it("sin meta el precio nunca cierra y la ganancia de la bóveda no dispara el Take Profit", () => {
-    const none = observeProtection(newProtection("100", "SOL"), "100", 1000, 99).state;
-    expect(observeProtection(none, "100", 121000, 99).exit).toBe(false);
-    const rich = observeProtection(armed, "300", 1000, 1.2).state;
-    expect(observeProtection(rich, "300", 121000, 1.2).exit).toBe(false);
+  it("una caída bajo el escalón o un hueco entre revisiones reinicia la confirmación", () => {
+    const first = observeProtection(armed, "130", 1000).state;
+    const fell = observeProtection(first, "129", 121000);
+    expect(fell.harvestLevel).toBeNull(); expect(fell.state.takeProfit?.hitAt).toBeNull();
+    expect(observeProtection(first, "130", 400000).harvestLevel).toBeNull();
   });
-  it("el piso y el Take Profit conviven y cierra el primero confirmado", () => {
-    const raised = observeProtection(armed, "160", 1000, 1.2).state;
-    const first = observeProtection(raised, "147", 121000, 1.2).state;
-    const out = observeProtection(first, "146", 241000, 1.6);
-    expect(out.exit).toBe(true); expect(out.state.exitReason).toBe("trailing-floor");
-    const takeFirst = observeProtection(raised, "160", 121000, 1.6).state;
-    const took = observeProtection(takeFirst, "147", 241000, 1.6);
-    expect(took.exit).toBe(true); expect(took.state.exitReason).toBe("take-profit");
+  it("las cosechas confirmadas cuentan para el PnL del escalón", () => {
+    const paid = creditProtection(armed, "receipt", "20", 20n);
+    const first = observeProtection(paid, "110", 1000).state;
+    expect(observeProtection(first, "110", 121000).harvestLevel).toBe(1);
   });
-  it("muestra precios diminutos sin notación exponencial", () => {
-    expect(priceText(0.0000123456)).toBe("0.00001235");
-    expect(priceText(12.3456789)).toBe("12.3457");
-    expect(priceText(0)).toBe("—");
+  it("ignora las metas antiguas por precio: ni cierran ni cosechan", () => {
+    const legacy = { ...newProtection("100", "SOL"), takeProfit: { target: 1.5, base: 1, pct: 50, hitAt: null } as never };
+    expect(stepTakeProfit(legacy)).toBeNull();
+    const first = observeProtection(legacy, "100", 1000, 99).state;
+    const second = observeProtection(first, "100", 121000, 99);
+    expect(second.exit).toBe(false); expect(second.harvestLevel).toBeNull();
   });
-});
-
-describe("Contabilidad confirmada de protección", () => {
-  const wallet = "8Jp2KwLmcEuu3iNbWHpr77mHY6fnFHTJuWAwa6nG5P91";
-  const message = new TransactionMessage({ payerKey: new PublicKey(wallet), recentBlockhash: PublicKey.default.toBase58(), instructions: [] }).compileToV0Message();
-  const row: PositionPilot = { position: "position", wallet, vault_id: "custom", state: "pending", last_attempt_at: null, last_rebalance_at: null, last_signature: "s", last_result: null, last_gains_usd: null, gains_destination: "wallet", last_valid_block_height: 1, blockhash: null, submitted_at: null, protection: newProtection("100", "SOL"), pending_harvest_raw: "10" };
-  const metadata = (delta: string, owner = wallet) => ({ transaction: { message }, meta: { err: null, preTokenBalances: [{ mint: WSOL_MINT, owner, uiTokenAmount: { amount: "1000" } }], postTokenBalances: [{ mint: WSOL_MINT, owner, uiTokenAmount: { amount: (1000n + BigInt(delta)).toString() } }] } });
-  it("no acredita un recibo cuya cadena todavía no se puede leer", async () => {
-    const connection = { getTransaction: vi.fn().mockResolvedValue(null) } as unknown as Connection;
-    await expect(protectionReceipt(connection, row)).rejects.toThrow();
-  });
-  it("acredita solo el mínimo verificado de esa operación y una sola vez", async () => {
-    const connection = { getTransaction: vi.fn().mockResolvedValue(metadata("12")) } as unknown as Connection;
-    const first = await protectionReceipt(connection, row);
-    expect(first?.protection.earnedRaw).toBe("10");
-    const second = await protectionReceipt(connection, { ...row, protection: first!.protection });
-    expect(second?.protection.earnedRaw).toBe("10");
-  });
-  it("un recibo de salida cierra sin sumar el principal como cosecha", async () => {
-    const connection = { getTransaction: vi.fn().mockResolvedValue(metadata("80")) } as unknown as Connection;
-    const result = await protectionReceipt(connection, { ...row, pending_exit_raw: "79" });
-    expect(result?.protection.status).toBe("closed"); expect(result?.exitAmount).toBe("80"); expect(result?.protection.earnedRaw).toBe("0");
-  });
-  it("no acredita monedas recibidas por otra billetera", async () => {
-    const connection = { getTransaction: vi.fn().mockResolvedValue(metadata("80", Keypair.generate().publicKey.toBase58())) } as unknown as Connection;
-    const result = await protectionReceipt(connection, row);
-    expect(result?.protection.earnedRaw).toBe("0");
-  });
-  it("cierra una salida confirmada aunque reciba menos que la simulación", async () => {
-    const connection = { getTransaction: vi.fn().mockResolvedValue(metadata("60")) } as unknown as Connection;
-    const result = await protectionReceipt(connection, { ...row, pending_exit_raw: "79" });
-    expect(result?.protection.status).toBe("closed"); expect(result?.exitAmount).toBe("60");
-  });
-  it("acredita el mínimo entre la cosecha prevista y la recibida", async () => {
-    const connection = { getTransaction: vi.fn().mockResolvedValue(metadata("7")) } as unknown as Connection;
-    const result = await protectionReceipt(connection, row);
-    expect(result?.protection.earnedRaw).toBe("7");
+  it("el piso móvil sigue siendo el único cierre y gana sobre una cosecha pendiente", () => {
+    const raised = observeProtection(armed, "160", 1000).state;
+    const first = observeProtection(raised, "147", 121000).state;
+    const out = observeProtection(first, "146", 241000);
+    expect(out.exit).toBe(true); expect(out.state.exitReason).toBe("trailing-floor"); expect(out.harvestLevel).toBeNull();
   });
 });

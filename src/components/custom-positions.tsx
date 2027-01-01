@@ -7,7 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogTrigger, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ActionSheetContent } from "@/components/ui/action-sheet";
-import { priceText, protectionDisplay } from "@/lib/custom-protection";
+import { protectionDisplay, stepTakeProfit } from "@/lib/custom-protection";
 import { useI18n } from "@/lib/i18n";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { disableAutopilot, enableAutopilot } from "@/lib/autopilot.functions";
@@ -56,7 +56,7 @@ export function CustomPositions({ wallet, panel = false }: { wallet: string; pan
     onSuccess: (list: CustomPosition[]) => queryClient.setQueryData(key, list),
   });
   const takeProfit = useMutation({
-    mutationFn: (v: { position: string; pct?: number; price?: string }) => takeProfitFn({ data: { wallet, ...v } }),
+    mutationFn: (v: { position: string; stepPct?: number }) => takeProfitFn({ data: { wallet, ...v } }),
     onSuccess: (list: CustomPosition[]) => queryClient.setQueryData(key, list),
   });
   const authorize = useMutation({
@@ -83,7 +83,7 @@ export function CustomPositions({ wallet, panel = false }: { wallet: string; pan
       <Radar size={22} className="shrink-0 text-primary" />
       <div className="min-w-0">
         <h3 className="font-display text-base font-semibold">{en ? "Positions you opened on Meteora" : "Posiciones que abriste en Meteora"}</h3>
-        <p className="mt-1 text-xs leading-5 text-muted-foreground">{en ? "Your positions, fees and exit goals. Autopilot uses only position funds and charges no fee." : "Tus posiciones, comisiones y metas de salida. El piloto usa solo fondos de la posición y no cobra comisión."}</p>
+        <p className="mt-1 text-xs leading-5 text-muted-foreground">{en ? "Your positions, fees and profit goals. Autopilot uses only position funds and charges no fee." : "Tus posiciones, comisiones y metas de ganancia. El piloto usa solo fondos de la posición y no cobra comisión."}</p>
       </div>
     </div>
     {!open ? <Button variant="outline" className="min-h-11 w-full" onClick={() => setOpen(true)}>{en ? "Find my positions" : "Buscar mis posiciones"}</Button> : query.isPending ? <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status"><Loader2 size={16} className="animate-spin motion-reduce:animate-none" />{en ? "Reading your wallet…" : "Leyendo tu billetera…"}</p> : query.isError ? <p role="alert" className="text-sm text-destructive">{en ? "Your positions could not be read. Try again." : "No se pudieron leer tus posiciones. Inténtalo de nuevo."}</p> : list.length === 0 ? <p className="text-sm text-muted-foreground">{en ? "No positions found outside the vault catalog. Open one on Meteora and it will show up here." : "No hay posiciones fuera del catálogo de bóvedas. Abre una en Meteora y aparecerá aquí."}</p> : <ul className={panel ? "grid items-start gap-2 sm:grid-cols-2" : "space-y-2"}>
@@ -92,6 +92,7 @@ export function CustomPositions({ wallet, panel = false }: { wallet: string; pan
         const stopped = !!p.protection && p.protection.status !== "watching";
         const on = !blocked && !p.paused && !stopped;
         const mode: CustomFeeMode = p.feeMode ?? "harvest";
+        const step = stepTakeProfit(p.protection);
         const quote = p.quote ?? "SOL/USDC";
         return <li key={p.position} className="rounded-lg border border-border p-3">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
@@ -107,7 +108,7 @@ export function CustomPositions({ wallet, panel = false }: { wallet: string; pan
             <div className="min-w-0 rounded-lg bg-muted p-2"><dt className="text-muted-foreground">{en ? "Last position value" : "Último valor de posición"}</dt><dd className="mt-1 break-words font-medium">{p.protection?.valueRaw != null ? `${protectionDisplay(p.protection.valueRaw, p.protection.quote)} ${p.protection.quote}` : "—"}</dd></div>
             <div className="min-w-0 rounded-lg bg-muted p-2"><dt className="text-muted-foreground">{en ? "Confirmed harvests" : "Cosechas confirmadas"}</dt><dd className="mt-1 break-words font-medium">{p.protection ? `${protectionDisplay(p.protection.earnedRaw, p.protection.quote)} ${p.protection.quote}` : "—"}</dd></div>
             <div className="min-w-0 rounded-lg bg-muted p-2"><dt className="text-muted-foreground">{en ? "Trailing floor" : "Piso móvil"}</dt><dd className="mt-1 break-words font-medium">{p.protection?.trailingFloorRaw != null ? `${protectionDisplay(p.protection.trailingFloorRaw, p.protection.quote)} ${p.protection.quote}` : (en ? "Waiting for +60%" : "Espera +60%")}</dd></div>
-            <div className="min-w-0 rounded-lg bg-muted p-2"><dt className="text-muted-foreground">Take Profit</dt><dd className="mt-1 break-words font-medium">{p.protection?.takeProfit ? `${priceText(p.protection.takeProfit.target)} ${p.protection.quote}` : "—"}</dd></div>
+            <div className="min-w-0 rounded-lg bg-muted p-2"><dt className="text-muted-foreground">Take Profit</dt><dd className="mt-1 break-words font-medium">{step ? (en ? `Every +${step.stepPct}% · next +${(step.level + 1) * step.stepPct}%` : `Cada +${step.stepPct}% · próx. +${(step.level + 1) * step.stepPct}%`) : "—"}</dd></div>
           </dl>
           <p className="mt-1 text-xs text-muted-foreground">{p.protection?.checkedAt != null ? `${en ? "Last check" : "Última revisión"}: ${new Date(p.protection.checkedAt).toLocaleString(en ? "en-US" : "es", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}` : (en ? "Metrics appear after a protection check." : "Las métricas aparecen tras una revisión de protección.")}</p>
           <details open={!panel} className="mt-2"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">{en ? "Autopilot and exit settings" : "Ajustes del piloto y salida"}</summary>
@@ -129,7 +130,7 @@ export function CustomPositions({ wallet, panel = false }: { wallet: string; pan
     {authorize.isError && <p role="alert" className="text-sm text-destructive">{en ? "Pro authorization could not be verified. Try again; no funds moved." : "No se pudo verificar la autorización Pro. Inténtalo de nuevo; no se movieron fondos."}</p>}
     {toggle.isError && <p role="alert" className="text-sm text-destructive">{en ? "The change could not be saved. Try again." : "No se pudo guardar el cambio. Inténtalo de nuevo."}</p>}
     {feeMode.isError && <p role="alert" className="text-sm text-destructive">{en ? "The fee mode could not be saved. Try again." : "No se pudo cambiar el modo de comisiones. Inténtalo de nuevo."}</p>}
-    {takeProfit.isError && <p role="alert" className="text-sm text-destructive">{en ? "Take Profit could not be saved. The goal must be above the current price; wait for any current operation to finish and try again." : "No se pudo guardar el Take Profit. La meta debe ser mayor que el precio actual; espera a que termine cualquier operación en curso y vuelve a intentarlo."}</p>}
+    {takeProfit.isError && <p role="alert" className="text-sm text-destructive">{en ? "Take Profit could not be saved. Wait for any current operation to finish and try again." : "No se pudo guardar el Take Profit. Espera a que termine cualquier operación en curso y vuelve a intentarlo."}</p>}
     {protection.isError && <p role="alert" className="text-sm text-destructive">{en ? "Protection could not be saved. Wait for any current operation to finish, then try again." : "No se pudo guardar la protección. Espera a que termine cualquier operación en curso y vuelve a intentarlo."}</p>}
   </div>;
   return panel ? <Dialog open={open} onOpenChange={setOpen}><DialogTrigger asChild><Button variant="outline" className="min-h-11 w-full justify-between"><span className="flex items-center gap-2"><Radar size={18} />{en ? "My Meteora positions" : "Mis posiciones en Meteora"}</span></Button></DialogTrigger><ActionSheetContent className="sm:max-w-3xl" closeLabel={en ? "Close" : "Cerrar"}><DialogTitle className="pr-10 font-display text-lg">{en ? "My Meteora positions" : "Mis posiciones en Meteora"}</DialogTitle><DialogDescription className="sr-only">{en ? "Private position metrics and automatic exit settings" : "Métricas privadas de posiciones y ajustes de salida automática"}</DialogDescription>{content}</ActionSheetContent></Dialog> : content;

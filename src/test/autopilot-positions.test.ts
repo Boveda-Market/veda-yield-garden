@@ -296,15 +296,54 @@ describe("Owner protection before recentring", () => {
     expect(mocks.customQuote).not.toHaveBeenCalled(); expect(h.send).not.toHaveBeenCalled();
     expect(h.states.get("self")?.protection?.status).toBe("watching");
   });
-  it("price Take Profit still exits before a trailing floor has armed", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ address: OWNER, additional_signers: [{ signer_id: AUTOPILOT_SIGNER_ID, override_policy_ids: [CUSTOM_PRO_POLICY_ID] }] }) }));
-    const { h, pass } = own("dlmm-pro");
-    h.states.get("self")!.protection = { ...newProtection("100", "SOL"), takeProfit: { target: 1.5, base: 1, pct: 50, hitAt: null } };
-    mocks.value.mockResolvedValue({ raw: "100", quote: "SOL", price: 1.6 });
+  it("a confirmed PnL step harvests fees only, keeps the position open and advances the step once", async () => {
+    const { h, pass } = own();
+    h.states.get("self")!.protection = { ...newProtection("100000000", "SOL"), takeProfit: { stepPct: 30, level: 0, hitAt: null } };
+    mocks.value.mockResolvedValue({ raw: "130000000", quote: "SOL", price: 1 });
+    const prepared = (await mocks.customQuote()).prepared;
+    mocks.customQuote.mockClear();
+    mocks.customQuote.mockResolvedValue({ success: true, message: "verified", harvestRaw: "6000000", quoteSymbol: "SOL", harvested: { amount: "0.006000", symbol: "SOL" }, prepared });
+    mocks.receipt.mockImplementation(async (_connection, row) => ({ protection: { ...row.protection, earnedRaw: "6000000", creditedSignature: row.last_signature } }));
+    expect(await pass(start)).toBe(0); expect(mocks.customQuote).not.toHaveBeenCalled();
+    expect(await pass(start + 120000)).toBe(1);
+    expect(mocks.customQuote.mock.calls[0]?.[2]).toMatchObject({ mode: "harvest", maxImpactPct: 1.5 });
+    const after = h.states.get("self");
+    expect(after?.protection?.status).toBe("watching");
+    expect(after?.protection?.takeProfit).toMatchObject({ stepPct: 30, level: 1, pendingLevel: null });
+    expect(after?.last_result).toBe("Take Profit +30%: cosecha confirmada · 0.006000000 SOL");
+    expect(h.send).toHaveBeenCalledOnce(); expect(h.alert.mock.calls[0]?.[1]).toContain("Take Profit +30%");
+    // Same step, now harvested: nothing else is sent.
+    await pass(start + 600000); await pass(start + 720000);
+    expect(h.send).toHaveBeenCalledOnce();
+  });
+  it("fees under the minimum wait without a failure, a signature or a delayed recentre clock", async () => {
+    const { h, pass } = own();
+    h.states.get("self")!.protection = { ...newProtection("100000000", "SOL"), takeProfit: { stepPct: 30, level: 0, hitAt: null } };
+    mocks.value.mockResolvedValue({ raw: "130000000", quote: "SOL", price: 1 });
+    mocks.customQuote.mockResolvedValue({ success: false, belowMinimum: true, message: "small" });
     await pass(start); await pass(start + 120000);
-    expect(h.states.get("self")?.protection?.exitReason).toBe("take-profit");
-    expect(h.states.get("self")?.protection?.status).toBe("closed");
-    expect(mocks.customQuote.mock.calls[0]?.[2]).toMatchObject({ mode: "exit", maxImpactPct: 5 });
+    const after = h.states.get("self");
+    expect(mocks.customQuote).toHaveBeenCalledOnce(); expect(h.send).not.toHaveBeenCalled(); expect(mocks.sign).not.toHaveBeenCalled();
+    expect(after?.state).toBe("idle"); expect(after?.last_attempt_at).toBeNull();
+    expect(after?.protection?.takeProfit).toMatchObject({ level: 0, retryAt: start + 120000 + 600000 });
+    await pass(start + 240000);
+    expect(mocks.customQuote).toHaveBeenCalledOnce();
+  });
+  it("a failed harvest never advances the step and a legacy price goal never closes", async () => {
+    const { h, pass } = own();
+    h.states.get("self")!.protection = { ...newProtection("100000000", "SOL"), takeProfit: { stepPct: 30, level: 0, hitAt: null } };
+    mocks.value.mockResolvedValue({ raw: "130000000", quote: "SOL", price: 1 });
+    mocks.customQuote.mockResolvedValue({ success: false, message: "impact" });
+    await pass(start); await pass(start + 120000);
+    expect(h.states.get("self")?.state).toBe("failed");
+    expect(h.states.get("self")?.protection?.takeProfit).toMatchObject({ level: 0 });
+    expect(h.states.get("self")?.protection?.status).toBe("watching");
+    const legacy = own();
+    legacy.h.states.get("self")!.protection = { ...newProtection("100", "SOL"), takeProfit: { target: 1.5, base: 1, pct: 50, hitAt: null } as never };
+    mocks.customQuote.mockClear();
+    mocks.value.mockResolvedValue({ raw: "100", quote: "SOL", price: 1.6 });
+    await legacy.pass(start); await legacy.pass(start + 120000);
+    expect(mocks.customQuote).not.toHaveBeenCalled(); expect(legacy.h.states.get("self")?.protection?.status).toBe("watching");
   });
   it("an unverified valuation permits neither an exit nor a rebalance", async () => {
     const { h, pass } = own();

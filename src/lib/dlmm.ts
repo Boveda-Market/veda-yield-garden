@@ -142,5 +142,7 @@ export type RebalanceResult = {
   /** Owner-only: current pool price in pair money per whole coin (value mode). */
   priceUi?: number;
   harvested?: { amount: string; symbol: "SOL" | "USDC"; usd?: string };
+  /** Owner-only fee harvest: pending fees are under the minimum worth a transaction; wait, this is not a failure. */
+  belowMinimum?: boolean;
   prepared?: { transaction: string; expiresAt: number; lastValidBlockHeight: number; wallet: string; position: string };
 };
