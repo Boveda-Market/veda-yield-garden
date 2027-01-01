@@ -6,6 +6,7 @@ import { customCompoundKey, customPauseKey, isCustomAutopilotWallet, type Custom
 const address = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/);
 const walletInput = z.object({ wallet: address }).strict();
 const protectionInput = z.object({ wallet: address, position: address, enabled: z.boolean(), initialAmount: z.string().max(24).optional() }).strict();
+const takeProfitInput = z.object({ wallet: address, position: address, pct: z.number().min(1).max(100_000).optional(), price: z.string().regex(/^\d{1,12}(\.\d{1,12})?$/).optional() }).strict().refine(v => v.pct === undefined || v.price === undefined);
 const pauseInput = z.object({ wallet: address, position: address, paused: z.boolean() }).strict();
 const feeModeInput = z.object({ wallet: address, position: address, feeMode: z.enum(["harvest", "compound"]) }).strict();
 
@@ -142,6 +143,45 @@ export const setCustomProtection = createServerFn({ method: "POST" })
       if (owns.error || !owns.data) throw new Error("La revisión tardó demasiado. Inténtalo de nuevo.");
       const saved = await ctx.db.from("autopilot_positions").upsert({ ...row, protection, updated_at: new Date().toISOString() }, { onConflict: "position" });
       if (saved.error) throw new Error("No se pudo guardar la protección.");
+      return list.map(p => p.position === data.position ? { ...p, protection } : p);
+    } finally {
+      await ctx.db.from("autopilot_enrollments").update({ run_token: null, run_lock_until: null }).eq("wallet", data.wallet).eq("run_token", token);
+    }
+  });
+
+
+/** Owner's price goal for one protected position (exact price or % rise; neither removes it). It never moves funds by itself. */
+export const setCustomTakeProfit = createServerFn({ method: "POST" })
+  .middleware([requirePrivyAuth])
+  .inputValidator((input: unknown) => takeProfitInput.parse(input))
+  .handler(async ({ data, context }): Promise<CustomPosition[]> => {
+    const ctx = await ownCustomWallet(context.privyUserId, data.wallet);
+    const token = crypto.randomUUID(), now = new Date().toISOString();
+    // Same signing lease as the watch: a goal cannot be written over an observation in flight.
+    const claim = await ctx.db.from("autopilot_enrollments").update({ run_token: token, run_lock_until: new Date(Date.now() + 120_000).toISOString() }).eq("wallet", data.wallet).or(`run_lock_until.is.null,run_lock_until.lt.${now}`).select("enabled");
+    if (claim.error || !claim.data?.length) throw new Error("El piloto está revisando tu cuenta. Inténtalo de nuevo en un momento.");
+    try {
+      const list = await listWithPauses(ctx, data.wallet);
+      const p = list.find(p => p.position === data.position);
+      if (!p || p.blocked || !p.quote) throw new Error("Esta posición no puede usar Take Profit.");
+      const read = await ctx.db.from("autopilot_positions").select("state,protection").eq("position", data.position).eq("wallet", data.wallet).maybeSingle();
+      if (read.error || read.data?.state === "pending") throw new Error("Hay una operación pendiente; espera su comprobante.");
+      const previous = read.data?.protection as import("./custom-protection").CustomProtection | null | undefined;
+      if (!previous?.enabled || previous.status !== "watching") throw new Error("Activa primero la protección del capital de esta posición.");
+      let protection: import("./custom-protection").CustomProtection = { ...previous, takeProfit: null };
+      if (data.pct !== undefined || data.price !== undefined) {
+        const { customProtectionValue } = await import("./custom-protection.server");
+        const { takeProfitTarget } = await import("./custom-protection");
+        const value = await customProtectionValue(ctx.connection, data.wallet, p);
+        if (value.price === null || value.quote !== previous.quote) throw new Error("No se pudo leer el precio del pool. Inténtalo de nuevo.");
+        const target = takeProfitTarget(value.price, { pct: data.pct, price: data.price });
+        if (target === null) throw new Error("La meta debe ser mayor que el precio actual.");
+        protection = { ...previous, price: value.price, takeProfit: { target, base: value.price, pct: data.pct ?? null, hitAt: null } };
+      }
+      const owns = await ctx.db.from("autopilot_enrollments").select("wallet").eq("wallet", data.wallet).eq("run_token", token).gt("run_lock_until", new Date().toISOString()).maybeSingle();
+      if (owns.error || !owns.data) throw new Error("La revisión tardó demasiado. Inténtalo de nuevo.");
+      const saved = await ctx.db.from("autopilot_positions").update({ protection, updated_at: new Date().toISOString() }).eq("position", data.position).eq("wallet", data.wallet).select("position");
+      if (saved.error || !saved.data?.length) throw new Error("No se pudo guardar el Take Profit.");
       return list.map(p => p.position === data.position ? { ...p, protection } : p);
     } finally {
       await ctx.db.from("autopilot_enrollments").update({ run_token: null, run_lock_until: null }).eq("wallet", data.wallet).eq("run_token", token);

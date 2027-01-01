@@ -12,7 +12,7 @@ export async function customProtectionValue(connection: Connection, wallet: stri
     ? await (await import("./custom-pro-rebalance.server")).simulateProRebalance(connection, input, { mode: "value" })
     : await (await import("./custom-positions.server")).simulateCustomRebalance(connection, input, { mode: "value" });
   if (!result.success || !result.valueRaw || !result.quoteSymbol || BigInt(result.valueRaw) <= 0n) throw new Error("No se pudo valorar la posición");
-  return { raw: result.valueRaw, quote: result.quoteSymbol };
+  return { raw: result.valueRaw, quote: result.quoteSymbol, price: result.priceUi ?? null };
 }
 
 /** Confirmed chain metadata, exact mint and exact wallet: not a predicted quote or a whole-wallet balance. */

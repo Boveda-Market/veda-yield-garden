@@ -105,9 +105,10 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
         if (row.pending_exit_raw != null) {
           if (!protectedReceipt?.exitAmount) throw new Error("Salida pendiente de verificación");
           const amount = protectionDisplay(protectedReceipt.exitAmount, protectedReceipt.protection.quote);
-          await save(row, { state: "confirmed", protection: protectedReceipt.protection, pending_exit_raw: null, pending_harvest_raw: null, last_result: `Protección: salida confirmada · ${amount} ${protectedReceipt.protection.quote}` });
+          const took = protectedReceipt.protection.exitReason === "take-profit";
+          await save(row, { state: "confirmed", protection: protectedReceipt.protection, pending_exit_raw: null, pending_harvest_raw: null, last_result: `${took ? "Take Profit" : "Protección"}: salida confirmada · ${amount} ${protectedReceipt.protection.quote}` });
           await clearClocks(row.position);
-          await opts.alert(e.privy_user_id, `🛡️ <b>Salida de protección confirmada</b>\nTu posición propia salió a ${amount} ${protectedReceipt.protection.quote}. No se volverá a abrir automáticamente.`, { text: "Ver Billetera", url: "https://bovedamarket.app/wallet" }).catch(() => undefined);
+          await opts.alert(e.privy_user_id, took ? `🎯 <b>Take Profit ejecutado</b>\nEl precio llegó a tu meta y tu posición propia salió a ${amount} ${protectedReceipt.protection.quote}. No se volverá a abrir automáticamente.` : `🛡️ <b>Salida de protección confirmada</b>\nTu posición propia salió a ${amount} ${protectedReceipt.protection.quote}. No se volverá a abrir automáticamente.`, { text: "Ver Billetera", url: "https://bovedamarket.app/wallet" }).catch(() => undefined);
           done++; return;
         }
         // Persist before notification: subsequent runs cannot announce the same receipt twice.
@@ -204,11 +205,12 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
             try {
               const value = await customProtectionValue(connection, e.wallet, { position: p.address, pool, program: customPrograms.get(p.address) === "dlmm-pro" ? "dlmm-pro" : "dlmm" });
               if (value.quote !== row.protection.quote) continue;
-              const observed = observeProtection(row.protection, value.raw, Date.now());
+              const observed = observeProtection(row.protection, value.raw, Date.now(), value.price);
               await save(row, { protection: observed.state });
               protectionExit = observed.exit;
               // A first breach freezes recentring while the second observation is awaited.
-              if (!protectionExit && observed.state.breachAt !== null) continue;
+              // The same wait applies while a take-profit goal awaits its second observation.
+              if (!protectionExit && (observed.state.breachAt !== null || observed.state.takeProfit?.hitAt != null)) continue;
             } catch { continue; } // An unavailable price cannot permit a rebalance or an unverified stop.
           } else protectionExit = true;
         }

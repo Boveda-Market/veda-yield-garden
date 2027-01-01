@@ -155,7 +155,8 @@ export async function simulateCustomRebalance(connection: Connection, input: { w
     const x = rawFloor(data.totalXAmount) + BigInt(data.feeX.toString()), y = rawFloor(data.totalYAmount) + BigInt(data.feeY.toString());
     if (x === 0n && y === 0n) return fail("Esta posición no tiene saldo para rebalancear.");
     const price = Number(sdk.getPriceOfBinByBinId(active, pool.lbPair.binStep).toString());
-    if (mode === "value") return { success: true, message: "Valor estimado de la posición.", quoteSymbol: quote, valueRaw: (BigInt(Math.floor(Number(x) * price)) + y).toString() };
+    const priceUi = price * 10 ** (pool.tokenX.mint.decimals - (quote === "USDC" ? 6 : 9));
+    if (mode === "value") return { success: true, message: "Valor estimado de la posición.", quoteSymbol: quote, ...(Number.isFinite(priceUi) && priceUi > 0 ? { priceUi } : {}), valueRaw: (BigInt(Math.floor(Number(x) * price)) + y).toString() };
     const ataX = getAssociatedTokenAddressSync(mintX, owner, false, programX), ataY = getAssociatedTokenAddressSync(mintY, owner, false, TOKEN_PROGRAM_ID);
     const wsol = new PublicKey(WSOL_MINT);
     const wsolAta = mintY.equals(wsol) ? ataY : mintX.equals(wsol) ? ataX : null;

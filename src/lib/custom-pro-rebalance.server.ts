@@ -91,7 +91,10 @@ export async function simulateProRebalance(connection: Connection, input: { wall
     if (x < 0n || y < 0n || (x === 0n && y === 0n)) return fail("No se verificaron fondos propios suficientes.");
     const price = Number(pool.sqrtPrice) ** 2 / Number(1n << 128n);
     if (!Number.isFinite(price) || price <= 0) return fail("Precio Pro no disponible.");
-    if (mode === "value") return { success: true, message: "Valor estimado Pro.", quoteSymbol: quote, valueRaw: (BigInt(Math.floor(Number(x) * price)) + y).toString() };
+    // SPL and Token-2022 mints both keep their decimals at byte 44.
+    const decimalsX = mint.data.length > 44 ? mint.data[44] : undefined;
+    const priceUi = decimalsX === undefined || decimalsX > 18 ? NaN : price * 10 ** (decimalsX - (quote === "USDC" ? 6 : 9));
+    if (mode === "value") return { success: true, message: "Valor estimado Pro.", quoteSymbol: quote, ...(Number.isFinite(priceUi) && priceUi > 0 ? { priceUi } : {}), valueRaw: (BigInt(Math.floor(Number(x) * price)) + y).toString() };
     stage = "Comisiones Pro";
     // Fees alone, measured by simulation: that part is harvested and never returns to the range.
     const claimed = await simulate(clean(claims.instructions));

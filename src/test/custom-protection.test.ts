@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { Keypair, TransactionMessage, PublicKey, type Connection } from "@solana/web3.js";
-import { creditProtection, newProtection, observeProtection, protectionAmount } from "@/lib/custom-protection";
+import { creditProtection, newProtection, observeProtection, priceText, protectionAmount, takeProfitTarget } from "@/lib/custom-protection";
 import { protectionReceipt } from "@/lib/custom-protection.server";
 import { proExitImpactAllowed, proImpactAllowed } from "@/lib/custom-pro";
 import { WSOL_MINT } from "@/lib/custom-positions";
@@ -62,6 +62,51 @@ describe("Protección del dueño", () => {
     expect(protectionAmount("1.234567891", "SOL")).toBe(1234567891n);
     expect(protectionAmount("1.234567891", "USDC")).toBeNull();
     expect(protectionAmount("-1", "SOL")).toBeNull(); expect(protectionAmount("0", "SOL")).toBeNull();
+  });
+});
+
+describe("Take Profit por precio del dueño", () => {
+  const goal = { target: 1.5, base: 1, pct: 50, hitAt: null };
+  const armed = { ...newProtection("100", "SOL"), takeProfit: goal };
+  it("calcula la meta por % de subida del precio o por precio exacto, siempre por encima del actual", () => {
+    expect(takeProfitTarget(0.00002, { pct: 50 })).toBeCloseTo(0.00003, 12);
+    expect(takeProfitTarget(2, { price: "3.5" })).toBe(3.5);
+    expect(takeProfitTarget(2, { price: "2" })).toBeNull();
+    expect(takeProfitTarget(2, { price: "1.9" })).toBeNull();
+    expect(takeProfitTarget(2, { pct: 0 })).toBeNull();
+    expect(takeProfitTarget(2, { price: "-3" })).toBeNull();
+    expect(takeProfitTarget(0, { pct: 50 })).toBeNull();
+    expect(takeProfitTarget(2, {})).toBeNull();
+  });
+  it("cierra solo tras dos revisiones seguidas en o sobre la meta y marca el motivo", () => {
+    const first = observeProtection(armed, "100", 1000, 1.5);
+    expect(first.exit).toBe(false); expect(first.state.takeProfit?.hitAt).toBe(1000);
+    const second = observeProtection(first.state, "100", 121000, 1.6);
+    expect(second.exit).toBe(true); expect(second.state.status).toBe("exiting"); expect(second.state.exitReason).toBe("take-profit");
+  });
+  it("un precio que vuelve a bajar, falta o llega tarde reinicia la confirmación", () => {
+    const first = observeProtection(armed, "100", 1000, 1.6).state;
+    const fell = observeProtection(first, "100", 121000, 1.49);
+    expect(fell.exit).toBe(false); expect(fell.state.takeProfit?.hitAt).toBeNull();
+    expect(observeProtection(first, "100", 121000).exit).toBe(false);
+    expect(observeProtection(first, "100", 121000, null).state.takeProfit?.hitAt).toBeNull();
+    expect(observeProtection(first, "100", 400000, 1.6).exit).toBe(false);
+  });
+  it("sin meta el precio nunca cierra y la ganancia de la bóveda no dispara el Take Profit", () => {
+    const none = observeProtection(newProtection("100", "SOL"), "100", 1000, 99).state;
+    expect(observeProtection(none, "100", 121000, 99).exit).toBe(false);
+    const rich = observeProtection(armed, "300", 1000, 1.2).state;
+    expect(observeProtection(rich, "300", 121000, 1.2).exit).toBe(false);
+  });
+  it("el piso sigue cerrando por caída aunque haya meta y no lo atribuye al Take Profit", () => {
+    const first = observeProtection(armed, "70", 1000, 0.5).state;
+    const out = observeProtection(first, "70", 121000, 0.5);
+    expect(out.exit).toBe(true); expect(out.state.exitReason).toBeUndefined();
+  });
+  it("muestra precios diminutos sin notación exponencial", () => {
+    expect(priceText(0.0000123456)).toBe("0.00001235");
+    expect(priceText(12.3456789)).toBe("12.3457");
+    expect(priceText(0)).toBe("—");
   });
 });
 

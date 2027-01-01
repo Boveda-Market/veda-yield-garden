@@ -139,6 +139,8 @@ export type RebalanceResult = {
   /** Self-opened positions only: fees kept in the wallet on the money side instead of returning to the range. */
   /** Owner-only valuation/receipt units: never a public-vault authorization. */
   valueRaw?: string; harvestRaw?: string; exitRaw?: string; quoteSymbol?: "SOL" | "USDC";
+  /** Owner-only: current pool price in pair money per whole coin (value mode). */
+  priceUi?: number;
   harvested?: { amount: string; symbol: "SOL" | "USDC"; usd?: string };
   prepared?: { transaction: string; expiresAt: number; lastValidBlockHeight: number; wallet: string; position: string };
 };

@@ -7,7 +7,13 @@ export type CustomProtection = {
   breachAt: number | null; checkedAt: number | null; valueRaw: string | null;
   creditedSignature: string | null; alerted: boolean;
   pool?: string; program?: "dlmm" | "dlmm-pro"; pair?: string;
+  /** Last pool price seen by the watch, in pair money per whole coin (display and take-profit only). */
+  price?: number;
+  takeProfit?: CustomTakeProfit | null;
+  exitReason?: "take-profit";
 };
+/** Owner-set price goal: `target` and `base` are pool prices in pair money per whole coin; `pct` is kept for display. */
+export type CustomTakeProfit = { target: number; base: number; pct: number | null; hitAt: number | null };
 export const PROTECTION_CONFIRM_MS = 100_000;
 export const PROTECTION_MAX_GAP_MS = 5 * 60_000;
 
@@ -29,7 +35,7 @@ export function newProtection(initialRaw: string, quote: CustomQuote): CustomPro
 }
 
 /** Two valid observations, no future samples and no automatic reopening after a stop. */
-export function observeProtection(p: CustomProtection, valueRaw: string, now: number): { state: CustomProtection; exit: boolean } {
+export function observeProtection(p: CustomProtection, valueRaw: string, now: number, price?: number | null): { state: CustomProtection; exit: boolean } {
   if (!p.enabled || p.status === "closed") return { state: p, exit: false };
   if (p.status !== "watching") return { state: p, exit: true };
   if (!/^\d+$/.test(valueRaw) || !Number.isFinite(now) || (p.checkedAt !== null && now <= p.checkedAt)) throw new Error("Lectura no válida");
@@ -38,8 +44,27 @@ export function observeProtection(p: CustomProtection, valueRaw: string, now: nu
   const under = total * 10_000n <= initial * BigInt(10_000 + floorBps);
   const continuous = p.checkedAt !== null && now - p.checkedAt <= PROTECTION_MAX_GAP_MS;
   const breachAt = under ? (continuous ? p.breachAt ?? now : now) : null;
-  const exit = breachAt !== null && now - breachAt >= PROTECTION_CONFIRM_MS;
-  return { state: { ...p, floorBps, breachAt, checkedAt: now, valueRaw, status: exit ? "exiting" : "watching" }, exit };
+  const floorExit = breachAt !== null && now - breachAt >= PROTECTION_CONFIRM_MS;
+  // Take profit follows the pool price only: a missing or invalid price never counts as reaching the goal.
+  const seen = typeof price === "number" && Number.isFinite(price) && price > 0 ? price : null;
+  const tp = p.takeProfit ?? null;
+  const hitAt = tp && seen !== null && seen >= tp.target ? (continuous ? tp.hitAt ?? now : now) : null;
+  const take = hitAt !== null && now - hitAt >= PROTECTION_CONFIRM_MS;
+  const exit = floorExit || take;
+  return { state: { ...p, floorBps, breachAt, checkedAt: now, valueRaw, ...(seen !== null ? { price: seen } : {}), ...(tp ? { takeProfit: { ...tp, hitAt } } : {}), ...(take && !floorExit ? { exitReason: "take-profit" as const } : {}), status: exit ? "exiting" : "watching" }, exit };
+}
+
+/** Goal from an exact price or a % rise over the current pool price; it must sit above the current price. */
+export function takeProfitTarget(current: number, input: { pct?: number | undefined; price?: string | undefined }): number | null {
+  if (!Number.isFinite(current) || current <= 0) return null;
+  const target = input.price !== undefined ? (/^\d{1,12}(\.\d{1,12})?$/.test(input.price) ? Number(input.price) : NaN)
+    : input.pct !== undefined && input.pct > 0 ? current * (1 + input.pct / 100) : NaN;
+  return Number.isFinite(target) && target > current ? target : null;
+}
+/** Four significant digits without exponent notation, so tiny coin prices stay readable. */
+export function priceText(n: number): string {
+  if (!Number.isFinite(n) || n <= 0) return "—";
+  return n >= 1 ? n.toFixed(4) : n.toFixed(Math.min(14, 3 - Math.floor(Math.log10(n))));
 }
 
 /** Credit a harvest once, capped by the real on-chain delta, never by an optimistic quote. */

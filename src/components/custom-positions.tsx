@@ -7,7 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/lib/i18n";
 import { useBovedaSession } from "@/hooks/use-boveda-session";
 import { disableAutopilot, enableAutopilot } from "@/lib/autopilot.functions";
-import { customPositions, prepareCustomProPermission, setCustomFeeMode, setCustomPositionPause, setCustomProtection } from "@/lib/custom-positions.functions";
+import { customPositions, prepareCustomProPermission, setCustomFeeMode, setCustomPositionPause, setCustomProtection, setCustomTakeProfit } from "@/lib/custom-positions.functions";
 import { CustomProtectionControl } from "./custom-protection-control";
 import { isCustomAutopilotWallet, type CustomBlock, type CustomFeeMode, type CustomPosition } from "@/lib/custom-positions";
 
@@ -34,6 +34,7 @@ export function CustomPositions({ wallet }: { wallet: string }) {
   const pause = useServerFn(setCustomPositionPause);
   const feeModeFn = useServerFn(setCustomFeeMode);
   const protect = useServerFn(setCustomProtection);
+  const takeProfitFn = useServerFn(setCustomTakeProfit);
   const queryClient = useQueryClient();
   const key = ["custom-positions", wallet];
   const allowed = isCustomAutopilotWallet(wallet);
@@ -48,6 +49,10 @@ export function CustomPositions({ wallet }: { wallet: string }) {
   });
   const protection = useMutation({
     mutationFn: (v: { position: string; enabled: boolean; initialAmount?: string }) => protect({ data: { wallet, ...v } }),
+    onSuccess: (list: CustomPosition[]) => queryClient.setQueryData(key, list),
+  });
+  const takeProfit = useMutation({
+    mutationFn: (v: { position: string; pct?: number; price?: string }) => takeProfitFn({ data: { wallet, ...v } }),
     onSuccess: (list: CustomPosition[]) => queryClient.setQueryData(key, list),
   });
   const authorize = useMutation({
@@ -101,7 +106,7 @@ export function CustomPositions({ wallet }: { wallet: string }) {
             </div>
             <p className="text-xs leading-4 text-muted-foreground">{mode === "compound" ? (en ? "Reinvests all fees inside the new range." : "Reinvierte todas las comisiones dentro del nuevo rango.") : (en ? `Swaps fees to ${quote} and leaves them in your wallet.` : `Convierte las comisiones a ${quote} y las deja en tu billetera.`)}</p>
           </div>}
-          <CustomProtectionControl position={p} en={en} pending={protection.isPending} onChange={(enabled, initialAmount) => protection.mutate({ position: p.position, enabled, ...(initialAmount ? { initialAmount } : {}) })} />
+          <CustomProtectionControl position={p} en={en} pending={protection.isPending} onChange={(enabled, initialAmount) => protection.mutate({ position: p.position, enabled, ...(initialAmount ? { initialAmount } : {}) })} takePending={takeProfit.isPending} onTakeProfit={(choice) => takeProfit.mutate({ position: p.position, ...(choice ?? {}) })} />
         </li>;
       })}
     </ul>}
@@ -110,6 +115,7 @@ export function CustomPositions({ wallet }: { wallet: string }) {
     {authorize.isError && <p role="alert" className="text-sm text-destructive">{en ? "Pro authorization could not be verified. Try again; no funds moved." : "No se pudo verificar la autorización Pro. Inténtalo de nuevo; no se movieron fondos."}</p>}
     {toggle.isError && <p role="alert" className="text-sm text-destructive">{en ? "The change could not be saved. Try again." : "No se pudo guardar el cambio. Inténtalo de nuevo."}</p>}
     {feeMode.isError && <p role="alert" className="text-sm text-destructive">{en ? "The fee mode could not be saved. Try again." : "No se pudo cambiar el modo de comisiones. Inténtalo de nuevo."}</p>}
+    {takeProfit.isError && <p role="alert" className="text-sm text-destructive">{en ? "Take Profit could not be saved. The goal must be above the current price; wait for any current operation to finish and try again." : "No se pudo guardar el Take Profit. La meta debe ser mayor que el precio actual; espera a que termine cualquier operación en curso y vuelve a intentarlo."}</p>}
     {protection.isError && <p role="alert" className="text-sm text-destructive">{en ? "Protection could not be saved. Wait for any current operation to finish, then try again." : "No se pudo guardar la protección. Espera a que termine cualquier operación en curso y vuelve a intentarlo."}</p>}
   </div>;
 }
