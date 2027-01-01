@@ -4,7 +4,7 @@ import { AccountLayout, TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID, getAssociatedTo
 import { address, createNoopSigner, createSolanaRpc, type Instruction } from "@solana/kit";
 import { loadDlmmProSdk } from "./dlmm-pro-sdk.server";
 import { readProPositions } from "./custom-pro.server";
-import { CUSTOM_PRO_PROGRAMS, proRange, proImpactAllowed, proExitImpactAllowed } from "./custom-pro";
+import { CUSTOM_PRO_PROGRAMS, CUSTOM_PRO_MAX_RANGES, proRanges, proScaledLiquidities, proShapeSwap, proSlotsMatch, proInRange, proImpactAllowed, proExitImpactAllowed } from "./custom-pro";
 import { DLMM_PRO_PROGRAM, isCustomAutopilotWallet, WSOL_MINT, customUsd, customRebalancePlan, customCompoundedUsd, customHarvestAfterFeeQuote, customHarvestAmount, customHarvestDeposit, customHarvested, CUSTOM_STEP_HARVEST_MIN, type CustomFeeMode } from "./custom-positions";
 import { stripNativeWrap, solUsd } from "./custom-positions.server";
 import { compactDepositInstructions, dropExistingAtaCreates } from "./compact-deposit";
@@ -45,9 +45,12 @@ export async function simulateProRebalance(connection: Connection, input: { wall
     const client = new sdk.DlmmProClient(createSolanaRpc(connection.rpcEndpoint));
     const poolAddress = address(input.pool);
     const { pool, positionArray: pa, positions } = await client.state.fetchPoolAndPositionArray(poolAddress, address(input.position));
-    if (pa.pool !== input.pool || positions.length !== 1 || !positions[0] || pa.vesting.initialize !== 0) return fail("Solo se recentran posiciones Pro de un rango y sin bloqueos.");
-    const slot = positions[0], quote = found.quote;
-    if (slot.permanentLockedLiquidity || slot.vestingLiquidity || slot.unlockedLiquidity <= 0n) return fail("Esta posición Pro tiene liquidez bloqueada o está vacía.");
+    if (pa.pool !== input.pool || !positions.length || positions.length > CUSTOM_PRO_MAX_RANGES || pa.vesting.initialize !== 0) return fail("Solo se mantienen posiciones Pro de hasta 8 rangos y sin bloqueos.");
+    const quote = found.quote;
+    if (positions.some(s => s.permanentLockedLiquidity || s.vestingLiquidity) || !positions.some(s => s.unlockedLiquidity > 0n)) return fail("Esta posición Pro tiene liquidez bloqueada o está vacía.");
+    const bitmap = sdk.liquidityBitmap(positions.map((_, i) => i));
+    const activeIndexes = positions.flatMap((s, i) => s.unlockedLiquidity > 0n ? [i] : []);
+    const activeBitmap = sdk.liquidityBitmap(activeIndexes);
     const nft = new PublicKey(pa.nftMint), nftAta = getAssociatedTokenAddressSync(nft, owner, false, TOKEN_2022_PROGRAM_ID);
     const mintX = new PublicKey(pool.tokenXMint), mintY = new PublicKey(pool.tokenYMint);
     const mint = await connection.getAccountInfo(mintX);
@@ -60,12 +63,14 @@ export async function simulateProRebalance(connection: Connection, input: { wall
     if (BigInt(before[0]?.lamports ?? 0) < 10_000_000n) return fail("Necesitas un poco más de reserva de operaciones.");
     const beforeX = balance(asSim(before[1]), mintX, owner, programX), beforeY = balance(asSim(before[2]), mintY, owner, TOKEN_PROGRAM_ID);
     const signer = createNoopSigner(address(input.wallet));
-    const oldRange = [{ tickLowerId: slot.tickLowerId, tickUpperId: slot.tickUpperId }];
-    const range = proRange(pool.tickCurrentId, pool.tickSpacing, slot.tickLowerId, slot.tickUpperId);
+    const oldRange = positions.map(slot => ({ tickLowerId: slot.tickLowerId, tickUpperId: slot.tickUpperId }));
+    const ranges = proRanges(pool.tickCurrentId, pool.tickSpacing, oldRange);
+    if (!ranges) return fail("No se pudieron calcular rangos Pro válidos.");
+    const range = ranges[0];
     if (!range) return fail("No se pudo calcular un rango Pro válido.");
-    const ac = { pool: poolAddress, nftMint: pa.nftMint, owner: address(input.wallet), signer, tokenXMint: pool.tokenXMint, tokenYMint: pool.tokenYMint, tokenXProgram: address(programX.toBase58()), tokenYProgram: address(TOKEN_PROGRAM_ID.toBase58()), nftAccount: address(nftAta.toBase58()), tickRanges: oldRange };
-    const removal = await client.position.removeLiquidityByBps({ ...ac, parameters: { minAmountX: 0n, minAmountY: 0n, bps: 10_000, bitmap: 1n, expectedLayoutVersion: pa.layoutVersion } });
-    const claims = await client.position.claimFee({ ...ac, bitmap: 1n });
+    const ac = { pool: poolAddress, nftMint: pa.nftMint, owner: address(input.wallet), signer, tokenXMint: pool.tokenXMint, tokenYMint: pool.tokenYMint, tokenXProgram: address(programX.toBase58()), tokenYProgram: address(TOKEN_PROGRAM_ID.toBase58()), nftAccount: address(nftAta.toBase58()), tickRanges: oldRange.filter((_, i) => (positions[i]?.unlockedLiquidity ?? 0n) > 0n) };
+    const removal = await client.position.removeLiquidityByBps({ ...ac, parameters: { minAmountX: 0n, minAmountY: 0n, bps: 10_000, bitmap: activeBitmap, expectedLayoutVersion: pa.layoutVersion } });
+    const claims = await client.position.claimFee({ ...ac, bitmap: activeBitmap });
     const wsolAta = mintY.toBase58() === WSOL_MINT ? ataY : mintX.toBase58() === WSOL_MINT ? ataX : null;
     const existing = new Set([before[1] ? ataX.toBase58() : "", before[2] ? ataY.toBase58() : ""].filter(Boolean));
     const clean = (ixs: Instruction[]) => {
@@ -81,11 +86,11 @@ export async function simulateProRebalance(connection: Connection, input: { wall
       if (tx.serialize().length > 1232 || tx.message.addressTableLookups.length || tx.message.header.numRequiredSignatures !== 1 || !onlyAllowedPrograms(ixs.map(ix => ix.programId.toBase58()), CUSTOM_PRO_PROGRAMS)) throw new Error(`Operación Pro fuera de los límites (${tx.serialize().length} bytes, ${tx.message.header.numRequiredSignatures} firmas)`);
       const fee = await networkFeeOf(connection, tx.message, units, priority);
       const r = await connection.simulateTransaction(tx, { sigVerify: false, replaceRecentBlockhash: true, accounts: { encoding: "base64", addresses: addresses.map(a => a.toBase58()) } });
-      if (r.value.err || !r.value.accounts || r.value.accounts.length !== addresses.length) throw new Error(`Simulación Pro rechazada: ${JSON.stringify(r.value.err)}`);
+      if (r.value.err || !r.value.accounts || r.value.accounts.length !== addresses.length) throw new Error(`Simulación Pro rechazada: ${JSON.stringify(r.value.err)} ${(r.value.logs ?? []).slice(-6).join(" | ")}`);
       return { tx, accounts: r.value.accounts, units: r.value.unitsConsumed, fee };
     };
     stage = "Verificación de fondos propios";
-    const withdrew = await simulate(clean([...removal.instructions, ...claims.instructions]));
+    const withdrew = await simulate(clean([...claims.instructions, ...removal.instructions]));
     const x = balance(withdrew.accounts[1], mintX, owner, programX) - beforeX;
     const y = balance(withdrew.accounts[2], mintY, owner, TOKEN_PROGRAM_ID) - beforeY;
     if (x < 0n || y < 0n || (x === 0n && y === 0n)) return fail("No se verificaron fondos propios suficientes.");
@@ -105,6 +110,17 @@ export async function simulateProRebalance(connection: Connection, input: { wall
     // A fee harvest leaves liquidity untouched: it only claims and sells the token-side fees.
     let plan = mode === "exit" ? { feeX: 0n, feeY: 0n, swapForY: true, amountIn: x } : mode === "harvest" ? { feeX, feeY, swapForY: true, amountIn: 0n } : customRebalancePlan(x, y, feeX, feeY, price, feeMode);
     if (!plan) return fail("No se pudo calcular la cosecha de comisiones Pro.");
+    const weights = positions.map(s => s.unlockedLiquidity);
+    const shapeAmounts = ranges.map((r, i) => sdk.getAmountsFromLiquidity({ ...r, tickCurrentId: pool.tickCurrentId, currentSqrtPrice: pool.sqrtPrice, liquidity: weights[i] ?? 0n }));
+    const priceNumerator = pool.sqrtPrice * pool.sqrtPrice, priceDenominator = 1n << 128n;
+    const shapePlan = (p: NonNullable<typeof plan>) => {
+      const capitalSwap = proShapeSwap(x - p.feeX, y - p.feeY, shapeAmounts, priceNumerator, priceDenominator);
+      return capitalSwap ? { ...p, ...capitalSwap } : null;
+    };
+    if (mode === "rebalance" && positions.length > 1) {
+      plan = shapePlan(plan);
+      if (!plan) return fail("No se pudo equilibrar el capital para sus rangos Pro.");
+    }
     const maxBps = Math.min(mode === "exit" ? 500 : 150, Math.floor((options.maxImpactPct ?? 1.5) * 100));
     const impactAllowed = mode === "exit" ? proExitImpactAllowed : proImpactAllowed;
     const buildSwap = async (swapForY: boolean, amountIn: bigint, feeOnly = false) => {
@@ -123,6 +139,10 @@ export async function simulateProRebalance(connection: Connection, input: { wall
     if (mode === "rebalance") {
       plan = customHarvestAfterFeeQuote(plan, x, y, price, feeSwap.min);
       if (!plan) return fail("No se pudo calcular el capital Pro tras la cotización de comisiones.");
+      if (positions.length > 1) {
+        plan = shapePlan(plan);
+        if (!plan) return fail("No se pudo equilibrar el capital Pro tras cotizar las comisiones.");
+      }
     }
     const capitalSwap = await buildSwap(plan.swapForY, plan.amountIn);
     if ("success" in capitalSwap) return capitalSwap;
@@ -135,17 +155,28 @@ export async function simulateProRebalance(connection: Connection, input: { wall
     const dx = capital.depX, dy = capital.depY;
     stage = "Nuevo rango Pro";
     let minLiquidity = 0n;
+    let expectedLiquidities: bigint[] = [];
     let add: Instruction[] = [];
     if (mode === "rebalance") {
-    const expand = await client.position.expandPosition({ pool: poolAddress, nftMint: pa.nftMint, owner: ac.owner, signer, payer: signer, tickRanges: [range] });
-    const remove = await client.position.removePosition({ pool: poolAddress, nftMint: pa.nftMint, owner: ac.owner, signer, rentReceiver: ac.owner, nftAccount: ac.nftAccount, tickRanges: oldRange, parameters: { bitmap: 1n, expectedLayoutVersion: pa.layoutVersion + 1 } });
-    minLiquidity = sdk.getLiquidityFromAmounts({ maxTokenX: dx, maxTokenY: dy, tickLowerId: range.tickLowerId, tickUpperId: range.tickUpperId, tickCurrentId: pool.tickCurrentId, currentSqrtPrice: pool.sqrtPrice }) * 98n / 100n;
-    if (minLiquidity <= 0n) return fail("La posición es demasiado pequeña para recentrarla.");
-    const deposit = await client.position.addLiquidityImbalance({ ...ac, tickRanges: [range], parameters: { index: 0, maxAmountX: dx || null, maxAmountY: dy || null, expectedLayoutVersion: pa.layoutVersion + 2, slippage: { sqrtPriceSlippage: null, minLiquidity } } });
+    const expand = await client.position.expandPosition({ pool: poolAddress, nftMint: pa.nftMint, owner: ac.owner, signer, payer: signer, tickRanges: ranges });
+    const remove = await client.position.removePosition({ pool: poolAddress, nftMint: pa.nftMint, owner: ac.owner, signer, rentReceiver: ac.owner, nftAccount: ac.nftAccount, tickRanges: oldRange, parameters: { bitmap, expectedLayoutVersion: pa.layoutVersion + 1 } });
+    let deposit: { instructions: Instruction[] };
+    if (positions.length === 1) {
+      minLiquidity = sdk.getLiquidityFromAmounts({ maxTokenX: dx, maxTokenY: dy, tickLowerId: range.tickLowerId, tickUpperId: range.tickUpperId, tickCurrentId: pool.tickCurrentId, currentSqrtPrice: pool.sqrtPrice }) * 98n / 100n;
+      if (minLiquidity <= 0n) return fail("La posición es demasiado pequeña para recentrarla.");
+      expectedLiquidities = [minLiquidity];
+      deposit = await client.position.addLiquidityImbalance({ ...ac, tickRanges: ranges, parameters: { index: 0, maxAmountX: dx || null, maxAmountY: dy || null, expectedLayoutVersion: pa.layoutVersion + 2, slippage: { sqrtPriceSlippage: null, minLiquidity } } });
+    } else {
+      const scaled = proScaledLiquidities(weights, shapeAmounts, dx, dy);
+      if (!scaled) return fail("La posición es demasiado pequeña para conservar sus rangos.");
+      expectedLiquidities = scaled;
+      const indexes = scaled.flatMap((l, i) => l > 0n ? [i] : []);
+      deposit = await client.position.addLiquidity({ ...ac, tickRanges: ranges.filter((_, i) => (scaled[i] ?? 0n) > 0n), parameters: { bitmap: sdk.liquidityBitmap(indexes), liquidities: scaled.filter(l => l > 0n), maxAmountX: dx, maxAmountY: dy, expectedLayoutVersion: pa.layoutVersion + 2 } });
+    }
     // Expansion precedes the swap and deposit, preserving the v1 recentre order.
     add = [...expand.instructions, ...remove.instructions, ...swap, ...deposit.instructions];
     }
-    const core = clean(mode === "harvest" ? [...claims.instructions, ...swap] : [...removal.instructions, ...claims.instructions, ...(mode === "exit" ? swap : add)]);
+    const core = clean(mode === "harvest" ? [...claims.instructions, ...swap] : [...claims.instructions, ...removal.instructions, ...(mode === "exit" ? swap : add)]);
     if (options.memo) {
       const memo = new TransactionInstruction({ programId: new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"), keys: [], data: Buffer.from(options.memo) });
       try { if (build([...core, memo], MAX_COMPUTE_UNITS, PRIORITY_MICRO_LAMPORTS).serialize().length <= 1232) core.push(memo); } catch { /* optional receipt memo */ }
@@ -163,14 +194,21 @@ export async function simulateProRebalance(connection: Connection, input: { wall
     const leftX = balance(final.accounts[1], mintX, owner, programX) - beforeX, leftY = balance(final.accounts[2], mintY, owner, TOKEN_PROGRAM_ID) - beforeY;
     const spent = BigInt(before[0]?.lamports ?? 0) - BigInt(final.accounts[0]?.lamports ?? 0);
     const rent = [1, 2].reduce((sum, i) => sum + BigInt(before[i] ? 0 : final.accounts[i]?.lamports ?? 0), 0n);
-    const newSlot = slots[0];
-    if (state.pool !== input.pool || state.nftMint !== pa.nftMint || slots.length !== 1 || !newSlot || (mode === "exit" ? newSlot.unlockedLiquidity !== 0n || newSlot.permanentLockedLiquidity !== 0n || newSlot.vestingLiquidity !== 0n : mode === "harvest" ? newSlot.unlockedLiquidity !== slot.unlockedLiquidity || newSlot.permanentLockedLiquidity !== 0n || newSlot.vestingLiquidity !== 0n || newSlot.tickLowerId !== slot.tickLowerId || newSlot.tickUpperId !== slot.tickUpperId : newSlot.unlockedLiquidity < minLiquidity || newSlot.tickLowerId !== range.tickLowerId || newSlot.tickUpperId !== range.tickUpperId || ps.tickCurrentId < range.tickLowerId || ps.tickCurrentId >= range.tickUpperId) || !impactAllowed(pool.sqrtPrice, ps.sqrtPrice, maxBps) || leftX < 0n || (mode === "exit" && leftX > 1n) || leftY < (mode === "exit" ? exitMin : harvest) || balance(final.accounts[4], nft, owner, TOKEN_2022_PROGRAM_ID) !== 1n || spent > final.fee + rent + 2_000_000n) return fail("El recentrado Pro no superó todas las comprobaciones; no se firmará.");
+    const rangesOk = mode === "rebalance" ? slots.length === ranges.length && slots.every((s, i) => {
+      const r = ranges[i], minimum = expectedLiquidities[i];
+      return !!r && minimum !== undefined && s.tickLowerId === r.tickLowerId && s.tickUpperId === r.tickUpperId && s.permanentLockedLiquidity === 0n && s.vestingLiquidity === 0n && (positions.length === 1 ? s.unlockedLiquidity >= minimum : s.unlockedLiquidity === minimum);
+    }) && proInRange(ps.tickCurrentId, slots) : proSlotsMatch(positions, slots, mode);
+    const surplusValue = leftX * priceNumerator + (leftY - harvest) * priceDenominator;
+    const capitalValue = (x - plan.feeX) * priceNumerator + (y - plan.feeY) * priceDenominator;
+    if (mode === "rebalance" && positions.length > 1 && surplusValue * 100n > capitalValue * 3n) return fail("El recentrado dejaría demasiado capital fuera de sus rangos; no se firmará.");
+    if (state.pool !== input.pool || state.nftMint !== pa.nftMint || !rangesOk || !impactAllowed(pool.sqrtPrice, ps.sqrtPrice, maxBps) || leftX < 0n || (mode === "exit" && leftX > 1n) || leftY < (mode === "exit" ? exitMin : harvest) || balance(final.accounts[4], nft, owner, TOKEN_2022_PROGRAM_ID) !== 1n || spent > final.fee + rent + 2_000_000n) return fail("El recentrado Pro no superó todas las comprobaciones; no se firmará.");
     if (options.prepare && Date.now() - started > 45_000) return fail("La preparación Pro tardó demasiado; se reintentará.");
     const sol = quote === "SOL" ? await solUsd() : null;
-    const value = mode === "harvest" ? null : customUsd(Number(dx) * price + Number(dy), quote, sol);
+    const deposited = mode === "rebalance" && positions.length > 1 ? slots.map(s => sdk.getAmountsFromLiquidity({ tickLowerId: s.tickLowerId, tickUpperId: s.tickUpperId, tickCurrentId: ps.tickCurrentId, currentSqrtPrice: ps.sqrtPrice, liquidity: s.unlockedLiquidity })) : null;
+    const value = mode === "harvest" ? null : deposited ? customUsd(deposited.reduce((n, a) => n + Number(a.amountX) * price + Number(a.amountY), 0), quote, sol) : customUsd(Number(dx) * price + Number(dy), quote, sol);
     const harvested = customHarvested(harvest, quote, sol);
     const gainsAddedUsd = mode === "rebalance" && feeMode === "compound" ? customCompoundedUsd(feeX, feeY, price, quote, sol) : undefined;
-    return { success: true, quoteSymbol: quote, ...(mode === "exit" ? { exitRaw: exitMin.toString() } : { harvestRaw: harvest.toString() }), bovedaFeeUsdc: "0", ...(harvested ? { harvested } : {}), ...(gainsAddedUsd ? { gainsAddedUsd } : {}), ...(mode === "harvest" ? {} : { direction: pool.tickCurrentId < slot.tickLowerId ? "down" as const : "up" as const }), message: mode === "harvest" ? "Cosecha Pro verificada: las comisiones quedan en la billetera y la liquidez sigue abierta." : mode === "exit" ? "Salida Pro verificada: liquidez retirada y fondos en la moneda del par." : feeMode === "compound" ? "Recentrado Pro verificado, con el mismo NFT y las comisiones reinvertidas." : "Recentrado Pro verificado, con el mismo NFT; las comisiones quedan en la billetera.", ...(value !== null ? { valueUsd: value.toFixed(2) } : {}), ...(options.prepare ? { prepared: { transaction: Buffer.from(final.tx.serialize()).toString("base64"), wallet: input.wallet, position: input.position, expiresAt: started + 45_000, lastValidBlockHeight: block.lastValidBlockHeight } } : {}) };
+    return { success: true, quoteSymbol: quote, ...(mode === "exit" ? { exitRaw: exitMin.toString() } : { harvestRaw: harvest.toString() }), bovedaFeeUsdc: "0", ...(harvested ? { harvested } : {}), ...(gainsAddedUsd ? { gainsAddedUsd } : {}), ...(mode === "harvest" ? {} : { direction: pool.tickCurrentId < Math.min(...oldRange.map(r => r.tickLowerId)) ? "down" as const : "up" as const }), message: mode === "harvest" ? "Cosecha Pro verificada: las comisiones quedan en la billetera y la liquidez sigue abierta." : mode === "exit" ? "Salida Pro verificada: liquidez retirada y fondos en la moneda del par." : feeMode === "compound" ? "Recentrado Pro verificado, con el mismo NFT y las comisiones reinvertidas." : "Recentrado Pro verificado, con el mismo NFT; las comisiones quedan en la billetera.", ...(value !== null ? { valueUsd: value.toFixed(2) } : {}), ...(options.prepare ? { prepared: { transaction: Buffer.from(final.tx.serialize()).toString("base64"), wallet: input.wallet, position: input.position, expiresAt: started + 45_000, lastValidBlockHeight: block.lastValidBlockHeight } } : {}) };
   } catch (error) {
     console.error("[pro-rebalance]", stage, String(error instanceof Error ? error.message : error).replace(/api-key=[^&\s"]+/gi, "api-key=***").slice(0, 500));
     return fail(`No se pudo verificar el recentrado Pro. Etapa: ${stage}. No se firmó ni envió nada.`);

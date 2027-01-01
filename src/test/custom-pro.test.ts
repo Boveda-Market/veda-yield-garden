@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Keypair, type Connection } from "@solana/web3.js";
-import { CUSTOM_PRO_POLICY_ID, CUSTOM_PRO_PROGRAMS, proImpactAllowed, proInRange, proPermission, proRange } from "@/lib/custom-pro";
+import { CUSTOM_PRO_POLICY_ID, CUSTOM_PRO_PROGRAMS, proImpactAllowed, proInRange, proPermission, proRange, proRanges, proScaledLiquidities, proSlotsMatch, proShapeSwap } from "@/lib/custom-pro";
 import { AUTOPILOT_POLICY_ID, AUTOPILOT_PROGRAMS, AUTOPILOT_SIGNER_ID } from "@/lib/autopilot";
 import { DLMM_PRO_PROGRAM } from "@/lib/custom-positions";
 import { proGrantPlan, readProPositions } from "@/lib/custom-pro.server";
@@ -10,6 +10,41 @@ import { readAutopilotPermission, readProPermission } from "@/lib/autopilot.serv
 const OWNER = "8Jp2KwLmcEuu3iNbWHpr77mHY6fnFHTJuWAwa6nG5P91";
 afterEach(() => vi.unstubAllGlobals());
 describe("Pro privado", () => {
+  it("mueve los cinco rangos de WAR con un único desplazamiento sin cambiar anchos ni escalones", () => {
+    const original = [-69120, -68864, -68608, -68352, -68096].map((lower, i) => ({ tickLowerId: lower, tickUpperId: i < 3 ? -67072 : -67328 }));
+    const moved = proRanges(-66304, 256, original);
+    expect(moved).toEqual(original.map(s => ({ tickLowerId: s.tickLowerId + 1792, tickUpperId: s.tickUpperId + 1792 })));
+    expect(proRanges(0, 128, Array.from({ length: 9 }, () => ({ tickLowerId: -128, tickUpperId: 128 })))).toBeNull();
+    expect(proRanges(0, 128, [])).toBeNull();
+    expect(proRanges(0, 128, [{ tickLowerId: 1, tickUpperId: 128 }])).toBeNull();
+    expect(proRanges(443630, 128, [{ tickLowerId: -128, tickUpperId: 128 }])).toBeNull();
+  });
+  it("reparte el capital con un multiplicador común, sin consumir saldo previo y limitado por cada moneda", () => {
+    const amounts = [{ amountX: 20n, amountY: 10n }, { amountX: 40n, amountY: 20n }];
+    expect(proScaledLiquidities([1000n, 2000n], amounts, 120n, 30n)).toEqual([980n, 1960n]);
+    expect(proScaledLiquidities([1000n, 2000n], amounts, 60n, 60n)).toEqual([980n, 1960n]);
+    expect(proScaledLiquidities([1000n, 2000n], amounts, 120n, 60n)).toEqual([1960n, 3920n]);
+    expect(proScaledLiquidities([1n, 2n], amounts, 1n, 1n)).toBeNull();
+    expect(proScaledLiquidities([10n], [{ amountX: 0n, amountY: 5n }], 0n, 10n)).toEqual([19n]);
+  });
+  it("equilibra el capital para la proporción de los rangos, sin apartar grandes sobrantes", () => {
+    const shape = [{ amountX: 80n, amountY: 20n }];
+    expect(proShapeSwap(50n, 50n, shape, 1n, 1n)).toEqual({ swapForY: false, amountIn: 30n });
+    expect(proShapeSwap(80n, 20n, shape, 1n, 1n)).toEqual({ swapForY: true, amountIn: 0n });
+    expect(proShapeSwap(90n, 10n, shape, 1n, 1n)).toEqual({ swapForY: true, amountIn: 10n });
+    expect(proShapeSwap(20n, 80n, [{ amountX: 20n, amountY: 80n }], 1n, 1n)?.amountIn).toBe(0n);
+    expect(proShapeSwap(0n, 100n, [{ amountX: 1n, amountY: 0n }], 1n, 1n)).toEqual({ swapForY: false, amountIn: 100n });
+    expect(proShapeSwap(1n, 1n, [], 1n, 1n)).toBeNull();
+  });
+  it("verifica todos los rangos, incluidos el último y los vacíos, al cosechar y salir", () => {
+    const slots = [1n, 2n, 0n].map((unlockedLiquidity, i) => ({ tickLowerId: i * 128, tickUpperId: i * 128 + 256, unlockedLiquidity, permanentLockedLiquidity: 0n, vestingLiquidity: 0n }));
+    expect(proSlotsMatch(slots, slots, "harvest")).toBe(true);
+    expect(proSlotsMatch(slots, slots.map((s, i) => i === 1 ? { ...s, unlockedLiquidity: 1n } : s), "harvest")).toBe(false);
+    expect(proSlotsMatch(slots, slots.slice(0, 2), "harvest")).toBe(false);
+    const emptied = slots.map(s => ({ ...s, unlockedLiquidity: 0n }));
+    expect(proSlotsMatch(slots, emptied, "exit")).toBe(true);
+    expect(proSlotsMatch(slots, emptied.map((s, i) => i === 2 ? { ...s, unlockedLiquidity: 1n } : s), "exit")).toBe(false);
+  });
   it("conserva el ancho y centra sobre ticks válidos, también con precios negativos", () => {
     expect(proRange(-42982, 128, -44544, -42496)).toEqual({ tickLowerId: -44032, tickUpperId: -41984 });
     expect(proRange(100, 0, 0, 128)).toBeNull();

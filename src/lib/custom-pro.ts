@@ -5,6 +5,52 @@ import { AUTOPILOT_PROGRAMS } from "./autopilot";
 export const CUSTOM_PRO_POLICY_ID = "luu1tfa9bnhhfql25dehm62k";
 export const CUSTOM_PRO_PROGRAMS: readonly string[] = [...AUTOPILOT_PROGRAMS, DLMM_PRO_PROGRAM];
 
+/** Bounded atomic owner operations, not permission to split transactions or exceed packet limits. */
+export const CUSTOM_PRO_MAX_RANGES = 8;
+export type ProRange = { tickLowerId: number; tickUpperId: number };
+export function proRanges(tick: number, spacing: number, slots: readonly ProRange[]) {
+  if (!slots.length || slots.length > CUSTOM_PRO_MAX_RANGES || slots.some(s => !proRange(tick, spacing, s.tickLowerId, s.tickUpperId))) return null;
+  const lower = Math.min(...slots.map(s => s.tickLowerId)), upper = Math.max(...slots.map(s => s.tickUpperId));
+  const envelope = proRange(tick, spacing, lower, upper);
+  if (!envelope) return null;
+  const delta = envelope.tickLowerId - lower;
+  const ranges = slots.map(s => ({ tickLowerId: s.tickLowerId + delta, tickUpperId: s.tickUpperId + delta }));
+  if (ranges.some(s => s.tickLowerId < -443636 || s.tickUpperId > 443636)) return null;
+  return ranges;
+}
+
+/** Exact common liquidity multiplier keeps the stepped distribution, rounding down, within both token budgets. */
+export function proScaledLiquidities(weights: readonly bigint[], amounts: readonly { amountX: bigint; amountY: bigint }[], x: bigint, y: bigint): bigint[] | null {
+  if (!weights.length || weights.length !== amounts.length || weights.some(w => w < 0n) || x < 0n || y < 0n || amounts.some(a => a.amountX < 0n || a.amountY < 0n)) return null;
+  const totalX = amounts.reduce((n, a) => n + a.amountX, 0n), totalY = amounts.reduce((n, a) => n + a.amountY, 0n);
+  if (totalX === 0n && totalY === 0n) return null;
+  let numerator = totalX > 0n ? x : y, denominator = totalX > 0n ? totalX : totalY;
+  if (totalY > 0n && y * denominator < numerator * totalY) { numerator = y; denominator = totalY; }
+  const liquidities = weights.map(w => w * numerator * 98n / (denominator * 100n));
+  return liquidities.some((l, i) => (weights[i] ?? 0n) > 0n && l <= 0n) ? null : liquidities;
+}
+
+/** Balance capital for the stepped shape, not 50/50; fees never join this swap. Price is the exact Q128 pool ratio. */
+export function proShapeSwap(x: bigint, y: bigint, amounts: readonly { amountX: bigint; amountY: bigint }[], priceNumerator: bigint, priceDenominator: bigint) {
+  if (x < 0n || y < 0n || priceNumerator <= 0n || priceDenominator <= 0n || amounts.some(a => a.amountX < 0n || a.amountY < 0n)) return null;
+  const rx = amounts.reduce((n, a) => n + a.amountX, 0n), ry = amounts.reduce((n, a) => n + a.amountY, 0n);
+  const denominator = ry * priceDenominator + rx * priceNumerator;
+  if (denominator <= 0n) return null;
+  const delta = x * ry - y * rx;
+  const amountIn = delta >= 0n ? delta * priceDenominator / denominator : -delta * priceNumerator / denominator;
+  return { swapForY: delta >= 0n, amountIn };
+}
+
+/** Harvests preserve every range; exits empty every range, never just slot zero. */
+export function proSlotsMatch(before: readonly (ProRange & { unlockedLiquidity: bigint; permanentLockedLiquidity: bigint; vestingLiquidity: bigint })[], after: typeof before, mode: "harvest" | "exit") {
+  return before.length === after.length && before.every((s, i) => {
+    const next = after[i];
+    return !!next && next.tickLowerId === s.tickLowerId && next.tickUpperId === s.tickUpperId && (mode === "exit"
+      ? next.unlockedLiquidity === 0n && next.permanentLockedLiquidity === 0n && next.vestingLiquidity === 0n
+      : next.unlockedLiquidity === s.unlockedLiquidity && next.permanentLockedLiquidity === s.permanentLockedLiquidity && next.vestingLiquidity === s.vestingLiquidity);
+  });
+}
+
 export function proRange(tick: number, spacing: number, lower: number, upper: number) {
   if (![tick, spacing, lower, upper].every(Number.isSafeInteger) || spacing <= 0 || lower >= upper || lower % spacing !== 0 || upper % spacing !== 0) return null;
   const width = upper - lower;

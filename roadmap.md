@@ -1,3 +1,9 @@
+## Ampliación Pro de varios rangos
+- [x] Hasta ocho rangos Pro; conservar distribución con intercambio según proporción real, límite de sobrante 3%, todos los rangos verificados al cosechar/salir y límites privados intactos.
+- [x] 91 pruebas dirigidas y build de producción aprobados; WAR/SOL detectada sin bloqueo por sus cinco rangos y valorada en lectura real. Simulaciones de intercambio frenadas por impacto/liquidez, sin firmas; no se cambió autorización ni configuración.
+- [ ] Recentrado real de WAR/SOL: espera mercado dentro de límites y publicación. La prueba local de runtime de publicación no respondió; no verificada la sesión privada.
+- [ ] Activación publicada: espera publicación del dueño.
+
 ## Posiciones propias: piso móvil y área compacta
 - [x] Sin stop inicial; piso desde +60% que conserva 80% de ganancia máxima (valor + cosechas), junto a Take Profit por precio; salidas y recibos conservados.
 - [x] Área dedicada en Billetera, con métricas de última revisión, dirección completa y ajustes desplegables.

@@ -22,7 +22,7 @@ const BLOCKED: Record<CustomBlock, [string, string]> = {
   status: ["Este pool está pausado por su creador; no se mantiene.", "This pool is paused by its creator; it is not maintained."],
   locked: ["Esta posición está bloqueada; no se mantiene.", "This position is locked; it is not maintained."],
   permission: ["Falta autorizar el mantenimiento Pro para esta cuenta.", "Pro maintenance must be authorized for this account."],
-  pro: ["El piloto Pro mantiene posiciones con un solo rango. Esta posición necesita revisión.", "Pro Autopilot maintains single-range positions. This position needs review."],
+  pro: ["El piloto Pro mantiene hasta 8 rangos por posición. Esta posición supera ese límite.", "Pro Autopilot maintains up to 8 ranges per position. This position exceeds that limit."],
 };
 
 /** Owner's test bench (allowlisted wallet only): positions opened directly on Meteora that Autopilot keeps centred. */

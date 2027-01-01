@@ -3,7 +3,7 @@ import { AccountLayout, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID, getAssociatedTo
 import { address } from "@solana/kit";
 import { loadDlmmProSdk } from "./dlmm-pro-sdk.server";
 import { DLMM_PRO_PROGRAM, customQuote, customTokenSafe, isCustomAutopilotWallet, type CustomBlock, type CustomPosition, type CustomQuote } from "./custom-positions";
-import { proInRange } from "./custom-pro";
+import { CUSTOM_PRO_MAX_RANGES, proInRange } from "./custom-pro";
 import { USDC_MINT } from "./solana-data";
 import { token2022ExtensionsSafe } from "./dlmm.server";
 
@@ -38,7 +38,7 @@ export async function readProPositions(connection: Connection, wallet: PublicKey
     const positions = sdk.decodePositionsFromData(info.data, sdk.isSupportExtension(pool.extensions, sdk.PoolExtension.LiquidityMining));
     if (!positions.some(p => p.unlockedLiquidity + p.permanentLockedLiquidity + p.vestingLiquidity > 0n)) continue;
     const check = await proPoolCheck(connection, pool, positions);
-    if (!check.blocked && positions.length !== 1) check.blocked = "pro";
+    if (!check.blocked && positions.length > CUSTOM_PRO_MAX_RANGES) check.blocked = "pro";
     let pair = `${short(pool.tokenXMint)} / ${check.quote ?? "?"}`;
     if (labels) {
       const { pairLabel } = await import("./custom-positions.server");

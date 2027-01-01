@@ -28,6 +28,18 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 describe("posiciones propias visibles", () => {
+  it("permite escoger una posición Pro que pasa la lectura de varios rangos", async () => {
+    const war = { ...row, pair: "WAR / SOL", position: "7TrdkvZ8QtTYz9TZWp58cVpG5oeDvQzTD1Cv5AomViVd" };
+    mocks.read.mockResolvedValue([war]);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(["custom-positions", wallet], [war]);
+    render(<QueryClientProvider client={client}><CustomPositions wallet={wallet} /></QueryClientProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Buscar mis posiciones" }));
+    const control = await screen.findByRole("switch", { name: "Piloto automático para WAR / SOL" });
+    expect(control).toBeEnabled();
+    expect(control).toBeChecked();
+  });
+
   it("abre el área dedicada con dirección y métricas, conservando ajustes accesibles", async () => {
     const protection = { ...newProtection("100000000", "SOL"), valueRaw: "160000000", peakRaw: "160000000", trailingFloorRaw: "148000000", checkedAt: 1000 };
     const rows = [{ ...row, protection }];
