@@ -67,7 +67,8 @@ export function CustomPositions({ wallet }: { wallet: string }) {
     onSuccess: (list: CustomPosition[]) => { queryClient.setQueryData(key, list); void queryClient.invalidateQueries({ queryKey: ["autopilot", wallet] }); },
   });
   if (!allowed) return null;
-  const list = query.data ?? [];
+  // Hide confirmed exits without deleting their private receipts or hiding pending exits.
+  const list = (query.data ?? []).filter((p) => p.protection?.status !== "closed");
   return <div className="space-y-3 rounded-lg border border-border bg-background p-4">
     <div className="flex items-start gap-3">
       <Radar size={22} className="shrink-0 text-primary" />

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, cleanup, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CustomPositions } from "@/components/custom-positions";
+import { newProtection } from "@/lib/custom-protection";
 const wallet = "8Jp2KwLmcEuu3iNbWHpr77mHY6fnFHTJuWAwa6nG5P91";
 const mocks = vi.hoisted(() => ({ read: vi.fn(), plan: vi.fn(), feeMode: vi.fn(), disable: vi.fn(), enable: vi.fn(), grant: vi.fn(), revoke: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
@@ -26,6 +27,41 @@ beforeEach(() => {
   mocks.read.mockResolvedValue([row]);
 });
 afterEach(cleanup);
+describe("posiciones propias visibles", () => {
+  it("oculta las cerradas del caché y conserva las abiertas, en salida y bloqueadas", async () => {
+    const protection = newProtection("100000000", "SOL");
+    const rows = [
+      { ...row, position: "closed", pair: "SAM / SOL", blocked: "permission", protection: { ...protection, status: "closed" } },
+      { ...row, position: "open", pair: "LEANBOY / SOL" },
+      { ...row, position: "exiting", pair: "EXITING / SOL", protection: { ...protection, status: "exiting" } },
+      { ...row, position: "blocked", pair: "BLOCKED / SOL", protection: { ...protection, status: "blocked" } },
+    ];
+    mocks.read.mockResolvedValue(rows);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(["custom-positions", wallet], rows);
+    render(<QueryClientProvider client={client}><CustomPositions wallet={wallet} /></QueryClientProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Buscar mis posiciones" }));
+    expect(screen.queryByRole("switch", { name: "Piloto automático para SAM / SOL" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Autorizar piloto Pro" })).not.toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Piloto automático para LEANBOY / SOL" })).toBeChecked();
+    expect(screen.getByRole("switch", { name: "Piloto automático para EXITING / SOL" })).toBeDisabled();
+    expect(screen.getByRole("switch", { name: "Piloto automático para BLOCKED / SOL" })).toBeDisabled();
+    expect(client.getQueryData(["custom-positions", wallet])).toEqual(rows);
+  });
+
+  it("retira una posición al actualizar con su salida confirmada y muestra la lista vacía", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(["custom-positions", wallet], [row]);
+    mocks.read.mockResolvedValue([{ ...row, protection: { ...newProtection("100000000", "SOL"), status: "closed" } }]);
+    render(<QueryClientProvider client={client}><CustomPositions wallet={wallet} /></QueryClientProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Buscar mis posiciones" }));
+    expect(screen.getByRole("switch", { name: "Piloto automático para COIN / SOL" })).toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "Actualizar" }));
+    await waitFor(() => expect(screen.queryByRole("switch", { name: "Piloto automático para COIN / SOL" })).not.toBeInTheDocument());
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Actualizar" })).toBeEnabled();
+  });
+});
 describe("autorización Pro", () => {
   it("pausa y renueva el permiso anterior antes de encender y verificar Pro", async () => {
     await open();
