@@ -1,3 +1,9 @@
+## Posiciones propias: sin stop loss y vista compacta
+- [ ] Eliminar disparadores por pérdida sin cancelar recibos o salidas ya iniciadas; Take Profit independiente.
+- [ ] Área dedicada en Billetera con métricas, dirección y ajustes compactos.
+- [ ] Pruebas de reglas y revisión visual móvil/escritorio.
+- [ ] Activación publicada: espera publicación por el dueño.
+
 ## Precio exacto en 5 min y techo de reentrada
 - [x] 5 min solo 45.0%–45.9% y reentrada opuesta 60%–69.9% con perfiles nuevos; principal de 15 min, abiertas y presupuesto conservados.
 - [x] 72 pruebas dirigidas aprobadas.

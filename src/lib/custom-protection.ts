@@ -39,19 +39,14 @@ export function observeProtection(p: CustomProtection, valueRaw: string, now: nu
   if (!p.enabled || p.status === "closed") return { state: p, exit: false };
   if (p.status !== "watching") return { state: p, exit: true };
   if (!/^\d+$/.test(valueRaw) || !Number.isFinite(now) || (p.checkedAt !== null && now <= p.checkedAt)) throw new Error("Lectura no válida");
-  const total = BigInt(valueRaw) + BigInt(p.earnedRaw), initial = BigInt(p.initialRaw);
-  const floorBps = total * 100n >= initial * 140n ? 2000 : total * 100n >= initial * 120n && p.floorBps < 0 ? 0 : p.floorBps;
-  const under = total * 10_000n <= initial * BigInt(10_000 + floorBps);
   const continuous = p.checkedAt !== null && now - p.checkedAt <= PROTECTION_MAX_GAP_MS;
-  const breachAt = under ? (continuous ? p.breachAt ?? now : now) : null;
-  const floorExit = breachAt !== null && now - breachAt >= PROTECTION_CONFIRM_MS;
   // Take profit follows the pool price only: a missing or invalid price never counts as reaching the goal.
   const seen = typeof price === "number" && Number.isFinite(price) && price > 0 ? price : null;
   const tp = p.takeProfit ?? null;
   const hitAt = tp && seen !== null && seen >= tp.target ? (continuous ? tp.hitAt ?? now : now) : null;
   const take = hitAt !== null && now - hitAt >= PROTECTION_CONFIRM_MS;
-  const exit = floorExit || take;
-  return { state: { ...p, floorBps, breachAt, checkedAt: now, valueRaw, ...(seen !== null ? { price: seen } : {}), ...(tp ? { takeProfit: { ...tp, hitAt } } : {}), ...(take && !floorExit ? { exitReason: "take-profit" as const } : {}), status: exit ? "exiting" : "watching" }, exit };
+  // Legacy floor fields remain readable for receipts, but never trigger new exits.
+  return { state: { ...p, breachAt: null, checkedAt: now, valueRaw, ...(seen !== null ? { price: seen } : {}), ...(tp ? { takeProfit: { ...tp, hitAt } } : {}), ...(take ? { exitReason: "take-profit" as const } : {}), status: take ? "exiting" : "watching" }, exit: take };
 }
 
 /** Goal from an exact price or a % rise over the current pool price; it must sit above the current price. */

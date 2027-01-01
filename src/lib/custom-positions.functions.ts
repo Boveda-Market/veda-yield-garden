@@ -164,23 +164,27 @@ export const setCustomTakeProfit = createServerFn({ method: "POST" })
       const list = await listWithPauses(ctx, data.wallet);
       const p = list.find(p => p.position === data.position);
       if (!p || p.blocked || !p.quote) throw new Error("Esta posición no puede usar Take Profit.");
-      const read = await ctx.db.from("autopilot_positions").select("state,protection").eq("position", data.position).eq("wallet", data.wallet).maybeSingle();
+      const read = await ctx.db.from("autopilot_positions").select("*").eq("position", data.position).eq("wallet", data.wallet).maybeSingle();
       if (read.error || read.data?.state === "pending") throw new Error("Hay una operación pendiente; espera su comprobante.");
       const previous = read.data?.protection as import("./custom-protection").CustomProtection | null | undefined;
-      if (!previous?.enabled || previous.status !== "watching") throw new Error("Activa primero la protección del capital de esta posición.");
-      let protection: import("./custom-protection").CustomProtection = { ...previous, takeProfit: null };
+      if (previous && previous.status !== "watching") throw new Error("Esta posición ya inició una salida; espera su comprobante.");
+      if (!previous && data.pct === undefined && data.price === undefined) return list;
+      let protection = previous ? { ...previous, takeProfit: null, breachAt: null } : null;
       if (data.pct !== undefined || data.price !== undefined) {
         const { customProtectionValue } = await import("./custom-protection.server");
         const { takeProfitTarget } = await import("./custom-protection");
+        const { newProtection } = await import("./custom-protection");
+        if (!claim.data[0]?.enabled || p.paused) throw new Error("Activa primero el piloto automático de esta posición.");
         const value = await customProtectionValue(ctx.connection, data.wallet, p);
-        if (value.price === null || value.quote !== previous.quote) throw new Error("No se pudo leer el precio del pool. Inténtalo de nuevo.");
+        if (value.price === null || (previous && value.quote !== previous.quote)) throw new Error("No se pudo leer el precio del pool. Inténtalo de nuevo.");
         const target = takeProfitTarget(value.price, { pct: data.pct, price: data.price });
         if (target === null) throw new Error("La meta debe ser mayor que el precio actual.");
-        protection = { ...previous, price: value.price, takeProfit: { target, base: value.price, pct: data.pct ?? null, hitAt: null } };
+        protection = { ...(previous ?? newProtection(value.raw, value.quote)), enabled: true, breachAt: null, pool: p.pool, program: p.program, pair: p.pair, price: value.price, takeProfit: { target, base: value.price, pct: data.pct ?? null, hitAt: null } };
       }
       const owns = await ctx.db.from("autopilot_enrollments").select("wallet").eq("wallet", data.wallet).eq("run_token", token).gt("run_lock_until", new Date().toISOString()).maybeSingle();
       if (owns.error || !owns.data) throw new Error("La revisión tardó demasiado. Inténtalo de nuevo.");
-      const saved = await ctx.db.from("autopilot_positions").update({ protection, updated_at: new Date().toISOString() }).eq("position", data.position).eq("wallet", data.wallet).select("position");
+      const row = read.data ?? { position: data.position, wallet: data.wallet, vault_id: "custom", state: "idle", gains_destination: "wallet" };
+      const saved = await ctx.db.from("autopilot_positions").upsert({ ...row, protection, updated_at: new Date().toISOString() }, { onConflict: "position" }).select("position");
       if (saved.error || !saved.data?.length) throw new Error("No se pudo guardar el Take Profit.");
       return list.map(p => p.position === data.position ? { ...p, protection } : p);
     } finally {

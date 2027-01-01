@@ -208,9 +208,8 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
               const observed = observeProtection(row.protection, value.raw, Date.now(), value.price);
               await save(row, { protection: observed.state });
               protectionExit = observed.exit;
-              // A first breach freezes recentring while the second observation is awaited.
-              // The same wait applies while a take-profit goal awaits its second observation.
-              if (!protectionExit && (observed.state.breachAt !== null || observed.state.takeProfit?.hitAt != null)) continue;
+              // Only a price goal awaiting confirmation freezes recentering; no stop loss.
+              if (!protectionExit && observed.state.takeProfit?.hitAt != null) continue;
             } catch { continue; } // An unavailable price cannot permit a rebalance or an unverified stop.
           } else protectionExit = true;
         }
