@@ -170,11 +170,11 @@ describe("Independent position autopilots", () => {
     expect(h.persisted.has(autopilotAttemptKey("gta"))).toBe(true);
     expect(mocks.quote.mock.calls[1]?.[2]).toMatchObject({ maxImpactPct: 1.5, adaptiveSlippage: true, adaptivePriority: true });
   });
-  it("retains the five-minute retry per position across reloads", async () => {
+  it("retains the two-minute retry per position across reloads", async () => {
     const h = harness(); mocks.read.mockImplementation(async () => [{ address: "gta", vaultId: "gta6", outOfRange: true, locked: false }]);
     expect(await h.pass()).toBe(0); mocks.quote.mockResolvedValue(quote());
-    expect(await h.pass(start + 4 * 60_000, true)).toBe(0); expect(mocks.quote).toHaveBeenCalledTimes(1);
-    expect(await h.pass(start + 5 * 60_000, true)).toBe(1);
+    expect(await h.pass(start + 60_000, true)).toBe(0); expect(mocks.quote).toHaveBeenCalledTimes(1);
+    expect(await h.pass(start + 2 * 60_000, true)).toBe(1);
   });
   it("a pending GTA6 receipt never blocks TRUMP or overwrites its signature", async () => {
     const h = harness(); h.states.set("gta", pilot("gta", { state: "pending", last_signature: "old", last_valid_block_height: 1000 }));
@@ -351,14 +351,14 @@ describe("Owner protection before recentring", () => {
     mocks.custom.mockResolvedValue([{ position: "self", pool: PublicKey.default.toBase58(), program: "dlmm", quote: "SOL", outOfRange: true }]);
     expect(await pass(start)).toBe(0); expect(mocks.customQuote).not.toHaveBeenCalled(); expect(h.send).not.toHaveBeenCalled();
   });
-  it("a failed emergency quote latches the exit, alerts once and preserves the 5-minute retry", async () => {
+  it("a failed emergency quote latches the exit, alerts once and preserves the 2-minute retry", async () => {
     const { h, pass } = own();
     mocks.customQuote.mockResolvedValue({ success: false, message: "impact above 5%" });
     await pass(start); await pass(start + 120000);
     expect(h.states.get("self")?.protection?.status).toBe("blocked"); expect(h.alert).toHaveBeenCalledOnce();
     mocks.value.mockResolvedValue({ raw: "150", quote: "SOL" });
-    await pass(start + 240000); expect(mocks.customQuote).toHaveBeenCalledOnce();
-    await pass(start + 480000); expect(mocks.customQuote).toHaveBeenCalledTimes(2); expect(h.alert).toHaveBeenCalledOnce();
+    await pass(start + 180000); expect(mocks.customQuote).toHaveBeenCalledOnce();
+    await pass(start + 240000); expect(mocks.customQuote).toHaveBeenCalledTimes(2); expect(h.alert).toHaveBeenCalledOnce();
     expect(mocks.customQuote.mock.calls[1]?.[2]?.mode).toBe("exit"); expect(h.send).not.toHaveBeenCalled();
   });
   it("a pending protective exit never sends a replacement while the outcome is unknown", async () => {

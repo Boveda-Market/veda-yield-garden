@@ -21,7 +21,7 @@ export const AUTOPILOT_MEMO = "boveda:autopilot";
 /** Autopilot waits this long out of range before re-centring (the manual 10-min alert stays the fallback). */
 export const AUTOPILOT_WAIT_MS = 5 * 60_000;
 /** A failed attempt (price impact, low reserve, network) is retried after this pause. */
-export const AUTOPILOT_RETRY_MS = 5 * 60_000;
+export const AUTOPILOT_RETRY_MS = 2 * 60_000;
 /** Stricter in-pool swap impact than the manual rebalance; above it Autopilot waits and the user is alerted instead. */
 export const AUTOPILOT_MAX_IMPACT_PCT = 1.5;
 /** Rebalances one cron pass may run, bounding work and RPC use. */
