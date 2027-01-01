@@ -34,14 +34,14 @@ describe("reglas de la prueba automática", () => {
     expect(next.done?.valueMicro).toBe("8833332");
     expect(paperStep(next, 0.9, at + 40_000).done).toEqual(next.done);
   });
-  it("tests 5m late ties at 45%–48% with 1–2 minutes left, holding $5 to expiry", () => {
-    for (const price of [0.4499, 0.4801, 0.3]) expect(paperAutoTick([], [round(price, "5m")], at, true, money).plays).toHaveLength(0);
-    for (const price of [0.45, 0.48]) expect(paperAutoTick([], [{ ...round(price, "5m"), closeTime: at / 1000 + 120 }], at, true, money).plays).toHaveLength(1);
+  it("tests 5m late ties only at 45.0%–45.9% with 1–2 minutes left, holding $5 to expiry", () => {
+    for (const price of [0.4499, 0.46, 0.47, 0.48, 0.3]) expect(paperAutoTick([], [{ ...round(price, "5m"), closeTime: at / 1000 + 120 }], at, true, money).plays).toHaveLength(0);
+    for (const price of [0.45, 0.455, 0.4599]) expect(paperAutoTick([], [{ ...round(price, "5m"), closeTime: at / 1000 + 120 }], at, true, money).plays).toHaveLength(1);
     expect(paperAutoTick([], [{ ...round(0.49, "5m"), closeTime: at / 1000 + 120 }], at, true, money).plays).toHaveLength(0);
     for (const left of [59, 121]) expect(paperAutoTick([], [{ ...round(0.45, "5m"), closeTime: at / 1000 + left }], at, true, money).plays).toHaveLength(0);
     for (const left of [60, 120]) expect(paperAutoTick([], [{ ...round(0.45, "5m"), closeTime: at / 1000 + left }], at, true, money).plays).toHaveLength(1);
     const p = paperAutoTick([], [{ ...round(0.45, "5m"), closeTime: at / 1000 + 120 }], at, true, money).plays[0]!;
-    expect(p).toMatchObject({ profile: "late-tie-5m-v3", protection: "hold-v1", side: "up", entryPrice: 0.45, costMicro: "5000000" });
+    expect(p).toMatchObject({ profile: "late-tie-5m-v4", protection: "hold-v1", side: "up", entryPrice: 0.45, costMicro: "5000000" });
     expect(p.highFloorArmBps).toBeUndefined();
     expect(p.oppositeReentry).toBeUndefined();
     let next = paperStep(p, 0.8, at + 10_000);

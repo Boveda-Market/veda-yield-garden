@@ -6,7 +6,7 @@ import type { LiveRound } from "./predict";
 import type { RoundPoint } from "./predict-round-log";
 
 const now = 1_800_000_000_000, budget = 100_000_000n;
-const round = (window: "5m" | "15m", up = window === "5m" ? 0.46 : 0.35): LiveRound => ({
+const round = (window: "5m" | "15m", up = window === "5m" ? 0.455 : 0.35): LiveRound => ({
   marketId: window, downMarketId: `${window}-down`, eventId: window, asset: "BTC", window,
   openTime: now / 1000 - 120, closeTime: now / 1000 + (window === "5m" ? 90 : 300),
   upPrice: up, downPrice: 1 - up, volume: 0,
@@ -29,7 +29,7 @@ describe("filtros automáticos sin pausa por pérdidas", () => {
     const other = round(window === "5m" ? "15m" : "5m");
     const open = { ...paperOpen(other, "up", 5_000_000n, now - 10_000)!, protection: "hold-v1" as const };
     expect(tick([open], [round(window)]).plays).toHaveLength(1);
-    expect(tick([open], [round(window, window === "5m" ? 0.54 : 0.65)]).plays).toHaveLength(2);
+    expect(tick([open], [round(window, window === "5m" ? 0.545 : 0.65)]).plays).toHaveLength(2);
     expect(tick([], [round("5m"), round("15m")]).plays).toHaveLength(1);
     expect(tick([], [round("15m"), round("5m")]).plays).toHaveLength(1);
   });
@@ -39,7 +39,7 @@ describe("filtros automáticos sin pausa por pérdidas", () => {
     const result = tick(losses, [round("5m")]);
     expect(result.plays).toHaveLength(3);
     expect(result.plays.slice(0, 2).map((p) => p.done)).toEqual(losses.map((p) => p.done));
-    expect(result.plays[2]?.profile).toBe("late-tie-5m-v3");
+    expect(result.plays[2]?.profile).toBe("late-tie-5m-v4");
   });
   it("applies both filters to opposite-side reentry too", () => {
     const first = tick([], [round("15m")]).plays[0]!;
@@ -48,7 +48,7 @@ describe("filtros automáticos sin pausa por pérdidas", () => {
     expect(paperAutoTick([closed], [r], now, true, budget).plays).toHaveLength(1);
     const other = { ...paperOpen(round("5m", 0.54), "down", 5_000_000n, now - 10_000)!, protection: "hold-v1" as const };
     expect(tick([closed, other], [r]).plays).toHaveLength(2);
-    expect(tick([closed], [r]).plays[1]?.profile).toBe("opposite-trail-15m-v3");
+    expect(tick([closed], [r]).plays[1]?.profile).toBe("opposite-trail-15m-v4");
   });
   it("preserves published entry behavior and already-open plays when evidence is missing", () => {
     const old = publishedTick([], [round("15m")], now, true, budget).plays[0]!;

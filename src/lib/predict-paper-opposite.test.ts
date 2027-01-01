@@ -30,8 +30,9 @@ describe("one opposite-side reentry after a 15m trailing close", () => {
     const finished = { ...second, done: { kind: "trail" as const, valueMicro: "8000000", at: at + 100_000 } };
     expect(paperAutoTick([first, finished], [round(0.7)], at + 200_000, true, budget).plays).toHaveLength(2);
   });
-  it("never reenters below 60% or on the original side", () => {
-    for (const up of [0.4001, 0.55, 0.7]) expect(paperAutoTick([closed()], [round(up)], at + 80_000, true, budget).plays).toHaveLength(1);
+  it("never reenters below 60%, from 70% up, or on the original side", () => {
+    for (const up of [0.31, 0.35]) expect(paperAutoTick([closed()], [round(up)], at + 80_000, true, budget).plays).toHaveLength(2); // 69%, 65%
+    for (const up of [0.4001, 0.55, 0.7, 0.3, 0.25, 0.14, 0.06]) expect(paperAutoTick([closed()], [round(up)], at + 80_000, true, budget).plays).toHaveLength(1);
   });
   it("requires 60 seconds after the trail, more than a minute left and a current quote", () => {
     expect(paperAutoTick([closed()], [round(0.4)], at + 79_999, true, budget).plays).toHaveLength(1);
@@ -44,7 +45,6 @@ describe("one opposite-side reentry after a 15m trailing close", () => {
     expect(paperAutoTick([closed()], [round(0.4)], at + 80_000, true, PAPER_AUTO_ENTRY_MICRO - 1n).plays).toHaveLength(1);
     expect(paperAutoTick([closed()], [round(0.4)], at + 80_000, true, PAPER_AUTO_ENTRY_MICRO).plays).toHaveLength(2);
     expect(paperAutoTick([closed()], [round(0.04)], at + 80_000, true, budget).plays).toHaveLength(1); // 96%: even winning loses net
-    expect(paperAutoTick([closed()], [round(0.05)], at + 80_000, true, budget).plays).toHaveLength(2);
     expect(paperAutoTick([closed()], [round(0.4)], at + 80_000, false, budget).plays).toHaveLength(1);
   });
   it("does not turn losses, targets or expiry into a reentry trigger", () => {

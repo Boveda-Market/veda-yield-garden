@@ -42,6 +42,6 @@ it("gates only new main 15m plays and labels their strategy separately", () => {
   expect(p.profile).toBe("high-floor-btc-v17");
   expect(paperAutoTick([p], [round], now + 5000, true, 100000000n, paths).plays[0]?.done).toBeUndefined();
   const closed = { ...p, profile: "high-floor-btc-v16", done: { kind: "trail" as const, valueMicro: "7400000", at: now - 60000 } };
-  expect(paperAutoTick([closed], [round], now, true, 100000000n, paths).plays[1]?.profile).toBe("opposite-trail-15m-v3");
-  expect(paperAutoTick([], [{ ...round, window: "5m", closeTime: 1290, upPrice: .46, downPrice: .54 }], now, true, 100000000n, paths).plays[0]?.profile).toBe("late-tie-5m-v3");
+  expect(paperAutoTick([closed], [round], now, true, 100000000n, paths).plays[1]?.profile).toBe("opposite-trail-15m-v4");
+  expect(paperAutoTick([], [{ ...round, window: "5m", closeTime: 1290, upPrice: .455, downPrice: .545 }], now, true, 100000000n, paths).plays[0]?.profile).toBe("late-tie-5m-v4");
 });

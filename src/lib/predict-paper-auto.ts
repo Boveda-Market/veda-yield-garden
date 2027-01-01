@@ -7,13 +7,14 @@ import type { RoundPoint } from "@/lib/predict-round-log";
 import { paperOpen, paperPrice, paperStep, type PaperPlay } from "@/lib/predict-paper";
 import { paperConsensusAllows, type PaperConsensus } from "./predict-paper-consensus";
 
-export type PaperAutoRule = { minPrice: number; maxPrice: number; minLeftMs: number; maxLeftMs: number; takeBps: number; maxAttempts: number };
+/** `belowPrice` is an exclusive ceiling, for a band such as 45.0%–45.9%. */
+export type PaperAutoRule = { minPrice: number; maxPrice: number; belowPrice?: number; minLeftMs: number; maxLeftMs: number; takeBps: number; maxAttempts: number };
 /** BTC-only pretend plays: 5m late-tie holds, 15m high profit floors without stops; 4h paused. */
 export const PAPER_AUTO = {
   assets: ["BTC"] as readonly string[], costMicro: 5_000_000n, pollMs: 5_000,
   rules: {
     // 5m tests one late near-tie hold; 15m has one initial entry plus the separately gated opposite reentry.
-    "5m": { minPrice: 0.45, maxPrice: 0.48, minLeftMs: 60_000, maxLeftMs: 120_000, takeBps: 14_000, maxAttempts: 1 },
+    "5m": { minPrice: 0.45, maxPrice: 0.46, belowPrice: 0.46, minLeftMs: 60_000, maxLeftMs: 120_000, takeBps: 14_000, maxAttempts: 1 },
     "15m": { minPrice: 0.33, maxPrice: 0.36, minLeftMs: 240_000, maxLeftMs: 600_000, takeBps: 14_000, maxAttempts: 1 },
   } as Readonly<Record<string, PaperAutoRule>>,
   profile: "high-floor-btc-v17", reentryWaitMs: 60_000, feeSideBps: 470n,
@@ -21,8 +22,10 @@ export const PAPER_AUTO = {
 } as const;
 /** Round lengths the automatic test plays, shortest first. */
 export const PAPER_AUTO_WINDOWS = ["5m", "15m", "4h"] as const;
-export const PAPER_OPPOSITE_PROFILE = "opposite-trail-15m-v3";
-export const PAPER_LATE_TIE_PROFILE = "late-tie-5m-v3";
+export const PAPER_OPPOSITE_PROFILE = "opposite-trail-15m-v4";
+export const PAPER_LATE_TIE_PROFILE = "late-tie-5m-v4";
+/** Opposite reentry only inside this band: from 60%, below 70%. */
+export const PAPER_OPPOSITE_BAND = { min: 0.60, below: 0.70 } as const;
 export const paperAutoProfile = (window: string) => window === "4h" ? "high-floor-4h-v1" : window === "5m" ? PAPER_LATE_TIE_PROFILE : PAPER_AUTO.profile;
 export const paperAutoRule = (window: string): PaperAutoRule | null => Object.hasOwn(PAPER_AUTO.rules, window) ? PAPER_AUTO.rules[window] ?? null : null;
 
@@ -34,7 +37,7 @@ export function paperAutoEntry(round: LiveRound, now: number): PredictSide | nul
   if (up === down) return null;
   const side: PredictSide = up < down ? "up" : "down";
   const price = Math.min(up, down);
-  if (price < rule.minPrice || price > rule.maxPrice) return null;
+  if (price < rule.minPrice || price > rule.maxPrice || (rule.belowPrice != null && price >= rule.belowPrice)) return null;
   const left = round.closeTime * 1000 - now;
   if (left < rule.minLeftMs || left > rule.maxLeftMs) return null;
   return side;
@@ -113,8 +116,8 @@ export function paperAutoTick(plays: readonly PaperPlay[], rounds: readonly Live
       const left = r.closeTime * 1000 - now;
       const side: PredictSide = last.side === "up" ? "down" : "up";
       const price = side === "up" ? r.upPrice : r.downPrice;
-      // Only a current leading opposite side; even a perfect result must exceed stake plus entry cost.
-      if (left <= 60_000 || price == null || !Number.isFinite(price) || price < 0.60 || PAPER_AUTO.costMicro * 1_000_000n / BigInt(Math.round(price * 1e6)) <= PAPER_AUTO_ENTRY_MICRO) continue;
+      // Only a current leading opposite side inside its band; even a perfect result must exceed stake plus entry cost.
+      if (left <= 60_000 || price == null || !Number.isFinite(price) || price < PAPER_OPPOSITE_BAND.min || price >= PAPER_OPPOSITE_BAND.below || PAPER_AUTO.costMicro * 1_000_000n / BigInt(Math.round(price * 1e6)) <= PAPER_AUTO_ENTRY_MICRO) continue;
       if (!paperEntryFilters(next, r, side, now, entryPaths.get(r.marketId) ?? [])) continue;
       const p = paperOpen(r, side, PAPER_AUTO.costMicro, now, { automatic: true });
       if (p) { next.push({ ...p, id: `auto:${r.marketId}:${side}:2`, protection: "hold-v1", profile: PAPER_OPPOSITE_PROFILE }); available -= PAPER_AUTO_ENTRY_MICRO; changed = true; }

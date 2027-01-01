@@ -1,3 +1,8 @@
+## Precio exacto en 5 min y techo de reentrada
+- [x] 5 min solo 45.0%–45.9% y reentrada opuesta 60%–69.9% con perfiles nuevos; principal de 15 min, abiertas y presupuesto conservados.
+- [x] 72 pruebas dirigidas aprobadas.
+- [ ] Activación: espera publicar; arranques cada 15 min, 96 diarios.
+
 ## Protección de posiciones propias del dueño
 - [x] Guardar pisos −20% / 0% / +20%, capital y cosechas verificadas por posición.
 - [x] Evaluar cada revisión, salir a wSOL/USDC sin reabrir y conservar recibos/reintentos.
@@ -20,7 +25,7 @@
 - [x] Retirar el bloqueo conservando el volumen silencioso, las abiertas y la versión publicada.
 - [x] 61 pruebas dirigidas aprobadas: consenso, volumen alto y freno antiguo, reentrada, abiertas y panel.
 - [x] Implementar consenso ≥2/3 en entrada principal 15 min; conservar 5 min y reentrada.
-- [ ] Activación: espera publicar; arranques cada 15 min, 96 diarios.
+- [x] Activado: publicado como v24.
 
 ## Reentrada opuesta de prueba
 - [x] Una reentrada de $5 tras trail, opuesto ≥55%, perfil separado, espera 60 s, fuera del último minuto y margen máximo positivo; abiertas conservadas.
