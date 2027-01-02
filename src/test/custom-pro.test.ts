@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Keypair, type Connection } from "@solana/web3.js";
-import { CUSTOM_PRO_POLICY_ID, CUSTOM_PRO_PROGRAMS, proImpactAllowed, proInRange, proPermission, proRange, proRanges, proWeightMultiplier, proWeightShape, proSlotsMatch, proShapeSwap } from "@/lib/custom-pro";
+import { CUSTOM_PRO_POLICY_ID, CUSTOM_PRO_PROGRAMS, proImpactAllowed, proInRange, proPermission, proRange, proRanges, proWeightMultiplier, proWeightShape, proSlotsMatch, proShapeSwap, proSwapArrays } from "@/lib/custom-pro";
 import { AUTOPILOT_POLICY_ID, AUTOPILOT_PROGRAMS, AUTOPILOT_SIGNER_ID } from "@/lib/autopilot";
 import { DLMM_PRO_PROGRAM } from "@/lib/custom-positions";
 import { proGrantPlan, readProPositions } from "@/lib/custom-pro.server";
@@ -10,6 +10,15 @@ import { readAutopilotPermission, readProPermission } from "@/lib/autopilot.serv
 const OWNER = "8Jp2KwLmcEuu3iNbWHpr77mHY6fnFHTJuWAwa6nG5P91";
 afterEach(() => vi.unstubAllGlobals());
 describe("Pro privado", () => {
+  it("recorta las cuentas del intercambio solo a las que la cotización cruza, sin cambiar su orden", () => {
+    const arrays = ["a", "b", "c", "d"];
+    expect(proSwapArrays(arrays, 1, 1)).toEqual(["a", "b"]);
+    expect(proSwapArrays(arrays, 1, 0)).toEqual(["a"]);
+    expect(proSwapArrays(arrays, 0, 0)).toEqual(["a"]);
+    expect(proSwapArrays(arrays, 3, 1)).toBeNull();
+    expect(proSwapArrays(arrays, 4, 0)).toBeNull();
+    expect(proSwapArrays(arrays, -1, 0)).toBeNull();
+  });
   it("mueve los cinco rangos de WAR con un único desplazamiento sin cambiar anchos ni escalones", () => {
     const original = [-69120, -68864, -68608, -68352, -68096].map((lower, i) => ({ tickLowerId: lower, tickUpperId: i < 3 ? -67072 : -67328 }));
     const moved = proRanges(-66304, 256, original);

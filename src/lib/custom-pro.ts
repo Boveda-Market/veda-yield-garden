@@ -52,6 +52,13 @@ export function proShapeSwap(x: bigint, y: bigint, amounts: readonly { amountX: 
   return { swapForY: delta >= 0n, amountIn };
 }
 
+/** The swap's price-step accounts trimmed to those the quote crosses plus `margin` spare, in the same order; null when nothing is saved. Never changes the quote. */
+export function proSwapArrays<T>(arrays: readonly T[], consumed: number, margin: number): T[] | null {
+  if (!Number.isSafeInteger(consumed) || !Number.isSafeInteger(margin) || consumed < 0 || margin < 0) return null;
+  const keep = Math.max(1, consumed) + margin;
+  return keep < arrays.length ? arrays.slice(0, keep) : null;
+}
+
 /** Harvests preserve every range; exits empty every range, never just slot zero. */
 export function proSlotsMatch(before: readonly (ProRange & { unlockedLiquidity: bigint; permanentLockedLiquidity: bigint; vestingLiquidity: bigint })[], after: typeof before, mode: "harvest" | "exit") {
   return before.length === after.length && before.every((s, i) => {
