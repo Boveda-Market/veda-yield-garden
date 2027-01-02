@@ -16,6 +16,8 @@ export type PositionPilot = {
   pending_sweep_raw?: string | null;
   /** Owner-only: surplus a sent-but-unconfirmed recentre predicts; never sweep-eligible until that recentre confirms. */
   provisional_surplus_raw?: string | null;
+  /** Owner-only durable close/reopen journal; a confirmed close is never repeated. */
+  replacement?: import("./custom-replacement").CustomReplacement | null;
 };
 
 /** An RPC outage is unknown, NEVER evidence that a transaction expired. */

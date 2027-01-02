@@ -380,6 +380,7 @@ export type Database = {
           position: string
           protection: Json | null
           provisional_surplus_raw: string | null
+          replacement: Json | null
           state: string
           submitted_at: string | null
           surplus_raw: string | null
@@ -403,6 +404,7 @@ export type Database = {
           position: string
           protection?: Json | null
           provisional_surplus_raw?: string | null
+          replacement?: Json | null
           state?: string
           submitted_at?: string | null
           surplus_raw?: string | null
@@ -425,6 +427,7 @@ export type Database = {
           position?: string
           protection?: Json | null
           provisional_surplus_raw?: string | null
+          replacement?: Json | null
           state?: string
           submitted_at?: string | null
           surplus_raw?: string | null

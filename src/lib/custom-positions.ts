@@ -25,6 +25,9 @@ export type CustomPosition = {
   quote: CustomQuote | null;
   outOfRange: boolean; paused: boolean;
   feeMode?: CustomFeeMode;
+  /** Classic allocated range, not the number of funded bins. */
+  lowerBinId?: number;
+  upperBinId?: number;
   protection?: import("./custom-protection").CustomProtection | null;
   /** Why Autopilot cannot keep this position centred; absent when it can. */
   blocked?: CustomBlock;

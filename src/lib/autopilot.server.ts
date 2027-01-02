@@ -1,3 +1,5 @@
+import { needsCustomReplacement, newReplacement, replacementRetryPhase, replacementSchema } from "./custom-replacement";
+import { creditProtection } from "./custom-protection";
 import { observeProtection, protectionDisplay, stepTakeProfit, TAKE_PROFIT_SMALL_WAIT_MS } from "./custom-protection";
 import { customProtectionValue, protectionReceipt } from "./custom-protection.server";
 import { AUTOPILOT_RETRY_MS } from "./autopilot";
@@ -90,7 +92,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
         // A fee harvest that did not land never advances its Take Profit step.
         const step = stepTakeProfit(row.protection);
         const kept = row.protection && step?.pendingLevel != null ? { ...row.protection, takeProfit: { ...step, pendingLevel: null } } : row.protection;
-        await save(row, { state: "failed", provisional_surplus_raw: null, last_result: withFailure(row.last_result, message), ...(exiting && kept ? { protection: { ...kept, status: "blocked" as const, alerted: true } } : kept && kept !== row.protection ? { protection: kept } : {}) });
+        await save(row, { state: "failed", ...(row.replacement ? { replacement: { ...row.replacement, phase: replacementRetryPhase(row.replacement.phase) } } : {}), provisional_surplus_raw: null, last_result: withFailure(row.last_result, message), ...(exiting && kept ? { protection: { ...kept, status: "blocked" as const, alerted: true } } : kept && kept !== row.protection ? { protection: kept } : {}) });
         if (notify) await opts.alert(e.privy_user_id, "🛡️ <b>Salida de protección pendiente</b>\nNo se pudo completar una salida segura. El recentrado queda detenido; se seguirá intentando la salida dentro del límite de 5%. Revisa tu posición.", { text: "Ver Billetera", url: "https://bovedamarket.app/wallet" }).catch(() => undefined);
       };
       const clearClocks = async (position: string) => {
@@ -100,9 +102,37 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
         }
       };
       // Self-opened positions (owner test bench): pair label and pool by position address; filled after the on-chain read.
-      const customNames = new Map<string, string>(), customPools = new Map<string, string>(), customPrograms = new Map<string, string>(), customFeeModes = new Map<string, CustomFeeMode>();
+      const customNames = new Map<string, string>(), customPools = new Map<string, string>(), customPrograms = new Map<string, string>(), customFeeModes = new Map<string, CustomFeeMode>(), wideCustom = new Set<string>();
       const nameOf = (row: PositionPilot) => row.vault_id === CUSTOM_VAULT_ID ? `posición ${customNames.get(row.position) ?? "propia"}` : opts.vaultName(row.vault_id);
       const confirmed = async (row: PositionPilot, valueUsd?: string) => {
+        if (row.replacement && (row.replacement.phase === "opening" || row.replacement.phase === "closing" && row.last_result?.startsWith("Rango: cierre enviado"))) {
+          const journal = await (await import("./custom-replacement.server")).replacementReceipt(connection, row);
+          if (journal.phase === "ready") {
+            const protection = row.protection && BigInt(journal.harvestedRaw) > 0n ? creditProtection(row.protection, row.last_signature!, journal.harvestedRaw, BigInt(journal.harvestedRaw)) : row.protection;
+            await save(row, { state: "confirmed", replacement: journal, ...(protection ? { protection } : {}), pending_exit_raw: null, pending_harvest_raw: null, last_result: "Rango: cierre confirmado; nueva posición pendiente." });
+            await clearClocks(row.position);
+            done++; return;
+          }
+          if (journal.phase !== "completed" || !journal.target) throw new Error("Reemplazo pendiente");
+          // Repeated confirmation is idempotent; never overwrite an unrelated position or a newer receipt.
+          const existing = states.get(journal.target);
+          if (existing && existing.last_signature !== row.last_signature) throw new Error("La dirección nueva ya tiene otro seguimiento");
+          const target: PositionPilot = existing ?? { ...row, position: journal.target, replacement: null, pending_exit_raw: null, pending_harvest_raw: null, surplus_raw: null, provisional_surplus_raw: null, pending_sweep_raw: null, state: "confirmed", last_rebalance_at: iso, last_result: `Rango de 69 bins abierto · anterior ${row.position}` };
+          if (journal.feeMode === "compound") {
+            const mode = await db.from("system_service_status").upsert({ service: customCompoundKey(journal.target), first_down_at: null, operator_alerted: true, public_alerted: false, updated_at: iso }, { onConflict: "service" });
+            if (mode.error) throw new Error("Modo de comisiones pendiente");
+          }
+          const pause = await db.from("system_service_status").select("service").eq("service", customPauseKey(row.position));
+          if (pause.error) throw new Error("Pausa no verificable");
+          if (pause.data?.length) {
+            const kept = await db.from("system_service_status").upsert({ service: customPauseKey(journal.target), first_down_at: null, operator_alerted: true, public_alerted: false, updated_at: iso }, { onConflict: "service" });
+            if (kept.error) throw new Error("Pausa pendiente");
+          }
+          await save(target, {});
+          await save(row, { state: "confirmed", replacement: journal, last_result: `Reemplazada por ${journal.target} · 69 bins` });
+          await clearClocks(row.position);
+          done++; return;
+        }
         // The receipt's harvest is credited once only after chain metadata proves its quote-token delta.
         const protectedReceipt = row.protection ? await protectionReceipt(connection, row) : null;
         if (row.pending_exit_raw != null) {
@@ -163,11 +193,21 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
       if (positions && isCustomAutopilotWallet(e.wallet)) {
         // A failed discovery or pause read maintains nothing extra on this pass; catalog vaults continue normally.
         const { readCustomPositions } = await import("@/lib/custom-positions.server");
-        const custom = await readCustomPositions(connection, new PublicKey(e.wallet), { labels: true }).catch(() => []);
+        const custom: import("./custom-positions").CustomPosition[] = await readCustomPositions(connection, new PublicKey(e.wallet), { labels: true }).catch(() => []);
+        // Closed sources stay actionable until their open receipt is confirmed, even absent from discovery.
+        for (const row of states.values()) {
+          if (!row.replacement) continue;
+          const parsed = replacementSchema.safeParse(row.replacement);
+          if (!parsed.success) continue;
+          const j = parsed.data;
+          if ((j.phase === "ready" || j.phase === "opening") && !custom.some(c => c.position === row.position)) custom.push({ position: row.position, pool: j.pool, pair: j.pair, program: "dlmm", quote: j.quote, outOfRange: false, paused: false });
+        }
         const customKeys = custom.flatMap(c => [customPauseKey(c.position), customCompoundKey(c.position)]);
         const pauseRead = customKeys.length ? await db.from("system_service_status").select("service").in("service", customKeys) : { data: [], error: null };
         const flags = new Set<string>(((pauseRead.data ?? []) as { service: string }[]).map(r => r.service));
         for (const c of custom) {
+          if (states.get(c.position)?.replacement?.phase === "completed" || [...states.values()].some(r => r.replacement?.target === c.position && r.replacement.phase !== "completed")) continue;
+          if (c.lowerBinId != null && c.upperBinId != null && needsCustomReplacement(c.program, c.lowerBinId, c.upperBinId)) wideCustom.add(c.position);
           customNames.set(c.position, c.pair);
           if (pauseRead.error || c.blocked || flags.has(customPauseKey(c.position))) continue;
           if (c.program === "dlmm-pro" && !(await readProPermission(e.wallet_id, e.wallet, appSecret))) continue;
@@ -226,9 +266,15 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
         if (attempts >= AUTOPILOT_MAX_PER_RUN) break;
         const row = states.get(p.address) ?? { position: p.address, wallet: e.wallet, vault_id: p.vaultId, state: "idle" as const, last_attempt_at: null, last_rebalance_at: null, last_signature: null, last_result: null, last_gains_usd: null, gains_destination: "vault" as const, last_valid_block_height: null, blockhash: null, submitted_at: null };
         // Pending only blocks ITS position, including when reads are unavailable.
-        if (row.state === "pending" || p.locked) continue;
+        if (row.state === "pending" || p.locked || row.replacement?.phase === "completed") continue;
+        if (row.replacement && !replacementSchema.safeParse(row.replacement).success) continue;
+        const replacementOpen = row.replacement?.phase === "ready";
+        const replacementClose = !replacementOpen && wideCustom.has(p.address) && p.outOfRange;
+        // A failed close can be followed by an ordinary harvest if the source returns in range.
+        // Only live discovery permits clearing this unsent/failed intent; pending receipts never get here.
+        if (row.replacement?.phase === "closing" && !replacementClose && customPools.has(p.address)) await save(row, { replacement: null });
         let protectionExit = false, stepHarvest: number | null = null;
-        if (p.vaultId === CUSTOM_VAULT_ID && row.protection?.enabled) {
+        if (!replacementOpen && p.vaultId === CUSTOM_VAULT_ID && row.protection?.enabled) {
           if (row.protection.status === "closed") continue;
           if (row.protection.status === "watching") {
             const pool = customPools.get(p.address);
@@ -246,6 +292,8 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
             } catch { continue; } // An unavailable price cannot permit a rebalance or an unverified stop.
           } else protectionExit = true;
         }
+        // A floor-triggered exit outranks an unsubmitted replacement; it must never be reopened.
+        if (protectionExit && row.replacement?.phase === "closing") await save(row, { replacement: null });
         // A surplus left outside the ranges by a confirmed recentre gets its own swap, once the position is calm.
         let sweepAmount: bigint | null = null;
         const pendingSurplus = row.pending_sweep_raw ?? row.surplus_raw;
@@ -256,9 +304,9 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
         // Routine fee harvest between recentres, only in «Swap fees» mode and at most one try per wait.
         const harvestWaitKey = customFeeHarvestKey(p.address);
         const lastHarvestTry = Date.parse(opts.rows.get(harvestWaitKey)?.first_down_at ?? "");
-        const feeHarvest = !protectionExit && stepHarvest === null && sweepAmount === null && !p.outOfRange && p.vaultId === CUSTOM_VAULT_ID && customFeeModes.get(p.address) === "harvest" && !(now - lastHarvestTry < CUSTOM_FEE_HARVEST_WAIT_MS);
+        const feeHarvest = !replacementOpen && !protectionExit && stepHarvest === null && sweepAmount === null && !p.outOfRange && p.vaultId === CUSTOM_VAULT_ID && customFeeModes.get(p.address) === "harvest" && !(now - lastHarvestTry < CUSTOM_FEE_HARVEST_WAIT_MS);
         const harvestOnly = stepHarvest !== null || feeHarvest;
-        const forced = protectionExit || harvestOnly || sweepAmount !== null;
+        const forced = replacementOpen || protectionExit || harvestOnly || sweepAmount !== null;
         if (forced && row.last_attempt_at && now - Date.parse(row.last_attempt_at) < AUTOPILOT_RETRY_MS) continue;
         if (!forced && !p.outOfRange) { await clearClocks(p.address); continue; }
         const k = rangeKey(p.address);
@@ -314,11 +362,17 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           if (isPro && !(await readProPermission(e.wallet_id, e.wallet, appSecret))) { await fail(row, "Falta verificar el permiso Pro; no se firmó."); continue; }
           const feeMode = customPool ? (customFeeModes.get(p.address) ?? "harvest") : "harvest";
           const ownerOptions = { prepare: true, maxImpactPct: protectionExit ? 5 : AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, adaptivePriority: true, mode: protectionExit ? "exit" as const : harvestOnly ? "harvest" as const : sweepAmount !== null ? "sweep" as const : "rebalance" as const, feeMode, ...(sweepAmount !== null ? { sweepAmount } : {}) };
-          let quote = customPool && isPro
+          let quote = replacementOpen ? null : customPool && isPro
             ? await (await import("@/lib/custom-pro-rebalance.server")).simulateProRebalance(connection, { wallet: e.wallet, position: p.address, pool: customPool }, ownerOptions).catch(() => null)
             : customPool
-            ? await (await import("@/lib/custom-positions.server")).simulateCustomRebalance(connection, { wallet: e.wallet, position: p.address, pool: customPool }, { ...ownerOptions, adaptiveSlippage: true, mode: protectionExit ? "exit" as const : harvestOnly ? "harvest" as const : "rebalance" as const }).catch(() => null)
+            ? await (await import("@/lib/custom-positions.server")).simulateCustomRebalance(connection, { wallet: e.wallet, position: p.address, pool: customPool }, { ...ownerOptions, adaptiveSlippage: true, mode: protectionExit ? "exit" as const : replacementClose ? "replace-close" as const : harvestOnly ? "harvest" as const : "rebalance" as const }).catch(() => null)
             : await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, cross ? { ...baseOptions, absorbUsdc: cross.credit, absorbUsdcFloor: cross.floor } : baseOptions).catch(() => null);
+          let replacementTarget: string | undefined, replacementLower: number | undefined;
+          if (replacementOpen && row.replacement?.budgetRaw && customPool) {
+            const opening = await (await import("./custom-positions.server")).simulateCustomReplacementOpen(connection, { wallet: e.wallet, source: p.address, pool: customPool, budgetRaw: row.replacement.budgetRaw }, { prepare: true, adaptivePriority: true }).catch(() => null);
+            quote = opening;
+            replacementTarget = opening?.replacementTarget; replacementLower = opening?.replacementLower;
+          }
           // Optional earnings must not stop a safe normal rebalance; leave their durable credit for recovery.
           if (cross && (!quote?.success || !quote.prepared) && Date.now() < (opts.deadline ?? Infinity)) {
             useCross = false;
@@ -350,6 +404,8 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
             await fail(row, quote.message);
             continue;
           }
+          if (replacementOpen && (!replacementTarget || replacementLower == null || quote.prepared.position !== replacementTarget)) { await fail(row, "Nueva dirección no verificable; no se firmó."); continue; }
+          if (replacementClose && !protectionExit && (!quote.exitRaw || quote.harvestRaw == null || !quote.quoteSymbol)) { await fail(row, "Cierre sin capital verificable; no se firmó."); continue; }
           // Leave time to persist and broadcast; an unfinished quote never authorizes signing.
           if (Date.now() >= (opts.deadline ?? Infinity)) break;
           const tx = VersionedTransaction.deserialize(Buffer.from(quote.prepared.transaction, "base64"));
@@ -368,6 +424,10 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
             if ((!forced || feeHarvest) && (flagSet.has(customCompoundKey(p.address)) ? "compound" : "harvest") !== feeMode) { await fail(row, "El modo de comisiones cambió; se reintentará con el modo nuevo."); continue; }
           }
           if (isPro && !(await readProPermission(e.wallet_id, e.wallet, appSecret))) { await fail(row, "El permiso Pro no está activo; no se firmó."); continue; }
+          if (replacementClose && !protectionExit) {
+            // Persist the migration identity before signing; a closed source cannot vanish after interruption.
+            await save(row, { replacement: newReplacement(customPool!, customNames.get(p.address) ?? "Posición propia", quote.quoteSymbol!, feeMode, quote.harvestRaw!) });
+          }
           const out = await privyWalletRpc(e.wallet_id, { method: "signTransaction", chain_type: "solana", params: { transaction: quote.prepared.transaction, encoding: "base64" } }, { appSecret, seed });
           const signed = out.data?.signed_transaction;
           if (!signed) { await fail(row, "No se pudo firmar; se reintentará."); continue; }
@@ -396,8 +456,8 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
             gainsKeptUsd: quote.gainsAddedUsd != null ? 0 : null,
           };
           const gainsUsd = harvested ? harvested.usd : quote.gainsAddedUsd;
-          await save(row, { state: "pending", last_signature: signature, blockhash: tx.message.recentBlockhash, last_valid_block_height: height, submitted_at: new Date().toISOString(), last_gains_usd: gainsUsd != null ? Number(gainsUsd) : null, gains_destination: destination, pending_harvest_raw: customPool && row.protection?.enabled && !protectionExit && sweepAmount === null && (feeMode === "harvest" || stepHarvest !== null) ? quote.harvestRaw ?? null : null, pending_exit_raw: protectionExit ? quote.exitRaw ?? null : null,
-          ...(sweepAmount !== null ? { surplus_raw: null, pending_sweep_raw: sweepAmount.toString(), provisional_surplus_raw: null } : customPool && isPro ? { provisional_surplus_raw: quote.surplusRaw && quote.surplusUsd && Number(quote.surplusUsd) >= CUSTOM_SURPLUS_MIN_USD ? quote.surplusRaw : null, pending_sweep_raw: null } : {}), ...(stepHarvest !== null && row.protection && stepTakeProfit(row.protection) ? { protection: { ...row.protection, takeProfit: { ...stepTakeProfit(row.protection)!, pendingLevel: stepHarvest } } } : {}), last_result: (protectionExit ? "Protección: salida enviada; confirmando…" : stepHarvest !== null ? "Take Profit: cosecha enviada; confirmando…" : feeHarvest ? `${CUSTOM_FEE_HARVEST_RESULT}: enviada; confirmando…` : "Enviada; confirmando…") + autopilotReceiptTag({ vaultId: p.vaultId, ...notice }) });
+          await save(row, { state: "pending", ...(replacementOpen && row.replacement && replacementTarget && replacementLower != null ? { replacement: { ...row.replacement, phase: "opening" as const, target: replacementTarget, lower: replacementLower } } : {}), last_signature: signature, blockhash: tx.message.recentBlockhash, last_valid_block_height: height, submitted_at: new Date().toISOString(), last_gains_usd: gainsUsd != null ? Number(gainsUsd) : null, gains_destination: destination, pending_harvest_raw: customPool && row.protection?.enabled && !protectionExit && sweepAmount === null && (feeMode === "harvest" || stepHarvest !== null) ? quote.harvestRaw ?? null : null, pending_exit_raw: protectionExit ? quote.exitRaw ?? null : null,
+          ...(sweepAmount !== null ? { surplus_raw: null, pending_sweep_raw: sweepAmount.toString(), provisional_surplus_raw: null } : customPool && isPro ? { provisional_surplus_raw: quote.surplusRaw && quote.surplusUsd && Number(quote.surplusUsd) >= CUSTOM_SURPLUS_MIN_USD ? quote.surplusRaw : null, pending_sweep_raw: null } : {}), ...(stepHarvest !== null && row.protection && stepTakeProfit(row.protection) ? { protection: { ...row.protection, takeProfit: { ...stepTakeProfit(row.protection)!, pendingLevel: stepHarvest } } } : {}), last_result: (replacementOpen ? "Rango: apertura enviada; confirmando…" : replacementClose && !protectionExit ? "Rango: cierre enviado; confirmando…" : protectionExit ? "Protección: salida enviada; confirmando…" : stepHarvest !== null ? "Take Profit: cosecha enviada; confirmando…" : feeHarvest ? `${CUSTOM_FEE_HARVEST_RESULT}: enviada; confirmando…` : "Enviada; confirmando…") + autopilotReceiptTag({ vaultId: p.vaultId, ...notice }) });
           // Signature and validity are durable BEFORE sending; ambiguous sends stay pending.
           const bytes = Buffer.from(signed, "base64");
           await connection.sendRawTransaction(bytes, { skipPreflight: false, maxRetries: 3 }).catch(() => undefined);

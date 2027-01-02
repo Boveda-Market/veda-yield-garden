@@ -463,6 +463,13 @@
       "when": 1798850645344,
       "tag": "0065_add_autopilot_provisional_surplus",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1798894274535,
+      "tag": "0066_add_owner_position_replacement_journal",
+      "breakpoints": true
     }
   ]
 }

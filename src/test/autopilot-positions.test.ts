@@ -14,8 +14,9 @@ import { customFeeHarvestKey } from "@/lib/custom-positions";
 /** Keeps the routine fee harvest out of tests about other rules: its last look is stamped far ahead. */
 const noRoutineHarvest = (h: { persisted: Map<string, MonitorRow> }, position = "self") => h.persisted.set(customFeeHarvestKey(position), { service: customFeeHarvestKey(position), first_down_at: new Date(Date.now() + 86_400_000).toISOString(), operator_alerted: false, public_alerted: false });
 const OWNER = "8Jp2KwLmcEuu3iNbWHpr77mHY6fnFHTJuWAwa6nG5P91";
-const mocks = vi.hoisted(() => ({ custom: vi.fn(), customQuote: vi.fn(), value: vi.fn(), receipt: vi.fn(), read: vi.fn(), quote: vi.fn(), sign: vi.fn(), sweep: vi.fn(), credits: vi.fn() }));
-vi.mock("@/lib/custom-positions.server", () => ({ readCustomPositions: mocks.custom, simulateCustomRebalance: mocks.customQuote }));
+const mocks = vi.hoisted(() => ({ custom: vi.fn(), customQuote: vi.fn(), value: vi.fn(), receipt: vi.fn(), read: vi.fn(), quote: vi.fn(), sign: vi.fn(), sweep: vi.fn(), credits: vi.fn(), replacementOpen: vi.fn(), replacementReceipt: vi.fn() }));
+vi.mock("@/lib/custom-positions.server", () => ({ readCustomPositions: mocks.custom, simulateCustomRebalance: mocks.customQuote, simulateCustomReplacementOpen: mocks.replacementOpen }));
+vi.mock("@/lib/custom-replacement.server", () => ({ replacementReceipt: mocks.replacementReceipt }));
 vi.mock("@/lib/custom-pro-rebalance.server", () => ({ simulateProRebalance: mocks.customQuote }));
 vi.mock("@/lib/custom-protection.server", () => ({ customProtectionValue: mocks.value, protectionReceipt: mocks.receipt }));
 vi.mock("@/lib/strategy-autopilot.server", () => ({ strategyCreditController: mocks.credits }));
@@ -537,5 +538,98 @@ describe("Receipt isolation", () => {
     expect(h.states.get("gta")?.state).toBe("pending");
     expect(h.states.get("trump")?.state).toBe("confirmed");
     expect(mocks.sign).toHaveBeenCalledOnce();
+  });
+});
+
+
+describe("Owner 69-bin replacement receipts", () => {
+  const source = Keypair.fromSeed(new Uint8Array(32).fill(21)).publicKey.toBase58();
+  const target = Keypair.fromSeed(new Uint8Array(32).fill(22)).publicKey.toBase58();
+  const pool = PublicKey.default.toBase58();
+  function replacementHarness(width = 71) {
+    const h = harness(false, true);
+    mocks.read.mockImplementation(async () => []);
+    mocks.custom.mockResolvedValue([{ position: source, pool, program: "dlmm", quote: "SOL", pair: "BOOL / SOL", lowerBinId: 0, upperBinId: width - 1, outOfRange: true, paused: false }]);
+    h.persisted.set(rangeKey(source), { service: rangeKey(source), first_down_at: iso(start - 300000), operator_alerted: false, public_alerted: false });
+    const protection = { ...newProtection("100000000", "SOL"), earnedRaw: "2000000", peakRaw: "160000000", trailingFloorRaw: "148000000", takeProfit: { stepPct: 30, level: 2, hitAt: null } };
+    h.states.set(source, { ...pilot(source), wallet: OWNER, vault_id: "custom", protection });
+    mocks.value.mockResolvedValue({ raw: "160000000", quote: "SOL" });
+    const tx = new VersionedTransaction(new TransactionMessage({ payerKey: new PublicKey(OWNER), recentBlockhash: PublicKey.default.toBase58(), instructions: [new TransactionInstruction({ programId: new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"), keys: [], data: Buffer.from("replacement fixture") })] }).compileToV0Message());
+    const prepared = { transaction: Buffer.from(tx.serialize()).toString("base64"), wallet: OWNER, position: source, expiresAt: start + 10000000, lastValidBlockHeight: 1000 };
+    mocks.customQuote.mockResolvedValue({ success: true, message: "verified", exitRaw: "100000000", harvestRaw: "5000000", quoteSymbol: "SOL", prepared });
+    mocks.replacementOpen.mockResolvedValue({ success: true, message: "verified", replacementTarget: target, replacementLower: -34, prepared: { ...prepared, position: target } });
+    mocks.sign.mockImplementation(async (_id, rpc) => {
+      const signed = VersionedTransaction.deserialize(Buffer.from(rpc.params.transaction, "base64"));
+      signed.signatures[0] = new Uint8Array(64).fill(3);
+      return { data: { signed_transaction: Buffer.from(signed.serialize()).toString("base64") } };
+    });
+    mocks.replacementReceipt.mockImplementation(async (_c, row) => row.replacement.phase === "closing" ? { ...row.replacement, phase: "ready", closeSignature: row.last_signature, budgetRaw: "95000000" } : { ...row.replacement, phase: "completed", openSignature: row.last_signature });
+    const pass = async (time = start) => { const spy = vi.spyOn(Date, "now").mockReturnValue(time); try { return await h.pass(time, true); } finally { spy.mockRestore(); } };
+    return { h, pass, protection };
+  }
+  it("closes >70 bins once, then opens 69 with the confirmed budget and preserves controls", async () => {
+    const { h, pass, protection } = replacementHarness();
+    expect(await pass()).toBe(1);
+    expect(mocks.customQuote.mock.calls[0]?.[2]).toMatchObject({ mode: "replace-close", maxImpactPct: 1.5 });
+    expect(h.states.get(source)?.replacement).toMatchObject({ phase: "ready", budgetRaw: "95000000" });
+    expect(h.states.get(source)?.protection).toMatchObject({ initialRaw: protection.initialRaw, takeProfit: protection.takeProfit, earnedRaw: "7000000", peakRaw: "162000000", trailingFloorRaw: "149600000", status: "watching" });
+    mocks.custom.mockResolvedValue([]); // Source absent from discovery after the confirmed close.
+    expect(await pass(start + 120000)).toBe(1);
+    expect(mocks.replacementOpen.mock.calls[0]?.[1]).toMatchObject({ source, budgetRaw: "95000000" });
+    expect(mocks.customQuote).toHaveBeenCalledTimes(1);
+    expect(h.states.get(target)?.protection).toEqual(h.states.get(source)?.protection);
+    expect(h.states.get(source)?.replacement?.phase).toBe("completed");
+    expect(await pass(start + 240000)).toBe(0);
+    expect(h.send).toHaveBeenCalledTimes(2);
+  });
+  it("a failed close intent cannot capture a later ordinary fee harvest", async () => {
+    const { h, pass } = replacementHarness();
+    const signing = mocks.sign.getMockImplementation()!;
+    mocks.sign.mockRejectedValue(new Error("signing failed"));
+    await pass();
+    expect(h.states.get(source)?.replacement?.phase).toBe("closing");
+    mocks.sign.mockImplementation(signing);
+    mocks.custom.mockResolvedValue([{ position: source, pool, program: "dlmm", quote: "SOL", pair: "BOOL / SOL", lowerBinId: 0, upperBinId: 70, outOfRange: false, paused: false }]);
+    mocks.receipt.mockImplementation(async (_c, row) => ({ protection: { ...row.protection, earnedRaw: "7000000" } }));
+    expect(await pass(start + 120000)).toBe(1);
+    expect(h.states.get(source)?.replacement).toBeNull();
+    expect(h.states.get(source)?.state).toBe("confirmed");
+    expect(h.states.get(source)?.protection?.earnedRaw).toBe("7000000");
+    expect(mocks.replacementReceipt).not.toHaveBeenCalled();
+    expect(mocks.customQuote.mock.calls[1]?.[2]?.mode).toBe("harvest");
+  });
+  it("keeps 69 and 70-bin positions on the existing same-position rebalance", async () => {
+    for (const width of [69, 70]) {
+      const { pass, h } = replacementHarness(width);
+      mocks.customQuote.mockClear(); await pass();
+      expect(mocks.customQuote.mock.calls[0]?.[2]?.mode).toBe("rebalance");
+      expect(h.states.get(source)?.replacement).toBeUndefined();
+    }
+  });
+  it("does not reopen while a close receipt is ambiguous", async () => {
+    const { h, pass } = replacementHarness();
+    h.statuses.mockResolvedValue({ value: [{ err: null, confirmationStatus: "processed" }] });
+    await pass(); await pass(start + 120000);
+    expect(h.states.get(source)?.state).toBe("pending");
+    expect(mocks.replacementOpen).not.toHaveBeenCalled();
+    expect(mocks.customQuote).toHaveBeenCalledTimes(1);
+  });
+  it("holds an unavailable opening without repeating the confirmed close", async () => {
+    const { h, pass } = replacementHarness(); await pass();
+    mocks.custom.mockResolvedValue([]);
+    mocks.replacementOpen.mockResolvedValue({ success: false, message: "No liquidity" });
+    await pass(start + 120000); await pass(start + 240000);
+    expect(h.states.get(source)?.replacement?.phase).toBe("ready");
+    expect(mocks.customQuote).toHaveBeenCalledTimes(1);
+    expect(h.send).toHaveBeenCalledTimes(1);
+  });
+  it("a confirmed opening with temporarily unavailable metadata cannot duplicate the deposit", async () => {
+    const { h, pass } = replacementHarness(); await pass();
+    mocks.custom.mockResolvedValue([]);
+    mocks.replacementReceipt.mockRejectedValue(new Error("metadata unavailable"));
+    await pass(start + 120000); await pass(start + 240000);
+    expect(h.states.get(source)?.state).toBe("pending");
+    expect(mocks.replacementOpen).toHaveBeenCalledTimes(1);
+    expect(h.send).toHaveBeenCalledTimes(2);
   });
 });

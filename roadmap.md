@@ -1,3 +1,9 @@
+## Reemplazo de posiciones clásicas amplias
+- [x] Cierre y reapertura en 69 bins con recibos durables, fondos exclusivos del cierre y protecciones conservadas.
+- [x] 69 pruebas dirigidas y versión de producción aprobadas; hallazgo de cierre fallido corregido y cubierto por prueba. Cierre real de Bool simulado en 989 bytes, sin firmas.
+- [x] 2,307 pruebas generales aprobadas; cierre de Bool también simulado con el motor publicado bajo el entorno local de producción (965 bytes), sin firmar. Política existente verificada por lectura, sin ampliar permisos.
+- [ ] Activación: espera publicación y primer reemplazo real; la reapertura completa no se ejercitó en la red con dinero.
+
 ## Tanda selectiva de Doble o Nada
 - [x] Pausar nuevas 5 min; principal 15 min 33.0%–34.9% y reentrada 60.0%–64.9%; perfiles separados, abiertas y presupuesto conservados.
 - [x] Compilación limpia y revisión independiente sin hallazgos.

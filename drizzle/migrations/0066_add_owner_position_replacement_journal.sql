@@ -1,0 +1,2 @@
+ALTER TABLE public.autopilot_positions ADD COLUMN replacement jsonb;
+COMMENT ON COLUMN public.autopilot_positions.replacement IS 'Owner-only classic position replacement journal: close and reopen receipts, exact quote budget, 69-bin target and predecessor. Existing service-role-only access is unchanged.';

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requirePrivyAuth } from "@/lib/privy-auth.middleware";
+import { replacementSchema } from "./custom-replacement";
 import { customCompoundKey, customPauseKey, isCustomAutopilotWallet, type CustomFeeMode, type CustomPosition } from "@/lib/custom-positions";
 
 const address = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/);
@@ -38,10 +39,26 @@ async function listWithPauses(ctx: Awaited<ReturnType<typeof ownCustomWallet>>, 
     const { data: enrollment, error: enrollmentError } = await ctx.db.from("autopilot_enrollments").select("enabled").eq("wallet", wallet).maybeSingle();
     proReady = !enrollmentError && enrollment?.enabled === true && await autopilotGlobalOn() && await readProPermission(ctx.walletId, wallet, ctx.secret);
   }
-  const protectionRead = await ctx.db.from("autopilot_positions").select("position,protection").eq("wallet", wallet).eq("vault_id", "custom").limit(100);
+  const protectionRead = await ctx.db.from("autopilot_positions").select("position,protection,replacement").eq("wallet", wallet).eq("vault_id", "custom").limit(100);
   if (protectionRead.error) throw new Error("No se pudo leer la protección.");
   const protections = new Map<string, import("./custom-protection").CustomProtection>((protectionRead.data ?? []).filter((r: { protection: unknown }) => r.protection).map((r: { position: string; protection: import("./custom-protection").CustomProtection }) => [r.position, r.protection]));
-  const current = list.map((p) => ({ ...p, protection: protections.get(p.position) ?? null, paused: flags.has(customPauseKey(p.position)), feeMode: (flags.has(customCompoundKey(p.position)) ? "compound" : "harvest") as CustomFeeMode, ...(p.program === "dlmm-pro" && !p.blocked && !proReady ? { blocked: "permission" as const } : {}) }));
+  const journals = new Map<string, import("./custom-replacement").CustomReplacement>();
+  for (const row of protectionRead.data ?? []) {
+    if (!row.replacement) continue;
+    const parsed = replacementSchema.safeParse(row.replacement);
+    if (!parsed.success) throw new Error("No se pudo leer el reemplazo de la posición.");
+    journals.set(row.position, parsed.data);
+  }
+  if (journals.size) {
+    const migrationFlags = await ctx.db.from("system_service_status").select("service").in("service", [...journals.keys()].flatMap(position => [customPauseKey(position), customCompoundKey(position)]));
+    if (migrationFlags.error) throw new Error("No se pudo leer la pausa del reemplazo.");
+    for (const row of migrationFlags.data ?? []) flags.add(row.service);
+  }
+  const replacingTargets = new Set([...journals.values()].filter(j => j.phase !== "completed").flatMap(j => j.target ? [j.target] : []));
+  for (const [position, j] of journals) {
+    if (j.phase !== "completed" && !list.some(p => p.position === position)) list.push({ position, pool: j.pool, program: "dlmm", pair: j.pair, quote: j.quote, outOfRange: false, paused: flags.has(customPauseKey(position)), feeMode: j.feeMode, blocked: "locked" });
+  }
+  const current = list.filter(p => journals.get(p.position)?.phase !== "completed" && !replacingTargets.has(p.position)).map((p) => ({ ...p, protection: protections.get(p.position) ?? null, paused: flags.has(customPauseKey(p.position)), feeMode: (flags.has(customCompoundKey(p.position)) ? "compound" : "harvest") as CustomFeeMode, ...(p.program === "dlmm-pro" && !p.blocked && !proReady ? { blocked: "permission" as const } : {}) }));
   // A fully exited Pro slot no longer appears in discovery, but its private receipt must remain visible.
   const closed: CustomPosition[] = [];
   for (const [position, protection] of protections) {
@@ -89,6 +106,8 @@ export const setCustomFeeMode = createServerFn({ method: "POST" })
     const target = list?.find((p) => p.position === data.position);
     if (!target) throw new Error("No se encontró esa posición en tu billetera.");
     if (target.protection && target.protection.status !== "watching") throw new Error("La protección ya cerró o está saliendo de esta posición.");
+    const journal = await ctx.db.from("autopilot_positions").select("replacement").eq("wallet", data.wallet).eq("position", data.position).maybeSingle();
+    if (journal.error || journal.data?.replacement && journal.data.replacement.phase !== "completed") throw new Error("Espera a que termine el reemplazo para cambiar el modo de comisiones.");
     const key = customCompoundKey(data.position);
     const result = data.feeMode === "compound"
       ? await ctx.db.from("system_service_status").upsert({ service: key, first_down_at: null, operator_alerted: true, public_alerted: false, updated_at: new Date().toISOString() }, { onConflict: "service" })
