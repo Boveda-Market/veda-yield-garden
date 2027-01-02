@@ -171,8 +171,10 @@ export async function simulateCustomRebalance(connection: Connection, input: { w
     const claims = data.feeX.isZero() && data.feeY.isZero() ? [] : await pool.claimSwapFee({ owner, position: lb });
     // A fee harvest leaves liquidity untouched: it only claims and sells the token-side fees.
     const removals = mode === "harvest" ? [] : await pool.removeLiquidity({ user: owner, position, fromBinId: data.lowerBinId, toBinId: data.upperBinId, bps: new BN(10_000), shouldClaimAndClose: false });
-    const removal = removals[0];
-    if (claims.length > 1 || (mode !== "harvest" && (removals.length !== 1 || !removal))) return fail("Este rebalanceo necesitaría varias firmas; no se preparó.");
+    // Ranges wider than 70 bins come back split in parts: all parts still go in the same single operation, and the
+    // size limit plus the post-simulation checks below decide whether it can be signed.
+    if (mode !== "harvest" && !removals.length) return fail("No se pudo preparar el retiro de la posición.");
+    const claimIxs = claims.flatMap((t) => t.instructions), removalIxs = removals.flatMap((t) => t.instructions);
     const rawFeeX = BigInt(data.feeX.toString()), rawFeeY = BigInt(data.feeY.toString());
     let plan = mode === "exit" ? { feeX: 0n, feeY: 0n, swapForY: true, amountIn: x } : mode === "harvest" ? { feeX: rawFeeX, feeY: rawFeeY, swapForY: true, amountIn: 0n } : customRebalancePlan(x, y, rawFeeX, rawFeeY, price, feeMode);
     if (!plan) return fail("No se pudo calcular la cosecha de comisiones.");
@@ -217,7 +219,7 @@ export async function simulateCustomRebalance(connection: Connection, input: { w
     if (rebalance.initBinArrayInstructions.length) return fail("El precio actual está en una zona sin liquidez preparada. Se reintentará.");
     addIxs = rebalance.rebalancePositionInstruction;
     }
-    let core = stripBudget([...(claims[0]?.instructions ?? []), ...(removal?.instructions ?? []), ...swapIxs, ...addIxs]);
+    let core = stripBudget([...claimIxs, ...removalIxs, ...swapIxs, ...addIxs]);
     if (wsolAta) {
       core = stripNativeWrap(core, wsolAta);
       // The wrapped-SOL account must exist before the first instruction pays into it.
