@@ -1,7 +1,7 @@
 ## Tanda selectiva de Doble o Nada
 - [x] Pausar nuevas 5 min; principal 15 min 33.0%–34.9% y reentrada 60.0%–64.9%; perfiles separados, abiertas y presupuesto conservados.
 - [x] Compilación limpia y revisión independiente sin hallazgos.
-- [ ] Pruebas completas en curso; verificar resultado al terminar.
+- [x] Pruebas completas aprobadas: 2,288 pruebas en 344 archivos.
 - [ ] Activación: espera publicación; cada 15 min, 96 arranques diarios.
 
 ## Sobrante solo tras un recentrado confirmado
