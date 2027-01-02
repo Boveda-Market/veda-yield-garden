@@ -1,3 +1,9 @@
+## Sobrante solo tras un recentrado confirmado
+- [x] Un recentrado en vuelo guarda su sobrante previsto como provisional; solo al confirmarse en la red pasa a sobrante real (sumando el que ya estuviera pendiente).
+- [x] Si el recentrado falla, vence o se interrumpe, esa previsión se descarta: el piloto no puede cambiar a SOL tokens que ya estaban en la billetera.
+- [x] 2.287 pruebas aprobadas y compilación limpia.
+- [ ] Activación pendiente de publicación.
+
 ## Segundo intercambio automático del sobrante
 - [x] El sobrante del token que queda fuera de los rangos tras un recentrado Pro se cambia a SOL/USDC en una operación aparte, simulada y verificada (débito exacto del token, mínimo garantizado en la moneda del par y todos los rangos intactos), cuando vale $0.50 o más.
 - [x] Se registra solo en el historial de la posición, sin aviso por Telegram; si ya no llega al mínimo o lo cambiaste a mano, se olvida y no se reintentan.
