@@ -64,6 +64,16 @@ export const CUSTOM_WAIT_MS = 100_000;
 /** Step Take Profit never spends network fees on dust: smallest guaranteed money-side harvest worth a transaction. */
 export const CUSTOM_STEP_HARVEST_MIN: Record<CustomQuote, bigint> = { SOL: 5_000_000n, USDC: 1_000_000n };
 
+/**
+ * Routine fee harvest (owner rule 2027-01-02): between recentres, a position in «Swap fees» mode sells its pending fees to
+ * the money side as soon as they reach CUSTOM_STEP_HARVEST_MIN, so a falling token cannot erode them. Liquidity stays open.
+ * The key stores the last try; each position is simulated at most once per wait, whatever the outcome.
+ */
+export const customFeeHarvestKey = (position: string) => `autopilot:fee-harvest:${position}`;
+export const CUSTOM_FEE_HARVEST_WAIT_MS = 10 * 60_000;
+/** Receipt prefix that tells a routine harvest apart from a recentre when its signature confirms. */
+export const CUSTOM_FEE_HARVEST_RESULT = "Cosecha automática";
+
 /** Automatic surplus swap: smallest token leftover outside the ranges worth its own transaction (dollars). */
 export const CUSTOM_SURPLUS_MIN_USD = 0.5;
 

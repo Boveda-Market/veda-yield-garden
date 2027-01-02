@@ -11,7 +11,7 @@ import { livePairs, type StrategyPair } from "@/lib/strategy-pairs";
 import type { MonitorRow } from "@/lib/status-monitor";
 import { AUTOPILOT_POLICY_ID, AUTOPILOT_PROGRAMS, AUTOPILOT_SIGNER_ID, PRIVY_APP_ID, privyWalletRpc } from "@/lib/privy-signer";
 import { CUSTOM_PRO_PROGRAMS, proPermission } from "@/lib/custom-pro";
-import { CUSTOM_SURPLUS_MIN_USD, CUSTOM_VAULT_ID, CUSTOM_WAIT_MS, customCompoundKey, customPauseKey, isCustomAutopilotWallet, type CustomFeeMode } from "@/lib/custom-positions";
+import { CUSTOM_FEE_HARVEST_RESULT, CUSTOM_FEE_HARVEST_WAIT_MS, CUSTOM_SURPLUS_MIN_USD, CUSTOM_VAULT_ID, CUSTOM_WAIT_MS, customCompoundKey, customFeeHarvestKey, customPauseKey, isCustomAutopilotWallet, type CustomFeeMode } from "@/lib/custom-positions";
 import { AUTOPILOT_MEMO, AUTOPILOT_FEE_ATA, AUTOPILOT_MAX_IMPACT_PCT, AUTOPILOT_MAX_PER_RUN, autopilotAttemptKey, autopilotPositionDecision, autopilotDoneText, autopilotReceiptTag, vaultFromResult, gainsDestinationFromResult, rebalanceDirectionFromResult, rebalanceGainsFromResult, rebalanceHarvestFromResult, onlyAllowedPrograms, withFailure, type AutopilotRow, type RebalanceNotice } from "@/lib/autopilot";
 
 type Db = { from: (t: string) => any };
@@ -133,6 +133,13 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           await opts.alert(e.privy_user_id, `🎯 <b>Take Profit +${pnl}%: comisiones cosechadas</b>\nTu ${nameOf(row)} cosechó ${amount} a tu billetera. La liquidez sigue abierta; la próxima cosecha será en +${pnl + step.stepPct}%.`, { text: "Ver Billetera", url: "https://bovedamarket.app/wallet" }).catch(() => undefined);
           done++; return;
         }
+        // Routine fee harvest: fees went to the wallet, liquidity and Take Profit steps stay as they were. History only, no alert.
+        if (row.vault_id === CUSTOM_VAULT_ID && row.last_result?.startsWith(CUSTOM_FEE_HARVEST_RESULT)) {
+          const harvest = rebalanceHarvestFromResult(row.last_result);
+          await save(row, { state: "confirmed", ...(protectedReceipt ? { protection: protectedReceipt.protection } : {}), pending_harvest_raw: null, last_result: `${CUSTOM_FEE_HARVEST_RESULT} confirmada${harvest ? ` · ${harvest}` : ""}` });
+          await clearClocks(row.position);
+          done++; return;
+        }
         // Persist before notification: subsequent runs cannot announce the same receipt twice.
         const parsed = rebalanceGainsFromResult(row.last_result);
         const legacy = row.last_gains_usd != null && Number.isFinite(Number(row.last_gains_usd)) ? Number(row.last_gains_usd) : null;
@@ -246,7 +253,12 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           const raw = BigInt(pendingSurplus);
           if (raw > 0n) sweepAmount = raw;
         }
-        const forced = protectionExit || stepHarvest !== null || sweepAmount !== null;
+        // Routine fee harvest between recentres, only in «Swap fees» mode and at most one try per wait.
+        const harvestWaitKey = customFeeHarvestKey(p.address);
+        const lastHarvestTry = Date.parse(opts.rows.get(harvestWaitKey)?.first_down_at ?? "");
+        const feeHarvest = !protectionExit && stepHarvest === null && sweepAmount === null && !p.outOfRange && p.vaultId === CUSTOM_VAULT_ID && customFeeModes.get(p.address) === "harvest" && !(now - lastHarvestTry < CUSTOM_FEE_HARVEST_WAIT_MS);
+        const harvestOnly = stepHarvest !== null || feeHarvest;
+        const forced = protectionExit || harvestOnly || sweepAmount !== null;
         if (forced && row.last_attempt_at && now - Date.parse(row.last_attempt_at) < AUTOPILOT_RETRY_MS) continue;
         if (!forced && !p.outOfRange) { await clearClocks(p.address); continue; }
         const k = rangeKey(p.address);
@@ -257,6 +269,12 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           const saved = await db.from("system_service_status").upsert({ ...clock, updated_at: iso }, { onConflict: "service" });
           if (!saved.error) opts.rows.set(k, clock);
           continue;
+        }
+        if (feeHarvest) {
+          const clock = { service: harvestWaitKey, first_down_at: iso, operator_alerted: false, public_alerted: false };
+          const kept = await db.from("system_service_status").upsert({ ...clock, updated_at: iso }, { onConflict: "service" });
+          if (kept.error) continue;
+          opts.rows.set(harvestWaitKey, clock);
         }
         const attemptKey = autopilotAttemptKey(p.address);
         if (!forced && autopilotPositionDecision(e.enabled, since, row.last_attempt_at ?? opts.rows.get(attemptKey)?.first_down_at, now, p.vaultId === CUSTOM_VAULT_ID ? CUSTOM_WAIT_MS : undefined) !== "due") continue;
@@ -295,11 +313,11 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           const isPro = customPrograms.get(p.address) === "dlmm-pro";
           if (isPro && !(await readProPermission(e.wallet_id, e.wallet, appSecret))) { await fail(row, "Falta verificar el permiso Pro; no se firmó."); continue; }
           const feeMode = customPool ? (customFeeModes.get(p.address) ?? "harvest") : "harvest";
-          const ownerOptions = { prepare: true, maxImpactPct: protectionExit ? 5 : AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, adaptivePriority: true, mode: protectionExit ? "exit" as const : stepHarvest !== null ? "harvest" as const : sweepAmount !== null ? "sweep" as const : "rebalance" as const, feeMode, ...(sweepAmount !== null ? { sweepAmount } : {}) };
+          const ownerOptions = { prepare: true, maxImpactPct: protectionExit ? 5 : AUTOPILOT_MAX_IMPACT_PCT, memo: AUTOPILOT_MEMO, adaptivePriority: true, mode: protectionExit ? "exit" as const : harvestOnly ? "harvest" as const : sweepAmount !== null ? "sweep" as const : "rebalance" as const, feeMode, ...(sweepAmount !== null ? { sweepAmount } : {}) };
           let quote = customPool && isPro
             ? await (await import("@/lib/custom-pro-rebalance.server")).simulateProRebalance(connection, { wallet: e.wallet, position: p.address, pool: customPool }, ownerOptions).catch(() => null)
             : customPool
-            ? await (await import("@/lib/custom-positions.server")).simulateCustomRebalance(connection, { wallet: e.wallet, position: p.address, pool: customPool }, { ...ownerOptions, adaptiveSlippage: true, mode: protectionExit ? "exit" as const : stepHarvest !== null ? "harvest" as const : "rebalance" as const }).catch(() => null)
+            ? await (await import("@/lib/custom-positions.server")).simulateCustomRebalance(connection, { wallet: e.wallet, position: p.address, pool: customPool }, { ...ownerOptions, adaptiveSlippage: true, mode: protectionExit ? "exit" as const : harvestOnly ? "harvest" as const : "rebalance" as const }).catch(() => null)
             : await simulateDlmmRebalance(connection, { wallet: e.wallet, position: p.address, vaultId: p.vaultId as never }, cross ? { ...baseOptions, absorbUsdc: cross.credit, absorbUsdcFloor: cross.floor } : baseOptions).catch(() => null);
           // Optional earnings must not stop a safe normal rebalance; leave their durable credit for recovery.
           if (cross && (!quote?.success || !quote.prepared) && Date.now() < (opts.deadline ?? Infinity)) {
@@ -315,13 +333,19 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
             await save(row, { last_attempt_at: previousAttempt, ...(row.protection && waiting ? { protection: { ...row.protection, takeProfit: { ...waiting, retryAt: Date.now() + TAKE_PROFIT_SMALL_WAIT_MS } } } : {}) });
             continue;
           }
+          // Fees still under the minimum: no failure and no delayed recentre; the wait key spaces the next look.
+          if (feeHarvest && quote.belowMinimum) {
+            await clearClocks(p.address);
+            await save(row, { last_attempt_at: previousAttempt });
+            continue;
+          }
           // A surplus already swapped by hand or below the minimum is forgotten, never counted as a failure.
           if (sweepAmount !== null && quote.belowMinimum) {
             await clearClocks(p.address);
             await save(row, { surplus_raw: null, pending_sweep_raw: null, last_attempt_at: previousAttempt });
             continue;
           }
-          if (stepHarvest !== null && quote.success && !quote.harvestRaw) { await fail(row, "Cosecha sin monto verificado; no se firmó."); continue; }
+          if (harvestOnly && quote.success && !quote.harvestRaw) { await fail(row, "Cosecha sin monto verificado; no se firmó."); continue; }
           if (!quote.success || !quote.prepared || quote.prepared.wallet !== e.wallet || (protectionExit && !quote.exitRaw)) {
             await fail(row, quote.message);
             continue;
@@ -341,7 +365,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
             const flagsNow = await db.from("system_service_status").select("service").in("service", [customPauseKey(p.address), customCompoundKey(p.address)]);
             const flagSet = new Set<string>(((flagsNow.data ?? []) as { service: string }[]).map(r => r.service));
             if (flagsNow.error || flagSet.has(customPauseKey(p.address))) { await fail(row, "Posición pausada o estado no verificable; no se firmó."); continue; }
-            if (!forced && (flagSet.has(customCompoundKey(p.address)) ? "compound" : "harvest") !== feeMode) { await fail(row, "El modo de comisiones cambió; se reintentará con el modo nuevo."); continue; }
+            if ((!forced || feeHarvest) && (flagSet.has(customCompoundKey(p.address)) ? "compound" : "harvest") !== feeMode) { await fail(row, "El modo de comisiones cambió; se reintentará con el modo nuevo."); continue; }
           }
           if (isPro && !(await readProPermission(e.wallet_id, e.wallet, appSecret))) { await fail(row, "El permiso Pro no está activo; no se firmó."); continue; }
           const out = await privyWalletRpc(e.wallet_id, { method: "signTransaction", chain_type: "solana", params: { transaction: quote.prepared.transaction, encoding: "base64" } }, { appSecret, seed });
@@ -373,7 +397,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           };
           const gainsUsd = harvested ? harvested.usd : quote.gainsAddedUsd;
           await save(row, { state: "pending", last_signature: signature, blockhash: tx.message.recentBlockhash, last_valid_block_height: height, submitted_at: new Date().toISOString(), last_gains_usd: gainsUsd != null ? Number(gainsUsd) : null, gains_destination: destination, pending_harvest_raw: customPool && row.protection?.enabled && !protectionExit && sweepAmount === null && (feeMode === "harvest" || stepHarvest !== null) ? quote.harvestRaw ?? null : null, pending_exit_raw: protectionExit ? quote.exitRaw ?? null : null,
-          ...(sweepAmount !== null ? { surplus_raw: null, pending_sweep_raw: sweepAmount.toString(), provisional_surplus_raw: null } : customPool && isPro ? { provisional_surplus_raw: quote.surplusRaw && quote.surplusUsd && Number(quote.surplusUsd) >= CUSTOM_SURPLUS_MIN_USD ? quote.surplusRaw : null, pending_sweep_raw: null } : {}), ...(stepHarvest !== null && row.protection && stepTakeProfit(row.protection) ? { protection: { ...row.protection, takeProfit: { ...stepTakeProfit(row.protection)!, pendingLevel: stepHarvest } } } : {}), last_result: (protectionExit ? "Protección: salida enviada; confirmando…" : stepHarvest !== null ? "Take Profit: cosecha enviada; confirmando…" : "Enviada; confirmando…") + autopilotReceiptTag({ vaultId: p.vaultId, ...notice }) });
+          ...(sweepAmount !== null ? { surplus_raw: null, pending_sweep_raw: sweepAmount.toString(), provisional_surplus_raw: null } : customPool && isPro ? { provisional_surplus_raw: quote.surplusRaw && quote.surplusUsd && Number(quote.surplusUsd) >= CUSTOM_SURPLUS_MIN_USD ? quote.surplusRaw : null, pending_sweep_raw: null } : {}), ...(stepHarvest !== null && row.protection && stepTakeProfit(row.protection) ? { protection: { ...row.protection, takeProfit: { ...stepTakeProfit(row.protection)!, pendingLevel: stepHarvest } } } : {}), last_result: (protectionExit ? "Protección: salida enviada; confirmando…" : stepHarvest !== null ? "Take Profit: cosecha enviada; confirmando…" : feeHarvest ? `${CUSTOM_FEE_HARVEST_RESULT}: enviada; confirmando…` : "Enviada; confirmando…") + autopilotReceiptTag({ vaultId: p.vaultId, ...notice }) });
           // Signature and validity are durable BEFORE sending; ambiguous sends stay pending.
           const bytes = Buffer.from(signed, "base64");
           await connection.sendRawTransaction(bytes, { skipPreflight: false, maxRetries: 3 }).catch(() => undefined);

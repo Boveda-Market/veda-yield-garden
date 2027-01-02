@@ -10,6 +10,9 @@ import type { MonitorRow } from "@/lib/status-monitor";
 
 import { newProtection } from "@/lib/custom-protection";
 import { CUSTOM_PRO_POLICY_ID } from "@/lib/custom-pro";
+import { customFeeHarvestKey } from "@/lib/custom-positions";
+/** Keeps the routine fee harvest out of tests about other rules: its last look is stamped far ahead. */
+const noRoutineHarvest = (h: { persisted: Map<string, MonitorRow> }, position = "self") => h.persisted.set(customFeeHarvestKey(position), { service: customFeeHarvestKey(position), first_down_at: new Date(Date.now() + 86_400_000).toISOString(), operator_alerted: false, public_alerted: false });
 const OWNER = "8Jp2KwLmcEuu3iNbWHpr77mHY6fnFHTJuWAwa6nG5P91";
 const mocks = vi.hoisted(() => ({ custom: vi.fn(), customQuote: vi.fn(), value: vi.fn(), receipt: vi.fn(), read: vi.fn(), quote: vi.fn(), sign: vi.fn(), sweep: vi.fn(), credits: vi.fn() }));
 vi.mock("@/lib/custom-positions.server", () => ({ readCustomPositions: mocks.custom, simulateCustomRebalance: mocks.customQuote }));
@@ -263,6 +266,7 @@ describe("Independent position autopilots", () => {
 describe("Owner protection before recentring", () => {
   function own(program: "dlmm" | "dlmm-pro" = "dlmm") {
     const h = harness(false, true);
+    noRoutineHarvest(h);
     mocks.read.mockResolvedValue([]);
     mocks.custom.mockResolvedValue([{ position: "self", pool: PublicKey.default.toBase58(), program, quote: "SOL", pair: "COIN / SOL", outOfRange: false, paused: false }]);
     h.states.set("self", { ...pilot("self"), wallet: OWNER, vault_id: "custom", protection: { ...newProtection("100", "SOL"), peakRaw: "160", trailingFloorRaw: "148" } });
@@ -379,6 +383,7 @@ describe("Automatic surplus swap", () => {
   };
   function pro(surplus: string | null, outOfRange = false) {
     const h = harness(false, true);
+    noRoutineHarvest(h);
     // A fresh array per call: the autopilot appends its own discoveries to whatever the reader returns.
     mocks.read.mockImplementation(async () => []);
     mocks.custom.mockResolvedValue([{ position: "self", pool: PublicKey.default.toBase58(), program: "dlmm-pro", quote: "SOL", pair: "WAR / SOL", outOfRange, paused: false }]);
@@ -443,6 +448,7 @@ describe("Automatic surplus swap", () => {
   });
   it("no cambia un sobrante en una posición clásica", async () => {
     const h = harness(false, true);
+    noRoutineHarvest(h);
     mocks.read.mockResolvedValue([]);
     mocks.custom.mockResolvedValue([{ position: "self", pool: PublicKey.default.toBase58(), program: "dlmm", quote: "SOL", pair: "COIN / SOL", outOfRange: false, paused: false }]);
     h.states.set("self", { ...pilot("self"), wallet: OWNER, vault_id: "custom", surplus_raw: "1000000" });
@@ -453,6 +459,72 @@ describe("Automatic surplus swap", () => {
     const h = pro(null);
     expect(await h.pass(start, true)).toBe(0);
     expect(mocks.customQuote).not.toHaveBeenCalled();
+  });
+});
+
+describe("Routine fee harvest between recentres", () => {
+  const position = (outOfRange = false) => [{ position: "self", pool: PublicKey.default.toBase58(), program: "dlmm", quote: "SOL", pair: "BOOL / SOL", outOfRange, paused: false }];
+  function bench(options: { protectedRow?: boolean } = {}) {
+    const h = harness(false, true);
+    mocks.read.mockImplementation(async () => []);
+    mocks.custom.mockResolvedValue(position());
+    h.states.set("self", { ...pilot("self"), wallet: OWNER, vault_id: "custom", ...(options.protectedRow ? { protection: newProtection("100000000", "SOL") } : {}) });
+    const tx = new VersionedTransaction(new TransactionMessage({ payerKey: new PublicKey(OWNER), recentBlockhash: PublicKey.default.toBase58(), instructions: [new TransactionInstruction({ programId: new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"), keys: [], data: Buffer.from("test") })] }).compileToV0Message());
+    mocks.customQuote.mockResolvedValue({ success: true, message: "verified", harvestRaw: "5000000", quoteSymbol: "SOL", harvested: { amount: "0.005000", symbol: "SOL" }, prepared: { transaction: Buffer.from(tx.serialize()).toString("base64"), wallet: OWNER, position: "self", expiresAt: start + 100_000_000, lastValidBlockHeight: 1000 } });
+    mocks.sign.mockImplementation(async (_id, rpc) => {
+      const signed = VersionedTransaction.deserialize(Buffer.from(rpc.params.transaction, "base64"));
+      signed.signatures[0] = new Uint8Array(64).fill(1); // offline signature fixture, never sent to a real connection
+      return { data: { signed_transaction: Buffer.from(signed.serialize()).toString("base64") } };
+    });
+    mocks.value.mockResolvedValue({ raw: "100000000", quote: "SOL", price: 1 });
+    mocks.receipt.mockImplementation(async (_connection, row) => ({ protection: { ...row.protection, earnedRaw: "5000000", creditedSignature: row.last_signature } }));
+    const pass = async (time: number) => {
+      const spy = vi.spyOn(Date, "now").mockReturnValue(time);
+      try { return await h.pass(time, true); } finally { spy.mockRestore(); }
+    };
+    return { h, pass };
+  }
+  it("harvests 0.005 SOL of fees in range, leaves liquidity open, sends no alert and waits 10 minutes before looking again", async () => {
+    const { h, pass } = bench();
+    expect(await pass(start)).toBe(1);
+    expect(mocks.customQuote.mock.calls[0]?.[2]).toMatchObject({ mode: "harvest", feeMode: "harvest", maxImpactPct: 1.5 });
+    const after = h.states.get("self");
+    expect(after?.state).toBe("confirmed");
+    expect(after?.last_result).toBe("Cosecha automática confirmada · 0.005000 SOL");
+    expect(after?.last_rebalance_at).toBeNull();
+    expect(h.send).toHaveBeenCalledOnce(); expect(h.alert).not.toHaveBeenCalled();
+    await pass(start + 120_000); await pass(start + 480_000);
+    expect(mocks.customQuote).toHaveBeenCalledOnce();
+    await pass(start + 600_000);
+    expect(mocks.customQuote).toHaveBeenCalledTimes(2);
+  });
+  it("fees under 0.005 SOL wait without a failure, a signature or a delayed recentre", async () => {
+    const { h, pass } = bench();
+    mocks.customQuote.mockResolvedValue({ success: false, belowMinimum: true, message: "small" });
+    expect(await pass(start)).toBe(0);
+    const after = h.states.get("self");
+    expect(after?.state).toBe("idle"); expect(after?.last_attempt_at).toBeNull();
+    expect(mocks.sign).not.toHaveBeenCalled(); expect(h.send).not.toHaveBeenCalled();
+    await pass(start + 120_000);
+    expect(mocks.customQuote).toHaveBeenCalledOnce();
+  });
+  it("credits the confirmed harvest to the protected total without touching the Take Profit step", async () => {
+    const { h, pass } = bench({ protectedRow: true });
+    h.states.get("self")!.protection = { ...newProtection("100000000", "SOL"), takeProfit: { stepPct: 30, level: 0, hitAt: null } };
+    expect(await pass(start)).toBe(1);
+    const after = h.states.get("self");
+    expect(after?.protection?.earnedRaw).toBe("5000000");
+    expect(after?.protection?.status).toBe("watching");
+    expect(after?.protection?.takeProfit).toMatchObject({ level: 0 });
+    expect(after?.pending_harvest_raw).toBeNull();
+  });
+  it("out of range the recentre goes first: no separate harvest", async () => {
+    const { h, pass } = bench();
+    mocks.custom.mockResolvedValue(position(true));
+    for (const key of [rangeKey("self"), autopilotAttemptKey("self")]) h.persisted.set(key, { service: key, first_down_at: iso(start - 10 * 60_000), operator_alerted: false, public_alerted: false });
+    await pass(start);
+    expect(mocks.customQuote.mock.calls[0]?.[2]).toMatchObject({ mode: "rebalance" });
+    expect(h.states.get("self")?.last_result).toContain("Rebalanceada");
   });
 });
 
