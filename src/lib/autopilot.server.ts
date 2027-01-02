@@ -90,7 +90,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
         // A fee harvest that did not land never advances its Take Profit step.
         const step = stepTakeProfit(row.protection);
         const kept = row.protection && step?.pendingLevel != null ? { ...row.protection, takeProfit: { ...step, pendingLevel: null } } : row.protection;
-        await save(row, { state: "failed", last_result: withFailure(row.last_result, message), ...(exiting && kept ? { protection: { ...kept, status: "blocked" as const, alerted: true } } : kept && kept !== row.protection ? { protection: kept } : {}) });
+        await save(row, { state: "failed", provisional_surplus_raw: null, last_result: withFailure(row.last_result, message), ...(exiting && kept ? { protection: { ...kept, status: "blocked" as const, alerted: true } } : kept && kept !== row.protection ? { protection: kept } : {}) });
         if (notify) await opts.alert(e.privy_user_id, "🛡️ <b>Salida de protección pendiente</b>\nNo se pudo completar una salida segura. El recentrado queda detenido; se seguirá intentando la salida dentro del límite de 5%. Revisa tu posición.", { text: "Ver Billetera", url: "https://bovedamarket.app/wallet" }).catch(() => undefined);
       };
       const clearClocks = async (position: string) => {
@@ -144,7 +144,9 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           harvest: rebalanceHarvestFromResult(row.last_result),
         };
         const result = "Rebalanceada" + autopilotReceiptTag({ vaultId: row.vault_id, ...notice });
-        await save(row, { state: "confirmed", last_rebalance_at: iso, last_result: result, ...(protectedReceipt ? { protection: protectedReceipt.protection } : {}), pending_harvest_raw: null });
+        const units = (v: string | null | undefined) => (v && /^\d+$/.test(v) ? BigInt(v) : 0n);
+        const waiting = units(row.surplus_raw) + units(row.provisional_surplus_raw);
+        await save(row, { state: "confirmed", last_rebalance_at: iso, last_result: result, ...(protectedReceipt ? { protection: protectedReceipt.protection } : {}), pending_harvest_raw: null, surplus_raw: waiting > 0n ? waiting.toString() : null, provisional_surplus_raw: null });
         await saveWallet(e.wallet, { last_rebalance_at: iso, last_signature: row.last_signature, last_result: result, last_gains_usd: row.last_gains_usd });
         await clearClocks(row.position);
         await opts.alert(e.privy_user_id, autopilotDoneText(nameOf(row), valueUsd, notice), { text: "👀 Ver Mi Billetera", url: "https://bovedamarket.app/wallet" }).catch(() => undefined);
@@ -371,7 +373,7 @@ export async function runAutopilot(opts: { db: Db; connection: Connection; rows:
           };
           const gainsUsd = harvested ? harvested.usd : quote.gainsAddedUsd;
           await save(row, { state: "pending", last_signature: signature, blockhash: tx.message.recentBlockhash, last_valid_block_height: height, submitted_at: new Date().toISOString(), last_gains_usd: gainsUsd != null ? Number(gainsUsd) : null, gains_destination: destination, pending_harvest_raw: customPool && row.protection?.enabled && !protectionExit && sweepAmount === null && (feeMode === "harvest" || stepHarvest !== null) ? quote.harvestRaw ?? null : null, pending_exit_raw: protectionExit ? quote.exitRaw ?? null : null,
-          ...(sweepAmount !== null ? { surplus_raw: null, pending_sweep_raw: sweepAmount.toString() } : customPool && isPro ? { surplus_raw: quote.surplusRaw && quote.surplusUsd && Number(quote.surplusUsd) >= CUSTOM_SURPLUS_MIN_USD ? quote.surplusRaw : null, pending_sweep_raw: null } : {}), ...(stepHarvest !== null && row.protection && stepTakeProfit(row.protection) ? { protection: { ...row.protection, takeProfit: { ...stepTakeProfit(row.protection)!, pendingLevel: stepHarvest } } } : {}), last_result: (protectionExit ? "Protección: salida enviada; confirmando…" : stepHarvest !== null ? "Take Profit: cosecha enviada; confirmando…" : "Enviada; confirmando…") + autopilotReceiptTag({ vaultId: p.vaultId, ...notice }) });
+          ...(sweepAmount !== null ? { surplus_raw: null, pending_sweep_raw: sweepAmount.toString(), provisional_surplus_raw: null } : customPool && isPro ? { provisional_surplus_raw: quote.surplusRaw && quote.surplusUsd && Number(quote.surplusUsd) >= CUSTOM_SURPLUS_MIN_USD ? quote.surplusRaw : null, pending_sweep_raw: null } : {}), ...(stepHarvest !== null && row.protection && stepTakeProfit(row.protection) ? { protection: { ...row.protection, takeProfit: { ...stepTakeProfit(row.protection)!, pendingLevel: stepHarvest } } } : {}), last_result: (protectionExit ? "Protección: salida enviada; confirmando…" : stepHarvest !== null ? "Take Profit: cosecha enviada; confirmando…" : "Enviada; confirmando…") + autopilotReceiptTag({ vaultId: p.vaultId, ...notice }) });
           // Signature and validity are durable BEFORE sending; ambiguous sends stay pending.
           const bytes = Buffer.from(signed, "base64");
           await connection.sendRawTransaction(bytes, { skipPreflight: false, maxRetries: 3 }).catch(() => undefined);

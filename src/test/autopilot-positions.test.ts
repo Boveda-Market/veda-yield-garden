@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Keypair, PublicKey, TransactionInstruction, TransactionMessage, VersionedTransaction, type Connection } from "@solana/web3.js";
 import { Buffer } from "buffer";
 import { autopilotAttemptKey, AUTOPILOT_POLICY_ID, AUTOPILOT_SIGNER_ID } from "@/lib/autopilot";
+import { rangeKey } from "@/lib/dlmm";
 import { runAutopilot } from "@/lib/autopilot.server";
 import type { PositionPilot } from "@/lib/autopilot-receipt.server";
 import type { MonitorRow } from "@/lib/status-monitor";
@@ -372,24 +373,30 @@ describe("Owner protection before recentring", () => {
 
 
 describe("Automatic surplus swap", () => {
-  function pro(surplus: string | null) {
+  const preparedTx = () => {
+    const tx = new VersionedTransaction(new TransactionMessage({ payerKey: new PublicKey(OWNER), recentBlockhash: PublicKey.default.toBase58(), instructions: [new TransactionInstruction({ programId: new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"), keys: [], data: Buffer.from("test") })] }).compileToV0Message());
+    return { transaction: Buffer.from(tx.serialize()).toString("base64"), wallet: OWNER, position: "self", expiresAt: start + 1000000, lastValidBlockHeight: 1000 };
+  };
+  function pro(surplus: string | null, outOfRange = false) {
     const h = harness(false, true);
-    mocks.read.mockResolvedValue([]);
-    mocks.custom.mockResolvedValue([{ position: "self", pool: PublicKey.default.toBase58(), program: "dlmm-pro", quote: "SOL", pair: "WAR / SOL", outOfRange: false, paused: false }]);
+    // A fresh array per call: the autopilot appends its own discoveries to whatever the reader returns.
+    mocks.read.mockImplementation(async () => []);
+    mocks.custom.mockResolvedValue([{ position: "self", pool: PublicKey.default.toBase58(), program: "dlmm-pro", quote: "SOL", pair: "WAR / SOL", outOfRange, paused: false }]);
     h.states.set("self", { ...pilot("self"), wallet: OWNER, vault_id: "custom", ...(surplus ? { surplus_raw: surplus } : {}) });
     vi.mocked(fetch).mockResolvedValue({ ok: true, json: async () => ({ address: OWNER, additional_signers: [{ signer_id: AUTOPILOT_SIGNER_ID, override_policy_ids: [CUSTOM_PRO_POLICY_ID] }] }) } as never);
-    const tx = new VersionedTransaction(new TransactionMessage({ payerKey: new PublicKey(OWNER), recentBlockhash: PublicKey.default.toBase58(), instructions: [new TransactionInstruction({ programId: new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"), keys: [], data: Buffer.from("test") })] }).compileToV0Message());
-    mocks.customQuote.mockResolvedValue({ success: true, message: "verified", harvestRaw: "990000", quoteSymbol: "SOL", harvested: { amount: "0.000990", symbol: "SOL" }, prepared: { transaction: Buffer.from(tx.serialize()).toString("base64"), wallet: OWNER, position: "self", expiresAt: start + 1000000, lastValidBlockHeight: 1000 } });
+    mocks.customQuote.mockResolvedValue({ success: true, message: "verified", harvestRaw: "990000", quoteSymbol: "SOL", harvested: { amount: "0.000990", symbol: "SOL" }, prepared: preparedTx() });
     mocks.sign.mockImplementation(async (_id, rpc) => {
       const signed = VersionedTransaction.deserialize(Buffer.from(rpc.params.transaction, "base64"));
       signed.signatures[0] = new Uint8Array(64).fill(1); // offline signature fixture, never sent to a real connection
       return { data: { signed_transaction: Buffer.from(signed.serialize()).toString("base64") } };
     });
+    // The position has been out of range long enough for its own wait to expire.
+    for (const key of [rangeKey("self"), autopilotAttemptKey("self")]) h.persisted.set(key, { service: key, first_down_at: iso(start - 10 * 60_000), operator_alerted: false, public_alerted: false });
     return h;
   }
   it("cambia el sobrante del token a la moneda del par en su propia operación", async () => {
     const h = pro("1000000");
-    expect(await h.pass()).toBe(1);
+    expect(await h.pass(start, true)).toBe(1);
     expect(mocks.customQuote.mock.calls[0]?.[2]).toMatchObject({ mode: "sweep", sweepAmount: 1000000n, maxImpactPct: 1.5 });
     const after = h.states.get("self");
     expect(after?.state).toBe("confirmed");
@@ -402,7 +409,7 @@ describe("Automatic surplus swap", () => {
   it("olvida un sobrante que ya no llega al mínimo, sin fallo ni firma", async () => {
     const h = pro("1000000");
     mocks.customQuote.mockResolvedValue({ success: false, belowMinimum: true, message: "small" });
-    expect(await h.pass()).toBe(0);
+    expect(await h.pass(start, true)).toBe(0);
     const after = h.states.get("self");
     expect(after?.surplus_raw).toBeNull();
     expect(after?.pending_sweep_raw).toBeNull();
@@ -410,17 +417,41 @@ describe("Automatic surplus swap", () => {
     expect(mocks.sign).not.toHaveBeenCalled();
     expect(h.send).not.toHaveBeenCalled();
   });
+  it("un recentrado confirmado deja su sobrante listo para el cambio automático", async () => {
+    const h = pro(null, true);
+    mocks.customQuote.mockResolvedValue({ success: true, message: "verified", harvestRaw: "990000", quoteSymbol: "SOL", harvested: { amount: "0.000990", symbol: "SOL" }, surplusRaw: "1000000", surplusUsd: "1.00", prepared: preparedTx() });
+    expect(await h.pass(start, true)).toBe(1);
+    expect(mocks.customQuote.mock.calls[0]?.[2]).toMatchObject({ mode: "rebalance" });
+    const after = h.states.get("self");
+    expect(after?.provisional_surplus_raw).toBeNull();
+    expect(after?.surplus_raw).toBe("1000000");
+  });
+  it("un recentrado fallido descarta su sobrante provisional y no cambia tokens de la billetera", async () => {
+    const h = pro(null, true);
+    mocks.customQuote.mockResolvedValue({ success: true, message: "verified", harvestRaw: "990000", quoteSymbol: "SOL", harvested: { amount: "0.000990", symbol: "SOL" }, surplusRaw: "1000000", surplusUsd: "1.00", prepared: preparedTx() });
+    h.statuses.mockImplementation(async () => ({ value: [{ err: "rejected" }] }));
+    expect(await h.pass(start, true)).toBe(0);
+    const after = h.states.get("self");
+    expect(after?.state).toBe("failed");
+    expect(after?.provisional_surplus_raw ?? null).toBeNull();
+    expect(after?.surplus_raw ?? null).toBeNull();
+    // Back in range: a prediction that never landed never becomes a sale of wallet tokens.
+    mocks.custom.mockResolvedValue([{ position: "self", pool: PublicKey.default.toBase58(), program: "dlmm-pro", quote: "SOL", pair: "WAR / SOL", outOfRange: false, paused: false }]);
+    mocks.customQuote.mockClear();
+    expect(await h.pass(start + 240000, true)).toBe(0);
+    expect(mocks.customQuote).not.toHaveBeenCalled();
+  });
   it("no cambia un sobrante en una posición clásica", async () => {
     const h = harness(false, true);
     mocks.read.mockResolvedValue([]);
     mocks.custom.mockResolvedValue([{ position: "self", pool: PublicKey.default.toBase58(), program: "dlmm", quote: "SOL", pair: "COIN / SOL", outOfRange: false, paused: false }]);
     h.states.set("self", { ...pilot("self"), wallet: OWNER, vault_id: "custom", surplus_raw: "1000000" });
-    expect(await h.pass()).toBe(0);
+    expect(await h.pass(start, true)).toBe(0);
     expect(mocks.customQuote).not.toHaveBeenCalled();
   });
   it("no busca un sobrante que nunca existió", async () => {
     const h = pro(null);
-    expect(await h.pass()).toBe(0);
+    expect(await h.pass(start, true)).toBe(0);
     expect(mocks.customQuote).not.toHaveBeenCalled();
   });
 });

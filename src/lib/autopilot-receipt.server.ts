@@ -14,6 +14,8 @@ export type PositionPilot = {
   /** Owner-only: token leftover outside the ranges awaiting its automatic swap, and the sweep transaction outstanding. */
   surplus_raw?: string | null;
   pending_sweep_raw?: string | null;
+  /** Owner-only: surplus a sent-but-unconfirmed recentre predicts; never sweep-eligible until that recentre confirms. */
+  provisional_surplus_raw?: string | null;
 };
 
 /** An RPC outage is unknown, NEVER evidence that a transaction expired. */

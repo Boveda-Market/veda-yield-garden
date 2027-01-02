@@ -379,6 +379,7 @@ export type Database = {
           pending_sweep_raw: string | null
           position: string
           protection: Json | null
+          provisional_surplus_raw: string | null
           state: string
           submitted_at: string | null
           surplus_raw: string | null
@@ -401,6 +402,7 @@ export type Database = {
           pending_sweep_raw?: string | null
           position: string
           protection?: Json | null
+          provisional_surplus_raw?: string | null
           state?: string
           submitted_at?: string | null
           surplus_raw?: string | null
@@ -422,6 +424,7 @@ export type Database = {
           pending_sweep_raw?: string | null
           position?: string
           protection?: Json | null
+          provisional_surplus_raw?: string | null
           state?: string
           submitted_at?: string | null
           surplus_raw?: string | null
