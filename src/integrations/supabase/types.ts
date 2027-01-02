@@ -376,10 +376,12 @@ export type Database = {
           last_valid_block_height: number | null
           pending_exit_raw: string | null
           pending_harvest_raw: string | null
+          pending_sweep_raw: string | null
           position: string
           protection: Json | null
           state: string
           submitted_at: string | null
+          surplus_raw: string | null
           updated_at: string
           vault_id: string
           wallet: string
@@ -396,10 +398,12 @@ export type Database = {
           last_valid_block_height?: number | null
           pending_exit_raw?: string | null
           pending_harvest_raw?: string | null
+          pending_sweep_raw?: string | null
           position: string
           protection?: Json | null
           state?: string
           submitted_at?: string | null
+          surplus_raw?: string | null
           updated_at?: string
           vault_id: string
           wallet: string
@@ -415,10 +419,12 @@ export type Database = {
           last_valid_block_height?: number | null
           pending_exit_raw?: string | null
           pending_harvest_raw?: string | null
+          pending_sweep_raw?: string | null
           position?: string
           protection?: Json | null
           state?: string
           submitted_at?: string | null
+          surplus_raw?: string | null
           updated_at?: string
           vault_id?: string
           wallet?: string

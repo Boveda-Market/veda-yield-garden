@@ -449,6 +449,13 @@
       "when": 1798752571630,
       "tag": "0063_owner_position_protection",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1798850351058,
+      "tag": "0064_add_autopilot_surplus_sweep_columns",
+      "breakpoints": true
     }
   ]
 }

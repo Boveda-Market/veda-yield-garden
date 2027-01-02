@@ -1,3 +1,9 @@
+## Segundo intercambio automático del sobrante
+- [x] El sobrante del token que queda fuera de los rangos tras un recentrado Pro se cambia a SOL/USDC en una operación aparte, simulada y verificada (débito exacto del token, mínimo garantizado en la moneda del par y todos los rangos intactos), cuando vale $0.50 o más.
+- [x] Se registra solo en el historial de la posición, sin aviso por Telegram; si ya no llega al mínimo o lo cambiaste a mano, se olvida y no se reintentan.
+- [x] 50 pruebas dirigidas y 2,285 del proyecto aprobadas. Falta publicar y observar el primer cambio real.
+- [ ] Activación: espera publicación del dueño.
+
 ## Ampliación Pro de varios rangos
 - [x] Hasta ocho rangos Pro; conservar distribución con intercambio según proporción real, límite de sobrante 3%, todos los rangos verificados al cosechar/salir y límites privados intactos.
 - [x] 91 pruebas dirigidas y build de producción aprobados; WAR/SOL detectada sin bloqueo por sus cinco rangos y valorada en lectura real. Simulaciones de intercambio frenadas por impacto/liquidez, sin firmas; no se cambió autorización ni configuración.

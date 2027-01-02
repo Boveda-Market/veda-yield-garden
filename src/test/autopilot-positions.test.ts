@@ -371,6 +371,60 @@ describe("Owner protection before recentring", () => {
 });
 
 
+describe("Automatic surplus swap", () => {
+  function pro(surplus: string | null) {
+    const h = harness(false, true);
+    mocks.read.mockResolvedValue([]);
+    mocks.custom.mockResolvedValue([{ position: "self", pool: PublicKey.default.toBase58(), program: "dlmm-pro", quote: "SOL", pair: "WAR / SOL", outOfRange: false, paused: false }]);
+    h.states.set("self", { ...pilot("self"), wallet: OWNER, vault_id: "custom", ...(surplus ? { surplus_raw: surplus } : {}) });
+    vi.mocked(fetch).mockResolvedValue({ ok: true, json: async () => ({ address: OWNER, additional_signers: [{ signer_id: AUTOPILOT_SIGNER_ID, override_policy_ids: [CUSTOM_PRO_POLICY_ID] }] }) } as never);
+    const tx = new VersionedTransaction(new TransactionMessage({ payerKey: new PublicKey(OWNER), recentBlockhash: PublicKey.default.toBase58(), instructions: [new TransactionInstruction({ programId: new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"), keys: [], data: Buffer.from("test") })] }).compileToV0Message());
+    mocks.customQuote.mockResolvedValue({ success: true, message: "verified", harvestRaw: "990000", quoteSymbol: "SOL", harvested: { amount: "0.000990", symbol: "SOL" }, prepared: { transaction: Buffer.from(tx.serialize()).toString("base64"), wallet: OWNER, position: "self", expiresAt: start + 1000000, lastValidBlockHeight: 1000 } });
+    mocks.sign.mockImplementation(async (_id, rpc) => {
+      const signed = VersionedTransaction.deserialize(Buffer.from(rpc.params.transaction, "base64"));
+      signed.signatures[0] = new Uint8Array(64).fill(1); // offline signature fixture, never sent to a real connection
+      return { data: { signed_transaction: Buffer.from(signed.serialize()).toString("base64") } };
+    });
+    return h;
+  }
+  it("cambia el sobrante del token a la moneda del par en su propia operación", async () => {
+    const h = pro("1000000");
+    expect(await h.pass()).toBe(1);
+    expect(mocks.customQuote.mock.calls[0]?.[2]).toMatchObject({ mode: "sweep", sweepAmount: 1000000n, maxImpactPct: 1.5 });
+    const after = h.states.get("self");
+    expect(after?.state).toBe("confirmed");
+    expect(after?.surplus_raw).toBeNull();
+    expect(after?.pending_sweep_raw).toBeNull();
+    expect(after?.last_result).toContain("Sobrante cambiado");
+    expect(h.alert).not.toHaveBeenCalled();
+    expect(h.send).toHaveBeenCalledOnce();
+  });
+  it("olvida un sobrante que ya no llega al mínimo, sin fallo ni firma", async () => {
+    const h = pro("1000000");
+    mocks.customQuote.mockResolvedValue({ success: false, belowMinimum: true, message: "small" });
+    expect(await h.pass()).toBe(0);
+    const after = h.states.get("self");
+    expect(after?.surplus_raw).toBeNull();
+    expect(after?.pending_sweep_raw).toBeNull();
+    expect(after?.state).toBe("idle");
+    expect(mocks.sign).not.toHaveBeenCalled();
+    expect(h.send).not.toHaveBeenCalled();
+  });
+  it("no cambia un sobrante en una posición clásica", async () => {
+    const h = harness(false, true);
+    mocks.read.mockResolvedValue([]);
+    mocks.custom.mockResolvedValue([{ position: "self", pool: PublicKey.default.toBase58(), program: "dlmm", quote: "SOL", pair: "COIN / SOL", outOfRange: false, paused: false }]);
+    h.states.set("self", { ...pilot("self"), wallet: OWNER, vault_id: "custom", surplus_raw: "1000000" });
+    expect(await h.pass()).toBe(0);
+    expect(mocks.customQuote).not.toHaveBeenCalled();
+  });
+  it("no busca un sobrante que nunca existió", async () => {
+    const h = pro(null);
+    expect(await h.pass()).toBe(0);
+    expect(mocks.customQuote).not.toHaveBeenCalled();
+  });
+});
+
 describe("Receipt isolation", () => {
   it("missing protected receipt metadata holds only its position while a sibling continues", async () => {
     const h = harness();

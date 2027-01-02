@@ -144,5 +144,7 @@ export type RebalanceResult = {
   harvested?: { amount: string; symbol: "SOL" | "USDC"; usd?: string };
   /** Owner-only fee harvest: pending fees are under the minimum worth a transaction; wait, this is not a failure. */
   belowMinimum?: boolean;
+  /** Owner-only recentre: token amount left outside the ranges, and its dollars when the price is known. */
+  surplusRaw?: string; surplusUsd?: string;
   prepared?: { transaction: string; expiresAt: number; lastValidBlockHeight: number; wallet: string; position: string };
 };

@@ -64,6 +64,9 @@ export const CUSTOM_WAIT_MS = 100_000;
 /** Step Take Profit never spends network fees on dust: smallest guaranteed money-side harvest worth a transaction. */
 export const CUSTOM_STEP_HARVEST_MIN: Record<CustomQuote, bigint> = { SOL: 5_000_000n, USDC: 1_000_000n };
 
+/** Automatic surplus swap: smallest token leftover outside the ranges worth its own transaction (dollars). */
+export const CUSTOM_SURPLUS_MIN_USD = 0.5;
+
 export type CustomHarvestPlan = {
   /** Token-side fees are always sold separately to the money side; they never re-enter the range. */
   feeX: bigint;

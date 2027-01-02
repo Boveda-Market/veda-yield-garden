@@ -11,6 +11,9 @@ export type PositionPilot = {
   protection?: import("./custom-protection").CustomProtection | null;
   pending_harvest_raw?: string | null;
   pending_exit_raw?: string | null;
+  /** Owner-only: token leftover outside the ranges awaiting its automatic swap, and the sweep transaction outstanding. */
+  surplus_raw?: string | null;
+  pending_sweep_raw?: string | null;
 };
 
 /** An RPC outage is unknown, NEVER evidence that a transaction expired. */

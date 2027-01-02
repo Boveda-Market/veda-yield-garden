@@ -7,10 +7,10 @@ import { DLMM_PRO_PROGRAM, WSOL_MINT } from "@/lib/custom-positions";
 import { proRanges } from "@/lib/custom-pro";
 import { simulateProRebalance } from "@/lib/custom-pro-rebalance.server";
 
-const mocks = vi.hoisted(() => ({ sdk: {} as Record<string, unknown>, found: vi.fn(), remove: vi.fn(), claim: vi.fn(), expand: vi.fn(), removeSlots: vi.fn(), add: vi.fn(), swap: vi.fn() }));
+const mocks = vi.hoisted(() => ({ sdk: {} as Record<string, unknown>, found: vi.fn(), remove: vi.fn(), claim: vi.fn(), expand: vi.fn(), removeSlots: vi.fn(), add: vi.fn(), swap: vi.fn(), sol: { price: null as number | null } }));
 vi.mock("@/lib/dlmm-pro-sdk.server", () => ({ loadDlmmProSdk: async () => mocks.sdk }));
 vi.mock("@/lib/custom-pro.server", () => ({ readProPositions: mocks.found }));
-vi.mock("@/lib/custom-positions.server", () => ({ stripNativeWrap: (v: unknown) => v, solUsd: async () => null }));
+vi.mock("@/lib/custom-positions.server", () => ({ stripNativeWrap: (v: unknown) => v, solUsd: async () => mocks.sol.price }));
 vi.mock("@/lib/compute-budget", () => ({ computeBudgetIxs: () => [], computeLimit: () => 200000, MAX_COMPUTE_UNITS: 1400000, PRIORITY_MICRO_LAMPORTS: 1, networkFeeOf: async () => 5000n, recentAutopilotPriority: async () => 1 }));
 const wallet = "8Jp2KwLmcEuu3iNbWHpr77mHY6fnFHTJuWAwa6nG5P91", owner = new PublicKey(wallet);
 const position = Keypair.generate().publicKey, poolKey = Keypair.generate().publicKey, nft = Keypair.generate().publicKey, mintX = Keypair.generate().publicKey, mintY = new PublicKey(WSOL_MINT);
@@ -27,10 +27,11 @@ function token(mint: PublicKey, amount: bigint, program = TOKEN_PROGRAM_ID) {
 }
 function simulated(a: { owner: PublicKey; data: Buffer; lamports: number }) { return { owner: a.owner.toBase58(), data: [a.data.toString("base64"), "base64"], lamports: a.lamports }; }
 let finalSlots = slots;
-let currentMode: "rebalance" | "harvest" | "exit" | "value";
+let currentMode: "rebalance" | "harvest" | "exit" | "value" | "sweep";
 let corrupt = false;
 let largeSurplus = false;
 let withdrawn = { x: 20000000n, y: 20000000n }, fees = { x: 0n, y: 5000000n }, finalY = 5000000n;
+let surplusX = 0n; let sweep: { amount: bigint; out: bigint } | null = null;
 function connection() {
   let count = 0;
   const own = { owner: PublicKey.default, data: Buffer.alloc(0), lamports: 100000000, executable: false };
@@ -42,8 +43,8 @@ function connection() {
     simulateTransaction: async () => {
       count++;
       const isFinal = count > 2;
-      const x = count === 1 ? withdrawn.x : isFinal ? (largeSurplus ? 10000000n : 0n) : fees.x;
-      const y = count === 1 ? withdrawn.y : currentMode === "exit" && isFinal ? 40000000n : isFinal ? finalY : fees.y;
+      const x = currentMode === "sweep" ? (count === 1 ? 0n : -sweep!.amount) : count === 1 ? withdrawn.x : isFinal ? (largeSurplus ? 10000000n : surplusX) : fees.x;
+      const y = currentMode === "sweep" ? (count === 1 ? 0n : sweep!.out) : count === 1 ? withdrawn.y : currentMode === "exit" && isFinal ? 40000000n : isFinal ? finalY : fees.y;
       if (isFinal && currentMode === "exit") finalSlots = slots.map((s, i) => ({ ...s, unlockedLiquidity: corrupt && i === 1 ? 1n : 0n }));
       if (isFinal && currentMode === "harvest") finalSlots = slots.map((s, i) => ({ ...s, unlockedLiquidity: corrupt && i === 1 ? 1n : s.unlockedLiquidity }));
       return { value: { err: null, unitsConsumed: 100000, accounts: [simulated(own), simulated(token(mintX, 50000000n + x)), simulated(token(mintY, 50000000n + y)), { owner: DLMM_PRO_PROGRAM, data: ["AQ==", "base64"], lamports: 1 }, simulated(token(nft, 1n, TOKEN_2022_PROGRAM_ID)), { owner: DLMM_PRO_PROGRAM, data: ["AQ==", "base64"], lamports: 1 }] } };
@@ -52,6 +53,7 @@ function connection() {
 }
 beforeEach(() => {
   vi.clearAllMocks(); slots = [100000000n, 200000000n].map((unlockedLiquidity, i) => ({ tickLowerId: -512 + i * 128, tickUpperId: -128, unlockedLiquidity, permanentLockedLiquidity: 0n, vestingLiquidity: 0n })); ranges = proRanges(0, 128, slots)!; finalSlots = slots; corrupt = false; largeSurplus = false; withdrawn = { x: 20000000n, y: 20000000n }; fees = { x: 0n, y: 5000000n }; finalY = 5000000n;
+  surplusX = 0n; sweep = null; mocks.sol.price = null;
   mocks.found.mockResolvedValue([{ wallet, position: position.toBase58(), pool: poolKey.toBase58(), quote: "SOL", outOfRange: true }]);
   for (const fn of [mocks.remove, mocks.claim, mocks.expand, mocks.removeSlots, mocks.swap]) fn.mockResolvedValue({ instructions: [ix] });
   mocks.add.mockImplementation(async ({ parameters }: { parameters: { bitmap: bigint; multiplier: bigint; liquidities: Uint8Array } }) => {
@@ -72,9 +74,9 @@ beforeEach(() => {
     },
   };
 });
-async function run(mode: typeof currentMode) {
+async function run(mode: typeof currentMode, sweepAmount?: bigint) {
   currentMode = mode;
-  return simulateProRebalance(connection(), { wallet, position: position.toBase58(), pool: poolKey.toBase58() }, { mode, maxImpactPct: mode === "exit" ? 5 : 1.5 });
+  return simulateProRebalance(connection(), { wallet, position: position.toBase58(), pool: poolKey.toBase58() }, { mode, maxImpactPct: mode === "exit" ? 5 : 1.5, ...(sweepAmount !== undefined ? { sweepAmount } : {}) });
 }
 describe("Motor Pro de varios rangos", () => {
   it("retira y cosecha todos los slots y repone su distribución con el mismo NFT", async () => {
@@ -149,5 +151,42 @@ describe("Motor Pro de varios rangos", () => {
     expect(result.success).toBe(false);
     expect(result.prepared).toBeUndefined();
     expect(mocks.add).not.toHaveBeenCalled();
+  });
+  it("informa el sobrante del token que quedó fuera de los rangos", async () => {
+    surplusX = 500000n;
+    const result = await run("rebalance");
+    expect(result.success).toBe(true);
+    expect(result.surplusRaw).toBe("500000");
+    expect(result.surplusUsd).toBeUndefined();
+  });
+  it("da dólares al sobrante cuando el precio de SOL está disponible", async () => {
+    mocks.sol.price = 100; surplusX = 500000n;
+    const result = await run("rebalance");
+    expect(result.surplusRaw).toBe("500000");
+    expect(result.surplusUsd).toBe("0.05");
+  });
+  it("cambia el sobrante del token a la moneda del par sin tocar la liquidez", async () => {
+    mocks.sol.price = 100; sweep = { amount: 10000000n, out: 10000000n };
+    const result = await run("sweep", 10000000n);
+    expect(result.success).toBe(true);
+    expect(mocks.swap.mock.calls[0]?.[0]).toMatchObject({ swapForY: true, parameters: { inputAmount: 10000000n, minimumOutputAmount: 9900000n } });
+    expect(result.harvestRaw).toBe("10000000");
+    expect(finalSlots).toEqual(slots);
+    expect(mocks.add).not.toHaveBeenCalled();
+    expect(mocks.remove).not.toHaveBeenCalled();
+    expect(mocks.claim).not.toHaveBeenCalled();
+  });
+  it("deja el sobrante en la billetera cuando no llega al mínimo", async () => {
+    mocks.sol.price = 100; sweep = { amount: 1000000n, out: 1000000n };
+    const result = await run("sweep", 1000000n);
+    expect(result.success).toBe(false);
+    expect(result.belowMinimum).toBe(true);
+    expect(mocks.swap).not.toHaveBeenCalled();
+  });
+  it("no prepara ningún cambio sin una cantidad de sobrante", async () => {
+    const result = await run("sweep");
+    expect(result.success).toBe(false);
+    expect(result.belowMinimum).toBe(true);
+    expect(mocks.swap).not.toHaveBeenCalled();
   });
 });
