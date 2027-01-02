@@ -26,7 +26,7 @@ beforeEach(() => {
     } }),
   }));
   mocks.rounds.mockResolvedValue([{ marketId: "round", downMarketId: "down", eventId: "event", asset: "BTC", window: "15m",
-    openTime: 1000, closeTime: 1500, upPrice: 0.35, downPrice: 0.65, volume: 0 }]);
+    openTime: 1000, closeTime: 1500, upPrice: 0.34, downPrice: 0.66, volume: 0 }]);
   mocks.rpc.mockImplementation(async (name: string) => ({ data: name === "predict_paper_auto_budget" ? [{ plays: 0, sales: 0, pnl_micro: 0 }] : null, error: null }));
   mocks.volume.mockResolvedValue(volume(75));
 });

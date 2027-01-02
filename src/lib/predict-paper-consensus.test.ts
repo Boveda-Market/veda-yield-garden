@@ -32,16 +32,16 @@ it("rejects stale, incomplete, tied or future measurements", () => {
   expect(paperConsensus(null, null, { ...flow, tradesComplete: false }, 1200000).flow).toBeNull();
 });
 const now = 1200000;
-const round: LiveRound = { marketId: "round", downMarketId: "down", eventId: "event", asset: "BTC", window: "15m", openTime: 1000, closeTime: 1500, upPrice: .35, downPrice: .65, volume: 0 };
+const round: LiveRound = { marketId: "round", downMarketId: "down", eventId: "event", asset: "BTC", window: "15m", openTime: 1000, closeTime: 1500, upPrice: .34, downPrice: .66, volume: 0 };
 const paths = new Map([["round", [[1100, 6000, 4000], [1110, 4000, 6000]] as [number, number, number][]]]);
 const tick = (evidence?: PaperConsensus) => paperAutoTick([], [round], now, true, 100000000n, paths, evidence ? new Map([["round", evidence]]) : new Map());
 it("gates only new main 15m plays and labels their strategy separately", () => {
   expect(tick().plays).toHaveLength(0);
   expect(tick({ last3: "up", flow: null, trend60: "down" }).plays).toHaveLength(0);
   const p = tick({ last3: null, flow: "up", trend60: "up" }).plays[0]!;
-  expect(p.profile).toBe("high-floor-btc-v17");
+  expect(p.profile).toBe("high-floor-btc-v18");
   expect(paperAutoTick([p], [round], now + 5000, true, 100000000n, paths).plays[0]?.done).toBeUndefined();
   const closed = { ...p, profile: "high-floor-btc-v16", done: { kind: "trail" as const, valueMicro: "7400000", at: now - 60000 } };
   expect(paperAutoTick([closed], [round], now, true, 100000000n, paths).plays[1]?.profile).toBe("opposite-trail-15m-v4");
-  expect(paperAutoTick([], [{ ...round, window: "5m", closeTime: 1290, upPrice: .455, downPrice: .545 }], now, true, 100000000n, paths).plays[0]?.profile).toBe("late-tie-5m-v4");
+  expect(paperAutoTick([], [{ ...round, window: "5m", closeTime: 1290, upPrice: .455, downPrice: .545 }], now, true, 100000000n, paths).plays).toHaveLength(0);
 });
